@@ -16,12 +16,20 @@ use crate::float::Float;
 /// The angle of a slope with the rise `rise` over the horizontal run `run`, in radians, in
 /// `[0, pi/2)`.
 ///
+/// # Usage
+///
+/// Use this to turn a rise over a run into a slope angle in radians. Use
+/// [`pitch_from_angle`] for the ratio form (`rise / run`) of a
+/// known angle. `rise` is not negative and `run` is greater than 0, both finite and in one
+/// unit. Common mistake: giving the slope length instead of the horizontal run; a vertical
+/// wall (run 0) is an error, not an angle of 90 degrees.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"rise"` when the rise is not finite and >= 0; `"run"` when the run is not
 /// finite and > 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_arch_geom::pitch_angle;
@@ -29,6 +37,11 @@ use crate::float::Float;
 /// let a = pitch_angle(6.0_f64, 12.0).unwrap();
 /// assert!((a - 0.463_647_609_000_806_1).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`pitch_from_angle`]: the inverse: angle to pitch.
+/// - [`slope_factor`]: the length per unit of run.
 pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
     check_nonnegative("rise", rise)?;
     check_positive("run", run)?;
@@ -37,18 +50,30 @@ pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
 
 /// The pitch `rise / run = tan(angle)` of a slope at the angle `angle` (radians).
 ///
+/// # Usage
+///
+/// Use this to get the pitch `rise / run` from a slope angle in radians. Use
+/// [`pitch_angle`] for the other direction. `angle` is finite radians
+/// in `[0, pi/2)`. Common mistake: passing degrees. At an angle near `pi/2` the pitch is
+/// very large.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"angle"` when the angle is not finite or not in `[0, pi/2)` (`pi/2` is the
 /// `FRAC_PI_2` of the type); `NotFinite` when the pitch overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_arch_geom::pitch_from_angle;
 /// let p = pitch_from_angle(core::f64::consts::FRAC_PI_4).unwrap();
 /// assert!((p - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`pitch_angle`]: the inverse: rise and run to angle.
+/// - [`slope_factor`]: the slope factor of a pitch.
 pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
     check_finite("angle", angle)?;
     if angle < T::ZERO || angle >= T::FRAC_PI_2 {
@@ -60,12 +85,19 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// The slope factor `sqrt(1 + pitch^2)`: the length along the slope per unit of horizontal
 /// run.
 ///
+/// # Usage
+///
+/// Use this to scale a horizontal length or a plan area to the length along the slope. Use
+/// [`rafter_length`] when you have a run and want the length
+/// directly. `pitch` is `rise / run`, finite and not negative. Common mistake: giving an
+/// angle instead of a pitch; convert it with [`pitch_from_angle`].
+///
 /// # Errors
 ///
 /// `InvalidInput` `"pitch"` when the pitch is not finite and >= 0; `NotFinite` when the result
 /// overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_arch_geom::slope_factor;
@@ -73,6 +105,12 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// let f = slope_factor(1.0_f64).unwrap();
 /// assert!((f - core::f64::consts::SQRT_2).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`rafter_length`]: run times the slope factor.
+/// - [`pitch_from_angle`]: angle to pitch.
+/// - [`roof_surface_area`](crate::roof_surface_area): the same factor on an area.
 pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
     check_nonnegative("pitch", pitch)?;
     finite(T::ONE.hypot(pitch))
@@ -80,12 +118,20 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
 
 /// The length `run * sqrt(1 + pitch^2)` of a common rafter over the horizontal run `run`.
 ///
+/// # Usage
+///
+/// Use this for the length of a common rafter over a horizontal run. Use
+/// [`slope_factor`] when you need only the factor, and
+/// [`hip_valley`](crate::hip_valley) for a hip or valley rafter. `run` is a length greater
+/// than 0 and `pitch` is `rise / run`, finite and not negative. Common mistake: the result
+/// has no overhang or ridge allowance; add the overhang to `run`.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"run"` when the run is not finite and > 0; `"pitch"` when the pitch is not
 /// finite and >= 0; `NotFinite` when the length overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_arch_geom::rafter_length;
@@ -93,6 +139,11 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
 /// let l = rafter_length(12.0_f64, 0.5).unwrap();
 /// assert!((l - 13.416_407_864_998_739).abs() < 1e-13);
 /// ```
+///
+/// # See also
+///
+/// - [`slope_factor`]: the factor without the run.
+/// - [`hip_valley`](crate::hip_valley): hip and valley rafters.
 pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
     check_positive("run", run)?;
     check_nonnegative("pitch", pitch)?;

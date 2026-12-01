@@ -70,19 +70,33 @@ fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegmen
 /// angle is `4 * atan(rise / h)`. Arc length is `radius * angle`; segment area is
 /// `radius^2 * (angle - sin(angle)) / 2`, evaluated with a series below one radian.
 ///
+/// # Usage
+///
+/// Use this when you know the chord (span) and the rise (sagitta) of an arc, for example a
+/// curved head or an arched opening. Use
+/// [`arc_from_radius_angle`] when the radius and the angle
+/// are known instead. `chord` and `rise` are lengths in one unit, finite and greater than
+/// 0. The angle is in radians. Use `f64` for a very shallow arc (a small `rise / chord`);
+/// `f32` loses digits in the radius. Common mistake: a rise that is more than half the
+/// chord is a major arc; the function accepts it.
+///
 /// # Errors
 ///
 /// `InvalidInput` names `"chord"` or `"rise"` when it is not finite and greater
 /// than zero, checked in that order. `NotFinite` means a result field is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::arc::arc_from_chord_rise;
+/// use ricemath_arch_geom::arc_from_chord_rise;
 /// let arc = arc_from_chord_rise(4.0_f64, 2.0).unwrap();
 /// assert!((arc.radius - 2.0).abs() < 1e-14);
 /// assert!((arc.angle - core::f64::consts::PI).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`arc_from_radius_angle`]: from a radius and an angle.
 pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
     check_positive("chord", chord)?;
     check_positive("rise", rise)?;
@@ -99,20 +113,31 @@ pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>,
 /// `radius^2 * (angle - sin(angle)) / 2`, evaluated with a series below one radian.
 /// Angles are finite radians and the upper bound is the floating-point type's `TAU`.
 ///
+/// # Usage
+///
+/// Use this when you know the radius and the central angle of an arc. Use
+/// [`arc_from_chord_rise`] when the chord and the rise are
+/// known instead. `radius` is a length, finite and greater than 0. `angle` is in radians,
+/// in `(0, 2 pi)`. Common mistake: passing degrees. Convert with `deg * PI / 180` first.
+///
 /// # Errors
 ///
 /// `InvalidInput` names `"radius"` when it is not finite and greater than zero,
 /// or `"angle"` when it is not finite or outside `(0, 2 pi)`, checked in that order.
 /// `NotFinite` means a result field is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::arc::arc_from_radius_angle;
+/// use ricemath_arch_geom::arc_from_radius_angle;
 /// let arc = arc_from_radius_angle(2.0_f64, core::f64::consts::PI).unwrap();
 /// assert!((arc.chord - 4.0).abs() < 1e-14);
 /// assert!((arc.rise - 2.0).abs() < 1e-14);
 /// ```
+///
+/// # See also
+///
+/// - [`arc_from_chord_rise`]: from a chord and a rise.
 pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error> {
     check_positive("radius", radius)?;
     check_finite("angle", angle)?;
