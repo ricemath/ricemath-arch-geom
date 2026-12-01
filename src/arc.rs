@@ -1,50 +1,139 @@
-//! Circular arcs: the radius, the central angle, the arc length and the area of a circular
-//! segment, from a chord and a rise or from a radius and an angle (arches, curved walls, bays).
+//! Circular arcs and segment areas from a chord and rise or a radius and central angle.
 //!
-//! Status: planned. Row `ARC-SEGMENT` writes this module and its test file `tests/arc.rs`, and
-//! sets `status: implemented` in `spec/arc.yaml`. Nothing else is in this file yet.
-//!
-//! Items to write (keep each signature, each field and each field order exactly; the spec file
-//! holds the formulas, the input rules, the citations and the routes). The struct has
-//! `#[derive(Clone, Copy, Debug, PartialEq)]` and a doc line on each field:
-//!
-//! ```text
-//! pub struct ArcSegment<T> { pub radius: T, pub angle: T, pub chord: T, pub rise: T, pub arc_length: T, pub area: T }
-//! pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
-//! pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
-//! ```
-//!
-//! A circular arc of radius `radius` spans the central angle `angle` (radians, in `(0, 2 pi)`;
-//! more than pi when the rise is more than half the chord). `chord` is the straight distance
-//! between its ends, `rise` the largest distance from the chord to the arc, `arc_length` the
-//! length of the arc, `area` the area between the chord and the arc (the circular segment).
-//! Relations: `tan(angle / 4) = 2 rise / chord`, `radius = (chord^2 / 4 + rise^2) / (2 rise)`,
-//! `area = radius^2 (angle - sin(angle)) / 2`. For a small angle, `angle - sin(angle)` cancels:
-//! below 1 it comes from its series. Method (the fixtures were measured with this operation
-//! order):
-//!
-//! ```text
-//! seg(a) (private):  a < 1:  q = a * a;  t = a * q / from_u32(6);  s = t
-//!                        for k in 1..=12:  t = -t * q / from_u32((2k + 2) * (2k + 3));  s = s + t
-//!                                          if t.abs() <= EPSILON * s.abs() { break }
-//!                        give s
-//!                    else:  a - a.sin()
-//! arc_from_chord_rise:  h = chord * HALF;  radius = (h * (h / rise) + rise) * HALF
-//!                       angle = from_u32(4) * (rise / h).atan()
-//! arc_from_radius_angle:  s4 = (angle * from_f64(0.25)).sin()
-//!                         chord = TWO * radius * (angle * HALF).sin();  rise = TWO * radius * s4 * s4
-//! both:  arc_length = radius * angle;  area = ((radius * seg(angle)) * radius) * HALF
-//!        NotFinite when one of the fields is not finite
-//! ```
-//!
-//! Inputs, in the order of the arguments: `chord`, `rise`, `radius` finite and > 0; `angle`
-//! finite with `0 < angle < TAU` (`InvalidInput` `"angle"`, `"must be in (0, 2 pi)"`).
-//! `InvalidInput` with the argument name.
-//!
-//! Fixture rows: `arc_from_chord_rise` (`args` = `chord,rise`), `arc_from_radius_angle`
-//! (`args` = `radius,angle`); `index` 0 to 5 in the field order. The hard cases: a rise of
-//! 1e-12 of the chord (the series), a semicircle, more than a semicircle, an angle near 2 pi,
-//! an `f32` radius that overflows (`NotFinite`).
-//!
-//! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
-//! finite}`. No slice indexing in `src/` (the lint `indexing_slicing` is an error).
+//! Lengths use one caller-selected unit; areas use its square and angles are in radians.
+//! The rise can exceed half the chord, describing an arc larger than a semicircle.
+//! Segment areas use the series for `angle - sin(angle)` below one radian to avoid
+//! cancellation for nearly flat arcs. Multiplication by the radius is staged to avoid
+//! squaring a large radius before multiplying by a small segment factor.
+
+use crate::error::{Error, check_finite, check_positive, finite, invalid};
+use crate::float::Float;
+
+/// The geometry of a circular arc and the segment between the arc and its chord.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ArcSegment<T> {
+    /// Radius of the circle.
+    pub radius: T,
+    /// Central angle of the arc, in radians.
+    pub angle: T,
+    /// Straight distance between the arc's ends.
+    pub chord: T,
+    /// Largest distance from the chord to the arc.
+    pub rise: T,
+    /// Length along the arc.
+    pub arc_length: T,
+    /// Area between the chord and the arc.
+    pub area: T,
+}
+
+/// The power series of `a - sin(a)`, including at most twelve correction terms.
+fn segment_series<T: Float>(a: T) -> T {
+    let q = a * a;
+    let mut t = a * q / T::from_u32(6);
+    let mut s = t;
+    for k in 1..=12 {
+        t = -t * q / T::from_u32((2 * k + 2) * (2 * k + 3));
+        s = s + t;
+        if t.abs() <= T::EPSILON * s.abs() {
+            break;
+        }
+    }
+    s
+}
+
+/// The segment factor, using the series below one radian.
+fn seg<T: Float>(a: T) -> T {
+    if a < T::ONE {
+        segment_series(a)
+    } else {
+        a - a.sin()
+    }
+}
+
+/// Completes the geometry and checks every result field for finiteness.
+fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
+    let arc_length = radius * angle;
+    let area = ((radius * seg(angle)) * radius) * T::HALF;
+    Ok(ArcSegment {
+        radius: finite(radius)?,
+        angle: finite(angle)?,
+        chord: finite(chord)?,
+        rise: finite(rise)?,
+        arc_length: finite(arc_length)?,
+        area: finite(area)?,
+    })
+}
+
+/// Computes a circular arc from its positive, finite `chord` and `rise`.
+///
+/// With `h = chord / 2`, the radius is `(h * (h / rise) + rise) / 2` and the
+/// angle is `4 * atan(rise / h)`. Arc length is `radius * angle`; segment area is
+/// `radius^2 * (angle - sin(angle)) / 2`, evaluated with a series below one radian.
+///
+/// # Errors
+///
+/// `InvalidInput` names `"chord"` or `"rise"` when it is not finite and greater
+/// than zero, checked in that order. `NotFinite` means a result field is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::arc::arc_from_chord_rise;
+/// let arc = arc_from_chord_rise(4.0_f64, 2.0).unwrap();
+/// assert!((arc.radius - 2.0).abs() < 1e-14);
+/// assert!((arc.angle - core::f64::consts::PI).abs() < 1e-14);
+/// ```
+pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
+    check_positive("chord", chord)?;
+    check_positive("rise", rise)?;
+    let h = chord * T::HALF;
+    let radius = (h * (h / rise) + rise) * T::HALF;
+    let angle = T::from_u32(4) * (rise / h).atan();
+    segment(radius, angle, chord, rise)
+}
+
+/// Computes a circular arc from a positive, finite `radius` and an `angle` in `(0, 2 pi)`.
+///
+/// The chord is `2 * radius * sin(angle / 2)` and the rise is
+/// `2 * radius * sin(angle / 4)^2`. Arc length is `radius * angle`; segment area is
+/// `radius^2 * (angle - sin(angle)) / 2`, evaluated with a series below one radian.
+/// Angles are finite radians and the upper bound is the floating-point type's `TAU`.
+///
+/// # Errors
+///
+/// `InvalidInput` names `"radius"` when it is not finite and greater than zero,
+/// or `"angle"` when it is not finite or outside `(0, 2 pi)`, checked in that order.
+/// `NotFinite` means a result field is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::arc::arc_from_radius_angle;
+/// let arc = arc_from_radius_angle(2.0_f64, core::f64::consts::PI).unwrap();
+/// assert!((arc.chord - 4.0).abs() < 1e-14);
+/// assert!((arc.rise - 2.0).abs() < 1e-14);
+/// ```
+pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error> {
+    check_positive("radius", radius)?;
+    check_finite("angle", angle)?;
+    if angle <= T::ZERO || angle >= T::TAU {
+        return Err(invalid("angle", "must be in (0, 2 pi)"));
+    }
+    let s4 = (angle * T::from_f64(0.25)).sin();
+    let chord = T::TWO * radius * (angle * T::HALF).sin();
+    let rise = T::TWO * radius * s4 * s4;
+    segment(radius, angle, chord, rise)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::segment_series;
+    use crate::float::Float;
+
+    #[test]
+    fn series_agrees_at_one() {
+        let a = 1.0_f64;
+        let direct = a - Float::sin(a);
+        assert!(Float::abs(segment_series(a) - direct) <= 8.0 * f64::EPSILON * direct);
+    }
+}
