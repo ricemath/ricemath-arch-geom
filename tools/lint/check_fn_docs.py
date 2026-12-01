@@ -14,8 +14,8 @@ import sys
 FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+\w+")
 RESULT = re.compile(r"->\s*(?:\w+\s*::\s*)*Result\s*<")
 TOKEN = re.compile(
-    r'//[^\n]*|/\*|\*/|(?:b|c)?r(?P<hashes>\#*)".*?"(?P=hashes)'
-    r'|(?:b|c)?"(?:\\.|[^"\\])*"|b?\'(?:\\.|[^\'\\\n])\'|[^/"\']+',
+    r'//[^\n]*|/\*|\*/|(?P<literal>(?:b|c)?r(?P<hashes>\#*)".*?"(?P=hashes)'
+    r'|(?:b|c)?"(?:\\.|[^"\\])*"|b?\'(?:\\.|[^\'\\\n])\')|[a-zA-Z_]\w*|.',
     re.DOTALL,
 )
 REQUIRED = ("Usage", "Examples", "See also")
@@ -29,10 +29,7 @@ def code_only(source: str) -> str:
         token = match.group()
         if token == "/*":
             depth += 1
-        hidden = depth > 0 or token.startswith(('//', '"', "'", 'b"', 'c"', 'r', 'br', 'cr'))
-        # A raw-string prefix only hides a token that actually contains its quote.
-        if depth == 0 and not token.startswith(("//", '"', "'")) and '"' not in token:
-            hidden = False
+        hidden = depth > 0 or token.startswith("//") or match.group("literal") is not None
         parts.append((match.start(), match.end(), hidden))
         if token == "*/" and depth:
             depth -= 1
@@ -47,7 +44,7 @@ def preceding_docs(source: str, code: str, start: int) -> list[str]:
     """Read attached line docs, skipping whitespace and balanced item attributes."""
     end = start
     while True:
-        end = len(code[:end].rstrip())
+        end = len(source[:end].rstrip())
         if not end or code[end - 1] != "]":
             break
         depth = 1
@@ -93,7 +90,7 @@ def check_source(source: str, label: str) -> list[str]:
     faults = []
     for match in FUNCTION.finditer(code):
         start = match.start()
-        signature = re.split(r"[{};]", code[match.end():], maxsplit=1)[0]
+        signature = re.split(r"[{}]", code[match.end():], maxsplit=1)[0]
         required = (*REQUIRED, "Errors") if RESULT.search(signature) else REQUIRED
         found = sections(preceding_docs(source, code, start))
         missing = [f"# {name}" for name in required if name not in found]
