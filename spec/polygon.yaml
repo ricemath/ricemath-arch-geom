@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: polygon
 module: polygon
-status: planned
+status: implemented
 row: POLYGON-TAKEOFF
 items: [polygon_props, polygon_volume_under_plane, PolygonProps]
 signatures: |

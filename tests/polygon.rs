@@ -61,7 +61,7 @@ fn close_to(got: f64, want: f64) {
     );
 }
 
-fn invalid_parts<T>(result: Result<T, Error>) -> (&'static str, &'static str) {
+fn invalid_parts<T: core::fmt::Debug>(result: Result<T, Error>) -> (&'static str, &'static str) {
     match result {
         Err(Error::InvalidInput { name, reason }) => (name, reason),
         other => panic!("expected InvalidInput, got {other:?}"),
@@ -151,6 +151,15 @@ fn flat_plane_volume_is_area_times_height() {
 
 #[test]
 fn bad_inputs_are_invalid() {
+    let none: [[f64; 2]; 0] = [];
+    assert_eq!(
+        invalid_parts(polygon_props(&none)),
+        ("vertices", "needs at least 3 vertices")
+    );
+    assert_eq!(
+        invalid_parts(polygon_props(&[[0.0_f64, 0.0]])),
+        ("vertices", "needs at least 3 vertices")
+    );
     let two = [[0.0_f64, 0.0], [1.0, 1.0]];
     assert_eq!(
         invalid_parts(polygon_props(&two)),
@@ -184,7 +193,11 @@ fn bad_inputs_are_invalid() {
         ("vertices", "has zero area")
     );
     assert_eq!(
-        invalid_parts(polygon_props(&[[0.0_f64, 0.0], [f64::INFINITY, 0.0], [0.0, 1.0]])),
+        invalid_parts(polygon_props(&[
+            [0.0_f64, 0.0],
+            [f64::INFINITY, 0.0],
+            [0.0, 1.0]
+        ])),
         ("vertices", "must be finite")
     );
     assert_eq!(
