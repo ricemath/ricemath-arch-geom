@@ -4,7 +4,7 @@
 mod common;
 
 use common::Case;
-use ricemath_arch_geom::ramp::{ramp_check, ramp_layout, RampCheck, RampLayout};
+use ricemath_arch_geom::ramp::{RampCheck, RampLayout, ramp_check, ramp_layout};
 use ricemath_arch_geom::{Error, Float};
 
 /// One `ramp_layout` row: `args` = `total_rise,max_slope,max_run_rise,landing`.
@@ -22,7 +22,12 @@ fn layout<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 
 /// One `ramp_check` row: `args` = `rise,run,max_slope,max_run_rise`.
 fn check<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let r: RampCheck = ramp_check(c.arg(0), c.arg(1), c.arg(2), c.arg(3))?;
+    let r: RampCheck = ramp_check(
+        c.arg::<T>(0),
+        c.arg::<T>(1),
+        c.arg::<T>(2),
+        c.arg::<T>(3),
+    )?;
     Ok(vec![
         T::from_u32(u32::from(r.slope_ok)),
         T::from_u32(u32::from(r.rise_ok)),
@@ -99,7 +104,10 @@ fn total_length_with_no_landing_is_the_rise_over_the_slope() {
 fn layout_rejects_bad_inputs() {
     assert!(matches!(
         ramp_layout(1.0_f64, 0.1, 1.0, -1.0),
-        Err(Error::InvalidInput { name: "landing", .. })
+        Err(Error::InvalidInput {
+            name: "landing",
+            ..
+        })
     ));
     assert!(matches!(
         ramp_layout(1.0_f64, 0.0, 1.0, 0.0),
@@ -134,7 +142,10 @@ fn check_compares_the_slope_and_the_rise() {
     ];
     for (rise, run, max_slope, max_run_rise, slope_ok, rise_ok) in rows {
         let got = ramp_check(rise, run, max_slope, max_run_rise).unwrap();
-        assert_eq!((got.slope_ok, got.rise_ok, got.all_ok()), (slope_ok, rise_ok, slope_ok && rise_ok));
+        assert_eq!(
+            (got.slope_ok, got.rise_ok, got.all_ok()),
+            (slope_ok, rise_ok, slope_ok && rise_ok)
+        );
     }
 }
 

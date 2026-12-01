@@ -93,10 +93,7 @@ pub fn ramp_layout<T: Float>(
     check_nonnegative("landing", landing)?;
     let n = (total_rise / max_run_rise).ceil().max(T::ONE);
     let Some(runs) = n.to_count() else {
-        return Err(invalid(
-            "max_run_rise",
-            "gives more than 16 777 216 runs",
-        ));
+        return Err(invalid("max_run_rise", "gives more than 16 777 216 runs"));
     };
     let run_rise = finite(total_rise / n)?;
     let run_length = finite(run_rise / max_slope)?;
@@ -134,7 +131,12 @@ pub fn ramp_layout<T: Float>(
 /// assert!(!steep.slope_ok);
 /// assert!(steep.rise_ok);
 /// ```
-pub fn ramp_check<T: Float>(rise: T, run: T, max_slope: T, max_run_rise: T) -> Result<RampCheck, Error> {
+pub fn ramp_check<T: Float>(
+    rise: T,
+    run: T,
+    max_slope: T,
+    max_run_rise: T,
+) -> Result<RampCheck, Error> {
     check_positive("rise", rise)?;
     check_positive("run", run)?;
     check_positive("max_slope", max_slope)?;
