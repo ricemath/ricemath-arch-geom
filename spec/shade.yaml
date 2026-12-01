@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: shade
 module: shade
-status: planned
+status: implemented
 row: SUN-SHADING
 items: [shadow_angles, overhang_shade, overhang_projection, fin_shade, ShadowAngles]
 signatures: |
