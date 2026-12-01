@@ -48,7 +48,13 @@ All inputs must be finite.
 use ricemath_arch_geom::{Error, overhang_projection};
 
 let err = overhang_projection(0.0_f64, 2.0, 0.0, 0.5).unwrap_err();
-assert!(matches!(err, Error::InvalidInput { name: "vertical_angle", .. }));
+assert!(matches!(
+    err,
+    Error::InvalidInput {
+        name: "vertical_angle",
+        ..
+    }
+));
 ```
 
 The first invalid argument is named. An overflowing projection gives `NotFinite`.

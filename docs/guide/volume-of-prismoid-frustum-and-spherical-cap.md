@@ -6,8 +6,10 @@ These functions use elementary solid geometry; choose the formula that matches t
 ## Compute volume from end sections or radii
 
 ```rust
-use ricemath_arch_geom::{average_end_area_volume, cone_frustum_volume, frustum_volume,
-    prismoidal_volume, spherical_cap_volume};
+use ricemath_arch_geom::{
+    average_end_area_volume, cone_frustum_volume, frustum_volume, prismoidal_volume,
+    spherical_cap_volume,
+};
 
 // Areas in m2, lengths in m: results in m3.
 let prism = prismoidal_volume(4.0_f64, 4.0, 4.0, 3.0).unwrap();
