@@ -1,90 +1,139 @@
-# ricemath-arch-geom
+# ricemath-arch-geom: roof pitch, stairs, ramps, polygon area and shading geometry in Rust
 
-Architectural geometry in Rust for `f32` and `f64`: roof pitch, slope factor and rafter length, hips and
-valleys of roofs, the area of a roof plane and a gable end, the layout of straight stairs and ramps with
-checks against limits that the caller gives, polygon area takeoffs (area, perimeter, centroid, the volume
-under a sloped plane), volumes of prismoids, frustums and spherical caps, the shadow angles of the sun on
-a wall with the shade of overhangs and fins, and circular arcs from a chord and a rise. No allocation,
-`no_std`, no unsafe code, results bit-identical on every platform (all transcendental math through
-`libm`).
+This crate computes roof pitch and rafter length, stair and ramp layouts, polygon area (shoelace
+formula), frustum and prismoidal volume, sun shadow angles and circular arc radius for engineers,
+architects and scientists, in `f32` and `f64`.
 
-## Status: release 0.1 ready for the owner
+It is a library of pure geometry, not a code-compliance tool. It holds no limit, factor, table or
+clause of a building code or a design standard. A check compares with the limits that you give.
+Check every result that a design depends on.
 
-Release 0.1.0 is ready for the owner to publish. Nothing is on crates.io yet;
-`publish = false` remains set. See the [release checklist](docs/release-checklist-0.1.md).
+## What you can compute
 
-Every function is checked against an mpmath oracle at 60 digits with a second, independent mpmath route
-(for example Green's theorem by quadrature along each polygon edge, the plane normals of a roof, the sun
-vector and the wall normal), with bounds of a few units of rounding measured with a float mirror of the
-stated method, and against numpy float64 values as a coarse check.
+- [Roof pitch angle, slope factor and rafter length](docs/guide/roof-pitch-and-rafter-length.md)
+- [Stair rise, run and tread layout, with the 2R + T step sum (Blondel)](docs/guide/stair-rise-run-and-tread-layout.md)
+- [Ramp slope, run length and landings](docs/guide/ramp-slope-and-landing-layout.md)
+- [Polygon area, perimeter and centroid (shoelace formula), and volume under a sloped plane](docs/guide/polygon-area-perimeter-and-centroid.md)
+- [Volume of a prismoid, average end area, pyramid frustum, cone frustum and spherical cap](docs/guide/volume-of-prismoid-frustum-and-spherical-cap.md)
+- [Hip and valley length, roof surface area and gable end area](docs/guide/hip-and-valley-length-and-roof-area.md)
+- [Sun shadow angles, overhang shading and fin shading](docs/guide/sun-shadow-angles-overhang-and-fin-shading.md)
+- [Circular arc radius from chord and rise, arc length and segment area](docs/guide/circular-arc-radius-from-chord-and-rise.md)
+
+## Add the crate to a Rust project
+
+Release 0.1.0 is not on crates.io yet (`publish = false` is set; see the
+[release checklist](docs/release-checklist-0.1.md)). After the release, the dependency line is:
+
+```toml
+[dependencies]
+ricemath-arch-geom = "0.1"
+```
+
+Until then, use a local checkout: `ricemath-arch-geom = { path = "../ricemath-arch-geom" }`
+(change the path to the folder of your checkout). The Rust import name is `ricemath_arch_geom`.
+The minimum Rust version declared in `Cargo.toml` is 1.85.
+
+## Compute roof pitch angle and rafter length
 
 ```rust
 use ricemath_arch_geom::{pitch_angle, rafter_length};
 
-// A 6 in 12 roof (pitch 0.5) over a horizontal run of 12: 26.57 degrees, rafter 13.42.
-let a = pitch_angle(6.0_f64, 12.0).unwrap();
-assert!((a.to_degrees() - 26.565_051_177_077_99).abs() < 1e-12);
-let l = rafter_length(12.0_f64, 0.5).unwrap();
-assert!((l - 13.416_407_864_998_739).abs() < 1e-13);
+// Rise 6 over run 12: the pitch (rise / run) is 0.5.
+let angle = pitch_angle(6.0_f64, 12.0).unwrap();
+let degrees = angle.to_degrees();
+assert!((degrees - 26.565_051_177_077_99).abs() < 1e-12);
+// Common rafter over a horizontal run of 12, in the same length unit.
+let rafter = rafter_length(12.0_f64, 0.5).unwrap();
+assert!((rafter - 13.416_407_864_998_739).abs() < 1e-13);
 ```
+
+## Find a function by quantity
+
+The crate is unit-neutral. Give every length in one unit, written `L` below. Areas are `L^2` and
+volumes are `L^3`. Angles are in radians (`rad`). A pitch or slope is the ratio rise / run (no
+unit). Every function returns `Result<_, Error>`; the table names the value inside `Ok`. All 24
+public functions at the crate root are listed.
+
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `pitch_angle` | roof slope angle (rad) | rise (L), run (L) | `atan2(rise, run)`; rise >= 0, run > 0 |
+| `pitch_from_angle` | pitch (ratio) | angle (rad) | `tan(angle)`; angle in [0, pi/2) |
+| `slope_factor` | slope factor (ratio) | pitch (ratio) | `sqrt(1 + p^2)`; pitch >= 0 |
+| `rafter_length` | common rafter length (L) | run (L), pitch (ratio) | overhang and ridge board are not included |
+| `stair_layout` | `StairLayout`: risers, treads (counts), riser, total run, nosing line, 2R + T (L), angle (rad) | total rise, largest riser, tread (L) | straight flight with equal risers; at most 2^24 risers |
+| `stair_check` | `StairCheck`: riser, tread and 2R + T flags | riser, tread (L), `StairLimits` (L) | inclusive limits that you give |
+| `ramp_layout` | `RampLayout`: runs (count), run rise, run length, slope length, total length (L), angle (rad) | total rise (L), largest slope (ratio), largest run rise (L), landing (L) | equal runs, level landings between runs; at most 2^24 runs |
+| `ramp_check` | `RampCheck`: slope and rise flags | rise, run (L), largest slope (ratio), largest run rise (L) | a limit met exactly passes |
+| `polygon_props` | `PolygonProps`: area, signed area (L^2), perimeter, centroid x and y (L) | vertices `[x, y]` (L) | shoelace formula; simple polygon, either direction |
+| `polygon_volume_under_plane` | volume (L^3) | vertices (L), `z0` (L), `gx`, `gy` (ratio) | plane `z = z0 + gx x + gy y`; negative where the plane is below 0 |
+| `prismoidal_volume` | volume (L^3) | end, mid and end areas (L^2), length (L) | prismoidal formula |
+| `average_end_area_volume` | volume (L^3) | two end areas (L^2), length (L) | average end area method for earthwork |
+| `frustum_volume` | volume (L^3) | two parallel areas (L^2), height (L) | pyramid frustum; one area 0 gives a pyramid |
+| `cone_frustum_volume` | volume (L^3) | two radii (L), height (L) | truncated cone; one radius 0 gives a cone |
+| `spherical_cap_volume` | volume (L^3) | sphere radius (L), cap height (L) | height in [0, 2 radius] |
+| `hip_valley` | `HipValley`: plan length, true length (L), pitch (ratio), plan angle, dihedral (rad) | rise (L), two pitches (ratio) | two roof planes over a square corner; dihedral is the angle between the plane normals |
+| `roof_surface_area` | sloped roof area (L^2) | plan area (L^2), pitch (ratio) | plan area times the slope factor |
+| `gable_end_area` | gable triangle area (L^2) | span (L), pitch (ratio) | symmetric roof |
+| `shadow_angles` | `ShadowAngles`: horizontal and vertical shadow angle (rad), facing flag | sun altitude, sun azimuth, wall azimuth (rad) | you supply the sun position; the wall azimuth is of the outward normal |
+| `overhang_shade` | shaded fraction of window height (0 to 1) | projection, gap, height (L), vertical shadow angle (rad) | infinitely long overhang |
+| `overhang_projection` | overhang projection (L) | gap, height (L), vertical shadow angle (rad), fraction (0 to 1) | projection for a wanted shaded fraction |
+| `fin_shade` | shaded fraction of window width (0 to 1) | projection, gap, width (L), horizontal shadow angle (rad) | infinitely tall fin on the sun side |
+| `arc_from_chord_rise` | `ArcSegment`: radius, chord, rise, arc length (L), central angle (rad), segment area (L^2) | chord, rise (L) | minor and major arcs |
+| `arc_from_radius_angle` | `ArcSegment`: the same six fields | radius (L), central angle (rad) | angle in (0, 2 pi) |
+
+The root also exports the result and limit structs named above, the `Error` type, the sealed
+`Float` trait and the `VERSION` string.
+
+## Handle errors, f32, f64 and no_std
+
+`Error::InvalidInput { name, reason }` means an input is NaN, infinite or outside its range.
+Inputs are checked first, and `name` is the first one that fails; a polygon outline is reported as
+`"vertices"` (fewer than 3, not finite, or zero area). A stair or ramp count above 2^24 names
+`"max_riser"` or `"max_run_rise"`. `Error::NotFinite` means the inputs are valid but a result
+overflows the type. `Error` is `#[non_exhaustive]`. A self-crossing polygon is not detected.
+
+Each function takes `f32` or `f64` through the sealed `Float` trait:
 
 ```rust
-use ricemath_arch_geom::{polygon_props, stair_layout};
+use ricemath_arch_geom::{Error, rafter_length, slope_factor};
 
-// Arbitrary geometry inputs, all lengths in one unit.
-let flight = stair_layout(3.0_f64, 0.25, 0.5).unwrap();
-assert_eq!(flight.risers, 12);
-assert_eq!(flight.treads, 11);
-let footprint = polygon_props(&[
-    [0.0_f64, 0.0], [2.0, 0.0], [2.0, flight.total_run], [0.0, flight.total_run],
-]).unwrap();
-assert!((footprint.area - 11.0).abs() < 1e-12);
+let bad = rafter_length(0.0_f64, 0.5);
+assert!(matches!(bad, Err(Error::InvalidInput { name: "run", .. })));
+assert_eq!(rafter_length(1e30_f32, 1e10), Err(Error::NotFinite));
+let factor = slope_factor(0.75_f32).unwrap();
+assert!((factor - 1.25).abs() <= 2.0 * f32::EPSILON);
 ```
 
-The crate is unit-neutral: the caller gives every length in one unit and gets areas and volumes in that
-unit squared and cubed; angles are in radians; a pitch is rise / run.
+For `no_std`, turn off the default feature `std`:
+`ricemath-arch-geom = { version = "0.1", default-features = false }`. The crate does not allocate
+and has no unsafe code. Its one dependency is `libm`, which does all transcendental math, so
+results are bit-identical on every platform.
 
-This crate is a calculation library of pure geometry, not a code-compliance tool. It holds no limit,
-factor, table or clause of a building code or a design standard: a check compares with the limits that
-the caller gives. Check every result that a design depends on.
+## How accuracy is validated
 
-## Functions
+Route O is an mpmath oracle at 60 digits; the generator cross-checks it with a second mpmath
+route S. Route X is numpy and math float64 (a coarse check); route P is property tests.
+[`docs/validation-report.json`](docs/validation-report.json) covers 24 functions with 731 `f64` and
+703 `f32` fixture rows. Its largest route O error is 15.01 (`f64`) and 17.63 (`f32`), both for
+`shadow_angles`, and at most 1.582 for the other functions, in units of `EPSILON * scale` of each
+row. These are maxima over the fixture rows, not bounds for every input; counts and flags are exact.
 
-All inputs are finite. Ranges summarize `spec/*.yaml`; see the API docs for argument details.
-Overflow gives `Error::NotFinite`, including the tested `f32` overflow cases.
-The last two columns copy the largest route O errors from
-[`docs/validation-report.json`](docs/validation-report.json), in units of each fixture row's
-`EPSILON * scale`: `abs(result - oracle) / (EPSILON * scale)`. These are measured fixture
-maxima, not bounds for every input. Counts and flags are exact. The `StairCheck::all_ok`
-and `RampCheck::all_ok` methods combine their check flags.
+## Citations and licence
 
-| Function | What it gives | Stated range (short form) | Route O f64 | Route O f32 |
-|---|---|---|---:|---:|
-| `pitch_angle` | Angle of a roof pitch | rise >= 0; run > 0 | 7.517e-01 | 5.659e-01 |
-| `pitch_from_angle` | Pitch of an angle | angle in [0, pi/2) | 5.000e-01 | 4.328e-01 |
-| `slope_factor` | Slope factor | pitch >= 0 | 9.965e-01 | 2.793e-01 |
-| `rafter_length` | Common rafter length | run > 0; pitch >= 0 | 5.060e-01 | 4.213e-01 |
-| `stair_layout` | Straight flight layout from total rise | lengths > 0; at most 2^24 risers | 8.503e-01 | 5.427e-01 |
-| `stair_check` | Riser, tread and 2R + T checks against caller limits | lengths > 0; limits >= 0, min <= max | 0.000e+00 | 0.000e+00 |
-| `ramp_layout` | Equal ramp runs with landings | lengths, slope > 0; landing >= 0; at most 2^24 runs | 8.523e-01 | 6.377e-01 |
-| `ramp_check` | Run slope and rise checks against caller limits | lengths, slope > 0 | 0.000e+00 | 0.000e+00 |
-| `polygon_props` | Area, signed area, perimeter and centroid | simple polygon; at least 3 finite vertices; nonzero area; either orientation | 1.212e+00 | 6.171e-01 |
-| `polygon_volume_under_plane` | Volume under a sloped plane over a polygon | same polygon range; finite plane coefficients | 9.127e-01 | 4.944e-01 |
-| `prismoidal_volume` | Prismoid volume | areas >= 0; length > 0 | 0.000e+00 | 1.684e-01 |
-| `average_end_area_volume` | Average end area volume | areas >= 0; length > 0 | 6.944e-01 | 1.250e-01 |
-| `frustum_volume` | Pyramid frustum volume | areas >= 0; height > 0 | 5.082e-01 | 2.403e-01 |
-| `cone_frustum_volume` | Cone frustum volume | radii >= 0; height > 0 | 1.091e+00 | 1.052e+00 |
-| `spherical_cap_volume` | Spherical cap volume | radius > 0; height in [0, 2 radius] | 1.078e+00 | 6.460e-01 |
-| `hip_valley` | Hip or valley lengths, pitch, plan angle and dihedral over a square corner | rise and both pitches > 0 | 9.549e-01 | 8.591e-01 |
-| `roof_surface_area` | Area of a roof plane | plan area > 0; pitch >= 0 | 9.541e-01 | 2.731e-01 |
-| `gable_end_area` | Gable end area | span > 0; pitch >= 0 | 0.000e+00 | 5.144e-01 |
-| `shadow_angles` | Horizontal and vertical shadow angles of the sun on a wall | altitude in [-pi/2, pi/2]; azimuths in [-2 pi, 2 pi] | 1.501e+01 | 1.763e+01 |
-| `overhang_shade` | Window height fraction shaded by an overhang | lengths > 0; gap >= 0; angle in [0, pi/2) | 8.634e-01 | 7.790e-01 |
-| `overhang_projection` | Projection for a requested shaded fraction | height > 0; gap >= 0; angle in (0, pi/2); fraction in [0, 1] | 8.652e-01 | 4.078e-01 |
-| `fin_shade` | Window width fraction shaded by a fin | lengths > 0; gap >= 0; absolute angle < pi/2 | 5.393e-01 | 2.677e-01 |
-| `arc_from_chord_rise` | Radius, angle, chord, rise, arc length and segment area from chord and rise | chord, rise > 0; minor and major arcs | 1.482e+00 | 1.429e+00 |
-| `arc_from_radius_angle` | Radius, angle, chord, rise, arc length and segment area from radius and angle | radius > 0; angle in (0, 2 pi) | 1.582e+00 | 1.482e+00 |
+The sources below are those that `spec/*.yaml` cites. No source text was read, so each has the read
+state `none`.
 
-## Licence
+| Subject or source | Used for | Locator | Read |
+|---|---|---|---|
+| Roof framing geometry (pitch, slope factor, common rafter), as in carpentry and building construction texts | pitch and rafter | missing | none |
+| Roof framing geometry of hips and valleys, as in carpentry texts | roof functions, written from the plane equations | missing | none |
+| Stair geometry (riser and tread, the 2R + T step rule attributed to Blondel), as in architectural texts | stairs | missing | none |
+| Ramp geometry (slope, runs and landings), as in architectural texts | ramps | missing | none |
+| Green's theorem and the shoelace (surveyor's) formula | polygons | missing | none |
+| Elementary plane and solid geometry and trigonometry (textbook relations) | volumes and arcs | missing | none |
+| Shadow angle geometry of overhangs and fins (horizontal and vertical shadow angles), as in building physics and architectural texts | shading | missing | none |
+| mpmath 1.4.1 (BSD-3-Clause) | route O and S values only | called, source not read | none |
+| numpy 2.5.5 (BSD-3-Clause) | route X values and the float mirror only | called, source not read | none |
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+Licence: MIT OR Apache-2.0. See [`NOTICE`](NOTICE) for the third-party material used to design and
+check the crate.
