@@ -22,12 +22,7 @@ fn layout<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 
 /// One `ramp_check` row: `args` = `rise,run,max_slope,max_run_rise`.
 fn check<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let r: RampCheck = ramp_check(
-        c.arg::<T>(0),
-        c.arg::<T>(1),
-        c.arg::<T>(2),
-        c.arg::<T>(3),
-    )?;
+    let r: RampCheck = ramp_check(c.arg::<T>(0), c.arg::<T>(1), c.arg::<T>(2), c.arg::<T>(3))?;
     Ok(vec![
         T::from_u32(u32::from(r.slope_ok)),
         T::from_u32(u32::from(r.rise_ok)),
