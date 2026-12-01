@@ -43,7 +43,13 @@ All inputs must be finite.
 use ricemath_arch_geom::{Error, hip_valley, roof_surface_area};
 
 let err = hip_valley(3.0_f64, 0.0, 0.5).unwrap_err();
-assert!(matches!(err, Error::InvalidInput { name: "pitch_a", .. }));
+assert!(matches!(
+    err,
+    Error::InvalidInput {
+        name: "pitch_a",
+        ..
+    }
+));
 assert_eq!(roof_surface_area(12.0_f64, 0.0).unwrap(), 12.0);
 ```
 
