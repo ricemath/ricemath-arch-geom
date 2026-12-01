@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: pitch
+module: pitch
+status: implemented
+row: seed
+items: [pitch_angle, pitch_from_angle, slope_factor, rafter_length]
+signatures: |
+  pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error>
+  pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error>
+  pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error>
+  pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error>
+summary: "the angle of a roof pitch, the pitch of an angle, the slope factor and the common rafter length"
+fixture: cases.tsv pitch_angle
+formula: "angle = atan2(rise, run); pitch = tan(angle); factor = sqrt(1 + p^2); rafter = run sqrt(1 + p^2)"
+range_note: "rise, pitch finite and >= 0; run finite and > 0; angle in [0, pi/2); f32 overflow gives NotFinite (tested)"
+citations:
+  - source: "Roof framing geometry (pitch, slope factor, common rafter), as in carpentry and building construction texts (not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: asin(rise / hypot), sin / cos, 1 / cos(atan p), the distance of the end points); bound k * eps * |o|"
+    test: tests/pitch.rs
+  - route: X
+    what: "numpy and math float64 of the closed forms, the x column"
+    test: tests/pitch.rs
+  - route: P
+    what: "atan2 and tan are inverse; 3-4-5 rafter; the input errors (src/pitch.rs unit tests)"
+    test: tests/pitch.rs
+types: [f32, f64]

@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: volume
+module: volume
+status: planned
+row: VOLUME-TAKEOFF
+items: [prismoidal_volume, average_end_area_volume, frustum_volume, cone_frustum_volume, spherical_cap_volume]
+signatures: |
+  pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error>
+  pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error>
+  pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error>
+  pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error>
+  pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error>
+summary: "volumes of prismoids, average end areas, pyramid and cone frustums and spherical caps"
+fixture: cases.tsv prismoidal_volume
+formula: "L (A1 + 4 Am + A2) / 6; L (A1 + A2) / 2; h (A1 + A2 + sqrt(A1 A2)) / 3; pi h (r1^2 + r1 r2 + r2^2) / 3; pi h^2 (3 r - h) / 3"
+range_note: "areas and radii finite and >= 0; lengths finite and > 0; cap height in [0, 2 r]; f32 overflow gives NotFinite (tested)"
+citations:
+  - source: "Elementary plane and solid geometry and trigonometry (textbook relations; no book was read for the seed)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: mpmath.quad of the cross-section area along the solid); bound k * eps * |o|"
+    test: tests/volume.rs
+  - route: X
+    what: "math float64 of the closed forms, the x column"
+    test: tests/volume.rs
+  - route: P
+    what: "a prism (equal areas) for all formulas; a pyramid is a frustum with a2 = 0; the hemisphere is half the sphere; the input errors"
+    test: tests/volume.rs
+types: [f32, f64]

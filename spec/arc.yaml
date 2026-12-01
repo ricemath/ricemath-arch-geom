@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: arc
+module: arc
+status: planned
+row: ARC-SEGMENT
+items: [arc_from_chord_rise, arc_from_radius_angle, ArcSegment]
+signatures: |
+  pub struct ArcSegment<T> { pub radius: T, pub angle: T, pub chord: T, pub rise: T, pub arc_length: T, pub area: T }
+  pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
+  pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
+summary: "radius, central angle, chord, rise, arc length and segment area of a circular arc from a chord and a rise or a radius and an angle"
+fixture: cases.tsv arc_from_chord_rise
+formula: "tan(angle / 4) = 2 h / c; R = (c^2 / 4 + h^2) / (2 h); c = 2 R sin(angle / 2); h = 2 R sin^2(angle / 4); s = R angle; A = R^2 (angle - sin angle) / 2 (series below 1)"
+range_note: "chord, rise, radius finite and > 0; angle in (0, 2 pi); tiny rise (series), semicircle and more tested; f32 overflow gives NotFinite"
+citations:
+  - source: "Elementary plane and solid geometry and trigonometry (textbook relations; no book was read for the seed)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (area at 120) of the closed forms (route S: the angle by acos, the area by mpmath.quad of the segment height); bound k * eps * |o|"
+    test: tests/arc.rs
+  - route: X
+    what: "math float64 of the plain forms (angle - sin angle without the series: dropped where it cancels)"
+    test: tests/arc.rs
+  - route: P
+    what: "arc_from_radius_angle of the result of arc_from_chord_rise gives the chord and rise back; a semicircle has the area pi R^2 / 2; the input errors"
+    test: tests/arc.rs
+types: [f32, f64]

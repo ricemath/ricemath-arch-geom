@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: stair
+module: stair
+status: planned
+row: STAIR-LAYOUT-AND-CHECK
+items: [stair_layout, stair_check, StairLayout, StairLimits, StairCheck]
+signatures: |
+  pub struct StairLayout<T> { pub risers: u32, pub riser: T, pub treads: u32, pub total_run: T, pub angle: T, pub nosing_line: T, pub step_sum: T }
+  pub struct StairLimits<T> { pub riser_min: T, pub riser_max: T, pub tread_min: T, pub tread_max: T, pub step_sum_min: T, pub step_sum_max: T }
+  pub struct StairCheck { pub riser_ok: bool, pub tread_ok: bool, pub step_sum_ok: bool }
+  pub fn stair_layout<T: Float>(total_rise: T, max_riser: T, tread: T) -> Result<StairLayout<T>, Error>
+  pub fn stair_check<T: Float>(riser: T, tread: T, limits: &StairLimits<T>) -> Result<StairCheck, Error>
+summary: "the layout of a straight flight from the total rise, and a check of riser, tread and 2R + T against limits of the caller"
+fixture: cases.tsv stair_layout
+formula: "n = max(ceil(H / Rmax), 1); R = H / n; treads n - 1; run (n - 1) T; angle atan2(R, T); nosing line (n - 1) hypot(R, T); 2 R + T; checks inclusive"
+range_note: "all lengths finite and > 0; limits finite and >= 0 with min <= max; at most 2^24 risers; no limit value is built in (D13)"
+citations:
+  - source: "Stair geometry (riser and tread, the 2R + T step rule attributed to Blondel), as in architectural texts (not read); the range is an input of the caller"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the count by a search from below, the angle by asin, the nosing line from its end points); counts and flags exact; bound k * eps * |o|"
+    test: tests/stair.rs
+  - route: X
+    what: "math float64 of the plain forms, the x column"
+    test: tests/stair.rs
+  - route: P
+    what: "risers * riser = total rise; treads = risers - 1; all_ok is the three flags together; the input errors"
+    test: tests/stair.rs
+types: [f32, f64]

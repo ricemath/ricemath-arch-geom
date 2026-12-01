@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: ramp
+module: ramp
+status: planned
+row: RAMP-LAYOUT-AND-CHECK
+items: [ramp_layout, ramp_check, RampLayout, RampCheck]
+signatures: |
+  pub struct RampLayout<T> { pub runs: u32, pub run_rise: T, pub run_length: T, pub slope_length: T, pub total_length: T, pub angle: T }
+  pub struct RampCheck { pub slope_ok: bool, pub rise_ok: bool }
+  pub fn ramp_layout<T: Float>(total_rise: T, max_slope: T, max_run_rise: T, landing: T) -> Result<RampLayout<T>, Error>
+  pub fn ramp_check<T: Float>(rise: T, run: T, max_slope: T, max_run_rise: T) -> Result<RampCheck, Error>
+summary: "the layout of a ramp in equal runs with landings, and a check of a run against a slope and a rise of the caller"
+fixture: cases.tsv ramp_layout
+formula: "n = max(ceil(H / hmax), 1); h = H / n; run = h / s; slope length hypot(run, h); total n run + (n - 1) landing; angle atan(s); checks rise / run <= s, rise <= hmax"
+range_note: "lengths and slope finite and > 0; landing finite and >= 0; at most 2^24 runs; no limit value is built in (D13)"
+citations:
+  - source: "Ramp geometry (slope, runs and landings), as in architectural texts (not read); the limits are inputs of the caller"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (route S: the count by search, the slope length by sec(atan s), the angle by asin); counts and flags exact; bound k * eps * |o|"
+    test: tests/ramp.rs
+  - route: X
+    what: "math float64 of the plain forms, the x column"
+    test: tests/ramp.rs
+  - route: P
+    what: "runs * run_rise = total rise; slope_length^2 = run^2 + rise^2; the input errors"
+    test: tests/ramp.rs
+types: [f32, f64]

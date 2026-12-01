@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-arch-geom"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Architectural geometry for f32 and f64: roof pitch and rafters, hips and valleys, stair and ramp layouts with checks against caller limits, polygon area takeoffs, volumes of prismoids, frustums and caps, sun-shading angles of overhangs and fins, and circular arcs; pure geometry, no building-code limits, no allocation, no_std."

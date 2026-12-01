@@ -1,0 +1,36 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: roof
+module: roof
+status: planned
+row: ROOF-HIP-VALLEY
+items: [hip_valley, roof_surface_area, gable_end_area, HipValley]
+signatures: |
+  pub struct HipValley<T> { pub plan_length: T, pub length: T, pub pitch: T, pub plan_angle: T, pub dihedral: T }
+  pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error>
+  pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error>
+  pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error>
+summary: "the hip or valley of two roof planes over a square corner (lengths, pitch, plan angle, dihedral), the area of a roof plane, the gable end area"
+fixture: cases.tsv hip_valley
+formula: "ra = H / pa, rb = H / pb; plan = hypot(ra, rb); length = hypot(plan, H); pitch H / plan; plan angle atan2(pb, pa); dihedral atan(sqrt(pa^2 + pb^2 + pa^2 pb^2)); area A sqrt(1 + p^2); gable s^2 p / 4"
+range_note: "rise, pitches of hip_valley, plan area, span finite and > 0; other pitches finite and >= 0; f32 overflow gives NotFinite (tested)"
+citations:
+  - source: "Roof framing geometry of hips and valleys, as in carpentry texts (not read); written from the plane equations z = pa y and z = pb x"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the closed forms (route S: the plane normals, their cross product and the angle by acos); bound k * eps * |o|"
+    test: tests/roof.rs
+  - route: X
+    what: "math float64 of the plain forms (atan of the ratio, acos of the normal product)"
+    test: tests/roof.rs
+  - route: P
+    what: "equal pitches give the plan angle pi/4 and length sqrt(2 + p^2) H / p; swapping the pitches gives pi/2 - plan angle; the input errors"
+    test: tests/roof.rs
+types: [f32, f64]
