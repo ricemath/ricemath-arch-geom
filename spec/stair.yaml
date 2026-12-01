@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: stair
 module: stair
-status: planned
+status: implemented
 row: STAIR-LAYOUT-AND-CHECK
 items: [stair_layout, stair_check, StairLayout, StairLimits, StairCheck]
 signatures: |
