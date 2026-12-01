@@ -36,8 +36,9 @@ use crate::float::Float;
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"a1"`, `"am"` or `"a2"` when that area is not finite and >= 0; `"length"`
-/// when the length is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"a1"`, `"am"` or `"a2"` for a nonfinite or negative
+/// area, or `"length"` for a nonfinite or nonpositive length. [`Error::NotFinite`]
+/// means intermediate or final arithmetic produced a nonfinite volume.
 ///
 /// # Examples
 ///
@@ -77,8 +78,9 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"a1"` or `"a2"` when that area is not finite and >= 0; `"length"` when the
-/// length is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"a1"` or `"a2"` for a nonfinite or negative area,
+/// or `"length"` for a nonfinite or nonpositive length. [`Error::NotFinite`] means
+/// intermediate or final arithmetic produced a nonfinite volume.
 ///
 /// # Examples
 ///
@@ -118,8 +120,9 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"a1"` or `"a2"` when that area is not finite and >= 0; `"height"` when the
-/// height is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"a1"` or `"a2"` for a nonfinite or negative area,
+/// or `"height"` for a nonfinite or nonpositive height. [`Error::NotFinite`] means
+/// intermediate or final arithmetic produced a nonfinite volume.
 ///
 /// # Examples
 ///
@@ -157,8 +160,9 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"r1"` or `"r2"` when that radius is not finite and >= 0; `"height"` when
-/// the height is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"r1"` or `"r2"` for a nonfinite or negative radius,
+/// or `"height"` for a nonfinite or nonpositive height. [`Error::NotFinite`] means
+/// intermediate or final arithmetic produced a nonfinite volume.
 ///
 /// # Examples
 ///
@@ -199,9 +203,9 @@ pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error
 ///
 /// # Errors
 ///
-/// `InvalidInput` `"radius"` when the radius is not finite and > 0; `"height"` when the height
-/// is not finite (`"must be finite"`) or is outside `[0, 2 radius]` (`"must be in [0, 2 radius]"`);
-/// `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"radius"` for a nonfinite or nonpositive sphere
+/// radius, or `"height"` for a nonfinite height or one outside `[0, 2 * radius]`.
+/// [`Error::NotFinite`] means intermediate or final arithmetic produced a nonfinite volume.
 ///
 /// # Examples
 ///
