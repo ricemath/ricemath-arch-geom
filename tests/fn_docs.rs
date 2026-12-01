@@ -8,7 +8,7 @@ use common::Case;
 use ricemath_arch_geom::{Error, Float, ramp_check};
 
 fn check<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    let result = ramp_check(c.arg(0), c.arg(1), c.arg(2), c.arg(3))?;
+    let result = ramp_check::<T>(c.arg(0), c.arg(1), c.arg(2), c.arg(3))?;
     Ok(vec![
         T::from_u32(u32::from(result.slope_ok)),
         T::from_u32(u32::from(result.rise_ok)),
