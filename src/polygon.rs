@@ -114,20 +114,33 @@ fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
 /// allowed. A self-crossing is not checked. `signed_area` is positive counterclockwise and
 /// negative clockwise; the other fields do not depend on the direction.
 ///
+/// # Usage
+///
+/// Use this for the area, perimeter and centroid of a plan outline. Use
+/// [`polygon_volume_under_plane`] when the polygon is a
+/// footprint under a sloped surface. `vertices` is a list of `[x, y]` in one unit: at least
+/// 3, finite, a simple outline with a nonzero area. Give it in either direction; the first
+/// vertex may repeat at the end. Common mistake: a self-crossing outline is not detected
+/// and gives a wrong area.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"vertices"` when there are fewer than 3 vertices (`"needs at
 /// least 3 vertices"`), a coordinate is not finite (`"must be finite"`), or the area is zero
 /// (`"has zero area"`). [`Error::NotFinite`] when a result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::polygon::polygon_props;
+/// use ricemath_arch_geom::polygon_props;
 /// // Base 4 and height 3: the area is 6.
 /// let p = polygon_props(&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]]).unwrap();
 /// assert!((p.area - 6.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`polygon_volume_under_plane`]: volume under a plane over the polygon.
 pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error> {
     let sums = shoelace(vertices)?;
     let signed_area = sums.cross * T::HALF;
@@ -156,16 +169,25 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 /// The vertex rules are the rules of [`polygon_props`]. `z0`, `gx` and `gy` are finite, and
 /// they are checked after the vertices (a bad outline is reported before a bad coefficient).
 ///
+/// # Usage
+///
+/// Use this for the volume between a plan outline and a plane `z = z0 + gx * x + gy * y`,
+/// for example a cut or fill under a sloped surface. Use
+/// [`polygon_props`] for the plan area only. `vertices` follow the
+/// rules of [`polygon_props`]. `z0` is a height; `gx` and `gy` are
+/// slopes (height per unit of length), all finite. Common mistake: the volume is negative
+/// where the plane is below 0; it is not an absolute value.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"vertices"` for the same causes as [`polygon_props`].
 /// `"z0"`, `"gx"` or `"gy"` when that coefficient is not finite (`"must be finite"`).
 /// [`Error::NotFinite`] when the volume is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::polygon::polygon_volume_under_plane;
+/// use ricemath_arch_geom::polygon_volume_under_plane;
 /// // Area 6 under a flat height of 2: the volume is 12.
 /// let v = polygon_volume_under_plane(
 ///     &[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]],
@@ -176,6 +198,10 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 /// .unwrap();
 /// assert!((v - 12.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`polygon_props`]: area and centroid of the outline.
 pub fn polygon_volume_under_plane<T: Float>(
     vertices: &[[T; 2]],
     z0: T,
