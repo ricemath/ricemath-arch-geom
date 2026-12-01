@@ -46,6 +46,24 @@ pub struct RampCheck {
 
 impl RampCheck {
     /// Both flags together: the slope and the rise are within the limits.
+    ///
+    /// # Usage
+    ///
+    /// Call this after [`ramp_check`] to require both comparisons to pass. Read the
+    /// individual flags to identify which comparison failed. The flags have no units;
+    /// this method combines them without validating geometry or choosing limits.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_arch_geom::RampCheck;
+    /// let check = RampCheck { slope_ok: true, rise_ok: false };
+    /// assert!(!check.all_ok());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`ramp_check`] compares one run with caller limits; [`ramp_layout`] lays out runs.
     #[must_use]
     pub const fn all_ok(&self) -> bool {
         self.slope_ok && self.rise_ok
