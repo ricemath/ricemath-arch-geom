@@ -1,10 +1,9 @@
 # PLAN: ricemath-arch-geom
 
-Status 2026-12-01: repository seeded (shared API, roof pitch functions complete, the oracle and fixtures
-of every planned item, stubs and specs, gate with lint standard v1). The rows below are drafted for the
-SkyBuild project of this repository; a row key is written here by its tail (the service adds the project
-prefix `ARCHGEOM-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
-(domains/struct-structural-architectural.md row STRUCT-9, risk "low", milestone S2).
+Status 2026-12-01: all rows of release 0.1 are done; release 0.1.0 is ready for the owner to
+publish. Nothing is published; `publish = false` stays in place until the owner releases it.
+Plan source: the owner's `ricemathplan` directory (domains/struct-structural-architectural.md
+row STRUCT-9, risk "low", milestone S2).
 
 ## Why this crate is still worth it (risk and overlap check)
 
