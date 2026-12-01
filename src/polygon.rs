@@ -20,6 +20,8 @@
 //! `((z0 + gx * o.x) + gy * o.y) + (gx * (sx / t) + gy * (sy / t))`.
 //! A result that is not finite (including a sum that overflows the type) is [`Error::NotFinite`].
 
+use core::ops::Add;
+
 use crate::error::{Error, check_finite, finite, invalid};
 use crate::float::Float;
 
@@ -48,8 +50,11 @@ struct Sums<T> {
 }
 
 /// True for +0 and -0, and false for NaN, the same split as `value == 0`.
+///
+/// `Float` has `PartialOrd` and not `PartialEq`, so this cannot be `==`.
 fn is_zero<T: Float>(value: T) -> bool {
-    value <= T::ZERO && value >= T::ZERO
+    let not_positive = value <= T::ZERO;
+    not_positive && value >= T::ZERO
 }
 
 /// Shoelace sums about the first vertex, or the input error of the vertices.
@@ -79,17 +84,11 @@ fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
         let bx = qx - ox;
         let by = qy - oy;
         let c = ax * by - bx * ay;
-        // `Float` has `Add` and not `AddAssign`, so the sums are assignments.
-        // Each right-hand side uses only the previous accumulator, so the four
-        // sums stay in the documented order and do not depend on each other.
-        let cross_next = cross + c;
-        let moment_x_next = moment_x + (ax + bx) * c;
-        let moment_y_next = moment_y + (ay + by) * c;
-        let perimeter_next = perimeter + (qx - px).hypot(qy - py);
-        cross = cross_next;
-        moment_x = moment_x_next;
-        moment_y = moment_y_next;
-        perimeter = perimeter_next;
+        // `Float` implements `Add` and not `AddAssign`, so `+=` does not compile.
+        cross = Add::add(cross, c);
+        moment_x = Add::add(moment_x, (ax + bx) * c);
+        moment_y = Add::add(moment_y, (ay + by) * c);
+        perimeter = Add::add(perimeter, (qx - px).hypot(qy - py));
     }
     if is_zero(cross) {
         return Err(invalid("vertices", "has zero area"));
