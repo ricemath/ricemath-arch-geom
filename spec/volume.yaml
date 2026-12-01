@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: volume
 module: volume
-status: planned
+status: implemented
 row: VOLUME-TAKEOFF
 items: [prismoidal_volume, average_end_area_volume, frustum_volume, cone_frustum_volume, spherical_cap_volume]
 signatures: |
