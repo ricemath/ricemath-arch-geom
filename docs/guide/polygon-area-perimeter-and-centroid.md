@@ -19,7 +19,6 @@ assert!((p.cx - 2.0).abs() < 1e-12 && (p.cy - 1.5).abs() < 1e-12);
 
 // Plane height z = z0 + gx x + gy y: z0 = 2 m, no slope. Volume = area * 2.
 let v = polygon_volume_under_plane(&corners, 2.0, 0.0, 0.0).unwrap();
-println!("volume {v} m3");
 assert!((v - 24.0).abs() < 1e-12);
 ```
 
@@ -42,10 +41,9 @@ orientation; `area` is always positive.
 use ricemath_arch_geom::{Error, polygon_props};
 
 let line = [[0.0_f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
-let line = [[0.0_f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
 let err = polygon_props(&line).unwrap_err();
 println!("{err}");
-assert!(matches!(err, Error::InvalidInput { name: "vertices", .. }));
+assert!(matches!(err, Error::InvalidInput { name, .. } if name == "vertices"));
 ```
 
 Fewer than 3 vertices, a coordinate that is not finite, and zero area all give `"vertices"`.
@@ -64,8 +62,7 @@ Worst error against mpmath at 60 digits, in units of `eps * scale` of its row
 
 - Area is in the square of your length unit; volume is in its cube.
 - The polygon must be simple: edges that cross give a meaningless area.
-- Sums run about the first vertex, so a polygon far from the origin is handled; tiny and huge
-  polygons are tested, and huge ones in `f32` give `NotFinite`.
+- Huge polygons in `f32` give `NotFinite`.
 
 ## Related
 

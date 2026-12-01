@@ -41,10 +41,10 @@ use ricemath_arch_geom::{Error, rafter_length};
 
 let err = rafter_length(0.0_f64, 0.5).unwrap_err();
 println!("{err}");
-assert!(matches!(err, Error::InvalidInput { name: "run", .. }));
+assert!(matches!(err, Error::InvalidInput { name, .. } if name == "run"));
 ```
 
-The last arm covers `NotFinite` (valid inputs, but the result overflows the type). `Error` is `#[non_exhaustive]`, so a match needs that arm.
+`NotFinite` means the inputs are valid but the result overflows the type.
 
 ## Accuracy
 
@@ -61,10 +61,8 @@ is in units of `eps * scale` of its row (`eps` is the machine epsilon of the typ
 ## Pitfalls
 
 - Angles are radians. Call `to_degrees()` to print degrees.
-- A pitch of 6 in 12 is the number 0.5, not 6.
 - `pitch_from_angle` rejects pi/2 and above: a vertical slope has no pitch.
 - With `f32`, `rafter_length(1e30_f32, 1e10)` gives `NotFinite`.
-- The run is the horizontal run, not the length along the slope.
 
 ## Related
 

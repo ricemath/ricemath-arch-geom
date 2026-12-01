@@ -12,7 +12,6 @@ use ricemath_arch_geom::{ramp_check, ramp_layout};
 // Total rise 1.2 m, slope 0.1 (rise / run), at most 0.6 m of rise per run, landing 1.5 m.
 let ramp = ramp_layout(1.2_f64, 0.1, 0.6, 1.5).unwrap();
 println!("{} runs, run length {} m", ramp.runs, ramp.run_length);
-println!("slope length {} m, total length {} m", ramp.slope_length, ramp.total_length);
 assert_eq!(ramp.runs, 2);
 assert!((ramp.run_rise - 0.6).abs() < 1e-12);
 assert!((ramp.run_length - 6.0).abs() < 1e-12);
@@ -43,7 +42,7 @@ use ricemath_arch_geom::{Error, ramp_layout};
 
 let err = ramp_layout(1.2_f64, 0.0, 0.6, 1.5).unwrap_err();
 println!("{err}");
-assert!(matches!(err, Error::InvalidInput { name: "max_slope", .. }));
+assert!(matches!(err, Error::InvalidInput { name, .. } if name == "max_slope"));
 ```
 
 ## Accuracy
