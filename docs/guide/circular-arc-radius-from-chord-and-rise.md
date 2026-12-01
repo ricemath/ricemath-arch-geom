@@ -35,14 +35,7 @@ All inputs must be finite.
 
 ## Handle errors
 
-```rust
-use ricemath_arch_geom::{Error, arc_from_chord_rise, arc_from_radius_angle};
-
-let err = arc_from_chord_rise(2.0_f64, 0.0).unwrap_err();
-assert!(matches!(err, Error::InvalidInput { name: "rise", .. }));
-assert!(arc_from_radius_angle(1.0_f64, core::f64::consts::TAU).is_err());
-```
-
+Zero `rise` gives `InvalidInput` named `"rise"`; an angle of `2 pi` gives `"angle"`.
 The first invalid argument is named. Any nonfinite result field gives `NotFinite`.
 
 ## Accuracy
@@ -66,6 +59,4 @@ See [arc spec](../../spec/arc.yaml) for validation routes.
 
 ## Related
 
-- [Polygon area and centroid](polygon-area-perimeter-and-centroid.md)
-- [Solid volumes](volume-of-prismoid-frustum-and-spherical-cap.md)
-- [Guide index](index.md)
+[Polygon area and centroid](polygon-area-perimeter-and-centroid.md) · [Solid volumes](volume-of-prismoid-frustum-and-spherical-cap.md) · [Guide index](index.md)

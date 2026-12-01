@@ -43,14 +43,7 @@ All inputs must be finite. Lengths use one unit, areas its square, and volumes i
 
 ## Handle errors
 
-```rust
-use ricemath_arch_geom::{Error, spherical_cap_volume};
-
-let err = spherical_cap_volume(1.0_f64, 3.0).unwrap_err();
-assert!(matches!(err, Error::InvalidInput { name: "height", .. }));
-assert_eq!(spherical_cap_volume(1.0_f64, 0.0).unwrap(), 0.0);
-```
-
+Cap height above twice the sphere radius gives `InvalidInput` named `"height"`; zero height gives zero volume.
 Inputs are checked in argument order. `NotFinite` means intermediate or final arithmetic is not finite.
 
 ## Accuracy
@@ -76,6 +69,4 @@ These are measured maxima, not bounds for all inputs. See [volume spec](../../sp
 
 ## Related
 
-- [Polygon area and volume under a sloped plane](polygon-area-perimeter-and-centroid.md)
-- [Circular arc and segment area](circular-arc-radius-from-chord-and-rise.md)
-- [Guide index](index.md)
+[Polygon area and volume under a sloped plane](polygon-area-perimeter-and-centroid.md) · [Circular arc and segment area](circular-arc-radius-from-chord-and-rise.md) · [Guide index](index.md)
