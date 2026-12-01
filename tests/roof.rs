@@ -125,7 +125,10 @@ fn input_errors() {
     ));
     assert!(matches!(
         hip_valley(1.0_f64, 1.0, f64::NAN),
-        Err(Error::InvalidInput { name: "pitch_b", .. })
+        Err(Error::InvalidInput {
+            name: "pitch_b",
+            ..
+        })
     ));
     assert!(matches!(
         gable_end_area(0.0_f64, 1.0),

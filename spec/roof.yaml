@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: roof
 module: roof
-status: planned
+status: implemented
 row: ROOF-HIP-VALLEY
 items: [hip_valley, roof_surface_area, gable_end_area, HipValley]
 signatures: |
