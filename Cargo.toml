@@ -3,11 +3,11 @@ name = "ricemath-arch-geom"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Architectural geometry for f32 and f64: roof pitch and rafters, hips and valleys, stair and ramp layouts with checks against caller limits, polygon area takeoffs, volumes of prismoids, frustums and caps, sun-shading angles of overhangs and fins, and circular arcs; pure geometry, no building-code limits, no allocation, no_std, bit-identical on every platform through libm."
+description = "Architectural geometry: roof pitch, rafter length, stair and ramp layout, polygon area, frustum volume, sun shadow angles, arc radius from chord and rise. f32/f64, no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["architecture", "geometry", "stairs", "roof", "no-std"]
-categories = ["science", "mathematics", "no-std"]
+keywords = ["geometry", "architecture", "roof-pitch", "stairs", "polygon-area"]
+categories = ["science", "mathematics", "no-std", "algorithms"]
 repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
