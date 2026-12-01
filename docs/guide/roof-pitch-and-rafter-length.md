@@ -39,12 +39,9 @@ The function checks inputs in argument order. The first bad input is the name in
 ```rust
 use ricemath_arch_geom::{Error, rafter_length};
 
-match rafter_length(0.0_f64, 0.5) {
-    Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-    Err(error) => println!("failed: {error}"),
-    Ok(length) => println!("rafter = {length}"),
-}
-assert!(matches!(rafter_length(0.0_f64, 0.5), Err(Error::InvalidInput { name: "run", .. })));
+let err = rafter_length(0.0_f64, 0.5).unwrap_err();
+println!("{err}");
+assert!(matches!(err, Error::InvalidInput { name: "run", .. }));
 ```
 
 The last arm covers `NotFinite` (valid inputs, but the result overflows the type). `Error` is `#[non_exhaustive]`, so a match needs that arm.

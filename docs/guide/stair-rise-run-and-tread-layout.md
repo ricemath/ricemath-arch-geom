@@ -48,12 +48,9 @@ value equal to a limit passes.
 ```rust
 use ricemath_arch_geom::{Error, stair_layout};
 
-match stair_layout(-1.0_f64, 175.0, 280.0) {
-    Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-    Err(error) => println!("failed: {error}"),
-    Ok(flight) => println!("{} risers", flight.risers),
-}
-assert!(matches!(stair_layout(-1.0_f64, 175.0, 280.0), Err(Error::InvalidInput { name: "total_rise", .. })));
+let err = stair_layout(-1.0_f64, 175.0, 280.0).unwrap_err();
+println!("{err}");
+assert!(matches!(err, Error::InvalidInput { name: "total_rise", .. }));
 ```
 
 ## Accuracy

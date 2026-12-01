@@ -42,12 +42,10 @@ orientation; `area` is always positive.
 use ricemath_arch_geom::{Error, polygon_props};
 
 let line = [[0.0_f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
-match polygon_props(&line) {
-    Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-    Err(error) => println!("failed: {error}"),
-    Ok(p) => println!("area {}", p.area),
-}
-assert!(matches!(polygon_props(&line), Err(Error::InvalidInput { name: "vertices", .. })));
+let line = [[0.0_f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
+let err = polygon_props(&line).unwrap_err();
+println!("{err}");
+assert!(matches!(err, Error::InvalidInput { name: "vertices", .. }));
 ```
 
 Fewer than 3 vertices, a coordinate that is not finite, and zero area all give `"vertices"`.
