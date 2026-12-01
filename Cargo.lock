@@ -14,3 +14,10 @@ version = "0.1.0"
 dependencies = [
  "libm",
 ]
+
+[[package]]
+name = "ricemath-arch-geom-capi"
+version = "0.1.0"
+dependencies = [
+ "ricemath-arch-geom",
+]
