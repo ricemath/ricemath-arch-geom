@@ -195,8 +195,10 @@ fn bad_inputs_are_invalid() {
         invalid_parts(polygon_volume_under_plane(&square, 1.0, 0.0, f64::NAN)),
         ("gy", "must be finite")
     );
+    // 2^67 is exact in f32; the shoelace products overflow the type.
+    let huge = 2.0_f32.powi(67);
     assert!(matches!(
-        polygon_props(&[[0.0_f32, 0.0], [1.0e20, 0.0], [1.0e20, 1.0e20], [0.0, 1.0e20]]),
+        polygon_props(&[[0.0_f32, 0.0], [huge, 0.0], [huge, huge], [0.0, huge]]),
         Err(Error::NotFinite)
     ));
 }
