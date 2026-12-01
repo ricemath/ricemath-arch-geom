@@ -1,0 +1,43 @@
+# Repository metadata, used when the repository becomes public.
+
+description = "Architectural geometry in Rust: roof pitch and rafter length, hip and valley, stair and ramp layout, polygon area (shoelace), frustum and prismoidal volume, sun shadow angles with overhang and fin shading, arc radius from chord and rise. f32 and f64, no_std, no building-code limits."
+
+topics = [
+    "architecture",
+    "geometry",
+    "roof-pitch",
+    "rafter-length",
+    "stair-calculator",
+    "ramp-slope",
+    "polygon-area",
+    "shoelace-formula",
+    "centroid",
+    "prismoidal-formula",
+    "frustum-volume",
+    "spherical-cap",
+    "shadow-angle",
+    "solar-shading",
+    "circular-arc",
+    "building-design",
+    "rust",
+    "no-std",
+]
+
+search_phrases = [
+    "roof pitch to angle rust",
+    "common rafter length formula",
+    "slope factor of a roof",
+    "hip and valley rafter length",
+    "stair rise and run calculator library",
+    "ramp slope and landing layout",
+    "polygon area and centroid shoelace formula rust",
+    "volume under a sloped plane over a polygon",
+    "average end area earthwork volume",
+    "prismoidal formula volume",
+    "frustum of a cone volume",
+    "spherical cap volume",
+    "horizontal and vertical shadow angle",
+    "window overhang shading geometry",
+    "arc radius from chord and rise",
+    "circular segment area",
+]
