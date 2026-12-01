@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: ramp
 module: ramp
-status: planned
+status: implemented
 row: RAMP-LAYOUT-AND-CHECK
 items: [ramp_layout, ramp_check, RampLayout, RampCheck]
 signatures: |
