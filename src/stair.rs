@@ -57,13 +57,23 @@ pub struct StairCheck {
 impl StairCheck {
     /// Returns `riser_ok && tread_ok && step_sum_ok`.
     ///
-    /// # Example
+    /// # Usage
+    ///
+    /// Use this to require all three flags from [`stair_check`] to pass together.
+    /// Read the individual flags instead when you need to identify a failed comparison.
+    /// The flags have no units or numeric ranges; this method does not validate geometry.
+    ///
+    /// # Examples
     ///
     /// ```
-    /// use ricemath_arch_geom::stair::StairCheck;
+    /// use ricemath_arch_geom::StairCheck;
     /// let check = StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: false };
     /// assert!(!check.all_ok());
     /// ```
+    ///
+    /// # See also
+    ///
+    /// [`stair_check`] computes the flags from geometry and caller limits.
     #[must_use]
     pub fn all_ok(&self) -> bool {
         self.riser_ok && self.tread_ok && self.step_sum_ok
@@ -74,22 +84,36 @@ impl StairCheck {
 ///
 /// The riser is `total_rise / n`; with `t = n - 1` treads, the run is `t * tread`, the
 /// angle is `atan2(riser, tread)`, the nosing line is `t * hypot(riser, tread)`, and the
-/// step sum is `2 * riser + tread`. All three inputs must be finite and positive.
+/// step sum is `2 * riser + tread`.
+///
+/// # Usage
+///
+/// Use this to choose equal risers from a total rise; use [`stair_check`] to check a
+/// chosen riser and tread against your limits. `total_rise`, `max_riser` and `tread`
+/// must be finite and positive lengths in the same unit. Returned lengths use that unit;
+/// `angle` is in radians. Counts are limited to 2^24, including for `f64`.
+/// A flight with one riser has zero treads and zero run; do not count the upper floor
+/// as another tread or mix length units.
 ///
 /// # Errors
 ///
-/// `InvalidInput` names the first invalid input, checked in argument order. A count above
-/// 16 777 216 gives `InvalidInput` naming `"max_riser"`. `NotFinite` means a result field
-/// is not finite in the chosen type.
+/// [`Error::InvalidInput`] names a nonfinite or nonpositive input, checked in argument
+/// order. A count above 16 777 216 gives `InvalidInput` naming `"max_riser"`.
+/// [`Error::NotFinite`] means a result field is not finite in the chosen type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::stair::stair_layout;
+/// use ricemath_arch_geom::stair_layout;
 /// let flight = stair_layout(2800.0_f64, 175.0, 280.0).unwrap();
 /// assert_eq!(flight.risers, 16);
 /// assert_eq!(flight.treads, 15);
 /// ```
+///
+/// # See also
+///
+/// [`stair_check`] checks the resulting riser and a tread against caller limits.
+/// [`crate::ramp_layout`] lays out sloped runs with landings instead of steps.
 pub fn stair_layout<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -122,25 +146,38 @@ pub fn stair_layout<T: Float>(
 
 /// Checks a riser, tread and `s = 2 * riser + tread` against inclusive caller limits.
 ///
-/// Each flag is `min <= value && value <= max`. The riser and tread must be finite and
-/// positive. Limits must be finite and nonnegative, with each minimum at most its maximum.
+/// Each flag is `min <= value && value <= max`.
+///
+/// # Usage
+///
+/// Use this to check chosen dimensions; use [`stair_layout`] to compute equal risers.
+/// `riser` and `tread` must be finite and positive lengths in the same unit.
+/// All fields of `limits` use that unit and must be finite and nonnegative, with each
+/// minimum at most its maximum. Boundaries pass; an out-of-range dimension returns
+/// a false flag, not an error. Supply your own limits and keep their units consistent.
 ///
 /// # Errors
 ///
-/// `InvalidInput` names an invalid riser, tread or limit, checked in that order and then in
-/// field order. A maximum below its minimum names that maximum with reason
+/// [`Error::InvalidInput`] names a nonfinite or nonpositive riser or tread, or a
+/// nonfinite or negative limit, checked in that order and then in field order.
+/// A maximum below its minimum names that maximum with reason
 /// `"must not be less than the min"`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::stair::{StairLimits, stair_check};
+/// use ricemath_arch_geom::{StairLimits, stair_check};
 /// let limits = StairLimits {
 ///     riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0,
 ///     step_sum_min: 4.0, step_sum_max: 8.0,
 /// };
 /// assert!(stair_check(2.0_f64, 3.0, &limits).unwrap().all_ok());
 /// ```
+///
+/// # See also
+///
+/// [`stair_layout`] computes a flight from total rise, maximum riser and tread.
+/// [`StairCheck::all_ok`] combines the three comparison flags.
 pub fn stair_check<T: Float>(
     riser: T,
     tread: T,

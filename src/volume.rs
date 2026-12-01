@@ -25,19 +25,34 @@ use crate::float::Float;
 /// The areas are finite and >= 0. `length` is finite and > 0.
 /// Operation order: `(a1 + 4 * am + a2) * (length / 6)`.
 ///
+/// # Usage
+///
+/// Use this when both end areas and the mid-length area are known; use
+/// [`average_end_area_volume`] when only the ends are available.
+/// `a1`, `am` and `a2` must be finite, nonnegative areas in one squared length unit;
+/// `length` must be finite and positive in that length unit. The result is in cubic units.
+/// Use the actual middle section, not the average of the ends; keep area units consistent.
+/// Prefer `f64` for large inputs: intermediate arithmetic can overflow in `f32`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"a1"`, `"am"` or `"a2"` when that area is not finite and >= 0; `"length"`
-/// when the length is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"a1"`, `"am"` or `"a2"` for a nonfinite or negative
+/// area, or `"length"` for a nonfinite or nonpositive length. [`Error::NotFinite`]
+/// means intermediate or final arithmetic produced a nonfinite volume.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::volume::prismoidal_volume;
+/// use ricemath_arch_geom::prismoidal_volume;
 /// // A prism of area 4 and length 3: volume 12.
 /// let v = prismoidal_volume(4.0_f64, 4.0, 4.0, 3.0).unwrap();
-/// assert!((v - 12.0).abs() < 1e-12);
+/// assert_eq!(v, 12.0);
 /// ```
+///
+/// # See also
+///
+/// [`average_end_area_volume`] uses only the two end areas.
+/// [`frustum_volume`] uses similar, parallel end sections without a middle area.
 pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("am", am)?;
@@ -52,19 +67,34 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 /// area changes linearly along `length` (the earthwork rule). The areas are finite and >= 0.
 /// `length` is finite and > 0. Operation order: `(a1 + a2) * (1/2) * length`.
 ///
+/// # Usage
+///
+/// Use this for linearly varying section area, or an estimate from just two ends;
+/// use [`prismoidal_volume`] when a middle section is available.
+/// `a1` and `a2` must be finite, nonnegative areas in one squared length unit;
+/// `length` must be finite and positive in that length unit. The result is in cubic units.
+/// Do not assume exactness for nonlinear area changes or mix area and length units.
+/// Prefer `f64` for large inputs: intermediate arithmetic can overflow in `f32`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"a1"` or `"a2"` when that area is not finite and >= 0; `"length"` when the
-/// length is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"a1"` or `"a2"` for a nonfinite or negative area,
+/// or `"length"` for a nonfinite or nonpositive length. [`Error::NotFinite`] means
+/// intermediate or final arithmetic produced a nonfinite volume.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::volume::average_end_area_volume;
+/// use ricemath_arch_geom::average_end_area_volume;
 /// // Ends 10 and 16 over a length of 20: volume 260.
 /// let v = average_end_area_volume(10.0_f64, 16.0, 20.0).unwrap();
-/// assert!((v - 260.0).abs() < 1e-12);
+/// assert_eq!(v, 260.0);
 /// ```
+///
+/// # See also
+///
+/// [`prismoidal_volume`] also uses the middle area for nonlinear section variation.
+/// [`frustum_volume`] gives the volume for similar, parallel end sections.
 pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("a2", a2)?;
@@ -79,19 +109,34 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 /// is finite and > 0. The square roots are taken separately, so a large `a1 * a2` does not
 /// overflow before the root. Operation order: `(a1 + a2 + sqrt(a1) * sqrt(a2)) * (height / 3)`.
 ///
+/// # Usage
+///
+/// Use this for similar, parallel end sections; use [`cone_frustum_volume`] when
+/// circular ends are given by radii. `a1` and `a2` must be finite, nonnegative areas
+/// in one squared length unit; `height` must be finite and positive in that length unit.
+/// The result is in cubic units. A zero end area gives a pyramid; height is the
+/// perpendicular separation, not the slant length. Keep area and length units consistent.
+/// Prefer `f64` for large inputs: intermediate arithmetic can overflow in `f32`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"a1"` or `"a2"` when that area is not finite and >= 0; `"height"` when the
-/// height is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"a1"` or `"a2"` for a nonfinite or negative area,
+/// or `"height"` for a nonfinite or nonpositive height. [`Error::NotFinite`] means
+/// intermediate or final arithmetic produced a nonfinite volume.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::volume::frustum_volume;
+/// use ricemath_arch_geom::frustum_volume;
 /// // Areas 16 and 4, height 3: volume 28.
 /// let v = frustum_volume(16.0_f64, 4.0, 3.0).unwrap();
-/// assert!((v - 28.0).abs() < 1e-12);
+/// assert_eq!(v, 28.0);
 /// ```
+///
+/// # See also
+///
+/// [`cone_frustum_volume`] accepts circular end radii instead of areas.
+/// [`prismoidal_volume`] accepts a measured middle area.
 pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("a2", a2)?;
@@ -105,19 +150,34 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 /// finite and >= 0. `height` is finite and > 0.
 /// Operation order: `(r1 * r1 + r1 * r2 + r2 * r2) * (height / 3) * pi`.
 ///
+/// # Usage
+///
+/// Use this for circular ends given by radii; use [`frustum_volume`] for end areas.
+/// `r1` and `r2` must be finite, nonnegative radii; `height` must be finite and positive.
+/// All three are lengths in one unit; the result is in that unit cubed.
+/// A zero end radius gives a cone. Supply radii, not diameters, and perpendicular height,
+/// not slant length. Prefer `f64` for large inputs: squaring radii can overflow in `f32`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"r1"` or `"r2"` when that radius is not finite and >= 0; `"height"` when
-/// the height is not finite and > 0; `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"r1"` or `"r2"` for a nonfinite or negative radius,
+/// or `"height"` for a nonfinite or nonpositive height. [`Error::NotFinite`] means
+/// intermediate or final arithmetic produced a nonfinite volume.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::volume::cone_frustum_volume;
+/// use ricemath_arch_geom::cone_frustum_volume;
 /// // A cone of radius 2 and height 6: volume 8 * pi.
 /// let v = cone_frustum_volume(2.0_f64, 0.0, 6.0).unwrap();
-/// assert!((v - 8.0 * core::f64::consts::PI).abs() < 1e-12);
+/// let expected = 8.0 * core::f64::consts::PI;
+/// assert!((v - expected).abs() <= 4.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`frustum_volume`] accepts end areas for similar sections.
+/// [`spherical_cap_volume`] handles a curved spherical surface.
 pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error> {
     check_nonnegative("r1", r1)?;
     check_nonnegative("r2", r2)?;
@@ -132,20 +192,35 @@ pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error
 /// `height` is finite and in `[0, 2 radius]`.
 /// Operation order: `pi * (height * height) * (radius - height / 3)`.
 ///
+/// # Usage
+///
+/// Use this for a portion of a sphere cut by a plane; use [`cone_frustum_volume`]
+/// for a solid with straight sides. `radius` must be finite and positive; `height`
+/// must be finite and in `[0, 2 * radius]`. Both use one length unit; volume is in cubic units.
+/// Measure cap height from the cutting plane to the sphere surface, not from its centre.
+/// Zero height gives zero volume; the radius belongs to the sphere, not the cut circle.
+/// Prefer `f64` for large inputs: squaring height can overflow in `f32`.
+///
 /// # Errors
 ///
-/// `InvalidInput` `"radius"` when the radius is not finite and > 0; `"height"` when the height
-/// is not finite (`"must be finite"`) or is outside `[0, 2 radius]` (`"must be in [0, 2 radius]"`);
-/// `NotFinite` when the volume overflows the type.
+/// [`Error::InvalidInput`] names `"radius"` for a nonfinite or nonpositive sphere
+/// radius, or `"height"` for a nonfinite height or one outside `[0, 2 * radius]`.
+/// [`Error::NotFinite`] means intermediate or final arithmetic produced a nonfinite volume.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::volume::spherical_cap_volume;
+/// use ricemath_arch_geom::spherical_cap_volume;
 /// // A hemisphere of radius 1: volume 2 * pi / 3.
 /// let v = spherical_cap_volume(1.0_f64, 1.0).unwrap();
-/// assert!((v - 2.0 * core::f64::consts::PI / 3.0).abs() < 1e-12);
+/// let expected = 2.0 * core::f64::consts::PI / 3.0;
+/// assert!((v - expected).abs() <= 4.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`cone_frustum_volume`] handles straight-sided circular frustums.
+/// [`frustum_volume`] accepts areas of similar, parallel end sections.
 pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
     check_finite("height", height)?;
