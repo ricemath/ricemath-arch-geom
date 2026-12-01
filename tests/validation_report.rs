@@ -5,16 +5,15 @@ mod common;
 use common::Case;
 use ricemath_arch_geom::{
     ArcSegment, Error, Float, HipValley, PolygonProps, RampCheck, RampLayout, ShadowAngles,
-    StairLayout, StairLimits, arc_from_chord_rise, arc_from_radius_angle,
-    average_end_area_volume, cone_frustum_volume, fin_shade, frustum_volume, gable_end_area,
-    hip_valley, overhang_projection, overhang_shade, pitch_angle, pitch_from_angle,
-    polygon_props, polygon_volume_under_plane, prismoidal_volume, rafter_length,
-    ramp_check, ramp_layout, roof_surface_area, shadow_angles, slope_factor,
-    spherical_cap_volume, stair_check, stair_layout,
+    StairLayout, StairLimits, arc_from_chord_rise, arc_from_radius_angle, average_end_area_volume,
+    cone_frustum_volume, fin_shade, frustum_volume, gable_end_area, hip_valley,
+    overhang_projection, overhang_shade, pitch_angle, pitch_from_angle, polygon_props,
+    polygon_volume_under_plane, prismoidal_volume, rafter_length, ramp_check, ramp_layout,
+    roof_surface_area, shadow_angles, slope_factor, spherical_cap_volume, stair_check,
+    stair_layout,
 };
 use std::fmt::Write;
 use std::path::Path;
-
 
 fn pitch_angle_case<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(vec![pitch_angle(c.arg(0), c.arg(1))?])
@@ -224,7 +223,11 @@ fn adapters<T: Float>() -> [Replay<T>; 24] {
 
 fn report_line<T: Float>(function: &str, method: &str, adapter: Replay<T>) -> String {
     let r = common::replay::<T, _>(function, method, adapter);
-    let kind = if T::MANTISSA_DIGITS == 53 { "f64" } else { "f32" };
+    let kind = if T::MANTISSA_DIGITS == 53 {
+        "f64"
+    } else {
+        "f32"
+    };
     format!(
         "{{\"function\":\"{function}\",\"method\":\"{method}\",\"type\":\"{kind}\",\"rows\":{},\"error_rows\":{},\"x_rows\":{},\"worst\":{:.3e}}}",
         r.rows, r.error_rows, r.x_rows, r.worst
