@@ -1,8 +1,6 @@
 //! Stateless C interface for architectural geometry; lengths use one caller-selected unit.
 #![cfg_attr(not(feature = "std"), no_std)]
-
 use ricemath_arch_geom::{Error, arc, pitch, roof, volume};
-
 // Core functions return errors. A static library is the last Rust artifact of a firmware
 // image and must hold the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -12,7 +10,6 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
         core::hint::spin_loop();
     }
 }
-
 /// Success.
 pub const RM_ARCHGEOM_OK: i32 = 0;
 /// An input is invalid (`Error::InvalidInput`).
@@ -25,7 +22,6 @@ pub const RM_ARCHGEOM_NULL_POINTER: i32 = 3;
 pub const RM_ARCHGEOM_PANIC: i32 = 4;
 /// An error variant unknown to this version.
 pub const RM_ARCHGEOM_UNKNOWN_ERROR: i32 = 5;
-
 fn at(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| i32::try_from(p).ok())
@@ -34,7 +30,6 @@ fn at(kind: i32, position: Option<usize>) -> i32 {
         .and_then(|p| p.checked_add(kind))
         .unwrap_or(kind)
 }
-
 /// Encodes an error as kind + 256 * (position + 1), or kind alone without a position.
 /// Each parameter lists the core input names that belong to it; the first match wins.
 #[must_use]
@@ -48,7 +43,6 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
         _ => RM_ARCHGEOM_UNKNOWN_ERROR,
     }
 }
-
 fn guard(f: impl FnOnce() -> i32) -> i32 {
     #[cfg(feature = "std")]
     {
@@ -59,14 +53,12 @@ fn guard(f: impl FnOnce() -> i32) -> i32 {
         f()
     }
 }
-
 fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>) -> i32 {
     if let Some(p) = nulls.iter().position(|&null| null) {
         return at(RM_ARCHGEOM_NULL_POINTER, Some(p));
     }
     guard(|| f().map_or_else(|e| error_code(&e, params), |()| RM_ARCHGEOM_OK))
 }
-
 unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
     let value = result?.into();
     // SAFETY: the caller provides a non-null, aligned, writable output pointer.
@@ -75,7 +67,6 @@ unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<()
     }
     Ok(())
 }
-
 /// C layout of a hip or valley, with lengths in the caller's unit and angles in radians.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -102,7 +93,6 @@ impl<T> From<roof::HipValley<T>> for RmArchgeomHipValleyResult<T> {
         }
     }
 }
-
 /// C layout of an arc, with lengths in the caller's unit and area in its square.
 #[repr(C)]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -132,7 +122,6 @@ impl<T> From<arc::ArcSegment<T>> for RmArchgeomArcSegment<T> {
         }
     }
 }
-
 #[rustfmt::skip]
 macro_rules! abi {
     (val, $t:ty) => { $t };
@@ -178,7 +167,6 @@ macro_rules! export {
         }
     };
 }
-
 export!("The angle of a slope, in radians.", rm_archgeom_pitch_angle, rm_archgeom_pitch_angle_f32, (rise: val, run: val, out: out), put(out, pitch::pitch_angle(rise, run)));
 export!("The pitch from an angle in radians, as rise per unit run.", rm_archgeom_pitch_from_angle, rm_archgeom_pitch_from_angle_f32, (angle: val, out: out), put(out, pitch::pitch_from_angle(angle)));
 export!("The dimensionless slope factor.", rm_archgeom_slope_factor, rm_archgeom_slope_factor_f32, (pitch: val, out: out), put(out, pitch::slope_factor(pitch)));
@@ -193,12 +181,10 @@ export!("The cone frustum volume, in cubed length units.", rm_archgeom_cone_frus
 export!("The spherical cap volume, in cubed length units.", rm_archgeom_spherical_cap_volume, rm_archgeom_spherical_cap_volume_f32, (radius: val, height: val, out: out), put(out, volume::spherical_cap_volume(radius, height)));
 export!("The arc geometry, in length units, radians and squared length units.", rm_archgeom_arc_from_chord_rise, rm_archgeom_arc_from_chord_rise_f32, (chord: val, rise: val, out: out_arc), put(out, arc::arc_from_chord_rise(chord, rise)));
 export!("The arc geometry, in length units, radians and squared length units.", rm_archgeom_arc_from_radius_angle, rm_archgeom_arc_from_radius_angle_f32, (radius: val, angle: val, out: out_arc), put(out, arc::arc_from_radius_angle(radius, angle)));
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{MaybeUninit, offset_of, size_of};
-
     // Given valid inputs, when either ABI precision runs, then every result bit matches core.
     macro_rules! parity {
         ($test:ident, $wide:ident, $narrow:ident, $module:ident::$core:ident, ($($arg:expr),*), ($($field:ident),*)) => {
@@ -251,7 +237,6 @@ mod tests {
         parity!(arc_from_radius_angle, rm_archgeom_arc_from_radius_angle, rm_archgeom_arc_from_radius_angle_f32, arc::arc_from_radius_angle, (2.0, 0.3), (radius, angle, chord, rise, arc_length, area));
     }; }
     cases!();
-
     // Given failures, when called, then codes identify parameters and storage stays untouched.
     #[test]
     fn errors_preserve_outputs() {
@@ -290,7 +275,6 @@ mod tests {
         );
         assert_eq!(narrow.to_bits(), 42.0_f32.to_bits());
     }
-
     // Given errors and parameter aliases, when encoded, then the first match wins.
     #[test]
     fn stateless_codes_and_null_order() {
@@ -310,7 +294,6 @@ mod tests {
         #[cfg(feature = "std")]
         assert_eq!(run(&[], &[], || panic!("caught")), 4);
     }
-
     // Given repr(C) structs, when measured, then sizes and offsets match consecutive scalars.
     #[test]
     fn layout() {
