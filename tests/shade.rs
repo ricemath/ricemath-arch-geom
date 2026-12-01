@@ -10,15 +10,29 @@ use ricemath_arch_geom::{Error, Float};
 
 fn angles<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let s: ShadowAngles<T> = shadow_angles(c.arg(0), c.arg(1), c.arg(2))?;
-    Ok(vec![s.horizontal, s.vertical, T::from_u32(u32::from(s.facing))])
+    Ok(vec![
+        s.horizontal,
+        s.vertical,
+        T::from_u32(u32::from(s.facing)),
+    ])
 }
 
 fn overhang<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(vec![overhang_shade(c.arg(0), c.arg(1), c.arg(2), c.arg(3))?])
+    Ok(vec![overhang_shade(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+    )?])
 }
 
 fn projection<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
-    Ok(vec![overhang_projection(c.arg(0), c.arg(1), c.arg(2), c.arg(3))?])
+    Ok(vec![overhang_projection(
+        c.arg(0),
+        c.arg(1),
+        c.arg(2),
+        c.arg(3),
+    )?])
 }
 
 fn fin<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
@@ -29,7 +43,10 @@ fn fin<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
 fn shade_rows_f64_and_f32() {
     let a = common::replay::<f64, _>("shadow_angles", "-", angles);
     let b = common::replay::<f32, _>("shadow_angles", "-", angles);
-    assert_eq!((a.rows, a.error_rows, b.rows, b.error_rows), (124, 4, 124, 4));
+    assert_eq!(
+        (a.rows, a.error_rows, b.rows, b.error_rows),
+        (124, 4, 124, 4)
+    );
     let a = common::replay::<f64, _>("overhang_shade", "-", overhang);
     let b = common::replay::<f32, _>("overhang_shade", "-", overhang);
     assert_eq!((a.rows, a.error_rows, b.rows, b.error_rows), (12, 5, 12, 5));
@@ -43,7 +60,7 @@ fn shade_rows_f64_and_f32() {
 
 #[test]
 fn overhang_projection_round_trip() {
-    for (gap, height, angle) in [(0.0, 2.0, 0.3), (0.2, 1.5, 0.8), (2.0, 4.0, 1.2)] {
+    for (gap, height, angle) in [(0.0_f64, 2.0, 0.3), (0.2, 1.5, 0.8), (2.0, 4.0, 1.2)] {
         for fraction in [0.25, 0.5, 1.0] {
             let p = overhang_projection(gap, height, angle, fraction).unwrap();
             let f = overhang_shade(p, gap, height, angle).unwrap();
@@ -72,12 +89,32 @@ fn horizontal_angle_wraps_a_full_turn() {
 
 #[test]
 fn invalid_inputs_name_the_argument() {
-    assert!(matches!(shadow_angles(2.0, 0.0, 0.0),
-        Err(Error::InvalidInput { name: "altitude", .. })));
-    assert!(matches!(shadow_angles(0.5, 7.0, 0.0),
-        Err(Error::InvalidInput { name: "azimuth", .. })));
-    assert!(matches!(overhang_projection(0.2, 1.0, 0.5, 1.5),
-        Err(Error::InvalidInput { name: "fraction", .. })));
-    assert!(matches!(overhang_projection(0.2, 1.0, 0.0, 0.5),
-        Err(Error::InvalidInput { name: "vertical_angle", .. })));
+    assert!(matches!(
+        shadow_angles(2.0, 0.0, 0.0),
+        Err(Error::InvalidInput {
+            name: "altitude",
+            ..
+        })
+    ));
+    assert!(matches!(
+        shadow_angles(0.5, 7.0, 0.0),
+        Err(Error::InvalidInput {
+            name: "azimuth",
+            ..
+        })
+    ));
+    assert!(matches!(
+        overhang_projection(0.2, 1.0, 0.5, 1.5),
+        Err(Error::InvalidInput {
+            name: "fraction",
+            ..
+        })
+    ));
+    assert!(matches!(
+        overhang_projection(0.2, 1.0, 0.0, 0.5),
+        Err(Error::InvalidInput {
+            name: "vertical_angle",
+            ..
+        })
+    ));
 }
