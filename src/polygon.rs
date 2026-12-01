@@ -1,54 +1,195 @@
-//! Polygon takeoffs: the area, the signed area, the perimeter and the centroid of a simple
-//! polygon, and the volume between the polygon and a sloped plane above it.
+//! Area, signed area, perimeter and centroid of a simple polygon, and the volume under a
+//! sloped plane over that polygon.
 //!
-//! Status: planned. Row `POLYGON-TAKEOFF` writes this module and its test file
-//! `tests/polygon.rs`, and sets `status: implemented` in `spec/polygon.yaml`. Nothing else is in
-//! this file yet.
+//! The vertices go once around the outline. A self-crossing is not checked. Either direction
+//! is accepted: [`PolygonProps::signed_area`] is positive counterclockwise and negative
+//! clockwise, and the area, the perimeter, the centroid and the volume do not depend on the
+//! direction. A last vertex equal to the first is allowed (that edge has length 0).
 //!
-//! Items to write (keep each signature, each field and each field order exactly; the spec file
-//! holds the formulas, the input rules, the citations and the routes). The struct has
-//! `#[derive(Clone, Copy, Debug, PartialEq)]` and a doc line on each field:
+//! The shoelace sums are taken about the first vertex, so a polygon far from the origin keeps
+//! its accuracy. Operation order (the fixtures were measured with it), with `o` the first
+//! vertex and `s2 = sx = sy = 0` at the start, for each edge from `p` to the next vertex `q`:
+//! `ax = p.x - o.x`, `ay = p.y - o.y`, `bx = q.x - o.x`, `by = q.y - o.y`,
+//! `c = ax * by - bx * ay`, `s2 = s2 + c`, `sx = sx + (ax + bx) * c`,
+//! `sy = sy + (ay + by) * c`, and the perimeter adds `(q.x - p.x).hypot(q.y - p.y)`.
+//! Then `signed_area = s2 * 1/2`, `area` is its absolute value, `t = 3 * s2`,
+//! `cx = o.x + sx / t` and `cy = o.y + sy / t`.
 //!
-//! ```text
-//! pub struct PolygonProps<T> { pub area: T, pub signed_area: T, pub perimeter: T, pub cx: T, pub cy: T }
-//! pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error>
-//! pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, gy: T) -> Result<T, Error>
-//! ```
-//!
-//! The vertices `[x, y]` go once around a simple polygon (no self-crossing; this is not
-//! checked), in either direction: `signed_area` is > 0 counterclockwise and < 0 clockwise,
-//! `area` is its absolute value; all other results do not depend on the direction. A last
-//! vertex equal to the first is allowed (its edge has zero length). The plane is
-//! `z = z0 + gx x + gy y`; the volume is the integral of `z` over the polygon, `area * z(cx,
-//! cy)` (negative where the plane is below 0). Method: the shoelace (Green's theorem) sums
-//! about the first vertex `o`, so that a polygon far from the origin keeps its accuracy (the
-//! fixtures were measured with this operation order):
-//!
-//! ```text
-//! o = the first vertex;  s2 = sx = sy = per = 0
-//! for each edge (p, q), q the next vertex (the first one after the last):
-//!     ax = p.x - o.x;  ay = p.y - o.y;  bx = q.x - o.x;  by = q.y - o.y
-//!     c = ax * by - bx * ay
-//!     s2 = s2 + c;  sx = sx + (ax + bx) * c;  sy = sy + (ay + by) * c
-//!     per = per + (q.x - p.x).hypot(q.y - p.y)
-//! s2 == 0: InvalidInput "vertices", "has zero area"
-//! signed_area = s2 * HALF;  area = signed_area.abs();  t = from_u32(3) * s2
-//! cx = o.x + sx / t;  cy = o.y + sy / t
-//! volume: zc = ((z0 + gx * o.x) + gy * o.y) + (gx * (sx / t) + gy * (sy / t));  area * zc
-//! NotFinite when a result is not finite (also when a sum overflows: the sums sx and sy grow
-//! with the cube of the size of the polygon).
-//! ```
-//!
-//! Iterate with `vertices.iter().zip(vertices.iter().cycle().skip(1))` (no slice indexing).
-//! Inputs, in this order: fewer than 3 vertices (`InvalidInput` `"vertices"`, `"needs at least
-//! 3 vertices"`); a coordinate that is not finite (`"vertices"`, `"must be finite"`); the zero
-//! area (above); then `z0`, `gx`, `gy` finite (`InvalidInput` with the argument name).
-//!
-//! Fixture rows: `polygon_props` (`args` = `x0,y0,x1,y1,...`; `index` 0 to 4 in the field
-//! order; a row with an odd number of arguments has fewer than 3 whole vertices),
-//! `polygon_volume_under_plane` (`args` = `z0,gx,gy,x0,y0,x1,y1,...`; `index` 0). The hard
-//! cases: a polygon far from the origin, a nearly flat triangle, very large and very small
-//! coordinates (`f32` overflow gives `NotFinite`), vertices that round to a zero area in `f32`.
-//!
-//! Use the crate-internal helpers `crate::error::{invalid, check_finite, finite}`. No slice
-//! indexing in `src/` (the lint `indexing_slicing` is an error).
+//! The plane is `z = z0 + gx * x + gy * y`. The volume is the absolute area times the plane's
+//! height at the centroid, in this order:
+//! `((z0 + gx * o.x) + gy * o.y) + (gx * (sx / t) + gy * (sy / t))`.
+//! A result that is not finite (including a sum that overflows the type) is [`Error::NotFinite`].
+
+use core::ops::Add;
+
+use crate::error::{Error, check_finite, finite, invalid};
+use crate::float::Float;
+
+/// Area, signed area, perimeter and centroid of one simple polygon.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct PolygonProps<T> {
+    /// Absolute area. It does not depend on the direction of the vertices.
+    pub area: T,
+    /// Signed area: positive counterclockwise, negative clockwise.
+    pub signed_area: T,
+    /// Sum of the edge lengths.
+    pub perimeter: T,
+    /// The x coordinate of the centroid.
+    pub cx: T,
+    /// The y coordinate of the centroid.
+    pub cy: T,
+}
+
+/// Shoelace sums about [`Sums::origin`]. `cross` is `s2`; the moments are `sx` and `sy`.
+struct Sums<T> {
+    cross: T,
+    moment_x: T,
+    moment_y: T,
+    perimeter: T,
+    origin: [T; 2],
+}
+
+/// True for +0 and -0, and false for NaN, the same split as `value == 0`.
+///
+/// `Float` has `PartialOrd` and not `PartialEq`, so this cannot be `==`.
+fn is_zero<T: Float>(value: T) -> bool {
+    let not_positive = value <= T::ZERO;
+    not_positive && value >= T::ZERO
+}
+
+/// Shoelace sums about the first vertex, or the input error of the vertices.
+fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
+    if vertices.len() < 3 {
+        return Err(invalid("vertices", "needs at least 3 vertices"));
+    }
+    for vertex in vertices {
+        let [x, y] = *vertex;
+        check_finite("vertices", x)?;
+        check_finite("vertices", y)?;
+    }
+    let Some(origin) = vertices.first().copied() else {
+        return Err(invalid("vertices", "needs at least 3 vertices"));
+    };
+    let [ox, oy] = origin;
+    let mut cross = T::ZERO;
+    let mut moment_x = T::ZERO;
+    let mut moment_y = T::ZERO;
+    let mut perimeter = T::ZERO;
+    // The edge after the last vertex is the first vertex. Sums stay about `origin`.
+    for (start, end) in vertices.iter().zip(vertices.iter().cycle().skip(1)) {
+        let [px, py] = *start;
+        let [qx, qy] = *end;
+        let ax = px - ox;
+        let ay = py - oy;
+        let bx = qx - ox;
+        let by = qy - oy;
+        let c = ax * by - bx * ay;
+        // `Float` implements `Add` and not `AddAssign`, so `+=` does not compile.
+        cross = Add::add(cross, c);
+        moment_x = Add::add(moment_x, (ax + bx) * c);
+        moment_y = Add::add(moment_y, (ay + by) * c);
+        perimeter = Add::add(perimeter, (qx - px).hypot(qy - py));
+    }
+    if is_zero(cross) {
+        return Err(invalid("vertices", "has zero area"));
+    }
+    Ok(Sums {
+        cross,
+        moment_x,
+        moment_y,
+        perimeter,
+        origin,
+    })
+}
+
+/// Area, signed area, perimeter and centroid of a simple polygon.
+///
+/// The shoelace sums run about the first vertex. For each edge `(p, q)`,
+/// `c = (p.x - o.x) * (q.y - o.y) - (q.x - o.x) * (p.y - o.y)`,
+/// `s2 = s2 + c`, `sx = sx + (ax + bx) * c`, `sy = sy + (ay + by) * c`, and the perimeter
+/// adds `(q.x - p.x).hypot(q.y - p.y)`. Then `signed_area = s2 * 1/2`, `area` is its
+/// absolute value, `t = 3 * s2`, `cx = o.x + sx / t` and `cy = o.y + sy / t`.
+///
+/// At least 3 finite vertices and a nonzero area. A last vertex equal to the first is
+/// allowed. A self-crossing is not checked. `signed_area` is positive counterclockwise and
+/// negative clockwise; the other fields do not depend on the direction.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"vertices"` when there are fewer than 3 vertices (`"needs at
+/// least 3 vertices"`), a coordinate is not finite (`"must be finite"`), or the area is zero
+/// (`"has zero area"`). [`Error::NotFinite`] when a result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::polygon::polygon_props;
+/// // Base 4 and height 3: the area is 6.
+/// let p = polygon_props(&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]]).unwrap();
+/// assert!((p.area - 6.0).abs() < 1e-12);
+/// ```
+pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error> {
+    let sums = shoelace(vertices)?;
+    let signed_area = sums.cross * T::HALF;
+    let area = signed_area.abs();
+    let divisor = T::from_u32(3) * sums.cross;
+    let [ox, oy] = sums.origin;
+    let cx = ox + sums.moment_x / divisor;
+    let cy = oy + sums.moment_y / divisor;
+    Ok(PolygonProps {
+        area: finite(area)?,
+        signed_area: finite(signed_area)?,
+        perimeter: finite(sums.perimeter)?,
+        cx: finite(cx)?,
+        cy: finite(cy)?,
+    })
+}
+
+/// Volume under the plane `z = z0 + gx * x + gy * y` over a simple polygon.
+///
+/// The volume is `area * z(cx, cy)`, with the area and the centroid from [`polygon_props`].
+/// With the shoelace sums `s2`, `sx` and `sy` about the first vertex `o` and `t = 3 * s2`,
+/// the height is `((z0 + gx * o.x) + gy * o.y) + (gx * (sx / t) + gy * (sy / t))`. The area
+/// is the absolute value of `s2 * 1/2`, so a clockwise outline gives the same volume. The
+/// volume is negative where the plane is below 0.
+///
+/// The vertex rules are the rules of [`polygon_props`]. `z0`, `gx` and `gy` are finite, and
+/// they are checked after the vertices (a bad outline is reported before a bad coefficient).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"vertices"` for the same causes as [`polygon_props`].
+/// `"z0"`, `"gx"` or `"gy"` when that coefficient is not finite (`"must be finite"`).
+/// [`Error::NotFinite`] when the volume is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::polygon::polygon_volume_under_plane;
+/// // Area 6 under a flat height of 2: the volume is 12.
+/// let v = polygon_volume_under_plane(
+///     &[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]],
+///     2.0,
+///     0.0,
+///     0.0,
+/// )
+/// .unwrap();
+/// assert!((v - 12.0).abs() < 1e-12);
+/// ```
+pub fn polygon_volume_under_plane<T: Float>(
+    vertices: &[[T; 2]],
+    z0: T,
+    gx: T,
+    gy: T,
+) -> Result<T, Error> {
+    let sums = shoelace(vertices)?;
+    check_finite("z0", z0)?;
+    check_finite("gx", gx)?;
+    check_finite("gy", gy)?;
+    let area = (sums.cross * T::HALF).abs();
+    let divisor = T::from_u32(3) * sums.cross;
+    let [ox, oy] = sums.origin;
+    let zc = ((z0 + gx * ox) + gy * oy)
+        + (gx * (sums.moment_x / divisor) + gy * (sums.moment_y / divisor));
+    finite(area * zc)
+}
