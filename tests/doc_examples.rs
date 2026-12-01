@@ -43,16 +43,9 @@ fn guide_roof_pitch_block_1() {
 #[test]
 fn guide_roof_pitch_block_2() {
     use ricemath_arch_geom::{Error, rafter_length};
-
-    match rafter_length(0.0_f64, 0.5) {
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-        Err(error) => println!("failed: {error}"),
-        Ok(length) => println!("rafter = {length}"),
-    }
-    assert!(matches!(
-        rafter_length(0.0_f64, 0.5),
-        Err(Error::InvalidInput { name: "run", .. })
-    ));
+    let err = rafter_length(0.0_f64, 0.5).unwrap_err();
+    println!("{err}");
+    assert!(matches!(err, Error::InvalidInput { name: "run", .. }));
 }
 
 #[test]
@@ -92,19 +85,9 @@ fn guide_stair_layout_block_1() {
 #[test]
 fn guide_stair_layout_block_2() {
     use ricemath_arch_geom::{Error, stair_layout};
-
-    match stair_layout(-1.0_f64, 175.0, 280.0) {
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-        Err(error) => println!("failed: {error}"),
-        Ok(flight) => println!("{} risers", flight.risers),
-    }
-    assert!(matches!(
-        stair_layout(-1.0_f64, 175.0, 280.0),
-        Err(Error::InvalidInput {
-            name: "total_rise",
-            ..
-        })
-    ));
+    let err = stair_layout(-1.0_f64, 175.0, 280.0).unwrap_err();
+    println!("{err}");
+    assert!(matches!(err, Error::InvalidInput { name: "total_rise", .. }));
 }
 
 #[test]
@@ -130,19 +113,9 @@ fn guide_ramp_layout_block_1() {
 #[test]
 fn guide_ramp_layout_block_2() {
     use ricemath_arch_geom::{Error, ramp_layout};
-
-    match ramp_layout(1.2_f64, 0.0, 0.6, 1.5) {
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-        Err(error) => println!("failed: {error}"),
-        Ok(ramp) => println!("{} runs", ramp.runs),
-    }
-    assert!(matches!(
-        ramp_layout(1.2_f64, 0.0, 0.6, 1.5),
-        Err(Error::InvalidInput {
-            name: "max_slope",
-            ..
-        })
-    ));
+    let err = ramp_layout(1.2_f64, 0.0, 0.6, 1.5).unwrap_err();
+    println!("{err}");
+    assert!(matches!(err, Error::InvalidInput { name: "max_slope", .. }));
 }
 
 #[test]
@@ -169,18 +142,8 @@ fn guide_polygon_area_block_1() {
 #[test]
 fn guide_polygon_area_block_2() {
     use ricemath_arch_geom::{Error, polygon_props};
-
     let line = [[0.0_f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
-    match polygon_props(&line) {
-        Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-        Err(error) => println!("failed: {error}"),
-        Ok(p) => println!("area {}", p.area),
-    }
-    assert!(matches!(
-        polygon_props(&line),
-        Err(Error::InvalidInput {
-            name: "vertices",
-            ..
-        })
-    ));
+    let err = polygon_props(&line).unwrap_err();
+    println!("{err}");
+    assert!(matches!(err, Error::InvalidInput { name: "vertices", .. }));
 }

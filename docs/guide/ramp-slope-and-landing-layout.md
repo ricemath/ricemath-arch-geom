@@ -41,12 +41,9 @@ More than 2^24 runs gives `InvalidInput` named `"max_run_rise"`.
 ```rust
 use ricemath_arch_geom::{Error, ramp_layout};
 
-match ramp_layout(1.2_f64, 0.0, 0.6, 1.5) {
-    Err(Error::InvalidInput { name, reason }) => println!("bad {name}: {reason}"),
-    Err(error) => println!("failed: {error}"),
-    Ok(ramp) => println!("{} runs", ramp.runs),
-}
-assert!(matches!(ramp_layout(1.2_f64, 0.0, 0.6, 1.5), Err(Error::InvalidInput { name: "max_slope", .. })));
+let err = ramp_layout(1.2_f64, 0.0, 0.6, 1.5).unwrap_err();
+println!("{err}");
+assert!(matches!(err, Error::InvalidInput { name: "max_slope", .. }));
 ```
 
 ## Accuracy
