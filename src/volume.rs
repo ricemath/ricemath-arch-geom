@@ -10,10 +10,10 @@
 //! - `cone_frustum_volume`: `(r1 * r1 + r1 * r2 + r2 * r2) * (height / 3) * pi`
 //! - `spherical_cap_volume`: `pi * (height * height) * (radius - height / 3)`
 //!
-//! Areas and radii are finite and >= 0. `length` and the height of a solid are finite and
-//! > 0. The sphere `radius` is finite and > 0. The cap `height` is finite and in
-//! `[0, 2 radius]` (`height = radius` is a hemisphere, `2 * radius` is the sphere). A volume
-//! that is not finite in the type is [`crate::Error::NotFinite`].
+//! Areas and radii are finite and not negative. Lengths and the heights of the solids are
+//! finite and greater than 0. The sphere radius is finite and greater than 0. The cap height
+//! is finite and lies in `[0, 2 radius]` (equal to the radius is a hemisphere; twice the
+//! radius is the sphere). A volume that is not finite in the type is [`crate::Error::NotFinite`].
 
 use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
