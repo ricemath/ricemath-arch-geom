@@ -79,10 +79,17 @@ fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
         let bx = qx - ox;
         let by = qy - oy;
         let c = ax * by - bx * ay;
-        cross += c;
-        moment_x += (ax + bx) * c;
-        moment_y += (ay + by) * c;
-        perimeter += (qx - px).hypot(qy - py);
+        // `Float` has `Add` and not `AddAssign`, so the sums are assignments.
+        // Each right-hand side uses only the previous accumulator, so the four
+        // sums stay in the documented order and do not depend on each other.
+        let cross_next = cross + c;
+        let moment_x_next = moment_x + (ax + bx) * c;
+        let moment_y_next = moment_y + (ay + by) * c;
+        let perimeter_next = perimeter + (qx - px).hypot(qy - py);
+        cross = cross_next;
+        moment_x = moment_x_next;
+        moment_y = moment_y_next;
+        perimeter = perimeter_next;
     }
     if is_zero(cross) {
         return Err(invalid("vertices", "has zero area"));
