@@ -11,8 +11,7 @@ use ricemath_arch_geom::{StairLimits, stair_check, stair_layout};
 
 // Total rise 2800 mm, largest riser 175 mm, tread 280 mm.
 let flight = stair_layout(2800.0_f64, 175.0, 280.0).unwrap();
-println!("{} risers of {} mm, {} treads", flight.risers, flight.riser, flight.treads);
-println!("run {} mm, step sum {} mm", flight.total_run, flight.step_sum);
+println!("{} risers of {} mm", flight.risers, flight.riser);
 assert_eq!(flight.risers, 16);
 assert_eq!(flight.treads, 15);
 assert!((flight.riser - 175.0).abs() < 1e-9);
@@ -25,7 +24,6 @@ let limits = StairLimits {
     step_sum_min: 600.0, step_sum_max: 660.0,
 };
 let check = stair_check(flight.riser, 280.0, &limits).unwrap();
-println!("all ok: {}", check.all_ok());
 assert!(check.all_ok());
 ```
 
@@ -50,7 +48,7 @@ use ricemath_arch_geom::{Error, stair_layout};
 
 let err = stair_layout(-1.0_f64, 175.0, 280.0).unwrap_err();
 println!("{err}");
-assert!(matches!(err, Error::InvalidInput { name: "total_rise", .. }));
+assert!(matches!(err, Error::InvalidInput { name, .. } if name == "total_rise"));
 ```
 
 ## Accuracy
@@ -70,7 +68,6 @@ Worst error against mpmath at 60 digits, in units of `eps * scale` of its row
 - Use one length unit for every input and every limit.
 - The riser is at most `max_riser`; it is usually smaller, because the count is rounded up.
 - A flight with `n` risers has `n - 1` treads: the floor or landing at the top is the last step.
-- `angle` is in radians.
 
 ## Related
 

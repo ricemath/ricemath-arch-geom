@@ -45,7 +45,7 @@ fn guide_roof_pitch_block_2() {
     use ricemath_arch_geom::{Error, rafter_length};
     let err = rafter_length(0.0_f64, 0.5).unwrap_err();
     println!("{err}");
-    assert!(matches!(err, Error::InvalidInput { name: "run", .. }));
+    assert!(matches!(err, Error::InvalidInput { name, .. } if name == "run"));
 }
 
 #[test]
@@ -54,14 +54,7 @@ fn guide_stair_layout_block_1() {
 
     // Total rise 2800 mm, largest riser 175 mm, tread 280 mm.
     let flight = stair_layout(2800.0_f64, 175.0, 280.0).unwrap();
-    println!(
-        "{} risers of {} mm, {} treads",
-        flight.risers, flight.riser, flight.treads
-    );
-    println!(
-        "run {} mm, step sum {} mm",
-        flight.total_run, flight.step_sum
-    );
+    println!("{} risers of {} mm", flight.risers, flight.riser);
     assert_eq!(flight.risers, 16);
     assert_eq!(flight.treads, 15);
     assert!((flight.riser - 175.0).abs() < 1e-9);
@@ -78,7 +71,6 @@ fn guide_stair_layout_block_1() {
         step_sum_max: 660.0,
     };
     let check = stair_check(flight.riser, 280.0, &limits).unwrap();
-    println!("all ok: {}", check.all_ok());
     assert!(check.all_ok());
 }
 
@@ -87,7 +79,7 @@ fn guide_stair_layout_block_2() {
     use ricemath_arch_geom::{Error, stair_layout};
     let err = stair_layout(-1.0_f64, 175.0, 280.0).unwrap_err();
     println!("{err}");
-    assert!(matches!(err, Error::InvalidInput { name: "total_rise", .. }));
+    assert!(matches!(err, Error::InvalidInput { name, .. } if name == "total_rise"));
 }
 
 #[test]
@@ -97,10 +89,6 @@ fn guide_ramp_layout_block_1() {
     // Total rise 1.2 m, slope 0.1 (rise / run), at most 0.6 m of rise per run, landing 1.5 m.
     let ramp = ramp_layout(1.2_f64, 0.1, 0.6, 1.5).unwrap();
     println!("{} runs, run length {} m", ramp.runs, ramp.run_length);
-    println!(
-        "slope length {} m, total length {} m",
-        ramp.slope_length, ramp.total_length
-    );
     assert_eq!(ramp.runs, 2);
     assert!((ramp.run_rise - 0.6).abs() < 1e-12);
     assert!((ramp.run_length - 6.0).abs() < 1e-12);
@@ -115,7 +103,7 @@ fn guide_ramp_layout_block_2() {
     use ricemath_arch_geom::{Error, ramp_layout};
     let err = ramp_layout(1.2_f64, 0.0, 0.6, 1.5).unwrap_err();
     println!("{err}");
-    assert!(matches!(err, Error::InvalidInput { name: "max_slope", .. }));
+    assert!(matches!(err, Error::InvalidInput { name, .. } if name == "max_slope"));
 }
 
 #[test]
@@ -135,7 +123,6 @@ fn guide_polygon_area_block_1() {
 
     // Plane height z = z0 + gx x + gy y: z0 = 2 m, no slope. Volume = area * 2.
     let v = polygon_volume_under_plane(&corners, 2.0, 0.0, 0.0).unwrap();
-    println!("volume {v} m3");
     assert!((v - 24.0).abs() < 1e-12);
 }
 
@@ -145,5 +132,5 @@ fn guide_polygon_area_block_2() {
     let line = [[0.0_f64, 0.0], [1.0, 1.0], [2.0, 2.0]];
     let err = polygon_props(&line).unwrap_err();
     println!("{err}");
-    assert!(matches!(err, Error::InvalidInput { name: "vertices", .. }));
+    assert!(matches!(err, Error::InvalidInput { name, .. } if name == "vertices"));
 }
