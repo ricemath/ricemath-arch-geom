@@ -23,20 +23,27 @@ REQUIRED = ("Usage", "Examples", "See also")
 
 def code_only(source: str) -> str:
     """Mask comments and literals, preserving offsets and newlines."""
-    parts = []
-    depth = 0
-    for match in TOKEN.finditer(source):
-        token = match.group()
-        if token == "/*":
-            depth += 1
-        hidden = depth > 0 or token.startswith("//") or match.group("literal") is not None
-        parts.append((match.start(), match.end(), hidden))
-        if token == "*/" and depth:
-            depth -= 1
     code = list(source)
-    for start, end, hidden in parts:
+    pos = 0
+    while pos < len(source):
+        match = TOKEN.match(source, pos)
+        if match is None:
+            break
+        end = match.end()
+        hidden = match.group().startswith("//") or match.group("literal") is not None
+        if match.group() == "/*":
+            depth = 1
+            for delimiter in re.finditer(r"/\*|\*/", source[end:]):
+                depth += 1 if delimiter.group() == "/*" else -1
+                if not depth:
+                    end += delimiter.end()
+                    break
+            else:
+                end = len(source)
+            hidden = True
         if hidden:
-            code[start:end] = ["\n" if c == "\n" else " " for c in source[start:end]]
+            code[pos:end] = ["\n" if c == "\n" else " " for c in source[pos:end]]
+        pos = end
     return "".join(code)
 
 
@@ -106,13 +113,18 @@ def self_test() -> list[str]:
     result = "pub fn example<T>() -> core::result::Result<T, Error> { Ok(1) }\n"
     good = docs + "/// # Errors\n#[must_use]\n" + result
     cases = [("complete", good, []), ("plain", docs + "pub fn x() {}", [])]
-    for heading in (*REQUIRED, "Errors"):
-        cases.append((heading, good.replace(f"/// # {heading}\n", ""), [f"# {heading}"]))
+    cases.extend(
+        (heading, good.replace(f"/// # {heading}\n", ""), [f"# {heading}"])
+        for heading in (*REQUIRED, "Errors")
+    )
     cases += [
         ("bare", "pub fn x() {}", ["# Usage", "# Examples", "# See also"]),
         ("const", "pub const fn x() -> bool { true }", ["# Usage"]),
         ("private", "fn x() {}\npub(crate) fn y() {}", []),
-        ("comments", '// pub fn x() {}\n/* nested /* inner */ pub fn y() {} */', []),
+        ("comments", "// pub fn x() {}\n/* nested /* inner */ pub fn y() {} */", []),
+        ("comment quote", '/* " */ pub fn x() {} // "', ["# Usage"]),
+        ("comment line", "/* // */ pub fn x() {}", ["# Usage"]),
+        ("separate", docs + "pub fn x() {}\npub fn y() {}", ["# Usage"]),
         ("literal", 'const X: &str = r##"pub fn x() {}"##;', []),
         ("fenced", "/// ```\n" + docs + "/// ```\npub fn x() {}", ["# Usage"]),
         ("unattached", docs + "struct X;\npub fn x() {}", ["# Usage"]),
@@ -141,7 +153,9 @@ def main() -> None:
     else:
         faults = []
         for path in sorted((root / "src").rglob("*.rs")):
-            faults.extend(check_source(path.read_text(encoding="utf-8"), str(path.relative_to(root))))
+            faults.extend(check_source(
+                path.read_text(encoding="utf-8"), str(path.relative_to(root)),
+            ))
     for fault in faults:
         print(fault, file=sys.stderr)
     if faults:
