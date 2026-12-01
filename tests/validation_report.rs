@@ -3,6 +3,7 @@
 mod common;
 
 use common::Case;
+use core::fmt::Write;
 use ricemath_arch_geom::{
     ArcSegment, Error, Float, HipValley, PolygonProps, RampCheck, RampLayout, ShadowAngles,
     StairLayout, StairLimits, arc_from_chord_rise, arc_from_radius_angle, average_end_area_volume,
@@ -12,7 +13,6 @@ use ricemath_arch_geom::{
     roof_surface_area, shadow_angles, slope_factor, spherical_cap_volume, stair_check,
     stair_layout,
 };
-use std::fmt::Write;
 use std::path::Path;
 
 fn pitch_angle_case<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
