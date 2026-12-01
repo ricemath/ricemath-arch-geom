@@ -201,7 +201,7 @@ mod tests {
 
     // Given valid inputs, when either ABI precision runs, then every result bit matches core.
     macro_rules! parity {
-        ($test:ident, $wide:ident, $narrow:ident, $core:path, ($($arg:expr),*), ($($field:ident),*)) => {
+        ($test:ident, $wide:ident, $narrow:ident, $module:ident::$core:ident, ($($arg:expr),*), ($($field:ident),*)) => {
             #[test]
             fn $test() {
                 macro_rules! check {
@@ -211,7 +211,7 @@ mod tests {
                         assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr()) }, RM_ARCHGEOM_OK);
                         // SAFETY: success initialized the complete result.
                         let actual = unsafe { out.assume_init() };
-                        let expected = $core($($arg as $ty),*).unwrap();
+                        let expected = $module::$core::<$ty>($($arg),*).unwrap();
                         assert_eq!([$(actual.$field.to_bits()),*], [$(expected.$field.to_bits()),*]);
                     };
                 }
@@ -219,7 +219,7 @@ mod tests {
                 check!(f32, $narrow);
             }
         };
-        ($test:ident, $wide:ident, $narrow:ident, $core:path, ($($arg:expr),*)) => {
+        ($test:ident, $wide:ident, $narrow:ident, $module:ident::$core:ident, ($($arg:expr),*)) => {
             #[test]
             fn $test() {
                 let mut wide = 0.0_f64;
@@ -228,135 +228,52 @@ mod tests {
                 assert_eq!(unsafe { $wide($($arg,)* &raw mut wide) }, 0);
                 // SAFETY: narrow points to live, aligned, exclusively writable storage.
                 assert_eq!(unsafe { $narrow($($arg,)* &raw mut narrow) }, 0);
-                assert_eq!(wide.to_bits(), $core($($arg as f64),*).unwrap().to_bits());
-                assert_eq!(narrow.to_bits(), $core($($arg as f32),*).unwrap().to_bits());
+                assert_eq!(wide.to_bits(), $module::$core::<f64>($($arg),*).unwrap().to_bits());
+                assert_eq!(narrow.to_bits(), $module::$core::<f32>($($arg),*).unwrap().to_bits());
             }
         };
     }
-    parity!(
-        pitch_angle,
-        rm_archgeom_pitch_angle,
-        rm_archgeom_pitch_angle_f32,
-        pitch::pitch_angle,
-        (1.0, 2.0)
-    );
-    parity!(
-        pitch_from_angle,
-        rm_archgeom_pitch_from_angle,
-        rm_archgeom_pitch_from_angle_f32,
-        pitch::pitch_from_angle,
-        (0.4)
-    );
-    parity!(
-        slope_factor,
-        rm_archgeom_slope_factor,
-        rm_archgeom_slope_factor_f32,
-        pitch::slope_factor,
-        (0.5)
-    );
-    parity!(
-        rafter_length,
-        rm_archgeom_rafter_length,
-        rm_archgeom_rafter_length_f32,
-        pitch::rafter_length,
-        (2.0, 0.5)
-    );
-    parity!(
-        hip_valley,
-        rm_archgeom_hip_valley,
-        rm_archgeom_hip_valley_f32,
-        roof::hip_valley,
-        (2.0, 0.5, 0.75),
-        (plan_length, length, pitch, plan_angle, dihedral)
-    );
-    parity!(
-        roof_surface_area,
-        rm_archgeom_roof_surface_area,
-        rm_archgeom_roof_surface_area_f32,
-        roof::roof_surface_area,
-        (3.0, 0.5)
-    );
-    parity!(
-        gable_end_area,
-        rm_archgeom_gable_end_area,
-        rm_archgeom_gable_end_area_f32,
-        roof::gable_end_area,
-        (3.0, 0.5)
-    );
-    parity!(
-        prismoidal_volume,
-        rm_archgeom_prismoidal_volume,
-        rm_archgeom_prismoidal_volume_f32,
-        volume::prismoidal_volume,
-        (1.0, 2.0, 3.0, 4.0)
-    );
-    parity!(
-        average_end_area_volume,
-        rm_archgeom_average_end_area_volume,
-        rm_archgeom_average_end_area_volume_f32,
-        volume::average_end_area_volume,
-        (1.0, 2.0, 3.0)
-    );
-    parity!(
-        frustum_volume,
-        rm_archgeom_frustum_volume,
-        rm_archgeom_frustum_volume_f32,
-        volume::frustum_volume,
-        (1.0, 2.0, 3.0)
-    );
-    parity!(
-        cone_frustum_volume,
-        rm_archgeom_cone_frustum_volume,
-        rm_archgeom_cone_frustum_volume_f32,
-        volume::cone_frustum_volume,
-        (1.0, 2.0, 3.0)
-    );
-    parity!(
-        spherical_cap_volume,
-        rm_archgeom_spherical_cap_volume,
-        rm_archgeom_spherical_cap_volume_f32,
-        volume::spherical_cap_volume,
-        (2.0, 1.0)
-    );
-    parity!(
-        arc_from_chord_rise,
-        rm_archgeom_arc_from_chord_rise,
-        rm_archgeom_arc_from_chord_rise_f32,
-        arc::arc_from_chord_rise,
-        (4.0, 0.3),
-        (radius, angle, chord, rise, arc_length, area)
-    );
-    parity!(
-        arc_from_radius_angle,
-        rm_archgeom_arc_from_radius_angle,
-        rm_archgeom_arc_from_radius_angle_f32,
-        arc::arc_from_radius_angle,
-        (2.0, 0.3),
-        (radius, angle, chord, rise, arc_length, area)
-    );
+    #[rustfmt::skip]
+    macro_rules! cases { () => {
+        parity!(pitch_angle, rm_archgeom_pitch_angle, rm_archgeom_pitch_angle_f32, pitch::pitch_angle, (1.0, 2.0));
+        parity!(pitch_from_angle, rm_archgeom_pitch_from_angle, rm_archgeom_pitch_from_angle_f32, pitch::pitch_from_angle, (0.4));
+        parity!(slope_factor, rm_archgeom_slope_factor, rm_archgeom_slope_factor_f32, pitch::slope_factor, (0.5));
+        parity!(rafter_length, rm_archgeom_rafter_length, rm_archgeom_rafter_length_f32, pitch::rafter_length, (2.0, 0.5));
+        parity!(hip_valley, rm_archgeom_hip_valley, rm_archgeom_hip_valley_f32, roof::hip_valley, (2.0, 0.5, 0.75), (plan_length, length, pitch, plan_angle, dihedral));
+        parity!(roof_surface_area, rm_archgeom_roof_surface_area, rm_archgeom_roof_surface_area_f32, roof::roof_surface_area, (3.0, 0.5));
+        parity!(gable_end_area, rm_archgeom_gable_end_area, rm_archgeom_gable_end_area_f32, roof::gable_end_area, (3.0, 0.5));
+        parity!(prismoidal_volume, rm_archgeom_prismoidal_volume, rm_archgeom_prismoidal_volume_f32, volume::prismoidal_volume, (1.0, 2.0, 3.0, 4.0));
+        parity!(average_end_area_volume, rm_archgeom_average_end_area_volume, rm_archgeom_average_end_area_volume_f32, volume::average_end_area_volume, (1.0, 2.0, 3.0));
+        parity!(frustum_volume, rm_archgeom_frustum_volume, rm_archgeom_frustum_volume_f32, volume::frustum_volume, (1.0, 2.0, 3.0));
+        parity!(cone_frustum_volume, rm_archgeom_cone_frustum_volume, rm_archgeom_cone_frustum_volume_f32, volume::cone_frustum_volume, (1.0, 2.0, 3.0));
+        parity!(spherical_cap_volume, rm_archgeom_spherical_cap_volume, rm_archgeom_spherical_cap_volume_f32, volume::spherical_cap_volume, (2.0, 1.0));
+        parity!(arc_from_chord_rise, rm_archgeom_arc_from_chord_rise, rm_archgeom_arc_from_chord_rise_f32, arc::arc_from_chord_rise, (4.0, 0.3), (radius, angle, chord, rise, arc_length, area));
+        parity!(arc_from_radius_angle, rm_archgeom_arc_from_radius_angle, rm_archgeom_arc_from_radius_angle_f32, arc::arc_from_radius_angle, (2.0, 0.3), (radius, angle, chord, rise, arc_length, area));
+    }; }
+    cases!();
 
     // Given failures, when called, then codes identify parameters and storage stays untouched.
     #[test]
     fn errors_preserve_outputs() {
         let mut out = 42.0_f64;
         for (actual, expected) in [
-            // SAFETY: out is live, aligned and exclusively writable.
             (
+                // SAFETY: output is live, aligned and writable, or null and rejected.
                 unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out) },
                 257,
             ),
-            // SAFETY: out is live, aligned and exclusively writable.
             (
+                // SAFETY: output is live, aligned and writable, or null and rejected.
                 unsafe { rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out) },
                 513,
             ),
-            // SAFETY: out is live, aligned and exclusively writable.
             (
+                // SAFETY: output is live, aligned and writable, or null and rejected.
                 unsafe { rm_archgeom_gable_end_area(1e200, 1.0, &raw mut out) },
                 2,
             ),
-            // SAFETY: null output is explicitly permitted and rejected before invalid inputs.
             (
+                // SAFETY: output is live, aligned and writable, or null and rejected.
                 unsafe { rm_archgeom_hip_valley(-1.0, 0.0, 0.0, core::ptr::null_mut()) },
                 1027,
             ),
@@ -367,6 +284,7 @@ mod tests {
         let mut narrow = 42.0_f32;
         // SAFETY: narrow is live, aligned and exclusively writable.
         assert_eq!(
+            // SAFETY: narrow is live, aligned and exclusively writable.
             unsafe { rm_archgeom_pitch_angle_f32(-1.0, 1.0, &raw mut narrow) },
             257
         );
