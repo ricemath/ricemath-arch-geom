@@ -1,60 +1,173 @@
-//! Straight stairs: the layout of a flight from the total rise, and a check of a riser and a
-//! tread against limits that the caller gives.
+//! Straight stair layouts and checks against limits supplied by the caller.
 //!
-//! Status: planned. Row `STAIR-LAYOUT-AND-CHECK` writes this module and its test file
-//! `tests/stair.rs`, and sets `status: implemented` in `spec/stair.yaml`. Nothing else is in
-//! this file yet.
-//!
-//! Items to write (keep each signature, each field and each field order exactly; the spec file
-//! holds the formulas, the input rules, the citations and the routes). Each struct has
-//! `#[derive(Clone, Copy, Debug, PartialEq)]` (`StairCheck` also `Eq`) and a doc line on each
-//! field:
-//!
-//! ```text
-//! pub struct StairLayout<T> { pub risers: u32, pub riser: T, pub treads: u32, pub total_run: T,
-//!                             pub angle: T, pub nosing_line: T, pub step_sum: T }
-//! pub struct StairLimits<T> { pub riser_min: T, pub riser_max: T, pub tread_min: T,
-//!                             pub tread_max: T, pub step_sum_min: T, pub step_sum_max: T }
-//! pub struct StairCheck { pub riser_ok: bool, pub tread_ok: bool, pub step_sum_ok: bool }
-//! impl StairCheck { #[must_use] pub fn all_ok(&self) -> bool }   (the three flags together)
-//! pub fn stair_layout<T: Float>(total_rise: T, max_riser: T, tread: T) -> Result<StairLayout<T>, Error>
-//! pub fn stair_check<T: Float>(riser: T, tread: T, limits: &StairLimits<T>) -> Result<StairCheck, Error>
-//! ```
-//!
-//! A straight flight from floor to floor has `risers` equal risers and `treads = risers - 1`
-//! treads (the upper floor is the last step). `riser` is the height of one riser, `total_run`
-//! the horizontal length of the treads, `angle` the angle of the pitch line, `nosing_line` the
-//! length of the line through the nosings over the treads, `step_sum` the value `2 R + T` that
-//! many stair rules compare (the caller gives its range; the crate holds no recommended value).
-//! Method (the fixtures were measured with this operation order):
-//!
-//! ```text
-//! stair_layout:
-//!     q = total_rise / max_riser;  n = ceil(q).max(1)
-//!     risers = n.to_count()   (None: InvalidInput "max_riser", "gives more than 16 777 216 risers")
-//!     riser = total_rise / n;  t = n - 1;  treads = t.to_count()
-//!     total_run = t * tread;  angle = riser.atan2(tread);  nosing_line = t * riser.hypot(tread)
-//!     step_sum = TWO * riser + tread
-//!     NotFinite when one of the T fields is not finite
-//! stair_check:
-//!     s = TWO * riser + tread
-//!     riser_ok = riser_min <= riser && riser <= riser_max    (limits are inclusive)
-//!     tread_ok = tread_min <= tread && tread <= tread_max
-//!     step_sum_ok = step_sum_min <= s && s <= step_sum_max
-//! ```
-//!
-//! Inputs, in this order. `stair_layout`: `total_rise`, `max_riser`, `tread` finite and > 0
-//! (`InvalidInput` with the argument name). `stair_check`: `riser`, `tread` finite and > 0;
-//! then `riser_min`, `riser_max`, `tread_min`, `tread_max`, `step_sum_min`, `step_sum_max`
-//! each finite and >= 0 (`InvalidInput` with the field name), and a max less than its min gives
-//! `InvalidInput` with the name of the max (`"must not be less than the min"`).
-//!
-//! Fixture rows: `stair_layout` (`args` = `total_rise,max_riser,tread`; `index` 0 to 6 in the
-//! field order; the counts are whole numbers), `stair_check` (`args` = `riser,tread,` then the
-//! six limits in the field order; `index` 0 `riser_ok`, 1 `tread_ok`, 2 `step_sum_ok`, 3
-//! `all_ok()`, 1 for true and 0 for false).
-//!
-//! Use the crate-internal helpers `crate::error::{invalid, check_finite, check_positive,
-//! check_nonnegative, finite}` for the input checks and the result checks, and
-//! `Float::to_count` for the counts. No slice indexing in `src/` (the lint `indexing_slicing`
-//! is an error).
+//! A flight has equal risers and one fewer tread than risers: the upper floor is the last
+//! step. Lengths use one caller-selected unit; angles are in radians. No limit is built in.
+//! Counts use `ceil(total_rise / max_riser).max(1)` and are at most 2^24.
+
+use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
+use crate::float::Float;
+
+/// The geometry of a straight flight with equal risers.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StairLayout<T> {
+    /// Number of equal risers, including the rise to the upper floor.
+    pub risers: u32,
+    /// Height of each riser.
+    pub riser: T,
+    /// Number of treads, one fewer than the number of risers.
+    pub treads: u32,
+    /// Horizontal length of all treads.
+    pub total_run: T,
+    /// Angle of the pitch line, in radians.
+    pub angle: T,
+    /// Length along the nosings over the treads.
+    pub nosing_line: T,
+    /// The value `2 * riser + tread`.
+    pub step_sum: T,
+}
+
+/// Inclusive ranges supplied by the caller for a riser, tread and their step sum.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StairLimits<T> {
+    /// Smallest permitted riser height.
+    pub riser_min: T,
+    /// Largest permitted riser height.
+    pub riser_max: T,
+    /// Smallest permitted tread length.
+    pub tread_min: T,
+    /// Largest permitted tread length.
+    pub tread_max: T,
+    /// Smallest permitted value of `2 * riser + tread`.
+    pub step_sum_min: T,
+    /// Largest permitted value of `2 * riser + tread`.
+    pub step_sum_max: T,
+}
+
+/// Results of the three inclusive comparisons against caller limits.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StairCheck {
+    /// Whether the riser lies in its supplied range.
+    pub riser_ok: bool,
+    /// Whether the tread lies in its supplied range.
+    pub tread_ok: bool,
+    /// Whether `2 * riser + tread` lies in its supplied range.
+    pub step_sum_ok: bool,
+}
+
+impl StairCheck {
+    /// Returns `riser_ok && tread_ok && step_sum_ok`.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use ricemath_arch_geom::stair::StairCheck;
+    /// let check = StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: false };
+    /// assert!(!check.all_ok());
+    /// ```
+    #[must_use]
+    pub fn all_ok(&self) -> bool {
+        self.riser_ok && self.tread_ok && self.step_sum_ok
+    }
+}
+
+/// Lays out a flight with `n = ceil(total_rise / max_riser).max(1)` equal risers.
+///
+/// The riser is `total_rise / n`; with `t = n - 1` treads, the run is `t * tread`, the
+/// angle is `atan2(riser, tread)`, the nosing line is `t * hypot(riser, tread)`, and the
+/// step sum is `2 * riser + tread`. All three inputs must be finite and positive.
+///
+/// # Errors
+///
+/// `InvalidInput` names the first invalid input, checked in argument order. A count above
+/// 16 777 216 gives `InvalidInput` naming `"max_riser"`. `NotFinite` means a result field
+/// is not finite in the chosen type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::stair::stair_layout;
+/// let flight = stair_layout(2800.0_f64, 175.0, 280.0).unwrap();
+/// assert_eq!(flight.risers, 16);
+/// assert_eq!(flight.treads, 15);
+/// ```
+pub fn stair_layout<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    tread: T,
+) -> Result<StairLayout<T>, Error> {
+    check_positive("total_rise", total_rise)?;
+    check_positive("max_riser", max_riser)?;
+    check_positive("tread", tread)?;
+    let q = total_rise / max_riser;
+    let n = q.ceil().max(T::ONE);
+    let count_error = || invalid("max_riser", "gives more than 16 777 216 risers");
+    let risers = n.to_count().ok_or_else(count_error)?;
+    let riser = total_rise / n;
+    let t = n - T::ONE;
+    let treads = t.to_count().ok_or_else(count_error)?;
+    let total_run = t * tread;
+    let angle = riser.atan2(tread);
+    let nosing_line = t * riser.hypot(tread);
+    let step_sum = T::TWO * riser + tread;
+    Ok(StairLayout {
+        risers,
+        riser: finite(riser)?,
+        treads,
+        total_run: finite(total_run)?,
+        angle: finite(angle)?,
+        nosing_line: finite(nosing_line)?,
+        step_sum: finite(step_sum)?,
+    })
+}
+
+/// Checks a riser, tread and `s = 2 * riser + tread` against inclusive caller limits.
+///
+/// Each flag is `min <= value && value <= max`. The riser and tread must be finite and
+/// positive. Limits must be finite and nonnegative, with each minimum at most its maximum.
+///
+/// # Errors
+///
+/// `InvalidInput` names an invalid riser, tread or limit, checked in that order and then in
+/// field order. A maximum below its minimum names that maximum with reason
+/// `"must not be less than the min"`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::stair::{StairLimits, stair_check};
+/// let limits = StairLimits {
+///     riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0,
+///     step_sum_min: 4.0, step_sum_max: 8.0,
+/// };
+/// assert!(stair_check(2.0_f64, 3.0, &limits).unwrap().all_ok());
+/// ```
+pub fn stair_check<T: Float>(
+    riser: T,
+    tread: T,
+    limits: &StairLimits<T>,
+) -> Result<StairCheck, Error> {
+    check_positive("riser", riser)?;
+    check_positive("tread", tread)?;
+    for (min_name, min, max_name, max) in [
+        ("riser_min", limits.riser_min, "riser_max", limits.riser_max),
+        ("tread_min", limits.tread_min, "tread_max", limits.tread_max),
+        (
+            "step_sum_min",
+            limits.step_sum_min,
+            "step_sum_max",
+            limits.step_sum_max,
+        ),
+    ] {
+        check_nonnegative(min_name, min)?;
+        check_nonnegative(max_name, max)?;
+        if max < min {
+            return Err(invalid(max_name, "must not be less than the min"));
+        }
+    }
+    let s = T::TWO * riser + tread;
+    Ok(StairCheck {
+        riser_ok: limits.riser_min <= riser && riser <= limits.riser_max,
+        tread_ok: limits.tread_min <= tread && tread <= limits.tread_max,
+        step_sum_ok: limits.step_sum_min <= s && s <= limits.step_sum_max,
+    })
+}
