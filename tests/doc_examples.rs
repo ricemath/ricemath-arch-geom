@@ -134,3 +134,110 @@ fn guide_polygon_area_block_2() {
     println!("{err}");
     assert!(matches!(err, Error::InvalidInput { name, .. } if name == "vertices"));
 }
+
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    // Given README task groups, when opening the index, then each page is linked there.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    for suffix in readme.split("](docs/guide/").skip(1) {
+        let page = suffix.split(')').next().unwrap();
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
+        assert!(index.contains(page), "index omits {page}");
+    }
+    assert!(index.contains("## Which function do I need?"));
+}
+
+#[test]
+fn readme_and_guide_links_resolve() {
+    // Given documentation links, when resolving each relative target, then its file exists.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let source = std::fs::read_to_string(&page).unwrap();
+        for suffix in source.split("](").skip(1) {
+            let target = suffix.split(')').next().unwrap();
+            let file = target.split('#').next().unwrap();
+            assert!(
+                page.parent().unwrap().join(file).is_file(),
+                "{}: {target}",
+                page.display()
+            );
+        }
+    }
+}
+
+#[test]
+fn guide_volume_of_prismoid_frustum_and_spherical_cap_block_1() {
+    use ricemath_arch_geom::{
+        average_end_area_volume, cone_frustum_volume, frustum_volume, prismoidal_volume,
+        spherical_cap_volume,
+    };
+
+    // Areas in m2, lengths in m: results in m3.
+    let prism = prismoidal_volume(4.0_f64, 4.0, 4.0, 3.0).unwrap();
+    assert!((prism - 12.0).abs() < 1e-12);
+    let earthwork = average_end_area_volume(10.0_f64, 16.0, 20.0).unwrap();
+    assert!((earthwork - 260.0).abs() < 1e-12);
+    let frustum = frustum_volume(16.0_f64, 4.0, 3.0).unwrap();
+    assert!((frustum - 28.0).abs() < 1e-12);
+    let cone = cone_frustum_volume(2.0_f64, 0.0, 6.0).unwrap();
+    assert!((cone - 8.0 * core::f64::consts::PI).abs() < 1e-12);
+    let hemisphere = spherical_cap_volume(1.0_f64, 1.0).unwrap();
+    assert!((hemisphere - 2.0 * core::f64::consts::PI / 3.0).abs() < 1e-12);
+}
+
+#[test]
+fn guide_hip_and_valley_length_and_roof_area_block_1() {
+    use ricemath_arch_geom::{gable_end_area, hip_valley, roof_surface_area};
+
+    // Rise in m; both pitches are rise/run ratios over a right-angle corner.
+    let hip = hip_valley(3.0_f64, 0.5, 0.5).unwrap();
+    assert!((hip.plan_angle - core::f64::consts::FRAC_PI_4).abs() < 1e-12);
+    assert!((hip.length - 9.0).abs() < 1e-12);
+    assert!(hip.plan_length < hip.length);
+    // Plan area in m2, span in m; areas in m2.
+    let roof = roof_surface_area(12.0_f64, 0.75).unwrap();
+    assert!((roof - 15.0).abs() < 1e-12);
+    let gable = gable_end_area(8.0_f64, 0.5).unwrap();
+    assert!((gable - 8.0).abs() < 1e-12);
+}
+
+#[test]
+fn guide_sun_shadow_angles_overhang_and_fin_shading_block_1() {
+    use ricemath_arch_geom::{fin_shade, overhang_projection, overhang_shade, shadow_angles};
+
+    // Sun in front of the wall, altitude pi/4 radians; azimuths share one convention.
+    let sun = shadow_angles(core::f64::consts::FRAC_PI_4, 0.0, 0.0).unwrap();
+    assert!(sun.facing);
+    // Gap 0 m, window height 2 m, target fraction 0.5.
+    let projection = overhang_projection(0.0, 2.0, sun.vertical, 0.5).unwrap();
+    assert!((projection - 1.0).abs() < 1e-12);
+    let fraction = overhang_shade(projection, 0.0, 2.0, sun.vertical).unwrap();
+    assert!((fraction - 0.5).abs() < 1e-12);
+    // A separate sun-side fin: projection 1 m, gap 0 m, width 2 m, HSA -pi/4.
+    let fin = fin_shade(1.0_f64, 0.0, 2.0, -core::f64::consts::FRAC_PI_4).unwrap();
+    assert!((fin - 0.5).abs() < 1e-12);
+}
+
+#[test]
+fn guide_circular_arc_radius_from_chord_and_rise_block_1() {
+    use ricemath_arch_geom::{arc_from_chord_rise, arc_from_radius_angle};
+
+    // Chord 2 m, rise (sagitta) 1 m: a semicircle.
+    let arch = arc_from_chord_rise(2.0_f64, 1.0).unwrap();
+    assert!((arch.radius - 1.0).abs() < 1e-12);
+    assert!((arch.angle - core::f64::consts::PI).abs() < 1e-12);
+    assert!((arch.arc_length - core::f64::consts::PI).abs() < 1e-12);
+    assert!((arch.area - core::f64::consts::FRAC_PI_2).abs() < 1e-12);
+    let rebuilt = arc_from_radius_angle(arch.radius, arch.angle).unwrap();
+    assert!((rebuilt.chord - arch.chord).abs() < 1e-12);
+    assert!((rebuilt.rise - arch.rise).abs() < 1e-12);
+}
