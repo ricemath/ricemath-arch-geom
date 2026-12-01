@@ -8,7 +8,9 @@ use ricemath_arch_geom::{Error, arc, pitch, roof, volume};
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 /// Success.
@@ -25,10 +27,12 @@ pub const RM_ARCHGEOM_PANIC: i32 = 4;
 pub const RM_ARCHGEOM_UNKNOWN_ERROR: i32 = 5;
 
 fn at(kind: i32, position: Option<usize>) -> i32 {
-    position.and_then(|p| i32::try_from(p).ok())
+    position
+        .and_then(|p| i32::try_from(p).ok())
         .and_then(|p| p.checked_add(1))
         .and_then(|p| p.checked_mul(256))
-        .and_then(|p| p.checked_add(kind)).unwrap_or(kind)
+        .and_then(|p| p.checked_add(kind))
+        .unwrap_or(kind)
 }
 
 /// Encodes an error as kind + 256 * (position + 1), or kind alone without a position.
@@ -36,8 +40,10 @@ fn at(kind: i32, position: Option<usize>) -> i32 {
 #[must_use]
 pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     match e {
-        Error::InvalidInput { name, .. } => at(RM_ARCHGEOM_INVALID_INPUT,
-            params.iter().position(|names| names.contains(name))),
+        Error::InvalidInput { name, .. } => at(
+            RM_ARCHGEOM_INVALID_INPUT,
+            params.iter().position(|names| names.contains(name)),
+        ),
         Error::NotFinite => RM_ARCHGEOM_NOT_FINITE,
         _ => RM_ARCHGEOM_UNKNOWN_ERROR,
     }
@@ -45,9 +51,13 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 
 fn guard(f: impl FnOnce() -> i32) -> i32 {
     #[cfg(feature = "std")]
-    { std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(RM_ARCHGEOM_PANIC) }
+    {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(RM_ARCHGEOM_PANIC)
+    }
     #[cfg(not(feature = "std"))]
-    { f() }
+    {
+        f()
+    }
 }
 
 fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>) -> i32 {
@@ -60,7 +70,9 @@ fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>
 unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
     let value = result?.into();
     // SAFETY: the caller provides a non-null, aligned, writable output pointer.
-    unsafe { out.write(value); }
+    unsafe {
+        out.write(value);
+    }
     Ok(())
 }
 
@@ -81,8 +93,13 @@ pub struct RmArchgeomHipValleyResult<T> {
 }
 impl<T> From<roof::HipValley<T>> for RmArchgeomHipValleyResult<T> {
     fn from(v: roof::HipValley<T>) -> Self {
-        Self { plan_length: v.plan_length, length: v.length, pitch: v.pitch,
-            plan_angle: v.plan_angle, dihedral: v.dihedral }
+        Self {
+            plan_length: v.plan_length,
+            length: v.length,
+            pitch: v.pitch,
+            plan_angle: v.plan_angle,
+            dihedral: v.dihedral,
+        }
     }
 }
 
@@ -105,8 +122,14 @@ pub struct RmArchgeomArcSegment<T> {
 }
 impl<T> From<arc::ArcSegment<T>> for RmArchgeomArcSegment<T> {
     fn from(v: arc::ArcSegment<T>) -> Self {
-        Self { radius: v.radius, angle: v.angle, chord: v.chord,
-            rise: v.rise, arc_length: v.arc_length, area: v.area }
+        Self {
+            radius: v.radius,
+            angle: v.angle,
+            chord: v.chord,
+            rise: v.rise,
+            arc_length: v.arc_length,
+            area: v.area,
+        }
     }
 }
 
@@ -174,13 +197,255 @@ export!("The arc geometry, in length units, radians and squared length units.", 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use core::mem::{MaybeUninit, offset_of, size_of};
 
-    // Given invalid geometry, when called through C, then the output is untouched.
+    // Given valid inputs, when either ABI precision runs, then every result bit matches core.
+    macro_rules! parity {
+        ($test:ident, $wide:ident, $narrow:ident, $core:path, ($($arg:expr),*), ($($field:ident),*)) => {
+            #[test]
+            fn $test() {
+                macro_rules! check {
+                    ($ty:ty, $fun:ident) => {
+                        let mut out = MaybeUninit::uninit();
+                        // SAFETY: storage is aligned and writable for a single result.
+                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr()) }, RM_ARCHGEOM_OK);
+                        // SAFETY: success initialized the complete result.
+                        let actual = unsafe { out.assume_init() };
+                        let expected = $core($($arg as $ty),*).unwrap();
+                        assert_eq!([$(actual.$field.to_bits()),*], [$(expected.$field.to_bits()),*]);
+                    };
+                }
+                check!(f64, $wide);
+                check!(f32, $narrow);
+            }
+        };
+        ($test:ident, $wide:ident, $narrow:ident, $core:path, ($($arg:expr),*)) => {
+            #[test]
+            fn $test() {
+                let mut wide = 0.0_f64;
+                let mut narrow = 0.0_f32;
+                // SAFETY: wide points to live, aligned, exclusively writable storage.
+                assert_eq!(unsafe { $wide($($arg,)* &raw mut wide) }, 0);
+                // SAFETY: narrow points to live, aligned, exclusively writable storage.
+                assert_eq!(unsafe { $narrow($($arg,)* &raw mut narrow) }, 0);
+                assert_eq!(wide.to_bits(), $core($($arg as f64),*).unwrap().to_bits());
+                assert_eq!(narrow.to_bits(), $core($($arg as f32),*).unwrap().to_bits());
+            }
+        };
+    }
+    parity!(
+        pitch_angle,
+        rm_archgeom_pitch_angle,
+        rm_archgeom_pitch_angle_f32,
+        pitch::pitch_angle,
+        (1.0, 2.0)
+    );
+    parity!(
+        pitch_from_angle,
+        rm_archgeom_pitch_from_angle,
+        rm_archgeom_pitch_from_angle_f32,
+        pitch::pitch_from_angle,
+        (0.4)
+    );
+    parity!(
+        slope_factor,
+        rm_archgeom_slope_factor,
+        rm_archgeom_slope_factor_f32,
+        pitch::slope_factor,
+        (0.5)
+    );
+    parity!(
+        rafter_length,
+        rm_archgeom_rafter_length,
+        rm_archgeom_rafter_length_f32,
+        pitch::rafter_length,
+        (2.0, 0.5)
+    );
+    parity!(
+        hip_valley,
+        rm_archgeom_hip_valley,
+        rm_archgeom_hip_valley_f32,
+        roof::hip_valley,
+        (2.0, 0.5, 0.75),
+        (plan_length, length, pitch, plan_angle, dihedral)
+    );
+    parity!(
+        roof_surface_area,
+        rm_archgeom_roof_surface_area,
+        rm_archgeom_roof_surface_area_f32,
+        roof::roof_surface_area,
+        (3.0, 0.5)
+    );
+    parity!(
+        gable_end_area,
+        rm_archgeom_gable_end_area,
+        rm_archgeom_gable_end_area_f32,
+        roof::gable_end_area,
+        (3.0, 0.5)
+    );
+    parity!(
+        prismoidal_volume,
+        rm_archgeom_prismoidal_volume,
+        rm_archgeom_prismoidal_volume_f32,
+        volume::prismoidal_volume,
+        (1.0, 2.0, 3.0, 4.0)
+    );
+    parity!(
+        average_end_area_volume,
+        rm_archgeom_average_end_area_volume,
+        rm_archgeom_average_end_area_volume_f32,
+        volume::average_end_area_volume,
+        (1.0, 2.0, 3.0)
+    );
+    parity!(
+        frustum_volume,
+        rm_archgeom_frustum_volume,
+        rm_archgeom_frustum_volume_f32,
+        volume::frustum_volume,
+        (1.0, 2.0, 3.0)
+    );
+    parity!(
+        cone_frustum_volume,
+        rm_archgeom_cone_frustum_volume,
+        rm_archgeom_cone_frustum_volume_f32,
+        volume::cone_frustum_volume,
+        (1.0, 2.0, 3.0)
+    );
+    parity!(
+        spherical_cap_volume,
+        rm_archgeom_spherical_cap_volume,
+        rm_archgeom_spherical_cap_volume_f32,
+        volume::spherical_cap_volume,
+        (2.0, 1.0)
+    );
+    parity!(
+        arc_from_chord_rise,
+        rm_archgeom_arc_from_chord_rise,
+        rm_archgeom_arc_from_chord_rise_f32,
+        arc::arc_from_chord_rise,
+        (4.0, 0.3),
+        (radius, angle, chord, rise, arc_length, area)
+    );
+    parity!(
+        arc_from_radius_angle,
+        rm_archgeom_arc_from_radius_angle,
+        rm_archgeom_arc_from_radius_angle_f32,
+        arc::arc_from_radius_angle,
+        (2.0, 0.3),
+        (radius, angle, chord, rise, arc_length, area)
+    );
+
+    // Given failures, when called, then codes identify parameters and storage stays untouched.
     #[test]
-    fn invalid_pitch_preserves_output() {
+    fn errors_preserve_outputs() {
         let mut out = 42.0_f64;
-        // SAFETY: out points to a live, aligned f64 with exclusive access.
-        assert_eq!(unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out) }, 257);
+        for (actual, expected) in [
+            // SAFETY: out is live, aligned and exclusively writable.
+            (
+                unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out) },
+                257,
+            ),
+            // SAFETY: out is live, aligned and exclusively writable.
+            (
+                unsafe { rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out) },
+                513,
+            ),
+            // SAFETY: out is live, aligned and exclusively writable.
+            (
+                unsafe { rm_archgeom_gable_end_area(1e200, 1.0, &raw mut out) },
+                2,
+            ),
+            // SAFETY: null output is explicitly permitted and rejected before invalid inputs.
+            (
+                unsafe { rm_archgeom_hip_valley(-1.0, 0.0, 0.0, core::ptr::null_mut()) },
+                1027,
+            ),
+        ] {
+            assert_eq!(actual, expected);
+        }
         assert_eq!(out.to_bits(), 42.0_f64.to_bits());
+        let mut narrow = 42.0_f32;
+        // SAFETY: narrow is live, aligned and exclusively writable.
+        assert_eq!(
+            unsafe { rm_archgeom_pitch_angle_f32(-1.0, 1.0, &raw mut narrow) },
+            257
+        );
+        assert_eq!(narrow.to_bits(), 42.0_f32.to_bits());
+    }
+
+    // Given errors and parameter aliases, when encoded, then the first match wins.
+    #[test]
+    fn stateless_codes_and_null_order() {
+        let e = Error::InvalidInput {
+            name: "alias",
+            reason: "private",
+        };
+        assert_eq!(error_code(&e, &[&["x", "alias"], &["alias"]]), 257);
+        assert_eq!(error_code(&e, &[&["x"]]), 1);
+        assert_eq!(error_code(&Error::NotFinite, &[]), 2);
+        assert_eq!(at(3, Some(usize::MAX)), 3);
+        assert_eq!(
+            run(&[false, true, true], &[], || panic!("must not run")),
+            515
+        );
+        assert_eq!(run(&[], &[], || Ok(())), 0);
+        #[cfg(feature = "std")]
+        assert_eq!(run(&[], &[], || panic!("caught")), 4);
+    }
+
+    // Given repr(C) structs, when measured, then sizes and offsets match consecutive scalars.
+    #[test]
+    fn layout() {
+        macro_rules! check {
+            ($ty:ty, $scalar:ty, $size:expr, $($field:ident),*) => {
+                assert_eq!(size_of::<$ty>(), $size);
+                let offsets = [$(offset_of!($ty, $field)),*];
+                for (i, offset) in offsets.into_iter().enumerate() {
+                    assert_eq!(offset, i * size_of::<$scalar>());
+                }
+            };
+        }
+        check!(
+            RmArchgeomHipValleyResult<f64>,
+            f64,
+            40,
+            plan_length,
+            length,
+            pitch,
+            plan_angle,
+            dihedral
+        );
+        check!(
+            RmArchgeomHipValleyResult<f32>,
+            f32,
+            20,
+            plan_length,
+            length,
+            pitch,
+            plan_angle,
+            dihedral
+        );
+        check!(
+            RmArchgeomArcSegment<f64>,
+            f64,
+            48,
+            radius,
+            angle,
+            chord,
+            rise,
+            arc_length,
+            area
+        );
+        check!(
+            RmArchgeomArcSegment<f32>,
+            f32,
+            24,
+            radius,
+            angle,
+            chord,
+            rise,
+            arc_length,
+            area
+        );
     }
 }
