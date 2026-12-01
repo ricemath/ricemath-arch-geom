@@ -49,17 +49,9 @@ The first invalid argument is named. An overflowing projection gives `NotFinite`
 
 ## Accuracy
 
-Worst errors over the [validation report](../validation-report.json) fixture rows, in units of each row's `eps * scale`:
-
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `shadow_angles` | 15.01 | 17.63 |
-| `overhang_shade` | 0.8634 | 0.7790 |
-| `overhang_projection` | 0.8652 | 0.4078 |
-| `fin_shade` | 0.5393 | 0.2677 |
-
+The [validation report](../validation-report.json) gives maximum fixture errors across these functions of 15.01 (`f64`) and 17.63 (`f32`), in units of each row's `eps * scale`.
 These are measured maxima, not bounds for all inputs. Facing flags are exact.
-See [shade spec](../../spec/shade.yaml) for validation routes.
+See the [shade spec](../../spec/shade.yaml) for validation routes.
 
 ## Pitfalls
 

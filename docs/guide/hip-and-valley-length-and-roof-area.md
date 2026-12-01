@@ -44,15 +44,9 @@ The first invalid argument is named. A nonfinite result gives `NotFinite`.
 
 ## Accuracy
 
-Worst errors over the [validation report](../validation-report.json) fixture rows, in units of each row's `eps * scale`:
-
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `hip_valley` | 0.9549 | 0.8591 |
-| `roof_surface_area` | 0.9541 | 0.2731 |
-| `gable_end_area` | 0.000 | 0.5144 |
-
-These are measured maxima, not bounds for all inputs. See [roof spec](../../spec/roof.yaml) for validation routes.
+The [validation report](../validation-report.json) gives maximum fixture errors across these functions of 0.9549 (`f64`) and 0.8591 (`f32`), in units of each row's `eps * scale`.
+These are measured maxima, not bounds for all inputs.
+See the [roof spec](../../spec/roof.yaml) for validation routes.
 
 ## Pitfalls
 

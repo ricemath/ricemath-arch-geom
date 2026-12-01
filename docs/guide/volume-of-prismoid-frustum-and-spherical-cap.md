@@ -48,17 +48,9 @@ Inputs are checked in argument order. `NotFinite` means intermediate or final ar
 
 ## Accuracy
 
-Worst errors over the [validation report](../validation-report.json) fixture rows, in units of each row's `eps * scale`:
-
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `prismoidal_volume` | 0.000 | 0.1684 |
-| `average_end_area_volume` | 0.6944 | 0.1250 |
-| `frustum_volume` | 0.5082 | 0.2403 |
-| `cone_frustum_volume` | 1.091 | 1.052 |
-| `spherical_cap_volume` | 1.078 | 0.6460 |
-
-These are measured maxima, not bounds for all inputs. See [volume spec](../../spec/volume.yaml) for validation routes.
+The [validation report](../validation-report.json) gives maximum fixture errors across these functions of 1.091 (`f64`) and 1.052 (`f32`), in units of each row's `eps * scale`.
+These are measured maxima, not bounds for all inputs.
+See the [volume spec](../../spec/volume.yaml) for validation routes.
 
 ## Pitfalls
 

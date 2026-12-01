@@ -40,15 +40,9 @@ The first invalid argument is named. Any nonfinite result field gives `NotFinite
 
 ## Accuracy
 
-Worst errors over the [validation report](../validation-report.json) fixture rows, in units of each row's `eps * scale`:
-
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `arc_from_chord_rise` | 1.482 | 1.429 |
-| `arc_from_radius_angle` | 1.582 | 1.482 |
-
+The [validation report](../validation-report.json) gives maximum fixture errors across these functions of 1.582 (`f64`) and 1.482 (`f32`), in units of each row's `eps * scale`.
 These are measured maxima, not bounds for all inputs. The oracle uses 120 digits for segment area.
-See [arc spec](../../spec/arc.yaml) for validation routes.
+See the [arc spec](../../spec/arc.yaml) for validation routes.
 
 ## Pitfalls
 
