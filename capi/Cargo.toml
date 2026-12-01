@@ -1,0 +1,22 @@
+[package]
+name = "ricemath-arch-geom-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Stateless C interface for architectural geometry, in f32 and f64."
+
+[lib]
+name = "ricemath_arch_geom_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-arch-geom = { path = "..", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-arch-geom/std"]
+
+[lints]
+workspace = true
