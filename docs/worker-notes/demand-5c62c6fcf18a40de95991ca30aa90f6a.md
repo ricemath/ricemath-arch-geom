@@ -5,3 +5,4 @@ The task plan, numerical implementation, fixtures, and deployment controls remai
 Four README task groups lack pages: volumes, roof intersections, sun shading, and circular arcs. Added navigation tests before writing those pages; the checkout index contains no code.
 - 2026-12-01T18:00:25Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-5c62c6fcf18a40de95991ca30aa90f6a.md, tests/doc_examples.rs.
 Navigation tests failed on the missing index and volume page as expected. Wrote four remaining pages and the complete index; copied eight Rust blocks into individual example tests.
+All 20 documentation tests pass, including local-link resolution and README-to-index coverage. Running the complete declared gate next.
