@@ -1,7 +1,7 @@
 # Spec of public items; checked by tools/check_specs.py.
 name: arc
 module: arc
-status: planned
+status: implemented
 row: ARC-SEGMENT
 items: [arc_from_chord_rise, arc_from_radius_angle, ArcSegment]
 signatures: |
