@@ -25,19 +25,33 @@ pub struct ShadowAngles<T> {
 /// Inputs are finite: altitude in `[-pi/2, pi/2]`, both azimuths in `[-TAU, TAU]`.
 /// The wall azimuth describes its outward normal, in the sun azimuth convention.
 ///
+/// # Usage
+///
+/// Use this to get the angles that the shading functions need from the sun position and the
+/// wall direction. Pass its `vertical` to [`overhang_shade`] and its
+/// `horizontal` to [`fin_shade`]. `altitude` is in `[-pi/2, pi/2]` and
+/// both azimuths are in `[-TAU, TAU]`, all in radians. Common mistake: degrees instead of
+/// radians, or a wall azimuth that points along the wall instead of along its outward
+/// normal. The `facing` flag is false when the sun is behind the wall.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the first invalid argument name, or `NotFinite` if a result
 /// is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::shade::shadow_angles;
+/// use ricemath_arch_geom::shadow_angles;
 /// let s = shadow_angles(0.5_f64, 0.0, 0.0).unwrap();
 /// assert!(s.facing);
 /// assert!((s.vertical - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`overhang_shade`]: use the vertical angle.
+/// - [`fin_shade`]: use the horizontal angle.
 pub fn shadow_angles<T: Float>(
     altitude: T,
     azimuth: T,
@@ -83,18 +97,33 @@ pub fn shadow_angles<T: Float>(
 /// All inputs are finite; projection and height are greater than zero, gap is nonnegative,
 /// and vertical angle is in `[0, pi/2)` radians.
 ///
+/// # Usage
+///
+/// Use this for the share of a window height that a horizontal overhang shades. Use
+/// [`overhang_projection`] for the reverse: the projection
+/// needed for a share. `projection`, `height` greater than 0, `gap` not negative, in one
+/// unit; `vertical_angle` is the profile angle in radians in `[0, pi/2)`, for example from
+/// [`shadow_angles`]. Common mistake: the plain altitude is not the
+/// profile angle when the sun is off the wall normal.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the first invalid argument name, or `NotFinite` if the
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::shade::overhang_shade;
+/// use ricemath_arch_geom::overhang_shade;
 /// let f = overhang_shade(1.0_f64, 0.0, 2.0, core::f64::consts::FRAC_PI_4).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`overhang_projection`]: the inverse: projection for a fraction.
+/// - [`fin_shade`]: a vertical fin.
+/// - [`shadow_angles`]: the angles.
 pub fn overhang_shade<T: Float>(
     projection: T,
     gap: T,
@@ -118,18 +147,31 @@ pub fn overhang_shade<T: Float>(
 /// All inputs are finite; gap is nonnegative, height is greater than zero, vertical angle
 /// is in `(0, pi/2)` radians, and fraction is in `[0, 1]`.
 ///
+/// # Usage
+///
+/// Use this to find how far an overhang must project to shade a fraction of a window
+/// height. Use [`overhang_shade`] to find the fraction for a given
+/// projection. `gap` is not negative, `height` is greater than 0, `vertical_angle` is in
+/// `(0, pi/2)` radians, and `fraction` is in `[0, 1]`. Common mistake: a fraction in
+/// percent; give `0.5`, not `50`.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the first invalid argument name, or `NotFinite` if the
 /// projection overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::shade::overhang_projection;
+/// use ricemath_arch_geom::overhang_projection;
 /// let p = overhang_projection(0.0_f64, 2.0, core::f64::consts::FRAC_PI_4, 0.5).unwrap();
 /// assert!((p - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`overhang_shade`]: the inverse: fraction for a projection.
+/// - [`shadow_angles`]: the vertical angle.
 pub fn overhang_projection<T: Float>(
     gap: T,
     height: T,
@@ -155,18 +197,32 @@ pub fn overhang_projection<T: Float>(
 /// All inputs are finite; projection and width are greater than zero, gap is nonnegative,
 /// and the horizontal angle has absolute value less than `pi/2` radians.
 ///
+/// # Usage
+///
+/// Use this for the share of a window width that a vertical fin shades on the sun side. Use
+/// [`overhang_shade`] for a horizontal overhang. `projection`,
+/// `width` greater than 0, `gap` not negative, in one unit; `horizontal_angle` is in
+/// radians with absolute value below `pi/2`, for example from
+/// [`shadow_angles`]. Common mistake: the sign of the angle is
+/// ignored, so the fin must be on the sun side.
+///
 /// # Errors
 ///
 /// Returns `InvalidInput` with the first invalid argument name, or `NotFinite` if the
 /// result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::shade::fin_shade;
+/// use ricemath_arch_geom::fin_shade;
 /// let f = fin_shade(1.0_f64, 0.0, 2.0, -core::f64::consts::FRAC_PI_4).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # See also
+///
+/// - [`overhang_shade`]: a horizontal overhang.
+/// - [`shadow_angles`]: the horizontal angle.
 pub fn fin_shade<T: Float>(
     projection: T,
     gap: T,
