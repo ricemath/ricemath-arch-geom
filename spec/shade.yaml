@@ -1,0 +1,37 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: shade
+module: shade
+status: planned
+row: SUN-SHADING
+items: [shadow_angles, overhang_shade, overhang_projection, fin_shade, ShadowAngles]
+signatures: |
+  pub struct ShadowAngles<T> { pub horizontal: T, pub vertical: T, pub facing: bool }
+  pub fn shadow_angles<T: Float>(altitude: T, azimuth: T, wall_azimuth: T) -> Result<ShadowAngles<T>, Error>
+  pub fn overhang_shade<T: Float>(projection: T, gap: T, height: T, vertical_angle: T) -> Result<T, Error>
+  pub fn overhang_projection<T: Float>(gap: T, height: T, vertical_angle: T, fraction: T) -> Result<T, Error>
+  pub fn fin_shade<T: Float>(projection: T, gap: T, width: T, horizontal_angle: T) -> Result<T, Error>
+summary: "horizontal and vertical shadow angles of the sun on a wall, and the shaded fraction of a window under an overhang or beside a fin"
+fixture: cases.tsv shadow_angles
+formula: "HSA = wrap(az - wall az); VSA = atan2(sin alt, cos alt cos HSA); overhang clamp((P tan VSA - g) / H, 0, 1); projection (g + f H) / tan VSA; fin clamp((P |tan HSA| - g) / W, 0, 1)"
+range_note: "altitude in [-pi/2, pi/2]; azimuths in [-2 pi, 2 pi]; shading angles below pi/2; lengths > 0, gap >= 0, fraction in [0, 1]; the sun position is an input (with ricemath-solar, not a dependency)"
+citations:
+  - source: "Shadow angle geometry of overhangs and fins (horizontal and vertical shadow angles), as in building physics and architectural texts (not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits with the exact wrap (route S: the sun vector and the wall normal, atan2 of their components; the shadow by the sun ray from the edge); flag exact; bound k * eps * |o|"
+    test: tests/shade.rs
+  - route: X
+    what: "math float64: math.remainder for the wrap, atan(tan alt / cos HSA)"
+    test: tests/shade.rs
+  - route: P
+    what: "overhang_shade of overhang_projection gives the fraction; a fin is symmetric in the sign of the angle; the input errors"
+    test: tests/shade.rs
+types: [f32, f64]

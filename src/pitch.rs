@@ -1,0 +1,146 @@
+//! Roof pitch: the angle of a pitch, the pitch of an angle, the slope factor and the length of
+//! a common rafter.
+//!
+//! Design point D6 (`PLAN.md`). A pitch is the ratio `p = rise / run` (rise per unit of
+//! horizontal run; "6 in 12" is `p = 0.5`). The angle of the slope is `atan2(rise, run)`. The
+//! slope factor `sqrt(1 + p^2)` is the length along the slope per unit of horizontal run; a
+//! common rafter over the horizontal run `run` is `run * sqrt(1 + p^2)` long (the line of the
+//! rafter from the plate to the ridge; the caller adds an overhang as its own run and removes
+//! half the ridge board). The functions are unit-neutral; angles are in radians.
+//! Operation order (the fixtures were measured with it): `atan2(rise, run)`, `tan(angle)`,
+//! `hypot(1, pitch)`, `run * hypot(1, pitch)`.
+
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
+use crate::float::Float;
+
+/// The angle of a slope with the rise `rise` over the horizontal run `run`, in radians, in
+/// `[0, pi/2)`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"rise"` when the rise is not finite and >= 0; `"run"` when the run is not
+/// finite and > 0.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::pitch_angle;
+/// // A 6 in 12 roof: 26.565 degrees.
+/// let a = pitch_angle(6.0_f64, 12.0).unwrap();
+/// assert!((a - 0.463_647_609_000_806_1).abs() < 1e-15);
+/// ```
+pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
+    check_nonnegative("rise", rise)?;
+    check_positive("run", run)?;
+    Ok(rise.atan2(run))
+}
+
+/// The pitch `rise / run = tan(angle)` of a slope at the angle `angle` (radians).
+///
+/// # Errors
+///
+/// `InvalidInput` `"angle"` when the angle is not finite or not in `[0, pi/2)` (`pi/2` is the
+/// `FRAC_PI_2` of the type); `NotFinite` when the pitch overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::pitch_from_angle;
+/// let p = pitch_from_angle(core::f64::consts::FRAC_PI_4).unwrap();
+/// assert!((p - 1.0).abs() < 1e-15);
+/// ```
+pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
+    check_finite("angle", angle)?;
+    if angle < T::ZERO || angle >= T::FRAC_PI_2 {
+        return Err(invalid("angle", "must be in [0, pi/2)"));
+    }
+    finite(angle.tan())
+}
+
+/// The slope factor `sqrt(1 + pitch^2)`: the length along the slope per unit of horizontal
+/// run.
+///
+/// # Errors
+///
+/// `InvalidInput` `"pitch"` when the pitch is not finite and >= 0; `NotFinite` when the result
+/// overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::slope_factor;
+/// // A 12 in 12 roof: sqrt(2).
+/// let f = slope_factor(1.0_f64).unwrap();
+/// assert!((f - core::f64::consts::SQRT_2).abs() < 1e-15);
+/// ```
+pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
+    check_nonnegative("pitch", pitch)?;
+    finite(T::ONE.hypot(pitch))
+}
+
+/// The length `run * sqrt(1 + pitch^2)` of a common rafter over the horizontal run `run`.
+///
+/// # Errors
+///
+/// `InvalidInput` `"run"` when the run is not finite and > 0; `"pitch"` when the pitch is not
+/// finite and >= 0; `NotFinite` when the length overflows the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_arch_geom::rafter_length;
+/// // Run 12, pitch 0.5: 13.416.
+/// let l = rafter_length(12.0_f64, 0.5).unwrap();
+/// assert!((l - 13.416_407_864_998_739).abs() < 1e-13);
+/// ```
+pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
+    check_positive("run", run)?;
+    check_nonnegative("pitch", pitch)?;
+    finite(run * T::ONE.hypot(pitch))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn inputs_are_checked() {
+        assert!(matches!(
+            pitch_angle(-1.0_f64, 1.0),
+            Err(Error::InvalidInput { name: "rise", .. })
+        ));
+        assert!(matches!(
+            pitch_angle(1.0_f32, 0.0),
+            Err(Error::InvalidInput { name: "run", .. })
+        ));
+        assert!(matches!(
+            pitch_from_angle(<f64 as Float>::FRAC_PI_2),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(matches!(
+            pitch_from_angle(f32::NAN),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(matches!(
+            slope_factor(-0.5_f64),
+            Err(Error::InvalidInput { name: "pitch", .. })
+        ));
+        assert!(matches!(
+            rafter_length(1.0_f64, f64::INFINITY),
+            Err(Error::InvalidInput { name: "pitch", .. })
+        ));
+        assert_eq!(rafter_length(1e30_f32, 1e10), Err(Error::NotFinite));
+    }
+
+    #[test]
+    fn angle_and_pitch_are_inverse() {
+        let p = pitch_from_angle(pitch_angle(5.0_f64, 12.0).unwrap()).unwrap();
+        assert!((p - 5.0 / 12.0).abs() <= 4.0 * f64::EPSILON);
+        let f = slope_factor(0.75_f32).unwrap();
+        assert!((f - 1.25).abs() <= 2.0 * f32::EPSILON);
+        let l = rafter_length(4.0_f64, 0.75).unwrap();
+        assert!((l - 5.0).abs() <= 4.0 * f64::EPSILON);
+    }
+}

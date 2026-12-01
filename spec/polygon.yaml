@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: polygon
+module: polygon
+status: planned
+row: POLYGON-TAKEOFF
+items: [polygon_props, polygon_volume_under_plane, PolygonProps]
+signatures: |
+  pub struct PolygonProps<T> { pub area: T, pub signed_area: T, pub perimeter: T, pub cx: T, pub cy: T }
+  pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error>
+  pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, gy: T) -> Result<T, Error>
+summary: "area, signed area, perimeter and centroid of a simple polygon, and the volume under a sloped plane over it"
+fixture: cases.tsv polygon_props
+formula: "shoelace sums about the first vertex: 2A = sum(x_i y_{i+1} - x_{i+1} y_i); cx = sum((x_i + x_{i+1}) c_i) / (6A); V = A (z0 + gx cx + gy cy)"
+range_note: "at least 3 finite vertices, nonzero area, either orientation; far from the origin, nearly flat, tiny and huge (f32 NotFinite) tested"
+citations:
+  - source: "Green's theorem and the shoelace (surveyor's) formula for the area and the centroid of a polygon (textbook relations; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O and S values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause), numpy 2.5.5"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the shoelace sums (route S: Green's theorem by mpmath.quad along each edge); bound k * eps * |o|"
+    test: tests/polygon.rs
+  - route: X
+    what: "numpy float64 shoelace sums about (0, 0), no local origin (dropped where it fails, far from the origin)"
+    test: tests/polygon.rs
+  - route: P
+    what: "a shift of the vertices shifts the centroid only; the reversed order changes the sign of signed_area only; a scale s gives s^2 for the area; the input errors"
+    test: tests/polygon.rs
+types: [f32, f64]
