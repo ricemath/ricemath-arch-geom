@@ -16,8 +16,8 @@
 //!              length = plan_length.hypot(rise);  pitch = rise / plan_length
 //!              plan_angle = pitch_b.atan2(pitch_a)
 //!              dihedral = pitch_a.hypot(pitch_b).hypot(pitch_a * pitch_b).atan()
-//! roof_surface_area:  plan_area * hypot(1, pitch)
-//! gable_end_area:     a = span * (1/2);  a * a * pitch
+//! roof_surface_area:  plan_area * ONE.hypot(pitch)
+//! gable_end_area:     a = span * HALF;  a * a * pitch
 //! ```
 //!
 //! `rise`, `pitch_a`, `pitch_b`, `plan_area` and `span` are finite and greater than 0. The
@@ -102,7 +102,7 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 ///
 /// `plan_area` is the area of the plane in plan and `pitch` is the pitch of the plane.
 /// `plan_area` is finite and greater than 0. `pitch` is finite and not negative.
-/// Operation order: `plan_area * hypot(1, pitch)`.
+/// Operation order: `plan_area * ONE.hypot(pitch)`.
 ///
 /// # Errors
 ///
@@ -128,7 +128,7 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 ///
 /// The roof is symmetric over the span `span`, so each side rises `pitch * span / 2` and the
 /// wall is a triangle. `span` is finite and greater than 0. `pitch` is finite and not
-/// negative. Operation order: `a = span * (1/2)`, then `a * a * pitch`.
+/// negative. Operation order: `a = span * HALF`, then `a * a * pitch`.
 ///
 /// # Errors
 ///
