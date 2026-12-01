@@ -61,6 +61,16 @@ pub struct HipValley<T> {
 /// `pitch = rise / plan_length`, `plan_angle = pitch_b.atan2(pitch_a)`,
 /// `dihedral = pitch_a.hypot(pitch_b).hypot(pitch_a * pitch_b).atan()`.
 ///
+/// # Usage
+///
+/// Use this for the true length and angles of a hip or valley where two roof planes of
+/// known pitch meet. Use [`rafter_length`](crate::rafter_length) for a common rafter on one
+/// plane. `rise` is a height and `pitch_a`, `pitch_b` are `rise / run` of the two planes,
+/// all finite and greater than 0. The plan length and the length come out in the unit of
+/// `rise`. Common mistake: giving angles instead of pitches; use
+/// [`pitch_from_angle`](crate::pitch_from_angle) first. Use `f64` for a very steep plane;
+/// `f32` overflows when the plan length exceeds its range.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"rise"` when the rise is not finite and greater than 0; `"pitch_a"` when
@@ -68,16 +78,22 @@ pub struct HipValley<T> {
 /// greater than 0. `NotFinite` when one of the five fields is not finite in the type (an `f32`
 /// plan length above the largest `f32` is this case).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::roof::hip_valley;
+/// use ricemath_arch_geom::hip_valley;
 /// // Rise 1 and equal pitches of 1: plan length sqrt(2), true length sqrt(3), angle pi/4.
 /// let h = hip_valley(1.0_f64, 1.0, 1.0).unwrap();
 /// assert!((h.plan_length - core::f64::consts::SQRT_2).abs() < 1e-12);
 /// assert!((h.length - 3.0_f64.sqrt()).abs() < 1e-12);
 /// assert!((h.plan_angle - core::f64::consts::FRAC_PI_4).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`rafter_length`](crate::rafter_length): a common rafter.
+/// - [`pitch_from_angle`](crate::pitch_from_angle): angle to pitch.
+/// - [`roof_surface_area`]: area of a plane.
 pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error> {
     check_positive("rise", rise)?;
     check_positive("pitch_a", pitch_a)?;
@@ -104,20 +120,33 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 /// `plan_area` is finite and greater than 0. `pitch` is finite and not negative.
 /// Operation order: `plan_area * ONE.hypot(pitch)`.
 ///
+/// # Usage
+///
+/// Use this to turn the plan area of a roof plane into its sloped area, for example for
+/// roofing material. Use [`gable_end_area`] for the triangular wall
+/// under a gable. `plan_area` is greater than 0 and `pitch` is `rise / run` and not
+/// negative, both finite. Common mistake: giving the sloped area as `plan_area`, which
+/// counts the slope twice.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"plan_area"` when the plan area is not finite and greater than 0;
 /// `"pitch"` when the pitch is not finite and not negative. `NotFinite` when the area
 /// overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::roof::roof_surface_area;
+/// use ricemath_arch_geom::roof_surface_area;
 /// // Plan area 3 and pitch 4/3 (a 3-4-5 slope): the roof area is 5.
 /// let a = roof_surface_area(3.0_f64, 4.0 / 3.0).unwrap();
 /// assert!((a - 5.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`slope_factor`](crate::slope_factor): the factor alone.
+/// - [`gable_end_area`]: the gable wall area.
 pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
     check_positive("plan_area", plan_area)?;
     check_nonnegative("pitch", pitch)?;
@@ -130,19 +159,31 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 /// wall is a triangle. `span` is finite and greater than 0. `pitch` is finite and not
 /// negative. Operation order: `a = span * HALF`, then `a * a * pitch`.
 ///
+/// # Usage
+///
+/// Use this for the area of the triangular wall at the end of a symmetric gable roof. Use
+/// [`roof_surface_area`] for the roof plane itself. `span` is the
+/// width of the wall, greater than 0; `pitch` is `rise / run`, not negative, both finite.
+/// Common mistake: the span is the full width, not the run of one side.
+///
 /// # Errors
 ///
 /// `InvalidInput` `"span"` when the span is not finite and greater than 0; `"pitch"` when the
 /// pitch is not finite and not negative. `NotFinite` when the area overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::roof::gable_end_area;
+/// use ricemath_arch_geom::gable_end_area;
 /// // Span 8 and pitch 1/2: the triangle has area 8.
 /// let a = gable_end_area(8.0_f64, 0.5).unwrap();
 /// assert!((a - 8.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`roof_surface_area`]: the roof plane area.
+/// - [`slope_factor`](crate::slope_factor): the slope factor.
 pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_nonnegative("pitch", pitch)?;

@@ -64,16 +64,25 @@ impl RampCheck {
 /// `total_rise`, `max_slope` and `max_run_rise` must be finite and greater than 0. `landing`
 /// must be finite and not negative. The count must be at most 2^24.
 ///
+/// # Usage
+///
+/// Use this to split a ramp of a given total rise into equal runs with landings. Use
+/// [`ramp_check`] to test one run you already have against limits.
+/// `total_rise`, `max_slope` (rise per run) and `max_run_rise` are finite and greater than
+/// 0, in one unit. `landing` is finite and not negative. The limits are yours; the crate
+/// gives none. Common mistake: `max_slope` as a percent or an angle; it is a ratio `rise /
+/// run`.
+///
 /// # Errors
 ///
 /// `InvalidInput` with the argument name when an input is outside its rule, and
 /// `"max_run_rise"` when the count would be more than 2^24 runs. `NotFinite` when a length or
 /// the angle is not finite in the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::ramp::ramp_layout;
+/// use ricemath_arch_geom::ramp_layout;
 /// // Rise 3 over a horizontal run of 4: the slope length is 5.
 /// let layout = ramp_layout(3.0_f64, 0.75, 3.0, 0.0).unwrap();
 /// assert_eq!(layout.runs, 1);
@@ -81,6 +90,10 @@ impl RampCheck {
 /// assert!((layout.slope_length - 5.0).abs() <= 4.0 * f64::EPSILON);
 /// assert!((layout.total_length - 4.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # See also
+///
+/// - [`ramp_check`]: check one run against limits.
 pub fn ramp_layout<T: Float>(
     total_rise: T,
     max_slope: T,
@@ -117,20 +130,32 @@ pub fn ramp_layout<T: Float>(
 ///
 /// `rise`, `run`, `max_slope` and `max_run_rise` must be finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use this to check one run of a ramp against the slope and rise limits that you give. Use
+/// [`ramp_layout`] to plan a whole ramp from a total rise. `rise`,
+/// `run`, `max_slope` and `max_run_rise` are finite and greater than 0, in one unit. A
+/// value equal to its limit passes. Common mistake: `run` is the horizontal length, not the
+/// length along the slope.
+///
 /// # Errors
 ///
 /// `InvalidInput` with the argument name when an input is not finite and greater than 0.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_arch_geom::ramp::ramp_check;
+/// use ricemath_arch_geom::ramp_check;
 /// let check = ramp_check(3.0_f64, 4.0, 0.75, 3.0).unwrap();
 /// assert!(check.all_ok());
 /// let steep = ramp_check(3.0_f64, 4.0, 0.5, 3.0).unwrap();
 /// assert!(!steep.slope_ok);
 /// assert!(steep.rise_ok);
 /// ```
+///
+/// # See also
+///
+/// - [`ramp_layout`]: lay out a ramp from a total rise.
 pub fn ramp_check<T: Float>(
     rise: T,
     run: T,
