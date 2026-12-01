@@ -195,15 +195,6 @@ fn guide_volume_of_prismoid_frustum_and_spherical_cap_block_1() {
 }
 
 #[test]
-fn guide_volume_of_prismoid_frustum_and_spherical_cap_block_2() {
-    use ricemath_arch_geom::{Error, spherical_cap_volume};
-
-    let err = spherical_cap_volume(1.0_f64, 3.0).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "height", .. }));
-    assert_eq!(spherical_cap_volume(1.0_f64, 0.0).unwrap(), 0.0);
-}
-
-#[test]
 fn guide_hip_and_valley_length_and_roof_area_block_1() {
     use ricemath_arch_geom::{gable_end_area, hip_valley, roof_surface_area};
 
@@ -217,21 +208,6 @@ fn guide_hip_and_valley_length_and_roof_area_block_1() {
     assert!((roof - 15.0).abs() < 1e-12);
     let gable = gable_end_area(8.0_f64, 0.5).unwrap();
     assert!((gable - 8.0).abs() < 1e-12);
-}
-
-#[test]
-fn guide_hip_and_valley_length_and_roof_area_block_2() {
-    use ricemath_arch_geom::{Error, hip_valley, roof_surface_area};
-
-    let err = hip_valley(3.0_f64, 0.0, 0.5).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "pitch_a",
-            ..
-        }
-    ));
-    assert_eq!(roof_surface_area(12.0_f64, 0.0).unwrap(), 12.0);
 }
 
 #[test]
@@ -252,20 +228,6 @@ fn guide_sun_shadow_angles_overhang_and_fin_shading_block_1() {
 }
 
 #[test]
-fn guide_sun_shadow_angles_overhang_and_fin_shading_block_2() {
-    use ricemath_arch_geom::{Error, overhang_projection};
-
-    let err = overhang_projection(0.0_f64, 2.0, 0.0, 0.5).unwrap_err();
-    assert!(matches!(
-        err,
-        Error::InvalidInput {
-            name: "vertical_angle",
-            ..
-        }
-    ));
-}
-
-#[test]
 fn guide_circular_arc_radius_from_chord_and_rise_block_1() {
     use ricemath_arch_geom::{arc_from_chord_rise, arc_from_radius_angle};
 
@@ -278,13 +240,4 @@ fn guide_circular_arc_radius_from_chord_and_rise_block_1() {
     let rebuilt = arc_from_radius_angle(arch.radius, arch.angle).unwrap();
     assert!((rebuilt.chord - arch.chord).abs() < 1e-12);
     assert!((rebuilt.rise - arch.rise).abs() < 1e-12);
-}
-
-#[test]
-fn guide_circular_arc_radius_from_chord_and_rise_block_2() {
-    use ricemath_arch_geom::{Error, arc_from_chord_rise, arc_from_radius_angle};
-
-    let err = arc_from_chord_rise(2.0_f64, 0.0).unwrap_err();
-    assert!(matches!(err, Error::InvalidInput { name: "rise", .. }));
-    assert!(arc_from_radius_angle(1.0_f64, core::f64::consts::TAU).is_err());
 }

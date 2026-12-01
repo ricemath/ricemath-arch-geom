@@ -44,19 +44,7 @@ All inputs must be finite.
 
 ## Handle errors
 
-```rust
-use ricemath_arch_geom::{Error, overhang_projection};
-
-let err = overhang_projection(0.0_f64, 2.0, 0.0, 0.5).unwrap_err();
-assert!(matches!(
-    err,
-    Error::InvalidInput {
-        name: "vertical_angle",
-        ..
-    }
-));
-```
-
+Zero `vertical_angle` in `overhang_projection` gives `InvalidInput` named `"vertical_angle"`.
 The first invalid argument is named. An overflowing projection gives `NotFinite`.
 
 ## Accuracy
@@ -83,5 +71,4 @@ See [shade spec](../../spec/shade.yaml) for validation routes.
 
 ## Related
 
-- [Roof surface area](hip-and-valley-length-and-roof-area.md)
-- [Guide index](index.md)
+[Roof surface area](hip-and-valley-length-and-roof-area.md) · [Guide index](index.md)

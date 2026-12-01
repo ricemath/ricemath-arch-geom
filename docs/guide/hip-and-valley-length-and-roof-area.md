@@ -39,20 +39,7 @@ All inputs must be finite.
 
 ## Handle errors
 
-```rust
-use ricemath_arch_geom::{Error, hip_valley, roof_surface_area};
-
-let err = hip_valley(3.0_f64, 0.0, 0.5).unwrap_err();
-assert!(matches!(
-    err,
-    Error::InvalidInput {
-        name: "pitch_a",
-        ..
-    }
-));
-assert_eq!(roof_surface_area(12.0_f64, 0.0).unwrap(), 12.0);
-```
-
+Zero `pitch_a` gives `InvalidInput` named `"pitch_a"`; the area functions accept zero pitch.
 The first invalid argument is named. A nonfinite result gives `NotFinite`.
 
 ## Accuracy
@@ -76,6 +63,4 @@ These are measured maxima, not bounds for all inputs. See [roof spec](../../spec
 
 ## Related
 
-- [Roof pitch and common rafter length](roof-pitch-and-rafter-length.md)
-- [Polygon plan area](polygon-area-perimeter-and-centroid.md)
-- [Guide index](index.md)
+[Roof pitch and common rafter length](roof-pitch-and-rafter-length.md) · [Polygon plan area](polygon-area-perimeter-and-centroid.md) · [Guide index](index.md)
