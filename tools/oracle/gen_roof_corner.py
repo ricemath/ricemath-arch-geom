@@ -90,12 +90,12 @@ def generate(dtype: type, date: str) -> None:
                      ",".join(map(repr, args)), 0, error, "-", "-", "-", "-"])
     header = [(f"# generator: tools/oracle/gen_roof_corner.py 1.0; "
                f"python {platform.python_version()}; mpmath {mp.__version__}; "
-               f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
-              (f"# precision: 60 digits; inputs rounded to {dtype.__name__}; "
-               f"O/S max {float(largest):.3e}"),
-              ("# O: |y-o| <= k*eps*scale; X: |y-x| <= k*eps*scale + |x-o|; "
-               "scale=|o| (1 for zero); fields follow HipValley order."),
-              "# k: smallest power of two >= max(16, 4*target mirror error/(eps*scale)).",
+               f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}; "
+               f"precision: 60 digits; inputs rounded to {dtype.__name__}; "
+               f"O/S max {float(largest):.3e}; O: |y-o| <= k*eps*scale; "
+               "X: |y-x| <= k*eps*scale + |x-o|; scale=|o| (1 for zero); "
+               "fields follow HipValley order; k: smallest power of two >= "
+               "max(16, 4*target mirror error/(eps*scale))."),
               "\t".join(COLUMNS)]
     name = "roof_corner.tsv" if dtype is np.float64 else "roof_corner_f32.tsv"
     path = ROOT / "tests" / "data" / name
@@ -104,15 +104,10 @@ def generate(dtype: type, date: str) -> None:
                     encoding="utf-8")
 
 
-def main() -> None:
-    """Parse the explicit generation date and produce both type fixtures."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
     mp.mp.dps = 60
     for dtype in (np.float64, np.float32):
         generate(dtype, options.date)
-
-
-if __name__ == "__main__":
-    main()
