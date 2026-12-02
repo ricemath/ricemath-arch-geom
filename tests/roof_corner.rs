@@ -1,12 +1,11 @@
 //! Corner roof geometry: oracle rows, independent route X, and symmetry properties.
 mod common;
-use common::Case;
 use ricemath_arch_geom::roof::{HipValley, hip_valley, hip_valley_at_corner};
 use ricemath_arch_geom::{Error, Float};
 fn fields<T: Float>(h: HipValley<T>) -> Vec<T> {
     vec![h.plan_length, h.length, h.pitch, h.plan_angle, h.dihedral]
 }
-fn hips<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
+fn hips<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
     Ok(fields(hip_valley(c.arg(0), c.arg(1), c.arg(2))?))
 }
 fn error_name(error: Error) -> &'static str {
@@ -48,11 +47,13 @@ fn replay_corner<T: Float>(text: &str) {
     assert_eq!((values, errors), (40, 6));
 }
 #[test]
-fn corner_rows_and_existing_hip_replay() {
+fn corner_rows_existing_hip_and_properties() {
     common::replay::<f64, _>("hip_valley", "-", hips);
     common::replay::<f32, _>("hip_valley", "-", hips);
     replay_corner::<f64>(include_str!("data/roof_corner.tsv"));
     replay_corner::<f32>(include_str!("data/roof_corner_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
 fn properties<T: Float>() {
     let eps = T::EPSILON.to_f64();
@@ -84,9 +85,4 @@ fn properties<T: Float>() {
             assert_eq!(error_name(error), want);
         }
     }
-}
-#[test]
-fn right_corner_bisection_mirror_and_input_errors() {
-    properties::<f64>();
-    properties::<f32>();
 }

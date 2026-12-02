@@ -121,8 +121,7 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 /// `x=(rb+ra*c)/s; plan_length=hypot(x,ra); length=hypot(plan_length,rise);`
 /// `pitch=rise/plan_length; plan_angle=atan2(ra,x); product=pitch_a*pitch_b;`
 /// `cross=hypot(hypot(pitch_a+pitch_b*c,pitch_b*s),product*s); dot=1-product*c;`
-/// `dihedral=atan2(cross,dot)`, the angle between up normals
-/// `(0,-pitch_a,1)` and `(-pitch_b*s,pitch_b*c,1)`.
+/// `dihedral=atan2(cross,dot)` is between up normals `(0,-pitch_a,1)`, `(-pitch_b*s,pitch_b*c,1)`.
 ///
 /// # Usage
 ///
@@ -165,11 +164,8 @@ pub fn hip_valley_at_corner<T: Float>(
     let x = finite((rb + ra * c) / s)?;
     let plan_length = finite(x.hypot(ra))?;
     let product = finite(pitch_a * pitch_b)?;
-    let cross = finite(
-        (pitch_a + pitch_b * c)
-            .hypot(pitch_b * s)
-            .hypot(product * s),
-    )?;
+    let cross = (pitch_a + pitch_b * c).hypot(pitch_b * s);
+    let cross = finite(cross.hypot(product * s))?;
     let dot = finite(T::ONE - product * c)?;
     Ok(HipValley {
         plan_length,
