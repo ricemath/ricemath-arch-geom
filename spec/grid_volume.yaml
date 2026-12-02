@@ -1,0 +1,35 @@
+# Spec of public items; checked by tools/check_specs.py.
+name: grid_volume
+module: volume
+status: implemented
+row: ARCHGEOM-EARTHWORK-GRID-AND-PRISM-VOLUMES
+items: [grid_volume, truncated_prism_volume]
+signatures: |
+  pub fn grid_volume<T: Float>(heights: &[T], columns: usize, dx: T, dy: T, datum: T) -> Result<T, Error>
+  pub fn truncated_prism_volume<T: Float>(vertices: &[[T; 2]; 3], heights: [T; 3]) -> Result<T, Error>
+summary: "earthwork volume of a height grid by the four-point rule and volume under a triangle with three heights"
+fixture: ../data/grid_volume.tsv grid_volume
+formula: "dx dy / 4 * sum w (h - datum), w = 1 corner, 2 edge, 4 inside; |plan area| (h1 + h2 + h3) / 3"
+range_note: "heights and datum finite; dx, dy finite and > 0; columns >= 2 and at least 2 rows; non-zero plan area; f32 overflow gives NotFinite (tested)"
+citations:
+  - source: "Elementary plane and solid geometry and numerical integration (textbook relations; no book was read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause), mpmath 1.4.1"
+    locator: "route O values only (called, source not read)"
+    read: none
+  - source: "numpy (BSD-3-Clause) and scipy (BSD-3-Clause), numpy 2.5.5, scipy 1.18.1"
+    locator: "route X values and the float mirror only (called, source not read)"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the formulas; bound k * eps * |o|"
+    test: tests/grid_volume.rs
+  - route: X
+    what: "scipy.integrate.trapezoid along both axes for the grid; numpy for the prism"
+    test: tests/grid_volume.rs
+  - route: P
+    what: "constant height; a plane is exact; a planar 2x2 grid equals the two prisms of its triangles; datum shift; the input errors"
+    test: tests/grid_volume.rs
+types: [f32, f64]
+tests:
