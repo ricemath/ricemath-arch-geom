@@ -50,9 +50,18 @@ fn run<T: Float>(r: &Row) -> Result<T, Error> {
     let a = |i: usize| T::from_f64(r.args.get(i).copied().unwrap_or(f64::NAN));
     if r.function == "grid_volume" {
         let h: Vec<T> = r.args.iter().skip(4).map(|v| T::from_f64(*v)).collect();
-        grid_volume(&h, r.args.first().map_or(0, |c| *c as usize), a(1), a(2), a(3))
+        grid_volume(
+            &h,
+            r.args.first().map_or(0, |c| *c as usize),
+            a(1),
+            a(2),
+            a(3),
+        )
     } else {
-        truncated_prism_volume(&[[a(0), a(1)], [a(2), a(3)], [a(4), a(5)]], [a(6), a(7), a(8)])
+        truncated_prism_volume(
+            &[[a(0), a(1)], [a(2), a(3)], [a(4), a(5)]],
+            [a(6), a(7), a(8)],
+        )
     }
 }
 
@@ -73,11 +82,22 @@ fn check<T: Float>(text: &str) -> (usize, usize) {
             assert!(ok, "{}: wanted {}, got {got:?}", r.label, r.error);
             continue;
         }
-        let y = got.unwrap_or_else(|e| panic!("{}: {e:?}", r.label)).to_f64();
+        let y = got
+            .unwrap_or_else(|e| panic!("{}: {e:?}", r.label))
+            .to_f64();
         let bound = r.k * eps * r.scale;
-        assert!((y - r.o).abs() <= bound, "{}: route O {y:e} vs {:e}", r.label, r.o);
+        assert!(
+            (y - r.o).abs() <= bound,
+            "{}: route O {y:e} vs {:e}",
+            r.label,
+            r.o
+        );
         if let Some(x) = r.x {
-            assert!((y - x).abs() <= bound + (x - r.o).abs(), "{}: route X", r.label);
+            assert!(
+                (y - x).abs() <= bound + (x - r.o).abs(),
+                "{}: route X",
+                r.label
+            );
         }
     }
     (rows, errors)
@@ -112,7 +132,10 @@ fn plane_is_exact() {
     let v = grid_volume(&h, 5, dx, dy, 0.0).unwrap();
     let mean = 1.0 + 0.5 * 0.5 * 2.0 + 0.25 * 1.5;
     let want = mean * (4.0 * dx) * (3.0 * dy);
-    assert!((v - want).abs() <= 16.0 * f64::EPSILON * want, "{v} vs {want}");
+    assert!(
+        (v - want).abs() <= 16.0 * f64::EPSILON * want,
+        "{v} vs {want}"
+    );
 }
 
 /// A planar 2 x 2 grid equals the two prisms of its triangles.
@@ -121,9 +144,14 @@ fn planar_cell_is_two_prisms() {
     let (dx, dy) = (2.0_f64, 3.0_f64);
     let h = [1.0_f64, 2.0, 4.0, 5.0];
     let v = grid_volume(&h, 2, dx, dy, 0.0).unwrap();
-    let a = truncated_prism_volume(&[[0.0, 0.0], [dx, 0.0], [0.0, dy]], [h[0], h[1], h[2]]).unwrap();
+    let a =
+        truncated_prism_volume(&[[0.0, 0.0], [dx, 0.0], [0.0, dy]], [h[0], h[1], h[2]]).unwrap();
     let b = truncated_prism_volume(&[[dx, 0.0], [dx, dy], [0.0, dy]], [h[1], h[3], h[2]]).unwrap();
-    assert!((v - (a + b)).abs() <= 16.0 * f64::EPSILON * v, "{v} vs {}", a + b);
+    assert!(
+        (v - (a + b)).abs() <= 16.0 * f64::EPSILON * v,
+        "{v} vs {}",
+        a + b
+    );
 }
 
 /// Raising the datum by `d` lowers the volume by `d` times the plan area.
@@ -134,5 +162,8 @@ fn datum_shift() {
     let v0 = grid_volume(&h, 3, dx, dy, 0.0).unwrap();
     let v1 = grid_volume(&h, 3, dx, dy, d).unwrap();
     let area = 2.0 * dx * dy;
-    assert!((v0 - v1 - d * area).abs() <= 16.0 * f64::EPSILON * v0, "{v0} {v1}");
+    assert!(
+        (v0 - v1 - d * area).abs() <= 16.0 * f64::EPSILON * v0,
+        "{v0} {v1}"
+    );
 }
