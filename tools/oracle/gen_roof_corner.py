@@ -12,7 +12,7 @@ import numpy as np
 import scipy
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-COLUMNS = "function method case args index error o scale k x".split()
+COLUMNS = ["function", "method", "case", "args", "index", "error", "o", "scale", "k", "x"]
 
 
 def oracle(args: list[float]) -> tuple[list, list]:
@@ -88,9 +88,11 @@ def generate(dtype: type, date: str) -> None:
     for case, (args, error) in enumerate(errors):
         rows.append(["hip_valley_at_corner", "-", f"e{case}",
                      ",".join(map(repr, args)), 0, error, "-", "-", "-", "-"])
-    header = [f"# generator: tools/oracle/gen_roof_corner.py 1.0; python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
-              f"# precision: 60 digits; inputs rounded to {dtype.__name__}; O/S max {float(largest):.3e}",
+    header = [(f"# generator: tools/oracle/gen_roof_corner.py 1.0; "
+               f"python {platform.python_version()}; mpmath {mp.__version__}; "
+               f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
+              (f"# precision: 60 digits; inputs rounded to {dtype.__name__}; "
+               f"O/S max {float(largest):.3e}"),
               "# check O: |y-o| <= k*eps*scale; scale=|o| (1 for zero).",
               "# k: smallest power of two >= max(16, 4*target mirror error/(eps*scale)).",
               "# check X: |y-x| <= k*eps*scale + |x-o|. Fields follow HipValley order.",
