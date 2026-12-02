@@ -33,11 +33,11 @@ func TestArcSegmentRoundTripAndSemicircle(t *testing.T) {
 		b, f := ArcFromRadiusAngle(a.Radius, a.Angle)
 		replayAssert(t, e == nil && f == nil && abs(b.Chord-c[0]) <= 64*epsilon[float64]()*c[0] && abs(b.Rise-c[1]) <= 64*epsilon[float64]()*c[1], "arc round trip")
 		if c[1] == 2 {
-			polygonClose(t, a.Angle, math.Pi)
-			polygonClose(t, a.Area, math.Pi*a.Radius*a.Radius/2)
+			near(t, a.Angle, math.Pi)
+			near(t, a.Area, math.Pi*a.Radius*a.Radius/2)
 		}
 	}
-	polygonClose(t, segmentSeries(1.0), 1-math.Sin(1))
+	near(t, segmentSeries(1.0), 1-math.Sin(1))
 }
 
 func TestArcFromChordRiseInvalidInputs(t *testing.T) { arcInvalid[float64](t); arcInvalid[float32](t) }
