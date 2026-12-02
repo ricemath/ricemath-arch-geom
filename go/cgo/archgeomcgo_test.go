@@ -11,7 +11,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
 	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
@@ -165,47 +164,43 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 	t.Logf("%s equal bits: %d/%d value rows", file, equal, good)
 }
 
-// Each worker replays different valid and invalid arguments with independent C replies.
+// Eight concurrent workers replay valid and invalid calls in both precisions.
 func TestConcurrentCallDetails(t *testing.T) {
-	var wg sync.WaitGroup
-	for id := 0; id < 8; id++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 8 {
+		t.Run("worker", func(t *testing.T) {
+			t.Parallel()
 			agreement[float64](t, "cases.tsv", false)
 			agreement[float32](t, "cases_f32.tsv", true)
-		}()
+		})
 	}
-	wg.Wait()
 }
 
 var benchmarkValue float64
 
-func benchmark(b *testing.B, name string, fn func([]float64) (float64, error)) {
+func benchmark(b *testing.B, name string, fn any) {
 	rows := fixtureRows(b, "cases.tsv")
 	row := rows[slices.IndexFunc(rows, func(r []string) bool { return r[0] == name && r[5] == "-" })]
 	a, e := fixture.Floats(row[3], ",")
 	require(b, e == nil, "%v", e)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		v, e := fn(a)
+		var e error
+		switch f := fn.(type) {
+		case func(float64, float64) (float64, error):
+			benchmarkValue, e = f(a[0], a[1])
+		case func(float64, float64, float64, float64) (float64, error):
+			benchmarkValue, e = f(a[0], a[1], a[2], a[3])
+		}
 		require(b, e == nil, "%v", e)
-		benchmarkValue = v
 	}
 }
 
-func BenchmarkPitchAngleGo(b *testing.B) {
-	benchmark(b, "pitch_angle", func(a []float64) (float64, error) { return ag.PitchAngle(a[0], a[1]) })
-}
-
-func BenchmarkPitchAngleCgo(b *testing.B) {
-	benchmark(b, "pitch_angle", func(a []float64) (float64, error) { return native.PitchAngle(a[0], a[1]) })
-}
-
+func BenchmarkPitchAngleGo(b *testing.B)  { benchmark(b, "pitch_angle", ag.PitchAngle[float64]) }
+func BenchmarkPitchAngleCgo(b *testing.B) { benchmark(b, "pitch_angle", native.PitchAngle) }
 func BenchmarkPrismoidalVolumeGo(b *testing.B) {
-	benchmark(b, "prismoidal_volume", func(a []float64) (float64, error) { return ag.PrismoidalVolume(a[0], a[1], a[2], a[3]) })
+	benchmark(b, "prismoidal_volume", ag.PrismoidalVolume[float64])
 }
 
 func BenchmarkPrismoidalVolumeCgo(b *testing.B) {
-	benchmark(b, "prismoidal_volume", func(a []float64) (float64, error) { return native.PrismoidalVolume(a[0], a[1], a[2], a[3]) })
+	benchmark(b, "prismoidal_volume", native.PrismoidalVolume)
 }
