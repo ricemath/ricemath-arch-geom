@@ -45,6 +45,46 @@ pub struct RampCheck {
     pub rise_ok: bool,
 }
 
+/// Running slopes at the inner, centre and outer edges of a curved ramp.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CurvedRampSlopes<T> {
+    /// Running slope at the inner edge.
+    pub inner: T,
+    /// Running slope at the centreline.
+    pub centre: T,
+    /// Running slope at the outer edge.
+    pub outer: T,
+    /// Helix length along the centreline.
+    pub centre_length: T,
+}
+
+/// Returns the running slopes and centreline length of a curved ramp.
+pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T) -> Result<CurvedRampSlopes<T>, Error> {
+    check_positive("rise", rise)?;
+    check_positive("turn", turn)?;
+    check_positive("centre_radius", centre_radius)?;
+    check_positive("width", width)?;
+    if width >= T::TWO * centre_radius {
+        return Err(invalid("width", "must be less than twice centre_radius"));
+    }
+    let inner_radius = centre_radius - width * T::HALF;
+    let outer_radius = centre_radius + width * T::HALF;
+    let rise_per_turn = rise / turn;
+    Ok(CurvedRampSlopes {
+        inner: finite(rise_per_turn / inner_radius)?,
+        centre: finite(rise_per_turn / centre_radius)?,
+        outer: finite(rise_per_turn / outer_radius)?,
+        centre_length: finite((centre_radius * turn).hypot(rise))?,
+    })
+}
+
+/// Returns the resultant of perpendicular running and cross slopes.
+pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error> {
+    check_finite("running", running)?;
+    check_finite("cross", cross)?;
+    finite(running.hypot(cross))
+}
+
 impl RampCheck {
     /// Both flags together: the slope and the rise are within the limits.
     ///

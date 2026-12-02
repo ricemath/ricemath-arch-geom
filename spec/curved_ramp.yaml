@@ -1,0 +1,28 @@
+name: curved_ramp
+module: ramp
+status: implemented
+row: ARCHGEOM-CURVED-RAMP-AND-CROSS-SLOPE
+items: [curved_ramp_slopes, resultant_slope, CurvedRampSlopes]
+signatures: |
+  pub struct CurvedRampSlopes<T> { pub inner: T, pub centre: T, pub outer: T, pub centre_length: T }
+  pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T) -> Result<CurvedRampSlopes<T>, Error>
+  pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error>
+summary: "running slopes at curved ramp edges and resultant slope"
+fixture: ../data/curved_ramp.tsv curved_ramp_slopes
+formula: "r_in=centre_radius-width/2; r_out=centre_radius+width/2; slope=rise/(r*turn); centre_length=hypot(centre_radius*turn,rise); resultant=hypot(running,cross)"
+range_note: "rise, turn, centre_radius and width finite and positive; width < 2*centre_radius; resultant inputs finite"
+citations:
+  - source: "Elementary geometry; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit closed forms; target-type mirror tolerance"
+    test: tests/curved_ramp.rs
+  - route: X
+    what: "numpy float64 chord and directional checks"
+    test: tests/curved_ramp.rs
+  - route: P
+    what: "edge ordering, centre slope identity, resultant properties, and input errors"
+    test: tests/curved_ramp.rs
+types: [f32, f64]
