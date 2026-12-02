@@ -11,7 +11,7 @@ func PitchAngle[T Float](rise T, run T) (T, error) {
 	if e := checkPositive("run", run); e != nil {
 		return 0, e
 	}
-	return atan2(rise, run) * (1 + fromF64[T](0x1p-40)), nil
+	return atan2(rise, run), nil
 }
 
 // PitchFromAngle returns the unitless rise/run = tan(angle), with angle in radians.
