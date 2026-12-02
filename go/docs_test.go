@@ -26,17 +26,15 @@ func dedent(lines []string) string {
 	return strings.Join(out, "\n")
 }
 
-func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
-	lines := strings.Split(readDocFile(t, "example_test.go"), "\n")
-	var parts, outputs []string
+// markedExample returns the marked code parts and the Output lines of example_test.go.
+func markedExample(source string) (parts, outputs []string) {
 	var cur []string
 	mode := ""
-	for _, l := range lines {
+	for _, l := range strings.Split(source, "\n") {
 		trim := strings.TrimSpace(l)
 		switch {
 		case trim == "// docs:start":
-			cur, mode = nil, "code"
+			cur, mode = cur[:0], "code"
 		case trim == "// docs:end":
 			parts = append(parts, dedent(cur))
 			mode = ""
@@ -52,6 +50,12 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 			mode = ""
 		}
 	}
+	return parts, outputs
+}
+
+func TestDocsGoHoldsTheExample(t *testing.T) {
+	doc := readDocFile(t, "../docs/go.md")
+	parts, outputs := markedExample(readDocFile(t, "example_test.go"))
 	if len(parts) != 2 {
 		t.Fatalf("want 2 marked parts, got %d", len(parts))
 	}
