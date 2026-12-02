@@ -10,7 +10,7 @@ import (
 	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
 )
 
-func polyVals[T Float](p PolygonProps[T]) []T {
+func vals[T Float](p PolygonProps[T]) []T {
 	return []T{p.Area, p.SignedArea, p.Perimeter, p.Cx, p.Cy}
 }
 
@@ -22,7 +22,7 @@ func pairs[T Float](a []T) (v [][2]T) {
 }
 func TestPolygonPropsReplay(t *testing.T) { polygonReplay[float64](t); polygonReplay[float32](t) }
 func polygonReplay[T Float](t *testing.T) {
-	r := replay(t, "polygon_props", "-", func(a []T) ([]T, error) { p, e := NewPolygonProps(pairs(a)); return polyVals(p), e })
+	r := replay(t, "polygon_props", "-", func(a []T) ([]T, error) { p, e := NewPolygonProps(pairs(a)); return vals(p), e })
 	rows, errs := 75, 5
 	if is32[T]() {
 		rows, errs = 67, 7
@@ -69,7 +69,7 @@ func holesReplay[T Float](t *testing.T) {
 		replayAssert(t, e == nil, fmt.Sprint(f, e))
 		i := int(fixtureNumber(t, f[4]))
 		c := replayCase{index: i, oracle: fixtureNumber(t, f[6]), scale: fixtureNumber(t, f[7]), k: fixtureNumber(t, f[8]), x: fixtureNumber(t, f[9])}
-		replayAssert(t, len(checkReplayValue(c, polyVals(p), &r)) == 0, fmt.Sprint(f, p))
+		replayAssert(t, len(checkReplayValue(c, vals(p), &r)) == 0, fmt.Sprint(f, p))
 	}
 	t.Logf("holes %T: %+v", T(0), r)
 	replayAssert(t, r.rows == 32 && r.errorRows == 7 && r.xRows == 25, "holes counts")
@@ -96,8 +96,8 @@ func TestPolygonPropsShiftReverseScaleAndPlane(t *testing.T) {
 	for i, w := range [][][2]float64{transform(v, 1, 1000003, -2000009), rev, transform(v, 3, 0, 0), append(slices.Clone(v), v[0])} {
 		b, e := NewPolygonProps(w)
 		replayAssert(t, e == nil, fmt.Sprint(e))
-		want := [][]float64{{a.Area, a.SignedArea, a.Perimeter, a.Cx + 1000003, a.Cy - 2000009}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}, {9 * a.Area, 9 * a.SignedArea, 3 * a.Perimeter, 3 * a.Cx, 3 * a.Cy}, polyVals(a)}[i]
-		for j, x := range polyVals(b) {
+		want := [][]float64{{a.Area, a.SignedArea, a.Perimeter, a.Cx + 1000003, a.Cy - 2000009}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}, {9 * a.Area, 9 * a.SignedArea, 3 * a.Perimeter, 3 * a.Cx, 3 * a.Cy}, vals(a)}[i]
+		for j, x := range vals(b) {
 			near(t, x, want[j])
 		}
 	}
@@ -116,8 +116,7 @@ func TestPolygonPropsShiftReverseScaleAndPlane(t *testing.T) {
 }
 
 func TestPolygonWithHolesPropsProperties(t *testing.T) {
-	o := [][2]float64{{0, 0}, {10, 0}, {10, 10}, {0, 10}}
-	h := [][2]float64{{1, 1}, {3, 1}, {1, 4}}
+	o, h := [][2]float64{{0, 0}, {10, 0}, {10, 10}, {0, 10}}, [][2]float64{{1, 1}, {3, 1}, {1, 4}}
 	k := transform(h, 1, 5, 5)
 	a, e := PolygonWithHolesProps(o, [][][2]float64{h, k})
 	replayAssert(t, e == nil, fmt.Sprint(e))
@@ -132,17 +131,15 @@ func TestPolygonWithHolesPropsProperties(t *testing.T) {
 	for i, rings := range [][][][2]float64{{o, k, h}, {transform(o, 1, 3e9, -3e9), transform(h, 1, 3e9, -3e9), transform(k, 1, 3e9, -3e9)}, {rev, rh, k}} {
 		b, e := PolygonWithHolesProps(rings[0], rings[1:])
 		replayAssert(t, e == nil, fmt.Sprint(e))
-		want := [][]float64{polyVals(a), {a.Area, a.SignedArea, a.Perimeter, a.Cx + 3e9, a.Cy - 3e9}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}}[i]
-		for j, x := range polyVals(b) {
+		want := [][]float64{vals(a), {a.Area, a.SignedArea, a.Perimeter, a.Cx + 3e9, a.Cy - 3e9}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}}[i]
+		for j, x := range vals(b) {
 			near(t, x, want[j])
 		}
 	}
 }
 
 func TestNewPolygonPropsBadInputs(t *testing.T) {
-	n := math.NaN()
-	v := [][2]float64{{0, 0}, {1, 0}, {0, 1}}
-	line := [][2]float64{{0, 0}, {1, 1}, {2, 2}}
+	n, v, line := math.NaN(), [][2]float64{{0, 0}, {1, 0}, {0, 1}}, [][2]float64{{0, 0}, {1, 1}, {2, 2}}
 	for _, w := range [][][2]float64{nil, v[:1], v[:2], {{0, 0}, {1, 0}, {n, 1}}, line, {{0, 0}, {math.Inf(1), 0}, {0, 1}}} {
 		_, e := NewPolygonProps(w)
 		replayAssert(t, replayErrorMatches("InvalidInput:vertices", e), "invalid vertices")

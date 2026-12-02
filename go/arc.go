@@ -7,8 +7,7 @@ import "math"
 type ArcSegment[T Float] struct{ Radius, Angle, Chord, Rise, ArcLength, Area T }
 
 func segmentSeries[T Float](a T) T {
-	q := a * a
-	term := a * q / 6
+	q, term := a*a, a*(a*a)/6
 	sum := term
 	for k := 1; k <= 12; k++ {
 		term = -term * q / T((2*k+2)*(2*k+3))
@@ -40,8 +39,7 @@ func ArcFromChordRise[T Float](chord T, rise T) (ArcSegment[T], error) {
 		return ArcSegment[T]{}, e
 	}
 	h := chord * T(.5)
-	radius := T(T(h*(h/rise))+rise) * .5
-	return arcSegment(radius, 4*atan(rise/h), chord, rise)
+	return arcSegment(T(T(h*(h/rise))+rise)*.5, 4*atan(rise/h), chord, rise)
 }
 
 // ArcFromRadiusAngle returns chord=2*radius*sin(angle/2), rise=2*radius*sin(angle/4)².

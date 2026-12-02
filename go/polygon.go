@@ -80,8 +80,7 @@ func PolygonVolumeUnderPlane[T Float](vertices [][2]T, z0 T, gx T, gy T) (T, err
 func ringMoments[T Float](s polygonSums[T], o [2]T) (area, mx, my T, e error) {
 	area = abs(s.cross * T(.5))
 	d := 3 * s.cross
-	dx := T(s.origin[0]-o[0]) + s.mx/d
-	dy := T(s.origin[1]-o[1]) + s.my/d
+	dx, dy := T(s.origin[0]-o[0])+s.mx/d, T(s.origin[1]-o[1])+s.my/d
 	mx, my = area*dx, area*dy
 	e = finiteFields(area, d, s.mx, s.my, dx, dy, mx, my, s.perimeter)
 	return
