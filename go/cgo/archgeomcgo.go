@@ -113,7 +113,7 @@ func shadow[T ag.Float](id int, args ...T) (ag.ShadowAngles[T], error) {
 	return ag.ShadowAngles[T]{Horizontal: T(r.v[0]), Vertical: T(r.v[1]), Facing: r.v[2] != 0}, e
 }
 
-func checkStair[T ag.Float](riser, tread T, limits *ag.StairLimits[T]) (ag.StairCheck, error) {
+func check[T ag.Float](riser, tread T, limits *ag.StairLimits[T]) (ag.StairCheck, error) {
 	if limits == nil {
 		return ag.NewStairCheck(riser, tread, limits)
 	}
@@ -170,20 +170,20 @@ func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error)      { return arc(
 func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error)   { return arc(13, a, b) }
 func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error)      { return stair(14, a, b, c) }
 func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error)   { return stair(14, a, b, c) }
-func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error)    { return checkStair(a, b, l) }
-func NewStairCheckF32(a, b f32, l limits32) (ag.StairCheck, error) { return checkStair(a, b, l) }
+func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error)    { return check(a, b, l) }
+func NewStairCheckF32(a, b f32, l limits32) (ag.StairCheck, error) { return check(a, b, l) }
 func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error)     { return ramp(16, a, b, c, d) }
 
 func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
 
 func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
 
-func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error)            { return rampCheck(17, a, b, c, d) }
-func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error)        { return polygon[f64](v) }
-func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error)     { return polygon[f32](v) }
-func PolygonVolumeUnderPlane(v [][2]f64, z0, gx, gy f64) (f64, error) { return plane(v, z0, gx, gy) }
+func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error)         { return rampCheck(17, a, b, c, d) }
+func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error)     { return polygon[f64](v) }
+func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error)  { return polygon[f32](v) }
+func PolygonVolumeUnderPlane(v [][2]f64, z, x, y f64) (f64, error) { return plane(v, z, x, y) }
 
-func PolygonVolumeUnderPlaneF32(v [][2]f32, z0, gx, gy f32) (f32, error) { return plane(v, z0, gx, gy) }
+func PolygonVolumeUnderPlaneF32(v [][2]f32, z, x, y f32) (f32, error) { return plane(v, z, x, y) }
 
 func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
 

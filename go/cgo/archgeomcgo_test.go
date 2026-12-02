@@ -18,13 +18,8 @@ import (
 	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
 )
 
-type functionPair struct {
-	name           string
-	pure, c64, c32 any
-}
-
-func functions[T ag.Float]() []functionPair {
-	return []functionPair{
+func functions[T ag.Float]() [][4]any {
+	return [][4]any{
 		{"pitch_angle", ag.PitchAngle[T], native.PitchAngle, native.PitchAngleF32},
 		{"pitch_from_angle", ag.PitchFromAngle[T], native.PitchFromAngle, native.PitchFromAngleF32},
 		{"slope_factor", ag.SlopeFactor[T], native.SlopeFactor, native.SlopeFactorF32},
@@ -115,10 +110,8 @@ func matches(want string, e error) bool {
 	return (ok && errors.As(e, &invalid) && invalid.Name == name) || (want == "NotFinite" && errors.As(e, &nonfinite))
 }
 
-func fixtureRows(t testing.TB, file string) [][]string {
-	table, e := fixture.Read("../../tests/fixtures/" + file)
-	require(t, e == nil, "%v", e)
-	return table.Rows
+func fixtureRows(file string) [][]string {
+	return must(fixture.Read("../../tests/fixtures/" + file)).Rows
 }
 
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
@@ -131,22 +124,22 @@ func must[T any](v T, e error) T {
 }
 
 func agreement[T ag.Float](t *testing.T, file string, small bool) {
-	rows := fixtureRows(t, file)
+	rows := fixtureRows(file)
 	equal, good := 0, 0
 	for _, pair := range functions[T]() {
 		count := 0
 		for _, r := range rows {
-			if r[0] != pair.name {
+			if r[0] != pair[0] {
 				continue
 			}
 			count++
 			args := must(fixture.Floats(r[3], ","))
-			fn, eps := pair.c64, math.Ldexp(1, -52)
+			fn, eps := pair[2], math.Ldexp(1, -52)
 			if small {
-				fn, eps = pair.c32, math.Ldexp(1, -23)
+				fn, eps = pair[3], math.Ldexp(1, -23)
 			}
 			index := must(strconv.Atoi(r[4]))
-			y, pe := invoke[T](t, pair.pure, args, index)
+			y, pe := invoke[T](t, pair[1], args, index)
 			z, ce := invoke[T](t, fn, args, index)
 			if r[5] != "-" {
 				require(t, matches(r[5], pe) && matches(r[5], ce), "%s %s: want %s, Go %v cgo %v", file, r[2], r[5], pe, ce)
@@ -159,7 +152,7 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 			good++
 			equal += map[bool]int{true: 1}[math.Float64bits(y) == math.Float64bits(z)]
 		}
-		require(t, count > 0, "no rows: %s", pair.name)
+		require(t, count > 0, "no rows: %s", pair[0])
 	}
 	t.Logf("%s equal bits: %d/%d value rows", file, equal, good)
 }
@@ -178,7 +171,7 @@ func TestConcurrentCallDetails(t *testing.T) {
 var benchmarkValue float64
 
 func benchmark(b *testing.B, name string, fn any) {
-	rows := fixtureRows(b, "cases.tsv")
+	rows := fixtureRows("cases.tsv")
 	row := rows[slices.IndexFunc(rows, func(r []string) bool { return r[0] == name && r[5] == "-" })]
 	a, e := fixture.Floats(row[3], ",")
 	require(b, e == nil, "%v", e)
