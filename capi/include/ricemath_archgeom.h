@@ -62,6 +62,9 @@ typedef struct { double horizontal; double vertical; int32_t facing; } rm_archge
 typedef struct { float horizontal; float vertical; int32_t facing; } rm_archgeom_shadow_angles_result_f32;
 typedef struct { double riser_min; double riser_max; double tread_min; double tread_max; double step_sum_min; double step_sum_max; } rm_archgeom_stair_limits;
 typedef struct { float riser_min; float riser_max; float tread_min; float tread_max; float step_sum_min; float step_sum_max; } rm_archgeom_stair_limits_f32;
+int32_t rm_archgeom_error_kind(int32_t code);
+const char *rm_archgeom_error_kind_name(int32_t code);
+const char *rm_archgeom_version(void);
 /* The angle of a slope, in radians. */
 int32_t rm_archgeom_pitch_angle(double rise, double run, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_pitch_angle_f32(float rise, float run, float *out, rm_archgeom_error_detail *detail);
@@ -134,9 +137,6 @@ int32_t rm_archgeom_overhang_projection_f32(float gap, float height, float verti
 /* Fraction of window width shaded by a fin. */
 int32_t rm_archgeom_fin_shade(double projection, double gap, double width, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_fin_shade_f32(float projection, float gap, float width, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
-int32_t rm_archgeom_error_kind(int32_t code);
-const char *rm_archgeom_error_kind_name(int32_t code);
-const char *rm_archgeom_version(void);
 #ifdef __cplusplus
 }
 #endif

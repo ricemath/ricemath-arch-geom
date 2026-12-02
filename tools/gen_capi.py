@@ -91,12 +91,12 @@ def parameter(text: str, precision: str, structs: dict[str, bool]) -> str:
 
 def structures(source: str) -> tuple[list[str], dict[str, bool]]:
     """Read explicit repr(C) structs and the c_result macro invocations in order."""
-    source = re.sub(r"macro_rules! c_result \{.*?^\}", "", source, flags=re.M | re.S)
+    source = re.sub(r"macro_rules! c_result \{.*?^\}", "", source, flags=re.MULTILINE | re.DOTALL)
     source = re.sub(
         r"^c_result!\((\w+(?:<T>)?),[^\n]+\{(.*?)^\}\);",
         lambda m: "#[repr(C)]\npub struct " + m[1] + " {" + re.sub(
             r"(\w+):\s*([^\n]+?) => [^\n]+;", r"pub \1: \2,", m[2]) + "}",
-        source, flags=re.M | re.S)
+        source, flags=re.MULTILINE | re.DOTALL)
     bodies = []
     for part in source.split("#[repr(C)]")[1:]:
         match = require(r"\s*(?:#\[[^\n]+\]\s*)*pub struct (\w+)(<T>)?\s*"
@@ -107,8 +107,8 @@ def structures(source: str) -> tuple[list[str], dict[str, bool]]:
     structs = {name: generic for name, generic, _ in bodies}
     lines = []
     for name, generic, body in bodies:
-        body = re.sub(r"///[^\n]*", "", body).strip()
-        fields = require(r"((?:\s*pub \w+: [^,]+,)+)\s*", body, name)[1]
+        clean = re.sub(r"///[^\n]*", "", body).strip()
+        fields = require(r"((?:\s*pub \w+: [^,]+,)+)\s*", clean, name)[1]
         for precision in (["double", "float"] if generic else ["double"]):
             c_name = snake(name) + ("_f32" if precision == "float" else "")
             members = " ".join(parameter(f.strip().removeprefix("pub "), precision, structs)
@@ -144,7 +144,12 @@ def declarations(source: str, structs: dict[str, bool]) -> list[str]:
                     params.append(parameter(f"{key}: {kinds[kind]}", precision, structs))
                 params.append("rm_archgeom_error_detail *detail")
                 lines.append(f"int32_t {name}({', '.join(params)});")
-    outside = source.replace(macro, "")
+    return hand_declarations(source.replace(macro, ""), structs) + lines
+
+
+def hand_declarations(outside: str, structs: dict[str, bool]) -> list[str]:
+    """Translate every unmangled function outside the export macro."""
+    lines = []
     for part in outside.split("#[unsafe(no_mangle)]")[1:]:
         name, args, result = require(
             r'\s*pub (?:unsafe )?extern "C" fn (\w+)\(([^)]*)\) -> ([^{]+)\{.*',
@@ -181,7 +186,7 @@ def generate(source: str) -> str:
             sys.exit(f"duplicate C name: {name}")
         seen.add(name)
     return PREAMBLE + "\n".join(constants + types + functions) + (
-        '\n#ifdef __cplusplus\n}\n#endif\n#endif\n')
+        "\n#ifdef __cplusplus\n}\n#endif\n#endif\n")
 
 
 def main() -> None:
