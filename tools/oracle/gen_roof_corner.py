@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = importlib.import_module("mpmath")
+scipy = importlib.import_module("scipy")
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = ["function", "method", "case", "args", "index", "error", "o", "scale", "k", "x"]
@@ -54,8 +56,8 @@ def route_x(args: list[float]) -> list[float]:
     x, y = np.linalg.solve([[0, a], [b * s, -b * c]], [h, h])
     plan = np.linalg.norm([x, y])
     na, nb = np.array([0, -a, 1]), np.array([-b * s, b * c, 1])
-    return [plan, np.linalg.norm([x, y, h]), h / plan, math.atan2(y, x),
-            math.atan2(np.linalg.norm(np.cross(na, nb)), np.dot(na, nb))]
+    return [float(v) for v in (plan, np.linalg.norm([x, y, h]), h / plan, math.atan2(y, x),
+                              math.atan2(np.linalg.norm(np.cross(na, nb)), np.dot(na, nb)))]
 
 
 def generate(dtype: type, date: str) -> None:
@@ -78,7 +80,7 @@ def generate(dtype: type, date: str) -> None:
             error = float(abs(mp.mpf(float(y)) - o) / (mp.mpf(eps) * scale))
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             rows.append(["hip_valley_at_corner", "-", f"c{case}",
-                         ",".join(map(repr, args)), index, "-", float(o), scale, k, float(x)])
+                         ",".join(map(repr, args)), index, "-", float(o), scale, k, x])
     errors = [([0, 1, 1, 1], "InvalidInput:rise"),
               ([1, 0, 1, 1], "InvalidInput:pitch_a"),
               ([1, 1, 0, 1], "InvalidInput:pitch_b"),
@@ -108,6 +110,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     options = parser.parse_args()
-    mp.mp.dps = 60
-    for dtype in (np.float64, np.float32):
-        generate(dtype, options.date)
+    with mp.workdps(60):
+        for dtype in (np.float64, np.float32):
+            generate(dtype, options.date)
