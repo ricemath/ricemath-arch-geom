@@ -1,4 +1,3 @@
-# Spec of the corner roof extension; no root re-export.
 name: roof_corner
 module: roof
 status: implemented
@@ -12,9 +11,6 @@ formula: "ra=rise/pitch_a; rb=rise/pitch_b; x=(rb+ra*cos(corner))/sin(corner); p
 range_note: "rise and pitches finite and positive; corner finite in (0, T::PI); nonfinite intermediates or results give NotFinite"
 citations:
   - source: "Elementary intersection of the two stated planes; no source text read"
-    locator: "missing"
-    read: none
-  - source: "mpmath and numpy: reference values only, source not read"
     locator: "missing"
     read: none
 validation:
