@@ -10,6 +10,8 @@ import platform
 import mpmath as mp
 import numpy as np
 import scipy
+
+
 def ring(points: list, cast: type, *, local: bool) -> tuple:
     """Compute ring sums in edge order using the selected arithmetic."""
     x0, y0 = points[0] if local else (cast(0), cast(0))
@@ -81,9 +83,8 @@ def write(dtype: type, date: str, target: pathlib.Path) -> None:
     header = [f"# gen_polygon_holes.py 1.0; date {date}; Python {platform.python_version()}",
               (f"# mpmath {mp.__version__}; numpy {np.__version__}; "
                f"scipy {scipy.__version__}; precision 60"),
-              "# O: mpmath origin sums; mirror: typed local sums in documented order.",
+              "# O: mpmath origin; mirror: typed local; X: float64 origin, dropped above 1e-6*scale.",
               "# Bound: abs(y-o) <= k*eps*scale; k: power of two >=4*mirror error, minimum 16.",
-              "# X: numpy float64 origin sums; omitted if nonfinite or error >1e-6*scale.",
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"]
     body = ["\t".join(["polygon_with_holes_props", "-", *row]) for row in rows]
     target.write_text("\n".join(header + body) + "\n", encoding="utf-8")

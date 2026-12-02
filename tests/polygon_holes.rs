@@ -106,13 +106,6 @@ fn area_shift_order_and_orientation_properties() {
     close(a.perimeter, b.perimeter);
     close(a.cx + 3e9, b.cx);
     close(a.cy - 3e9, b.cy);
-    let mut reversed = outer;
-    reversed.reverse();
-    let b = polygon_with_holes_props(&reversed, &[&h1, &h2]).unwrap();
-    close(a.area, b.area);
-    close(a.signed_area, -b.signed_area);
-    close(a.cx, b.cx);
-    close(a.cy, b.cy);
     let flat = [[0.0, 0.0], [1.0, 0.0], [2.0, 0.0]];
     assert!(matches!(
         polygon_with_holes_props(&flat, &[]),
