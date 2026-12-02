@@ -150,14 +150,13 @@ Build the Rust static library from the repository root before using this package
 cargo build --release -p ricemath-arch-geom-capi
 ```
 
-The package requires cgo and a C compiler. It covers all 24 computing functions in the current C
-header, with `float64` functions and `F32` variants. It uses the result and limit types from
-`archgeom`. Each call has its own error detail record; typed errors support `errors.Is` and
-`errors.As`. It returns the Rust results through the C library, including its libm results.
+The package requires cgo and a C compiler. It covers all 24 computing functions in the current C header,
+with `float64` functions and `F32` variants, using result and limit types from `archgeom`.
+Each call has its own error detail record; typed errors support `errors.Is` and `errors.As`.
+It returns the Rust results through the C library, including its libm results.
 With `CGO_ENABLED=0`, only the package documentation builds; computing functions are unavailable.
 
-One smoke benchmark run with `go test -run '^$' -bench . -benchtime 1x ./cgo/`, on
-Intel(R) Xeon(R) CPU @ 2.80GHz, produced these results (ns/op):
+One smoke run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
