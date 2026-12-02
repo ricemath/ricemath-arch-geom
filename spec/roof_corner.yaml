@@ -1,0 +1,30 @@
+# Spec of the corner roof extension; no root re-export.
+name: roof_corner
+module: roof
+status: implemented
+row: ARCHGEOM-CORNER-HIP-VALLEY-ANY-PLAN-ANGLE
+items: [hip_valley_at_corner]
+signatures: |
+  pub fn hip_valley_at_corner<T: Float>(rise: T, pitch_a: T, pitch_b: T, corner: T) -> Result<HipValley<T>, Error>
+summary: "hip or valley intersection of roof planes over any interior plan corner angle"
+fixture: ../data/roof_corner.tsv hip_valley_at_corner
+formula: "ra=rise/pitch_a; rb=rise/pitch_b; x=(rb+ra*cos(corner))/sin(corner); plan=hypot(x,ra); length=hypot(plan,rise); pitch=rise/plan; angle=atan2(ra,x); dihedral=atan2(norm(cross(na,nb)),dot(na,nb))"
+range_note: "rise and pitches finite and positive; corner finite in (0, T::PI); nonfinite intermediates or results give NotFinite"
+citations:
+  - source: "Elementary intersection of the two stated planes; no source text read"
+    locator: "missing"
+    read: none
+  - source: "mpmath and numpy: reference values only, source not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit closed form; S independently solves the plane equations and uses acos of unit normals; target-type numpy mirror measures k"
+    test: tests/roof_corner.rs
+  - route: X
+    what: "numpy float64 linear solve and cross product; both type fixtures replayed"
+    test: tests/roof_corner.rs
+  - route: P
+    what: "right corner matches hip_valley in all fields; equal pitches bisect; swapping pitches mirrors the angle; input errors and precedence"
+    test: tests/roof_corner.rs
+types: [f32, f64]
