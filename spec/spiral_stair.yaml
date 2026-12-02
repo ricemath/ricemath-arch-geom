@@ -4,6 +4,7 @@ status: implemented
 row: ARCHGEOM-SPIRAL-STAIR-LAYOUT
 items: [spiral_stair_layout, SpiralStairLayout]
 signatures: |
+  pub struct SpiralStairLayout<T>
   pub fn spiral_stair_layout<T: Float>(total_rise: T, max_riser: T, turn: T, walkline_radius: T) -> Result<SpiralStairLayout<T>, Error>
 summary: "spiral stair layout on the walking line: equal risers, tread angle, walkline tread, rise per turn"
 fixture: ../data/spiral_stair.tsv spiral_stair_layout
