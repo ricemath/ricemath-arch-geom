@@ -26,12 +26,7 @@ func fmin[T Float](a, b T) T {
 	return b
 }
 
-func fmax[T Float](a, b T) T {
-	if a > b {
-		return a
-	}
-	return b
-}
+func fmax[T Float](a, b T) T  { return -fmin(-a, -b) }
 func abs[T Float](x T) T      { return T(math.Abs(float64(x))) }
 func sqrt[T Float](x T) T     { return T(math.Sqrt(float64(x))) }
 func hypot[T Float](x, y T) T { return T(math.Hypot(float64(x), float64(y))) }

@@ -26,9 +26,7 @@ type replayCase struct {
 func fixtureNumber(t *testing.T, s string) float64 {
 	t.Helper()
 	v, ok, e := fixture.Float(s)
-	if e != nil {
-		t.Fatal(e)
-	}
+	replayAssert(t, e == nil, fmt.Sprint(e))
 	if !ok {
 		return math.NaN()
 	}
@@ -42,36 +40,24 @@ func readReplay[T Float](t *testing.T) []replayCase {
 		name = "cases_f32.tsv"
 	}
 	table, e := fixture.Read("../tests/fixtures/" + name)
-	if e != nil {
-		t.Fatal(e)
-	}
-	if !slices.Equal(table.Columns, strings.Fields("function method case args index error o scale k x")) {
-		t.Fatal("fixture columns")
-	}
+	replayAssert(t, e == nil, fmt.Sprint(e))
+	replayAssert(t, slices.Equal(table.Columns, strings.Fields("function method case args index error o scale k x")), "fixture columns")
 	cases := make([]replayCase, 0, len(table.Rows))
 	for _, r := range table.Rows {
 		args, e := fixture.Floats(r[3], ",")
-		if e != nil || len(args) == 0 {
-			t.Fatalf("fixture arguments: %v", e)
-		}
+		replayAssert(t, e == nil && len(args) > 0, fmt.Sprintf("fixture arguments: %v", e))
 		i, e := strconv.Atoi(r[4])
-		if e != nil || i < 0 {
-			t.Fatalf("fixture index: %v", e)
-		}
+		replayAssert(t, e == nil && i >= 0, fmt.Sprintf("fixture index: %v", e))
 		c := replayCase{r[0], r[1], r[2], r[5], args, i, fixtureNumber(t, r[6]), fixtureNumber(t, r[7]), fixtureNumber(t, r[8]), fixtureNumber(t, r[9])}
 		if c.want == "-" {
-			if !(c.k >= 16 && c.scale > 0 && isFinite(c.oracle)) {
-				t.Fatalf("invalid bound: %+v", c)
-			}
-		} else if !math.IsNaN(c.oracle) || !math.IsNaN(c.k) || r[9] != "-" {
-			t.Fatalf("error row has bound: %+v", c)
+			replayAssert(t, c.k >= 16 && c.scale > 0 && isFinite(c.oracle), fmt.Sprintf("invalid bound: %+v", c))
+		} else {
+			replayAssert(t, math.IsNaN(c.oracle) && math.IsNaN(c.k) && r[9] == "-", fmt.Sprintf("error row has bound: %+v", c))
 		}
 		cases = append(cases, c)
 	}
 	for _, name := range strings.Fields("pitch_angle pitch_from_angle slope_factor rafter_length stair_layout stair_check ramp_layout ramp_check polygon_props polygon_volume_under_plane prismoidal_volume average_end_area_volume frustum_volume cone_frustum_volume spherical_cap_volume hip_valley roof_surface_area gable_end_area shadow_angles overhang_shade overhang_projection fin_shade arc_from_chord_rise arc_from_radius_angle") {
-		if !slices.ContainsFunc(cases, func(c replayCase) bool { return c.function == name && c.method == "-" }) {
-			t.Fatalf("no rows of %s", name)
-		}
+		replayAssert(t, slices.ContainsFunc(cases, func(c replayCase) bool { return c.function == name && c.method == "-" }), fmt.Sprintf("no rows of %s", name))
 	}
 	return cases
 }
@@ -163,4 +149,9 @@ func unary[T Float](f func(T) (T, error)) func([]T) ([]T, error) {
 
 func binary[T Float](f func(T, T) (T, error)) func([]T) ([]T, error) {
 	return func(a []T) ([]T, error) { v, e := f(a[0], a[1]); return []T{v}, e }
+}
+
+func replayAssert(t *testing.T, ok bool, detail string) {
+	t.Helper()
+	replayAssert(t, !(!ok), fmt.Sprint(detail))
 }
