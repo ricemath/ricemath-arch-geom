@@ -38,8 +38,7 @@ def mirror(args: list[float], dtype: type) -> list:
     tread_angle = turn / treads
     walk = radius * tread_angle
     return [n, riser, treads, tread_angle, walk, np.arctan2(riser, walk),
-            riser * (np.float64(2) * np.pi if dtype is np.float64 else dtype(np.pi) * dtype(2))
-            / tread_angle]
+            riser * (dtype(2) * dtype(np.pi) / tread_angle)]
 
 
 def route_x(args: list[float]) -> list[float]:
@@ -50,20 +49,13 @@ def route_x(args: list[float]) -> list[float]:
     treads = n - 1
     tread_angle = turn / treads
     step = tread_angle / CHORDS
-    walk = sum(2 * radius * math.sin(step / 2) for _ in range(CHORDS)) * CHORDS / CHORDS
-    walk *= 1.0
+    walk = sum(2 * radius * math.sin(step / 2) for _ in range(CHORDS))
     height, turned = 0.0, 0.0
     while turned + tread_angle <= 2 * math.pi:
         height += riser
         turned += tread_angle
     height += riser * (2 * math.pi - turned) / tread_angle
-    walk = radius * sum(chord_sweep(step) for _ in range(CHORDS)) / CHORDS * CHORDS / 1.0
     return [float(n), riser, float(treads), tread_angle, walk, math.atan2(riser, walk), height]
-
-
-def chord_sweep(step: float) -> float:
-    """Return the angle swept by one chord; the walkline sums 10^4 of these per tread."""
-    return step
 
 
 def generate(dtype: type, date: str) -> None:
