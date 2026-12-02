@@ -33,7 +33,7 @@ func TestNewHipValleyAndRoofSurfaceAreaProperties(t *testing.T) {
 		h, e := NewHipValley(c[0], c[1], c[1])
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		near(t, h.PlanAngle, math.Pi/4)
-		near(t, h.Length, c[0]*math.Sqrt(2+c[1]*c[1])/c[1])
+		near(t, h.Length, c[0]*math.Sqrt(2+float64(c[1]*c[1]))/c[1])
 	}
 	for _, c := range [][3]float64{{1, .5, .75}, {2.4, .5, 1}, {1, 1. / 3, 1.5}, {1.75, .5, .8}} {
 		a, e := NewHipValley(c[0], c[1], c[2])
