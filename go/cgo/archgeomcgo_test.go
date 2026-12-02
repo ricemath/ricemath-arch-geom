@@ -3,16 +3,27 @@
 package archgeomcgo_test
 
 import (
-	"errors"
-	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
-	native "github.com/ricemath/ricemath-arch-geom-rust/go/cgo"
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
-	"math"
-	"reflect"
-	"strconv"
-	"strings"
-	"sync"
-	"testing"
+"errors"
+	"
+fmt"
+	ag "
+math"
+	"
+reflect"
+	"
+strconv"
+	"
+strings"
+	"
+sync"
+	"
+
+github.com/ricemath/ricemath-arch-geom-rust/go"
+	native "
+github.com/ricemath/ricemath-arch-geom-rust/go/cgo"
+	"
+github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"
 )
 
 type functionPair struct {
@@ -72,7 +83,7 @@ func fill(v reflect.Value, args *[]float64) {
 		*args = (*args)[1:]
 	}
 }
-func invoke(fn any, args []float64) ([]float64, error) {
+func invoke(fn any, args []float64, index int) (float64, error) {
 	f := reflect.ValueOf(fn)
 	in := make([]reflect.Value, f.Type().NumIn())
 	if f.Type().In(0).Kind() == reflect.Slice && len(in) > 1 {
@@ -90,31 +101,23 @@ func invoke(fn any, args []float64) ([]float64, error) {
 	}
 	out := f.Call(in)
 	if !out[1].IsNil() {
-		return nil, out[1].Interface().(error)
+		return 0, out[1].Interface().(error)
 	}
-	return values(out[0]), nil
+	return value(out[0],index), nil
 }
-func values(v reflect.Value) []float64 {
-	switch v.Kind() {
-	case reflect.Struct:
-		var a []float64
-		for i := 0; i < v.NumField(); i++ {
-			a = append(a, values(v.Field(i))...)
-		}
-		if m := v.MethodByName("AllOk"); m.IsValid() {
-			a = append(a, values(m.Call(nil)[0])...)
-		}
-		return a
-	case reflect.Bool:
-		if v.Bool() {
-			return []float64{1}
-		}
-		return []float64{0}
-	case reflect.Uint32:
-		return []float64{float64(v.Uint())}
-	default:
-		return []float64{v.Float()}
-	}
+func value(v reflect.Value, index int) float64 {
+ if v.Kind()==reflect.Struct {
+  if index==v.NumField() {v=v.MethodByName("AllOk").Call(nil)[0]} else {v=v.Field(index)}
+ }
+ switch v.Kind() {
+ case reflect.Bool:
+  if v.Bool() {return 1};return 0
+ case reflect.Uint32: return float64(v.Uint())
+ default: return v.Float()
+ }
+}
+func require(t testing.TB,ok bool,format string,args ...any) {
+ t.Helper(); if !ok {t.Fatal(fmt.Sprintf(format,args...))}
 }
 func matches(want string, e error) bool {
 	var invalid *ag.InvalidInputError
@@ -125,17 +128,13 @@ func matches(want string, e error) bool {
 func fixtureRows(t testing.TB, file string) [][]string {
 	t.Helper()
 	table, e := fixture.Read("../../tests/fixtures/" + file)
-	if e != nil {
-		t.Fatal(e)
-	}
+	require(t,e==nil,"%v",e)
 	return table.Rows
 }
 func number(t testing.TB, s string) float64 {
 	t.Helper()
 	v, ok, e := fixture.Float(s)
-	if e != nil || !ok {
-		t.Fatalf("number %q: %v", s, e)
-	}
+	require(t,e==nil && ok,"number %q: %v",s,e)
 	return v
 }
 func agreement[T ag.Float](t *testing.T, file string, small bool) {
@@ -150,29 +149,21 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 			}
 			count++
 			args, e := fixture.Floats(r[3], ",")
-			if e != nil {
-				t.Fatal(e)
-			}
+			require(t,e==nil,"%v",e)
 			fn, eps := pair.c64, math.Ldexp(1, -52)
 			if small {
 				fn, eps = pair.c32, math.Ldexp(1, -23)
 			}
-			pure, pe := invoke(pair.pure, args)
-			cgo, ce := invoke(fn, args)
+			index,e := strconv.Atoi(r[4]); require(t,e==nil && index>=0,"bad index %s",r[4])
+			y, pe := invoke(pair.pure, args,index)
+			z, ce := invoke(fn, args,index)
 			if r[5] != "-" {
 				if !matches(r[5], pe) || !matches(r[5], ce) {
 					t.Errorf("%s %s: want %s, Go %v cgo %v", file, r[2], r[5], pe, ce)
 				}
 				continue
 			}
-			if pe != nil || ce != nil {
-				t.Fatalf("%s: Go %v cgo %v", r[2], pe, ce)
-			}
-			index, e := strconv.Atoi(r[4])
-			if e != nil || index < 0 || index >= len(pure) || index >= len(cgo) {
-				t.Fatalf("bad index %s", r[4])
-			}
-			y, z := pure[index], cgo[index]
+			require(t,pe==nil && ce==nil,"%s: Go %v cgo %v",r[2],pe,ce)
 			oracle := number(t, r[6])
 			bound := number(t, r[8]) * eps * number(t, r[7])
 			if math.IsNaN(y) || math.IsNaN(z) || math.Abs(y-oracle) > bound || math.Abs(z-oracle) > bound || math.Abs(y-z) > 2*bound {
@@ -183,9 +174,7 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 				equal++
 			}
 		}
-		if count == 0 {
-			t.Fatalf("no rows: %s", pair.name)
-		}
+		require(t,count>0,"no rows: %s",pair.name)
 	}
 	t.Logf("%s equal bits: %d/%d value rows", file, equal, good)
 }
@@ -208,17 +197,13 @@ func TestConcurrentCallDetails(t *testing.T) {
 func TestBoundaryInputs(t *testing.T) {
 	for _, vertices := range [][][2]float64{nil, {}, {{0, 0}}} {
 		_, err := native.NewPolygonProps(vertices)
-		if !matches("InvalidInput:vertices", err) {
-			t.Errorf("vertices: %v", err)
-		}
+		require(t,matches("InvalidInput:vertices",err),"vertices: %v",err)
 	}
 	for _, a := range [][2]float64{{0, 1}, {1, 0}, {1, 1}} {
 		_, pe := ag.NewStairCheck(a[0], a[1], (*ag.StairLimits[float64])(nil))
 		_, ce := native.NewStairCheck(a[0], a[1], nil)
 		var p, c *ag.InvalidInputError
-		if !errors.As(pe, &p) || !errors.As(ce, &c) || *p != *c {
-			t.Errorf("nil limits: Go %v cgo %v", pe, ce)
-		}
+		require(t,errors.As(pe,&p) && errors.As(ce,&c) && *p==*c,"nil limits: Go %v cgo %v",pe,ce)
 	}
 }
 
@@ -230,21 +215,15 @@ func benchmark(b *testing.B, name string, fn func([]float64) (float64, error)) {
 		if r[0] == name && r[5] == "-" {
 			var e error
 			a, e = fixture.Floats(r[3], ",")
-			if e != nil {
-				b.Fatal(e)
-			}
+			require(b,e==nil,"%v",e)
 			break
 		}
 	}
-	if a == nil {
-		b.Fatalf("no good row: %s", name)
-	}
+	require(b,a!=nil,"no good row: %s",name)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		v, e := fn(a)
-		if e != nil {
-			b.Fatal(e)
-		}
+		require(b,e==nil,"%v",e)
 		benchmarkValue = v
 	}
 }
