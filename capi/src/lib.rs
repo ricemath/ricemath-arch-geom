@@ -524,17 +524,11 @@ mod tests {
         );
     }
     fn dirty_detail() -> RmArchgeomErrorDetail {
-        RmArchgeomErrorDetail {
-            code: 99,
-            set: 31,
-            expected: 1,
-            found: 2,
-            index: 3,
-            expected_value: 4.0,
-            found_value: 5.0,
-            field: [7; 32],
-            reason: [7; 128],
-        }
+        #[rustfmt::skip]
+        macro_rules! dirty { () => { RmArchgeomErrorDetail { code: 99, set: 31,
+            expected: 1, found: 2, index: 3, expected_value: 4.0, found_value: 5.0,
+            field: [7; 32], reason: [7; 128] } }; }
+        dirty!()
     }
     fn check_detail(d: &RmArchgeomErrorDetail, code: i32, field: &str, reason: &str) {
         assert_eq!(
@@ -553,11 +547,11 @@ mod tests {
         }
     }
     // Given caller storage, when either precision fails or succeeds, then details are replaced.
-    #[test]
-    fn caller_owned_details() {
-        #[rustfmt::skip]
-        macro_rules! check {
-            ($pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {{
+    #[rustfmt::skip]
+    macro_rules! detail_calls {
+            ($test:ident, $pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {
+            #[test]
+            fn $test() {
                 let mut out = 42.0;
                 let mut d = dirty_detail();
                 for null_detail in [false, true] {
@@ -585,23 +579,25 @@ mod tests {
                         out = 42.0;
                     }
                 }
-            }};
+            }
+            };
         }
-        check!(
-            rm_archgeom_pitch_angle,
-            rm_archgeom_spherical_cap_volume,
-            rm_archgeom_hip_valley,
-            rm_archgeom_gable_end_area,
-            1e200
-        );
-        check!(
-            rm_archgeom_pitch_angle_f32,
-            rm_archgeom_spherical_cap_volume_f32,
-            rm_archgeom_hip_valley_f32,
-            rm_archgeom_gable_end_area_f32,
-            1e30
-        );
-    }
+    detail_calls!(
+        caller_details_f64,
+        rm_archgeom_pitch_angle,
+        rm_archgeom_spherical_cap_volume,
+        rm_archgeom_hip_valley,
+        rm_archgeom_gable_end_area,
+        1e200
+    );
+    detail_calls!(
+        caller_details_f32,
+        rm_archgeom_pitch_angle_f32,
+        rm_archgeom_spherical_cap_volume_f32,
+        rm_archgeom_hip_valley_f32,
+        rm_archgeom_gable_end_area_f32,
+        1e30
+    );
     // Given the detail ABI, when measured, then all offsets and the size are fixed.
     #[test]
     fn detail_layout() {
@@ -667,28 +663,28 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn independent_threads() {
-        let handles = [0, 1, 2, 3].map(|i| {
+        type Call = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmArchgeomErrorDetail) -> i32;
+        let functions: [Call; 4] = [
+            rm_archgeom_pitch_angle,
+            rm_archgeom_pitch_angle,
+            rm_archgeom_spherical_cap_volume,
+            rm_archgeom_gable_end_area,
+        ];
+        let mut inputs = [(-1.0, 1.0), (1.0, -1.0), (1.0, 3.0), (1e200, 1.0)].into_iter();
+        let handles = functions.map(|call| {
+            let (a, b) = inputs.next().unwrap();
             std::thread::spawn(move || {
                 let mut d = dirty_detail();
                 let mut out = 42.0;
                 // SAFETY: each thread owns separate aligned writable output and detail objects.
-                let code = unsafe {
-                    match i {
-                        0 => rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out, &raw mut d),
-                        1 => rm_archgeom_pitch_angle(1.0, -1.0, &raw mut out, &raw mut d),
-                        2 => rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out, &raw mut d),
-                        _ => {
-                            rm_archgeom_hip_valley(1.0, 1.0, 1.0, core::ptr::null_mut(), &raw mut d)
-                        }
-                    }
-                };
+                let code = unsafe { call(a, b, &raw mut out, &raw mut d) };
                 (code, d)
             })
         });
         for (handle, (code, field)) in
             handles
                 .into_iter()
-                .zip([(257, "rise"), (513, "run"), (513, "height"), (1027, "out")])
+                .zip([(257, "rise"), (513, "run"), (513, "height"), (2, "")])
         {
             let (actual, d) = handle.join().unwrap();
             assert_eq!(actual, code);
