@@ -123,14 +123,15 @@ func replayRows[T Float](t *testing.T, function, method string, f func([]T) ([]T
 		}
 		values, e := f(args)
 		at := fmt.Sprintf("%T %s %s %s index=%d", T(0), function, method, c.label, c.index)
-		if c.want != "-" {
+		switch {
+		case c.want != "-":
 			report.errorRows++
 			if !replayErrorMatches(c.want, e) {
 				failures = append(failures, fmt.Sprintf("%s: want %s got %v", at, c.want, e))
 			}
-		} else if e != nil {
+		case e != nil:
 			failures = append(failures, fmt.Sprintf("%s: unexpected error %v", at, e))
-		} else {
+		default:
 			for _, failure := range checkReplayValue(c, values, &report) {
 				failures = append(failures, at+": "+failure)
 			}
