@@ -1,5 +1,6 @@
 //! Stateless C interface for architectural geometry; lengths use one caller-selected unit.
 #![cfg_attr(not(feature = "std"), no_std)]
+use core::ffi::c_char;
 use ricemath_arch_geom::{Error, arc, pitch, roof, volume};
 // Core functions return errors. A static library is the last Rust artifact of a firmware
 // image and must hold the panic handler.
@@ -22,6 +23,125 @@ pub const RM_ARCHGEOM_NULL_POINTER: i32 = 3;
 pub const RM_ARCHGEOM_PANIC: i32 = 4;
 /// An error variant unknown to this version.
 pub const RM_ARCHGEOM_UNKNOWN_ERROR: i32 = 5;
+/// The expected count is present.
+pub const RM_ARCHGEOM_DETAIL_EXPECTED: u32 = 1;
+/// The found count is present.
+pub const RM_ARCHGEOM_DETAIL_FOUND: u32 = 2;
+/// The index is present.
+pub const RM_ARCHGEOM_DETAIL_INDEX: u32 = 4;
+/// The expected value is present.
+pub const RM_ARCHGEOM_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The found value is present.
+pub const RM_ARCHGEOM_DETAIL_FOUND_VALUE: u32 = 16;
+/// Caller-owned error details shared by both precisions; unused fields are zero.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomErrorDetail {
+    /// Full error code, including the C argument position.
+    pub code: i32,
+    /// Bits identifying supplied numeric fields.
+    pub set: u32,
+    /// Expected count, when present.
+    pub expected: u64,
+    /// Found count, when present.
+    pub found: u64,
+    /// Index, when present.
+    pub index: u64,
+    /// Expected numeric value, when present.
+    pub expected_value: f64,
+    /// Found numeric value, when present.
+    pub found_value: f64,
+    /// Null-terminated UTF-8 core field name.
+    pub field: [c_char; 32],
+    /// Null-terminated UTF-8 reason.
+    pub reason: [c_char; 128],
+}
+/// Compact failure information held only for the current call.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+impl Fault {
+    /// Converts this failure to zero-filled caller details with bounded UTF-8 text.
+    #[must_use]
+    pub fn detail(&self) -> RmArchgeomErrorDetail {
+        let mut d = RmArchgeomErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn copy_text(text: &str, dst: &mut [c_char]) {
+    let mut end = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (out, byte) in dst.iter_mut().zip(text.bytes().take(end)) {
+        *out = c_char::from_ne_bytes([byte]);
+    }
+}
+/// Gives a compact fault, retaining the core field name and reason when available.
+#[must_use]
+pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, params),
+        field,
+        reason,
+    }
+}
+/// Returns the low-byte error kind of a full code.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_archgeom_error_kind(code: i32) -> i32 {
+    code & 255
+}
+/// Returns a static, null-terminated name for the kind of a full code.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_archgeom_error_kind_name(code: i32) -> *const c_char {
+    match rm_archgeom_error_kind(code) {
+        RM_ARCHGEOM_OK => c"ok",
+        RM_ARCHGEOM_INVALID_INPUT => c"invalid_input",
+        RM_ARCHGEOM_NOT_FINITE => c"not_finite",
+        RM_ARCHGEOM_NULL_POINTER => c"null_pointer",
+        RM_ARCHGEOM_PANIC => c"panic",
+        RM_ARCHGEOM_UNKNOWN_ERROR => c"unknown_error",
+        _ => c"unknown",
+    }
+    .as_ptr()
+}
+/// Returns the core version as a static, null-terminated string.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_archgeom_version() -> *const c_char {
+    static VERSION: [c_char; ricemath_arch_geom::VERSION.len() + 1] = const {
+        let mut bytes = [0; ricemath_arch_geom::VERSION.len() + 1];
+        let mut out: &mut [c_char] = &mut bytes;
+        let mut input = ricemath_arch_geom::VERSION.as_bytes();
+        while let (Some((dst, tail)), Some((src, rest))) =
+            (out.split_first_mut(), input.split_first())
+        {
+            *dst = c_char::from_ne_bytes([*src]);
+            out = tail;
+            input = rest;
+        }
+        bytes
+    };
+    VERSION.as_ptr()
+}
 fn at(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| i32::try_from(p).ok())
@@ -43,21 +163,51 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
         _ => RM_ARCHGEOM_UNKNOWN_ERROR,
     }
 }
-fn guard(f: impl FnOnce() -> i32) -> i32 {
+fn guard(f: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(RM_ARCHGEOM_PANIC)
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(Err(Fault {
+            code: RM_ARCHGEOM_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        }))
     }
     #[cfg(not(feature = "std"))]
     {
         f()
     }
 }
-fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>) -> i32 {
+fn run(
+    nulls: &[bool],
+    params: &[&[&'static str]],
+    f: impl FnOnce() -> Result<(), Error>,
+) -> Result<(), Fault> {
     if let Some(p) = nulls.iter().position(|&null| null) {
-        return at(RM_ARCHGEOM_NULL_POINTER, Some(p));
+        return Err(Fault {
+            code: at(RM_ARCHGEOM_NULL_POINTER, Some(p)),
+            field: params
+                .get(p)
+                .and_then(|names| names.first())
+                .copied()
+                .unwrap_or(""),
+            reason: "the pointer is null",
+        });
     }
-    guard(|| f().map_or_else(|e| error_code(&e, params), |()| RM_ARCHGEOM_OK))
+    guard(|| f().map_err(|e| fault_of(&e, params)))
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmArchgeomErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the C caller guarantees aligned, exclusive writable detail storage.
+        unsafe {
+            detail.write(fault.detail());
+        }
+    }
+    fault.code
 }
 unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
     let value = result?.into();
@@ -146,24 +296,28 @@ macro_rules! export {
         /// # Safety
         /// Each non-null output pointer must be aligned and writable for one result,
         /// with exclusive access during the call. Null pointers return an error.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap another argument. One struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: abi!($kind, f64)),*) -> i32 {
-            run(&[$(null!($kind, $a)),*], &[$(names!($kind, $a)),*], || {
+        pub unsafe extern "C" fn $name($($a: abi!($kind, f64),)* detail: *mut RmArchgeomErrorDetail) -> i32 {
+            finish(run(&[$(null!($kind, $a)),*], &[$(names!($kind, $a)),*], || {
                 // SAFETY: run rejects nulls; the caller guarantees alignment and writable storage.
                 unsafe { $body }
-            })
+            }), detail)
         }
         #[doc = $doc]
         ///
         /// # Safety
         /// Each non-null output pointer must be aligned and writable for one result,
         /// with exclusive access during the call. Null pointers return an error.
+        /// `detail` is null, or aligned and valid for a write of one struct,
+        /// and it does not overlap another argument. One struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name_f32($($a: abi!($kind, f32)),*) -> i32 {
-            run(&[$(null!($kind, $a)),*], &[$(names!($kind, $a)),*], || {
+        pub unsafe extern "C" fn $name_f32($($a: abi!($kind, f32),)* detail: *mut RmArchgeomErrorDetail) -> i32 {
+            finish(run(&[$(null!($kind, $a)),*], &[$(names!($kind, $a)),*], || {
                 // SAFETY: run rejects nulls; the caller guarantees alignment and writable storage.
                 unsafe { $body }
-            })
+            }), detail)
         }
     };
 }
@@ -185,6 +339,7 @@ export!("The arc geometry, in length units, radians and squared length units.", 
 mod tests {
     use super::*;
     use core::mem::{MaybeUninit, offset_of, size_of};
+    use core::ptr::null_mut;
     // Given valid inputs, when either ABI precision runs, then every result bit matches core.
     macro_rules! parity {
         ($test:ident, $wide:ident, $narrow:ident, $module:ident::$core:ident, ($($arg:expr),*), ($($field:ident),*)) => {
@@ -194,7 +349,7 @@ mod tests {
                     ($ty:ty, $fun:ident) => {
                         let mut out = MaybeUninit::uninit();
                         // SAFETY: storage is aligned and writable for a single result.
-                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr()) }, RM_ARCHGEOM_OK);
+                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, RM_ARCHGEOM_OK);
                         // SAFETY: success initialized the complete result.
                         let actual = unsafe { out.assume_init() };
                         let expected = $module::$core::<$ty>($($arg),*).unwrap();
@@ -211,9 +366,9 @@ mod tests {
                 let mut wide = 0.0_f64;
                 let mut narrow = 0.0_f32;
                 // SAFETY: wide points to live, aligned, exclusively writable storage.
-                assert_eq!(unsafe { $wide($($arg,)* &raw mut wide) }, 0);
+                assert_eq!(unsafe { $wide($($arg,)* &raw mut wide, null_mut()) }, 0);
                 // SAFETY: narrow points to live, aligned, exclusively writable storage.
-                assert_eq!(unsafe { $narrow($($arg,)* &raw mut narrow) }, 0);
+                assert_eq!(unsafe { $narrow($($arg,)* &raw mut narrow, null_mut()) }, 0);
                 assert_eq!(wide.to_bits(), $module::$core::<f64>($($arg),*).unwrap().to_bits());
                 assert_eq!(narrow.to_bits(), $module::$core::<f32>($($arg),*).unwrap().to_bits());
             }
@@ -244,22 +399,22 @@ mod tests {
         for (actual, expected) in [
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out) },
+                unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out, null_mut()) },
                 257,
             ),
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe { rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out) },
+                unsafe { rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out, null_mut()) },
                 513,
             ),
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe { rm_archgeom_gable_end_area(1e200, 1.0, &raw mut out) },
+                unsafe { rm_archgeom_gable_end_area(1e200, 1.0, &raw mut out, null_mut()) },
                 2,
             ),
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe { rm_archgeom_hip_valley(-1.0, 0.0, 0.0, core::ptr::null_mut()) },
+                unsafe { rm_archgeom_hip_valley(-1.0, 0.0, 0.0, null_mut(), null_mut()) },
                 1027,
             ),
         ] {
@@ -270,7 +425,7 @@ mod tests {
         // SAFETY: narrow is live, aligned and exclusively writable.
         assert_eq!(
             // SAFETY: narrow is live, aligned and exclusively writable.
-            unsafe { rm_archgeom_pitch_angle_f32(-1.0, 1.0, &raw mut narrow) },
+            unsafe { rm_archgeom_pitch_angle_f32(-1.0, 1.0, &raw mut narrow, null_mut()) },
             257
         );
         assert_eq!(narrow.to_bits(), 42.0_f32.to_bits());
@@ -287,12 +442,15 @@ mod tests {
         assert_eq!(error_code(&Error::NotFinite, &[]), 2);
         assert_eq!(at(3, Some(usize::MAX)), 3);
         assert_eq!(
-            run(&[false, true, true], &[], || panic!("must not run")),
+            finish(
+                run(&[false, true, true], &[], || panic!("must not run")),
+                null_mut()
+            ),
             515
         );
-        assert_eq!(run(&[], &[], || Ok(())), 0);
+        assert_eq!(finish(run(&[], &[], || Ok(())), null_mut()), 0);
         #[cfg(feature = "std")]
-        assert_eq!(run(&[], &[], || panic!("caught")), 4);
+        assert_eq!(finish(run(&[], &[], || panic!("caught")), null_mut()), 4);
     }
     // Given repr(C) structs, when measured, then sizes and offsets match consecutive scalars.
     #[test]
@@ -348,5 +506,201 @@ mod tests {
             arc_length,
             area
         );
+    }
+    fn dirty_detail() -> RmArchgeomErrorDetail {
+        #[rustfmt::skip]
+        macro_rules! dirty { () => { RmArchgeomErrorDetail { code: 99, set: 31,
+            expected: 1, found: 2, index: 3, expected_value: 4.0, found_value: 5.0,
+            field: [7; 32], reason: [7; 128] } }; }
+        dirty!()
+    }
+    fn check_detail(d: &RmArchgeomErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(
+            (d.code, d.set, d.expected, d.found, d.index),
+            (code, 0, 0, 0, 0)
+        );
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
+        for (actual, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
+            let expected = text.bytes().chain(core::iter::repeat(0));
+            for (a, b) in actual.iter().zip(expected) {
+                assert_eq!(a.to_ne_bytes(), [b]);
+            }
+        }
+    }
+    // Given caller storage, when either precision fails or succeeds, then details are replaced.
+    #[rustfmt::skip]
+    macro_rules! detail_calls {
+        ($test:ident, $pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {
+            #[test]
+            fn $test() {
+                let mut out = 42.0;
+                let mut d = dirty_detail();
+                for null_detail in [false, true] {
+                    let ptr = if null_detail { null_mut() } else { &raw mut d };
+                    // SAFETY: output and optional detail are separate aligned writable objects.
+                    assert_eq!(unsafe { $pitch(-1.0, 1.0, &raw mut out, ptr) }, 257);
+                    if !null_detail { check_detail(&d, 257, "rise", "must be finite and not negative"); }
+                    d = dirty_detail();
+                    // SAFETY: output and optional detail are separate aligned writable objects.
+                    assert_eq!(unsafe { $cap(1.0, 3.0, &raw mut out, ptr) }, 513);
+                    if !null_detail { check_detail(&d, 513, "height", "must be in [0, 2 radius]"); }
+                    d = dirty_detail();
+                    // SAFETY: null output is rejected; optional detail is writable and aligned.
+                    assert_eq!(unsafe { $hip(1.0, 1.0, 1.0, null_mut(), ptr) }, 1027);
+                    if !null_detail { check_detail(&d, 1027, "out", "the pointer is null"); }
+                    d = dirty_detail();
+                    // SAFETY: output and optional detail are separate aligned writable objects.
+                    assert_eq!(unsafe { $gable($huge, 1.0, &raw mut out, ptr) }, 2);
+                    if !null_detail { check_detail(&d, 2, "", ""); }
+                    assert_eq!(out, 42.0);
+                    if !null_detail {
+                        // SAFETY: output and detail are separate aligned writable objects.
+                        assert_eq!(unsafe { $pitch(6.0, 12.0, &raw mut out, ptr) }, 0);
+                        check_detail(&d, 0, "", "");
+                        out = 42.0;
+                    }
+                }
+            }
+        };
+    }
+    detail_calls!(
+        caller_details_f64,
+        rm_archgeom_pitch_angle,
+        rm_archgeom_spherical_cap_volume,
+        rm_archgeom_hip_valley,
+        rm_archgeom_gable_end_area,
+        1e200
+    );
+    detail_calls!(
+        caller_details_f32,
+        rm_archgeom_pitch_angle_f32,
+        rm_archgeom_spherical_cap_volume_f32,
+        rm_archgeom_hip_valley_f32,
+        rm_archgeom_gable_end_area_f32,
+        1e30
+    );
+    // Given the detail ABI, when measured, then all offsets and the size are fixed.
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmArchgeomErrorDetail>(), 208);
+        #[rustfmt::skip]
+        macro_rules! check { () => {
+            assert_eq!([offset_of!(RmArchgeomErrorDetail, code), offset_of!(RmArchgeomErrorDetail, set),
+                offset_of!(RmArchgeomErrorDetail, expected), offset_of!(RmArchgeomErrorDetail, found),
+                offset_of!(RmArchgeomErrorDetail, index), offset_of!(RmArchgeomErrorDetail, expected_value),
+                offset_of!(RmArchgeomErrorDetail, found_value), offset_of!(RmArchgeomErrorDetail, field),
+                offset_of!(RmArchgeomErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+            assert_eq!([RM_ARCHGEOM_DETAIL_EXPECTED, RM_ARCHGEOM_DETAIL_FOUND, RM_ARCHGEOM_DETAIL_INDEX,
+                RM_ARCHGEOM_DETAIL_EXPECTED_VALUE, RM_ARCHGEOM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        }; }
+        check!();
+    }
+    // Given aliases and long UTF-8, when converted, then core names and complete characters remain.
+    #[test]
+    fn fault_text() {
+        let e = Error::InvalidInput {
+            name: "alias",
+            reason: "private",
+        };
+        check_detail(
+            &fault_of(&e, &[&["x", "alias"], &["alias"]]).detail(),
+            257,
+            "alias",
+            "private",
+        );
+        check_detail(&fault_of(&e, &[&["x"]]).detail(), 1, "alias", "private");
+        check_detail(&fault_of(&Error::NotFinite, &[]).detail(), 2, "", "");
+        let ascii = "1234567890123456789012345678901";
+        for (text, expected) in [
+            (ascii, ascii),
+            ("12345678901234567890123456789012", ascii),
+            ("1234567890123456789012345678901234567890", ascii),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
+        ] {
+            let d = Fault {
+                code: 1,
+                field: text,
+                reason: "",
+            }
+            .detail();
+            check_detail(&d, 1, expected, "");
+            let bytes = d.field.map(|v| v.to_ne_bytes().into_iter().next().unwrap());
+            assert!(core::str::from_utf8(&bytes).is_ok());
+            assert_eq!(bytes.last(), Some(&0));
+        }
+    }
+    // Given a panic, when caught, then finish writes a caller-owned internal-error detail.
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut d = dirty_detail();
+        assert_eq!(finish(run(&[], &[], || panic!("caught")), &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+    }
+    // Given four concurrent calls, when each fails, then each caller retains its own detail.
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        type Call = unsafe extern "C" fn(f64, f64, *mut f64, *mut RmArchgeomErrorDetail) -> i32;
+        let functions: [Call; 4] = [
+            rm_archgeom_pitch_angle,
+            rm_archgeom_pitch_angle,
+            rm_archgeom_spherical_cap_volume,
+            rm_archgeom_gable_end_area,
+        ];
+        let mut inputs = [(-1.0, 1.0), (1.0, -1.0), (1.0, 3.0), (1e200, 1.0)].into_iter();
+        let handles = functions.map(|call| {
+            let (a, b) = inputs.next().unwrap();
+            std::thread::spawn(move || {
+                let mut d = dirty_detail();
+                let mut out = 42.0;
+                // SAFETY: each thread owns separate aligned writable output and detail objects.
+                let code = unsafe { call(a, b, &raw mut out, &raw mut d) };
+                (code, d)
+            })
+        });
+        for (handle, (code, field)) in
+            handles
+                .into_iter()
+                .zip([(257, "rise"), (513, "run"), (513, "height"), (2, "")])
+        {
+            let (actual, d) = handle.join().unwrap();
+            assert_eq!(actual, code);
+            assert_eq!(d.code, code);
+            for (a, b) in d
+                .field
+                .iter()
+                .zip(field.bytes().chain(core::iter::repeat(0)))
+            {
+                assert_eq!(a.to_ne_bytes(), [b]);
+            }
+        }
+    }
+    // Given full codes, when queried, then kinds, names and version are stable C strings.
+    #[test]
+    fn fixed_queries() {
+        assert_eq!(rm_archgeom_error_kind(769), 1);
+        for (code, expected) in [
+            (0, "ok"),
+            (769, "invalid_input"),
+            (2, "not_finite"),
+            (3, "null_pointer"),
+            (4, "panic"),
+            (5, "unknown_error"),
+            (99, "unknown"),
+        ] {
+            // SAFETY: the query returns a static terminated C string.
+            let name = unsafe { core::ffi::CStr::from_ptr(rm_archgeom_error_kind_name(code)) };
+            assert_eq!(name.to_bytes(), expected.as_bytes());
+        }
+        // SAFETY: the query returns a static terminated C string.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_archgeom_version()) };
+        assert_eq!(version.to_bytes(), ricemath_arch_geom::VERSION.as_bytes());
     }
 }
