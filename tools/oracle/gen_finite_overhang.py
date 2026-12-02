@@ -103,7 +103,8 @@ def generate(dtype: type, date: str) -> None:
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx\n")
     lines = ["\t".join(map(str, ["finite_overhang_shade", "-", c, ",".join(map(repr, a)), 0, *r]))
              for c, a, *r in rows]
-    (ROOT / "tests" / "data" / ("finite_overhang_f32.tsv" if dtype is np.float32 else "finite_overhang.tsv")).write_text(
+    name = "finite_overhang_f32.tsv" if dtype is np.float32 else "finite_overhang.tsv"
+    (ROOT / "tests" / "data" / name).write_text(
         header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
