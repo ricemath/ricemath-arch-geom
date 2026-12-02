@@ -114,10 +114,9 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
     })
 }
 
-/// The hip or valley of two roof planes over a corner at any angle in `(0, pi)`.
-///
-/// Wall A follows the x axis and wall B leaves it at `corner` radians. Plane A is
-/// `z = pitch_a * y`; plane B is `z = pitch_b * (x * sin(corner) - y * cos(corner))`.
+/// The hip or valley over a corner in `(0, pi)` radians. Wall A follows the x axis;
+/// wall B leaves it at `corner`. Planes: `z = pitch_a * y` and
+/// `z = pitch_b * (x * sin(corner) - y * cos(corner))`.
 /// Operation order (all operations in `T`): `ra = rise / pitch_a`, `rb = rise / pitch_b`,
 /// `s = sin(corner)`, `c = cos(corner)`, `x = (rb + ra * c) / s`,
 /// `plan_length = hypot(x, ra)`, `length = hypot(plan_length, rise)`,
@@ -129,29 +128,26 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 ///
 /// # Usage
 ///
-/// Use for oblique roof corners. Lengths use the unit of `rise`; pitches are rise/run.
-/// Give the interior plan angle in radians, not degrees. The dihedral is the angle
-/// between up normals. Near either endpoint, rounding can strongly affect the plan run.
+/// Lengths use the unit of `rise`; pitches are rise/run. Give the interior corner in
+/// radians. Near endpoints, rounding can strongly affect the plan run.
 ///
 /// # Errors
 ///
-/// `InvalidInput` names `"rise"`, `"pitch_a"`, or `"pitch_b"` for a nonfinite or
-/// nonpositive input, checked in that order. It names `"corner"` for a nonfinite angle
-/// or one outside `(0, T::PI)`. `NotFinite` means an intermediate or result is nonfinite.
+/// `InvalidInput` names `"rise"`, `"pitch_a"`, then `"pitch_b"` for nonfinite or
+/// nonpositive inputs, or `"corner"` outside finite `(0, T::PI)`.
+/// `NotFinite` means an intermediate or result is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_arch_geom::roof::hip_valley_at_corner;
-/// let corner = core::f64::consts::PI / 3.0;
-/// let h = hip_valley_at_corner(2.0_f64, 0.5, 0.5, corner).unwrap();
-/// assert!((h.plan_angle - corner / 2.0).abs() < 1e-12);
+/// let h = hip_valley_at_corner(2.0_f64, 0.5, 0.5, 1.0).unwrap();
+/// assert!((h.plan_angle - 0.5).abs() < 1e-12);
 /// ```
 ///
 /// # See also
 ///
-/// - [`hip_valley`]: the right-angle corner.
-/// - [`roof_surface_area`]: the area of one roof plane.
+/// [`hip_valley`] for right corners; [`roof_surface_area`] for one roof plane.
 pub fn hip_valley_at_corner<T: Float>(
     rise: T,
     pitch_a: T,

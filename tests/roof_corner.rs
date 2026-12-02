@@ -14,6 +14,14 @@ fn hips<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     Ok(fields(hip_valley(c.arg(0), c.arg(1), c.arg(2))?))
 }
 
+fn error_name(error: Error) -> &'static str {
+    match error {
+        Error::InvalidInput { name, .. } => name,
+        Error::NotFinite => "NotFinite",
+        other => panic!("unexpected error {other}"),
+    }
+}
+
 fn replay_corner<T: Float>(text: &str) {
     let mut rows = text.lines().filter(|line| !line.starts_with('#'));
     assert_eq!(
@@ -32,23 +40,14 @@ fn replay_corner<T: Float>(text: &str) {
         assert_eq!(args.len(), 4);
         let got = hip_valley_at_corner(args[0], args[1], args[2], args[3]);
         if f[5] != "-" {
-            let error = got.unwrap_err();
-            if let Some(want) = f[5].strip_prefix("InvalidInput:") {
-                assert!(matches!(error, Error::InvalidInput { name, .. } if name == want));
-            } else {
-                assert_eq!(f[5], "NotFinite");
-                assert_eq!(error, Error::NotFinite);
-            }
+            let want = f[5].strip_prefix("InvalidInput:").unwrap_or(f[5]);
+            assert_eq!(error_name(got.unwrap_err()), want);
             errors += 1;
             continue;
         }
         let y = fields(got.unwrap())[f[4].parse::<usize>().unwrap()].to_f64();
-        let (o, scale, k, x): (f64, f64, f64, f64) = (
-            f[6].parse().unwrap(),
-            f[7].parse().unwrap(),
-            f[8].parse().unwrap(),
-            f[9].parse().unwrap(),
-        );
+        let nums: Vec<f64> = f[6..].iter().map(|v| v.parse().unwrap()).collect();
+        let (o, scale, k, x) = (nums[0], nums[1], nums[2], nums[3]);
         assert!(o.is_finite() && x.is_finite() && scale > 0.0 && k >= 16.0);
         let bound = k * T::EPSILON.to_f64() * scale;
         assert!((y - o).abs() <= bound, "O: {line}, got {y}");
@@ -86,10 +85,8 @@ fn properties<T: Float>() {
         assert!((x - y).abs().to_f64() <= 16.0 * eps * x.abs().to_f64());
     }
     for corner in [T::NAN, T::INFINITY, -T::ONE, T::ZERO, T::PI] {
-        assert!(matches!(
-            hip_valley_at_corner(T::ONE, T::ONE, T::ONE, corner),
-            Err(Error::InvalidInput { name: "corner", .. })
-        ));
+        let error = hip_valley_at_corner(T::ONE, T::ONE, T::ONE, corner).unwrap_err();
+        assert_eq!(error_name(error), "corner");
     }
     for bad in [T::NAN, T::INFINITY, -T::ONE, T::ZERO] {
         for (args, want) in [
@@ -97,10 +94,8 @@ fn properties<T: Float>() {
             ([T::ONE, bad, bad], "pitch_a"),
             ([T::ONE, T::ONE, bad], "pitch_b"),
         ] {
-            assert!(
-                matches!(hip_valley_at_corner(args[0], args[1], args[2], T::NAN),
-                Err(Error::InvalidInput { name, .. }) if name == want)
-            );
+            let error = hip_valley_at_corner(args[0], args[1], args[2], T::NAN).unwrap_err();
+            assert_eq!(error_name(error), want);
         }
     }
 }
