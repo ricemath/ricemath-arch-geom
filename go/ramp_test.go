@@ -17,13 +17,8 @@ func rampValues[T Float](a []T) ([]T, error) {
 
 func checkValues[T Float](a []T) ([]T, error) {
 	r, e := NewRampCheck(a[0], a[1], a[2], a[3])
-	v := make([]T, 3)
-	for i, b := range []bool{r.SlopeOk, r.RiseOk, r.AllOk()} {
-		if b {
-			v[i] = 1
-		}
-	}
-	return v, e
+	flags := map[bool]T{false: 0, true: 1}
+	return []T{flags[r.SlopeOk], flags[r.RiseOk], flags[r.AllOk()]}, e
 }
 
 func curvedValues[T Float](a []T) ([]T, error) {
@@ -50,10 +45,7 @@ func rampReplay[T Float](t *testing.T) {
 }
 
 func extraReplay[T Float](t *testing.T, name string, rows int) {
-	suffix := ".tsv"
-	if is32[T]() {
-		suffix = "_f32.tsv"
-	}
+	suffix := map[bool]string{false: ".tsv", true: "_f32.tsv"}[is32[T]()]
 	table, e := fixture.Read("../tests/data/" + name + suffix)
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "columns")
