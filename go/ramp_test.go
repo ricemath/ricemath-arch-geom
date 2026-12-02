@@ -74,7 +74,7 @@ func TestNewRampLayoutProperties(t *testing.T) {
 		r, e := NewRampLayout(c[0], c[1], c[2], c[3])
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		near(t, float64(r.Runs)*r.RunRise, c[0])
-		near(t, r.SlopeLength*r.SlopeLength, r.RunLength*r.RunLength+r.RunRise*r.RunRise)
+		near(t, r.SlopeLength*r.SlopeLength, float64(r.RunLength*r.RunLength)+float64(r.RunRise*r.RunRise))
 	}
 	for _, c := range [][3]float64{{3, .75, 3}, {4, .5, 4}, {8, .25, 2}, {1, .5, 1}, {16, .5, 4}, {2, .125, 2}} {
 		r, e := NewRampLayout(c[0], c[1], c[2], 0)
