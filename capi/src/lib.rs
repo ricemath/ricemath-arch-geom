@@ -349,4 +349,132 @@ mod tests {
             area
         );
     }
+    fn dirty_detail() -> RmArchgeomErrorDetail {
+        RmArchgeomErrorDetail { code: 99, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [7; 32], reason: [7; 128] }
+    }
+    fn check_detail(d: &RmArchgeomErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!((d.code, d.set, d.expected, d.found, d.index), (code, 0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        for (actual, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
+            let expected = text.bytes().chain(core::iter::repeat(0));
+            for (a, b) in actual.iter().zip(expected) {
+                assert_eq!(a.to_ne_bytes(), [b]);
+            }
+        }
+    }
+    // Given caller storage, when either precision fails or succeeds, then details are replaced.
+    #[test]
+    fn caller_owned_details() {
+        macro_rules! check {
+            ($pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {{
+                let mut out = 42.0;
+                let mut d = dirty_detail();
+                for null_detail in [false, true] {
+                    let ptr = if null_detail { core::ptr::null_mut() } else { &raw mut d };
+                    // SAFETY: output and optional detail are separate aligned writable objects.
+                    assert_eq!(unsafe { $pitch(-1.0, 1.0, &raw mut out, ptr) }, 257);
+                    if !null_detail { check_detail(&d, 257, "rise", "must be finite and not negative"); }
+                    d = dirty_detail();
+                    // SAFETY: output and optional detail are separate aligned writable objects.
+                    assert_eq!(unsafe { $cap(1.0, 3.0, &raw mut out, ptr) }, 513);
+                    if !null_detail { check_detail(&d, 513, "height", "must be in [0, 2 radius]"); }
+                    d = dirty_detail();
+                    // SAFETY: null output is rejected; optional detail is writable and aligned.
+                    assert_eq!(unsafe { $hip(1.0, 1.0, 1.0, core::ptr::null_mut(), ptr) }, 1027);
+                    if !null_detail { check_detail(&d, 1027, "out", "the pointer is null"); }
+                    d = dirty_detail();
+                    // SAFETY: output and optional detail are separate aligned writable objects.
+                    assert_eq!(unsafe { $gable($huge, 1.0, &raw mut out, ptr) }, 2);
+                    if !null_detail { check_detail(&d, 2, "", ""); }
+                    assert_eq!(out, 42.0);
+                }
+                // SAFETY: output and detail are separate aligned writable objects.
+                assert_eq!(unsafe { $pitch(6.0, 12.0, &raw mut out, &raw mut d) }, 0);
+                check_detail(&d, 0, "", "");
+            }};
+        }
+        check!(rm_archgeom_pitch_angle, rm_archgeom_spherical_cap_volume,
+            rm_archgeom_hip_valley, rm_archgeom_gable_end_area, 1e200);
+        check!(rm_archgeom_pitch_angle_f32, rm_archgeom_spherical_cap_volume_f32,
+            rm_archgeom_hip_valley_f32, rm_archgeom_gable_end_area_f32, 1e30);
+    }
+    // Given the detail ABI, when measured, then all offsets and the size are fixed.
+    #[test]
+    fn detail_layout() {
+        assert_eq!(size_of::<RmArchgeomErrorDetail>(), 208);
+        macro_rules! offsets { ($($f:ident),*) => { [$(offset_of!(RmArchgeomErrorDetail, $f)),*] }; }
+        assert_eq!(offsets!(code, set, expected, found, index, expected_value, found_value, field, reason),
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_ARCHGEOM_DETAIL_EXPECTED, RM_ARCHGEOM_DETAIL_FOUND, RM_ARCHGEOM_DETAIL_INDEX,
+            RM_ARCHGEOM_DETAIL_EXPECTED_VALUE, RM_ARCHGEOM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    // Given aliases and long UTF-8, when converted, then core names and complete characters remain.
+    #[test]
+    fn fault_text() {
+        let e = Error::InvalidInput { name: "alias", reason: "private" };
+        check_detail(&fault_of(&e, &[&["x", "alias"], &["alias"]]).detail(), 257, "alias", "private");
+        check_detail(&fault_of(&e, &[&["x"]]).detail(), 1, "alias", "private");
+        check_detail(&fault_of(&Error::NotFinite, &[]).detail(), 2, "", "");
+        for (text, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field: text, reason: "" }.detail();
+            check_detail(&d, 1, expected, "");
+            let bytes = d.field.map(|v| v.to_ne_bytes().into_iter().next().unwrap());
+            assert!(core::str::from_utf8(&bytes).is_ok());
+            assert_eq!(bytes.last(), Some(&0));
+        }
+    }
+    // Given a panic, when caught, then finish writes a caller-owned internal-error detail.
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_detail() {
+        let mut d = dirty_detail();
+        assert_eq!(finish(run(&[], &[], || panic!("caught")), &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+    }
+    // Given four concurrent calls, when each fails, then each caller retains its own detail.
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        let handles = [0, 1, 2, 3].map(|i| std::thread::spawn(move || {
+            let mut d = dirty_detail();
+            let mut out = 42.0;
+            // SAFETY: each thread owns separate aligned writable output and detail objects.
+            let code = unsafe { match i {
+                0 => rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out, &raw mut d),
+                1 => rm_archgeom_pitch_angle_f32(1.0, -1.0, core::ptr::null_mut(), &raw mut d),
+                2 => rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out, &raw mut d),
+                _ => rm_archgeom_gable_end_area_f32(1e30, 1.0, core::ptr::null_mut(), &raw mut d),
+            }};
+            (code, d)
+        }));
+        for (handle, (code, field)) in handles.into_iter().zip([(257, "rise"), (771, "out"), (513, "height"), (771, "out")]) {
+            let (actual, d) = handle.join().unwrap();
+            assert_eq!(actual, code);
+            assert_eq!(d.code, code);
+            for (a, b) in d.field.iter().zip(field.bytes().chain(core::iter::repeat(0))) {
+                assert_eq!(a.to_ne_bytes(), [b]);
+            }
+        }
+    }
+    // Given full codes, when queried, then kinds, names and version are stable C strings.
+    #[test]
+    fn fixed_queries() {
+        assert_eq!(rm_archgeom_error_kind(769), 1);
+        for (code, expected) in [(0, "ok"), (769, "invalid_input"), (2, "not_finite"),
+            (3, "null_pointer"), (4, "panic"), (5, "unknown_error"), (99, "unknown")] {
+            // SAFETY: the query returns a static terminated C string.
+            let name = unsafe { core::ffi::CStr::from_ptr(rm_archgeom_error_kind_name(code)) };
+            assert_eq!(name.to_bytes(), expected.as_bytes());
+        }
+        // SAFETY: the query returns a static terminated C string.
+        let version = unsafe { core::ffi::CStr::from_ptr(rm_archgeom_version()) };
+        assert_eq!(version.to_bytes(), ricemath_arch_geom::VERSION.as_bytes());
+    }
+
 }
