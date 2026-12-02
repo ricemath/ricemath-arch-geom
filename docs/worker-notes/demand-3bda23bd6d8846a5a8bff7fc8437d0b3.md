@@ -9,3 +9,4 @@ Focused checks: empty expected block failed; changing 13 to 14 failed with diff;
 Full tools/gate.sh exit 1; elapsed 12.52 seconds.
 Full gate found clang-tidy requires braces around if bodies; added braces (example remains below 60 lines). Simulated no-cc branch printed the required skip and GATE GREEN.
 Compared named core functions with the scope baseline: no signature, error or behavior change found; later added functions remain outside this documentation scope. Release-text diffs contain only the requested additions and PLAN removal.
+Gate progress: C lint passed after braces; workspace tests, README examples, C replay and thread tests passed. Waiting for no_std, documentation and final C checks.
