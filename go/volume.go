@@ -40,8 +40,7 @@ func FrustumVolume[T Float](a1 T, a2 T, height T) (T, error) {
 }
 
 // ConeFrustumVolume returns (r1*r1+r1*r2+r2*r2)*(height/3)*pi in cubic length units.
-// Radii and height share length units. InvalidInputError checks nonnegative finite
-// r1, r2, then positive finite height; NotFiniteError reports nonfinite arithmetic.
+// Radii and height share length units. InvalidInputError checks nonnegative finite r1, r2, then positive finite height; NotFiniteError reports nonfinite arithmetic.
 func ConeFrustumVolume[T Float](r1 T, r2 T, height T) (T, error) {
 	if e := solidInputs([]string{"r1", "r2", "height"}, r1, r2, height); e != nil {
 		return 0, e
