@@ -83,7 +83,7 @@ def write(dtype: type, date: str, target: pathlib.Path) -> None:
     header = [f"# gen_polygon_holes.py 1.0; date {date}; Python {platform.python_version()}",
               (f"# mpmath {mp.__version__}; numpy {np.__version__}; "
                f"scipy {scipy.__version__}; precision 60"),
-              "# O: mpmath origin; mirror: typed local; X: float64 origin, dropped above 1e-6*scale.",
+              "# O: mp origin; mirror: local typed; X: float64 origin; drop if error >1e-6*scale.",
               "# Bound: abs(y-o) <= k*eps*scale; k: power of two >=4*mirror error, minimum 16.",
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"]
     body = ["\t".join(["polygon_with_holes_props", "-", *row]) for row in rows]
