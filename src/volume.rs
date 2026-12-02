@@ -15,7 +15,7 @@
 //! is finite and lies in `[0, 2 radius]` (equal to the radius is a hemisphere; twice the
 //! radius is the sphere). A volume that is not finite in the type is [`crate::Error::NotFinite`].
 
-use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
+use crate::error::{check_finite, check_nonnegative, check_positive, finite, invalid, Error};
 use crate::float::Float;
 
 /// The prismoidal volume `length * (a1 + 4 * am + a2) / 6`.
@@ -281,7 +281,10 @@ pub fn grid_volume<T: Float>(
         return Err(invalid("columns", "must be at least 2"));
     }
     if heights.len() % columns != 0 || heights.len() / columns < 2 {
-        return Err(invalid("heights", "must be at least 2 rows of `columns` values"));
+        return Err(invalid(
+            "heights",
+            "must be at least 2 rows of `columns` values",
+        ));
     }
     check_positive("dx", dx)?;
     check_positive("dy", dy)?;

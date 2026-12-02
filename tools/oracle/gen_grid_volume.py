@@ -155,7 +155,7 @@ class Writer:
         """Add a truncated_prism_volume value row; the inputs are rounded to the type."""
         v, h = self.rl(v), self.rl(h)
         p = np.array(v, dtype=np.float64).reshape(3, 2)
-        cross = np.cross(p[1] - p[0], p[2] - p[0])
+        cross = np.cross(np.append(p[1] - p[0], 0.0), np.append(p[2] - p[0], 0.0))[2]
         x = float(abs(cross) / 2 * (sum(h) / 3))
         self.value("truncated_prism_volume", case, [*v, *h], prism_o(v, h),
                    prism_mirror(self.dtype, v, h), x)
