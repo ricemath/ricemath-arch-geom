@@ -72,7 +72,9 @@ fn properties<T: Float>() {
         let spun = (treads * s.tread_angle - turn).abs().to_f64();
         assert!(spun <= 8.0 * eps * turn.to_f64());
         let wide = spiral_stair_layout(T::from_f64(3.0), T::ONE, turn, T::TWO).unwrap();
-        let twice = (wide.walkline_tread - T::TWO * s.walkline_tread).abs().to_f64();
+        let twice = (wide.walkline_tread - T::TWO * s.walkline_tread)
+            .abs()
+            .to_f64();
         assert!(twice <= 8.0 * eps * wide.walkline_tread.to_f64());
     }
     let s = spiral_stair_layout(T::from_f64(3.0), T::ONE, T::TAU, T::ONE).unwrap();
