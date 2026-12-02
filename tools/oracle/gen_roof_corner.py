@@ -93,9 +93,9 @@ def generate(dtype: type, date: str) -> None:
                f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}"),
               (f"# precision: 60 digits; inputs rounded to {dtype.__name__}; "
                f"O/S max {float(largest):.3e}"),
-              "# check O: |y-o| <= k*eps*scale; scale=|o| (1 for zero).",
+              ("# O: |y-o| <= k*eps*scale; X: |y-x| <= k*eps*scale + |x-o|; "
+               "scale=|o| (1 for zero); fields follow HipValley order."),
               "# k: smallest power of two >= max(16, 4*target mirror error/(eps*scale)).",
-              "# check X: |y-x| <= k*eps*scale + |x-o|. Fields follow HipValley order.",
               "\t".join(COLUMNS)]
     name = "roof_corner.tsv" if dtype is np.float64 else "roof_corner_f32.tsv"
     path = ROOT / "tests" / "data" / name
