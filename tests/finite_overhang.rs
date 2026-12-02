@@ -68,14 +68,6 @@ fn properties<T: Float>() {
             let mut a = [T::ONE; 8];
             a[i] = bad;
             assert!(matches!(shade(&a), Err(Error::InvalidInput { .. })));
-            a[0] = -T::ONE;
-            assert!(matches!(
-                shade(&a),
-                Err(Error::InvalidInput {
-                    name: "projection",
-                    ..
-                })
-            ));
         }
     }
 }

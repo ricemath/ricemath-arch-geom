@@ -8,7 +8,6 @@ import pathlib
 import platform
 
 import numpy as np
-
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -92,7 +91,7 @@ def generate(dtype: type, date: str) -> None:
     for case, (index, value) in enumerate([*((i, -2 if i == 7 else -1) for i in range(8)),
                                          (6, float(dtype(math.pi / 2))), (7, float("nan"))]):
         args = [1, 2, 3, 0, 0, 0, 0.5, 0.2]
-        args[index] = value
+        args[index:] = [value] * (8 - index)
         rows.append([f"e{case}", args, f"InvalidInput:{names[index]}", "-", "-", "-", "-"])
     header = ("# generator: tools/oracle/gen_finite_overhang.py 1.0; "
               f"python {platform.python_version()}; "
@@ -106,7 +105,6 @@ def generate(dtype: type, date: str) -> None:
     name = "finite_overhang_f32.tsv" if dtype is np.float32 else "finite_overhang.tsv"
     (ROOT / "tests" / "data" / name).write_text(
         header + "\n".join(lines) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
