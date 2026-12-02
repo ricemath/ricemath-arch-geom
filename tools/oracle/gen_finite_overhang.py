@@ -93,7 +93,7 @@ def generate(dtype: type, date: str) -> None:
         error = float(abs(mp.mpf(float(y)) - o) / (float(np.finfo(dtype).eps) * scale))
         k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
         rows.append([f"c{case}", args, "-", float(o), scale, k, x])
-    names = ["projection", "width", "height", "gap", "left", "right", 
+    names = ["projection", "width", "height", "gap", "left", "right",
              "vertical_angle", "horizontal_angle"]
     for case, (index, value) in enumerate([*((i, -2 if i == 7 else -1) for i in range(8)),
                                          (6, float(dtype(math.pi / 2))), (7, float("nan"))]):

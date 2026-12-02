@@ -3,12 +3,8 @@ mod common;
 use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade, overhang_shade};
 use ricemath_arch_geom::{Error, Float};
 fn existing<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
-    Ok(vec![overhang_shade(
-        c.arg(0),
-        c.arg(1),
-        c.arg(2),
-        c.arg(3),
-    )?])
+    let (p, g, h, v) = (c.arg(0), c.arg(1), c.arg(2), c.arg(3));
+    Ok(vec![overhang_shade(p, g, h, v)?])
 }
 fn shade<T: Float>(a: &[T]) -> Result<T, Error> {
     let plate = FiniteOverhang {
@@ -32,13 +28,7 @@ fn replay<T: Float>(text: &str) {
             .map(|v| T::from_f64(v.parse().unwrap()))
             .collect();
         let got = shade(&a);
-        if f[5] != "-" {
-            assert!(
-                matches!(got, Err(Error::InvalidInput { name, .. }) if Some(name) == f[5].strip_prefix("InvalidInput:")),
-                "{line}"
-            );
-            counts.1 += 1;
-        } else {
+        if f[5] == "-" {
             let nums: Vec<f64> = f[6..].iter().map(|v| v.parse().unwrap()).collect();
             let (o, scale, k, x) = (nums[0], nums[1], nums[2], nums[3]);
             let y = got.unwrap().to_f64();
@@ -47,6 +37,12 @@ fn replay<T: Float>(text: &str) {
             assert!((y - o).abs() <= bound, "O: {line}; got {y}");
             assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}; got {y}");
             counts.0 += 1;
+        } else {
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if Some(name) == f[5].strip_prefix("InvalidInput:")),
+                "{line}"
+            );
+            counts.1 += 1;
         }
     }
     assert_eq!(counts, (30, 10));
@@ -67,10 +63,12 @@ fn properties<T: Float>() {
         let infinite = overhang_shade(a[0], a[3], a[2], a[6]).unwrap();
         assert!((shade(&a).unwrap() - infinite).abs().to_f64() <= tol);
     }
-    for bad in [T::NAN, T::INFINITY, -T::ONE] {
-        let mut a = [T::ONE; 8];
-        for i in 0..8 {
+    for i in 0..8 {
+        for bad in [T::NAN, T::INFINITY] {
+            let mut a = [T::ONE; 8];
             a[i] = bad;
+            assert!(matches!(shade(&a), Err(Error::InvalidInput { .. })));
+            a[0] = -T::ONE;
             assert!(matches!(
                 shade(&a),
                 Err(Error::InvalidInput {
