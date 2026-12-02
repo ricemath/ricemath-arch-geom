@@ -58,17 +58,17 @@ fn is_zero<T: Float>(value: T) -> bool {
 }
 
 /// Shoelace sums about the first vertex, or the input error of the vertices.
-fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
+fn shoelace<T: Float>(vertices: &[[T; 2]], name: &'static str) -> Result<Sums<T>, Error> {
     if vertices.len() < 3 {
-        return Err(invalid("vertices", "needs at least 3 vertices"));
+        return Err(invalid(name, "needs at least 3 vertices"));
     }
     for vertex in vertices {
         let [x, y] = *vertex;
-        check_finite("vertices", x)?;
-        check_finite("vertices", y)?;
+        check_finite(name, x)?;
+        check_finite(name, y)?;
     }
     let Some(origin) = vertices.first().copied() else {
-        return Err(invalid("vertices", "needs at least 3 vertices"));
+        return Err(invalid(name, "needs at least 3 vertices"));
     };
     let [ox, oy] = origin;
     let mut cross = T::ZERO;
@@ -91,7 +91,7 @@ fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
         perimeter = Add::add(perimeter, (qx - px).hypot(qy - py));
     }
     if is_zero(cross) {
-        return Err(invalid("vertices", "has zero area"));
+        return Err(invalid(name, "has zero area"));
     }
     Ok(Sums {
         cross,
@@ -142,7 +142,7 @@ fn shoelace<T: Float>(vertices: &[[T; 2]]) -> Result<Sums<T>, Error> {
 ///
 /// - [`polygon_volume_under_plane`]: volume under a plane over the polygon.
 pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error> {
-    let sums = shoelace(vertices)?;
+    let sums = shoelace(vertices, "vertices")?;
     let signed_area = sums.cross * T::HALF;
     let area = signed_area.abs();
     let divisor = T::from_u32(3) * sums.cross;
@@ -208,7 +208,7 @@ pub fn polygon_volume_under_plane<T: Float>(
     gx: T,
     gy: T,
 ) -> Result<T, Error> {
-    let sums = shoelace(vertices)?;
+    let sums = shoelace(vertices, "vertices")?;
     check_finite("z0", z0)?;
     check_finite("gx", gx)?;
     check_finite("gy", gy)?;
@@ -218,4 +218,76 @@ pub fn polygon_volume_under_plane<T: Float>(
     let zc = ((z0 + gx * ox) + gy * oy)
         + (gx * (sums.moment_x / divisor) + gy * (sums.moment_y / divisor));
     finite(area * zc)
+}
+
+/// Net area, total boundary perimeter and centroid of a polygon with holes.
+///
+/// Each ring uses the local shoelace operation order of [`polygon_props`]. For ring i,
+/// `A_i = abs(s2_i * 1/2)`, `t_i = 3 * s2_i`, and its offset from the outer first
+/// vertex o is `d_i = (first_i - o) + (sx_i / t_i, sy_i / t_i)`.
+/// Initialize `A = A_outer`, `M = A_outer * d_outer`, and the outer perimeter.
+/// In hole order, subtract `A_i` from A, subtract `A_i * d_i` from each component
+/// of M, and add the ring perimeter. The centroid is `o + M / A`.
+/// The signed area is A with the sign of the outer shoelace sum.
+///
+/// # Usage
+///
+/// Use for slab outlines with openings. Rings follow [`polygon_props`] rules and
+/// may have either orientation or a repeated closing vertex. Hole orientation
+/// never changes subtraction. Containment, intersections and self-crossings are
+/// not checked; the caller supplies a valid outer outline and disjoint holes.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"outer"` or `"holes"` when that ring has fewer
+/// than three vertices, a nonfinite coordinate or zero area. It names `"holes"`
+/// when the net area is nonpositive. [`Error::NotFinite`] reports overflow of
+/// intermediate sums or results.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::polygon::polygon_with_holes_props;
+/// let outer = [[0.0_f64, 0.0], [8.0, 0.0], [8.0, 8.0], [0.0, 8.0]];
+/// let hole = [[1.0, 1.0], [3.0, 1.0], [3.0, 3.0], [1.0, 3.0]];
+/// let p = polygon_with_holes_props(&outer, &[&hole]).unwrap();
+/// assert!((p.area - 60.0).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// - [`polygon_props`]: properties of one ring.
+pub fn polygon_with_holes_props<T: Float>(
+    outer: &[[T; 2]],
+    holes: &[&[[T; 2]]],
+) -> Result<PolygonProps<T>, Error> {
+    let sums = shoelace(outer, "outer")?;
+    let [ox, oy] = sums.origin;
+    let mut area = finite(sums.cross * T::HALF)?.abs();
+    let divisor = finite(T::from_u32(3) * sums.cross)?;
+    let mut mx = finite(area * (finite(sums.moment_x)? / divisor))?;
+    let mut my = finite(area * (finite(sums.moment_y)? / divisor))?;
+    let mut perimeter = finite(sums.perimeter)?;
+    for hole in holes {
+        let ring = shoelace(hole, "holes")?;
+        let a = finite(ring.cross * T::HALF)?.abs();
+        let t = finite(T::from_u32(3) * ring.cross)?;
+        let [hx, hy] = ring.origin;
+        let dx = finite((hx - ox) + finite(ring.moment_x)? / t)?;
+        let dy = finite((hy - oy) + finite(ring.moment_y)? / t)?;
+        area = finite(area - a)?;
+        mx = finite(mx - finite(a * dx)?)?;
+        my = finite(my - finite(a * dy)?)?;
+        perimeter = finite(perimeter + finite(ring.perimeter)?)?;
+    }
+    if area <= T::ZERO {
+        return Err(invalid("holes", "net area must be greater than 0"));
+    }
+    Ok(PolygonProps {
+        area,
+        signed_area: if sums.cross < T::ZERO { -area } else { area },
+        perimeter,
+        cx: finite(ox + mx / area)?,
+        cy: finite(oy + my / area)?,
+    })
 }
