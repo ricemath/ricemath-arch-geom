@@ -229,3 +229,131 @@ pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> 
     }
     finite(T::PI * (height * height) * (radius - height / T::from_u32(3)))
 }
+
+/// The volume between a bilinear height grid and the plane `z = datum`, by the four-point rule.
+///
+/// `heights` holds the grid row by row, `columns` values per row, on a grid of spacing `dx`
+/// (along a row) and `dy` (between rows). The volume is `dx * dy / 4 * sum w * (h - datum)`
+/// with `w = 1` at the corners, `2` on the edges and `4` inside. Volume below `datum` is
+/// negative.
+/// Operation order: the weighted sum of one grid row (weights 1, 2, ..., 2, 1 of the columns),
+/// then the weighted sum of the row sums (weights 1, 2, ..., 2, 1), then
+/// `* ((dx * dy) * 0.25)`.
+///
+/// # Usage
+///
+/// Use this for the cut and fill of a surveyed grid against a level datum. `heights` needs at
+/// least 2 rows and 2 columns; its length must be a multiple of `columns`. `dx` and `dy` are
+/// finite and positive in one length unit; heights and `datum` use one length unit. The result
+/// is in cubic units. Prefer `f64` for large grids: the sums can overflow in `f32`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"heights"` for a nonfinite value, fewer than 2 rows or a
+/// length that is not a multiple of `columns`, `"columns"` for a value below 2, `"dx"` or
+/// `"dy"` for a nonfinite or nonpositive spacing, or `"datum"` for a nonfinite datum.
+/// [`Error::NotFinite`] means intermediate or final arithmetic produced a nonfinite volume.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::volume::grid_volume;
+/// // A level 2 x 2 grid of height 3 over a datum of 1, cell 2 x 5: volume 2 * 10.
+/// let v = grid_volume(&[3.0_f64; 4], 2, 2.0, 5.0, 1.0).unwrap();
+/// assert_eq!(v, 20.0);
+/// ```
+///
+/// # See also
+///
+/// [`truncated_prism_volume`] gives the volume under one triangle.
+/// [`average_end_area_volume`] handles earthwork along a line.
+pub fn grid_volume<T: Float>(
+    heights: &[T],
+    columns: usize,
+    dx: T,
+    dy: T,
+    datum: T,
+) -> Result<T, Error> {
+    if heights.iter().any(|h| !h.is_finite()) {
+        return Err(invalid("heights", "must be finite"));
+    }
+    if columns < 2 {
+        return Err(invalid("columns", "must be at least 2"));
+    }
+    if heights.len() % columns != 0 || heights.len() / columns < 2 {
+        return Err(invalid("heights", "must be at least 2 rows of `columns` values"));
+    }
+    check_positive("dx", dx)?;
+    check_positive("dy", dy)?;
+    check_finite("datum", datum)?;
+    let last_row = heights.len() / columns - 1;
+    let mut total = T::ZERO;
+    for (i, row) in heights.chunks_exact(columns).enumerate() {
+        let mut sum = T::ZERO;
+        for (j, h) in row.iter().enumerate() {
+            let w = if j == 0 || j + 1 == columns {
+                T::ONE
+            } else {
+                T::TWO
+            };
+            sum = sum + w * (*h - datum);
+        }
+        let w = if i == 0 || i == last_row {
+            T::ONE
+        } else {
+            T::TWO
+        };
+        total = total + w * sum;
+    }
+    finite(total * ((dx * dy) * T::from_f64(0.25)))
+}
+
+/// The volume under a triangle with three vertex heights: `|plan area| * (h1 + h2 + h3) / 3`.
+///
+/// `vertices` are the plan corners and `heights` the heights above the plan plane at them.
+/// Operation order: `area * (h1 + h2 + h3) / 3`, with `area = |cross| * 0.5`.
+///
+/// # Usage
+///
+/// Use this for the volume between a sloped triangle and its plan, or between two surfaces when
+/// `heights` are the differences. Coordinates and heights use one length unit. The result is in
+/// cubic units. Prefer `f64` for large inputs: the area product can overflow in `f32`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"vertices"` for a nonfinite coordinate or a triangle of zero
+/// area, or `"heights"` for a nonfinite height. [`Error::NotFinite`] means intermediate or final
+/// arithmetic produced a nonfinite volume.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::volume::truncated_prism_volume;
+/// // Plan area 2, heights 1, 2 and 3: volume 2 * 6 / 3 = 4.
+/// let v = truncated_prism_volume(&[[0.0_f64, 0.0], [2.0, 0.0], [0.0, 2.0]], [1.0, 2.0, 3.0])
+///     .unwrap();
+/// assert_eq!(v, 4.0);
+/// ```
+///
+/// # See also
+///
+/// [`grid_volume`] sums a whole height grid.
+/// [`prismoidal_volume`] handles solids along a length.
+pub fn truncated_prism_volume<T: Float>(
+    vertices: &[[T; 2]; 3],
+    heights: [T; 3],
+) -> Result<T, Error> {
+    let [[x1, y1], [x2, y2], [x3, y3]] = *vertices;
+    if ![x1, y1, x2, y2, x3, y3].iter().all(|v| v.is_finite()) {
+        return Err(invalid("vertices", "must be finite"));
+    }
+    let [h1, h2, h3] = heights;
+    if ![h1, h2, h3].iter().all(|v| v.is_finite()) {
+        return Err(invalid("heights", "must be finite"));
+    }
+    let area = ((x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1)).abs() * T::HALF;
+    if area.is_nan() || area <= T::ZERO {
+        return Err(invalid("vertices", "must not have zero area"));
+    }
+    finite(area * (h1 + h2 + h3) / T::from_u32(3))
+}
