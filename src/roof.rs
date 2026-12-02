@@ -24,23 +24,23 @@
 //! pitch of [`roof_surface_area`] and [`gable_end_area`] is finite and not negative. A result
 //! that is not finite in the type is [`crate::Error::NotFinite`].
 
-use crate::error::{Error, check_nonnegative, check_positive, finite};
+use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
-/// The hip or valley line of two roof planes that meet over a square corner, up to `rise`.
+/// The hip or valley line of two roof planes meeting over a corner, up to `rise`.
 ///
 /// `plan_length` is the length of the line in plan. `length` is its true length.
 /// `pitch` is `rise / plan_length`. `plan_angle` is the angle in plan from wall A.
 /// `dihedral` is the angle between the normals of the two planes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HipValley<T> {
-    /// The plan length `hypot(rise / pitch_a, rise / pitch_b)`.
+    /// The length of the intersection line in plan.
     pub plan_length: T,
     /// The true length `hypot(plan_length, rise)`.
     pub length: T,
     /// The pitch of the line, `rise / plan_length`.
     pub pitch: T,
-    /// The plan angle from wall A, `atan2(pitch_b, pitch_a)`, in radians.
+    /// The plan angle from wall A, in radians.
     pub plan_angle: T,
     /// The angle between the plane normals, in radians.
     pub dihedral: T,
@@ -111,6 +111,68 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
         pitch: finite(pitch)?,
         plan_angle: finite(plan_angle)?,
         dihedral: finite(dihedral)?,
+    })
+}
+
+/// The hip or valley over a corner in `(0, pi)` radians. Wall A follows the x axis;
+/// wall B leaves it at `corner`. Planes: `z = pitch_a * y` and
+/// `z = pitch_b * (x * sin(corner) - y * cos(corner))`.
+/// Operation order in `T`: `ra=rise/pitch_a; rb=rise/pitch_b; s=sin(corner); c=cos(corner);`
+/// `x=(rb+ra*c)/s; plan_length=hypot(x,ra); length=hypot(plan_length,rise);`
+/// `pitch=rise/plan_length; plan_angle=atan2(ra,x); product=pitch_a*pitch_b;`
+/// `cross=hypot(hypot(pitch_a+pitch_b*c,pitch_b*s),product*s); dot=1-product*c;`
+/// `dihedral=atan2(cross,dot)` is between up normals `(0,-pitch_a,1)`, `(-pitch_b*s,pitch_b*c,1)`.
+///
+/// # Usage
+///
+/// Lengths use the unit of `rise`; pitches are rise/run. Give the interior corner in
+/// radians. Near endpoints, rounding can strongly affect the plan run.
+///
+/// # Errors
+///
+/// `InvalidInput` names `"rise"`, `"pitch_a"`, then `"pitch_b"` for nonfinite or
+/// nonpositive inputs, or `"corner"` outside finite `(0, T::PI)`.
+/// `NotFinite` means an intermediate or result is nonfinite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::roof::hip_valley_at_corner;
+/// let h = hip_valley_at_corner(2.0_f64, 0.5, 0.5, 1.0).unwrap();
+/// assert!((h.plan_angle - 0.5).abs() < 1e-12);
+/// ```
+///
+/// # See also
+///
+/// [`hip_valley`] for right corners; [`roof_surface_area`] for one roof plane.
+pub fn hip_valley_at_corner<T: Float>(
+    rise: T,
+    pitch_a: T,
+    pitch_b: T,
+    corner: T,
+) -> Result<HipValley<T>, Error> {
+    check_positive("rise", rise)?;
+    check_positive("pitch_a", pitch_a)?;
+    check_positive("pitch_b", pitch_b)?;
+    if !corner.is_finite() || corner <= T::ZERO || corner >= T::PI {
+        return Err(invalid("corner", "must be finite and between 0 and pi"));
+    }
+    let ra = finite(rise / pitch_a)?;
+    let rb = finite(rise / pitch_b)?;
+    let s = corner.sin();
+    let c = corner.cos();
+    let x = finite((rb + ra * c) / s)?;
+    let plan_length = finite(x.hypot(ra))?;
+    let product = finite(pitch_a * pitch_b)?;
+    let cross = (pitch_a + pitch_b * c).hypot(pitch_b * s);
+    let cross = finite(cross.hypot(product * s))?;
+    let dot = finite(T::ONE - product * c)?;
+    Ok(HipValley {
+        plan_length,
+        length: finite(plan_length.hypot(rise))?,
+        pitch: finite(rise / plan_length)?,
+        plan_angle: finite(ra.atan2(x))?,
+        dihedral: finite(cross.atan2(dot))?,
     })
 }
 
