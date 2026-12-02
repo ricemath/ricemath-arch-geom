@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (24 functions in f64 and f32, with the bits of the Rust result, stateless error codes, caller-owned error details, generated header `capi/include/ricemath_archgeom.h`, `no_std` static library, not published).
+
 ## 0.1.0 (not yet published)
 
 - Architectural geometry for `f32` and `f64`, without allocation or unsafe code;
