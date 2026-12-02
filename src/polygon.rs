@@ -221,7 +221,6 @@ pub fn polygon_volume_under_plane<T: Float>(
 }
 
 /// Net area, total boundary perimeter and centroid of a polygon with holes.
-///
 /// Each ring uses the local shoelace operation order of [`polygon_props`]. For ring i,
 /// `A_i = abs(s2_i * 1/2)`, `t_i = 3 * s2_i`, and its offset from the outer first
 /// vertex o is `d_i = (first_i - o) + (sx_i / t_i, sy_i / t_i)`.
@@ -229,23 +228,17 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// In hole order, subtract `A_i` from A, subtract `A_i * d_i` from each component
 /// of M, and add the ring perimeter. The centroid is `o + M / A`.
 /// The signed area is A with the sign of the outer shoelace sum.
-///
 /// # Usage
-///
 /// Use for slab outlines with openings. Rings follow [`polygon_props`] rules and
 /// may have either orientation or a repeated closing vertex. Hole orientation
 /// never changes subtraction. Containment, intersections and self-crossings are
 /// not checked; the caller supplies a valid outer outline and disjoint holes.
-///
 /// # Errors
-///
 /// [`Error::InvalidInput`] names `"outer"` or `"holes"` when that ring has fewer
 /// than three vertices, a nonfinite coordinate or zero area. It names `"holes"`
 /// when the net area is nonpositive. [`Error::NotFinite`] reports overflow of
 /// intermediate sums or results.
-///
 /// # Examples
-///
 /// ```
 /// use ricemath_arch_geom::polygon::polygon_with_holes_props;
 /// let outer = [[0.0_f64, 0.0], [8.0, 0.0], [8.0, 8.0], [0.0, 8.0]];
@@ -253,9 +246,7 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// let p = polygon_with_holes_props(&outer, &[&hole]).unwrap();
 /// assert!((p.area - 60.0).abs() < 1e-12);
 /// ```
-///
 /// # See also
-///
 /// - [`polygon_props`]: properties of one ring.
 pub fn polygon_with_holes_props<T: Float>(
     outer: &[[T; 2]],

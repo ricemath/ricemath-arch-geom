@@ -10,8 +10,6 @@ import platform
 import mpmath as mp
 import numpy as np
 import scipy
-
-
 def ring(points: list, cast: type, *, local: bool) -> tuple:
     """Compute ring sums in edge order using the selected arithmetic."""
     x0, y0 = points[0] if local else (cast(0), cast(0))
@@ -25,8 +23,6 @@ def ring(points: list, cast: type, *, local: bool) -> tuple:
         length = mp.sqrt((u - x) ** 2 + (v - y) ** 2) if cast is mp.mpf else np.hypot(u-x, v-y)
         perimeter = perimeter + length
     return abs(s * cast(0.5)), s, sx / (cast(3) * s), sy / (cast(3) * s), perimeter
-
-
 def evaluate(rings: list, cast: type, *, local: bool) -> list:
     """Subtract hole moments and areas without calling the Rust implementation."""
     points = [[(cast(x), cast(y)) for x, y in r] for r in rings]
@@ -39,13 +35,9 @@ def evaluate(rings: list, cast: type, *, local: bool) -> list:
         dx, dy = (first[0] - o[0]) + dx, (first[1] - o[1]) + dy
         area, mx, my, perimeter = area - a, mx - a * dx, my - a * dy, perimeter + p
     return [area, -area if cross < 0 else area, perimeter, o[0] + mx / area, o[1] + my / area]
-
-
 def rectangle(x: float, y: float, w: float, h: float) -> list:
     """Return a counterclockwise rectangle."""
     return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
-
-
 def cases() -> list:
     """Return five valid geometries, including translation and cancellation."""
     square, hole = rectangle(0, 0, 100, 100), rectangle(10, 10, 20, 20)
@@ -57,8 +49,6 @@ def cases() -> list:
             ("ell", [ell, rectangle(10, 10, 10, 10), rectangle(10, 60, 10, 20)]),
             ("cw_hole", [square, hole[::-1]]), ("moved_hexagon", moved),
             ("ninety_nine_percent", [square, rectangle(0.5, 0, 99, 100)])]
-
-
 def write(dtype: type, date: str, target: pathlib.Path) -> None:
     """Write typed inputs, oracle values, measured bounds and coarse X values."""
     eps = float(np.finfo(dtype).eps)
@@ -97,8 +87,6 @@ def write(dtype: type, date: str, target: pathlib.Path) -> None:
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"]
     body = ["\t".join(["polygon_with_holes_props", "-", *row]) for row in rows]
     target.write_text("\n".join(header + body) + "\n", encoding="utf-8")
-
-
 def main() -> None:
     """Generate both precisions with an explicit reproducible date."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -110,7 +98,5 @@ def main() -> None:
     with np.errstate(all="ignore"):
         write(np.float64, args.date, target / "polygon_holes.tsv")
         write(np.float32, args.date, target / "polygon_holes_f32.tsv")
-
-
 if __name__ == "__main__":
     main()
