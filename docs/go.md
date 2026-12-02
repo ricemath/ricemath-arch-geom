@@ -152,6 +152,7 @@ cargo build --release -p ricemath-arch-geom-capi
 
 The package requires cgo and a C compiler. It covers all 24 computing functions in the current C header,
 with `float64` functions and `F32` variants, using result and limit types from `archgeom`.
+The wrappers are exported function values with the corresponding Go call signatures.
 Each call has its own error detail record; typed errors support `errors.Is` and `errors.As`.
 It returns the Rust results through the C library, including its libm results.
 With `CGO_ENABLED=0`, only the package documentation builds; computing functions are unavailable.
@@ -160,10 +161,10 @@ One smoke run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) X
 
 | Benchmark | ns/op |
 |---|---:|
-| PitchAngleGo | 1677 |
-| PitchAngleCgo | 17424 |
-| PrismoidalVolumeGo | 1745 |
-| PrismoidalVolumeCgo | 5972 |
+| PitchAngleGo | 9305 |
+| PitchAngleCgo | 12286 |
+| PrismoidalVolumeGo | 1394 |
+| PrismoidalVolumeCgo | 4142 |
 
 Single-iteration measurements include cold-call overhead. Choose pure Go by default for the complete
 API without native linking. Choose `archgeomcgo` for exact Rust results with native linking.
