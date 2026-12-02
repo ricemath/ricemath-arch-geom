@@ -2,7 +2,9 @@ package archgeom
 
 import (
 	"errors"
+	"fmt"
 	"math"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -25,50 +27,28 @@ func pitchReplay[T Float](t *testing.T) {
 		}
 		r := replay(t, tc.name, "-", tc.f)
 		t.Logf("%s %T: %+v", tc.name, T(0), r)
-		if r.rows != tc.rows || r.errorRows != tc.errs {
-			t.Errorf("unexpected counts: %+v", r)
-		}
+		pitchAssert(t, !(r.rows != tc.rows || r.errorRows != tc.errs), fmt.Sprint("unexpected counts: %+v", r))
 	}
 }
 
 func TestPitchAngleRoundTrip(t *testing.T) {
 	for _, rise := range []float64{1, 6, 12, 30, 5} {
 		a, err := PitchAngle(rise, 12)
-		if err != nil {
-			t.Fatal(err)
-		}
 		p, err := PitchFromAngle(a)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if math.Abs(p-rise/12) > 8*epsilon[float64]()*(rise/12) {
-			t.Errorf("round trip %g", rise)
-		}
+		pitchAssert(t, !(err != nil || math.Abs(p-rise/12) > 8*epsilon[float64]()*(rise/12)), fmt.Sprint("round trip %g", rise))
 	}
 }
 
 func TestRafterLengthIsRunTimesSlopeFactor(t *testing.T) {
 	for _, c := range [][2]float32{{4, .75}, {12, .5}, {3.3, 1.25}} {
 		l, e := RafterLength(c[0], c[1])
-		if e != nil {
-			t.Fatal(e)
-		}
 		f, e := SlopeFactor(c[1])
-		if e != nil {
-			t.Fatal(e)
-		}
-		if abs(l-c[0]*f) > 2*epsilon[float32]()*l {
-			t.Error("rafter identity")
-		}
+		pitchAssert(t, !(e != nil || abs(l-c[0]*f) > 2*epsilon[float32]()*l), fmt.Sprint("rafter identity"))
 	}
 	l, e := RafterLength(4.0, .75)
-	if e != nil || math.Abs(l-5) > 4*epsilon[float64]() {
-		t.Fatalf("triangle: %g %v", l, e)
-	}
+	pitchAssert(t, !(e != nil || math.Abs(l-5) > 4*epsilon[float64]()), fmt.Sprint("triangle: %g %v", l, e))
 	f, e := SlopeFactor(float32(.75))
-	if e != nil || abs(f-1.25) > 2*epsilon[float32]() {
-		t.Fatalf("factor: %g %v", f, e)
-	}
+	pitchAssert(t, !(e != nil || abs(f-1.25) > 2*epsilon[float32]()), fmt.Sprint("factor: %g %v", f, e))
 }
 
 func TestPitchAngleInputsAreChecked(t *testing.T) { pitchInputs[float64](t); pitchInputs[float32](t) }
@@ -89,14 +69,10 @@ func pitchInputs[T Float](t *testing.T) {
 	} {
 		_, e := c.f()
 		var v *InvalidInputError
-		if !errors.As(e, &v) || v.Name != c.name || v.Reason != c.reason {
-			t.Errorf("input: %v", e)
-		}
+		pitchAssert(t, !(!errors.As(e, &v) || v.Name != c.name || v.Reason != c.reason), fmt.Sprint("input: %v", e))
 	}
 	_, e := RafterLength(float32(1e30), float32(1e10))
-	if !errors.Is(e, ErrNotFinite) {
-		t.Errorf("overflow: %v", e)
-	}
+	pitchAssert(t, !(!errors.Is(e, ErrNotFinite)), fmt.Sprint("overflow: %v", e))
 }
 
 func TestReplayRejectsPerturbation(t *testing.T) {
@@ -104,11 +80,29 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 		v, e := PitchAngle(a[0], a[1])
 		return []float64{v * (1 + 1e-6)}, e
 	})
-	if r.rows != 16 || len(failures) == 0 || !strings.HasPrefix(failureMessage(failures), "failed rows") {
-		t.Fatal("replay accepted perturbation")
-	}
+	pitchAssert(t, !(r.rows != 16 || len(failures) == 0 || !strings.HasPrefix(failureMessage(failures), "failed rows")), fmt.Sprint("replay accepted perturbation"))
 	_, failures = replayRows(t, "missing", "-", unary(SlopeFactor[float32]))
-	if len(failures) == 0 {
-		t.Fatal("missing rows accepted")
+	pitchAssert(t, !(len(failures) == 0), fmt.Sprint("missing rows accepted"))
+}
+
+func pitchAssert(t *testing.T, ok bool, detail string) {
+	t.Helper()
+	if !ok {
+		t.Fatal(detail)
+	}
+}
+func TestPitchFloatHelpers(t *testing.T) { floatHelpers[float32](t); floatHelpers[float64](t) }
+func floatHelpers[T Float](t *testing.T) {
+	t.Helper()
+	got := []T{fromU32[T](3), sqrt(T(4)), sin(T(0)), cos(T(0)), atan(T(0)), floor(T(2.5)), ceil(T(-.5)), fmin(T(1), T(2)), fmax(T(1), T(2))}
+	pitchAssert(t, slices.Equal(got, []T{3, 2, 0, 1, 0, 2, 0, 1, 2}), "float wrappers")
+	n := fromF64[T](math.NaN())
+	z := fromF64[T](math.Copysign(0, -1))
+	pitchAssert(t, fmin(n, T(2)) == 2 && isNaN(fmin(T(2), n)) && fmax(n, T(2)) == 2 && isNaN(fmax(T(2), n)), "NaN selection")
+	pitchAssert(t, math.Signbit(toF64(fmin(T(0), z))) && math.Signbit(toF64(fmax(T(0), z))) && !math.Signbit(toF64(abs(z))), "signed zero")
+	for _, v := range []T{0, 16, 16777216, -1, 2.5, n, fromF64[T](math.Inf(1))} {
+		count, ok := toCount(v)
+		want := v >= 0 && v <= 16777216 && floor(v) == v
+		pitchAssert(t, ok == want && (!ok || T(count) == v), "count conversion")
 	}
 }

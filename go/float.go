@@ -1,4 +1,4 @@
-// Float helpers use math.Abs, Floor and Ceil exactly, and Sqrt correctly rounded
+// Package archgeom uses math.Abs, Floor and Ceil exactly, and Sqrt correctly rounded
 // (including float32), matching the Rust libm results for these operations.
 // Hypot and the trigonometric wrappers use Go math algorithms rather than libm;
 // float32 inputs are computed in float64 and rounded back. Fixture tolerances
@@ -17,7 +17,7 @@ func epsilon[T Float]() T {
 func fromF64[T Float](v float64) T { return T(v) }
 func fromU32[T Float](v uint32) T  { return T(v) }
 func toF64[T Float](v T) float64   { return float64(v) }
-func isNaN[T Float](v T) bool      { return v != v }
+func isNaN[T Float](v T) bool      { return math.IsNaN(float64(v)) }
 func isFinite[T Float](v T) bool   { return !isNaN(v) && !math.IsInf(float64(v), 0) }
 func fmin[T Float](a, b T) T {
 	if a < b {
