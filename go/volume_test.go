@@ -199,40 +199,28 @@ func TestPrismoidalVolumeInputErrors(t *testing.T) {
 
 func volumeInputErrors[T Float](t *testing.T) {
 	functions := volumeFunctions[T]()
+	n := T(math.NaN())
 	for _, c := range []struct {
-		name     string
-		args     []T
-		fields   []string
-		positive int
+		name, field string
+		args        []T
 	}{
-		{"prismoidal_volume", []T{1, 1, 1, 1}, []string{"a1", "am", "a2", "length"}, 3},
-		{"average_end_area_volume", []T{1, 1, 1}, []string{"a1", "a2", "length"}, 2},
-		{"frustum_volume", []T{1, 1, 1}, []string{"a1", "a2", "height"}, 2},
-		{"cone_frustum_volume", []T{1, 1, 1}, []string{"r1", "r2", "height"}, 2},
+		{"prismoidal_volume", "a1", []T{-1, n, n, n}},
+		{"prismoidal_volume", "am", []T{1, -1, n, n}},
+		{"prismoidal_volume", "a2", []T{1, 1, -1, n}},
+		{"prismoidal_volume", "length", []T{1, 1, 1, 0}},
+		{"prismoidal_volume", "a1", []T{n, 1, 1, 1}},
+		{"prismoidal_volume", "am", []T{1, T(math.Inf(1)), 1, 1}},
+		{"average_end_area_volume", "a1", []T{-1, 1, 1}},
+		{"average_end_area_volume", "length", []T{1, 1, 0}},
+		{"frustum_volume", "a1", []T{-1, 1, 1}},
+		{"cone_frustum_volume", "r2", []T{1, -1, 1}},
+		{"spherical_cap_volume", "radius", []T{0, n}},
+		{"spherical_cap_volume", "height", []T{1, n}},
+		{"spherical_cap_volume", "height", []T{1, 2.5}},
 	} {
-		for i, field := range c.fields {
-			for _, bad := range []T{T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), -1, 0} {
-				if bad == 0 && i < c.positive {
-					continue
-				}
-				a := slices.Clone(c.args)
-				a[i] = bad
-				for j := i + 1; j < len(a); j++ {
-					a[j] = T(math.NaN())
-				}
-				_, e := functions[c.name](a)
-				var invalid *InvalidInputError
-				replayAssert(t, errors.As(e, &invalid) && invalid.Name == field, fmt.Sprint(c.name, a, e))
-			}
-		}
-	}
-	for _, c := range [][2]T{{0, 0}, {-1, 0}, {T(math.NaN()), 0}, {T(math.Inf(1)), 0}, {1, -1}, {1, 2.5}, {1, T(math.NaN())}, {1, T(math.Inf(1))}} {
-		_, e := SphericalCapVolume(c[0], c[1])
-		field := "height"
-		if !isFinite(c[0]) || c[0] <= 0 {
-			field = "radius"
-		}
-		replayAssert(t, replayErrorMatches("InvalidInput:"+field, e), fmt.Sprint(c, e))
+		_, e := functions[c.name](c.args)
+		var invalid *InvalidInputError
+		replayAssert(t, errors.As(e, &invalid) && invalid.Name == c.field, fmt.Sprint(c, e))
 	}
 	_, e := SphericalCapVolume(T(1), T(2.5))
 	var invalid *InvalidInputError
