@@ -5,3 +5,6 @@ The launcher owns commits; verification results and timings will be recorded her
 Read the existing header and error implementation; wrote the C99 example and the three requested release-text additions.
 - 2026-12-02T11:30:21Z launcher: no commit for 62 s; 122 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/worker-notes/demand-3bda23bd6d8846a5a8bff7fc8437d0b3.md.
 Drafted the API guide, including detail layout, units, all 24 named functions and link commands; added the final gate step.
+Focused checks: empty expected block failed; changing 13 to 14 failed with diff; restored run matched both static and shared output. C lint v1 flags passed for the example.
+Full tools/gate.sh exit 1; elapsed 12.52 seconds.
+Full gate found clang-tidy requires braces around if bodies; added braces (example remains below 60 lines). Simulated no-cc branch printed the required skip and GATE GREEN.
