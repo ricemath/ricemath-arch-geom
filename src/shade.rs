@@ -264,8 +264,7 @@ pub struct FiniteOverhang<T> {
 
 /// Fraction of window area shaded by a finite horizontal overhang.
 /// # Usage
-/// Seen from outside: window `[0,width]` by `[0,height]`; plate at
-/// `y=height+gap` from `x=-left` to `width+right`.
+/// Seen outside: window `[0,width]` by `[0,height]`; plate `y=height+gap`, `x=-left..width+right`.
 /// Depth d shifts `d*tan(vertical_angle)` down and `d*tan(horizontal_angle)`
 /// toward negative x. Integrate the piecewise linear height exactly by trapezoids.
 /// Finite lengths: projection, width, height > 0; gap and extensions >= 0.
