@@ -171,7 +171,11 @@ pub fn hip_valley_at_corner<T: Float>(
     let x = finite((rb + ra * c) / s)?;
     let plan_length = finite(x.hypot(ra))?;
     let product = finite(pitch_a * pitch_b)?;
-    let cross = finite((pitch_a + pitch_b * c).hypot(pitch_b * s).hypot(product * s))?;
+    let cross = finite(
+        (pitch_a + pitch_b * c)
+            .hypot(pitch_b * s)
+            .hypot(product * s),
+    )?;
     let dot = finite(T::ONE - product * c)?;
     Ok(HipValley {
         plan_length,
