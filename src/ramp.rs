@@ -14,7 +14,7 @@
 //! `rise <= max_run_rise`. Curved ramps use slope `rise / (radius * turn)` at
 //! each radius, and their centreline length is `hypot(centre_radius * turn, rise)`.
 
-use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The layout of a ramp that climbs in equal runs, with a level landing between two runs.
