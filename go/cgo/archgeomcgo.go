@@ -12,13 +12,13 @@ typedef struct { double v[7]; int32_t code; rm_archgeom_error_detail detail; } r
 #define CASE(S, id, name, out, args, values) case id: { out r = {0}; b.code = CAT(CAT(rm_archgeom_,name),S) args; double v[] = {EXPAND values}; for (size_t j=0;j<sizeof(v)/sizeof(*v);j++) b.v[j]=v[j]; break; }
 #define EXPAND(...) __VA_ARGS__
 #define CASES(T,S) \
-CASE(S, 0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) CASE(S, 2, slope_factor, T, (a[0], &r, &b.detail), (r)) CASE(S, 3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r))  <<cut 1 chars by kit>>
-CASE(S, 4, hip_valley, CAT(rm_archgeom_hip_valley_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) CASE(S, 5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 6, gabl <<cut 129 chars by kit>>
-CASE(S, 8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 11, sph <<cut 57 chars by kit>>
-CASE(S, 12, arc_from_chord_rise, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 13, arc_from_radius_angle, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b <<cut 388 chars by kit>>
-CASE(S, 16, ramp_layout, CAT(rm_archgeom_ramp_layout_result,S), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) CASE(S, 17, ramp_check, rm_archgeom_ramp_check_result, (a[ <<cut 304 chars by kit>>
-CASE(S, 20, shadow_angles, CAT(rm_archgeom_shadow_angles_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) CASE(S, 21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 22, overhang_p <<cut 131 chars by kit>>
-#define CALL(bits,T,S) static reply call##bits(int id, const T *a, size_t n) { reply b={0}; CAT(rm_archgeom_stair_limits,S) limits={0}; if(id==15) { limits=(CAT(rm_archgeom_stair_limits,S)){a[2],a[3],a[4],a[5],a[6],a[7]}; } switch(id) { CAS <<cut 21 chars by kit>>
+CASE(S, 0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) CASE(S, 2, slope_factor, T, (a[0], &r, &b.detail), (r)) CASE(S, 3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 4, hip_valley, CAT(rm_archgeom_hip_valley_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) CASE(S, 5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 6, gable_end_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 7, prismoidal_volume, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(S, 8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 11, spherical_cap_volume, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 12, arc_from_chord_rise, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 13, arc_from_radius_angle, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 14, stair_layout, CAT(rm_archgeom_stair_layout_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)) CASE(S, 15, stair_check, rm_archgeom_stair_check_result, (a[0], a[1], &limits, &r, &b.detail), (r.riser_ok, r.tread_ok, r.step_sum_ok)) \
+CASE(S, 16, ramp_layout, CAT(rm_archgeom_ramp_layout_result,S), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) CASE(S, 17, ramp_check, rm_archgeom_ramp_check_result, (a[0], a[1], a[2], a[3], &r, &b.detail), (r.slope_ok, r.rise_ok)) CASE(S, 18, polygon_props, CAT(rm_archgeom_polygon_props_result,S), (a, n/2, &r, &b.detail), (r.area, r.signed_area, r.perimeter, r.cx, r.cy)) CASE(S, 19, polygon_volume_under_plane, T, (a+3, (n-3)/2, a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(S, 20, shadow_angles, CAT(rm_archgeom_shadow_angles_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) CASE(S, 21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 22, overhang_projection, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 23, fin_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r))
+#define CALL(bits,T,S) static reply call##bits(int id, const T *a, size_t n) { reply b={0}; CAT(rm_archgeom_stair_limits,S) limits={0}; if(id==15) { limits=(CAT(rm_archgeom_stair_limits,S)){a[2],a[3],a[4],a[5],a[6],a[7]}; } switch(id) { CASES(T,S) } return b; }
 CALL(64,double,)
 CALL(32,float,_f32)
 */
@@ -26,7 +26,6 @@ import "C"
 
 import (
 	"fmt"
-	"reflect"
 
 	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
 )
@@ -74,29 +73,42 @@ func call[T ag.Float](id int, args ...T) (C.reply, error) {
 
 func scalar[T ag.Float](id int, args ...T) (T, error) { r, e := call(id, args...); return T(r.v[0]), e }
 
-// result restores the public struct's fields from the C bridge's numeric field order.
-func result[R any](r C.reply, err error) (R, error) {
-	var value R
-	fields := reflect.ValueOf(&value).Elem()
-	for i := range fields.NumField() {
-		field := fields.Field(i)
-		switch field.Kind() {
-		case reflect.Bool:
-			field.SetBool(r.v[i] != 0)
-		case reflect.Uint32:
-			field.SetUint(uint64(r.v[i]))
-		default:
-			field.SetFloat(float64(r.v[i]))
-		}
-	}
-	return value, err
+func hip[T ag.Float](id int, args ...T) (ag.HipValley[T], error) {
+	r, e := call(id, args...)
+	return ag.HipValley[T]{PlanLength: T(r.v[0]), Length: T(r.v[1]), Pitch: T(r.v[2]), PlanAngle: T(r.v[3]), Dihedral: T(r.v[4])}, e
+}
+
+func arc[T ag.Float](id int, args ...T) (ag.ArcSegment[T], error) {
+	r, e := call(id, args...)
+	return ag.ArcSegment[T]{Radius: T(r.v[0]), Angle: T(r.v[1]), Chord: T(r.v[2]), Rise: T(r.v[3]), ArcLength: T(r.v[4]), Area: T(r.v[5])}, e
+}
+
+func stair[T ag.Float](id int, args ...T) (ag.StairLayout[T], error) {
+	r, e := call(id, args...)
+	return ag.StairLayout[T]{Risers: uint32(r.v[0]), Riser: T(r.v[1]), Treads: uint32(r.v[2]), TotalRun: T(r.v[3]), Angle: T(r.v[4]), NosingLine: T(r.v[5]), StepSum: T(r.v[6])}, e
+}
+
+func ramp[T ag.Float](id int, args ...T) (ag.RampLayout[T], error) {
+	r, e := call(id, args...)
+	return ag.RampLayout[T]{Runs: uint32(r.v[0]), RunRise: T(r.v[1]), RunLength: T(r.v[2]), SlopeLength: T(r.v[3]), TotalLength: T(r.v[4]), Angle: T(r.v[5])}, e
+}
+
+func rampCheck[T ag.Float](id int, args ...T) (ag.RampCheck, error) {
+	r, e := call(id, args...)
+	return ag.RampCheck{SlopeOk: r.v[0] != 0, RiseOk: r.v[1] != 0}, e
+}
+
+func shadow[T ag.Float](id int, args ...T) (ag.ShadowAngles[T], error) {
+	r, e := call(id, args...)
+	return ag.ShadowAngles[T]{Horizontal: T(r.v[0]), Vertical: T(r.v[1]), Facing: r.v[2] != 0}, e
 }
 
 func check[T ag.Float](riser, tread T, limits *ag.StairLimits[T]) (ag.StairCheck, error) {
 	if limits == nil {
 		return ag.NewStairCheck(riser, tread, limits)
 	}
-	return result[ag.StairCheck](call(15, riser, tread, limits.RiserMin, limits.RiserMax, limits.TreadMin, limits.TreadMax, limits.StepSumMin, limits.StepSumMax))
+	r, e := call(15, riser, tread, limits.RiserMin, limits.RiserMax, limits.TreadMin, limits.TreadMax, limits.StepSumMin, limits.StepSumMax)
+	return ag.StairCheck{RiserOk: r.v[0] != 0, TreadOk: r.v[1] != 0, StepSumOk: r.v[2] != 0}, e
 }
 
 func vertices[T ag.Float](v [][2]T) []T {
@@ -105,6 +117,11 @@ func vertices[T ag.Float](v [][2]T) []T {
 		a = append(a, p[0], p[1])
 	}
 	return a
+}
+
+func polygon[T ag.Float](v [][2]T) (ag.PolygonProps[T], error) {
+	r, e := call(18, vertices(v)...)
+	return ag.PolygonProps[T]{Area: T(r.v[0]), SignedArea: T(r.v[1]), Perimeter: T(r.v[2]), Cx: T(r.v[3]), Cy: T(r.v[4])}, e
 }
 
 func plane[T ag.Float](v [][2]T, z0, gx, gy T) (T, error) {
@@ -136,14 +153,10 @@ func RafterLength(run, pitch f64) (f64, error) { return scalar(3, run, pitch) }
 func RafterLengthF32(a, b f32) (f32, error) { return scalar(3, a, b) }
 
 // NewHipValley calls its Rust C ABI counterpart.
-func NewHipValley(a, b, c f64) (ag.HipValley[f64], error) {
-	return result[ag.HipValley[f64]](call(4, a, b, c))
-}
+func NewHipValley(a, b, c f64) (ag.HipValley[f64], error) { return hip(4, a, b, c) }
 
 // NewHipValleyF32 calls its Rust C ABI counterpart.
-func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error) {
-	return result[ag.HipValley[f32]](call(4, a, b, c))
-}
+func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error) { return hip(4, a, b, c) }
 
 // RoofSurfaceArea calls its Rust C ABI counterpart.
 func RoofSurfaceArea(a, b f64) (f64, error) { return scalar(5, a, b) }
@@ -188,34 +201,22 @@ func SphericalCapVolume(a, b f64) (f64, error) { return scalar(11, a, b) }
 func SphericalCapVolumeF32(a, b f32) (f32, error) { return scalar(11, a, b) }
 
 // ArcFromChordRise calls its Rust C ABI counterpart.
-func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error) {
-	return result[ag.ArcSegment[f64]](call(12, a, b))
-}
+func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error) { return arc(12, a, b) }
 
 // ArcFromChordRiseF32 calls its Rust C ABI counterpart.
-func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error) {
-	return result[ag.ArcSegment[f32]](call(12, a, b))
-}
+func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(12, a, b) }
 
 // ArcFromRadiusAngle calls its Rust C ABI counterpart.
-func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error) {
-	return result[ag.ArcSegment[f64]](call(13, a, b))
-}
+func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error) { return arc(13, a, b) }
 
 // ArcFromRadiusAngleF32 calls its Rust C ABI counterpart.
-func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) {
-	return result[ag.ArcSegment[f32]](call(13, a, b))
-}
+func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
 
 // NewStairLayout calls its Rust C ABI counterpart.
-func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error) {
-	return result[ag.StairLayout[f64]](call(14, a, b, c))
-}
+func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error) { return stair(14, a, b, c) }
 
 // NewStairLayoutF32 calls its Rust C ABI counterpart.
-func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) {
-	return result[ag.StairLayout[f32]](call(14, a, b, c))
-}
+func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
 
 // NewStairCheck calls its Rust C ABI counterpart.
 func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error) { return check(a, b, l) }
@@ -224,34 +225,22 @@ func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error) { return check(a
 func NewStairCheckF32(a, b f32, l limits32) (ag.StairCheck, error) { return check(a, b, l) }
 
 // NewRampLayout calls its Rust C ABI counterpart.
-func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) {
-	return result[ag.RampLayout[f64]](call(16, a, b, c, d))
-}
+func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
 
 // NewRampLayoutF32 calls its Rust C ABI counterpart.
-func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) {
-	return result[ag.RampLayout[f32]](call(16, a, b, c, d))
-}
+func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
 
 // NewRampCheck calls its Rust C ABI counterpart.
-func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) {
-	return result[ag.RampCheck](call(17, a, b, c, d))
-}
+func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
 
 // NewRampCheckF32 calls its Rust C ABI counterpart.
-func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) {
-	return result[ag.RampCheck](call(17, a, b, c, d))
-}
+func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
 
 // NewPolygonProps calls its Rust C ABI counterpart.
-func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) {
-	return result[ag.PolygonProps[f64]](call(18, vertices(v)...))
-}
+func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
 
 // NewPolygonPropsF32 calls its Rust C ABI counterpart.
-func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) {
-	return result[ag.PolygonProps[f32]](call(18, vertices(v)...))
-}
+func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
 
 // PolygonVolumeUnderPlane calls its Rust C ABI counterpart.
 func PolygonVolumeUnderPlane(v [][2]f64, z, x, y f64) (f64, error) { return plane(v, z, x, y) }
@@ -260,14 +249,10 @@ func PolygonVolumeUnderPlane(v [][2]f64, z, x, y f64) (f64, error) { return plan
 func PolygonVolumeUnderPlaneF32(v [][2]f32, z, x, y f32) (f32, error) { return plane(v, z, x, y) }
 
 // NewShadowAngles calls its Rust C ABI counterpart.
-func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) {
-	return result[ag.ShadowAngles[f64]](call(20, a, b, c))
-}
+func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
 
 // NewShadowAnglesF32 calls its Rust C ABI counterpart.
-func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) {
-	return result[ag.ShadowAngles[f32]](call(20, a, b, c))
-}
+func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
 
 // OverhangShade calls its Rust C ABI counterpart.
 func OverhangShade(a, b, c, d f64) (f64, error) { return scalar(21, a, b, c, d) }
@@ -286,5 +271,3 @@ func FinShade(a, b, c, d f64) (f64, error) { return scalar(23, a, b, c, d) }
 
 // FinShadeF32 calls its Rust C ABI counterpart.
 func FinShadeF32(a, b, c, d f32) (f32, error) { return scalar(23, a, b, c, d) }
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 860 bytes)
