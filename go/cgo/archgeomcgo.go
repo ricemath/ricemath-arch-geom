@@ -177,12 +177,12 @@ func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error)    { return arc(13
 func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
 func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error)    { return stair(14, a, b, c) }
 func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
-func NewStairCheck(riser f64, tread f64, limits *ag.StairLimits[f64]) (ag.StairCheck, error) {
-	return checkStair(riser, tread, limits)
+func NewStairCheck(a, b f64, l *ag.StairLimits[f64]) (ag.StairCheck, error) {
+	return checkStair(a, b, l)
 }
 
-func NewStairCheckF32(riser f32, tread f32, limits *ag.StairLimits[f32]) (ag.StairCheck, error) {
-	return checkStair(riser, tread, limits)
+func NewStairCheckF32(a, b f32, l *ag.StairLimits[f32]) (ag.StairCheck, error) {
+	return checkStair(a, b, l)
 }
 
 func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
@@ -193,18 +193,16 @@ func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a
 
 func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
 
-func NewPolygonProps(vertices [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](vertices) }
+func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
 
-func NewPolygonPropsF32(vertices [][2]f32) (ag.PolygonProps[f32], error) {
-	return polygon[f32](vertices)
+func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
+
+func PolygonVolumeUnderPlane(v [][2]f64, z0 f64, gx f64, gy f64) (f64, error) {
+	return plane(v, z0, gx, gy)
 }
 
-func PolygonVolumeUnderPlane(vertices [][2]f64, z0 f64, gx f64, gy f64) (f64, error) {
-	return plane(vertices, z0, gx, gy)
-}
-
-func PolygonVolumeUnderPlaneF32(vertices [][2]f32, z0 f32, gx f32, gy f32) (f32, error) {
-	return plane(vertices, z0, gx, gy)
+func PolygonVolumeUnderPlaneF32(v [][2]f32, z0 f32, gx f32, gy f32) (f32, error) {
+	return plane(v, z0, gx, gy)
 }
 func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error)    { return shadow(20, a, b, c) }
 func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }

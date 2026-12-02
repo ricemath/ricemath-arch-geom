@@ -3,8 +3,9 @@
 package archgeomcgo_test
 
 import (
+	"bytes"
+	"encoding/binary"
 	"errors"
-	"fmt"
 	"math"
 	"reflect"
 	"strconv"
@@ -51,47 +52,48 @@ func functions[T ag.Float]() []functionPair {
 	}
 }
 
-// fill adapts fixture coordinates and limits to their public Go argument types.
-func fill(v reflect.Value, args *[]float64) {
-	switch v.Kind() {
-	case reflect.Pointer:
-		v.Set(reflect.New(v.Type().Elem()))
-		fill(v.Elem(), args)
-	case reflect.Struct:
-		for i := 0; i < v.NumField(); i++ {
-			fill(v.Field(i), args)
-		}
-	case reflect.Array, reflect.Slice:
-		for i := 0; i < v.Len(); i++ {
-			fill(v.Index(i), args)
-		}
-	default:
-		v.SetFloat((*args)[0])
-		*args = (*args)[1:]
-	}
-}
-
-func invoke(fn any, args []float64, index int) (float64, error) {
+// invoke decodes the fixture's packed floats into scalar, limits and vertex arguments.
+func invoke[T ag.Float](fn any, args []float64, index int) (float64, error) {
 	f := reflect.ValueOf(fn)
 	in := make([]reflect.Value, f.Type().NumIn())
 	if f.Type().In(0).Kind() == reflect.Slice && len(in) > 1 {
 		args = append(append([]float64{}, args[3:]...), args[:3]...)
 	}
+	packed := make([]T, len(args))
+	for i, v := range args {
+		packed[i] = T(v)
+	}
+	buf := new(bytes.Buffer)
+	mustWrite(buf, packed)
 	for i := range in {
 		typ := f.Type().In(i)
-		v := reflect.New(typ).Elem()
+		if typ.Kind() == reflect.Pointer {
+			typ = typ.Elem()
+		}
+		v := reflect.New(typ)
 		if typ.Kind() == reflect.Slice {
 			n := (len(args) - (len(in) - 1)) / 2
-			v = reflect.MakeSlice(typ, n, n)
+			v.Elem().Set(reflect.MakeSlice(typ, n, n))
 		}
-		fill(v, &args)
-		in[i] = v
+		if e := binary.Read(buf, binary.LittleEndian, v.Interface()); e != nil {
+			panic(e)
+		}
+		in[i] = v.Elem()
+		if f.Type().In(i).Kind() == reflect.Pointer {
+			in[i] = v
+		}
 	}
 	out := f.Call(in)
 	if !out[1].IsNil() {
 		return 0, out[1].Interface().(error)
 	}
 	return value(out[0], index), nil
+}
+
+func mustWrite[T ag.Float](buf *bytes.Buffer, values []T) {
+	if e := binary.Write(buf, binary.LittleEndian, values); e != nil {
+		panic(e)
+	}
 }
 
 func value(v reflect.Value, index int) float64 {
@@ -102,19 +104,15 @@ func value(v reflect.Value, index int) float64 {
 			v = v.Field(index)
 		}
 	}
-	switch v.Kind() {
-	case reflect.Bool:
+	if v.Kind() == reflect.Bool {
 		return float64(map[bool]int{false: 0, true: 1}[v.Bool()])
-	case reflect.Uint32:
-		return float64(v.Uint())
-	default:
-		return v.Float()
 	}
+	return v.Convert(reflect.TypeOf(float64(0))).Float()
 }
 
 func require(t testing.TB, ok bool, format string, args ...any) {
 	if !ok {
-		t.Fatal(fmt.Sprintf(format, args...))
+		t.Fatalf(format, args...)
 	}
 }
 
@@ -155,8 +153,8 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 			}
 			index, e := strconv.Atoi(r[4])
 			require(t, e == nil && index >= 0, "bad index %s", r[4])
-			y, pe := invoke(pair.pure, args, index)
-			z, ce := invoke(fn, args, index)
+			y, pe := invoke[T](pair.pure, args, index)
+			z, ce := invoke[T](fn, args, index)
 			if r[5] != "-" {
 				require(t, matches(r[5], pe) && matches(r[5], ce), "%s %s: want %s, Go %v cgo %v", file, r[2], r[5], pe, ce)
 				continue
