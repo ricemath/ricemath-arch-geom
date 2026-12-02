@@ -1,7 +1,4 @@
-# generator: tools/oracle/gen_roof_corner.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01
-# precision: 60 digits; inputs rounded to float64; O/S max 1.872e-55
-# O: |y-o| <= k*eps*scale; X: |y-x| <= k*eps*scale + |x-o|; scale=|o| (1 for zero); fields follow HipValley order.
-# k: smallest power of two >= max(16, 4*target mirror error/(eps*scale)).
+# generator: tools/oracle/gen_roof_corner.py 1.0; python 3.14.4; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; date 2026-12-01; precision: 60 digits; inputs rounded to float64; O/S max 1.872e-55; O: |y-o| <= k*eps*scale; X: |y-x| <= k*eps*scale + |x-o|; scale=|o| (1 for zero); fields follow HipValley order; k: smallest power of two >= max(16, 4*target mirror error/(eps*scale)).
 function	method	case	args	index	error	o	scale	k	x
 hip_valley_at_corner	-	c0	2.0,0.5,0.75,0.5235987755982988	0	-	12.897491186301178	12.897491186301178	16	12.897491186301178
 hip_valley_at_corner	-	c0	2.0,0.5,0.75,0.5235987755982988	1	-	13.051638935425565	13.051638935425565	16	13.051638935425565

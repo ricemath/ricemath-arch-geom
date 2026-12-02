@@ -117,14 +117,12 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 /// The hip or valley over a corner in `(0, pi)` radians. Wall A follows the x axis;
 /// wall B leaves it at `corner`. Planes: `z = pitch_a * y` and
 /// `z = pitch_b * (x * sin(corner) - y * cos(corner))`.
-/// Operation order (all operations in `T`): `ra = rise / pitch_a`, `rb = rise / pitch_b`,
-/// `s = sin(corner)`, `c = cos(corner)`, `x = (rb + ra * c) / s`,
-/// `plan_length = hypot(x, ra)`, `length = hypot(plan_length, rise)`,
-/// `pitch = rise / plan_length`, `plan_angle = atan2(ra, x)`.
-/// For up normals `(0, -pitch_a, 1)` and `(-pitch_b * s, pitch_b * c, 1)`,
-/// compute `u = pitch_a + pitch_b * c`, `v = pitch_b * s`,
-/// `w = (pitch_a * pitch_b) * s`, `cross = hypot(hypot(u, v), w)`,
-/// `dot = 1 - (pitch_a * pitch_b) * c`, `dihedral = atan2(cross, dot)`.
+/// Operation order in `T`: `ra=rise/pitch_a; rb=rise/pitch_b; s=sin(corner); c=cos(corner);`
+/// `x=(rb+ra*c)/s; plan_length=hypot(x,ra); length=hypot(plan_length,rise);`
+/// `pitch=rise/plan_length; plan_angle=atan2(ra,x); product=pitch_a*pitch_b;`
+/// `cross=hypot(hypot(pitch_a+pitch_b*c,pitch_b*s),product*s); dot=1-product*c;`
+/// `dihedral=atan2(cross,dot)`, the angle between up normals
+/// `(0,-pitch_a,1)` and `(-pitch_b*s,pitch_b*c,1)`.
 ///
 /// # Usage
 ///
