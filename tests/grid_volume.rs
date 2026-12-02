@@ -50,13 +50,14 @@ fn run<T: Float>(r: &Row) -> Result<T, Error> {
     let a = |i: usize| T::from_f64(r.args.get(i).copied().unwrap_or(f64::NAN));
     if r.function == "grid_volume" {
         let h: Vec<T> = r.args.iter().skip(4).map(|v| T::from_f64(*v)).collect();
-        grid_volume(
-            &h,
-            r.args.first().map_or(0, |c| *c as usize),
-            a(1),
-            a(2),
-            a(3),
-        )
+        let columns = r
+            .args
+            .first()
+            .expect("columns")
+            .to_string()
+            .parse()
+            .expect("integer columns");
+        grid_volume(&h, columns, a(1), a(2), a(3))
     } else {
         truncated_prism_volume(
             &[[a(0), a(1)], [a(2), a(3)], [a(4), a(5)]],

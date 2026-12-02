@@ -15,7 +15,7 @@
 //! is finite and lies in `[0, 2 radius]` (equal to the radius is a hemisphere; twice the
 //! radius is the sphere). A volume that is not finite in the type is [`crate::Error::NotFinite`].
 
-use crate::error::{check_finite, check_nonnegative, check_positive, finite, invalid, Error};
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The prismoidal volume `length * (a1 + 4 * am + a2) / 6`.
