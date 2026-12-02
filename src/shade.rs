@@ -248,3 +248,87 @@ fn clamp_fraction<T: Float>(v: T) -> T {
     let v = if v > T::ZERO { v } else { T::ZERO };
     if v < T::ONE { v } else { T::ONE }
 }
+
+/// A horizontal plate extending past both sides of a window; lengths use one unit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FiniteOverhang<T> {
+    /// Depth outward from the wall, strictly positive.
+    pub projection: T,
+    /// Vertical distance above the window, nonnegative.
+    pub gap: T,
+    /// Extension past the left window edge, nonnegative.
+    pub left: T,
+    /// Extension past the right window edge, nonnegative.
+    pub right: T,
+}
+
+/// Fraction of window area shaded by a finite horizontal overhang.
+/// # Usage
+/// Seen outside: window `[0,width]` by `[0,height]`; plate `y=height+gap`, `x=-left..width+right`.
+/// Depth d shifts `d*tan(vertical_angle)` down and `d*tan(horizontal_angle)`
+/// toward negative x. Integrate the piecewise linear height exactly by trapezoids.
+/// Finite lengths: projection, width, height > 0; gap and extensions >= 0.
+/// Angles: vertical `[0, pi/2)`, horizontal `(-pi/2, pi/2)`.
+/// # Errors
+/// Returns `InvalidInput` in order: projection, width, height, gap, left, right,
+/// vertical angle, horizontal angle; `NotFinite` for intermediate overflow.
+/// # Examples
+/// ```
+/// use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
+/// let plate = FiniteOverhang { projection: 1.0, gap: 0.0, left: 0.0, right: 0.0 };
+/// assert!(finite_overhang_shade(&plate, 2.0, 2.0, 0.5, 0.0).unwrap() > 0.0);
+/// ```
+/// # See also
+/// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
+pub fn finite_overhang_shade<T: Float>(
+    overhang: &FiniteOverhang<T>,
+    width: T,
+    height: T,
+    vertical_angle: T,
+    horizontal_angle: T,
+) -> Result<T, Error> {
+    check_positive("projection", overhang.projection)?;
+    check_positive("width", width)?;
+    check_positive("height", height)?;
+    check_nonnegative("gap", overhang.gap)?;
+    check_nonnegative("left", overhang.left)?;
+    check_nonnegative("right", overhang.right)?;
+    check_finite("vertical_angle", vertical_angle)?;
+    if vertical_angle < T::ZERO || vertical_angle >= T::FRAC_PI_2 {
+        return Err(invalid("vertical_angle", "must be in [0, pi/2)"));
+    }
+    check_finite("horizontal_angle", horizontal_angle)?;
+    if horizontal_angle.abs() >= T::FRAC_PI_2 {
+        return Err(invalid(
+            "horizontal_angle",
+            "must have absolute value less than pi/2",
+        ));
+    }
+    let v = vertical_angle.tan();
+    let reach = finite(overhang.projection * v)?;
+    if reach <= overhang.gap {
+        return Ok(T::ZERO);
+    }
+    let t = horizontal_angle.tan().abs();
+    if t == T::ZERO {
+        return Ok(clamp_fraction((reach - overhang.gap) / height));
+    }
+    let extension = if horizontal_angle > T::ZERO {
+        overhang.right
+    } else {
+        overhang.left
+    };
+    let span = finite(width + extension)?;
+    let bottom = finite(overhang.gap + height)?;
+    let plateau = clamp_fraction((reach - overhang.gap) / height);
+    let clip = |x: T| x.max(T::ZERO).min(width);
+    let full = clip(span - finite(overhang.projection.min(bottom / v) * t)?);
+    let end = clip(span - overhang.gap / v * t);
+    let shaded = |x: T| {
+        clamp_fraction((overhang.projection.min((span - x) / t) * v - overhang.gap) / height)
+    };
+    finite(clamp_fraction(
+        full / width * plateau
+            + (end - full) / width * (shaded(full) * T::HALF + shaded(end) * T::HALF),
+    ))
+}
