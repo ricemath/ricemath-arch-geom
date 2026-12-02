@@ -49,7 +49,7 @@ func holesReplay[T Float](t *testing.T) {
 	for _, f := range table.Rows {
 		rings := make([][][2]T, 0, strings.Count(f[3], ";")+1)
 		for _, text := range strings.Split(f[3], ";") {
-			var a []T
+			a := make([]T, 0, strings.Count(text, ",")+1)
 			for _, s := range strings.FieldsFunc(text, func(r rune) bool { return r == ',' }) {
 				a = append(a, fromF64[T](fixtureNumber(t, s)))
 			}
