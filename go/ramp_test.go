@@ -40,14 +40,11 @@ func rampReplay[T Float](t *testing.T) {
 	for i, f := range []func([]T) ([]T, error){rampValues[T], checkValues[T]} {
 		r := replay(t, []string{"ramp_layout", "ramp_check"}[i], "-", f)
 		t.Logf("ramp %T: %+v", T(0), r)
-		rows, errs := 59, 5
+		counts := [2][2]int{{59, 5}, {22, 4}}
 		if is32[T]() {
-			rows, errs = 54, 6
+			counts[0] = [2]int{54, 6}
 		}
-		if i == 1 {
-			rows, errs = 22, 4
-		}
-		replayAssert(t, r.rows == rows && r.errorRows == errs, "ramp counts")
+		replayAssert(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], "ramp counts")
 	}
 	extraReplay[T](t, "curved_ramp", 28)
 }
@@ -68,17 +65,7 @@ func extraReplay[T Float](t *testing.T, name string, rows int) {
 		for i, v := range args {
 			a[i] = T(v)
 		}
-		var v []T
-		switch f[0] {
-		case "curved_ramp_slopes":
-			v, e = curvedValues(a)
-		case "resultant_slope":
-			v, e = binary(ResultantSlope[T])(a)
-		case "hip_valley_at_corner":
-			v, e = cornerValues(a)
-		default:
-			t.Fatal(f[0])
-		}
+		v, e := map[string]func([]T) ([]T, error){"curved_ramp_slopes": curvedValues[T], "resultant_slope": binary(ResultantSlope[T]), "hip_valley_at_corner": cornerValues[T]}[f[0]](a)
 		r.rows++
 		if f[5] != "-" {
 			r.errorRows++
@@ -90,7 +77,7 @@ func extraReplay[T Float](t *testing.T, name string, rows int) {
 		replayAssert(t, len(checkReplayValue(c, v, &r)) == 0, fmt.Sprint(f, v))
 	}
 	t.Logf("%s %T: %+v", name, T(0), r)
-	replayAssert(t, r.rows == rows, "extra counts")
+	replayAssert(t, r.rows == rows && r.errorRows == map[string]int{"curved_ramp": 5, "roof_corner": 6}[name], "extra counts")
 }
 
 func TestNewRampLayoutProperties(t *testing.T) {

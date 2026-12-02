@@ -19,19 +19,13 @@ func TestNewHipValleyGableEndAreaReplay(t *testing.T) { roofReplay[float64](t); 
 
 func roofReplay[T Float](t *testing.T) {
 	for i, f := range []func([]T) ([]T, error){func(a []T) ([]T, error) { h, e := NewHipValley(a[0], a[1], a[2]); return hipValues(h), e }, binary(RoofSurfaceArea[T]), binary(GableEndArea[T])} {
-		rows, errs := 44, 4
+		counts := [3][2]int{{44, 4}, {8, 3}, {8, 3}}
 		if is32[T]() {
-			rows, errs = 40, 5
-		}
-		if i > 0 {
-			rows, errs = 8, 3
-			if is32[T]() {
-				errs = 4
-			}
+			counts = [3][2]int{{40, 5}, {8, 4}, {8, 4}}
 		}
 		r := replay(t, []string{"hip_valley", "roof_surface_area", "gable_end_area"}[i], "-", f)
 		t.Logf("roof %T: %+v", T(0), r)
-		replayAssert(t, r.rows == rows && r.errorRows == errs, "roof counts")
+		replayAssert(t, r.rows == counts[i][0] && r.errorRows == counts[i][1], "roof counts")
 	}
 	extraReplay[T](t, "roof_corner", 46)
 	cornerProperties[T](t)
