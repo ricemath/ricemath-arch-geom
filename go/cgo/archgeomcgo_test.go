@@ -61,7 +61,8 @@ func invoke(fn any, args []float64) ([]float64, error) {
 	for i := range in {
 		typ := f.Type().In(i)
 		v := reflect.New(typ).Elem()
-		if typ.Kind() == reflect.Slice {
+		switch {
+		case typ.Kind() == reflect.Slice:
 			count := (len(args) - (f.Type().NumIn() - 1)) / 2
 			v = reflect.MakeSlice(typ, count, count)
 			for j := 0; j < count; j++ {
@@ -70,13 +71,13 @@ func invoke(fn any, args []float64) ([]float64, error) {
 					offset++
 				}
 			}
-		} else if typ.Kind() == reflect.Pointer {
+		case typ.Kind() == reflect.Pointer:
 			v = reflect.New(typ.Elem())
 			for j := 0; j < v.Elem().NumField(); j++ {
 				v.Elem().Field(j).SetFloat(args[offset])
 				offset++
 			}
-		} else {
+		default:
 			v.SetFloat(args[offset])
 			offset++
 		}
@@ -100,16 +101,17 @@ func values(v reflect.Value) []float64 {
 			result = append(result, values(m.Call(nil)[0])...)
 		}
 		return result
-	} else if v.Kind() == reflect.Bool {
+	}
+	if v.Kind() == reflect.Bool {
 		if v.Bool() {
 			return []float64{1}
 		}
 		return []float64{0}
-	} else if v.Kind() == reflect.Uint32 {
-		return []float64{float64(v.Uint())}
-	} else {
-		return []float64{v.Float()}
 	}
+	if v.Kind() == reflect.Uint32 {
+		return []float64{float64(v.Uint())}
+	}
+	return []float64{v.Float()}
 }
 
 func number(t testing.TB, s string) float64 {
@@ -225,6 +227,24 @@ func TestConcurrentCallDetails(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+// TestBoundaryInputs checks empty polygons and nil limits without crossing invalid C pointers.
+func TestBoundaryInputs(t *testing.T) {
+	for _, vertices := range [][][2]float64{nil, {}, {{0, 0}}} {
+		_, err := f64.NewPolygonProps(vertices)
+		if !errorMatches("InvalidInput:vertices", err) {
+			t.Errorf("vertices: %v", err)
+		}
+	}
+	for _, a := range [][2]float64{{0, 1}, {1, 0}, {1, 1}} {
+		_, pe := archgeom.NewStairCheck(a[0], a[1], (*archgeom.StairLimits[float64])(nil))
+		_, ce := f64.NewStairCheck(a[0], a[1], nil)
+		var p, c *archgeom.InvalidInputError
+		if !errors.As(pe, &p) || !errors.As(ce, &c) || *p != *c {
+			t.Errorf("nil limits: Go %v cgo %v", pe, ce)
+		}
+	}
 }
 
 func benchArgs(b *testing.B, name string) []float64 {
