@@ -1,0 +1,30 @@
+# Spec of polygon properties with holes.
+name: polygon_holes
+module: polygon
+status: implemented
+row: ARCHGEOM-POLYGON-HOLES-NET-AREA-CENTROID
+items: [polygon_with_holes_props]
+signatures: |
+  pub fn polygon_with_holes_props<T: Float>(outer: &[[T; 2]], holes: &[&[[T; 2]]]) -> Result<PolygonProps<T>, Error>
+summary: "net area, signed area, total perimeter and centroid of a polygon with holes"
+fixture: ../data/polygon_holes.tsv polygon_with_holes_props
+formula: "local shoelace sums per ring; A = A_outer - sum A_h; centroid = o + (A_outer*d_outer - sum A_h*d_h)/A; perimeter sums all boundaries"
+range_note: "at least three finite vertices and nonzero area per ring; positive net area; no containment or intersection checks"
+citations:
+  - source: "Shoelace area and first moments (textbook relations; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath and numpy (BSD-3-Clause); values only, source not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; typed mirror bounds k * eps * scale"
+    test: tests/polygon_holes.rs
+  - route: X
+    what: "numpy float64 origin sums; omitted when cancellation exceeds coarse tolerance"
+    test: tests/polygon_holes.rs
+  - route: P
+    what: "no holes equals polygon_props; area subtraction; shift; hole order; orientation; errors"
+    test: tests/polygon_holes.rs
+types: [f32, f64]
