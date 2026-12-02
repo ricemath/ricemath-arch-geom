@@ -11,9 +11,10 @@
 //! max_run_rise), 1)`, `run_rise = total_rise / n`, `run_length = run_rise / max_slope`,
 //! `slope_length = hypot(run_length, run_rise)`, `total_length = n * run_length + (n - 1) *
 //! landing`, `angle = atan(max_slope)`. The check is `rise / run <= max_slope` and
-//! `rise <= max_run_rise`.
+//! `rise <= max_run_rise`. Curved ramps use slope `rise / (radius * turn)` at
+//! each radius, and their centreline length is `hypot(centre_radius * turn, rise)`.
 
-use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
+use crate::error::{Error, check_finite, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The layout of a ramp that climbs in equal runs, with a level landing between two runs.
@@ -42,6 +43,92 @@ pub struct RampCheck {
     pub slope_ok: bool,
     /// `rise <= max_run_rise`.
     pub rise_ok: bool,
+}
+
+/// Running slopes at the inner, centre and outer edges of a curved ramp.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CurvedRampSlopes<T> {
+    /// Running slope at the inner edge.
+    pub inner: T,
+    /// Running slope at the centreline.
+    pub centre: T,
+    /// Running slope at the outer edge.
+    pub outer: T,
+    /// Helix length along the centreline.
+    pub centre_length: T,
+}
+
+/// Returns the running slopes and centreline length of a curved ramp.
+///
+/// # Usage
+///
+/// `rise`, `turn`, `centre_radius` and `width` are finite and positive. `turn` is in radians,
+/// and `width` must be less than twice `centre_radius`. The caller chooses all slope limits.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with the invalid argument name, or `NotFinite` if a result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::ramp::curved_ramp_slopes;
+/// let slopes = curved_ramp_slopes(2.0_f64, 1.0, 3.0, 2.0).unwrap();
+/// assert!(slopes.inner > slopes.centre && slopes.centre > slopes.outer);
+/// ```
+///
+/// # See also
+///
+/// [`resultant_slope`] combines perpendicular running and cross slopes.
+pub fn curved_ramp_slopes<T: Float>(
+    rise: T,
+    turn: T,
+    centre_radius: T,
+    width: T,
+) -> Result<CurvedRampSlopes<T>, Error> {
+    check_positive("rise", rise)?;
+    check_positive("turn", turn)?;
+    check_positive("centre_radius", centre_radius)?;
+    check_positive("width", width)?;
+    if width >= T::TWO * centre_radius {
+        return Err(invalid("width", "must be less than twice centre_radius"));
+    }
+    let inner_radius = centre_radius - width * T::HALF;
+    let outer_radius = centre_radius + width * T::HALF;
+    let rise_per_turn = rise / turn;
+    Ok(CurvedRampSlopes {
+        inner: finite(rise_per_turn / inner_radius)?,
+        centre: finite(rise_per_turn / centre_radius)?,
+        outer: finite(rise_per_turn / outer_radius)?,
+        centre_length: finite((centre_radius * turn).hypot(rise))?,
+    })
+}
+
+/// Returns the resultant of perpendicular running and cross slopes.
+///
+/// # Usage
+///
+/// Use for the steepest slope of `z = running * x + cross * y`. Both slopes may be signed,
+/// but must be finite. No limit is built in.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for a nonfinite input and `NotFinite` if the result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::ramp::resultant_slope;
+/// assert_eq!(resultant_slope(3.0_f64, 4.0).unwrap(), 5.0);
+/// ```
+///
+/// # See also
+///
+/// [`curved_ramp_slopes`] computes running slopes at radii along a curved ramp.
+pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error> {
+    check_finite("running", running)?;
+    check_finite("cross", cross)?;
+    finite(running.hypot(cross))
 }
 
 impl RampCheck {
