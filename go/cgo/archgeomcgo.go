@@ -13,30 +13,18 @@ typedef struct { double v[7]; int32_t code; rm_archgeom_error_detail detail; } r
 #define CASE(S, id, name, out, args, values) case id: { out r = {0}; b.code = CAT(CAT(rm_archgeom_,name),S) args; double v[] = {EXPAND values}; for (size_t j=0;j<sizeof(v)/sizeof(*v);j++) b.v[j]=v[j]; break; }
 #define EXPAND(...) __VA_ARGS__
 #define CASES(T,S) \
-CASE(S, 0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) \
-CASE(S, 2, slope_factor, T, (a[0], &r, &b.detail), (r)) \
-CASE(S, 3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 4, hip_valley, CAT(rm_archgeom_hip_valley_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) \
-CASE(S, 5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 6, gable_end_area, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 7, prismoidal_volume, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
-CASE(S, 8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
-CASE(S, 9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
-CASE(S, 10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
-CASE(S, 11, spherical_cap_volume, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 12, arc_from_chord_rise, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) \
-CASE(S, 13, arc_from_radius_angle, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) \
-CASE(S, 14, stair_layout, CAT(rm_archgeom_stair_layout_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)) \
-CASE(S, 15, stair_check, rm_archgeom_stair_check_result, (a[0], a[1], &limits, &r, &b.detail), (r.riser_ok, r.tread_ok, r.step_sum_ok)) \
-CASE(S, 16, ramp_layout, CAT(rm_archgeom_ramp_layout_result,S), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) \
-CASE(S, 17, ramp_check, rm_archgeom_ramp_check_result, (a[0], a[1], a[2], a[3], &r, &b.detail), (r.slope_ok, r.rise_ok)) \
-CASE(S, 18, polygon_props, CAT(rm_archgeom_polygon_props_result,S), (a, n/2, &r, &b.detail), (r.area, r.signed_area, r.perimeter, r.cx, r.cy)) \
-CASE(S, 19, polygon_volume_under_plane, T, (a+3, (n-3)/2, a[0], a[1], a[2], &r, &b.detail), (r)) \
-CASE(S, 20, shadow_angles, CAT(rm_archgeom_shadow_angles_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) \
-CASE(S, 21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
-CASE(S, 22, overhang_projection, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
-CASE(S, 23, fin_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r))
+CASE(S, 0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) \
+CASE(S, 2, slope_factor, T, (a[0], &r, &b.detail), (r)) CASE(S, 3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 4, hip_valley, CAT(rm_archgeom_hip_valley_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) CASE(S, 5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 6, gable_end_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 7, prismoidal_volume, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(S, 8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(S, 10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 11, spherical_cap_volume, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 12, arc_from_chord_rise, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 13, arc_from_radius_angle, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) \
+CASE(S, 14, stair_layout, CAT(rm_archgeom_stair_layout_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)) CASE(S, 15, stair_check, rm_archgeom_stair_check_result, (a[0], a[1], &limits, &r, &b.detail), (r.riser_ok, r.tread_ok, r.step_sum_ok)) \
+CASE(S, 16, ramp_layout, CAT(rm_archgeom_ramp_layout_result,S), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) CASE(S, 17, ramp_check, rm_archgeom_ramp_check_result, (a[0], a[1], a[2], a[3], &r, &b.detail), (r.slope_ok, r.rise_ok)) \
+CASE(S, 18, polygon_props, CAT(rm_archgeom_polygon_props_result,S), (a, n/2, &r, &b.detail), (r.area, r.signed_area, r.perimeter, r.cx, r.cy)) CASE(S, 19, polygon_volume_under_plane, T, (a+3, (n-3)/2, a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(S, 20, shadow_angles, CAT(rm_archgeom_shadow_angles_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) CASE(S, 21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(S, 22, overhang_projection, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 23, fin_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r))
 #define CALL(bits,T,S) static reply call##bits(int id, const T *a, size_t n) { reply b={0}; CAT(rm_archgeom_stair_limits,S) limits={0}; if(id==15) { limits=(CAT(rm_archgeom_stair_limits,S)){a[2],a[3],a[4],a[5],a[6],a[7]}; } switch(id) { CASES(T,S) } return b; }
 CALL(64,double,)
 CALL(32,float,_f32)
@@ -50,8 +38,10 @@ import (
 )
 
 type (
-	f64 = float64
-	f32 = float32
+	f64      = float64
+	f32      = float32
+	limits64 = *ag.StairLimits[f64]
+	limits32 = *ag.StairLimits[f32]
 )
 
 func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
@@ -147,68 +137,66 @@ func polygon[T ag.Float](v [][2]T) (ag.PolygonProps[T], error) {
 func plane[T ag.Float](v [][2]T, z0, gx, gy T) (T, error) {
 	return scalar(19, append([]T{z0, gx, gy}, vertices(v)...)...)
 }
-func PitchAngle(rise, run f64) (f64, error)                      { return scalar(0, rise, run) }
-func PitchAngleF32(rise, run f32) (f32, error)                   { return scalar(0, rise, run) }
-func PitchFromAngle(angle f64) (f64, error)                      { return scalar(1, angle) }
-func PitchFromAngleF32(angle f32) (f32, error)                   { return scalar(1, angle) }
-func SlopeFactor(pitch f64) (f64, error)                         { return scalar(2, pitch) }
-func SlopeFactorF32(pitch f32) (f32, error)                      { return scalar(2, pitch) }
-func RafterLength(run, pitch f64) (f64, error)                   { return scalar(3, run, pitch) }
-func RafterLengthF32(a, b f32) (f32, error)                      { return scalar(3, a, b) }
-func NewHipValley(a, b, c f64) (ag.HipValley[f64], error)        { return hip(4, a, b, c) }
-func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error)     { return hip(4, a, b, c) }
-func RoofSurfaceArea(a, b f64) (f64, error)                      { return scalar(5, a, b) }
-func RoofSurfaceAreaF32(a, b f32) (f32, error)                   { return scalar(5, a, b) }
-func GableEndArea(span, pitch f64) (f64, error)                  { return scalar(6, span, pitch) }
-func GableEndAreaF32(a, b f32) (f32, error)                      { return scalar(6, a, b) }
-func PrismoidalVolume(a, b, c, d f64) (f64, error)               { return scalar(7, a, b, c, d) }
-func PrismoidalVolumeF32(a, b, c, d f32) (f32, error)            { return scalar(7, a, b, c, d) }
-func AverageEndAreaVolume(a, b, c f64) (f64, error)              { return scalar(8, a, b, c) }
-func AverageEndAreaVolumeF32(a, b, c f32) (f32, error)           { return scalar(8, a, b, c) }
-func FrustumVolume(a, b, c f64) (f64, error)                     { return scalar(9, a, b, c) }
-func FrustumVolumeF32(a, b, c f32) (f32, error)                  { return scalar(9, a, b, c) }
-func ConeFrustumVolume(a, b, c f64) (f64, error)                 { return scalar(10, a, b, c) }
-func ConeFrustumVolumeF32(a, b, c f32) (f32, error)              { return scalar(10, a, b, c) }
-func SphericalCapVolume(a, b f64) (f64, error)                   { return scalar(11, a, b) }
-func SphericalCapVolumeF32(a, b f32) (f32, error)                { return scalar(11, a, b) }
-func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error)      { return arc(12, a, b) }
-func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error)   { return arc(12, a, b) }
-func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error)    { return arc(13, a, b) }
-func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
-func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error)    { return stair(14, a, b, c) }
-func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
-func NewStairCheck(a, b f64, l *ag.StairLimits[f64]) (ag.StairCheck, error) {
-	return checkStair(a, b, l)
-}
 
-func NewStairCheckF32(a, b f32, l *ag.StairLimits[f32]) (ag.StairCheck, error) {
-	return checkStair(a, b, l)
-}
+func PitchAngle(rise, run f64) (f64, error) { return scalar(0, rise, run) }
 
-func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
+func PitchAngleF32(rise, run f32) (f32, error)               { return scalar(0, rise, run) }
+func PitchFromAngle(angle f64) (f64, error)                  { return scalar(1, angle) }
+func PitchFromAngleF32(angle f32) (f32, error)               { return scalar(1, angle) }
+func SlopeFactor(pitch f64) (f64, error)                     { return scalar(2, pitch) }
+func SlopeFactorF32(pitch f32) (f32, error)                  { return scalar(2, pitch) }
+func RafterLength(run, pitch f64) (f64, error)               { return scalar(3, run, pitch) }
+func RafterLengthF32(a, b f32) (f32, error)                  { return scalar(3, a, b) }
+func NewHipValley(a, b, c f64) (ag.HipValley[f64], error)    { return hip(4, a, b, c) }
+func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error) { return hip(4, a, b, c) }
+func RoofSurfaceArea(a, b f64) (f64, error)                  { return scalar(5, a, b) }
+func RoofSurfaceAreaF32(a, b f32) (f32, error)               { return scalar(5, a, b) }
+func GableEndArea(span, pitch f64) (f64, error)              { return scalar(6, span, pitch) }
+func GableEndAreaF32(a, b f32) (f32, error)                  { return scalar(6, a, b) }
+func PrismoidalVolume(a, b, c, d f64) (f64, error)           { return scalar(7, a, b, c, d) }
+
+func PrismoidalVolumeF32(a, b, c, d f32) (f32, error)              { return scalar(7, a, b, c, d) }
+func AverageEndAreaVolume(a, b, c f64) (f64, error)                { return scalar(8, a, b, c) }
+func AverageEndAreaVolumeF32(a, b, c f32) (f32, error)             { return scalar(8, a, b, c) }
+func FrustumVolume(a, b, c f64) (f64, error)                       { return scalar(9, a, b, c) }
+func FrustumVolumeF32(a, b, c f32) (f32, error)                    { return scalar(9, a, b, c) }
+func ConeFrustumVolume(a, b, c f64) (f64, error)                   { return scalar(10, a, b, c) }
+func ConeFrustumVolumeF32(a, b, c f32) (f32, error)                { return scalar(10, a, b, c) }
+func SphericalCapVolume(a, b f64) (f64, error)                     { return scalar(11, a, b) }
+func SphericalCapVolumeF32(a, b f32) (f32, error)                  { return scalar(11, a, b) }
+func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error)        { return arc(12, a, b) }
+func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error)     { return arc(12, a, b) }
+func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error)      { return arc(13, a, b) }
+func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error)   { return arc(13, a, b) }
+func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error)      { return stair(14, a, b, c) }
+func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error)   { return stair(14, a, b, c) }
+func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error)    { return checkStair(a, b, l) }
+func NewStairCheckF32(a, b f32, l limits32) (ag.StairCheck, error) { return checkStair(a, b, l) }
+func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error)     { return ramp(16, a, b, c, d) }
 
 func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
 
 func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
 
-func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error)            { return rampCheck(17, a, b, c, d) }
+func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error)        { return polygon[f64](v) }
+func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error)     { return polygon[f32](v) }
+func PolygonVolumeUnderPlane(v [][2]f64, z0, gx, gy f64) (f64, error) { return plane(v, z0, gx, gy) }
 
-func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
+func PolygonVolumeUnderPlaneF32(v [][2]f32, z0, gx, gy f32) (f32, error) { return plane(v, z0, gx, gy) }
 
-func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
+func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
 
-func PolygonVolumeUnderPlane(v [][2]f64, z0 f64, gx f64, gy f64) (f64, error) {
-	return plane(v, z0, gx, gy)
-}
-
-func PolygonVolumeUnderPlaneF32(v [][2]f32, z0 f32, gx f32, gy f32) (f32, error) {
-	return plane(v, z0, gx, gy)
-}
-func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error)    { return shadow(20, a, b, c) }
 func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
-func OverhangShade(a, b, c, d f64) (f64, error)                    { return scalar(21, a, b, c, d) }
-func OverhangShadeF32(a, b, c, d f32) (f32, error)                 { return scalar(21, a, b, c, d) }
-func OverhangProjection(a, b, c, d f64) (f64, error)               { return scalar(22, a, b, c, d) }
-func OverhangProjectionF32(a, b, c, d f32) (f32, error)            { return scalar(22, a, b, c, d) }
-func FinShade(a, b, c, d f64) (f64, error)                         { return scalar(23, a, b, c, d) }
-func FinShadeF32(a, b, c, d f32) (f32, error)                      { return scalar(23, a, b, c, d) }
+
+func OverhangShade(a, b, c, d f64) (f64, error) { return scalar(21, a, b, c, d) }
+
+func OverhangShadeF32(a, b, c, d f32) (f32, error) { return scalar(21, a, b, c, d) }
+
+func OverhangProjection(a, b, c, d f64) (f64, error) { return scalar(22, a, b, c, d) }
+
+func OverhangProjectionF32(a, b, c, d f32) (f32, error) { return scalar(22, a, b, c, d) }
+
+func FinShade(a, b, c, d f64) (f64, error) { return scalar(23, a, b, c, d) }
+
+func FinShadeF32(a, b, c, d f32) (f32, error) { return scalar(23, a, b, c, d) }

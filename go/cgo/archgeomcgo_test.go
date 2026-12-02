@@ -8,6 +8,7 @@ import (
 	"errors"
 	"math"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -53,7 +54,7 @@ func functions[T ag.Float]() []functionPair {
 }
 
 // invoke decodes the fixture's packed floats into scalar, limits and vertex arguments.
-func invoke[T ag.Float](fn any, args []float64, index int) (float64, error) {
+func invoke[T ag.Float](t testing.TB, fn any, args []float64, index int) (float64, error) {
 	f := reflect.ValueOf(fn)
 	in := make([]reflect.Value, f.Type().NumIn())
 	if f.Type().In(0).Kind() == reflect.Slice && len(in) > 1 {
@@ -64,7 +65,7 @@ func invoke[T ag.Float](fn any, args []float64, index int) (float64, error) {
 		packed[i] = T(v)
 	}
 	buf := new(bytes.Buffer)
-	mustWrite(buf, packed)
+	require(t, binary.Write(buf, binary.LittleEndian, packed) == nil, "packing arguments")
 	for i := range in {
 		typ := f.Type().In(i)
 		if typ.Kind() == reflect.Pointer {
@@ -75,9 +76,7 @@ func invoke[T ag.Float](fn any, args []float64, index int) (float64, error) {
 			n := (len(args) - (len(in) - 1)) / 2
 			v.Elem().Set(reflect.MakeSlice(typ, n, n))
 		}
-		if e := binary.Read(buf, binary.LittleEndian, v.Interface()); e != nil {
-			panic(e)
-		}
+		require(t, binary.Read(buf, binary.LittleEndian, v.Interface()) == nil, "decoding argument %d", i)
 		in[i] = v.Elem()
 		if f.Type().In(i).Kind() == reflect.Pointer {
 			in[i] = v
@@ -88,12 +87,6 @@ func invoke[T ag.Float](fn any, args []float64, index int) (float64, error) {
 		return 0, out[1].Interface().(error)
 	}
 	return value(out[0], index), nil
-}
-
-func mustWrite[T ag.Float](buf *bytes.Buffer, values []T) {
-	if e := binary.Write(buf, binary.LittleEndian, values); e != nil {
-		panic(e)
-	}
 }
 
 func value(v reflect.Value, index int) float64 {
@@ -129,9 +122,12 @@ func fixtureRows(t testing.TB, file string) [][]string {
 	return table.Rows
 }
 
-func number(t testing.TB, s string) float64 {
-	v, ok, e := fixture.Float(s)
-	require(t, e == nil && ok, "number %q: %v", s, e)
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
+
+func must[T any](v T, e error) T {
+	if e != nil {
+		panic(e)
+	}
 	return v
 }
 
@@ -145,23 +141,21 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 				continue
 			}
 			count++
-			args, e := fixture.Floats(r[3], ",")
-			require(t, e == nil, "%v", e)
+			args := must(fixture.Floats(r[3], ","))
 			fn, eps := pair.c64, math.Ldexp(1, -52)
 			if small {
 				fn, eps = pair.c32, math.Ldexp(1, -23)
 			}
-			index, e := strconv.Atoi(r[4])
-			require(t, e == nil && index >= 0, "bad index %s", r[4])
-			y, pe := invoke[T](pair.pure, args, index)
-			z, ce := invoke[T](fn, args, index)
+			index := must(strconv.Atoi(r[4]))
+			y, pe := invoke[T](t, pair.pure, args, index)
+			z, ce := invoke[T](t, fn, args, index)
 			if r[5] != "-" {
 				require(t, matches(r[5], pe) && matches(r[5], ce), "%s %s: want %s, Go %v cgo %v", file, r[2], r[5], pe, ce)
 				continue
 			}
 			require(t, pe == nil && ce == nil, "%s: Go %v cgo %v", r[2], pe, ce)
-			oracle := number(t, r[6])
-			bound := number(t, r[8]) * eps * number(t, r[7])
+			oracle := number(r[6])
+			bound := number(r[8]) * eps * number(r[7])
 			require(t, !math.IsNaN(y) && !math.IsNaN(z) && math.Abs(y-oracle) <= bound && math.Abs(z-oracle) <= bound && math.Abs(y-z) <= 2*bound, "%s %s[%d]: Go %g cgo %g oracle %g bound %g", file, r[2], index, y, z, oracle, bound)
 			good++
 			equal += map[bool]int{true: 1}[math.Float64bits(y) == math.Float64bits(z)]
@@ -188,16 +182,10 @@ func TestConcurrentCallDetails(t *testing.T) {
 var benchmarkValue float64
 
 func benchmark(b *testing.B, name string, fn func([]float64) (float64, error)) {
-	var a []float64
-	for _, r := range fixtureRows(b, "cases.tsv") {
-		if r[0] == name && r[5] == "-" {
-			var e error
-			a, e = fixture.Floats(r[3], ",")
-			require(b, e == nil, "%v", e)
-			break
-		}
-	}
-	require(b, a != nil, "no good row: %s", name)
+	rows := fixtureRows(b, "cases.tsv")
+	row := rows[slices.IndexFunc(rows, func(r []string) bool { return r[0] == name && r[5] == "-" })]
+	a, e := fixture.Floats(row[3], ",")
+	require(b, e == nil, "%v", e)
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		v, e := fn(a)
