@@ -83,13 +83,15 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := readDocFile(t, "../docs/go.md")
-	names := []string{"ArcFromChordRise", "ArcFromRadiusAngle", "PitchAngle", "PitchFromAngle", "SlopeFactor",
+	names := []string{
+		"ArcFromChordRise", "ArcFromRadiusAngle", "PitchAngle", "PitchFromAngle", "SlopeFactor",
 		"RafterLength", "NewPolygonProps", "PolygonVolumeUnderPlane", "PolygonWithHolesProps", "NewRampLayout",
 		"NewRampCheck", "NewCurvedRampSlopes", "ResultantSlope", "NewHipValley", "HipValleyAtCorner",
 		"RoofSurfaceArea", "GableEndArea", "NewShadowAngles", "OverhangShade", "OverhangProjection", "FinShade",
 		"FiniteOverhangShade", "NewStairLayout", "NewStairCheck", "NewSpiralStairLayout", "PrismoidalVolume",
 		"AverageEndAreaVolume", "FrustumVolume", "ConeFrustumVolume", "SphericalCapVolume", "GridVolume",
-		"TruncatedPrismVolume"}
+		"TruncatedPrismVolume",
+	}
 	if len(names) != 32 {
 		t.Fatalf("name count %d", len(names))
 	}
