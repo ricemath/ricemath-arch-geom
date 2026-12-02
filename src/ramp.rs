@@ -59,7 +59,33 @@ pub struct CurvedRampSlopes<T> {
 }
 
 /// Returns the running slopes and centreline length of a curved ramp.
-pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T) -> Result<CurvedRampSlopes<T>, Error> {
+///
+/// # Usage
+///
+/// `rise`, `turn`, `centre_radius` and `width` are finite and positive. `turn` is in radians,
+/// and `width` must be less than twice `centre_radius`. The caller chooses all slope limits.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` with the invalid argument name, or `NotFinite` if a result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::ramp::curved_ramp_slopes;
+/// let slopes = curved_ramp_slopes(2.0_f64, 1.0, 3.0, 2.0).unwrap();
+/// assert!(slopes.inner > slopes.centre && slopes.centre > slopes.outer);
+/// ```
+///
+/// # See also
+///
+/// [`resultant_slope`] combines perpendicular running and cross slopes.
+pub fn curved_ramp_slopes<T: Float>(
+    rise: T,
+    turn: T,
+    centre_radius: T,
+    width: T,
+) -> Result<CurvedRampSlopes<T>, Error> {
     check_positive("rise", rise)?;
     check_positive("turn", turn)?;
     check_positive("centre_radius", centre_radius)?;
@@ -79,6 +105,26 @@ pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T
 }
 
 /// Returns the resultant of perpendicular running and cross slopes.
+///
+/// # Usage
+///
+/// Use for the steepest slope of `z = running * x + cross * y`. Both slopes may be signed,
+/// but must be finite. No limit is built in.
+///
+/// # Errors
+///
+/// Returns `InvalidInput` for a nonfinite input and `NotFinite` if the result overflows.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::ramp::resultant_slope;
+/// assert_eq!(resultant_slope(3.0_f64, 4.0).unwrap(), 5.0);
+/// ```
+///
+/// # See also
+///
+/// [`curved_ramp_slopes`] computes running slopes at radii along a curved ramp.
 pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error> {
     check_finite("running", running)?;
     check_finite("cross", cross)?;
