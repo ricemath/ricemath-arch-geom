@@ -268,8 +268,8 @@ pub struct FiniteOverhang<T> {
 /// `y=height+gap` from `x=-left` to `width+right`.
 /// Depth d shifts `d*tan(vertical_angle)` down and `d*tan(horizontal_angle)`
 /// toward negative x. Integrate the piecewise linear height exactly by trapezoids.
-/// Lengths are finite: projection, width, height > 0; gap and extensions >= 0.
-/// Vertical angle is in `[0, pi/2)`; horizontal angle is in `(-pi/2, pi/2)`.
+/// Finite lengths: projection, width, height > 0; gap and extensions >= 0.
+/// Angles: vertical `[0, pi/2)`, horizontal `(-pi/2, pi/2)`.
 /// # Errors
 /// Returns `InvalidInput` in order: projection, width, height, gap, left, right,
 /// vertical angle, horizontal angle; `NotFinite` for intermediate overflow.
