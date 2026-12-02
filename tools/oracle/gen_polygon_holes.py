@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import argparse
+import importlib
+import importlib.metadata
 import math
 import pathlib
 import platform
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+# Oracle packages are supplied by the separate, owner-approved oracle environment.
+mp = importlib.import_module("mpmath")
 
 
 def ring(points: list, cast: type, *, local: bool) -> tuple:
@@ -46,7 +49,7 @@ def cases() -> list:
     ell = [(0, 0), (100, 0), (100, 40), (40, 40), (40, 100), (0, 100)]
     hexagon = [(0, 0), (2048, 0), (3072, 1024), (2048, 2048), (0, 2048), (-1024, 1024)]
     moved = [[(x + 3e9, y + 3e9) for x, y in r]
-             for r in [hexagon, rectangle(256, 256, 512, 512)]]
+             for r in (hexagon, rectangle(256, 256, 512, 512))]
     return [("square", [square, hole]),
             ("ell", [ell, rectangle(10, 10, 10, 10), rectangle(10, 60, 10, 20)]),
             ("cw_hole", [square, hole[::-1]]), ("moved_hexagon", moved),
@@ -82,7 +85,7 @@ def write(dtype: type, date: str, target: pathlib.Path) -> None:
         rows.append([f"bad{i}", args, "0", error, "nan", "nan", "nan", "-"])
     header = [f"# gen_polygon_holes.py 1.0; date {date}; Python {platform.python_version()}",
               (f"# mpmath {mp.__version__}; numpy {np.__version__}; "
-               f"scipy {scipy.__version__}; precision 60"),
+               f"scipy {importlib.metadata.version('scipy')}; precision 60"),
               "# O: mp origin; mirror: local typed; X: float64 origin; drop if error >1e-6*scale.",
               "# Bound: abs(y-o) <= k*eps*scale; k: power of two >=4*mirror error, minimum 16.",
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"]
@@ -93,10 +96,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 60
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
-    with np.errstate(all="ignore"):
+    with mp.workdps(60), np.errstate(all="ignore"):
         write(np.float64, args.date, target / "polygon_holes.tsv")
         write(np.float32, args.date, target / "polygon_holes_f32.tsv")
 if __name__ == "__main__":
