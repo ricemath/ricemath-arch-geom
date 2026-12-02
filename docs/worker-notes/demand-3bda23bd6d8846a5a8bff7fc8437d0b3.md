@@ -8,3 +8,4 @@ Drafted the API guide, including detail layout, units, all 24 named functions an
 Focused checks: empty expected block failed; changing 13 to 14 failed with diff; restored run matched both static and shared output. C lint v1 flags passed for the example.
 Full tools/gate.sh exit 1; elapsed 12.52 seconds.
 Full gate found clang-tidy requires braces around if bodies; added braces (example remains below 60 lines). Simulated no-cc branch printed the required skip and GATE GREEN.
+Compared named core functions with the scope baseline: no signature, error or behavior change found; later added functions remain outside this documentation scope. Release-text diffs contain only the requested additions and PLAN removal.
