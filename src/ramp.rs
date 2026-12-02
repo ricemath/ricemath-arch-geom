@@ -11,7 +11,8 @@
 //! max_run_rise), 1)`, `run_rise = total_rise / n`, `run_length = run_rise / max_slope`,
 //! `slope_length = hypot(run_length, run_rise)`, `total_length = n * run_length + (n - 1) *
 //! landing`, `angle = atan(max_slope)`. The check is `rise / run <= max_slope` and
-//! `rise <= max_run_rise`.
+//! `rise <= max_run_rise`. Curved ramps use slope `rise / (radius * turn)` at
+//! each radius, and their centreline length is `hypot(centre_radius * turn, rise)`.
 
 use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
