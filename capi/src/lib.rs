@@ -894,7 +894,7 @@ macro_rules! ok {
                     for riser in [175.0, 190.0] {
                         let mut out = MaybeUninit::uninit();
                         // SAFETY: limits and output are separate aligned live objects.
-                        assert_eq!(unsafe { $sc(riser, 280.0, &raw const LIM, out.as_mut_ptr(), null_mut()) }, 0);
+                        assert_eq!(unsafe { $sc(riser, 280.0, core::ptr::from_ref(&LIM), out.as_mut_ptr(), null_mut()) }, 0);
                         // SAFETY: success initialized the result.
                         let actual = unsafe { out.assume_init() };
                         let expected = stair::stair_check(riser, 280.0, &limits).unwrap();
@@ -916,7 +916,7 @@ macro_rules! ok {
                     let flight = RmArchgeomStairLayoutResult::from(stair::stair_layout::<$t>(1.0, 1.0, 1.0).unwrap());
                     bad!($sl, (1e9, 1.0, 1.0), flight, 513);
                     let check = RmArchgeomStairCheckResult { riser_ok: 7, tread_ok: 7, step_sum_ok: 7, all_ok: 7 };
-                    bad!($sc, (0.0, 280.0, &raw const LIM), check, 257);
+                    bad!($sc, (0.0, 280.0, core::ptr::from_ref(&LIM)), check, 257);
                     let invalid = RmArchgeomStairLimits { riser_min: 2.0, riser_max: 1.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 };
                     bad!($sc, (1.0, 2.0, &raw const invalid), check, 769);
                     let ramp = RmArchgeomRampLayoutResult::from(ramp::ramp_layout::<$t>(1.0, 1.0, 1.0, 0.0).unwrap());
@@ -936,7 +936,7 @@ macro_rules! ok {
                     // SAFETY: null arguments are rejected before access; limits is a live object.
                     unsafe {
                         assert_eq!($sc(1.0, 2.0, core::ptr::null(), null_mut(), null_mut()), 771);
-                        assert_eq!($sc(1.0, 2.0, &raw const LIM, null_mut(), null_mut()), 1027);
+                        assert_eq!($sc(1.0, 2.0, core::ptr::from_ref(&LIM), null_mut(), null_mut()), 1027);
                     }
                     for n in [0, 3] { bad!($pp, (core::ptr::null(), n), polygon, 259); }
                     for null_detail in [false, true] {
