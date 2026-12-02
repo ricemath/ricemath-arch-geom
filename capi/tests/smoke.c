@@ -32,25 +32,17 @@ static int near(double actual, double expected, double tolerance)
     return isfinite(actual) && fabs(actual - expected) <= tolerance * fabs(expected);
 }
 
+/* Compare bytes deliberately: error paths must leave caller storage untouched. */
+static int same_bytes(const void *actual, const void *expected, size_t size)
+{
+    return memcmp(actual, expected, size) == 0;
+}
+
 /* Given either precision, when called, then layouts and geometry match the ABI. */
 #define PRECISION(T, S, EPS, HUGE_VALUE) \
-static void precision##S(void) \
+static void layouts##S(void) \
 { \
     const size_t s = sizeof(T); \
-    T out = 42, other = 0; \
-    const T vertices[] = {0, 0, 4, 0, 0, 3}; \
-    const T reversed[] = {0, 0, 0, 3, 4, 0}; \
-    rm_archgeom_hip_valley_result##S hip = {0}; \
-    rm_archgeom_arc_segment##S arc = {0}, roundtrip = {0}; \
-    rm_archgeom_stair_layout_result##S stair = {0}; \
-    rm_archgeom_stair_limits##S limits = {120, 185, 255, 330, 560, 680}; \
-    rm_archgeom_stair_check_result stair_flags = {7, 7, 7, 7}; \
-    const rm_archgeom_stair_check_result stair_marker = {7, 7, 7, 7}; \
-    rm_archgeom_ramp_layout_result##S ramp = {0}; \
-    rm_archgeom_ramp_check_result ramp_flags = {0}; \
-    rm_archgeom_polygon_props_result##S polygon = {0}; \
-    rm_archgeom_polygon_props_result##S polygon_marker; \
-    rm_archgeom_shadow_angles_result##S shadow = {0}; \
     SIZE(rm_archgeom_hip_valley_result##S, 5 * s); \
     OFFSET(rm_archgeom_hip_valley_result##S, plan_length, 0); \
     OFFSET(rm_archgeom_hip_valley_result##S, length, s); \
@@ -96,6 +88,19 @@ static void precision##S(void) \
     OFFSET(rm_archgeom_shadow_angles_result##S, horizontal, 0); \
     OFFSET(rm_archgeom_shadow_angles_result##S, vertical, s); \
     OFFSET(rm_archgeom_shadow_angles_result##S, facing, 2 * s); \
+} \
+static void values##S(void) \
+{ \
+    T out = 42; \
+    const T vertices[] = {0, 0, 4, 0, 0, 3}; \
+    const T reversed[] = {0, 0, 0, 3, 4, 0}; \
+    rm_archgeom_stair_layout_result##S stair = {0}; \
+    const rm_archgeom_stair_limits##S limits = {120, 185, 255, 330, 560, 680}; \
+    rm_archgeom_stair_check_result stair_flags = {0}; \
+    rm_archgeom_ramp_layout_result##S ramp = {0}; \
+    rm_archgeom_ramp_check_result ramp_flags = {0}; \
+    rm_archgeom_polygon_props_result##S polygon = {0}; \
+    rm_archgeom_shadow_angles_result##S shadow = {0}; \
     CHECK(rm_archgeom_prismoidal_volume##S(4, 4, 4, 3, &out, NULL) == 0); \
     CHECK(out == 12); \
     CHECK(rm_archgeom_average_end_area_volume##S(10, 16, 20, &out, NULL) == 0); \
@@ -139,6 +144,14 @@ static void precision##S(void) \
     CHECK(shadow.facing == 1); \
     CHECK(rm_archgeom_fin_shade##S(1, 0, 1, 0, &out, NULL) == 0); \
     CHECK(out == 0); \
+} \
+static void relations##S(void) \
+{ \
+    T out = 0; \
+    T other = 0; \
+    rm_archgeom_hip_valley_result##S hip = {0}; \
+    rm_archgeom_arc_segment##S arc = {0}; \
+    rm_archgeom_arc_segment##S roundtrip = {0}; \
     CHECK(rm_archgeom_slope_factor##S((T)0.75, &out, NULL) == 0); \
     CHECK(near((double)out, 1.25, EPS)); \
     CHECK(rm_archgeom_rafter_length##S(12, (T)0.75, &out, NULL) == 0); \
@@ -160,6 +173,15 @@ static void precision##S(void) \
     CHECK(rm_archgeom_overhang_projection##S((T)0.25, 2, (T)0.75, (T)0.5, &other, NULL) == 0); \
     CHECK(rm_archgeom_overhang_shade##S(other, (T)0.25, 2, (T)0.75, &out, NULL) == 0); \
     CHECK(near((double)out, 0.5, EPS)); \
+} \
+static void errors##S(void) \
+{ \
+    T out; \
+    rm_archgeom_stair_limits##S limits = {120, 185, 255, 330, 560, 680}; \
+    rm_archgeom_stair_check_result stair_flags; \
+    const rm_archgeom_stair_check_result stair_marker = {7, 7, 7, 7}; \
+    rm_archgeom_polygon_props_result##S polygon; \
+    rm_archgeom_polygon_props_result##S polygon_marker; \
     out = 42; \
     CHECK(rm_archgeom_pitch_angle##S(-1, 1, &out, NULL) == 257); \
     CHECK(out == 42); \
@@ -167,17 +189,24 @@ static void precision##S(void) \
     limits.riser_max = 100; \
     stair_flags = stair_marker; \
     CHECK(rm_archgeom_stair_check##S(190, 280, &limits, &stair_flags, NULL) == at(1, 2)); \
-    CHECK(memcmp(&stair_flags, &stair_marker, sizeof stair_flags) == 0); \
+    CHECK(same_bytes(&stair_flags, &stair_marker, sizeof stair_flags)); \
     CHECK(rm_archgeom_stair_check##S(190, 280, NULL, &stair_flags, NULL) == at(3, 2)); \
-    CHECK(memcmp(&stair_flags, &stair_marker, sizeof stair_flags) == 0); \
+    CHECK(same_bytes(&stair_flags, &stair_marker, sizeof stair_flags)); \
     memset(&polygon, 0x5a, sizeof polygon); \
     memcpy(&polygon_marker, &polygon, sizeof polygon); \
     CHECK(rm_archgeom_polygon_props##S(NULL, 3, &polygon, NULL) == at(3, 0)); \
-    CHECK(memcmp(&polygon, &polygon_marker, sizeof polygon) == 0); \
+    CHECK(same_bytes(&polygon, &polygon_marker, sizeof polygon)); \
     CHECK(rm_archgeom_pitch_angle##S(1, 1, NULL, NULL) == at(3, 2)); \
     CHECK(out == 42); \
     CHECK(rm_archgeom_gable_end_area##S(HUGE_VALUE, 1, &out, NULL) == 2); \
     CHECK(out == 42); \
+} \
+static void precision##S(void) \
+{ \
+    layouts##S(); \
+    values##S(); \
+    relations##S(); \
+    errors##S(); \
 }
 
 PRECISION(double, , 1e-12, 1e200)
@@ -213,7 +242,7 @@ static void details(void)
     CHECK(strcmp(d.field, "vertices") == 0);
     CHECK(strcmp(d.reason, "the pointer is null") == 0);
     CHECK(rm_archgeom_pitch_angle(6, 12, &out, &d) == 0);
-    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+    CHECK(same_bytes(&d, &zero, sizeof d));
 }
 
 static void fixed_exports(void)
