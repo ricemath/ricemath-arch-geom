@@ -1,0 +1,122 @@
+package archgeom
+
+// PolygonProps holds shoelace area, signed area, boundary length, and centroid.
+// Areas use squared length units; Perimeter, Cx, Cy use length units. Constructors report errors.
+type (
+	PolygonProps[T Float] struct{ Area, SignedArea, Perimeter, Cx, Cy T }
+	polygonSums[T Float]  struct {
+		cross, mx, my, perimeter T
+		origin                   [2]T
+	}
+)
+
+func finiteFields[T Float](values ...T) error {
+	for _, v := range values {
+		if !isFinite(v) {
+			return &NotFiniteError{}
+		}
+	}
+	return nil
+}
+
+func shoelace[T Float](v [][2]T, name string) (polygonSums[T], error) {
+	var s polygonSums[T]
+	if len(v) < 3 {
+		return s, &InvalidInputError{Name: name, Reason: "needs at least 3 vertices"}
+	}
+	for _, p := range v {
+		for _, x := range p {
+			if e := checkFinite(name, x); e != nil {
+				return s, e
+			}
+		}
+	}
+	s.origin = v[0]
+	ox, oy := s.origin[0], s.origin[1]
+	for i, p := range v {
+		q := v[(i+1)%len(v)]
+		ax, ay, bx, by := p[0]-ox, p[1]-oy, q[0]-ox, q[1]-oy
+		c := T(ax*by) - T(bx*ay)
+		s.cross, s.mx, s.my, s.perimeter = s.cross+c, s.mx+T((ax+bx)*c), s.my+T((ay+by)*c), s.perimeter+hypot(q[0]-p[0], q[1]-p[1])
+	}
+	if s.cross == 0 {
+		return s, &InvalidInputError{Name: name, Reason: "has zero area"}
+	}
+	return s, nil
+}
+
+// NewPolygonProps gives signed area=s2/2 and centroid=o+(sx,sy)/(3*s2) from local shoelace sums; areas use squared units, other fields length units.
+// InvalidInputError names vertices for fewer than three, nonfinite, or zero-area vertices; NotFiniteError reports overflow. Self-crossings are not checked.
+func NewPolygonProps[T Float](vertices [][2]T) (PolygonProps[T], error) {
+	s, e := shoelace(vertices, "vertices")
+	if e != nil {
+		return PolygonProps[T]{}, e
+	}
+	signed, d := s.cross*T(.5), 3*s.cross
+	p := PolygonProps[T]{abs(signed), signed, s.perimeter, s.origin[0] + s.mx/d, s.origin[1] + s.my/d}
+	return p, finiteFields(p.Area, p.SignedArea, p.Perimeter, p.Cx, p.Cy)
+}
+
+// PolygonVolumeUnderPlane gives area*z(centroid), z=z0+gx*x+gy*y, in cubic length units; z0 is a length, gx and gy dimensionless.
+// InvalidInputError checks vertices, then finite z0, gx, gy in order; NotFiniteError reports overflow.
+func PolygonVolumeUnderPlane[T Float](vertices [][2]T, z0 T, gx T, gy T) (T, error) {
+	s, e := shoelace(vertices, "vertices")
+	if e != nil {
+		return 0, e
+	}
+	for i, v := range [3]T{z0, gx, gy} {
+		if e := checkFinite([3]string{"z0", "gx", "gy"}[i], v); e != nil {
+			return 0, e
+		}
+	}
+	d := 3 * s.cross
+	z := T(T(z0+T(gx*s.origin[0]))+T(gy*s.origin[1])) + T(T(gx*(s.mx/d))+T(gy*(s.my/d)))
+	return finite(abs(s.cross*T(.5)) * z)
+}
+
+func ringMoments[T Float](s polygonSums[T], o [2]T) (area, mx, my T, e error) {
+	area = abs(s.cross * T(.5))
+	d := 3 * s.cross
+	dx, dy := T(s.origin[0]-o[0])+s.mx/d, T(s.origin[1]-o[1])+s.my/d
+	mx, my = area*dx, area*dy
+	e = finiteFields(area, d, s.mx, s.my, dx, dy, mx, my, s.perimeter)
+	return
+}
+
+// PolygonWithHolesProps subtracts absolute hole areas and moments: centroid=o+netMoment/netArea; signed area follows outer orientation, perimeter sums rings.
+// Areas use squared units, other fields length units. InvalidInputError names outer or holes for bad rings, or holes for nonpositive net area; NotFiniteError reports overflow.
+// Containment and intersections are not checked; either orientation and repeated closing vertices are accepted.
+func PolygonWithHolesProps[T Float](outer [][2]T, holes [][][2]T) (PolygonProps[T], error) {
+	s, e := shoelace(outer, "outer")
+	if e != nil {
+		return PolygonProps[T]{}, e
+	}
+	area, mx, my, e := ringMoments(s, s.origin)
+	if e != nil {
+		return PolygonProps[T]{}, e
+	}
+	perimeter := s.perimeter
+	for _, hole := range holes {
+		r, e := shoelace(hole, "holes")
+		if e != nil {
+			return PolygonProps[T]{}, e
+		}
+		a, x, y, e := ringMoments(r, s.origin)
+		if e != nil {
+			return PolygonProps[T]{}, e
+		}
+		area, mx, my, perimeter = area-a, mx-x, my-y, perimeter+r.perimeter
+		if e := finiteFields(area, mx, my, perimeter); e != nil {
+			return PolygonProps[T]{}, e
+		}
+	}
+	if area <= 0 {
+		return PolygonProps[T]{}, &InvalidInputError{Name: "holes", Reason: "net area must be greater than 0"}
+	}
+	signed := area
+	if s.cross < 0 {
+		signed = -area
+	}
+	p := PolygonProps[T]{area, signed, perimeter, s.origin[0] + mx/area, s.origin[1] + my/area}
+	return p, finiteFields(p.Cx, p.Cy)
+}
