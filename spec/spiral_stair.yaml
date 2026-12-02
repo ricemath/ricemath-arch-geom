@@ -1,0 +1,26 @@
+name: spiral_stair
+module: stair
+status: implemented
+row: ARCHGEOM-SPIRAL-STAIR-LAYOUT
+items: [spiral_stair_layout, SpiralStairLayout]
+signatures: |
+  pub fn spiral_stair_layout<T: Float>(total_rise: T, max_riser: T, turn: T, walkline_radius: T) -> Result<SpiralStairLayout<T>, Error>
+summary: "spiral stair layout on the walking line: equal risers, tread angle, walkline tread, rise per turn"
+fixture: ../data/spiral_stair.tsv spiral_stair_layout
+formula: "n=ceil(total_rise/max_riser).max(1); riser=total_rise/n; treads=n-1; tread_angle=turn/treads; walkline_tread=walkline_radius*tread_angle; walkline_angle=atan2(riser,walkline_tread); rise_per_turn=riser*(TAU/tread_angle)"
+range_note: "total_rise, max_riser, turn and walkline_radius finite and positive; one riser gives InvalidInput naming max_riser; nonfinite results give NotFinite"
+citations:
+  - source: "Elementary arc and rise geometry of equal steps around a turn; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form of the documented order; target-type numpy mirror measures k"
+    test: tests/spiral_stair.rs
+  - route: X
+    what: "numpy float64 walk of 10^4 chords per tread and a plain step loop for the height of one turn; both type fixtures replayed"
+    test: tests/spiral_stair.rs
+  - route: P
+    what: "risers equal stair_layout; treads times tread angle equals the turn; walkline tread scales with radius; rise per turn equals riser times treads at a full turn; input errors"
+    test: tests/spiral_stair.rs
+types: [f32, f64]
