@@ -2,8 +2,7 @@ package archgeom
 
 import "math"
 
-// PitchAngle returns atan2(rise, run) in radians; lengths share one unit.
-// InvalidInputError names rise unless finite and nonnegative, or run unless finite and positive.
+// PitchAngle returns atan2(rise, run) in radians for lengths in one unit. InvalidInputError names rise unless finite and nonnegative, or run unless finite and positive.
 func PitchAngle[T Float](rise T, run T) (T, error) {
 	if e := checkNonnegative("rise", rise); e != nil {
 		return 0, e
@@ -14,9 +13,8 @@ func PitchAngle[T Float](rise T, run T) (T, error) {
 	return atan2(rise, run), nil
 }
 
-// PitchFromAngle returns the unitless rise/run = tan(angle), with angle in radians.
-// InvalidInputError names angle unless finite and in [0, pi/2) of T;
-// NotFiniteError reports a result that overflows T.
+// PitchFromAngle returns unitless tan(angle) for radians in [0, pi/2) of T.
+// InvalidInputError names an invalid angle; NotFiniteError reports result overflow.
 func PitchFromAngle[T Float](angle T) (T, error) {
 	if e := checkFinite("angle", angle); e != nil {
 		return 0, e
@@ -27,9 +25,8 @@ func PitchFromAngle[T Float](angle T) (T, error) {
 	return finite(tan(angle))
 }
 
-// SlopeFactor returns hypot(1, pitch) = sqrt(1+pitch²), a unitless length ratio.
-// InvalidInputError names pitch unless finite and nonnegative;
-// NotFiniteError reports a result that overflows T.
+// SlopeFactor returns unitless hypot(1, pitch) = sqrt(1+pitch²). InvalidInputError
+// names pitch unless finite and nonnegative; NotFiniteError reports result overflow.
 func SlopeFactor[T Float](pitch T) (T, error) {
 	if e := checkNonnegative("pitch", pitch); e != nil {
 		return 0, e
@@ -37,9 +34,9 @@ func SlopeFactor[T Float](pitch T) (T, error) {
 	return finite(hypot(T(1), pitch))
 }
 
-// RafterLength returns run*hypot(1, pitch), in the length unit of run.
-// InvalidInputError names run unless finite and positive, then pitch unless
-// finite and nonnegative. NotFiniteError reports a result that overflows T.
+// RafterLength returns run*hypot(1, pitch), in run units. InvalidInputError names
+// run unless finite and positive, then pitch unless finite and nonnegative.
+// NotFiniteError reports result overflow.
 func RafterLength[T Float](run T, pitch T) (T, error) {
 	if e := checkPositive("run", run); e != nil {
 		return 0, e
