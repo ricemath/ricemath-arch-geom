@@ -6,3 +6,4 @@ Progress: read Rust volume methods and tests; graph index is empty, so source re
 - 2026-12-02T19:37:21Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-4e140158f5ca4618acc6f5dee8edac24.md.
 Progress: added all requested replay and Rust property ports plus the 32-function coverage map; running tests before implementation.
 Progress: confirmed missing-function failure, implemented seven ports with explicit product rounding, and started focused race tests.
+Progress: linter flagged dynamic Rust source paths; normalized those paths without adding any lint exception. Full gate is running.
