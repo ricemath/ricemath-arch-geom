@@ -267,15 +267,15 @@ pub struct FiniteOverhang<T> {
 /// # Usage
 /// Window coordinates seen from outside are `[0, width]` by `[0, height]`.
 /// The plate lies at `y = height + gap`, from `x = -left` to `width + right`.
-/// A point at depth d casts its shadow d*tan(vertical_angle) lower and
-/// d*tan(horizontal_angle) toward negative x. At each x, the shaded height is
+/// Depth d casts its shadow `d*tan(vertical_angle)` lower and
+/// `d*tan(horizontal_angle)` toward negative x. At each x, the shaded height is
 /// piecewise linear. Exact trapezoids between its breakpoints give the area.
 /// Projection, width and height are positive; gap and extensions are nonnegative.
 /// Vertical angle is in `[0, pi/2)`; horizontal angle is in `(-pi/2, pi/2)`.
 ///
 /// # Errors
 /// Returns `InvalidInput` for the first invalid input in the order projection,
-/// width, height, gap, left, right, vertical_angle, horizontal_angle;
+/// width, height, gap, left, right, `vertical_angle`, `horizontal_angle`;
 /// returns `NotFinite` if an intermediate overflows.
 ///
 /// # Examples
