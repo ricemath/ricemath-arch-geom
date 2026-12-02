@@ -153,5 +153,7 @@ func binary[T Float](f func(T, T) (T, error)) func([]T) ([]T, error) {
 
 func replayAssert(t *testing.T, ok bool, detail string) {
 	t.Helper()
-	replayAssert(t, !(!ok), fmt.Sprint(detail))
+	if !ok {
+		t.Fatal(detail)
+	}
 }
