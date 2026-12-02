@@ -68,11 +68,11 @@ def generate(dtype: type, date: str) -> None:
         for total, max_riser, radius in ((3.0, 1.0, 1.0), (2.5, 0.75, 0.5), (4.0, 0.5, 2.0)):
             cases.append([total, max_riser, turn, radius])
     for case, args in enumerate(cases):
-        args = [float(dtype(v)) for v in args]
-        exact = oracle(args)
-        rounded, xs = mirror(args, dtype), route_x(args)
-        for index, (o, y, x) in enumerate(zip(exact, rounded, xs, strict=True)):
-            o = mp.mpf(o)
+        rounded_args = [float(dtype(v)) for v in args]
+        exact = oracle(rounded_args)
+        rounded, xs = mirror(rounded_args, dtype), route_x(rounded_args)
+        for index, (oracle_value, y, x) in enumerate(zip(exact, rounded, xs, strict=True)):
+            o = mp.mpf(oracle_value)
             scale = abs(float(o)) or 1.0
             error = float(abs(mp.mpf(float(y)) - o) / (mp.mpf(eps) * scale))
             if abs(float(o) - x) > 1e-6 * scale:
@@ -80,7 +80,7 @@ def generate(dtype: type, date: str) -> None:
             largest = max(largest, abs(o - mp.mpf(x)) / scale)
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             rows.append(["spiral_stair_layout", "-", f"c{case}",
-                         ",".join(map(repr, args)), index, "-", float(o), scale, k, x])
+                         ",".join(map(repr, rounded_args)), index, "-", float(o), scale, k, x])
     errors = [([0, 1, 1, 1], "InvalidInput:total_rise"),
               ([1, 0, 1, 1], "InvalidInput:max_riser"),
               ([1, 1, 0, 1], "InvalidInput:turn"),
