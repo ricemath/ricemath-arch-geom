@@ -827,7 +827,7 @@ mod tests {
     }
 
     #[rustfmt::skip]
-macro_rules! ok {
+    macro_rules! ok {
         ($fun:ident, ($($arg:expr),*), $core:expr, ($($float:ident),*), ($($count:ident),*)) => {
             let mut out = MaybeUninit::uninit();
             // SAFETY: inputs are live, aligned objects and output is exclusive storage.
