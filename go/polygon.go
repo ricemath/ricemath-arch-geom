@@ -45,10 +45,8 @@ func shoelace[T Float](v [][2]T, name string) (polygonSums[T], error) {
 	return s, nil
 }
 
-// NewPolygonProps uses local shoelace sums: signed area=s2/2, centroid=o+(sx,sy)/(3*s2).
-// Areas use squared length units; perimeter and centroid use length units. InvalidInputError
-// names vertices for fewer than three, nonfinite, or zero-area vertices; NotFiniteError reports overflow.
-// Either orientation and repeated closure are accepted; self-crossings are not checked.
+// NewPolygonProps gives signed area=s2/2 and centroid=o+(sx,sy)/(3*s2) from local shoelace sums; areas use squared units, other fields length units.
+// InvalidInputError names vertices for fewer than three, nonfinite, or zero-area vertices; NotFiniteError reports overflow. Self-crossings are not checked.
 func NewPolygonProps[T Float](vertices [][2]T) (PolygonProps[T], error) {
 	s, e := shoelace(vertices, "vertices")
 	if e != nil {
@@ -59,9 +57,8 @@ func NewPolygonProps[T Float](vertices [][2]T) (PolygonProps[T], error) {
 	return p, finiteFields(p.Area, p.SignedArea, p.Perimeter, p.Cx, p.Cy)
 }
 
-// PolygonVolumeUnderPlane returns area*z(centroid), z=z0+gx*x+gy*y, in cubic length units.
-// z0 is a length; gx and gy are dimensionless. InvalidInputError checks vertices as in
-// NewPolygonProps, then finite z0, gx, gy in order. NotFiniteError reports result overflow.
+// PolygonVolumeUnderPlane gives area*z(centroid), z=z0+gx*x+gy*y, in cubic length units; z0 is a length, gx and gy dimensionless.
+// InvalidInputError checks vertices, then finite z0, gx, gy in order; NotFiniteError reports overflow.
 func PolygonVolumeUnderPlane[T Float](vertices [][2]T, z0 T, gx T, gy T) (T, error) {
 	s, e := shoelace(vertices, "vertices")
 	if e != nil {
@@ -86,11 +83,9 @@ func ringMoments[T Float](s polygonSums[T], o [2]T) (area, mx, my T, e error) {
 	return
 }
 
-// PolygonWithHolesProps subtracts absolute hole areas and moments from the outer ring;
-// centroid=o+netMoment/netArea, signed area follows outer orientation, perimeter sums all rings.
-// Areas use squared length units; other fields use length units. InvalidInputError names outer
-// or holes for bad rings, or holes for nonpositive net area; NotFiniteError reports overflow.
-// Rings may have either orientation. Containment and intersections are not checked.
+// PolygonWithHolesProps subtracts absolute hole areas and moments: centroid=o+netMoment/netArea; signed area follows outer orientation, perimeter sums rings.
+// Areas use squared units, other fields length units. InvalidInputError names outer or holes for bad rings, or holes for nonpositive net area; NotFiniteError reports overflow.
+// Containment and intersections are not checked; either orientation and repeated closing vertices are accepted.
 func PolygonWithHolesProps[T Float](outer [][2]T, holes [][][2]T) (PolygonProps[T], error) {
 	s, e := shoelace(outer, "outer")
 	if e != nil {
