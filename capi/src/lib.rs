@@ -704,6 +704,36 @@ mod tests {
         assert_eq!(version.to_bytes(), ricemath_arch_geom::VERSION.as_bytes());
     }
 
+    #[rustfmt::skip]
+macro_rules! ok {
+    ($fun:ident, ($($arg:expr),*), $core:expr, ($($float:ident),*), ($($count:ident),*)) => {
+        let mut out = MaybeUninit::uninit();
+        // SAFETY: inputs are live, aligned objects and output is exclusive storage.
+        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, 0);
+        // SAFETY: success initialized the result.
+        let actual = unsafe { out.assume_init() };
+        let expected = $core.unwrap();
+        $(assert_eq!(actual.$float.to_bits(), expected.$float.to_bits());)*
+        $(assert_eq!(actual.$count, expected.$count);)*
+    };
+}
+macro_rules! scalar {
+    ($fun:ident, ($($arg:expr),*), $core:expr) => {
+        let mut out = 42.0;
+        // SAFETY: input arrays are valid and output is aligned exclusive storage.
+        assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, 0);
+        assert_eq!(out.to_bits(), $core.unwrap().to_bits());
+    };
+}
+macro_rules! bad {
+    ($fun:ident, ($($arg:expr),*), $initial:expr, $code:expr) => {
+        let mut out = $initial;
+        let before = out;
+        // SAFETY: arrays/limits are valid; output is aligned exclusive storage.
+        assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, $code);
+        assert_eq!(out, before);
+    };
+}
     // Given either precision, when new C calls run, then bits, flags and errors match core.
     #[rustfmt::skip]
     macro_rules! remaining_tests {
@@ -716,23 +746,12 @@ mod tests {
                     tread_max: 330.0, step_sum_min: 560.0, step_sum_max: 680.0,
                 };
                 const TRI: [$t; 6] = [0.0, 0.0, 4.0, 0.0, 0.0, 3.0];
-                macro_rules! ok {
-                    ($fun:ident, ($($arg:expr),*), $core:expr, ($($float:ident),*), ($($count:ident),*)) => {
-                        let mut out = MaybeUninit::uninit();
-                        // SAFETY: inputs are live, aligned objects and output is exclusive storage.
-                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, 0);
-                        // SAFETY: success initialized the result.
-                        let actual = unsafe { out.assume_init() };
-                        let expected = $core.unwrap();
-                        $(assert_eq!(actual.$float.to_bits(), expected.$float.to_bits());)*
-                        $(assert_eq!(actual.$count, expected.$count);)*
-                    };
-                }
+
                 #[test]
                 fn parity() {
                     ok!($sl, (2800.0, 175.0, 280.0), stair::stair_layout::<$t>(2800.0, 175.0, 280.0), (riser, total_run, angle, nosing_line, step_sum), (risers, treads));
                     ok!($rl, (3.0, 0.75, 1.0, 2.0), ramp::ramp_layout::<$t>(3.0, 0.75, 1.0, 2.0), (run_rise, run_length, slope_length, total_length, angle), (runs));
-                    let vertices = [[0.0 as $t, 0.0], [4.0, 0.0], [0.0, 3.0]];
+                    let vertices: [[$t; 2]; 3] = [[0.0, 0.0], [4.0, 0.0], [0.0, 3.0]];
                     ok!($pp, (TRI.as_ptr(), 3), polygon::polygon_props(&vertices), (area, signed_area, perimeter, cx, cy), ());
                     for altitude in [0.5, -0.5] {
                         let mut out = MaybeUninit::uninit();
@@ -744,14 +763,7 @@ mod tests {
                         assert_eq!((actual.horizontal.to_bits(), actual.vertical.to_bits(), actual.facing),
                             (expected.horizontal.to_bits(), expected.vertical.to_bits(), i32::from(expected.facing)));
                     }
-                    macro_rules! scalar {
-                        ($fun:ident, ($($arg:expr),*), $core:expr) => {
-                            let mut out: $t = 42.0;
-                            // SAFETY: input arrays are valid and output is aligned exclusive storage.
-                            assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, 0);
-                            assert_eq!(out.to_bits(), $core.unwrap().to_bits());
-                        };
-                    }
+
                     scalar!($pv, (TRI.as_ptr(), 3, 2.0, 0.5, 0.25), polygon::polygon_volume_under_plane(&vertices, 2.0, 0.5, 0.25));
                     scalar!($os, (1.0, 0.25, 2.0, 0.75), shade::overhang_shade::<$t>(1.0, 0.25, 2.0, 0.75));
                     scalar!($op, (0.25, 2.0, 0.75, 0.5), shade::overhang_projection::<$t>(0.25, 2.0, 0.75, 0.5));
@@ -778,15 +790,7 @@ mod tests {
                 // Given invalid inputs, when called, then full codes return and outputs stay intact.
                 #[test]
                 fn errors() {
-                    macro_rules! bad {
-                        ($fun:ident, ($($arg:expr),*), $initial:expr, $code:expr) => {
-                            let mut out = $initial;
-                            let before = out;
-                            // SAFETY: arrays/limits are valid; output is aligned exclusive storage.
-                            assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, $code);
-                            assert_eq!(out, before);
-                        };
-                    }
+
                     let flight = RmArchgeomStairLayoutResult::from(stair::stair_layout::<$t>(1.0, 1.0, 1.0).unwrap());
                     bad!($sl, (1e9, 1.0, 1.0), flight, 513);
                     let check = RmArchgeomStairCheckResult { riser_ok: 7, tread_ok: 7, step_sum_ok: 7, all_ok: 7 };
