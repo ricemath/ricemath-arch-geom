@@ -79,7 +79,8 @@ def main() -> None:
         )
         path = ROOT / "tests" / "data" / f"curved_ramp{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
-        content = "\n".join([header, COLUMNS, *("\t".join(map(str, row)) for row in rows)]) + "\n"
+        table = "\n".join("\t".join(map(str, row)) for row in rows)
+        content = f"{header}\n{COLUMNS}\n{table}\n"
         path.write_text(content, encoding="utf-8")
 
 if __name__ == "__main__":
