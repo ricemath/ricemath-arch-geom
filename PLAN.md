@@ -116,6 +116,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | ARC-SEGMENT | `arc`: 2 functions, 1 struct | - |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: 24 functions in f64 and f32, stateless codes, error details, generated header, `no_std` static library, smoke, replay and thread tests, `docs/c-api.md` | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the seven
 rows without a dependency run in parallel without conflicts.
@@ -124,7 +125,7 @@ rows without a dependency run in parallel without conflicts.
 
 Winders and spiral stairs, stair headroom, cross slopes, polygons with holes, wall offsets, clipping and
 triangulation, roof corners at any plan angle and rafter cuts, finite overhangs and combined shading
-devices, shaded areas of windows, earthwork grids, units, the Python package, calculator pages, C ABI and
+devices, shaded areas of windows, earthwork grids, units, the Python package, calculator pages,
 WebAssembly, the platform matrix. Building-code limits stay out (owner decision D13): a later, separate
 crate may hold them after the legal check R4-7.
 

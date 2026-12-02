@@ -118,6 +118,12 @@ route S. Route X is numpy and math float64 (a coarse check); route P is property
 `shadow_angles`, and at most 1.582 for the other functions, in units of `EPSILON * scale` of each
 row. These are maxima over the fixture rows, not bounds for every input; counts and flags are exact.
 
+## C library
+
+The C library provides 24 functions in f64 and f32, with the bits of the Rust result,
+stateless codes and an optional caller-owned error detail struct.
+It uses `unsafe` only at the C boundary and is not published; see [docs/c-api.md](docs/c-api.md).
+
 ## Citations and licence
 
 The sources below are those that `spec/*.yaml` cites. No source text was read, so each has the read
