@@ -10,3 +10,4 @@ Progress: linter flagged dynamic Rust source paths; normalized those paths witho
 Progress: focused tests passed; added grid/prism validation-order and signed-volume edge cases. Gate hit read-only analyzer caches; rerun with caches under /tmp.
 Progress: all focused race tests and added edge cases pass; golangci-lint reports zero issues. Full gate rerun uses writable analyzer caches.
 Progress: gate Rust, C, formatting, Go analyzers, and full Go race tests pass; final cross-platform builds are running. Scope check shows only the two Go files and required worker notes.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN; all requested property ports and 138 fixture replays pass. No omissions, dependency changes, lint exceptions, or git writes.
