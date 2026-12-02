@@ -1,6 +1,6 @@
 //! C fixture replay and concurrent calls preserve core bits and caller-owned details.
 #![cfg(test)]
-use core::ptr;
+use core::{ffi::c_char, ptr};
 use ricemath_arch_geom::{Error, Float, arc, pitch, polygon, ramp, roof, shade, stair, volume};
 use ricemath_arch_geom_capi as c;
 
@@ -87,15 +87,27 @@ fn detail(marker: bool) -> c::RmArchgeomErrorDetail {
         index: if marker { 7 } else { 0 },
         expected_value: if marker { 7.0 } else { 0.0 },
         found_value: if marker { 7.0 } else { 0.0 },
-        field: [i8::from(marker); 32],
-        reason: [i8::from(marker); 128],
+        field: [c_char::from(marker); 32],
+        reason: [c_char::from(marker); 128],
     }
 }
-#[derive(Debug, PartialEq)]
+#[derive(Debug)]
 struct Call {
     code: i32,
     bits: Vec<u64>,
     detail: c::RmArchgeomErrorDetail,
+}
+impl PartialEq for Call {
+    fn eq(&self, other: &Self) -> bool {
+        self.code == other.code
+            && self.bits == other.bits
+            && same_detail(&self.detail, &other.detail)
+    }
+}
+fn same_detail(a: &c::RmArchgeomErrorDetail, b: &c::RmArchgeomErrorDetail) -> bool {
+    a == b
+        && a.expected_value.to_bits() == b.expected_value.to_bits()
+        && a.found_value.to_bits() == b.found_value.to_bits()
 }
 #[derive(Debug)]
 struct Evaluation {
@@ -140,7 +152,7 @@ fn evaluate<C: Bits, O: Bits + Marker>(
                 valid: error != "-"
                     && code == expected
                     && bits == marker
-                    && d == expected_detail
+                    && same_detail(&d, &expected_detail)
                     && null_code == expected
                     && fresh.bits() == marker,
                 call: Call {
@@ -153,7 +165,10 @@ fn evaluate<C: Bits, O: Bits + Marker>(
         }
     };
     Evaluation {
-        valid: error == "-" && code == expected && bits == expected_bits && d == expected_detail,
+        valid: error == "-"
+            && code == expected
+            && bits == expected_bits
+            && same_detail(&d, &expected_detail),
         call: Call {
             code,
             bits,
