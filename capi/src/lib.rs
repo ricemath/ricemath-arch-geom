@@ -129,7 +129,7 @@ pub extern "C" fn rm_archgeom_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_archgeom_version() -> *const c_char {
     static VERSION: [c_char; ricemath_arch_geom::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_arch_geom::VERSION.len() + 1];
-        let mut out = bytes.as_mut_slice();
+        let mut out: &mut [c_char] = &mut bytes;
         let mut input = ricemath_arch_geom::VERSION.as_bytes();
         while let (Some((dst, tail)), Some((src, rest))) =
             (out.split_first_mut(), input.split_first())
@@ -555,47 +555,36 @@ mod tests {
     // Given caller storage, when either precision fails or succeeds, then details are replaced.
     #[test]
     fn caller_owned_details() {
+        #[rustfmt::skip]
         macro_rules! check {
             ($pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {{
                 let mut out = 42.0;
                 let mut d = dirty_detail();
                 for null_detail in [false, true] {
-                    let ptr = if null_detail {
-                        core::ptr::null_mut()
-                    } else {
-                        &raw mut d
-                    };
+                    let ptr = if null_detail { core::ptr::null_mut() } else { &raw mut d };
                     // SAFETY: output and optional detail are separate aligned writable objects.
                     assert_eq!(unsafe { $pitch(-1.0, 1.0, &raw mut out, ptr) }, 257);
-                    if !null_detail {
-                        check_detail(&d, 257, "rise", "must be finite and not negative");
-                    }
+                    if !null_detail { check_detail(&d, 257, "rise", "must be finite and not negative"); }
                     d = dirty_detail();
                     // SAFETY: output and optional detail are separate aligned writable objects.
                     assert_eq!(unsafe { $cap(1.0, 3.0, &raw mut out, ptr) }, 513);
-                    if !null_detail {
-                        check_detail(&d, 513, "height", "must be in [0, 2 radius]");
-                    }
+                    if !null_detail { check_detail(&d, 513, "height", "must be in [0, 2 radius]"); }
                     d = dirty_detail();
                     // SAFETY: null output is rejected; optional detail is writable and aligned.
-                    assert_eq!(
-                        unsafe { $hip(1.0, 1.0, 1.0, core::ptr::null_mut(), ptr) },
-                        1027
-                    );
-                    if !null_detail {
-                        check_detail(&d, 1027, "out", "the pointer is null");
-                    }
+                    assert_eq!(unsafe { $hip(1.0, 1.0, 1.0, core::ptr::null_mut(), ptr) }, 1027);
+                    if !null_detail { check_detail(&d, 1027, "out", "the pointer is null"); }
                     d = dirty_detail();
                     // SAFETY: output and optional detail are separate aligned writable objects.
                     assert_eq!(unsafe { $gable($huge, 1.0, &raw mut out, ptr) }, 2);
-                    if !null_detail {
-                        check_detail(&d, 2, "", "");
-                    }
+                    if !null_detail { check_detail(&d, 2, "", ""); }
                     assert_eq!(out, 42.0);
+                    if !null_detail {
+                        // SAFETY: output and detail are separate aligned writable objects.
+                        assert_eq!(unsafe { $pitch(6.0, 12.0, &raw mut out, ptr) }, 0);
+                        check_detail(&d, 0, "", "");
+                        out = 42.0;
+                    }
                 }
-                // SAFETY: output and detail are separate aligned writable objects.
-                assert_eq!(unsafe { $pitch(6.0, 12.0, &raw mut out, &raw mut d) }, 0);
-                check_detail(&d, 0, "", "");
             }};
         }
         check!(
@@ -617,31 +606,17 @@ mod tests {
     #[test]
     fn detail_layout() {
         assert_eq!(size_of::<RmArchgeomErrorDetail>(), 208);
-        macro_rules! offsets { ($($f:ident),*) => { [$(offset_of!(RmArchgeomErrorDetail, $f)),*] }; }
-        assert_eq!(
-            offsets!(
-                code,
-                set,
-                expected,
-                found,
-                index,
-                expected_value,
-                found_value,
-                field,
-                reason
-            ),
-            [0, 4, 8, 16, 24, 32, 40, 48, 80]
-        );
-        assert_eq!(
-            [
-                RM_ARCHGEOM_DETAIL_EXPECTED,
-                RM_ARCHGEOM_DETAIL_FOUND,
-                RM_ARCHGEOM_DETAIL_INDEX,
-                RM_ARCHGEOM_DETAIL_EXPECTED_VALUE,
-                RM_ARCHGEOM_DETAIL_FOUND_VALUE
-            ],
-            [1, 2, 4, 8, 16]
-        );
+        #[rustfmt::skip]
+        macro_rules! check { () => {
+            assert_eq!([offset_of!(RmArchgeomErrorDetail, code), offset_of!(RmArchgeomErrorDetail, set),
+                offset_of!(RmArchgeomErrorDetail, expected), offset_of!(RmArchgeomErrorDetail, found),
+                offset_of!(RmArchgeomErrorDetail, index), offset_of!(RmArchgeomErrorDetail, expected_value),
+                offset_of!(RmArchgeomErrorDetail, found_value), offset_of!(RmArchgeomErrorDetail, field),
+                offset_of!(RmArchgeomErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+            assert_eq!([RM_ARCHGEOM_DETAIL_EXPECTED, RM_ARCHGEOM_DETAIL_FOUND, RM_ARCHGEOM_DETAIL_INDEX,
+                RM_ARCHGEOM_DETAIL_EXPECTED_VALUE, RM_ARCHGEOM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        }; }
+        check!();
     }
     // Given aliases and long UTF-8, when converted, then core names and complete characters remain.
     #[test]
@@ -658,19 +633,11 @@ mod tests {
         );
         check_detail(&fault_of(&e, &[&["x"]]).detail(), 1, "alias", "private");
         check_detail(&fault_of(&Error::NotFinite, &[]).detail(), 2, "", "");
+        let ascii = "1234567890123456789012345678901";
         for (text, expected) in [
-            (
-                "1234567890123456789012345678901",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "12345678901234567890123456789012",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "1234567890123456789012345678901234567890",
-                "1234567890123456789012345678901",
-            ),
+            (ascii, ascii),
+            ("12345678901234567890123456789012", ascii),
+            ("1234567890123456789012345678901234567890", ascii),
             (
                 "123456789012345678901234567890é",
                 "123456789012345678901234567890",
@@ -708,19 +675,11 @@ mod tests {
                 let code = unsafe {
                     match i {
                         0 => rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out, &raw mut d),
-                        1 => rm_archgeom_pitch_angle_f32(
-                            1.0,
-                            -1.0,
-                            core::ptr::null_mut(),
-                            &raw mut d,
-                        ),
+                        1 => rm_archgeom_pitch_angle(1.0, -1.0, &raw mut out, &raw mut d),
                         2 => rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out, &raw mut d),
-                        _ => rm_archgeom_gable_end_area_f32(
-                            1e30,
-                            1.0,
-                            core::ptr::null_mut(),
-                            &raw mut d,
-                        ),
+                        _ => {
+                            rm_archgeom_hip_valley(1.0, 1.0, 1.0, core::ptr::null_mut(), &raw mut d)
+                        }
                     }
                 };
                 (code, d)
@@ -729,7 +688,7 @@ mod tests {
         for (handle, (code, field)) in
             handles
                 .into_iter()
-                .zip([(257, "rise"), (771, "out"), (513, "height"), (771, "out")])
+                .zip([(257, "rise"), (513, "run"), (513, "height"), (1027, "out")])
         {
             let (actual, d) = handle.join().unwrap();
             assert_eq!(actual, code);
