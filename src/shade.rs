@@ -288,7 +288,11 @@ pub struct FiniteOverhang<T> {
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
 pub fn finite_overhang_shade<T: Float>(
-    overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T,
+    overhang: &FiniteOverhang<T>,
+    width: T,
+    height: T,
+    vertical_angle: T,
+    horizontal_angle: T,
 ) -> Result<T, Error> {
     check_positive("projection", overhang.projection)?;
     check_positive("width", width)?;
@@ -302,22 +306,40 @@ pub fn finite_overhang_shade<T: Float>(
     }
     check_finite("horizontal_angle", horizontal_angle)?;
     if horizontal_angle.abs() >= T::FRAC_PI_2 {
-        return Err(invalid("horizontal_angle", "must have absolute value less than pi/2"));
+        return Err(invalid(
+            "horizontal_angle",
+            "must have absolute value less than pi/2",
+        ));
     }
     let v = vertical_angle.tan();
     let reach = finite(overhang.projection * v)?;
-    if reach <= overhang.gap { return Ok(T::ZERO); }
+    if reach <= overhang.gap {
+        return Ok(T::ZERO);
+    }
     let t = horizontal_angle.tan().abs();
-    if t == T::ZERO { return Ok(clamp_fraction((reach - overhang.gap) / height)); }
-    let extension = if horizontal_angle > T::ZERO { overhang.right } else { overhang.left };
+    if t == T::ZERO {
+        return Ok(clamp_fraction((reach - overhang.gap) / height));
+    }
+    let extension = if horizontal_angle > T::ZERO {
+        overhang.right
+    } else {
+        overhang.left
+    };
     let span = finite(width + extension)?;
     let bottom = finite(overhang.gap + height)?;
     let lateral = finite(overhang.projection * t)?;
     let clip = |x: T| x.max(T::ZERO).min(width);
-    let mut points = [T::ZERO, width, clip(span - lateral),
-        clip(span - overhang.gap / v * t), clip(span - bottom / v * t)];
+    let mut points = [
+        T::ZERO,
+        width,
+        clip(span - lateral),
+        clip(span - overhang.gap / v * t),
+        clip(span - bottom / v * t),
+    ];
     points.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
-    let shaded = |x: T| clamp_fraction((overhang.projection.min((span - x) / t) * v - overhang.gap) / height);
+    let shaded = |x: T| {
+        clamp_fraction((overhang.projection.min((span - x) / t) * v - overhang.gap) / height)
+    };
     let mut share = T::ZERO;
     for (a, b) in points.iter().zip(points.iter().skip(1)) {
         share = share + (*b - *a) / width * (shaded(*a) * T::HALF + shaded(*b) * T::HALF);
