@@ -4,7 +4,6 @@ package archgeomcgo_test
 
 import (
 	"errors"
-	"fmt"
 	"math"
 	"reflect"
 	"strconv"
@@ -62,8 +61,7 @@ func invoke(fn any, args []float64) ([]float64, error) {
 	for i := range in {
 		typ := f.Type().In(i)
 		v := reflect.New(typ).Elem()
-		switch typ.Kind() {
-		case reflect.Slice:
+		if typ.Kind() == reflect.Slice {
 			count := (len(args) - (f.Type().NumIn() - 1)) / 2
 			v = reflect.MakeSlice(typ, count, count)
 			for j := 0; j < count; j++ {
@@ -72,13 +70,13 @@ func invoke(fn any, args []float64) ([]float64, error) {
 					offset++
 				}
 			}
-		case reflect.Pointer:
+		} else if typ.Kind() == reflect.Pointer {
 			v = reflect.New(typ.Elem())
 			for j := 0; j < v.Elem().NumField(); j++ {
 				v.Elem().Field(j).SetFloat(args[offset])
 				offset++
 			}
-		default:
+		} else {
 			v.SetFloat(args[offset])
 			offset++
 		}
@@ -93,8 +91,7 @@ func invoke(fn any, args []float64) ([]float64, error) {
 }
 
 func values(v reflect.Value) []float64 {
-	switch v.Kind() {
-	case reflect.Struct:
+	if v.Kind() == reflect.Struct {
 		result := make([]float64, 0, v.NumField()+1)
 		for i := 0; i < v.NumField(); i++ {
 			result = append(result, values(v.Field(i))...)
@@ -103,14 +100,14 @@ func values(v reflect.Value) []float64 {
 			result = append(result, values(m.Call(nil)[0])...)
 		}
 		return result
-	case reflect.Bool:
+	} else if v.Kind() == reflect.Bool {
 		if v.Bool() {
 			return []float64{1}
 		}
 		return []float64{0}
-	case reflect.Uint32:
+	} else if v.Kind() == reflect.Uint32 {
 		return []float64{float64(v.Uint())}
-	default:
+	} else {
 		return []float64{v.Float()}
 	}
 }
@@ -177,11 +174,7 @@ func agreement[T archgeom.Float](t *testing.T, file string, small bool) {
 					t.Fatalf("bad index %s", row[4])
 				}
 				y, z := pure[index], cgo[index]
-				oracle := number(t, row[6])
-				bound := number(t, row[8]) * eps * number(t, row[7])
-				if math.IsNaN(y) || math.IsNaN(z) || math.Abs(y-oracle) > bound || math.Abs(z-oracle) > bound || math.Abs(y-z) > 2*bound {
-					t.Errorf("%s[%d]: Go %g cgo %g oracle %g bound %g", row[2], index, y, z, oracle, bound)
-				}
+				checkBound(t, row, y, z, eps)
 				good++
 				if math.Float64bits(y) == math.Float64bits(z) {
 					equal++
@@ -192,6 +185,15 @@ func agreement[T archgeom.Float](t *testing.T, file string, small bool) {
 			}
 			t.Logf("equal bits: %d/%d value rows (%d total)", equal, good, rows)
 		})
+	}
+}
+
+func checkBound(t *testing.T, row []string, y, z, eps float64) {
+	t.Helper()
+	oracle := number(t, row[6])
+	bound := number(t, row[8]) * eps * number(t, row[7])
+	if math.IsNaN(y) || math.IsNaN(z) || math.Abs(y-oracle) > bound || math.Abs(z-oracle) > bound || math.Abs(y-z) > 2*bound {
+		t.Errorf("%s[%s]: Go %g cgo %g oracle %g bound %g", row[2], row[4], y, z, oracle, bound)
 	}
 }
 
@@ -240,7 +242,7 @@ func benchArgs(b *testing.B, name string) []float64 {
 			return a
 		}
 	}
-	b.Fatal(fmt.Sprintf("no good row for %s", name))
+	b.Fatalf("no good row for %s", name)
 	return nil
 }
 
