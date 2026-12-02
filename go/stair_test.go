@@ -183,3 +183,33 @@ func stairInvalidLimits[T Float](t *testing.T) {
 		stairInvalidName(t, e, name)
 	}
 }
+
+func TestNewStairCheckValidationOrderAndOverflow(t *testing.T) {
+	for i, name := range []string{"riser", "tread", "limits"} {
+		a := []float64{1, 1}
+		if i < 2 {
+			a[i] = 0
+		}
+		_, e := NewStairCheck(a[0], a[1], nil)
+		stairInvalidName(t, e, name)
+	}
+	// A bad earlier range must win over a later nonfinite field.
+	l := StairLimits[float64]{3, 2, math.NaN(), 4, 0, 8}
+	_, e := NewStairCheck(1., 1, &l)
+	stairInvalidName(t, e, "riser_max")
+	maxValue := float32(math.MaxFloat32)
+	limits := StairLimits[float32]{0, maxValue, 0, maxValue, 0, maxValue}
+	s, e := NewStairCheck(maxValue, maxValue, &limits)
+	replayAssert(t, e == nil && s.RiserOk && s.TreadOk && !s.StepSumOk, "step sum overflow only fails comparison")
+}
+
+func TestNewStairLayoutNewSpiralStairLayoutResultOverflow(t *testing.T) {
+	for _, a := range [][3]float32{{3, 1, math.MaxFloat32}, {math.MaxFloat32, math.MaxFloat32, 1}} {
+		_, e := NewStairLayout(a[0], a[1], a[2])
+		replayAssert(t, replayErrorMatches("NotFinite", e), "straight overflow")
+	}
+	for _, a := range [][4]float32{{3, 1, math.MaxFloat32, math.MaxFloat32}, {3, 1, math.SmallestNonzeroFloat32, 1}} {
+		_, e := NewSpiralStairLayout(a[0], a[1], a[2], a[3])
+		replayAssert(t, replayErrorMatches("NotFinite", e), "spiral overflow")
+	}
+}
