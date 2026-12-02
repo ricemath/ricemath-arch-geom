@@ -8,9 +8,9 @@ import pathlib
 import platform
 
 import numpy as np
+
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
-ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def oracle(args: list[float]) -> object:
@@ -103,8 +103,8 @@ def generate(dtype: type, date: str) -> None:
     lines = ["\t".join(map(str, ["finite_overhang_shade", "-", c, ",".join(map(repr, a)), 0, *r]))
              for c, a, *r in rows]
     name = "finite_overhang_f32.tsv" if dtype is np.float32 else "finite_overhang.tsv"
-    (ROOT / "tests" / "data" / name).write_text(
-        header + "\n".join(lines) + "\n", encoding="utf-8")
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
+    path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
