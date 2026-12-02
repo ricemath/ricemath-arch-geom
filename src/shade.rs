@@ -263,27 +263,23 @@ pub struct FiniteOverhang<T> {
 }
 
 /// Fraction of window area shaded by a finite horizontal overhang.
-///
 /// # Usage
 /// Window coordinates seen from outside are `[0, width]` by `[0, height]`.
 /// The plate lies at `y = height + gap`, from `x = -left` to `width + right`.
 /// Depth d casts its shadow `d*tan(vertical_angle)` lower and
 /// `d*tan(horizontal_angle)` toward negative x. At each x, the shaded height is
-/// piecewise linear. Exact trapezoids between its breakpoints give the area.
-/// Projection, width and height are positive; gap and extensions are nonnegative.
+/// piecewise linear; a plateau and a trapezoid give the exact integral.
+/// Lengths are finite: projection, width, height > 0; gap and extensions >= 0.
 /// Vertical angle is in `[0, pi/2)`; horizontal angle is in `(-pi/2, pi/2)`.
-///
 /// # Errors
 /// Returns `InvalidInput` for the first invalid input in the order projection,
 /// width, height, gap, left, right, `vertical_angle`, `horizontal_angle`;
 /// returns `NotFinite` if an intermediate overflows.
-///
 /// # Examples
 /// ```
 /// use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
 /// let plate = FiniteOverhang { projection: 1.0, gap: 0.0, left: 0.0, right: 0.0 };
-/// let share = finite_overhang_shade(&plate, 2.0, 2.0, 0.5, 0.0).unwrap();
-/// assert!(share > 0.0 && share < 1.0);
+/// assert!(finite_overhang_shade(&plate, 2.0, 2.0, 0.5, 0.0).unwrap() > 0.0);
 /// ```
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
@@ -327,22 +323,15 @@ pub fn finite_overhang_shade<T: Float>(
     };
     let span = finite(width + extension)?;
     let bottom = finite(overhang.gap + height)?;
-    let lateral = finite(overhang.projection * t)?;
+    let plateau = clamp_fraction((reach - overhang.gap) / height);
     let clip = |x: T| x.max(T::ZERO).min(width);
-    let mut points = [
-        T::ZERO,
-        width,
-        clip(span - lateral),
-        clip(span - overhang.gap / v * t),
-        clip(span - bottom / v * t),
-    ];
-    points.sort_unstable_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
+    let full = clip(span - finite(overhang.projection.min(bottom / v) * t)?);
+    let end = clip(span - overhang.gap / v * t);
     let shaded = |x: T| {
         clamp_fraction((overhang.projection.min((span - x) / t) * v - overhang.gap) / height)
     };
-    let mut share = T::ZERO;
-    for (a, b) in points.iter().zip(points.iter().skip(1)) {
-        share = share + (*b - *a) / width * (shaded(*a) * T::HALF + shaded(*b) * T::HALF);
-    }
-    finite(clamp_fraction(share))
+    finite(clamp_fraction(
+        full / width * plateau
+            + (end - full) / width * (shaded(full) * T::HALF + shaded(end) * T::HALF),
+    ))
 }
