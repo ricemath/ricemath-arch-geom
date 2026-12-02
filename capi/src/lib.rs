@@ -451,8 +451,8 @@ export!("A straight stair layout, in length units and radians.", rm_archgeom_sta
 export!("Checks a stair against caller-supplied limits.", rm_archgeom_stair_check, rm_archgeom_stair_check_f32, (riser: val, tread: val, limits: limits, out: out_stair_check), put(out, stair::stair_check(riser, tread, &stair::StairLimits::from(limits.read()))));
 export!("A ramp layout, in length units and radians.", rm_archgeom_ramp_layout, rm_archgeom_ramp_layout_f32, (total_rise: val, max_slope: val, max_run_rise: val, landing: val, out: out_ramp), put(out, ramp::ramp_layout(total_rise, max_slope, max_run_rise, landing)));
 export!("Checks a ramp against caller-supplied limits.", rm_archgeom_ramp_check, rm_archgeom_ramp_check_f32, (rise: val, run: val, max_slope: val, max_run_rise: val, out: out_ramp_check), put(out, ramp::ramp_check(rise, run, max_slope, max_run_rise)));
-export!("Polygon properties; vertices holds 2 * vertices_len numbers as x,y pairs.", rm_archgeom_polygon_props, rm_archgeom_polygon_props_f32, (vertices: arr, vertices_len: len, out: out_polygon), put(out, polygon::polygon_props(slice(vertices.cast(), vertices_len))));
-export!("Volume in cubed units; vertices holds 2 * vertices_len numbers as x,y pairs.", rm_archgeom_polygon_volume_under_plane, rm_archgeom_polygon_volume_under_plane_f32, (vertices: arr, vertices_len: len, z0: val, gx: val, gy: val, out: out), put(out, polygon::polygon_volume_under_plane(slice(vertices.cast(), vertices_len), z0, gx, gy)));
+export!("Polygon properties; `vertices` holds `2 * vertices_len` numbers as x,y pairs.", rm_archgeom_polygon_props, rm_archgeom_polygon_props_f32, (vertices: arr, vertices_len: len, out: out_polygon), put(out, polygon::polygon_props(slice(vertices.cast(), vertices_len))));
+export!("Volume in cubed units; `vertices` holds `2 * vertices_len` numbers as x,y pairs.", rm_archgeom_polygon_volume_under_plane, rm_archgeom_polygon_volume_under_plane_f32, (vertices: arr, vertices_len: len, z0: val, gx: val, gy: val, out: out), put(out, polygon::polygon_volume_under_plane(slice(vertices.cast(), vertices_len), z0, gx, gy)));
 export!("Shadow angles in radians relative to the wall normal.", rm_archgeom_shadow_angles, rm_archgeom_shadow_angles_f32, (altitude: val, azimuth: val, wall_azimuth: val, out: out_shadow), put(out, shade::shadow_angles(altitude, azimuth, wall_azimuth)));
 export!("Fraction of window height shaded by an overhang.", rm_archgeom_overhang_shade, rm_archgeom_overhang_shade_f32, (projection: val, gap: val, height: val, vertical_angle: val, out: out), put(out, shade::overhang_shade(projection, gap, height, vertical_angle)));
 export!("Overhang projection in length units for a shading fraction.", rm_archgeom_overhang_projection, rm_archgeom_overhang_projection_f32, (gap: val, height: val, vertical_angle: val, fraction: val, out: out), put(out, shade::overhang_projection(gap, height, vertical_angle, fraction)));
@@ -828,34 +828,34 @@ mod tests {
 
     #[rustfmt::skip]
 macro_rules! ok {
-    ($fun:ident, ($($arg:expr),*), $core:expr, ($($float:ident),*), ($($count:ident),*)) => {
-        let mut out = MaybeUninit::uninit();
-        // SAFETY: inputs are live, aligned objects and output is exclusive storage.
-        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, 0);
-        // SAFETY: success initialized the result.
-        let actual = unsafe { out.assume_init() };
-        let expected = $core.unwrap();
-        $(assert_eq!(actual.$float.to_bits(), expected.$float.to_bits());)*
-        $(assert_eq!(actual.$count, expected.$count);)*
-    };
-}
+        ($fun:ident, ($($arg:expr),*), $core:expr, ($($float:ident),*), ($($count:ident),*)) => {
+            let mut out = MaybeUninit::uninit();
+            // SAFETY: inputs are live, aligned objects and output is exclusive storage.
+            assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, 0);
+            // SAFETY: success initialized the result.
+            let actual = unsafe { out.assume_init() };
+            let expected = $core.unwrap();
+            $(assert_eq!(actual.$float.to_bits(), expected.$float.to_bits());)*
+            $(assert_eq!(actual.$count, expected.$count);)*
+        };
+    }
     macro_rules! scalar {
-    ($fun:ident, ($($arg:expr),*), $core:expr) => {
-        let mut out = 42.0;
-        // SAFETY: input arrays are valid and output is aligned exclusive storage.
-        assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, 0);
-        assert_eq!(out.to_bits(), $core.unwrap().to_bits());
-    };
-}
+        ($fun:ident, ($($arg:expr),*), $core:expr) => {
+            let mut out = 42.0;
+            // SAFETY: input arrays are valid and output is aligned exclusive storage.
+            assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, 0);
+            assert_eq!(out.to_bits(), $core.unwrap().to_bits());
+        };
+    }
     macro_rules! bad {
-    ($fun:ident, ($($arg:expr),*), $initial:expr, $code:expr) => {
-        let mut out = $initial;
-        let before = out;
-        // SAFETY: arrays/limits are valid; output is aligned exclusive storage.
-        assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, $code);
-        assert_eq!(out, before);
-    };
-}
+        ($fun:ident, ($($arg:expr),*), $initial:expr, $code:expr) => {
+            let mut out = $initial;
+            let before = out;
+            // SAFETY: arrays/limits are valid; output is aligned exclusive storage.
+            assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, $code);
+            assert_eq!(out, before);
+        };
+    }
     // Given either precision, when new C calls run, then bits, flags and errors match core.
     #[rustfmt::skip]
     macro_rules! remaining_tests {
@@ -990,8 +990,7 @@ macro_rules! ok {
     fn remaining_layouts() {
         #[rustfmt::skip]
         macro_rules! check { ($ty:ty, $size:expr, $($field:ident => $offset:expr),*) => {
-            assert_eq!(size_of::<$ty>(), $size);
-            $(assert_eq!(offset_of!($ty, $field), $offset);)*
+            assert_eq!((size_of::<$ty>(), [$(offset_of!($ty, $field)),*]), ($size, [$($offset),*]));
         }; }
         #[rustfmt::skip]
         macro_rules! layouts { ($t:ty, $s:expr) => {
