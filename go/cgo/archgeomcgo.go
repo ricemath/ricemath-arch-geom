@@ -48,6 +48,9 @@ import (
 	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
 )
 
+type f64 = float64
+type f32 = float32
+
 func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
 	switch code & 255 {
 	case C.RM_ARCHGEOM_OK:
@@ -66,7 +69,7 @@ func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
 func call[T ag.Float](id int, args ...T) (C.reply, error) {
 	var r C.reply
 	switch any(T(0)).(type) {
-	case float32:
+	case f32:
 		a := make([]C.float, max(1, len(args)))
 		for i, v := range args {
 			a[i] = C.float(v)
@@ -130,67 +133,61 @@ func polygon[T ag.Float](v [][2]T) (ag.PolygonProps[T], error) {
 func plane[T ag.Float](v [][2]T, z0, gx, gy T) (T, error) {
 	return scalar(19, append([]T{z0, gx, gy}, vertices(v)...)...)
 }
-func PitchAngle(rise, run float64) (float64, error)                      { return scalar(0, rise, run) }
-func PitchAngleF32(rise, run float32) (float32, error)                   { return scalar(0, rise, run) }
-func PitchFromAngle(angle float64) (float64, error)                      { return scalar(1, angle) }
-func PitchFromAngleF32(angle float32) (float32, error)                   { return scalar(1, angle) }
-func SlopeFactor(pitch float64) (float64, error)                         { return scalar(2, pitch) }
-func SlopeFactorF32(pitch float32) (float32, error)                      { return scalar(2, pitch) }
-func RafterLength(run, pitch float64) (float64, error)                   { return scalar(3, run, pitch) }
-func RafterLengthF32(a, b float32) (float32, error)                      { return scalar(3, a, b) }
-func NewHipValley(a, b, c float64) (ag.HipValley[float64], error)        { return hip(4, a, b, c) }
-func NewHipValleyF32(a, b, c float32) (ag.HipValley[float32], error)     { return hip(4, a, b, c) }
-func RoofSurfaceArea(a, b float64) (float64, error)                      { return scalar(5, a, b) }
-func RoofSurfaceAreaF32(a, b float32) (float32, error)                   { return scalar(5, a, b) }
-func GableEndArea(span, pitch float64) (float64, error)                  { return scalar(6, span, pitch) }
-func GableEndAreaF32(a, b float32) (float32, error)                      { return scalar(6, a, b) }
-func PrismoidalVolume(a, b, c, d float64) (float64, error)               { return scalar(7, a, b, c, d) }
-func PrismoidalVolumeF32(a, b, c, d float32) (float32, error)            { return scalar(7, a, b, c, d) }
-func AverageEndAreaVolume(a, b, c float64) (float64, error)              { return scalar(8, a, b, c) }
-func AverageEndAreaVolumeF32(a, b, c float32) (float32, error)           { return scalar(8, a, b, c) }
-func FrustumVolume(a, b, c float64) (float64, error)                     { return scalar(9, a, b, c) }
-func FrustumVolumeF32(a, b, c float32) (float32, error)                  { return scalar(9, a, b, c) }
-func ConeFrustumVolume(a, b, c float64) (float64, error)                 { return scalar(10, a, b, c) }
-func ConeFrustumVolumeF32(a, b, c float32) (float32, error)              { return scalar(10, a, b, c) }
-func SphericalCapVolume(a, b float64) (float64, error)                   { return scalar(11, a, b) }
-func SphericalCapVolumeF32(a, b float32) (float32, error)                { return scalar(11, a, b) }
-func ArcFromChordRise(a, b float64) (ag.ArcSegment[float64], error)      { return arc(12, a, b) }
-func ArcFromChordRiseF32(a, b float32) (ag.ArcSegment[float32], error)   { return arc(12, a, b) }
-func ArcFromRadiusAngle(a, b float64) (ag.ArcSegment[float64], error)    { return arc(13, a, b) }
-func ArcFromRadiusAngleF32(a, b float32) (ag.ArcSegment[float32], error) { return arc(13, a, b) }
-func NewStairLayout(a, b, c float64) (ag.StairLayout[float64], error)    { return stair(14, a, b, c) }
-func NewStairLayoutF32(a, b, c float32) (ag.StairLayout[float32], error) { return stair(14, a, b, c) }
-func NewStairCheck(riser float64, tread float64, limits *ag.StairLimits[float64]) (ag.StairCheck, error) {
+func PitchAngle(rise, run f64) (f64, error)                      { return scalar(0, rise, run) }
+func PitchAngleF32(rise, run f32) (f32, error)                   { return scalar(0, rise, run) }
+func PitchFromAngle(angle f64) (f64, error)                      { return scalar(1, angle) }
+func PitchFromAngleF32(angle f32) (f32, error)                   { return scalar(1, angle) }
+func SlopeFactor(pitch f64) (f64, error)                         { return scalar(2, pitch) }
+func SlopeFactorF32(pitch f32) (f32, error)                      { return scalar(2, pitch) }
+func RafterLength(run, pitch f64) (f64, error)                   { return scalar(3, run, pitch) }
+func RafterLengthF32(a, b f32) (f32, error)                      { return scalar(3, a, b) }
+func NewHipValley(a, b, c f64) (ag.HipValley[f64], error)        { return hip(4, a, b, c) }
+func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error)     { return hip(4, a, b, c) }
+func RoofSurfaceArea(a, b f64) (f64, error)                      { return scalar(5, a, b) }
+func RoofSurfaceAreaF32(a, b f32) (f32, error)                   { return scalar(5, a, b) }
+func GableEndArea(span, pitch f64) (f64, error)                  { return scalar(6, span, pitch) }
+func GableEndAreaF32(a, b f32) (f32, error)                      { return scalar(6, a, b) }
+func PrismoidalVolume(a, b, c, d f64) (f64, error)               { return scalar(7, a, b, c, d) }
+func PrismoidalVolumeF32(a, b, c, d f32) (f32, error)            { return scalar(7, a, b, c, d) }
+func AverageEndAreaVolume(a, b, c f64) (f64, error)              { return scalar(8, a, b, c) }
+func AverageEndAreaVolumeF32(a, b, c f32) (f32, error)           { return scalar(8, a, b, c) }
+func FrustumVolume(a, b, c f64) (f64, error)                     { return scalar(9, a, b, c) }
+func FrustumVolumeF32(a, b, c f32) (f32, error)                  { return scalar(9, a, b, c) }
+func ConeFrustumVolume(a, b, c f64) (f64, error)                 { return scalar(10, a, b, c) }
+func ConeFrustumVolumeF32(a, b, c f32) (f32, error)              { return scalar(10, a, b, c) }
+func SphericalCapVolume(a, b f64) (f64, error)                   { return scalar(11, a, b) }
+func SphericalCapVolumeF32(a, b f32) (f32, error)                { return scalar(11, a, b) }
+func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error)      { return arc(12, a, b) }
+func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error)   { return arc(12, a, b) }
+func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error)    { return arc(13, a, b) }
+func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
+func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error)    { return stair(14, a, b, c) }
+func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
+func NewStairCheck(riser f64, tread f64, limits *ag.StairLimits[f64]) (ag.StairCheck, error) {
 	return checkStair(riser, tread, limits)
 }
-func NewStairCheckF32(riser float32, tread float32, limits *ag.StairLimits[float32]) (ag.StairCheck, error) {
+func NewStairCheckF32(riser f32, tread f32, limits *ag.StairLimits[f32]) (ag.StairCheck, error) {
 	return checkStair(riser, tread, limits)
 }
-func NewRampLayout(a, b, c, d float64) (ag.RampLayout[float64], error) { return ramp(16, a, b, c, d) }
-func NewRampLayoutF32(a, b, c, d float32) (ag.RampLayout[float32], error) {
-	return ramp(16, a, b, c, d)
+func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error)        { return ramp(16, a, b, c, d) }
+func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error)     { return ramp(16, a, b, c, d) }
+func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error)               { return rampCheck(17, a, b, c, d) }
+func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error)            { return rampCheck(17, a, b, c, d) }
+func NewPolygonProps(vertices [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](vertices) }
+func NewPolygonPropsF32(vertices [][2]f32) (ag.PolygonProps[f32], error) {
+	return polygon[f32](vertices)
 }
-func NewRampCheck(a, b, c, d float64) (ag.RampCheck, error)    { return rampCheck(17, a, b, c, d) }
-func NewRampCheckF32(a, b, c, d float32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
-func NewPolygonProps(vertices [][2]float64) (ag.PolygonProps[float64], error) {
-	return polygon[float64](vertices)
-}
-func NewPolygonPropsF32(vertices [][2]float32) (ag.PolygonProps[float32], error) {
-	return polygon[float32](vertices)
-}
-func PolygonVolumeUnderPlane(vertices [][2]float64, z0 float64, gx float64, gy float64) (float64, error) {
+func PolygonVolumeUnderPlane(vertices [][2]f64, z0 f64, gx f64, gy f64) (f64, error) {
 	return plane(vertices, z0, gx, gy)
 }
-func PolygonVolumeUnderPlaneF32(vertices [][2]float32, z0 float32, gx float32, gy float32) (float32, error) {
+func PolygonVolumeUnderPlaneF32(vertices [][2]f32, z0 f32, gx f32, gy f32) (f32, error) {
 	return plane(vertices, z0, gx, gy)
 }
-func NewShadowAngles(a, b, c float64) (ag.ShadowAngles[float64], error) { return shadow(20, a, b, c) }
-func NewShadowAnglesF32(a, b, c float32) (ag.ShadowAngles[float32], error) {
-	return shadow(20, a, b, c)
-}
-func OverhangShade(a, b, c, d float64) (float64, error)         { return scalar(21, a, b, c, d) }
-func OverhangShadeF32(a, b, c, d float32) (float32, error)      { return scalar(21, a, b, c, d) }
-func OverhangProjection(a, b, c, d float64) (float64, error)    { return scalar(22, a, b, c, d) }
-func OverhangProjectionF32(a, b, c, d float32) (float32, error) { return scalar(22, a, b, c, d) }
-func FinShade(a, b, c, d float64) (float64, error)              { return scalar(23, a, b, c, d) }
-func FinShadeF32(a, b, c, d float32) (float32, error)           { return scalar(23, a, b, c, d) }
+func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error)    { return shadow(20, a, b, c) }
+func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
+func OverhangShade(a, b, c, d f64) (f64, error)                    { return scalar(21, a, b, c, d) }
+func OverhangShadeF32(a, b, c, d f32) (f32, error)                 { return scalar(21, a, b, c, d) }
+func OverhangProjection(a, b, c, d f64) (f64, error)               { return scalar(22, a, b, c, d) }
+func OverhangProjectionF32(a, b, c, d f32) (f32, error)            { return scalar(22, a, b, c, d) }
+func FinShade(a, b, c, d f64) (f64, error)                         { return scalar(23, a, b, c, d) }
+func FinShadeF32(a, b, c, d f32) (f32, error)                      { return scalar(23, a, b, c, d) }
