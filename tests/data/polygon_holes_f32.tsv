@@ -1,8 +1,7 @@
 # gen_polygon_holes.py 1.0; date 2026-12-01; Python 3.14.4
 # mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; precision 60
-# O: mpmath origin sums; mirror: typed local sums in documented order.
+# O: mpmath origin; mirror: typed local; X: float64 origin, dropped above 1e-6*scale.
 # Bound: abs(y-o) <= k*eps*scale; k: power of two >=4*mirror error, minimum 16.
-# X: numpy float64 origin sums; omitted if nonfinite or error >1e-6*scale.
 function	method	case	args	index	error	o	scale	k	x
 polygon_with_holes_props	-	square	0.0,0.0,100.0,0.0,100.0,100.0,0.0,100.0;10.0,10.0,30.0,10.0,30.0,30.0,10.0,30.0	0	-	9600.0	9600.0	16	9600.0
 polygon_with_holes_props	-	square	0.0,0.0,100.0,0.0,100.0,100.0,0.0,100.0;10.0,10.0,30.0,10.0,30.0,30.0,10.0,30.0	1	-	9600.0	9600.0	16	9600.0
