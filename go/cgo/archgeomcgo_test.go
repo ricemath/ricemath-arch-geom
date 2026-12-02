@@ -110,7 +110,6 @@ func value(v reflect.Value, index int) float64 {
 	}
 }
 func require(t testing.TB, ok bool, format string, args ...any) {
-	t.Helper()
 	if !ok {
 		t.Fatal(fmt.Sprintf(format, args...))
 	}
@@ -122,19 +121,16 @@ func matches(want string, e error) bool {
 	return (ok && errors.As(e, &invalid) && invalid.Name == name) || (want == "NotFinite" && errors.As(e, &nonfinite))
 }
 func fixtureRows(t testing.TB, file string) [][]string {
-	t.Helper()
 	table, e := fixture.Read("../../tests/fixtures/" + file)
 	require(t, e == nil, "%v", e)
 	return table.Rows
 }
 func number(t testing.TB, s string) float64 {
-	t.Helper()
 	v, ok, e := fixture.Float(s)
 	require(t, e == nil && ok, "number %q: %v", s, e)
 	return v
 }
 func agreement[T ag.Float](t *testing.T, file string, small bool) {
-	t.Helper()
 	rows := fixtureRows(t, file)
 	equal, good := 0, 0
 	for _, pair := range functions[T]() {
@@ -155,21 +151,15 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 			y, pe := invoke(pair.pure, args, index)
 			z, ce := invoke(fn, args, index)
 			if r[5] != "-" {
-				if !matches(r[5], pe) || !matches(r[5], ce) {
-					t.Errorf("%s %s: want %s, Go %v cgo %v", file, r[2], r[5], pe, ce)
-				}
+				require(t, matches(r[5], pe) && matches(r[5], ce), "%s %s: want %s, Go %v cgo %v", file, r[2], r[5], pe, ce)
 				continue
 			}
 			require(t, pe == nil && ce == nil, "%s: Go %v cgo %v", r[2], pe, ce)
 			oracle := number(t, r[6])
 			bound := number(t, r[8]) * eps * number(t, r[7])
-			if math.IsNaN(y) || math.IsNaN(z) || math.Abs(y-oracle) > bound || math.Abs(z-oracle) > bound || math.Abs(y-z) > 2*bound {
-				t.Errorf("%s %s[%d]: Go %g cgo %g oracle %g bound %g", file, r[2], index, y, z, oracle, bound)
-			}
+			require(t, !math.IsNaN(y) && !math.IsNaN(z) && math.Abs(y-oracle) <= bound && math.Abs(z-oracle) <= bound && math.Abs(y-z) <= 2*bound, "%s %s[%d]: Go %g cgo %g oracle %g bound %g", file, r[2], index, y, z, oracle, bound)
 			good++
-			if math.Float64bits(y) == math.Float64bits(z) {
-				equal++
-			}
+			equal += map[bool]int{true: 1}[math.Float64bits(y) == math.Float64bits(z)]
 		}
 		require(t, count > 0, "no rows: %s", pair.name)
 	}
