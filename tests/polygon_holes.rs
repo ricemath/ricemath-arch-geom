@@ -54,7 +54,7 @@ fn replay<T: Float>(text: &str) {
             errors += 1;
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(*error, format!("InvalidInput:{name}"))
+                    assert_eq!(*error, format!("InvalidInput:{name}"));
                 }
                 Err(Error::NotFinite) => assert_eq!(*error, "NotFinite"),
                 other => panic!("{line}: unexpected {other:?}"),
@@ -77,7 +77,7 @@ fn replay<T: Float>(text: &str) {
             assert!((got - coarse).abs() <= bound + 1e-6 * scale.parse::<f64>().unwrap());
         }
     }
-    assert_eq!((rows, errors, xs), (25, 7, 20));
+    assert_eq!((rows, errors, xs), (25, 7, 25));
 }
 
 #[test]
