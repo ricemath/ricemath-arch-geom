@@ -20,3 +20,12 @@ fn no_holes_matches_polygon_props() {
     let stats = common::replay::<f64, _>("polygon_props", "-", props);
     assert_eq!((stats.rows, stats.error_rows), (75, 5));
 }
+
+fn replay<T: Float>(text: &str) {
+    let mut counts = [0; 3];
+    for line in text.lines().filter(|l| !l.starts_with(#)).skip(1) {
+        let fields: Vec<_> = line.split(t).collect();
+        let [_, args, index, error, oracle, scale, k, x] = fields.as_slice() else {
+            panic!("bad row {line}");
+        };
+        let rings: Vec<Vec<[T; 2]>> = args.split(
