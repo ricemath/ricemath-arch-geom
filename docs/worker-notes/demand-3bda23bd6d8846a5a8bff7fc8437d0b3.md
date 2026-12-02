@@ -10,3 +10,6 @@ Full tools/gate.sh exit 1; elapsed 12.52 seconds.
 Full gate found clang-tidy requires braces around if bodies; added braces (example remains below 60 lines). Simulated no-cc branch printed the required skip and GATE GREEN.
 Compared named core functions with the scope baseline: no signature, error or behavior change found; later added functions remain outside this documentation scope. Release-text diffs contain only the requested additions and PLAN removal.
 Gate progress: C lint passed after braces; workspace tests, README examples, C replay and thread tests passed. Waiting for no_std, documentation and final C checks.
+Full tools/gate.sh exit 0; elapsed 84.76 seconds.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN in 84.76 seconds, including the installed microcontroller target builds; no remaining task work.
+For the launcher commit message: static/shared documented output passes; one changed expected number failed with diff and was restored; no-cc branch simulation passed; gate 84.76 seconds. No named core function changed signature, error or behavior from the scope baseline.
