@@ -208,3 +208,94 @@ pub fn stair_check<T: Float>(
         step_sum_ok: limits.step_sum_min <= s && s <= limits.step_sum_max,
     })
 }
+
+/// The geometry of a spiral flight with equal risers around one turn.
+///
+/// Angles are in radians; lengths use the caller's unit. The walkline is the path at
+/// `walkline_radius` from the spiral's centre.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpiralStairLayout<T> {
+    /// Number of equal risers, including the rise to the upper floor.
+    pub risers: u32,
+    /// Height of each riser.
+    pub riser: T,
+    /// Number of treads, one fewer than the number of risers.
+    pub treads: u32,
+    /// Angle turned by each tread, in radians.
+    pub tread_angle: T,
+    /// Arc length of one tread along the walkline.
+    pub walkline_tread: T,
+    /// Angle of the walkline chord over one tread, in radians.
+    pub walkline_angle: T,
+    /// Height rise of one full turn, `riser * (TAU / tread_angle)`.
+    pub rise_per_turn: T,
+}
+
+/// Lays out a spiral flight with `n = ceil(total_rise / max_riser).max(1)` equal risers.
+///
+/// Module order: `riser = total_rise / n`, `treads = n - 1`, `tread_angle = turn / treads`,
+/// `walkline_tread = walkline_radius * tread_angle` (arc length),
+/// `walkline_angle = atan2(riser, walkline_tread)`, and
+/// `rise_per_turn = riser * (TAU / tread_angle)`. The headroom is `rise_per_turn` minus
+/// the tread thickness, which this function does not know.
+///
+/// # Usage
+///
+/// Use this to lay out a spiral flight from total rise, maximum riser, the total turn and
+/// the walkline radius. Check the riser and walkline tread with [`stair_check`] against your
+/// limits. All inputs must be finite and positive, in one length unit; `turn` is in radians.
+/// Counts are limited to 2^24, including for `f64`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names a nonfinite or nonpositive input, checked in argument
+/// order. A count above 16 777 216 gives `InvalidInput` naming `"max_riser"`, and so does a
+/// single riser, which has no tread. [`Error::NotFinite`] means a result field is not finite
+/// in the chosen type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::stair::spiral_stair_layout;
+/// let flight = spiral_stair_layout(3.0_f64, 1.0, 4.0, 1.0).unwrap();
+/// assert_eq!(flight.risers, 3);
+/// assert_eq!(flight.treads, 2);
+/// ```
+///
+/// # See also
+///
+/// [`stair_check`] checks the riser and the walkline tread against caller limits.
+/// [`stair_layout`] lays out straight flights.
+pub fn spiral_stair_layout<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    turn: T,
+    walkline_radius: T,
+) -> Result<SpiralStairLayout<T>, Error> {
+    check_positive("total_rise", total_rise)?;
+    check_positive("max_riser", max_riser)?;
+    check_positive("turn", turn)?;
+    check_positive("walkline_radius", walkline_radius)?;
+    let n = (total_rise / max_riser).ceil().max(T::ONE);
+    let count_error = || invalid("max_riser", "gives more than 16 777 216 risers");
+    let risers = n.to_count().ok_or_else(count_error)?;
+    let t = n - T::ONE;
+    if t < T::ONE {
+        return Err(invalid("max_riser", "gives one riser with no tread"));
+    }
+    let treads = t.to_count().ok_or_else(count_error)?;
+    let riser = total_rise / n;
+    let tread_angle = turn / t;
+    let walkline_tread = walkline_radius * tread_angle;
+    let walkline_angle = riser.atan2(walkline_tread);
+    let rise_per_turn = riser * (T::TAU / tread_angle);
+    Ok(SpiralStairLayout {
+        risers,
+        riser: finite(riser)?,
+        treads,
+        tread_angle: finite(tread_angle)?,
+        walkline_tread: finite(walkline_tread)?,
+        walkline_angle: finite(walkline_angle)?,
+        rise_per_turn: finite(rise_per_turn)?,
+    })
+}
