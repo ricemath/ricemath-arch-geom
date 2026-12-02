@@ -27,15 +27,14 @@ func polygonReplay[T Float](t *testing.T) {
 		r := replay(t, "polygon_props", "-", func(a []T) ([]T, error) {
 			v := polygonVertices(a)
 			p, e := NewPolygonProps(v)
-			if holes {
+			if holes && e == nil {
 				p, e = PolygonWithHolesProps(v, nil)
 			}
 			return polygonValues(p), e
 		})
 		rows, errs := 75, 5
 		if is32[T]() {
-			rows = 67
-			errs = 7
+			rows, errs = 67, 7
 		}
 		t.Logf("polygon props, no holes=%v %T: %+v", holes, T(0), r)
 		replayAssert(t, r.rows == rows && r.errorRows == errs, "polygon counts")
@@ -65,10 +64,8 @@ func holesReplay[T Float](t *testing.T) {
 		var rings [][][2]T
 		for _, text := range strings.Split(f[3], ";") {
 			var a []T
-			for _, s := range strings.Split(text, ",") {
-				if s != "" {
-					a = append(a, fromF64[T](fixtureNumber(t, s)))
-				}
+			for _, s := range strings.FieldsFunc(text, func(r rune) bool { return r == ',' }) {
+				a = append(a, fromF64[T](fixtureNumber(t, s)))
 			}
 			rings = append(rings, polygonVertices(a))
 		}
@@ -110,20 +107,7 @@ func TestPolygonPropsShiftReverseScaleAndPlane(t *testing.T) {
 	for i, w := range [][][2]float64{polygonTransform(v, 1, 1000003, -2000009), rev, polygonTransform(v, 3, 0, 0), append(slices.Clone(v), v[0])} {
 		b, e := NewPolygonProps(w)
 		replayAssert(t, e == nil, fmt.Sprint(e))
-		want := polygonValues(a)
-		switch i {
-		case 0:
-			want[3] += 1000003
-			want[4] -= 2000009
-		case 1:
-			want[1] = -want[1]
-		case 2:
-			want[0] *= 9
-			want[1] *= 9
-			for j := 2; j < 5; j++ {
-				want[j] *= 3
-			}
-		}
+		want := [][]float64{{a.Area, a.SignedArea, a.Perimeter, a.Cx + 1000003, a.Cy - 2000009}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}, {9 * a.Area, 9 * a.SignedArea, 3 * a.Perimeter, 3 * a.Cx, 3 * a.Cy}, polygonValues(a)}[i]
 		for j, x := range polygonValues(b) {
 			polygonClose(t, x, want[j])
 		}
@@ -161,14 +145,7 @@ func TestPolygonWithHolesPropsProperties(t *testing.T) {
 	for i, rings := range [][][][2]float64{{o, k, h}, {polygonTransform(o, 1, 3e9, -3e9), polygonTransform(h, 1, 3e9, -3e9), polygonTransform(k, 1, 3e9, -3e9)}, {rev, rh, k}} {
 		b, e := PolygonWithHolesProps(rings[0], rings[1:])
 		replayAssert(t, e == nil, fmt.Sprint(e))
-		want := polygonValues(a)
-		if i == 1 {
-			want[3] += 3e9
-			want[4] -= 3e9
-		}
-		if i == 2 {
-			want[1] = -want[1]
-		}
+		want := [][]float64{polygonValues(a), {a.Area, a.SignedArea, a.Perimeter, a.Cx + 3e9, a.Cy - 3e9}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}}[i]
 		for j, x := range polygonValues(b) {
 			polygonClose(t, x, want[j])
 		}

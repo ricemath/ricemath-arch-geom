@@ -40,7 +40,7 @@ func ArcFromChordRise[T Float](chord T, rise T) (ArcSegment[T], error) {
 		return ArcSegment[T]{}, e
 	}
 	h := chord * T(.5)
-	radius := T(h*(h/rise)+rise) * .5
+	radius := T(T(h*(h/rise))+rise) * .5
 	return arcSegment(radius, 4*atan(rise/h), chord, rise)
 }
 
