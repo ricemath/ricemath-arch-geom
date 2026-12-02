@@ -6,25 +6,18 @@ package archgeomcgo
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm
 #include "ricemath_archgeom.h"
-// A reply owns all output and error data for one call; floating values promote exactly.
 typedef struct { double v[7]; int32_t code; rm_archgeom_error_detail detail; } reply;
 #define CAT_(a,b) a##b
 #define CAT(a,b) CAT_(a,b)
 #define CASE(S, id, name, out, args, values) case id: { out r = {0}; b.code = CAT(CAT(rm_archgeom_,name),S) args; double v[] = {EXPAND values}; for (size_t j=0;j<sizeof(v)/sizeof(*v);j++) b.v[j]=v[j]; break; }
 #define EXPAND(...) __VA_ARGS__
 #define CASES(T,S) \
-CASE(S, 0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) \
-CASE(S, 2, slope_factor, T, (a[0], &r, &b.detail), (r)) CASE(S, 3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 4, hip_valley, CAT(rm_archgeom_hip_valley_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) CASE(S, 5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 6, gable_end_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 7, prismoidal_volume, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
-CASE(S, 8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
-CASE(S, 10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 11, spherical_cap_volume, T, (a[0], a[1], &r, &b.detail), (r)) \
-CASE(S, 12, arc_from_chord_rise, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 13, arc_from_radius_angle, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) \
-CASE(S, 14, stair_layout, CAT(rm_archgeom_stair_layout_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)) CASE(S, 15, stair_check, rm_archgeom_stair_check_result, (a[0], a[1], &limits, &r, &b.detail), (r.riser_ok, r.tread_ok, r.step_sum_ok)) \
-CASE(S, 16, ramp_layout, CAT(rm_archgeom_ramp_layout_result,S), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) CASE(S, 17, ramp_check, rm_archgeom_ramp_check_result, (a[0], a[1], a[2], a[3], &r, &b.detail), (r.slope_ok, r.rise_ok)) \
-CASE(S, 18, polygon_props, CAT(rm_archgeom_polygon_props_result,S), (a, n/2, &r, &b.detail), (r.area, r.signed_area, r.perimeter, r.cx, r.cy)) CASE(S, 19, polygon_volume_under_plane, T, (a+3, (n-3)/2, a[0], a[1], a[2], &r, &b.detail), (r)) \
-CASE(S, 20, shadow_angles, CAT(rm_archgeom_shadow_angles_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) CASE(S, 21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
-CASE(S, 22, overhang_projection, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 23, fin_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r))
+CASE(S, 0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) CASE(S, 2, slope_factor, T, (a[0], &r, &b.detail), (r)) CASE(S, 3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 4, hip_valley, CAT(rm_archgeom_hip_valley_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) CASE(S, 5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 6, gable_end_area, T, (a[0], a[1], &r, &b.detail), (r)) CASE(S, 7, prismoidal_volume, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(S, 8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) CASE(S, 11, spherical_cap_volume, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(S, 12, arc_from_chord_rise, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 13, arc_from_radius_angle, CAT(rm_archgeom_arc_segment,S), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) CASE(S, 14, stair_layout, CAT(rm_archgeom_stair_layout_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)) CASE(S, 15, stair_check, rm_archgeom_stair_check_result, (a[0], a[1], &limits, &r, &b.detail), (r.riser_ok, r.tread_ok, r.step_sum_ok)) \
+CASE(S, 16, ramp_layout, CAT(rm_archgeom_ramp_layout_result,S), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) CASE(S, 17, ramp_check, rm_archgeom_ramp_check_result, (a[0], a[1], a[2], a[3], &r, &b.detail), (r.slope_ok, r.rise_ok)) CASE(S, 18, polygon_props, CAT(rm_archgeom_polygon_props_result,S), (a, n/2, &r, &b.detail), (r.area, r.signed_area, r.perimeter, r.cx, r.cy)) CASE(S, 19, polygon_volume_under_plane, T, (a+3, (n-3)/2, a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(S, 20, shadow_angles, CAT(rm_archgeom_shadow_angles_result,S), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) CASE(S, 21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 22, overhang_projection, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) CASE(S, 23, fin_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r))
 #define CALL(bits,T,S) static reply call##bits(int id, const T *a, size_t n) { reply b={0}; CAT(rm_archgeom_stair_limits,S) limits={0}; if(id==15) { limits=(CAT(rm_archgeom_stair_limits,S)){a[2],a[3],a[4],a[5],a[6],a[7]}; } switch(id) { CASES(T,S) } return b; }
 CALL(64,double,)
 CALL(32,float,_f32)
