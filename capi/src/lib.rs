@@ -703,4 +703,155 @@ mod tests {
         let version = unsafe { core::ffi::CStr::from_ptr(rm_archgeom_version()) };
         assert_eq!(version.to_bytes(), ricemath_arch_geom::VERSION.as_bytes());
     }
+
+    // Given either precision, when new C calls run, then bits, flags and errors match core.
+    #[rustfmt::skip]
+    macro_rules! remaining_tests {
+        ($module:ident, $t:ty, $sl:ident, $sc:ident, $rl:ident, $rc:ident, $pp:ident, $pv:ident, $sa:ident, $os:ident, $op:ident, $fs:ident) => {
+            mod $module {
+                use super::*;
+                use ricemath_arch_geom::{stair, ramp, polygon, shade};
+                const LIM: RmArchgeomStairLimits<$t> = RmArchgeomStairLimits {
+                    riser_min: 120.0, riser_max: 185.0, tread_min: 255.0,
+                    tread_max: 330.0, step_sum_min: 560.0, step_sum_max: 680.0,
+                };
+                const TRI: [$t; 6] = [0.0, 0.0, 4.0, 0.0, 0.0, 3.0];
+                macro_rules! ok {
+                    ($fun:ident, ($($arg:expr),*), $core:expr, ($($float:ident),*), ($($count:ident),*)) => {
+                        let mut out = MaybeUninit::uninit();
+                        // SAFETY: inputs are live, aligned objects and output is exclusive storage.
+                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, 0);
+                        // SAFETY: success initialized the result.
+                        let actual = unsafe { out.assume_init() };
+                        let expected = $core.unwrap();
+                        $(assert_eq!(actual.$float.to_bits(), expected.$float.to_bits());)*
+                        $(assert_eq!(actual.$count, expected.$count);)*
+                    };
+                }
+                #[test]
+                fn parity() {
+                    ok!($sl, (2800.0, 175.0, 280.0), stair::stair_layout::<$t>(2800.0, 175.0, 280.0), (riser, total_run, angle, nosing_line, step_sum), (risers, treads));
+                    ok!($rl, (3.0, 0.75, 1.0, 2.0), ramp::ramp_layout::<$t>(3.0, 0.75, 1.0, 2.0), (run_rise, run_length, slope_length, total_length, angle), (runs));
+                    let vertices = [[0.0 as $t, 0.0], [4.0, 0.0], [0.0, 3.0]];
+                    ok!($pp, (TRI.as_ptr(), 3), polygon::polygon_props(&vertices), (area, signed_area, perimeter, cx, cy), ());
+                    for altitude in [0.5, -0.5] {
+                        let mut out = MaybeUninit::uninit();
+                        // SAFETY: output is aligned exclusive storage.
+                        assert_eq!(unsafe { $sa(altitude, 1.0, 0.75, out.as_mut_ptr(), null_mut()) }, 0);
+                        // SAFETY: success initialized the result.
+                        let actual = unsafe { out.assume_init() };
+                        let expected = shade::shadow_angles::<$t>(altitude, 1.0, 0.75).unwrap();
+                        assert_eq!((actual.horizontal.to_bits(), actual.vertical.to_bits(), actual.facing),
+                            (expected.horizontal.to_bits(), expected.vertical.to_bits(), i32::from(expected.facing)));
+                    }
+                    macro_rules! scalar {
+                        ($fun:ident, ($($arg:expr),*), $core:expr) => {
+                            let mut out: $t = 42.0;
+                            // SAFETY: input arrays are valid and output is aligned exclusive storage.
+                            assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, 0);
+                            assert_eq!(out.to_bits(), $core.unwrap().to_bits());
+                        };
+                    }
+                    scalar!($pv, (TRI.as_ptr(), 3, 2.0, 0.5, 0.25), polygon::polygon_volume_under_plane(&vertices, 2.0, 0.5, 0.25));
+                    scalar!($os, (1.0, 0.25, 2.0, 0.75), shade::overhang_shade::<$t>(1.0, 0.25, 2.0, 0.75));
+                    scalar!($op, (0.25, 2.0, 0.75, 0.5), shade::overhang_projection::<$t>(0.25, 2.0, 0.75, 0.5));
+                    scalar!($fs, (1.0, 0.25, 2.0, -0.75), shade::fin_shade::<$t>(1.0, 0.25, 2.0, -0.75));
+                    let limits = stair::StairLimits { riser_min: LIM.riser_min, riser_max: LIM.riser_max, tread_min: LIM.tread_min, tread_max: LIM.tread_max, step_sum_min: LIM.step_sum_min, step_sum_max: LIM.step_sum_max };
+                    for riser in [175.0, 190.0] {
+                        let mut out = MaybeUninit::uninit();
+                        // SAFETY: limits and output are separate aligned live objects.
+                        assert_eq!(unsafe { $sc(riser, 280.0, &raw const LIM, out.as_mut_ptr(), null_mut()) }, 0);
+                        // SAFETY: success initialized the result.
+                        let actual = unsafe { out.assume_init() };
+                        let expected = stair::stair_check(riser, 280.0, &limits).unwrap();
+                        assert_eq!([actual.riser_ok, actual.tread_ok, actual.step_sum_ok, actual.all_ok],
+                            [i32::from(expected.riser_ok), i32::from(expected.tread_ok), i32::from(expected.step_sum_ok), i32::from(expected.all_ok())]);
+                    }
+                    let mut out = MaybeUninit::uninit();
+                    // SAFETY: output is aligned exclusive storage.
+                    assert_eq!(unsafe { $rc(1.0, 12.0, 0.1, 0.75, out.as_mut_ptr(), null_mut()) }, 0);
+                    // SAFETY: success initialized the result.
+                    let actual = unsafe { out.assume_init() };
+                    let expected = ramp::ramp_check::<$t>(1.0, 12.0, 0.1, 0.75).unwrap();
+                    assert_eq!([actual.slope_ok, actual.rise_ok, actual.all_ok], [i32::from(expected.slope_ok), i32::from(expected.rise_ok), i32::from(expected.all_ok())]);
+                }
+                // Given invalid inputs, when called, then full codes return and outputs stay intact.
+                #[test]
+                fn errors() {
+                    macro_rules! bad {
+                        ($fun:ident, ($($arg:expr),*), $initial:expr, $code:expr) => {
+                            let mut out = $initial;
+                            let before = out;
+                            // SAFETY: arrays/limits are valid; output is aligned exclusive storage.
+                            assert_eq!(unsafe { $fun($($arg,)* &raw mut out, null_mut()) }, $code);
+                            assert_eq!(out, before);
+                        };
+                    }
+                    let flight = RmArchgeomStairLayoutResult::from(stair::stair_layout::<$t>(1.0, 1.0, 1.0).unwrap());
+                    bad!($sl, (1e9, 1.0, 1.0), flight, 513);
+                    let check = RmArchgeomStairCheckResult { riser_ok: 7, tread_ok: 7, step_sum_ok: 7, all_ok: 7 };
+                    bad!($sc, (0.0, 280.0, &raw const LIM), check, 257);
+                    let invalid = RmArchgeomStairLimits { riser_min: 2.0, riser_max: 1.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 };
+                    bad!($sc, (1.0, 2.0, &raw const invalid), check, 769);
+                    let ramp = RmArchgeomRampLayoutResult::from(ramp::ramp_layout::<$t>(1.0, 1.0, 1.0, 0.0).unwrap());
+                    bad!($rl, (1.0, 0.1, 1.0, -1.0), ramp, 1025);
+                    bad!($rl, (1e9, 0.1, 1.0, 0.0), ramp, 769);
+                    bad!($rc, (1.0, 0.0, 0.1, 1.0), RmArchgeomRampCheckResult { slope_ok: 7, rise_ok: 7, all_ok: 7 }, 513);
+                    let polygon = RmArchgeomPolygonPropsResult { area: 7.0, signed_area: 7.0, perimeter: 7.0, cx: 7.0, cy: 7.0 };
+                    let line: [$t; 6] = [0.0, 0.0, 1.0, 1.0, 2.0, 2.0];
+                    bad!($pp, (TRI.as_ptr(), 2), polygon, 257);
+                    bad!($pp, (line.as_ptr(), 3), polygon, 257);
+                    bad!($pp, (TRI.as_ptr(), 0), polygon, 257);
+                    bad!($pv, (TRI.as_ptr(), 3, 2.0, <$t>::NAN, 0.0), 42.0, 1025);
+                    bad!($sa, (2.0, 0.0, 0.0), RmArchgeomShadowAnglesResult { horizontal: 7.0, vertical: 7.0, facing: 7 }, 257);
+                    bad!($os, (1.0, 0.0, 1.0, -0.1), 42.0, 1025);
+                    bad!($op, (0.0, 1.0, 0.5, 2.0), 42.0, 1025);
+                    bad!($fs, (1.0, 0.0, 1.0, 2.0), 42.0, 1025);
+                    // SAFETY: null arguments are rejected before access; limits is a live object.
+                    unsafe {
+                        assert_eq!($sc(1.0, 2.0, core::ptr::null(), null_mut(), null_mut()), 771);
+                        assert_eq!($sc(1.0, 2.0, &raw const LIM, null_mut(), null_mut()), 1027);
+                    }
+                    for n in [0, 3] { bad!($pp, (core::ptr::null(), n), polygon, 259); }
+                    for null_detail in [false, true] {
+                        let mut d = dirty_detail();
+                        let ptr = if null_detail { null_mut() } else { &raw mut d };
+                        let mut out = check;
+                        // SAFETY: limits, output and optional detail are separate aligned objects.
+                        assert_eq!(unsafe { $sc(1.0, 2.0, &raw const invalid, &raw mut out, ptr) }, 769);
+                        if !null_detail { check_detail(&d, 769, "riser_max", "must not be less than the min"); }
+                        assert_eq!(out, check);
+                        let mut out = polygon;
+                        // SAFETY: null vertices is rejected; output and detail are separate objects.
+                        assert_eq!(unsafe { $pp(core::ptr::null(), 3, &raw mut out, ptr) }, 259);
+                        if !null_detail { check_detail(&d, 259, "vertices", "the pointer is null"); }
+                        assert_eq!(out, polygon);
+                    }
+                }
+            }
+        };
+    }
+    remaining_tests!(remaining_f64, f64, rm_archgeom_stair_layout, rm_archgeom_stair_check, rm_archgeom_ramp_layout, rm_archgeom_ramp_check, rm_archgeom_polygon_props, rm_archgeom_polygon_volume_under_plane, rm_archgeom_shadow_angles, rm_archgeom_overhang_shade, rm_archgeom_overhang_projection, rm_archgeom_fin_shade);
+    remaining_tests!(remaining_f32, f32, rm_archgeom_stair_layout_f32, rm_archgeom_stair_check_f32, rm_archgeom_ramp_layout_f32, rm_archgeom_ramp_check_f32, rm_archgeom_polygon_props_f32, rm_archgeom_polygon_volume_under_plane_f32, rm_archgeom_shadow_angles_f32, rm_archgeom_overhang_shade_f32, rm_archgeom_overhang_projection_f32, rm_archgeom_fin_shade_f32);
+    // Given C result and input structs, when measured, then every size and offset is fixed.
+    #[test]
+    fn remaining_layouts() {
+        #[rustfmt::skip]
+        macro_rules! check { ($ty:ty, $size:expr, $($field:ident => $offset:expr),*) => {
+            assert_eq!(size_of::<$ty>(), $size);
+            $(assert_eq!(offset_of!($ty, $field), $offset);)*
+        }; }
+        #[rustfmt::skip]
+        macro_rules! layouts { ($t:ty, $s:expr) => {
+            check!(RmArchgeomStairLayoutResult<$t>, 7*$s, risers=>0, riser=>$s, treads=>2*$s, total_run=>3*$s, angle=>4*$s, nosing_line=>5*$s, step_sum=>6*$s);
+            check!(RmArchgeomStairLimits<$t>, 6*$s, riser_min=>0, riser_max=>$s, tread_min=>2*$s, tread_max=>3*$s, step_sum_min=>4*$s, step_sum_max=>5*$s);
+            check!(RmArchgeomRampLayoutResult<$t>, 6*$s, runs=>0, run_rise=>$s, run_length=>2*$s, slope_length=>3*$s, total_length=>4*$s, angle=>5*$s);
+            check!(RmArchgeomPolygonPropsResult<$t>, 5*$s, area=>0, signed_area=>$s, perimeter=>2*$s, cx=>3*$s, cy=>4*$s);
+            check!(RmArchgeomShadowAnglesResult<$t>, 3*$s, horizontal=>0, vertical=>$s, facing=>2*$s);
+        }; }
+        layouts!(f64, 8);
+        layouts!(f32, 4);
+        check!(RmArchgeomStairCheckResult, 16, riser_ok=>0, tread_ok=>4, step_sum_ok=>8, all_ok=>12);
+        check!(RmArchgeomRampCheckResult, 12, slope_ok=>0, rise_ok=>4, all_ok=>8);
+    }
 }
