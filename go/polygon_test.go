@@ -47,7 +47,7 @@ func holesReplay[T Float](t *testing.T) {
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	var r replayReport
 	for _, f := range table.Rows {
-		var rings [][][2]T
+		rings := make([][][2]T, 0, strings.Count(f[3], ";")+1)
 		for _, text := range strings.Split(f[3], ";") {
 			var a []T
 			for _, s := range strings.FieldsFunc(text, func(r rune) bool { return r == ',' }) {
