@@ -70,10 +70,10 @@ func NewShadowAngles[T Float](altitude T, azimuth T, wallAzimuth T) (ShadowAngle
 }
 
 func clampFraction[T Float](v T) T {
-	if !(v > 0) {
+	if v <= 0 || isNaN(v) {
 		v = 0
 	}
-	if !(v < 1) {
+	if v >= 1 || isNaN(v) {
 		v = 1
 	}
 	return v
