@@ -339,6 +339,7 @@ export!("The arc geometry, in length units, radians and squared length units.", 
 mod tests {
     use super::*;
     use core::mem::{MaybeUninit, offset_of, size_of};
+    use core::ptr::null_mut;
     // Given valid inputs, when either ABI precision runs, then every result bit matches core.
     macro_rules! parity {
         ($test:ident, $wide:ident, $narrow:ident, $module:ident::$core:ident, ($($arg:expr),*), ($($field:ident),*)) => {
@@ -348,7 +349,7 @@ mod tests {
                     ($ty:ty, $fun:ident) => {
                         let mut out = MaybeUninit::uninit();
                         // SAFETY: storage is aligned and writable for a single result.
-                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), core::ptr::null_mut()) }, RM_ARCHGEOM_OK);
+                        assert_eq!(unsafe { $fun($($arg,)* out.as_mut_ptr(), null_mut()) }, RM_ARCHGEOM_OK);
                         // SAFETY: success initialized the complete result.
                         let actual = unsafe { out.assume_init() };
                         let expected = $module::$core::<$ty>($($arg),*).unwrap();
@@ -365,9 +366,9 @@ mod tests {
                 let mut wide = 0.0_f64;
                 let mut narrow = 0.0_f32;
                 // SAFETY: wide points to live, aligned, exclusively writable storage.
-                assert_eq!(unsafe { $wide($($arg,)* &raw mut wide, core::ptr::null_mut()) }, 0);
+                assert_eq!(unsafe { $wide($($arg,)* &raw mut wide, null_mut()) }, 0);
                 // SAFETY: narrow points to live, aligned, exclusively writable storage.
-                assert_eq!(unsafe { $narrow($($arg,)* &raw mut narrow, core::ptr::null_mut()) }, 0);
+                assert_eq!(unsafe { $narrow($($arg,)* &raw mut narrow, null_mut()) }, 0);
                 assert_eq!(wide.to_bits(), $module::$core::<f64>($($arg),*).unwrap().to_bits());
                 assert_eq!(narrow.to_bits(), $module::$core::<f32>($($arg),*).unwrap().to_bits());
             }
@@ -398,34 +399,22 @@ mod tests {
         for (actual, expected) in [
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out, core::ptr::null_mut()) },
+                unsafe { rm_archgeom_pitch_angle(-1.0, 1.0, &raw mut out, null_mut()) },
                 257,
             ),
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe {
-                    rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out, core::ptr::null_mut())
-                },
+                unsafe { rm_archgeom_spherical_cap_volume(1.0, 3.0, &raw mut out, null_mut()) },
                 513,
             ),
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe {
-                    rm_archgeom_gable_end_area(1e200, 1.0, &raw mut out, core::ptr::null_mut())
-                },
+                unsafe { rm_archgeom_gable_end_area(1e200, 1.0, &raw mut out, null_mut()) },
                 2,
             ),
             (
                 // SAFETY: output is live, aligned and writable, or null and rejected.
-                unsafe {
-                    rm_archgeom_hip_valley(
-                        -1.0,
-                        0.0,
-                        0.0,
-                        core::ptr::null_mut(),
-                        core::ptr::null_mut(),
-                    )
-                },
+                unsafe { rm_archgeom_hip_valley(-1.0, 0.0, 0.0, null_mut(), null_mut()) },
                 1027,
             ),
         ] {
@@ -436,9 +425,7 @@ mod tests {
         // SAFETY: narrow is live, aligned and exclusively writable.
         assert_eq!(
             // SAFETY: narrow is live, aligned and exclusively writable.
-            unsafe {
-                rm_archgeom_pitch_angle_f32(-1.0, 1.0, &raw mut narrow, core::ptr::null_mut())
-            },
+            unsafe { rm_archgeom_pitch_angle_f32(-1.0, 1.0, &raw mut narrow, null_mut()) },
             257
         );
         assert_eq!(narrow.to_bits(), 42.0_f32.to_bits());
@@ -457,16 +444,13 @@ mod tests {
         assert_eq!(
             finish(
                 run(&[false, true, true], &[], || panic!("must not run")),
-                core::ptr::null_mut()
+                null_mut()
             ),
             515
         );
-        assert_eq!(finish(run(&[], &[], || Ok(())), core::ptr::null_mut()), 0);
+        assert_eq!(finish(run(&[], &[], || Ok(())), null_mut()), 0);
         #[cfg(feature = "std")]
-        assert_eq!(
-            finish(run(&[], &[], || panic!("caught")), core::ptr::null_mut()),
-            4
-        );
+        assert_eq!(finish(run(&[], &[], || panic!("caught")), null_mut()), 4);
     }
     // Given repr(C) structs, when measured, then sizes and offsets match consecutive scalars.
     #[test]
@@ -549,13 +533,13 @@ mod tests {
     // Given caller storage, when either precision fails or succeeds, then details are replaced.
     #[rustfmt::skip]
     macro_rules! detail_calls {
-            ($test:ident, $pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {
+        ($test:ident, $pitch:ident, $cap:ident, $hip:ident, $gable:ident, $huge:expr) => {
             #[test]
             fn $test() {
                 let mut out = 42.0;
                 let mut d = dirty_detail();
                 for null_detail in [false, true] {
-                    let ptr = if null_detail { core::ptr::null_mut() } else { &raw mut d };
+                    let ptr = if null_detail { null_mut() } else { &raw mut d };
                     // SAFETY: output and optional detail are separate aligned writable objects.
                     assert_eq!(unsafe { $pitch(-1.0, 1.0, &raw mut out, ptr) }, 257);
                     if !null_detail { check_detail(&d, 257, "rise", "must be finite and not negative"); }
@@ -565,7 +549,7 @@ mod tests {
                     if !null_detail { check_detail(&d, 513, "height", "must be in [0, 2 radius]"); }
                     d = dirty_detail();
                     // SAFETY: null output is rejected; optional detail is writable and aligned.
-                    assert_eq!(unsafe { $hip(1.0, 1.0, 1.0, core::ptr::null_mut(), ptr) }, 1027);
+                    assert_eq!(unsafe { $hip(1.0, 1.0, 1.0, null_mut(), ptr) }, 1027);
                     if !null_detail { check_detail(&d, 1027, "out", "the pointer is null"); }
                     d = dirty_detail();
                     // SAFETY: output and optional detail are separate aligned writable objects.
@@ -580,8 +564,8 @@ mod tests {
                     }
                 }
             }
-            };
-        }
+        };
+    }
     detail_calls!(
         caller_details_f64,
         rm_archgeom_pitch_angle,
