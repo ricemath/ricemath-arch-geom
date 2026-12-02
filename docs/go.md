@@ -155,10 +155,9 @@ header, with `float64` functions and `F32` variants. It uses the result and limi
 `archgeom`. Each call has its own error detail record; typed errors support `errors.Is` and
 `errors.As`. It returns the Rust results through the C library, including its libm results.
 With `CGO_ENABLED=0`, only the package documentation builds; computing functions are unavailable.
-The supplied linker flags target a Unix host with the static library at the path above.
 
 One smoke benchmark run with `go test -run '^$' -bench . -benchtime 1x ./cgo/`, on
-Intel(R) Xeon(R) CPU @ 2.80GHz, produced these results:
+Intel(R) Xeon(R) CPU @ 2.80GHz, produced these results (ns/op):
 
 | Benchmark | ns/op |
 |---|---:|
@@ -167,6 +166,5 @@ Intel(R) Xeon(R) CPU @ 2.80GHz, produced these results:
 | PrismoidalVolumeGo | 1460 |
 | PrismoidalVolumeCgo | 4941 |
 
-These single-iteration measurements include cold-call overhead and are not steady-state estimates.
-Choose the pure Go package by default: it avoids native linking and has the complete API. Choose
-`archgeomcgo` when the exact Rust floating-point results are needed and native linking is acceptable.
+Single-iteration measurements include cold-call overhead. Choose pure Go by default for the complete
+API without native linking. Choose `archgeomcgo` for exact Rust results with native linking.
