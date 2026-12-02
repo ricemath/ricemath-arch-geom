@@ -37,6 +37,6 @@ finite_overhang_shade	-	e3	1,2,3,-1,0,0,0.5,0.2	0	InvalidInput:gap	-	-	-	-
 finite_overhang_shade	-	e4	1,2,3,0,-1,0,0.5,0.2	0	InvalidInput:left	-	-	-	-
 finite_overhang_shade	-	e5	1,2,3,0,0,-1,0.5,0.2	0	InvalidInput:right	-	-	-	-
 finite_overhang_shade	-	e6	1,2,3,0,0,0,-1,0.2	0	InvalidInput:vertical_angle	-	-	-	-
-finite_overhang_shade	-	e7	1,2,3,0,0,0,0.5,-1	0	InvalidInput:horizontal_angle	-	-	-	-
+finite_overhang_shade	-	e7	1,2,3,0,0,0,0.5,-2	0	InvalidInput:horizontal_angle	-	-	-	-
 finite_overhang_shade	-	e8	1,2,3,0,0,0,1.5707963267948966,0.2	0	InvalidInput:vertical_angle	-	-	-	-
 finite_overhang_shade	-	e9	1,2,3,0,0,0,0.5,nan	0	InvalidInput:horizontal_angle	-	-	-	-

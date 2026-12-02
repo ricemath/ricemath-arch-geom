@@ -91,7 +91,7 @@ def generate(dtype: type, date: str) -> None:
         k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
         rows.append([f"c{case}", args, "-", float(o), scale, k, x])
     names = ["projection", "width", "height", "gap", "left", "right", "vertical_angle", "horizontal_angle"]
-    for case, (index, value) in enumerate([*( (i, -1) for i in range(8)),
+    for case, (index, value) in enumerate([*((i, -2 if i == 7 else -1) for i in range(8)),
                                          (6, float(dtype(math.pi / 2))), (7, float("nan"))]):
         args = [1, 2, 3, 0, 0, 0, 0.5, 0.2]
         args[index] = value
