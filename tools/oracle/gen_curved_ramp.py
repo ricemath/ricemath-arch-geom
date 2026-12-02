@@ -42,16 +42,33 @@ def main() -> None:
                 scale = abs(float(o)) or 1.0
                 err = abs(float(y)-float(o))/(eps*scale)
                 k = 2**math.ceil(math.log2(max(16, 4*err)))
-                rows.append(["curved_ramp_slopes", "-", f"c{j}", ",".join(map(repr,args),), i, "-", repr(float(o)), repr(scale), repr(k), repr(x)])
-        for j, (args, error) in enumerate([((0,1,1,1),"InvalidInput:rise"), ((1,0,1,1),"InvalidInput:turn"),
-            ((1,1,0,1),"InvalidInput:centre_radius"), ((1,1,1,0),"InvalidInput:width"),
-            ((1,1,1,2),"InvalidInput:width")]):
-            rows.append(["curved_ramp_slopes","-",f"e{j}",",".join(map(str,args)),0,error,"-","-","-","-"])
-        # Resultant examples use the same ten-column schema and route-specific function name.
-        for j, (a,b) in enumerate([(0.3,0.4),(-2,1),(1e-4,3)]):
-            a,b=float(dtype(a)),float(dtype(b)); o=mp.hypot(mp.mpf(a),mp.mpf(b)); y=float(np.hypot(dtype(a),dtype(b)))
-            scale=abs(float(o)) or 1.0; k=16.0
-            rows.append(["resultant_slope","-",f"r{j}",f"{a!r},{b!r}",0,"-",repr(float(o)),repr(scale),repr(k),repr(math.hypot(a,b))])
+                rows.append([
+                    "curved_ramp_slopes", "-", f"c{j}",
+                    ",".join(map(repr, args)), i, "-", repr(float(o)),
+                    repr(scale), repr(k), repr(x),
+                ])
+        errors = [
+            ((0, 1, 1, 1), "InvalidInput:rise"),
+            ((1, 0, 1, 1), "InvalidInput:turn"),
+            ((1, 1, 0, 1), "InvalidInput:centre_radius"),
+            ((1, 1, 1, 0), "InvalidInput:width"),
+            ((1, 1, 1, 2), "InvalidInput:width"),
+        ]
+        for j, (args, error) in enumerate(errors):
+            rows.append([
+                "curved_ramp_slopes", "-", f"e{j}", ",".join(map(str, args)),
+                0, error, "-", "-", "-", "-",
+            ])
+        # Resultant rows use the same schema with their own function name.
+        for j, (raw_a, raw_b) in enumerate([(0.3, 0.4), (-2, 1), (1e-4, 3)]):
+            a, b = float(dtype(raw_a)), float(dtype(raw_b))
+            o = mp.hypot(mp.mpf(a), mp.mpf(b))
+            y = float(np.hypot(dtype(a), dtype(b)))
+            scale, k = abs(float(o)) or 1.0, 16.0
+            rows.append([
+                "resultant_slope", "-", f"r{j}", f"{a!r},{b!r}", 0, "-",
+                repr(float(o)), repr(scale), repr(k), repr(math.hypot(a, b)),
+            ])
         header = (
             f"# generator: tools/oracle/gen_curved_ramp.py 1.0; "
             f"python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -62,7 +79,8 @@ def main() -> None:
         )
         path = ROOT / "tests" / "data" / f"curved_ramp{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("\n".join([header,COLUMNS,*["\t".join(map(str,row)) for row in rows]])+"\n", encoding="utf-8")
+        content = "\n".join([header, COLUMNS, *("\t".join(map(str, row)) for row in rows)]) + "\n"
+        path.write_text(content, encoding="utf-8")
 
 if __name__ == "__main__":
     with mp.workdps(60):
