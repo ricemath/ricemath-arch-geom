@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -262,7 +263,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"} {
-		data, e := os.ReadFile("../src/" + module + ".rs")
+		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
