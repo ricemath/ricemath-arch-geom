@@ -11,6 +11,7 @@ func arcValues[T Float](p ArcSegment[T]) []T {
 }
 func TestArcSegmentReplay(t *testing.T) { arcReplay[float64](t); arcReplay[float32](t) }
 func arcReplay[T Float](t *testing.T) {
+	arcInvalid[T](t)
 	for i, name := range []string{"arc_from_chord_rise", "arc_from_radius_angle"} {
 		rows, errs := 64, 4
 		f := ArcFromChordRise[T]
@@ -39,8 +40,6 @@ func TestArcSegmentRoundTripAndSemicircle(t *testing.T) {
 	}
 	near(t, segmentSeries(1.0), 1-math.Sin(1))
 }
-
-func TestArcFromChordRiseInvalidInputs(t *testing.T) { arcInvalid[float64](t); arcInvalid[float32](t) }
 
 func arcInvalid[T Float](t *testing.T) {
 	n := fromF64[T](math.NaN())

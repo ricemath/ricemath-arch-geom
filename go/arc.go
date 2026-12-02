@@ -28,9 +28,8 @@ func arcSegment[T Float](radius, angle, chord, rise T) (ArcSegment[T], error) {
 	return p, finiteFields(p.Radius, p.Angle, p.Chord, p.Rise, p.ArcLength, p.Area)
 }
 
-// ArcFromChordRise returns radius=(h*(h/rise)+rise)/2 and angle=4*atan(rise/h), h=chord/2.
-// Lengths share one unit; area is squared units and angle radians. InvalidInputError checks
-// positive finite chord then rise; NotFiniteError reports a nonfinite result.
+// ArcFromChordRise gives radius=(h*(h/rise)+rise)/2, angle=4*atan(rise/h), h=chord/2; lengths share units, area uses squared units, angle radians.
+// InvalidInputError checks positive finite chord then rise; NotFiniteError reports nonfinite results.
 func ArcFromChordRise[T Float](chord T, rise T) (ArcSegment[T], error) {
 	if e := checkPositive("chord", chord); e != nil {
 		return ArcSegment[T]{}, e
@@ -42,9 +41,8 @@ func ArcFromChordRise[T Float](chord T, rise T) (ArcSegment[T], error) {
 	return arcSegment(T(T(h*(h/rise))+rise)*.5, 4*atan(rise/h), chord, rise)
 }
 
-// ArcFromRadiusAngle returns chord=2*radius*sin(angle/2), rise=2*radius*sin(angle/4)².
-// Radius is a length, angle is radians, and area is squared units. InvalidInputError checks
-// positive finite radius then angle in (0,2*pi); NotFiniteError reports a nonfinite result.
+// ArcFromRadiusAngle gives chord=2*radius*sin(angle/2), rise=2*radius*sin(angle/4)²; lengths share units, area uses squared units, angle radians.
+// InvalidInputError checks positive finite radius then angle in (0,2*pi); NotFiniteError reports nonfinite results.
 func ArcFromRadiusAngle[T Float](radius T, angle T) (ArcSegment[T], error) {
 	if e := checkPositive("radius", radius); e != nil {
 		return ArcSegment[T]{}, e

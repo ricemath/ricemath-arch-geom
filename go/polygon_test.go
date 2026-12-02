@@ -22,6 +22,7 @@ func pairs[T Float](a []T) (v [][2]T) {
 }
 func TestPolygonPropsReplay(t *testing.T) { polygonReplay[float64](t); polygonReplay[float32](t) }
 func polygonReplay[T Float](t *testing.T) {
+	holesReplay[T](t)
 	r := replay(t, "polygon_props", "-", func(a []T) ([]T, error) { p, e := NewPolygonProps(pairs(a)); return vals(p), e })
 	rows, errs := 75, 5
 	if is32[T]() {
@@ -35,11 +36,6 @@ func polygonReplay[T Float](t *testing.T) {
 	})
 	t.Logf("polygon volume %T: %+v", T(0), r)
 	replayAssert(t, r.rows == 12 && r.errorRows == 5, "volume counts")
-}
-
-func TestPolygonWithHolesPropsGeneratedRows(t *testing.T) {
-	holesReplay[float64](t)
-	holesReplay[float32](t)
 }
 
 func holesReplay[T Float](t *testing.T) {
@@ -124,9 +120,8 @@ func TestPolygonWithHolesPropsProperties(t *testing.T) {
 	near(t, a.Area, outer.Area-6)
 	no, e := PolygonWithHolesProps(o, nil)
 	replayAssert(t, e == nil && no == outer, "no holes")
-	rev := slices.Clone(o)
+	rev, rh := slices.Clone(o), slices.Clone(h)
 	slices.Reverse(rev)
-	rh := slices.Clone(h)
 	slices.Reverse(rh)
 	for i, rings := range [][][][2]float64{{o, k, h}, {transform(o, 1, 3e9, -3e9), transform(h, 1, 3e9, -3e9), transform(k, 1, 3e9, -3e9)}, {rev, rh, k}} {
 		b, e := PolygonWithHolesProps(rings[0], rings[1:])
