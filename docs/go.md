@@ -15,7 +15,7 @@ It uses the standard library only. It works with `float32` and `float64` through
 | 6 | Stair functions (`src/stair.rs`) and arc functions (`src/arc.rs`) | done |
 | 7 | Volume functions (`src/volume.rs`) | done |
 | 8 | This document, the checked example, the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -140,3 +140,31 @@ true false
 name=rise reason="must be finite and not negative"
 invalid input rise: must be finite and not negative
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-arch-geom-rust/go/cgo` as `archgeomcgo`.
+Build the Rust static library from the repository root before using this package:
+
+```sh
+cargo build --release -p ricemath-arch-geom-capi
+```
+
+The package requires cgo and a C compiler. It covers all 24 computing functions in the current C header,
+with `float64` functions and `F32` variants, using result and limit types from `archgeom`.
+The wrappers are exported function values with the corresponding Go call signatures.
+Each call has its own error detail record; typed errors support `errors.Is` and `errors.As`.
+It returns the Rust results through the C library, including its libm results.
+With `CGO_ENABLED=0`, only the package documentation builds; computing functions are unavailable.
+
+One smoke run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| PitchAngleGo | 9305 |
+| PitchAngleCgo | 12286 |
+| PrismoidalVolumeGo | 1394 |
+| PrismoidalVolumeCgo | 4142 |
+
+Single-iteration measurements include cold-call overhead. Choose pure Go by default for the complete
+API without native linking. Choose `archgeomcgo` for exact Rust results with native linking.
