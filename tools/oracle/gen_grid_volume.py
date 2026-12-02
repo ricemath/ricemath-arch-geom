@@ -66,9 +66,10 @@ def prism_o(v: list[float], h: list[float]) -> mp.mpf:
     return abs(cross) / 2 * (mp.mpf(h[0]) + mp.mpf(h[1]) + mp.mpf(h[2])) / 3
 
 
-def grid_mirror(f: type, cols: int, dx: float, dy: float, datum: float,
+def grid_mirror(f: type, cols: int, spacing: tuple[float, float], datum: float,
                 hs: list[float]) -> float | None:
     """Mirror of the stated order in the float type f; None when not finite."""
+    dx, dy = spacing
     rows = len(hs) // cols
     wc, wr = weights(cols), weights(rows)
     total = f(0)
@@ -109,9 +110,10 @@ class Writer:
         """Round a list of inputs to the type."""
         return [self.r(v) for v in vs]
 
-    def value(self, function: str, case: str, args: list[float], o: mp.mpf,
-              y: float | None, x: float) -> None:
+    def value(self, function: str, case: str, args: list[float],
+              routes: tuple[mp.mpf, float | None, float]) -> None:
         """Add a value row, or a NotFinite row when the oracle overflows the type."""
+        o, y, x = routes
         of = float(o) if abs(o) < mp.mpf(10) ** 300 else math.inf
         if abs(of) > self.big:
             if y is not None:
@@ -139,17 +141,18 @@ class Writer:
         self.rows.append([function, "-", case, ",".join(text(a) for a in args), "0", name,
                           "nan", "nan", "nan", "-"])
 
-    def grid(self, case: str, cols: int, dx: float, dy: float, datum: float,
+    def grid(self, case: str, cols: int, spacing: tuple[float, float], datum: float,
              hs: list[float]) -> None:
         """Add a grid_volume value row; the inputs are rounded to the type."""
+        dx, dy = spacing
         dx, dy, datum = self.r(dx), self.r(dy), self.r(datum)
         hs = self.rl(hs)
         args = [float(cols), dx, dy, datum, *hs]
         o = grid_o(cols, dx, dy, datum, hs)
-        y = grid_mirror(self.dtype, cols, dx, dy, datum, hs)
+        y = grid_mirror(self.dtype, cols, (dx, dy), datum, hs)
         z = np.array(hs, dtype=np.float64).reshape(-1, cols) - datum
         x = float(trapezoid(trapezoid(z, dx=dx, axis=1), dx=dy))
-        self.value("grid_volume", case, args, o, y, x)
+        self.value("grid_volume", case, args, (o, y, x))
 
     def prism(self, case: str, v: list[float], h: list[float]) -> None:
         """Add a truncated_prism_volume value row; the inputs are rounded to the type."""
@@ -157,24 +160,24 @@ class Writer:
         p = np.array(v, dtype=np.float64).reshape(3, 2)
         cross = np.cross(np.append(p[1] - p[0], 0.0), np.append(p[2] - p[0], 0.0))[2]
         x = float(abs(cross) / 2 * (sum(h) / 3))
-        self.value("truncated_prism_volume", case, [*v, *h], prism_o(v, h),
-                   prism_mirror(self.dtype, v, h), x)
+        self.value("truncated_prism_volume", case, [*v, *h],
+                   (prism_o(v, h), prism_mirror(self.dtype, v, h), x))
 
 
 def gen(w: Writer) -> None:
     """Add every row to the writer."""
     rng = np.random.default_rng(20261201)
-    w.grid("two_by_two", 2, 1.5, 2.5, 0.5, [1.0, 2.0, 3.0, 4.5])
+    w.grid("two_by_two", 2, (1.5, 2.5), 0.5, [1.0, 2.0, 3.0, 4.5])
     plane = [0.25 + 0.5 * (j * 0.5) - 0.75 * (i * 0.25) for i in range(4) for j in range(5)]
-    w.grid("plane", 5, 0.5, 0.25, 0.0, plane)
-    w.grid("plane_tilted_datum", 5, 0.5, 0.25, -3.0, plane)
-    w.grid("random_6x9", 9, 1.25, 0.75, 4.0, [float(v) for v in rng.uniform(0.0, 9.0, 54)])
-    w.grid("cut_and_fill", 4, 2.0, 2.0, 5.0,
+    w.grid("plane", 5, (0.5, 0.25), 0.0, plane)
+    w.grid("plane_tilted_datum", 5, (0.5, 0.25), -3.0, plane)
+    w.grid("random_6x9", 9, (1.25, 0.75), 4.0, [float(v) for v in rng.uniform(0.0, 9.0, 54)])
+    w.grid("cut_and_fill", 4, (2.0, 2.0), 5.0,
            [3.0, 6.0, 7.0, 4.0, 5.5, 4.0, 6.5, 8.0, 2.0, 3.5, 9.0, 5.25])
     para = [(0.5 * j) ** 2 + (0.5 * i) ** 2 for i in range(20) for j in range(20)]
-    w.grid("paraboloid_20x20", 20, 0.5, 0.5, 0.0, para)
-    w.grid("far_from_datum", 3, 3.0, 4.0, -1000.0, [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5])
-    w.grid("f32_overflow", 3, 2.0, 2.0, 0.0, [3e38] * 9)
+    w.grid("paraboloid_20x20", 20, (0.5, 0.5), 0.0, para)
+    w.grid("far_from_datum", 3, (3.0, 4.0), -1000.0, [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5])
+    w.grid("f32_overflow", 3, (2.0, 2.0), 0.0, [3e38] * 9)
     tri = [0.0, 0.0, 1.0, 0.0, 0.0, 1.0]
     w.prism("unit_triangle", tri, [1.0, 2.0, 3.0])
     w.prism("constant_height", [0.0, 0.0, 4.0, 0.0, 0.0, 3.0], [2.5, 2.5, 2.5])
@@ -184,8 +187,10 @@ def gen(w: Writer) -> None:
     w.prism("f32_overflow", [0.0, 0.0, 2e20, 0.0, 0.0, 2e20], [1e10, 2e10, 3e10])
     nan, inf = math.nan, math.inf
     good = [1.0, 2.0, 3.0, 4.0]
-    w.error("grid_volume", "heights_nan", [2.0, 1.0, 1.0, 0.0, 1.0, nan, 3.0, 4.0], "InvalidInput:heights")
-    w.error("grid_volume", "heights_one_row", [2.0, 1.0, 1.0, 0.0, 1.0, 2.0], "InvalidInput:heights")
+    w.error("grid_volume", "heights_nan", [2.0, 1.0, 1.0, 0.0, 1.0, nan, 3.0, 4.0],
+            "InvalidInput:heights")
+    w.error("grid_volume", "heights_one_row", [2.0, 1.0, 1.0, 0.0, 1.0, 2.0],
+            "InvalidInput:heights")
     w.error("grid_volume", "heights_ragged", [2.0, 1.0, 1.0, 0.0, 1.0, 2.0, 3.0],
             "InvalidInput:heights")
     w.error("grid_volume", "columns_one", [1.0, 1.0, 1.0, 0.0, *good], "InvalidInput:columns")
@@ -200,11 +205,12 @@ def write_file(w: Writer, path: pathlib.Path, date: str) -> None:
     """Write one fixture file with its header."""
     name = "f64" if w.dtype is np.float64 else "f32"
     head = [
-        (f"# generator: tools/oracle/gen_grid_volume.py {VERSION}; python {sys.version.split()[0]}; "
+        (f"# generator: tools/oracle/gen_grid_volume.py {VERSION}; "
+         f"python {sys.version.split()[0]}; "
          f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
          f"date {date}"),
-        f"# file: {name} values of grid_volume and truncated_prism_volume; {len(w.rows)} rows; "
-        f"inputs rounded to {name}",
+        (f"# file: {name} values of grid_volume and truncated_prism_volume; {len(w.rows)} rows; "
+         f"inputs rounded to {name}"),
         ("# columns: as tests/fixtures/cases.tsv. args of grid_volume: columns,dx,dy,datum,"
          "heights (row by row); args of truncated_prism_volume: x1,y1,x2,y2,x3,y3,h1,h2,h3."),
         (f"# error: '-' or the Error variant. o: route O, mpmath {mp.__version__} at {DPS} "
