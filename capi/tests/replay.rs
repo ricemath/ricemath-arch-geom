@@ -286,6 +286,7 @@ fn read(text: &'static str) -> Vec<Row> {
 #[test]
 fn replay() {
     let run64: fn(&Row) -> Option<Evaluation> = run_f64;
+    let mut failures = Vec::new();
     for (file, text, run, expected) in [
         ("cases.tsv", F64, run64, (731, 97, 0)),
         ("cases_f32.tsv", F32, run_f32, (703, 98, 13)),
@@ -293,7 +294,6 @@ fn replay() {
         let mut counts = [0; 3];
         let mut seen = std::collections::BTreeSet::new();
         let mut skipped = 0;
-        let mut failures = Vec::new();
         for row in read(text) {
             if let Some(e) = run(&row) {
                 counts[e.kind] += 1;
@@ -317,8 +317,8 @@ fn replay() {
         );
         assert_eq!((rows, counts[1], counts[2]), expected);
         assert_eq!(seen.len(), 24);
-        assert!(failures.is_empty(), "{}", failures.join("\n"));
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 #[test]
 fn threads() {
