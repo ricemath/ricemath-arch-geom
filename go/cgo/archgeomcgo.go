@@ -71,7 +71,10 @@ func call[T ag.Float](id int, args ...T) (C.reply, error) {
 	return r, callError(r.code, &r.detail)
 }
 
-func scalar[T ag.Float](id int, args ...T) (T, error) { r, e := call(id, args...); return T(r.v[0]), e }
+func scalar[T ag.Float](id int, args ...T) (T, error) {
+	r, e := call(id, args...)
+	return T(r.v[0]), e
+}
 
 func hip[T ag.Float](id int, args ...T) (ag.HipValley[T], error) {
 	r, e := call(id, args...)
@@ -128,146 +131,55 @@ func plane[T ag.Float](v [][2]T, z0, gx, gy T) (T, error) {
 	return scalar(19, append([]T{z0, gx, gy}, vertices(v)...)...)
 }
 
-// PitchAngle calls its Rust C ABI counterpart.
-func PitchAngle(rise, run f64) (f64, error) { return scalar(0, rise, run) }
-
-// PitchAngleF32 calls its Rust C ABI counterpart.
-func PitchAngleF32(rise, run f32) (f32, error) { return scalar(0, rise, run) }
-
-// PitchFromAngle calls its Rust C ABI counterpart.
-func PitchFromAngle(angle f64) (f64, error) { return scalar(1, angle) }
-
-// PitchFromAngleF32 calls its Rust C ABI counterpart.
-func PitchFromAngleF32(angle f32) (f32, error) { return scalar(1, angle) }
-
-// SlopeFactor calls its Rust C ABI counterpart.
-func SlopeFactor(pitch f64) (f64, error) { return scalar(2, pitch) }
-
-// SlopeFactorF32 calls its Rust C ABI counterpart.
-func SlopeFactorF32(pitch f32) (f32, error) { return scalar(2, pitch) }
-
-// RafterLength calls its Rust C ABI counterpart.
-func RafterLength(run, pitch f64) (f64, error) { return scalar(3, run, pitch) }
-
-// RafterLengthF32 calls its Rust C ABI counterpart.
-func RafterLengthF32(a, b f32) (f32, error) { return scalar(3, a, b) }
-
-// NewHipValley calls its Rust C ABI counterpart.
-func NewHipValley(a, b, c f64) (ag.HipValley[f64], error) { return hip(4, a, b, c) }
-
-// NewHipValleyF32 calls its Rust C ABI counterpart.
-func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error) { return hip(4, a, b, c) }
-
-// RoofSurfaceArea calls its Rust C ABI counterpart.
-func RoofSurfaceArea(a, b f64) (f64, error) { return scalar(5, a, b) }
-
-// RoofSurfaceAreaF32 calls its Rust C ABI counterpart.
-func RoofSurfaceAreaF32(a, b f32) (f32, error) { return scalar(5, a, b) }
-
-// GableEndArea calls its Rust C ABI counterpart.
-func GableEndArea(span, pitch f64) (f64, error) { return scalar(6, span, pitch) }
-
-// GableEndAreaF32 calls its Rust C ABI counterpart.
-func GableEndAreaF32(a, b f32) (f32, error) { return scalar(6, a, b) }
-
-// PrismoidalVolume calls its Rust C ABI counterpart.
-func PrismoidalVolume(a, b, c, d f64) (f64, error) { return scalar(7, a, b, c, d) }
-
-// PrismoidalVolumeF32 calls its Rust C ABI counterpart.
-func PrismoidalVolumeF32(a, b, c, d f32) (f32, error) { return scalar(7, a, b, c, d) }
-
-// AverageEndAreaVolume calls its Rust C ABI counterpart.
-func AverageEndAreaVolume(a, b, c f64) (f64, error) { return scalar(8, a, b, c) }
-
-// AverageEndAreaVolumeF32 calls its Rust C ABI counterpart.
-func AverageEndAreaVolumeF32(a, b, c f32) (f32, error) { return scalar(8, a, b, c) }
-
-// FrustumVolume calls its Rust C ABI counterpart.
-func FrustumVolume(a, b, c f64) (f64, error) { return scalar(9, a, b, c) }
-
-// FrustumVolumeF32 calls its Rust C ABI counterpart.
-func FrustumVolumeF32(a, b, c f32) (f32, error) { return scalar(9, a, b, c) }
-
-// ConeFrustumVolume calls its Rust C ABI counterpart.
-func ConeFrustumVolume(a, b, c f64) (f64, error) { return scalar(10, a, b, c) }
-
-// ConeFrustumVolumeF32 calls its Rust C ABI counterpart.
-func ConeFrustumVolumeF32(a, b, c f32) (f32, error) { return scalar(10, a, b, c) }
-
-// SphericalCapVolume calls its Rust C ABI counterpart.
-func SphericalCapVolume(a, b f64) (f64, error) { return scalar(11, a, b) }
-
-// SphericalCapVolumeF32 calls its Rust C ABI counterpart.
-func SphericalCapVolumeF32(a, b f32) (f32, error) { return scalar(11, a, b) }
-
-// ArcFromChordRise calls its Rust C ABI counterpart.
-func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error) { return arc(12, a, b) }
-
-// ArcFromChordRiseF32 calls its Rust C ABI counterpart.
-func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(12, a, b) }
-
-// ArcFromRadiusAngle calls its Rust C ABI counterpart.
-func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error) { return arc(13, a, b) }
-
-// ArcFromRadiusAngleF32 calls its Rust C ABI counterpart.
-func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
-
-// NewStairLayout calls its Rust C ABI counterpart.
-func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error) { return stair(14, a, b, c) }
-
-// NewStairLayoutF32 calls its Rust C ABI counterpart.
-func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
-
-// NewStairCheck calls its Rust C ABI counterpart.
-func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error) { return check(a, b, l) }
-
-// NewStairCheckF32 calls its Rust C ABI counterpart.
-func NewStairCheckF32(a, b f32, l limits32) (ag.StairCheck, error) { return check(a, b, l) }
-
-// NewRampLayout calls its Rust C ABI counterpart.
-func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
-
-// NewRampLayoutF32 calls its Rust C ABI counterpart.
-func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
-
-// NewRampCheck calls its Rust C ABI counterpart.
-func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
-
-// NewRampCheckF32 calls its Rust C ABI counterpart.
-func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
-
-// NewPolygonProps calls its Rust C ABI counterpart.
-func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
-
-// NewPolygonPropsF32 calls its Rust C ABI counterpart.
-func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
-
-// PolygonVolumeUnderPlane calls its Rust C ABI counterpart.
-func PolygonVolumeUnderPlane(v [][2]f64, z, x, y f64) (f64, error) { return plane(v, z, x, y) }
-
-// PolygonVolumeUnderPlaneF32 calls its Rust C ABI counterpart.
-func PolygonVolumeUnderPlaneF32(v [][2]f32, z, x, y f32) (f32, error) { return plane(v, z, x, y) }
-
-// NewShadowAngles calls its Rust C ABI counterpart.
-func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
-
-// NewShadowAnglesF32 calls its Rust C ABI counterpart.
-func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
-
-// OverhangShade calls its Rust C ABI counterpart.
-func OverhangShade(a, b, c, d f64) (f64, error) { return scalar(21, a, b, c, d) }
-
-// OverhangShadeF32 calls its Rust C ABI counterpart.
-func OverhangShadeF32(a, b, c, d f32) (f32, error) { return scalar(21, a, b, c, d) }
-
-// OverhangProjection calls its Rust C ABI counterpart.
-func OverhangProjection(a, b, c, d f64) (f64, error) { return scalar(22, a, b, c, d) }
-
-// OverhangProjectionF32 calls its Rust C ABI counterpart.
-func OverhangProjectionF32(a, b, c, d f32) (f32, error) { return scalar(22, a, b, c, d) }
-
-// FinShade calls its Rust C ABI counterpart.
-func FinShade(a, b, c, d f64) (f64, error) { return scalar(23, a, b, c, d) }
-
-// FinShadeF32 calls its Rust C ABI counterpart.
-func FinShadeF32(a, b, c, d f32) (f32, error) { return scalar(23, a, b, c, d) }
+// Native function values call their Rust C ABI counterparts. Unsuffixed functions
+// use float64; functions ending in F32 use float32. Result types belong to archgeom.
+var (
+	PitchAngle                 = func(rise, run f64) (f64, error) { return scalar(0, rise, run) }
+	PitchAngleF32              = func(rise, run f32) (f32, error) { return scalar(0, rise, run) }
+	PitchFromAngle             = func(angle f64) (f64, error) { return scalar(1, angle) }
+	PitchFromAngleF32          = func(angle f32) (f32, error) { return scalar(1, angle) }
+	SlopeFactor                = func(pitch f64) (f64, error) { return scalar(2, pitch) }
+	SlopeFactorF32             = func(pitch f32) (f32, error) { return scalar(2, pitch) }
+	RafterLength               = func(run, pitch f64) (f64, error) { return scalar(3, run, pitch) }
+	RafterLengthF32            = func(a, b f32) (f32, error) { return scalar(3, a, b) }
+	NewHipValley               = func(a, b, c f64) (ag.HipValley[f64], error) { return hip(4, a, b, c) }
+	NewHipValleyF32            = func(a, b, c f32) (ag.HipValley[f32], error) { return hip(4, a, b, c) }
+	RoofSurfaceArea            = func(a, b f64) (f64, error) { return scalar(5, a, b) }
+	RoofSurfaceAreaF32         = func(a, b f32) (f32, error) { return scalar(5, a, b) }
+	GableEndArea               = func(span, pitch f64) (f64, error) { return scalar(6, span, pitch) }
+	GableEndAreaF32            = func(a, b f32) (f32, error) { return scalar(6, a, b) }
+	PrismoidalVolume           = func(a, b, c, d f64) (f64, error) { return scalar(7, a, b, c, d) }
+	PrismoidalVolumeF32        = func(a, b, c, d f32) (f32, error) { return scalar(7, a, b, c, d) }
+	AverageEndAreaVolume       = func(a, b, c f64) (f64, error) { return scalar(8, a, b, c) }
+	AverageEndAreaVolumeF32    = func(a, b, c f32) (f32, error) { return scalar(8, a, b, c) }
+	FrustumVolume              = func(a, b, c f64) (f64, error) { return scalar(9, a, b, c) }
+	FrustumVolumeF32           = func(a, b, c f32) (f32, error) { return scalar(9, a, b, c) }
+	ConeFrustumVolume          = func(a, b, c f64) (f64, error) { return scalar(10, a, b, c) }
+	ConeFrustumVolumeF32       = func(a, b, c f32) (f32, error) { return scalar(10, a, b, c) }
+	SphericalCapVolume         = func(a, b f64) (f64, error) { return scalar(11, a, b) }
+	SphericalCapVolumeF32      = func(a, b f32) (f32, error) { return scalar(11, a, b) }
+	ArcFromChordRise           = func(a, b f64) (ag.ArcSegment[f64], error) { return arc(12, a, b) }
+	ArcFromChordRiseF32        = func(a, b f32) (ag.ArcSegment[f32], error) { return arc(12, a, b) }
+	ArcFromRadiusAngle         = func(a, b f64) (ag.ArcSegment[f64], error) { return arc(13, a, b) }
+	ArcFromRadiusAngleF32      = func(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
+	NewStairLayout             = func(a, b, c f64) (ag.StairLayout[f64], error) { return stair(14, a, b, c) }
+	NewStairLayoutF32          = func(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
+	NewStairCheck              = func(a, b f64, l limits64) (ag.StairCheck, error) { return check(a, b, l) }
+	NewStairCheckF32           = func(a, b f32, l limits32) (ag.StairCheck, error) { return check(a, b, l) }
+	NewRampLayout              = func(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
+	NewRampLayoutF32           = func(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
+	NewRampCheck               = func(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+	NewRampCheckF32            = func(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+	NewPolygonProps            = func(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
+	NewPolygonPropsF32         = func(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
+	PolygonVolumeUnderPlane    = func(v [][2]f64, z, x, y f64) (f64, error) { return plane(v, z, x, y) }
+	PolygonVolumeUnderPlaneF32 = func(v [][2]f32, z, x, y f32) (f32, error) { return plane(v, z, x, y) }
+	NewShadowAngles            = func(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
+	NewShadowAnglesF32         = func(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
+	OverhangShade              = func(a, b, c, d f64) (f64, error) { return scalar(21, a, b, c, d) }
+	OverhangShadeF32           = func(a, b, c, d f32) (f32, error) { return scalar(21, a, b, c, d) }
+	OverhangProjection         = func(a, b, c, d f64) (f64, error) { return scalar(22, a, b, c, d) }
+	OverhangProjectionF32      = func(a, b, c, d f32) (f32, error) { return scalar(22, a, b, c, d) }
+	FinShade                   = func(a, b, c, d f64) (f64, error) { return scalar(23, a, b, c, d) }
+	FinShadeF32                = func(a, b, c, d f32) (f32, error) { return scalar(23, a, b, c, d) }
+)
