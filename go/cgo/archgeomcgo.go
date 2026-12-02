@@ -5,103 +5,56 @@ package archgeomcgo
 /*
 #cgo CFLAGS: -I${SRCDIR}/../../capi/include
 #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm
-#include "ricemath_result0"
-// Replies keep each call's output and error detail together, with C alignment.
-typedef struct { double out; int32_t code; rm_archgeom_error_detail detail; } reply0;
-typedef struct { float out; int32_t code; rm_archgeom_error_detail detail; } reply1;
-typedef struct { rm_archgeom_hip_valley_result out; int32_t code; rm_archgeom_error_detail detail; } reply2;
-typedef struct { rm_archgeom_hip_valley_result_f32 out; int32_t code; rm_archgeom_error_detail detail; } reply2_f32;
-typedef struct { rm_archgeom_arc_segment out; int32_t code; rm_archgeom_error_detail detail; } reply4;
-typedef struct { rm_archgeom_arc_segment_f32 out; int32_t code; rm_archgeom_error_detail detail; } reply4_f32;
-typedef struct { rm_archgeom_stair_layout_result out; int32_t code; rm_archgeom_error_detail detail; } reply6;
-typedef struct { rm_archgeom_stair_layout_result_f32 out; int32_t code; rm_archgeom_error_detail detail; } reply6_f32;
-typedef struct { rm_archgeom_stair_check_result out; int32_t code; rm_archgeom_error_detail detail; } reply8;
-typedef struct { rm_archgeom_ramp_layout_result out; int32_t code; rm_archgeom_error_detail detail; } reply9;
-typedef struct { rm_archgeom_ramp_layout_result_f32 out; int32_t code; rm_archgeom_error_detail detail; } reply9_f32;
-typedef struct { rm_archgeom_ramp_check_result out; int32_t code; rm_archgeom_error_detail detail; } reply11;
-typedef struct { rm_archgeom_polygon_props_result out; int32_t code; rm_archgeom_error_detail detail; } reply12;
-typedef struct { rm_archgeom_polygon_props_result_f32 out; int32_t code; rm_archgeom_error_detail detail; } reply12_f32;
-typedef struct { rm_archgeom_shadow_angles_result out; int32_t code; rm_archgeom_error_detail detail; } reply14;
-typedef struct { rm_archgeom_shadow_angles_result_f32 out; int32_t code; rm_archgeom_error_detail detail; } reply14_f32;
-#define WRAP(alias, name, reply, params, args) \
- static reply alias params { reply r = {0}; r.code = name args; return r; }
-WRAP(x0, rm_archgeom_pitch_angle, reply0, (double rise, double run), (rise, run, &r.out, &r.detail))
-WRAP(x1, rm_archgeom_pitch_angle_f32, reply1, (float rise, float run), (rise, run, &r.out, &r.detail))
-WRAP(x2, rm_archgeom_pitch_from_angle, reply0, (double angle), (angle, &r.out, &r.detail))
-WRAP(x3, rm_archgeom_pitch_from_angle_f32, reply1, (float angle), (angle, &r.out, &r.detail))
-WRAP(x4, rm_archgeom_slope_factor, reply0, (double pitch), (pitch, &r.out, &r.detail))
-WRAP(x5, rm_archgeom_slope_factor_f32, reply1, (float pitch), (pitch, &r.out, &r.detail))
-WRAP(x6, rm_archgeom_rafter_length, reply0, (double run, double pitch), (run, pitch, &r.out, &r.detail))
-WRAP(x7, rm_archgeom_rafter_length_f32, reply1, (float run, float pitch), (run, pitch, &r.out, &r.detail))
-WRAP(x8, rm_archgeom_hip_valley, reply2, (double rise, double pitch_a, double pitch_b), (rise, pitch_a, pitch_b, &r.out, &r.detail))
-WRAP(x9, rm_archgeom_hip_valley_f32, reply2_f32, (float rise, float pitch_a, float pitch_b), (rise, pitch_a, pitch_b, &r.out, &r.detail))
-WRAP(x10, rm_archgeom_roof_surface_area, reply0, (double plan_area, double pitch), (plan_area, pitch, &r.out, &r.detail))
-WRAP(x11, rm_archgeom_roof_surface_area_f32, reply1, (float plan_area, float pitch), (plan_area, pitch, &r.out, &r.detail))
-WRAP(x12, rm_archgeom_gable_end_area, reply0, (double span, double pitch), (span, pitch, &r.out, &r.detail))
-WRAP(x13, rm_archgeom_gable_end_area_f32, reply1, (float span, float pitch), (span, pitch, &r.out, &r.detail))
-WRAP(x14, rm_archgeom_prismoidal_volume, reply0, (double a1, double am, double a2, double length), (a1, am, a2, length, &r.out, &r.detail))
-WRAP(x15, rm_archgeom_prismoidal_volume_f32, reply1, (float a1, float am, float a2, float length), (a1, am, a2, length, &r.out, &r.detail))
-WRAP(x16, rm_archgeom_average_end_area_volume, reply0, (double a1, double a2, double length), (a1, a2, length, &r.out, &r.detail))
-WRAP(x17, rm_archgeom_average_end_area_volume_f32, reply1, (float a1, float a2, float length), (a1, a2, length, &r.out, &r.detail))
-WRAP(x18, rm_archgeom_frustum_volume, reply0, (double a1, double a2, double height), (a1, a2, height, &r.out, &r.detail))
-WRAP(x19, rm_archgeom_frustum_volume_f32, reply1, (float a1, float a2, float height), (a1, a2, height, &r.out, &r.detail))
-WRAP(x20, rm_archgeom_cone_frustum_volume, reply0, (double r1, double r2, double height), (r1, r2, height, &r.out, &r.detail))
-WRAP(x21, rm_archgeom_cone_frustum_volume_f32, reply1, (float r1, float r2, float height), (r1, r2, height, &r.out, &r.detail))
-WRAP(x22, rm_archgeom_spherical_cap_volume, reply0, (double radius, double height), (radius, height, &r.out, &r.detail))
-WRAP(x23, rm_archgeom_spherical_cap_volume_f32, reply1, (float radius, float height), (radius, height, &r.out, &r.detail))
-WRAP(x24, rm_archgeom_arc_from_chord_rise, reply4, (double chord, double rise), (chord, rise, &r.out, &r.detail))
-WRAP(x25, rm_archgeom_arc_from_chord_rise_f32, reply4_f32, (float chord, float rise), (chord, rise, &r.out, &r.detail))
-WRAP(x26, rm_archgeom_arc_from_radius_angle, reply4, (double radius, double angle), (radius, angle, &r.out, &r.detail))
-WRAP(x27, rm_archgeom_arc_from_radius_angle_f32, reply4_f32, (float radius, float angle), (radius, angle, &r.out, &r.detail))
-WRAP(x28, rm_archgeom_stair_layout, reply6, (double total_rise, double max_riser, double tread), (total_rise, max_riser, tread, &r.out, &r.detail))
-WRAP(x29, rm_archgeom_stair_layout_f32, reply6_f32, (float total_rise, float max_riser, float tread), (total_rise, max_riser, tread, &r.out, &r.detail))
-WRAP(x30, rm_archgeom_stair_check, reply8, (double riser, double tread, const rm_archgeom_stair_limits *limits), (riser, tread, limits, &r.out, &r.detail))
-WRAP(x31, rm_archgeom_stair_check_f32, reply8, (float riser, float tread, const rm_archgeom_stair_limits_f32 *limits), (riser, tread, limits, &r.out, &r.detail))
-WRAP(x32, rm_archgeom_ramp_layout, reply9, (double total_rise, double max_slope, double max_run_rise, double landing), (total_rise, max_slope, max_run_rise, landing, &r.out, &r.detail))
-WRAP(x33, rm_archgeom_ramp_layout_f32, reply9_f32, (float total_rise, float max_slope, float max_run_rise, float landing), (total_rise, max_slope, max_run_rise, landing, &r.out, &r.detail))
-WRAP(x34, rm_archgeom_ramp_check, reply11, (double rise, double run, double max_slope, double max_run_rise), (rise, run, max_slope, max_run_rise, &r.out, &r.detail))
-WRAP(x35, rm_archgeom_ramp_check_f32, reply11, (float rise, float run, float max_slope, float max_run_rise), (rise, run, max_slope, max_run_rise, &r.out, &r.detail))
-WRAP(x36, rm_archgeom_polygon_props, reply12, (const double *vertices, size_t vertices_len), (vertices, vertices_len, &r.out, &r.detail))
-WRAP(x37, rm_archgeom_polygon_props_f32, reply12_f32, (const float *vertices, size_t vertices_len), (vertices, vertices_len, &r.out, &r.detail))
-WRAP(x38, rm_archgeom_polygon_volume_under_plane, reply0, (const double *vertices, size_t vertices_len, double z0, double gx, double gy), (vertices, vertices_len, z0, gx, gy, &r.out, &r.detail))
-WRAP(x39, rm_archgeom_polygon_volume_under_plane_f32, reply1, (const float *vertices, size_t vertices_len, float z0, float gx, float gy), (vertices, vertices_len, z0, gx, gy, &r.out, &r.detail))
-WRAP(x40, rm_archgeom_shadow_angles, reply14, (double altitude, double azimuth, double wall_azimuth), (altitude, azimuth, wall_azimuth, &r.out, &r.detail))
-WRAP(x41, rm_archgeom_shadow_angles_f32, reply14_f32, (float altitude, float azimuth, float wall_azimuth), (altitude, azimuth, wall_azimuth, &r.out, &r.detail))
-WRAP(x42, rm_archgeom_overhang_shade, reply0, (double projection, double gap, double height, double vertical_angle), (projection, gap, height, vertical_angle, &r.out, &r.detail))
-WRAP(x43, rm_archgeom_overhang_shade_f32, reply1, (float projection, float gap, float height, float vertical_angle), (projection, gap, height, vertical_angle, &r.out, &r.detail))
-WRAP(x44, rm_archgeom_overhang_projection, reply0, (double gap, double height, double vertical_angle, double fraction), (gap, height, vertical_angle, fraction, &r.out, &r.detail))
-WRAP(x45, rm_archgeom_overhang_projection_f32, reply1, (float gap, float height, float vertical_angle, float fraction), (gap, height, vertical_angle, fraction, &r.out, &r.detail))
-WRAP(x46, rm_archgeom_fin_shade, reply0, (double projection, double gap, double width, double horizontal_angle), (projection, gap, width, horizontal_angle, &r.out, &r.detail))
-WRAP(x47, rm_archgeom_fin_shade_f32, reply1, (float projection, float gap, float width, float horizontal_angle), (projection, gap, width, horizontal_angle, &r.out, &r.detail))
+#include "ricemath_archgeom.h"
+// A reply owns all output and error data for one call; floating values promote exactly.
+typedef struct { double v[7]; int32_t code; rm_archgeom_error_detail detail; } reply;
+#define CAT_(a,b) a##b
+#define CAT(a,b) CAT_(a,b)
+#define CASE(id, name, out, args, values) case id: { out r = {0}; b.code = FN(name) args; double v[] = {EXPAND values}; for (size_t j=0;j<sizeof(v)/sizeof(*v);j++) b.v[j]=v[j]; break; }
+#define EXPAND(...) __VA_ARGS__
+#define CASES \
+CASE(0, pitch_angle, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(1, pitch_from_angle, T, (a[0], &r, &b.detail), (r)) \
+CASE(2, slope_factor, T, (a[0], &r, &b.detail), (r)) \
+CASE(3, rafter_length, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(4, hip_valley, TYPE(rm_archgeom_hip_valley_result), (a[0], a[1], a[2], &r, &b.detail), (r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)) \
+CASE(5, roof_surface_area, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(6, gable_end_area, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(7, prismoidal_volume, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(8, average_end_area_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(9, frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(10, cone_frustum_volume, T, (a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(11, spherical_cap_volume, T, (a[0], a[1], &r, &b.detail), (r)) \
+CASE(12, arc_from_chord_rise, TYPE(rm_archgeom_arc_segment), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) \
+CASE(13, arc_from_radius_angle, TYPE(rm_archgeom_arc_segment), (a[0], a[1], &r, &b.detail), (r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)) \
+CASE(14, stair_layout, TYPE(rm_archgeom_stair_layout_result), (a[0], a[1], a[2], &r, &b.detail), (r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)) \
+CASE(15, stair_check, rm_archgeom_stair_check_result, (a[0], a[1], &limits, &r, &b.detail), (r.riser_ok, r.tread_ok, r.step_sum_ok)) \
+CASE(16, ramp_layout, TYPE(rm_archgeom_ramp_layout_result), (a[0], a[1], a[2], a[3], &r, &b.detail), (r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)) \
+CASE(17, ramp_check, rm_archgeom_ramp_check_result, (a[0], a[1], a[2], a[3], &r, &b.detail), (r.slope_ok, r.rise_ok)) \
+CASE(18, polygon_props, TYPE(rm_archgeom_polygon_props_result), (a, n/2, &r, &b.detail), (r.area, r.signed_area, r.perimeter, r.cx, r.cy)) \
+CASE(19, polygon_volume_under_plane, T, (a+3, (n-3)/2, a[0], a[1], a[2], &r, &b.detail), (r)) \
+CASE(20, shadow_angles, TYPE(rm_archgeom_shadow_angles_result), (a[0], a[1], a[2], &r, &b.detail), (r.horizontal, r.vertical, r.facing)) \
+CASE(21, overhang_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(22, overhang_projection, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r)) \
+CASE(23, fin_shade, T, (a[0], a[1], a[2], a[3], &r, &b.detail), (r))
+#define FN(name) CAT(rm_archgeom_,name)
+#define TYPE(name) name
+#define T double
+static reply call64(int id, const T *a, size_t n) { reply b={0}; rm_archgeom_stair_limits limits={0}; if(id==15) { limits=(rm_archgeom_stair_limits){a[2],a[3],a[4],a[5],a[6],a[7]}; } switch(id) { CASES } return b; }
+#undef FN
+#undef TYPE
+#undef T
+#define FN(name) CAT(CAT(rm_archgeom_,name),_f32)
+#define TYPE(name) CAT(name,_f32)
+#define T float
+static reply call32(int id, const T *a, size_t n) { reply b={0}; rm_archgeom_stair_limits_f32 limits={0}; if(id==15) { limits=(rm_archgeom_stair_limits_f32){a[2],a[3],a[4],a[5],a[6],a[7]}; } switch(id) { CASES } return b; }
 */
 import "C"
 
 import (
 	"fmt"
-
 	archgeom "github.com/ricemath/ricemath-arch-geom-rust/go"
 )
-
-type cd = C.double
-type cf = C.float
-type result0 = archgeom.h
-type result3 = archgeom.HipValley[float64]
-type result4 = archgeom.HipValley[float32]
-type result5 = archgeom.ArcSegment[float64]
-type result6 = archgeom.ArcSegment[float32]
-type result7 = archgeom.StairLayout[float64]
-type result8 = archgeom.StairLayout[float32]
-type result9 = archgeom.StairCheck
-type result10 = archgeom.RampLayout[float64]
-type result11 = archgeom.RampLayout[float32]
-type result12 = archgeom.RampCheck
-type result13 = archgeom.PolygonProps[float64]
-type result14 = archgeom.PolygonProps[float32]
-type result15 = archgeom.ShadowAngles[float64]
-type result16 = archgeom.ShadowAngles[float32]
-type result17 = archgeom.StairLimits[float64]
-type result18 = archgeom.NewStairCheck
-type result19 = archgeom.StairLimits[float32]
 
 func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
 	switch code & 255 {
@@ -117,173 +70,195 @@ func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
 	}
 }
 
-// vertices64 copies coordinate pairs into C-compatible scalar storage; even an empty input has a nonnull pointer.
-func vertices64(v [][2]float64) []C.double {
-	data := make([]C.double, max(1, 2*len(v)))
-	for i, p := range v {
-		data[2*i], data[2*i+1] = cd(p[0]), cd(p[1])
-	}
-	return data
-}
-
-func vertices32(v [][2]float32) []C.float {
-	data := make([]C.float, max(1, 2*len(v)))
-	for i, p := range v {
-		data[2*i], data[2*i+1] = cf(p[0]), cf(p[1])
-	}
-	return data
-}
-
-// Each wrapper calls the identically named Rust function; F32 selects float32.
-func decode0(r C.reply0) (float64, error) { return float64(r.out), callError(r.code, &r.detail) }
-func decode1(r C.reply1) (float32, error) { return float32(r.out), callError(r.code, &r.detail) }
-func decode2(r C.reply2) (result3, error) {
-	return result3{PlanLength: float64(r.out.plan_length), Length: float64(r.out.length), Pitch: float64(r.out.pitch), PlanAngle: float64(r.out.plan_angle), Dihedral: float64(r.out.dihedral)}, callError(r.code, &r.detail)
-}
-func decode2_f32(r C.reply2_f32) (result4, error) {
-	return result4{PlanLength: float32(r.out.plan_length), Length: float32(r.out.length), Pitch: float32(r.out.pitch), PlanAngle: float32(r.out.plan_angle), Dihedral: float32(r.out.dihedral)}, callError(r.code, &r.detail)
-}
-func decode4(r C.reply4) (result5, error) {
-	return result5{Radius: float64(r.out.radius), Angle: float64(r.out.angle), Chord: float64(r.out.chord), Rise: float64(r.out.rise), ArcLength: float64(r.out.arc_length), Area: float64(r.out.area)}, callError(r.code, &r.detail)
-}
-func decode4_f32(r C.reply4_f32) (result6, error) {
-	return result6{Radius: float32(r.out.radius), Angle: float32(r.out.angle), Chord: float32(r.out.chord), Rise: float32(r.out.rise), ArcLength: float32(r.out.arc_length), Area: float32(r.out.area)}, callError(r.code, &r.detail)
-}
-func decode6(r C.reply6) (result7, error) {
-	return result7{Risers: uint32(r.out.risers), Riser: float64(r.out.riser), Treads: uint32(r.out.treads), TotalRun: float64(r.out.total_run), Angle: float64(r.out.angle), NosingLine: float64(r.out.nosing_line), StepSum: float64(r.out.step_sum)}, callError(r.code, &r.detail)
-}
-func decode6_f32(r C.reply6_f32) (result8, error) {
-	return result8{Risers: uint32(r.out.risers), Riser: float32(r.out.riser), Treads: uint32(r.out.treads), TotalRun: float32(r.out.total_run), Angle: float32(r.out.angle), NosingLine: float32(r.out.nosing_line), StepSum: float32(r.out.step_sum)}, callError(r.code, &r.detail)
-}
-func decode8(r C.reply8) (result9, error) {
-	return result9{RiserOk: r.out.riser_ok != 0, TreadOk: r.out.tread_ok != 0, StepSumOk: r.out.step_sum_ok != 0}, callError(r.code, &r.detail)
-}
-func decode9(r C.reply9) (result10, error) {
-	return result10{Runs: uint32(r.out.runs), RunRise: float64(r.out.run_rise), RunLength: float64(r.out.run_length), SlopeLength: float64(r.out.slope_length), TotalLength: float64(r.out.total_length), Angle: float64(r.out.angle)}, callError(r.code, &r.detail)
-}
-func decode9_f32(r C.reply9_f32) (result11, error) {
-	return result11{Runs: uint32(r.out.runs), RunRise: float32(r.out.run_rise), RunLength: float32(r.out.run_length), SlopeLength: float32(r.out.slope_length), TotalLength: float32(r.out.total_length), Angle: float32(r.out.angle)}, callError(r.code, &r.detail)
-}
-func decode11(r C.reply11) (result12, error) {
-	return result12{SlopeOk: r.out.slope_ok != 0, RiseOk: r.out.rise_ok != 0}, callError(r.code, &r.detail)
-}
-func decode12(r C.reply12) (result13, error) {
-	return result13{Area: float64(r.out.area), SignedArea: float64(r.out.signed_area), Perimeter: float64(r.out.perimeter), Cx: float64(r.out.cx), Cy: float64(r.out.cy)}, callError(r.code, &r.detail)
-}
-func decode12_f32(r C.reply12_f32) (result14, error) {
-	return result14{Area: float32(r.out.area), SignedArea: float32(r.out.signed_area), Perimeter: float32(r.out.perimeter), Cx: float32(r.out.cx), Cy: float32(r.out.cy)}, callError(r.code, &r.detail)
-}
-func decode14(r C.reply14) (result15, error) {
-	return result15{Horizontal: float64(r.out.horizontal), Vertical: float64(r.out.vertical), Facing: r.out.facing != 0}, callError(r.code, &r.detail)
-}
-func decode14_f32(r C.reply14_f32) (result16, error) {
-	return result16{Horizontal: float32(r.out.horizontal), Vertical: float32(r.out.vertical), Facing: r.out.facing != 0}, callError(r.code, &r.detail)
-}
-func PitchAngle(a, b float64) (float64, error)         { return decode0(C.x0(cd(a), cd(b))) }
-func PitchAngleF32(a, b float32) (float32, error)      { return decode1(C.x1(cf(a), cf(b))) }
-func PitchFromAngle(angle float64) (float64, error)    { return decode0(C.x2(cd(angle))) }
-func PitchFromAngleF32(angle float32) (float32, error) { return decode1(C.x3(cf(angle))) }
-func SlopeFactor(pitch float64) (float64, error)       { return decode0(C.x4(cd(pitch))) }
-func SlopeFactorF32(pitch float32) (float32, error)    { return decode1(C.x5(cf(pitch))) }
-func RafterLength(a, b float64) (float64, error)       { return decode0(C.x6(cd(a), cd(b))) }
-func RafterLengthF32(a, b float32) (float32, error)    { return decode1(C.x7(cf(a), cf(b))) }
-func NewHipValley(a, b, c float64) (result3, error)    { return decode2(C.x8(cd(a), cd(b), cd(c))) }
-func NewHipValleyF32(a, b, c float32) (result4, error) { return decode2_f32(C.x9(cf(a), cf(b), cf(c))) }
-func RoofSurfaceArea(a, b float64) (float64, error)    { return decode0(C.x10(cd(a), cd(b))) }
-func RoofSurfaceAreaF32(a, b float32) (float32, error) { return decode1(C.x11(cf(a), cf(b))) }
-func GableEndArea(a, b float64) (float64, error)       { return decode0(C.x12(cd(a), cd(b))) }
-func GableEndAreaF32(a, b float32) (float32, error)    { return decode1(C.x13(cf(a), cf(b))) }
-func PrismoidalVolume(a, b, c, d float64) (float64, error) {
-	return decode0(C.x14(cd(a), cd(b), cd(c), cd(d)))
-}
-func PrismoidalVolumeF32(a, b, c, d float32) (float32, error) {
-	return decode1(C.x15(cf(a), cf(b), cf(c), cf(d)))
-}
-func AverageEndAreaVolume(a, b, c float64) (float64, error) {
-	return decode0(C.x16(cd(a), cd(b), cd(c)))
-}
-func AverageEndAreaVolumeF32(a, b, c float32) (float32, error) {
-	return decode1(C.x17(cf(a), cf(b), cf(c)))
-}
-func FrustumVolume(a, b, c float64) (float64, error)     { return decode0(C.x18(cd(a), cd(b), cd(c))) }
-func FrustumVolumeF32(a, b, c float32) (float32, error)  { return decode1(C.x19(cf(a), cf(b), cf(c))) }
-func ConeFrustumVolume(a, b, c float64) (float64, error) { return decode0(C.x20(cd(a), cd(b), cd(c))) }
-func ConeFrustumVolumeF32(a, b, c float32) (float32, error) {
-	return decode1(C.x21(cf(a), cf(b), cf(c)))
-}
-func SphericalCapVolume(a, b float64) (float64, error)    { return decode0(C.x22(cd(a), cd(b))) }
-func SphericalCapVolumeF32(a, b float32) (float32, error) { return decode1(C.x23(cf(a), cf(b))) }
-func ArcFromChordRise(a, b float64) (result5, error)      { return decode4(C.x24(cd(a), cd(b))) }
-func ArcFromChordRiseF32(a, b float32) (result6, error)   { return decode4_f32(C.x25(cf(a), cf(b))) }
-func ArcFromRadiusAngle(a, b float64) (result5, error)    { return decode4(C.x26(cd(a), cd(b))) }
-func ArcFromRadiusAngleF32(a, b float32) (result6, error) { return decode4_f32(C.x27(cf(a), cf(b))) }
-func NewStairLayout(a, b, c float64) (result7, error)     { return decode6(C.x28(cd(a), cd(b), cd(c))) }
-func NewStairLayoutF32(a, b, c float32) (result8, error) {
-	return decode6_f32(C.x29(cf(a), cf(b), cf(c)))
-}
-func NewStairCheck(riser float64, tread float64, limits *result17) (result9, error) {
-	if limits == nil {
-		if _, err := result18(riser, tread, limits); err != nil {
-			return result9{}, err
+// call selects the native precision, including input rounding, and never shares error storage.
+func call[T archgeom.Float](id int, args ...T) (C.reply, error) {
+	var r C.reply
+	switch any(T(0)).(type) {
+	case float32:
+		a := make([]C.float, max(1, len(args)))
+		for i, v := range args {
+			a[i] = C.float(v)
 		}
-	}
-	limitsC := C.rm_archgeom_stair_limits{riser_min: cd(limits.RiserMin), riser_max: cd(limits.RiserMax), tread_min: cd(limits.TreadMin), tread_max: cd(limits.TreadMax), step_sum_min: cd(limits.StepSumMin), step_sum_max: cd(limits.StepSumMax)}
-	return decode8(C.x30(cd(riser), cd(tread), &limitsC))
-}
-func NewStairCheckF32(riser float32, tread float32, limits *result19) (result9, error) {
-	if limits == nil {
-		if _, err := result18(riser, tread, limits); err != nil {
-			return result9{}, err
+		r = C.call32(C.int(id), &a[0], C.size_t(len(args)))
+	default:
+		a := make([]C.double, max(1, len(args)))
+		for i, v := range args {
+			a[i] = C.double(v)
 		}
+		r = C.call64(C.int(id), &a[0], C.size_t(len(args)))
 	}
-	limitsC := C.rm_archgeom_stair_limits_f32{riser_min: cf(limits.RiserMin), riser_max: cf(limits.RiserMax), tread_min: cf(limits.TreadMin), tread_max: cf(limits.TreadMax), step_sum_min: cf(limits.StepSumMin), step_sum_max: cf(limits.StepSumMax)}
-	return decode8(C.x31(cf(riser), cf(tread), &limitsC))
+	return r, callError(r.code, &r.detail)
 }
-func NewRampLayout(a, b, c, d float64) (result10, error) {
-	return decode9(C.x32(cd(a), cd(b), cd(c), cd(d)))
+func scalar[T archgeom.Float](id int, args ...T) (T, error) {
+	r, e := call(id, args...)
+	return T(r.v[0]), e
 }
-func NewRampLayoutF32(a, b, c, d float32) (result11, error) {
-	return decode9_f32(C.x33(cf(a), cf(b), cf(c), cf(d)))
+func hip_valley[T archgeom.Float](id int, args ...T) (archgeom.HipValley[T], error) {
+	r, e := call(id, args...)
+	return archgeom.HipValley[T]{PlanLength: T(r.v[0]), Length: T(r.v[1]), Pitch: T(r.v[2]), PlanAngle: T(r.v[3]), Dihedral: T(r.v[4])}, e
 }
-func NewRampCheck(a, b, c, d float64) (result12, error) {
-	return decode11(C.x34(cd(a), cd(b), cd(c), cd(d)))
+func arc_from_chord_rise[T archgeom.Float](id int, args ...T) (archgeom.ArcSegment[T], error) {
+	r, e := call(id, args...)
+	return archgeom.ArcSegment[T]{Radius: T(r.v[0]), Angle: T(r.v[1]), Chord: T(r.v[2]), Rise: T(r.v[3]), ArcLength: T(r.v[4]), Area: T(r.v[5])}, e
 }
-func NewRampCheckF32(a, b, c, d float32) (result12, error) {
-	return decode11(C.x35(cf(a), cf(b), cf(c), cf(d)))
+func stair_layout[T archgeom.Float](id int, args ...T) (archgeom.StairLayout[T], error) {
+	r, e := call(id, args...)
+	return archgeom.StairLayout[T]{Risers: uint32(r.v[0]), Riser: T(r.v[1]), Treads: uint32(r.v[2]), TotalRun: T(r.v[3]), Angle: T(r.v[4]), NosingLine: T(r.v[5]), StepSum: T(r.v[6])}, e
 }
-func NewPolygonProps(vertices [][2]float64) (result13, error) {
-	data := vertices64(vertices)
-	return decode12(C.x36(&data[0], C.size_t(len(vertices))))
+func ramp_layout[T archgeom.Float](id int, args ...T) (archgeom.RampLayout[T], error) {
+	r, e := call(id, args...)
+	return archgeom.RampLayout[T]{Runs: uint32(r.v[0]), RunRise: T(r.v[1]), RunLength: T(r.v[2]), SlopeLength: T(r.v[3]), TotalLength: T(r.v[4]), Angle: T(r.v[5])}, e
 }
-func NewPolygonPropsF32(vertices [][2]float32) (result14, error) {
-	data := vertices32(vertices)
-	return decode12_f32(C.x37(&data[0], C.size_t(len(vertices))))
+func ramp_check[T archgeom.Float](id int, args ...T) (archgeom.RampCheck, error) {
+	r, e := call(id, args...)
+	return archgeom.RampCheck{SlopeOk: r.v[0] != 0, RiseOk: r.v[1] != 0}, e
+}
+func shadow_angles[T archgeom.Float](id int, args ...T) (archgeom.ShadowAngles[T], error) {
+	r, e := call(id, args...)
+	return archgeom.ShadowAngles[T]{Horizontal: T(r.v[0]), Vertical: T(r.v[1]), Facing: r.v[2] != 0}, e
+}
+func checkStair[T archgeom.Float](riser, tread T, limits *archgeom.StairLimits[T]) (archgeom.StairCheck, error) {
+	if limits == nil {
+		return archgeom.NewStairCheck(riser, tread, limits)
+	}
+	r, e := call(15, riser, tread, limits.RiserMin, limits.RiserMax, limits.TreadMin, limits.TreadMax, limits.StepSumMin, limits.StepSumMax)
+	return archgeom.StairCheck{RiserOk: r.v[0] != 0, TreadOk: r.v[1] != 0, StepSumOk: r.v[2] != 0}, e
+}
+func vertices[T archgeom.Float](v [][2]T) []T {
+	a := make([]T, 0, 2*len(v))
+	for _, p := range v {
+		a = append(a, p[0], p[1])
+	}
+	return a
+}
+func polygon[T archgeom.Float](v [][2]T) (archgeom.PolygonProps[T], error) {
+	r, e := call(18, vertices(v)...)
+	return archgeom.PolygonProps[T]{Area: T(r.v[0]), SignedArea: T(r.v[1]), Perimeter: T(r.v[2]), Cx: T(r.v[3]), Cy: T(r.v[4])}, e
+}
+func plane[T archgeom.Float](v [][2]T, z0, gx, gy T) (T, error) {
+	return scalar(19, append([]T{z0, gx, gy}, vertices(v)...)...)
+}
+func PitchAngle(rise, run float64) (float64, error)       { return scalar[float64](0, rise, run) }
+func PitchAngleF32(rise, run float32) (float32, error)    { return scalar[float32](0, rise, run) }
+func PitchFromAngle(angle float64) (float64, error)       { return scalar[float64](1, angle) }
+func PitchFromAngleF32(angle float32) (float32, error)    { return scalar[float32](1, angle) }
+func SlopeFactor(pitch float64) (float64, error)          { return scalar[float64](2, pitch) }
+func SlopeFactorF32(pitch float32) (float32, error)       { return scalar[float32](2, pitch) }
+func RafterLength(run, pitch float64) (float64, error)    { return scalar[float64](3, run, pitch) }
+func RafterLengthF32(run, pitch float32) (float32, error) { return scalar[float32](3, run, pitch) }
+func NewHipValley(rise, pitchA, pitchB float64) (archgeom.HipValley[float64], error) {
+	return hip_valley[float64](4, rise, pitchA, pitchB)
+}
+func NewHipValleyF32(rise, pitchA, pitchB float32) (archgeom.HipValley[float32], error) {
+	return hip_valley[float32](4, rise, pitchA, pitchB)
+}
+func RoofSurfaceArea(planArea, pitch float64) (float64, error) {
+	return scalar[float64](5, planArea, pitch)
+}
+func RoofSurfaceAreaF32(planArea, pitch float32) (float32, error) {
+	return scalar[float32](5, planArea, pitch)
+}
+func GableEndArea(span, pitch float64) (float64, error)    { return scalar[float64](6, span, pitch) }
+func GableEndAreaF32(span, pitch float32) (float32, error) { return scalar[float32](6, span, pitch) }
+func PrismoidalVolume(a1, am, a2, length float64) (float64, error) {
+	return scalar[float64](7, a1, am, a2, length)
+}
+func PrismoidalVolumeF32(a1, am, a2, length float32) (float32, error) {
+	return scalar[float32](7, a1, am, a2, length)
+}
+func AverageEndAreaVolume(a1, a2, length float64) (float64, error) {
+	return scalar[float64](8, a1, a2, length)
+}
+func AverageEndAreaVolumeF32(a1, a2, length float32) (float32, error) {
+	return scalar[float32](8, a1, a2, length)
+}
+func FrustumVolume(a1, a2, height float64) (float64, error) {
+	return scalar[float64](9, a1, a2, height)
+}
+func FrustumVolumeF32(a1, a2, height float32) (float32, error) {
+	return scalar[float32](9, a1, a2, height)
+}
+func ConeFrustumVolume(r1, r2, height float64) (float64, error) {
+	return scalar[float64](10, r1, r2, height)
+}
+func ConeFrustumVolumeF32(r1, r2, height float32) (float32, error) {
+	return scalar[float32](10, r1, r2, height)
+}
+func SphericalCapVolume(radius, height float64) (float64, error) {
+	return scalar[float64](11, radius, height)
+}
+func SphericalCapVolumeF32(radius, height float32) (float32, error) {
+	return scalar[float32](11, radius, height)
+}
+func ArcFromChordRise(chord, rise float64) (archgeom.ArcSegment[float64], error) {
+	return arc_from_chord_rise[float64](12, chord, rise)
+}
+func ArcFromChordRiseF32(chord, rise float32) (archgeom.ArcSegment[float32], error) {
+	return arc_from_chord_rise[float32](12, chord, rise)
+}
+func ArcFromRadiusAngle(radius, angle float64) (archgeom.ArcSegment[float64], error) {
+	return arc_from_chord_rise[float64](13, radius, angle)
+}
+func ArcFromRadiusAngleF32(radius, angle float32) (archgeom.ArcSegment[float32], error) {
+	return arc_from_chord_rise[float32](13, radius, angle)
+}
+func NewStairLayout(totalRise, maxRiser, tread float64) (archgeom.StairLayout[float64], error) {
+	return stair_layout[float64](14, totalRise, maxRiser, tread)
+}
+func NewStairLayoutF32(totalRise, maxRiser, tread float32) (archgeom.StairLayout[float32], error) {
+	return stair_layout[float32](14, totalRise, maxRiser, tread)
+}
+func NewStairCheck(riser float64, tread float64, limits *archgeom.StairLimits[float64]) (archgeom.StairCheck, error) {
+	return checkStair(riser, tread, limits)
+}
+func NewStairCheckF32(riser float32, tread float32, limits *archgeom.StairLimits[float32]) (archgeom.StairCheck, error) {
+	return checkStair(riser, tread, limits)
+}
+func NewRampLayout(totalRise, maxSlope, maxRunRise, landing float64) (archgeom.RampLayout[float64], error) {
+	return ramp_layout[float64](16, totalRise, maxSlope, maxRunRise, landing)
+}
+func NewRampLayoutF32(totalRise, maxSlope, maxRunRise, landing float32) (archgeom.RampLayout[float32], error) {
+	return ramp_layout[float32](16, totalRise, maxSlope, maxRunRise, landing)
+}
+func NewRampCheck(rise, run, maxSlope, maxRunRise float64) (archgeom.RampCheck, error) {
+	return ramp_check[float64](17, rise, run, maxSlope, maxRunRise)
+}
+func NewRampCheckF32(rise, run, maxSlope, maxRunRise float32) (archgeom.RampCheck, error) {
+	return ramp_check[float32](17, rise, run, maxSlope, maxRunRise)
+}
+func NewPolygonProps(vertices [][2]float64) (archgeom.PolygonProps[float64], error) {
+	return polygon[float64](vertices)
+}
+func NewPolygonPropsF32(vertices [][2]float32) (archgeom.PolygonProps[float32], error) {
+	return polygon[float32](vertices)
 }
 func PolygonVolumeUnderPlane(vertices [][2]float64, z0 float64, gx float64, gy float64) (float64, error) {
-	data := vertices64(vertices)
-	return decode0(C.x38(&data[0], C.size_t(len(vertices)), cd(z0), cd(gx), cd(gy)))
+	return plane(vertices, z0, gx, gy)
 }
 func PolygonVolumeUnderPlaneF32(vertices [][2]float32, z0 float32, gx float32, gy float32) (float32, error) {
-	data := vertices32(vertices)
-	return decode1(C.x39(&data[0], C.size_t(len(vertices)), cf(z0), cf(gx), cf(gy)))
+	return plane(vertices, z0, gx, gy)
 }
-func NewShadowAngles(a, b, c float64) (result15, error) { return decode14(C.x40(cd(a), cd(b), cd(c))) }
-func NewShadowAnglesF32(a, b, c float32) (result16, error) {
-	return decode14_f32(C.x41(cf(a), cf(b), cf(c)))
+func NewShadowAngles(altitude, azimuth, wallAzimuth float64) (archgeom.ShadowAngles[float64], error) {
+	return shadow_angles[float64](20, altitude, azimuth, wallAzimuth)
 }
-func OverhangShade(a, b, c, d float64) (float64, error) {
-	return decode0(C.x42(cd(a), cd(b), cd(c), cd(d)))
+func NewShadowAnglesF32(altitude, azimuth, wallAzimuth float32) (archgeom.ShadowAngles[float32], error) {
+	return shadow_angles[float32](20, altitude, azimuth, wallAzimuth)
 }
-func OverhangShadeF32(a, b, c, d float32) (float32, error) {
-	return decode1(C.x43(cf(a), cf(b), cf(c), cf(d)))
+func OverhangShade(projection, gap, height, verticalAngle float64) (float64, error) {
+	return scalar[float64](21, projection, gap, height, verticalAngle)
 }
-func OverhangProjection(a, b, c, d float64) (float64, error) {
-	return decode0(C.x44(cd(a), cd(b), cd(c), cd(d)))
+func OverhangShadeF32(projection, gap, height, verticalAngle float32) (float32, error) {
+	return scalar[float32](21, projection, gap, height, verticalAngle)
 }
-func OverhangProjectionF32(a, b, c, d float32) (float32, error) {
-	return decode1(C.x45(cf(a), cf(b), cf(c), cf(d)))
+func OverhangProjection(gap, height, verticalAngle, fraction float64) (float64, error) {
+	return scalar[float64](22, gap, height, verticalAngle, fraction)
 }
-func FinShade(a, b, c, d float64) (float64, error) { return decode0(C.x46(cd(a), cd(b), cd(c), cd(d))) }
-func FinShadeF32(a, b, c, d float32) (float32, error) {
-	return decode1(C.x47(cf(a), cf(b), cf(c), cf(d)))
+func OverhangProjectionF32(gap, height, verticalAngle, fraction float32) (float32, error) {
+	return scalar[float32](22, gap, height, verticalAngle, fraction)
+}
+func FinShade(projection, gap, width, horizontalAngle float64) (float64, error) {
+	return scalar[float64](23, projection, gap, width, horizontalAngle)
+}
+func FinShadeF32(projection, gap, width, horizontalAngle float32) (float32, error) {
+	return scalar[float32](23, projection, gap, width, horizontalAngle)
 }
