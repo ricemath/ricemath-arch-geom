@@ -30,6 +30,7 @@ func pitchReplay[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestPitchAngleRoundTrip(t *testing.T) {
 	for _, rise := range []float64{1, 6, 12, 30, 5} {
 		a, err := PitchAngle(rise, 12)
@@ -45,6 +46,7 @@ func TestPitchAngleRoundTrip(t *testing.T) {
 		}
 	}
 }
+
 func TestRafterLengthIsRunTimesSlopeFactor(t *testing.T) {
 	for _, c := range [][2]float32{{4, .75}, {12, .5}, {3.3, 1.25}} {
 		l, e := RafterLength(c[0], c[1])
@@ -68,7 +70,9 @@ func TestRafterLengthIsRunTimesSlopeFactor(t *testing.T) {
 		t.Fatalf("factor: %g %v", f, e)
 	}
 }
+
 func TestPitchAngleInputsAreChecked(t *testing.T) { pitchInputs[float64](t); pitchInputs[float32](t) }
+
 func pitchInputs[T Float](t *testing.T) {
 	t.Helper()
 	for _, c := range []struct {
@@ -94,6 +98,7 @@ func pitchInputs[T Float](t *testing.T) {
 		t.Errorf("overflow: %v", e)
 	}
 }
+
 func TestReplayRejectsPerturbation(t *testing.T) {
 	r, failures := replayRows[float64](t, "pitch_angle", "-", func(a []float64) ([]float64, error) {
 		v, e := PitchAngle(a[0], a[1])

@@ -25,6 +25,7 @@ func fmin[T Float](a, b T) T {
 	}
 	return b
 }
+
 func fmax[T Float](a, b T) T {
 	if a > b {
 		return a
@@ -48,12 +49,14 @@ func toCount[T Float](x T) (uint32, bool) {
 	}
 	return 0, false
 }
+
 func checkFinite[T Float](name string, v T) error {
 	if !isFinite(v) {
 		return &InvalidInputError{Name: name, Reason: "must be finite"}
 	}
 	return nil
 }
+
 func checkPositive[T Float](name string, v T) error {
 	if e := checkFinite(name, v); e != nil {
 		return e
@@ -63,6 +66,7 @@ func checkPositive[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func checkNonnegative[T Float](name string, v T) error {
 	if e := checkFinite(name, v); e != nil {
 		return e
@@ -72,6 +76,7 @@ func checkNonnegative[T Float](name string, v T) error {
 	}
 	return nil
 }
+
 func finite[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NotFiniteError{}

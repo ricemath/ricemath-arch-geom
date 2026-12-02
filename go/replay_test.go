@@ -34,6 +34,7 @@ func fixtureNumber(t *testing.T, s string) float64 {
 	}
 	return v
 }
+
 func readReplay[T Float](t *testing.T) []replayCase {
 	t.Helper()
 	name := "cases.tsv"
@@ -74,6 +75,7 @@ func readReplay[T Float](t *testing.T) []replayCase {
 	}
 	return cases
 }
+
 func replayErrorMatches(want string, e error) bool {
 	var invalid *InvalidInputError
 	var nonfinite *NotFiniteError
@@ -105,6 +107,7 @@ func checkReplayValue[T Float](c replayCase, values []T, r *replayReport) []stri
 	}
 	return failures
 }
+
 func replayRows[T Float](t *testing.T, function, method string, f func([]T) ([]T, error)) (replayReport, []string) {
 	t.Helper()
 	var report replayReport
@@ -138,6 +141,7 @@ func replayRows[T Float](t *testing.T, function, method string, f func([]T) ([]T
 	}
 	return report, failures
 }
+
 func failureMessage(failures []string) string { return "failed rows:\n" + strings.Join(failures, "\n") }
 
 // replay checks all matching rows, including errors by kind and argument name,
@@ -151,9 +155,11 @@ func replay[T Float](t *testing.T, function, method string, f func([]T) ([]T, er
 	}
 	return report
 }
+
 func unary[T Float](f func(T) (T, error)) func([]T) ([]T, error) {
 	return func(a []T) ([]T, error) { v, e := f(a[0]); return []T{v}, e }
 }
+
 func binary[T Float](f func(T, T) (T, error)) func([]T) ([]T, error) {
 	return func(a []T) ([]T, error) { v, e := f(a[0], a[1]); return []T{v}, e }
 }
