@@ -1,8 +1,5 @@
-// Package archgeom uses math.Abs, Floor and Ceil exactly, and Sqrt correctly rounded
-// (including float32), matching the Rust libm results for these operations.
-// Hypot and the trigonometric wrappers use Go math algorithms rather than libm;
-// float32 inputs are computed in float64 and rounded back. Fixture tolerances
-// cover these algorithm differences; transcendental results need not share bits.
+// Package archgeom uses exact math.Abs/Floor/Ceil and correctly rounded Sqrt, also for float32.
+// Hypot/trigonometric wrappers use Go math rather than Rust libm; float32 rounds a float64 computation within fixture tolerances.
 package archgeom
 
 import "math"
