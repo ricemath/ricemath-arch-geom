@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import itertools
 import math
 import pathlib
 import platform
@@ -21,15 +20,12 @@ def oracle(args: list[float]) -> object:
     v, t = mp.tan(va), mp.tan(ha)
     if not v:
         return mp.mpf(0)
-    depths = [0, p, g / v, (g + h) / v]
     points = sorted({mp.mpf(0), w, *(max(0, min(w, edge - d * t))
-                    for edge in [-left, w + right] for d in depths)})
-
+                    for edge in [-left, w + right] for d in [0, p, g / v, (g + h) / v])})
     def height(x: object) -> object:
         lo, hi = (sorted([(-left - x) / t, (w + right - x) / t]) if t else [0, p])
         lo, hi = max(0, lo), min(p, hi)
         return max(0, min(h, h + g - lo * v) - max(0, h + g - hi * v))
-
     return mp.quad(height, points) / (w * h)
 
 
@@ -66,14 +62,12 @@ def mirror(args: list[float], dtype: type) -> object:
     if t == zero:
         return clip((reach - g) / h)
     span = w + (right if ha > zero else left)
-    points = sorted([zero, w, *(min(w, max(zero, x))
-                    for x in [span - p * t, span - g / v * t, span - (g + h) / v * t])])
+    plateau = clip((reach - g) / h)
+    full = min(w, max(zero, span - min(p, (g + h) / v) * t))
+    end = min(w, max(zero, span - g / v * t))
     def shaded(x: object) -> object:
         return clip((min(p, (span - x) / t) * v - g) / h)
-    share = zero
-    for a, b in itertools.pairwise(points):
-        share = share + (b - a) / w * (shaded(a) * half + shaded(b) * half)
-    return clip(share)
+    return clip(full / w * plateau + (end - full) / w * (shaded(full) * half + shaded(end) * half))
 
 
 def generate(dtype: type, date: str) -> None:
@@ -109,8 +103,7 @@ def generate(dtype: type, date: str) -> None:
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx\n")
     lines = ["\t".join(map(str, ["finite_overhang_shade", "-", c, ",".join(map(repr, a)), 0, *r]))
              for c, a, *r in rows]
-    suffix = "_f32" if dtype is np.float32 else ""
-    (ROOT / "tests" / "data" / f"finite_overhang{suffix}.tsv").write_text(
+    (ROOT / "tests" / "data" / ("finite_overhang_f32.tsv" if dtype is np.float32 else "finite_overhang.tsv")).write_text(
         header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
