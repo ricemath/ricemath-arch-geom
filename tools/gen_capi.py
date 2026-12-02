@@ -130,7 +130,7 @@ def declarations(source: str, structs: dict[str, bool]) -> list[str]:
     kinds = dict(re.findall(r"\((\w+), \$t:ty\) => \{ (.*?) \};", abi))
     lines = []
     for line in source.splitlines():
-        if line.startswith('export!("'):
+        if line.lstrip().startswith('export!("'):
             doc, wide, narrow, args = require(
                 r'export!\("([^"]*)", (\w+), (\w+), \(([^)]*)\), .+\);', line, line
             ).groups()
@@ -178,7 +178,7 @@ def generate(source: str) -> str:
             constants.append(f"#define {name} {value.replace('_', '')}")
     types, structs = structures(source)
     functions = declarations(source, structs)
-    names = re.findall(r"\} (\w+);|\b(rm_archgeom_\w+)\(", "\n".join(types + functions))
+    names = re.findall(r"\} (\w+);|^[^/\n]*[ *](\w+)\(", "\n".join(types + functions), re.MULTILINE)
     seen: set[str] = set()
     for pair in names:
         name = "".join(pair)
