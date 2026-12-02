@@ -26,6 +26,7 @@ import "C"
 
 import (
 	"fmt"
+	"reflect"
 
 	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
 )
@@ -76,42 +77,29 @@ func scalar[T ag.Float](id int, args ...T) (T, error) {
 	return T(r.v[0]), e
 }
 
-func hip[T ag.Float](id int, args ...T) (ag.HipValley[T], error) {
-	r, e := call(id, args...)
-	return ag.HipValley[T]{PlanLength: T(r.v[0]), Length: T(r.v[1]), Pitch: T(r.v[2]), PlanAngle: T(r.v[3]), Dihedral: T(r.v[4])}, e
-}
-
-func arc[T ag.Float](id int, args ...T) (ag.ArcSegment[T], error) {
-	r, e := call(id, args...)
-	return ag.ArcSegment[T]{Radius: T(r.v[0]), Angle: T(r.v[1]), Chord: T(r.v[2]), Rise: T(r.v[3]), ArcLength: T(r.v[4]), Area: T(r.v[5])}, e
-}
-
-func stair[T ag.Float](id int, args ...T) (ag.StairLayout[T], error) {
-	r, e := call(id, args...)
-	return ag.StairLayout[T]{Risers: uint32(r.v[0]), Riser: T(r.v[1]), Treads: uint32(r.v[2]), TotalRun: T(r.v[3]), Angle: T(r.v[4]), NosingLine: T(r.v[5]), StepSum: T(r.v[6])}, e
-}
-
-func ramp[T ag.Float](id int, args ...T) (ag.RampLayout[T], error) {
-	r, e := call(id, args...)
-	return ag.RampLayout[T]{Runs: uint32(r.v[0]), RunRise: T(r.v[1]), RunLength: T(r.v[2]), SlopeLength: T(r.v[3]), TotalLength: T(r.v[4]), Angle: T(r.v[5])}, e
-}
-
-func rampCheck[T ag.Float](id int, args ...T) (ag.RampCheck, error) {
-	r, e := call(id, args...)
-	return ag.RampCheck{SlopeOk: r.v[0] != 0, RiseOk: r.v[1] != 0}, e
-}
-
-func shadow[T ag.Float](id int, args ...T) (ag.ShadowAngles[T], error) {
-	r, e := call(id, args...)
-	return ag.ShadowAngles[T]{Horizontal: T(r.v[0]), Vertical: T(r.v[1]), Facing: r.v[2] != 0}, e
+// result restores the public struct's fields from the C bridge's numeric field order.
+func result[R any](r C.reply, err error) (R, error) {
+	var value R
+	fields := reflect.ValueOf(&value).Elem()
+	for i := range fields.NumField() {
+		field := fields.Field(i)
+		switch field.Kind() {
+		case reflect.Bool:
+			field.SetBool(r.v[i] != 0)
+		case reflect.Uint32:
+			field.SetUint(uint64(r.v[i]))
+		default:
+			field.SetFloat(float64(r.v[i]))
+		}
+	}
+	return value, err
 }
 
 func check[T ag.Float](riser, tread T, limits *ag.StairLimits[T]) (ag.StairCheck, error) {
 	if limits == nil {
 		return ag.NewStairCheck(riser, tread, limits)
 	}
-	r, e := call(15, riser, tread, limits.RiserMin, limits.RiserMax, limits.TreadMin, limits.TreadMax, limits.StepSumMin, limits.StepSumMax)
-	return ag.StairCheck{RiserOk: r.v[0] != 0, TreadOk: r.v[1] != 0, StepSumOk: r.v[2] != 0}, e
+	return result[ag.StairCheck](call(15, riser, tread, limits.RiserMin, limits.RiserMax, limits.TreadMin, limits.TreadMax, limits.StepSumMin, limits.StepSumMax))
 }
 
 func vertices[T ag.Float](v [][2]T) []T {
@@ -122,107 +110,182 @@ func vertices[T ag.Float](v [][2]T) []T {
 	return a
 }
 
-func polygon[T ag.Float](v [][2]T) (ag.PolygonProps[T], error) {
-	r, e := call(18, vertices(v)...)
-	return ag.PolygonProps[T]{Area: T(r.v[0]), SignedArea: T(r.v[1]), Perimeter: T(r.v[2]), Cx: T(r.v[3]), Cy: T(r.v[4])}, e
-}
-
 func plane[T ag.Float](v [][2]T, z0, gx, gy T) (T, error) {
 	return scalar(19, append([]T{z0, gx, gy}, vertices(v)...)...)
 }
 
+// PitchAngle calls its Rust C ABI counterpart.
 func PitchAngle(rise, run f64) (f64, error) { return scalar(0, rise, run) }
 
+// PitchAngleF32 calls its Rust C ABI counterpart.
 func PitchAngleF32(rise, run f32) (f32, error) { return scalar(0, rise, run) }
 
+// PitchFromAngle calls its Rust C ABI counterpart.
 func PitchFromAngle(angle f64) (f64, error) { return scalar(1, angle) }
 
+// PitchFromAngleF32 calls its Rust C ABI counterpart.
 func PitchFromAngleF32(angle f32) (f32, error) { return scalar(1, angle) }
 
+// SlopeFactor calls its Rust C ABI counterpart.
 func SlopeFactor(pitch f64) (f64, error) { return scalar(2, pitch) }
 
+// SlopeFactorF32 calls its Rust C ABI counterpart.
 func SlopeFactorF32(pitch f32) (f32, error) { return scalar(2, pitch) }
 
+// RafterLength calls its Rust C ABI counterpart.
 func RafterLength(run, pitch f64) (f64, error) { return scalar(3, run, pitch) }
 
+// RafterLengthF32 calls its Rust C ABI counterpart.
 func RafterLengthF32(a, b f32) (f32, error) { return scalar(3, a, b) }
 
-func NewHipValley(a, b, c f64) (ag.HipValley[f64], error) { return hip(4, a, b, c) }
+// NewHipValley calls its Rust C ABI counterpart.
+func NewHipValley(a, b, c f64) (ag.HipValley[f64], error) {
+	return result[ag.HipValley[f64]](call(4, a, b, c))
+}
 
-func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error) { return hip(4, a, b, c) }
+// NewHipValleyF32 calls its Rust C ABI counterpart.
+func NewHipValleyF32(a, b, c f32) (ag.HipValley[f32], error) {
+	return result[ag.HipValley[f32]](call(4, a, b, c))
+}
 
+// RoofSurfaceArea calls its Rust C ABI counterpart.
 func RoofSurfaceArea(a, b f64) (f64, error) { return scalar(5, a, b) }
 
+// RoofSurfaceAreaF32 calls its Rust C ABI counterpart.
 func RoofSurfaceAreaF32(a, b f32) (f32, error) { return scalar(5, a, b) }
 
+// GableEndArea calls its Rust C ABI counterpart.
 func GableEndArea(span, pitch f64) (f64, error) { return scalar(6, span, pitch) }
 
+// GableEndAreaF32 calls its Rust C ABI counterpart.
 func GableEndAreaF32(a, b f32) (f32, error) { return scalar(6, a, b) }
 
+// PrismoidalVolume calls its Rust C ABI counterpart.
 func PrismoidalVolume(a, b, c, d f64) (f64, error) { return scalar(7, a, b, c, d) }
 
+// PrismoidalVolumeF32 calls its Rust C ABI counterpart.
 func PrismoidalVolumeF32(a, b, c, d f32) (f32, error) { return scalar(7, a, b, c, d) }
 
+// AverageEndAreaVolume calls its Rust C ABI counterpart.
 func AverageEndAreaVolume(a, b, c f64) (f64, error) { return scalar(8, a, b, c) }
 
+// AverageEndAreaVolumeF32 calls its Rust C ABI counterpart.
 func AverageEndAreaVolumeF32(a, b, c f32) (f32, error) { return scalar(8, a, b, c) }
 
+// FrustumVolume calls its Rust C ABI counterpart.
 func FrustumVolume(a, b, c f64) (f64, error) { return scalar(9, a, b, c) }
 
+// FrustumVolumeF32 calls its Rust C ABI counterpart.
 func FrustumVolumeF32(a, b, c f32) (f32, error) { return scalar(9, a, b, c) }
 
+// ConeFrustumVolume calls its Rust C ABI counterpart.
 func ConeFrustumVolume(a, b, c f64) (f64, error) { return scalar(10, a, b, c) }
 
+// ConeFrustumVolumeF32 calls its Rust C ABI counterpart.
 func ConeFrustumVolumeF32(a, b, c f32) (f32, error) { return scalar(10, a, b, c) }
 
+// SphericalCapVolume calls its Rust C ABI counterpart.
 func SphericalCapVolume(a, b f64) (f64, error) { return scalar(11, a, b) }
 
+// SphericalCapVolumeF32 calls its Rust C ABI counterpart.
 func SphericalCapVolumeF32(a, b f32) (f32, error) { return scalar(11, a, b) }
 
-func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error) { return arc(12, a, b) }
+// ArcFromChordRise calls its Rust C ABI counterpart.
+func ArcFromChordRise(a, b f64) (ag.ArcSegment[f64], error) {
+	return result[ag.ArcSegment[f64]](call(12, a, b))
+}
 
-func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(12, a, b) }
+// ArcFromChordRiseF32 calls its Rust C ABI counterpart.
+func ArcFromChordRiseF32(a, b f32) (ag.ArcSegment[f32], error) {
+	return result[ag.ArcSegment[f32]](call(12, a, b))
+}
 
-func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error) { return arc(13, a, b) }
+// ArcFromRadiusAngle calls its Rust C ABI counterpart.
+func ArcFromRadiusAngle(a, b f64) (ag.ArcSegment[f64], error) {
+	return result[ag.ArcSegment[f64]](call(13, a, b))
+}
 
-func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
+// ArcFromRadiusAngleF32 calls its Rust C ABI counterpart.
+func ArcFromRadiusAngleF32(a, b f32) (ag.ArcSegment[f32], error) {
+	return result[ag.ArcSegment[f32]](call(13, a, b))
+}
 
-func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error) { return stair(14, a, b, c) }
+// NewStairLayout calls its Rust C ABI counterpart.
+func NewStairLayout(a, b, c f64) (ag.StairLayout[f64], error) {
+	return result[ag.StairLayout[f64]](call(14, a, b, c))
+}
 
-func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
+// NewStairLayoutF32 calls its Rust C ABI counterpart.
+func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) {
+	return result[ag.StairLayout[f32]](call(14, a, b, c))
+}
 
+// NewStairCheck calls its Rust C ABI counterpart.
 func NewStairCheck(a, b f64, l limits64) (ag.StairCheck, error) { return check(a, b, l) }
 
+// NewStairCheckF32 calls its Rust C ABI counterpart.
 func NewStairCheckF32(a, b f32, l limits32) (ag.StairCheck, error) { return check(a, b, l) }
 
-func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
+// NewRampLayout calls its Rust C ABI counterpart.
+func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) {
+	return result[ag.RampLayout[f64]](call(16, a, b, c, d))
+}
 
-func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
+// NewRampLayoutF32 calls its Rust C ABI counterpart.
+func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) {
+	return result[ag.RampLayout[f32]](call(16, a, b, c, d))
+}
 
-func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+// NewRampCheck calls its Rust C ABI counterpart.
+func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) {
+	return result[ag.RampCheck](call(17, a, b, c, d))
+}
 
-func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+// NewRampCheckF32 calls its Rust C ABI counterpart.
+func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) {
+	return result[ag.RampCheck](call(17, a, b, c, d))
+}
 
-func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
+// NewPolygonProps calls its Rust C ABI counterpart.
+func NewPolygonProps(v [][2]f64) (ag.PolygonProps[f64], error) {
+	return result[ag.PolygonProps[f64]](call(18, vertices(v)...))
+}
 
-func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
+// NewPolygonPropsF32 calls its Rust C ABI counterpart.
+func NewPolygonPropsF32(v [][2]f32) (ag.PolygonProps[f32], error) {
+	return result[ag.PolygonProps[f32]](call(18, vertices(v)...))
+}
 
+// PolygonVolumeUnderPlane calls its Rust C ABI counterpart.
 func PolygonVolumeUnderPlane(v [][2]f64, z, x, y f64) (f64, error) { return plane(v, z, x, y) }
 
+// PolygonVolumeUnderPlaneF32 calls its Rust C ABI counterpart.
 func PolygonVolumeUnderPlaneF32(v [][2]f32, z, x, y f32) (f32, error) { return plane(v, z, x, y) }
 
-func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
+// NewShadowAngles calls its Rust C ABI counterpart.
+func NewShadowAngles(a, b, c f64) (ag.ShadowAngles[f64], error) {
+	return result[ag.ShadowAngles[f64]](call(20, a, b, c))
+}
 
-func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
+// NewShadowAnglesF32 calls its Rust C ABI counterpart.
+func NewShadowAnglesF32(a, b, c f32) (ag.ShadowAngles[f32], error) {
+	return result[ag.ShadowAngles[f32]](call(20, a, b, c))
+}
 
+// OverhangShade calls its Rust C ABI counterpart.
 func OverhangShade(a, b, c, d f64) (f64, error) { return scalar(21, a, b, c, d) }
 
+// OverhangShadeF32 calls its Rust C ABI counterpart.
 func OverhangShadeF32(a, b, c, d f32) (f32, error) { return scalar(21, a, b, c, d) }
 
+// OverhangProjection calls its Rust C ABI counterpart.
 func OverhangProjection(a, b, c, d f64) (f64, error) { return scalar(22, a, b, c, d) }
 
+// OverhangProjectionF32 calls its Rust C ABI counterpart.
 func OverhangProjectionF32(a, b, c, d f32) (f32, error) { return scalar(22, a, b, c, d) }
 
+// FinShade calls its Rust C ABI counterpart.
 func FinShade(a, b, c, d f64) (f64, error) { return scalar(23, a, b, c, d) }
 
+// FinShadeF32 calls its Rust C ABI counterpart.
 func FinShadeF32(a, b, c, d f32) (f32, error) { return scalar(23, a, b, c, d) }
