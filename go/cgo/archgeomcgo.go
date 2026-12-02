@@ -31,10 +31,8 @@ import (
 )
 
 type (
-	f64      = float64
-	f32      = float32
-	limits64 = *ag.StairLimits[f64]
-	limits32 = *ag.StairLimits[f32]
+	f64 = float64
+	f32 = float32
 )
 
 func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
@@ -164,16 +162,16 @@ var (
 	ArcFromRadiusAngleF32      = func(a, b f32) (ag.ArcSegment[f32], error) { return arc(13, a, b) }
 	NewStairLayout             = func(a, b, c f64) (ag.StairLayout[f64], error) { return stair(14, a, b, c) }
 	NewStairLayoutF32          = func(a, b, c f32) (ag.StairLayout[f32], error) { return stair(14, a, b, c) }
-	NewStairCheck              = func(a, b f64, l limits64) (ag.StairCheck, error) { return check(a, b, l) }
-	NewStairCheckF32           = func(a, b f32, l limits32) (ag.StairCheck, error) { return check(a, b, l) }
+	NewStairCheck              = check[f64]
+	NewStairCheckF32           = check[f32]
 	NewRampLayout              = func(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
 	NewRampLayoutF32           = func(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
 	NewRampCheck               = func(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
 	NewRampCheckF32            = func(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
-	NewPolygonProps            = func(v [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](v) }
-	NewPolygonPropsF32         = func(v [][2]f32) (ag.PolygonProps[f32], error) { return polygon[f32](v) }
-	PolygonVolumeUnderPlane    = func(v [][2]f64, z, x, y f64) (f64, error) { return plane(v, z, x, y) }
-	PolygonVolumeUnderPlaneF32 = func(v [][2]f32, z, x, y f32) (f32, error) { return plane(v, z, x, y) }
+	NewPolygonProps            = polygon[f64]
+	NewPolygonPropsF32         = polygon[f32]
+	PolygonVolumeUnderPlane    = plane[f64]
+	PolygonVolumeUnderPlaneF32 = plane[f32]
 	NewShadowAngles            = func(a, b, c f64) (ag.ShadowAngles[f64], error) { return shadow(20, a, b, c) }
 	NewShadowAnglesF32         = func(a, b, c f32) (ag.ShadowAngles[f32], error) { return shadow(20, a, b, c) }
 	OverhangShade              = func(a, b, c, d f64) (f64, error) { return scalar(21, a, b, c, d) }
