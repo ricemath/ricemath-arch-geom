@@ -113,3 +113,12 @@
 | `tools/lint/` | Lint standard v1 files and `check_lints.py` |
 | `spec/` | One spec per module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+Every computing export takes caller-owned `detail` last; null is allowed.
+`rm_archgeom_error_kind`, `rm_archgeom_error_kind_name` and `rm_archgeom_version` have no detail argument.
+`Fault` holds compact failure information; `finish` writes the whole detail once, or zeroes on success.
+The order is null checks, core call, output on success, detail write, return.
+The code identifies the C argument; `field` retains the core name, including a struct field.
+No error state is stored between calls; each call in progress uses its own detail struct.
