@@ -2,49 +2,38 @@ package archgeom
 
 import "math"
 
-func nonnegativeInputs[T Float](names []string, values ...T) error {
-	for i, v := range values {
+func solidInputs[T Float](names []string, values ...T) error {
+	last := len(values) - 1
+	for i, v := range values[:last] {
 		if e := checkNonnegative(names[i], v); e != nil {
 			return e
 		}
 	}
-	return nil
+	return checkPositive(names[last], values[last])
 }
 
 // PrismoidalVolume returns (a1+4*am+a2)*(length/6) in cubic length units.
-// Areas use squared units. InvalidInputError checks nonnegative finite a1, am,
-// a2, then positive finite length; NotFiniteError reports nonfinite arithmetic.
+// Areas use squared units. InvalidInputError checks nonnegative finite a1, am, a2, then positive finite length; NotFiniteError reports nonfinite arithmetic.
 func PrismoidalVolume[T Float](a1 T, am T, a2 T, length T) (T, error) {
-	if e := nonnegativeInputs([]string{"a1", "am", "a2"}, a1, am, a2); e != nil {
-		return 0, e
-	}
-	if e := checkPositive("length", length); e != nil {
+	if e := solidInputs([]string{"a1", "am", "a2", "length"}, a1, am, a2, length); e != nil {
 		return 0, e
 	}
 	return finite((a1 + T(4*am) + a2) * (length / 6))
 }
 
 // AverageEndAreaVolume returns (a1+a2)*0.5*length in cubic length units.
-// Areas use squared units. InvalidInputError checks nonnegative finite a1, a2,
-// then positive finite length; NotFiniteError reports nonfinite arithmetic.
+// Areas use squared units. InvalidInputError checks nonnegative finite a1, a2, then positive finite length; NotFiniteError reports nonfinite arithmetic.
 func AverageEndAreaVolume[T Float](a1 T, a2 T, length T) (T, error) {
-	if e := nonnegativeInputs([]string{"a1", "a2"}, a1, a2); e != nil {
-		return 0, e
-	}
-	if e := checkPositive("length", length); e != nil {
+	if e := solidInputs([]string{"a1", "a2", "length"}, a1, a2, length); e != nil {
 		return 0, e
 	}
 	return finite(T((a1+a2)*.5) * length)
 }
 
 // FrustumVolume returns (a1+a2+sqrt(a1)*sqrt(a2))*(height/3) in cubic length units.
-// Similar parallel end areas use squared units. InvalidInputError checks
-// nonnegative finite a1, a2, then positive finite height; NotFiniteError reports overflow.
+// Similar parallel end areas use squared units. InvalidInputError checks nonnegative finite a1, a2, then positive finite height; NotFiniteError reports overflow.
 func FrustumVolume[T Float](a1 T, a2 T, height T) (T, error) {
-	if e := nonnegativeInputs([]string{"a1", "a2"}, a1, a2); e != nil {
-		return 0, e
-	}
-	if e := checkPositive("height", height); e != nil {
+	if e := solidInputs([]string{"a1", "a2", "height"}, a1, a2, height); e != nil {
 		return 0, e
 	}
 	return finite((a1 + a2 + T(sqrt(a1)*sqrt(a2))) * (height / 3))
@@ -54,10 +43,7 @@ func FrustumVolume[T Float](a1 T, a2 T, height T) (T, error) {
 // Radii and height share length units. InvalidInputError checks nonnegative finite
 // r1, r2, then positive finite height; NotFiniteError reports nonfinite arithmetic.
 func ConeFrustumVolume[T Float](r1 T, r2 T, height T) (T, error) {
-	if e := nonnegativeInputs([]string{"r1", "r2"}, r1, r2); e != nil {
-		return 0, e
-	}
-	if e := checkPositive("height", height); e != nil {
+	if e := solidInputs([]string{"r1", "r2", "height"}, r1, r2, height); e != nil {
 		return 0, e
 	}
 	return finite(T((T(r1*r1)+T(r1*r2)+T(r2*r2))*(height/3)) * T(math.Pi))

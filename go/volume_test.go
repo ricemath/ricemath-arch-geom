@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"math"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -39,36 +38,27 @@ func volumeFunctions[T Float]() map[string]func([]T) ([]T, error) {
 	}
 }
 
-func TestPrismoidalVolumeAverageEndAreaVolumeFrustumVolumeConeFrustumVolumeSphericalCapVolumeRows(t *testing.T) {
+func TestPrismoidalVolumeAverageEndAreaVolumeFrustumVolumeConeFrustumVolumeSphericalCapVolumeGridVolumeTruncatedPrismVolumeRows(t *testing.T) {
 	volumeReplay[float64](t)
 	volumeReplay[float32](t)
+	gridVolumeReplay[float64](t)
+	gridVolumeReplay[float32](t)
 }
 
 func volumeReplay[T Float](t *testing.T) {
 	functions := volumeFunctions[T]()
-	for _, c := range []struct {
-		name         string
-		rows, errors int
-	}{
-		{"prismoidal_volume", 10, 4},
-		{"average_end_area_volume", 8, 3},
-		{"frustum_volume", 9, 3},
-		{"cone_frustum_volume", 9, 3},
-		{"spherical_cap_volume", 11, 4},
+	for name, counts := range map[string][2]int{
+		"prismoidal_volume": {10, 4}, "average_end_area_volume": {8, 3},
+		"frustum_volume": {9, 3}, "cone_frustum_volume": {9, 3}, "spherical_cap_volume": {11, 4},
 	} {
-		r := replay(t, c.name, "-", functions[c.name])
-		t.Logf("%s %T: %+v", c.name, T(0), r)
-		wantErrors := c.errors
+		r := replay(t, name, "-", functions[name])
+		t.Logf("%s %T: %+v", name, T(0), r)
+		wantErrors := counts[1]
 		if is32[T]() {
 			wantErrors++
 		}
-		replayAssert(t, r.rows == c.rows && r.errorRows == wantErrors, "volume replay counts")
+		replayAssert(t, r.rows == counts[0] && r.errorRows == wantErrors, "volume replay counts")
 	}
-}
-
-func TestGridVolumeTruncatedPrismVolumeRows(t *testing.T) {
-	gridVolumeReplay[float64](t)
-	gridVolumeReplay[float32](t)
 }
 
 func gridVolumeReplay[T Float](t *testing.T) {
@@ -251,7 +241,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"} {
-		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
+		data, e := os.ReadFile("../src/" + module + ".rs")
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
