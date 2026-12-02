@@ -14,6 +14,7 @@ func rampValues[T Float](a []T) ([]T, error) {
 	r, e := NewRampLayout(a[0], a[1], a[2], a[3])
 	return []T{T(r.Runs), r.RunRise, r.RunLength, r.SlopeLength, r.TotalLength, r.Angle}, e
 }
+
 func checkValues[T Float](a []T) ([]T, error) {
 	r, e := NewRampCheck(a[0], a[1], a[2], a[3])
 	v := make([]T, 3)
@@ -24,14 +25,17 @@ func checkValues[T Float](a []T) ([]T, error) {
 	}
 	return v, e
 }
+
 func curvedValues[T Float](a []T) ([]T, error) {
 	r, e := NewCurvedRampSlopes(a[0], a[1], a[2], a[3])
 	return []T{r.Inner, r.Centre, r.Outer, r.CentreLength}, e
 }
+
 func TestNewRampLayoutNewRampCheckCurvedRampSlopesReplay(t *testing.T) {
 	rampReplay[float64](t)
 	rampReplay[float32](t)
 }
+
 func rampReplay[T Float](t *testing.T) {
 	for i, f := range []func([]T) ([]T, error){rampValues[T], checkValues[T]} {
 		r := replay(t, []string{"ramp_layout", "ramp_check"}[i], "-", f)
@@ -47,6 +51,7 @@ func rampReplay[T Float](t *testing.T) {
 	}
 	extraReplay[T](t, "curved_ramp", 28)
 }
+
 func extraReplay[T Float](t *testing.T, name string, rows int) {
 	suffix := ".tsv"
 	if is32[T]() {
@@ -87,6 +92,7 @@ func extraReplay[T Float](t *testing.T, name string, rows int) {
 	t.Logf("%s %T: %+v", name, T(0), r)
 	replayAssert(t, r.rows == rows, "extra counts")
 }
+
 func TestNewRampLayoutProperties(t *testing.T) {
 	for _, c := range [][4]float64{{3, .75, 3, 0}, {4, .5, 2, 1}, {2.25, .07, .4, 1.2}, {5, .2, 1.5, 0}, {1e-6, .1, 1, 0}, {9, .25, 2, 3}, {7.5, .4, 2, 1.5}} {
 		r, e := NewRampLayout(c[0], c[1], c[2], c[3])
@@ -100,6 +106,7 @@ func TestNewRampLayoutProperties(t *testing.T) {
 		near(t, r.TotalLength, c[0]/c[1])
 	}
 }
+
 func TestNewRampCheckFlagsAndDocs(t *testing.T) {
 	for _, c := range [][6]float64{{.4, 5, .1, .5, 1, 1}, {.5, 4, .1, .5, 0, 1}, {.4, 5, .1, .3, 1, 0}, {3, 4, .75, 3, 1, 1}, {3, 4, .75, 2.9, 1, 0}, {1, 1, .5, 1, 0, 1}} {
 		r, e := NewRampCheck(c[0], c[1], c[2], c[3])
@@ -112,6 +119,7 @@ func TestNewRampCheckFlagsAndDocs(t *testing.T) {
 		replayAssert(t, e == nil, string(out))
 	}
 }
+
 func TestNewCurvedRampSlopesPropertiesAndErrors(t *testing.T) {
 	for _, a := range [][4]float64{{3, 1.2, 5, 2}, {1, .5, 2, .5}, {8, 3, 10, 6}} {
 		r, e := NewCurvedRampSlopes(a[0], a[1], a[2], a[3])
@@ -126,6 +134,7 @@ func TestNewCurvedRampSlopesPropertiesAndErrors(t *testing.T) {
 	rampInvalid[float64](t)
 	rampInvalid[float32](t)
 }
+
 func rampInvalid[T Float](t *testing.T) {
 	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1))} {
 		for i, name := range []string{"rise", "turn", "centre_radius", "width"} {

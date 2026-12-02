@@ -9,11 +9,14 @@ import (
 func hipValues[T Float](h HipValley[T]) []T {
 	return []T{h.PlanLength, h.Length, h.Pitch, h.PlanAngle, h.Dihedral}
 }
+
 func cornerValues[T Float](a []T) ([]T, error) {
 	h, e := HipValleyAtCorner(a[0], a[1], a[2], a[3])
 	return hipValues(h), e
 }
+
 func TestNewHipValleyGableEndAreaReplay(t *testing.T) { roofReplay[float64](t); roofReplay[float32](t) }
+
 func roofReplay[T Float](t *testing.T) {
 	for i, f := range []func([]T) ([]T, error){func(a []T) ([]T, error) { h, e := NewHipValley(a[0], a[1], a[2]); return hipValues(h), e }, binary(RoofSurfaceArea[T]), binary(GableEndArea[T])} {
 		rows, errs := 44, 4
@@ -33,6 +36,7 @@ func roofReplay[T Float](t *testing.T) {
 	extraReplay[T](t, "roof_corner", 46)
 	cornerProperties[T](t)
 }
+
 func TestNewHipValleyAndRoofSurfaceAreaProperties(t *testing.T) {
 	for _, c := range [][2]float64{{1, 1}, {1, .5}, {1, 2}, {1, .75}, {3, 1}} {
 		h, e := NewHipValley(c[0], c[1], c[1])
@@ -57,6 +61,7 @@ func TestNewHipValleyAndRoofSurfaceAreaProperties(t *testing.T) {
 	a, e := GableEndArea(8., .5)
 	replayAssert(t, e == nil && a == 8, "gable example")
 }
+
 func cornerProperties[T Float](t *testing.T) {
 	for _, c := range []T{.001, .5, 1, 2, 2.8, T(math.Pi - .001)} {
 		h, e := HipValleyAtCorner(T(2), 1, 1, c)
