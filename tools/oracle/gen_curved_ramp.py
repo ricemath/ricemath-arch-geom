@@ -1,9 +1,11 @@
 """Generate route O, X and float-mirror data for curved ramp slopes."""
 from __future__ import annotations
+
 import argparse
 import math
 import pathlib
 import platform
+
 import mpmath as mp
 import numpy as np
 import scipy
@@ -12,6 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COLUMNS = "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx"
 
 def main() -> None:
+    """Generate both dtype fixtures from independent formulas and mirrors."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
@@ -49,7 +52,14 @@ def main() -> None:
             a,b=float(dtype(a)),float(dtype(b)); o=mp.hypot(mp.mpf(a),mp.mpf(b)); y=float(np.hypot(dtype(a),dtype(b)))
             scale=abs(float(o)) or 1.0; k=16.0
             rows.append(["resultant_slope","-",f"r{j}",f"{a!r},{b!r}",0,"-",repr(float(o)),repr(scale),repr(k),repr(math.hypot(a,b))])
-        header = f"# generator: tools/oracle/gen_curved_ramp.py 1.0; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}; precision: 60 digits; inputs rounded to {dtype.__name__}; X arc length: 10000 chords; resultant X: sampled directional slopes; O bound: k*eps*scale; scale=|o| (1 for zero)."
+        header = (
+            f"# generator: tools/oracle/gen_curved_ramp.py 1.0; "
+            f"python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}; date {date}; "
+            f"precision: 60 digits; inputs rounded to {dtype.__name__}; "
+            "X arc length: 10000 chords; resultant X: sampled directional slopes; "
+            "O bound: k*eps*scale; scale=|o| (1 for zero)."
+        )
         path = ROOT / "tests" / "data" / f"curved_ramp{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join([header,COLUMNS,*["\t".join(map(str,row)) for row in rows]])+"\n", encoding="utf-8")
