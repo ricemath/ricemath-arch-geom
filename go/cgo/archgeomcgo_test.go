@@ -70,6 +70,7 @@ func fill(v reflect.Value, args *[]float64) {
 		*args = (*args)[1:]
 	}
 }
+
 func invoke(fn any, args []float64, index int) (float64, error) {
 	f := reflect.ValueOf(fn)
 	in := make([]reflect.Value, f.Type().NumIn())
@@ -92,6 +93,7 @@ func invoke(fn any, args []float64, index int) (float64, error) {
 	}
 	return value(out[0], index), nil
 }
+
 func value(v reflect.Value, index int) float64 {
 	if v.Kind() == reflect.Struct {
 		if index == v.NumField() {
@@ -109,27 +111,32 @@ func value(v reflect.Value, index int) float64 {
 		return v.Float()
 	}
 }
+
 func require(t testing.TB, ok bool, format string, args ...any) {
 	if !ok {
 		t.Fatal(fmt.Sprintf(format, args...))
 	}
 }
+
 func matches(want string, e error) bool {
 	var invalid *ag.InvalidInputError
 	var nonfinite *ag.NotFiniteError
 	name, ok := strings.CutPrefix(want, "InvalidInput:")
 	return (ok && errors.As(e, &invalid) && invalid.Name == name) || (want == "NotFinite" && errors.As(e, &nonfinite))
 }
+
 func fixtureRows(t testing.TB, file string) [][]string {
 	table, e := fixture.Read("../../tests/fixtures/" + file)
 	require(t, e == nil, "%v", e)
 	return table.Rows
 }
+
 func number(t testing.TB, s string) float64 {
 	v, ok, e := fixture.Float(s)
 	require(t, e == nil && ok, "number %q: %v", s, e)
 	return v
 }
+
 func agreement[T ag.Float](t *testing.T, file string, small bool) {
 	rows := fixtureRows(t, file)
 	equal, good := 0, 0
@@ -200,15 +207,19 @@ func benchmark(b *testing.B, name string, fn func([]float64) (float64, error)) {
 		benchmarkValue = v
 	}
 }
+
 func BenchmarkPitchAngleGo(b *testing.B) {
 	benchmark(b, "pitch_angle", func(a []float64) (float64, error) { return ag.PitchAngle(a[0], a[1]) })
 }
+
 func BenchmarkPitchAngleCgo(b *testing.B) {
 	benchmark(b, "pitch_angle", func(a []float64) (float64, error) { return native.PitchAngle(a[0], a[1]) })
 }
+
 func BenchmarkPrismoidalVolumeGo(b *testing.B) {
 	benchmark(b, "prismoidal_volume", func(a []float64) (float64, error) { return ag.PrismoidalVolume(a[0], a[1], a[2], a[3]) })
 }
+
 func BenchmarkPrismoidalVolumeCgo(b *testing.B) {
 	benchmark(b, "prismoidal_volume", func(a []float64) (float64, error) { return native.PrismoidalVolume(a[0], a[1], a[2], a[3]) })
 }
