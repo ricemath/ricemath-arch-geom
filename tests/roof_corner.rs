@@ -1,0 +1,88 @@
+//! Corner roof geometry: oracle rows, independent route X, and symmetry properties.
+mod common;
+use ricemath_arch_geom::roof::{HipValley, hip_valley, hip_valley_at_corner};
+use ricemath_arch_geom::{Error, Float};
+fn fields<T: Float>(h: HipValley<T>) -> Vec<T> {
+    vec![h.plan_length, h.length, h.pitch, h.plan_angle, h.dihedral]
+}
+fn hips<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
+    Ok(fields(hip_valley(c.arg(0), c.arg(1), c.arg(2))?))
+}
+fn error_name(error: Error) -> &'static str {
+    match error {
+        Error::InvalidInput { name, .. } => name,
+        Error::NotFinite => "NotFinite",
+        other => panic!("unexpected error {other}"),
+    }
+}
+fn replay_corner<T: Float>(text: &str) {
+    let mut rows = text.lines().filter(|line| !line.starts_with('#'));
+    assert_eq!(rows.next().unwrap().split('\t').count(), 10);
+    let (mut values, mut errors) = (0, 0);
+    for line in rows {
+        let f: Vec<_> = line.split('\t').collect();
+        assert_eq!(f.len(), 10);
+        assert_eq!((f[0], f[1]), ("hip_valley_at_corner", "-"));
+        let args: Vec<_> = f[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
+        assert_eq!(args.len(), 4);
+        let got = hip_valley_at_corner(args[0], args[1], args[2], args[3]);
+        if f[5] != "-" {
+            let want = f[5].strip_prefix("InvalidInput:").unwrap_or(f[5]);
+            assert_eq!(error_name(got.unwrap_err()), want);
+            errors += 1;
+            continue;
+        }
+        let y = fields(got.unwrap())[f[4].parse::<usize>().unwrap()].to_f64();
+        let nums: Vec<f64> = f[6..].iter().map(|v| v.parse().unwrap()).collect();
+        let (o, scale, k, x) = (nums[0], nums[1], nums[2], nums[3]);
+        assert!(o.is_finite() && x.is_finite() && scale > 0.0 && k >= 16.0);
+        let bound = k * T::EPSILON.to_f64() * scale;
+        assert!((y - o).abs() <= bound, "O: {line}, got {y}");
+        assert!((y - x).abs() <= bound + (x - o).abs(), "X: {line}, got {y}");
+        values += 1;
+    }
+    assert_eq!((values, errors), (40, 6));
+}
+#[test]
+fn corner_rows_existing_hip_and_properties() {
+    common::replay::<f64, _>("hip_valley", "-", hips);
+    common::replay::<f32, _>("hip_valley", "-", hips);
+    replay_corner::<f64>(include_str!("data/roof_corner.tsv"));
+    replay_corner::<f32>(include_str!("data/roof_corner_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
+}
+fn properties<T: Float>() {
+    let eps = T::EPSILON.to_f64();
+    for corner in [0.001, 0.5, 1.0, 2.0, 2.8, core::f64::consts::PI - 0.001] {
+        let c = T::from_f64(corner);
+        let equal = hip_valley_at_corner(T::TWO, T::ONE, T::ONE, c).unwrap();
+        let tol = 64.0 * eps / c.sin().to_f64().abs();
+        assert!((equal.plan_angle.to_f64() - c.to_f64() / 2.0).abs() <= tol);
+        let a = hip_valley_at_corner(T::TWO, T::HALF, T::ONE, c).unwrap();
+        let b = hip_valley_at_corner(T::TWO, T::ONE, T::HALF, c).unwrap();
+        assert!((a.plan_angle + b.plan_angle - c).abs().to_f64() <= tol);
+    }
+    let a = fields(hip_valley(T::TWO, T::HALF, T::ONE).unwrap());
+    let b = fields(hip_valley_at_corner(T::TWO, T::HALF, T::ONE, T::FRAC_PI_2).unwrap());
+    for (x, y) in a.into_iter().zip(b) {
+        assert!((x - y).abs().to_f64() <= 16.0 * eps * x.abs().to_f64());
+    }
+    for corner in [T::NAN, T::INFINITY, -T::ONE, T::ZERO, T::PI] {
+        let error = hip_valley_at_corner(T::ONE, T::ONE, T::ONE, corner).unwrap_err();
+        assert_eq!(error_name(error), "corner");
+    }
+    for bad in [T::NAN, T::INFINITY, -T::ONE, T::ZERO] {
+        for (args, want) in [
+            ([bad, bad, bad], "rise"),
+            ([T::ONE, bad, bad], "pitch_a"),
+            ([T::ONE, T::ONE, bad], "pitch_b"),
+        ] {
+            let error = hip_valley_at_corner(args[0], args[1], args[2], T::NAN).unwrap_err();
+            assert_eq!(error_name(error), want);
+        }
+    }
+}
