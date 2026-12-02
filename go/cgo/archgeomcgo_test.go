@@ -54,6 +54,9 @@ func functions[T archgeom.Float]() []functionPair {
 // invoke adapts the fixture's flat arguments to the public Go signatures.
 func invoke(fn any, args []float64) ([]float64, error) {
 	f := reflect.ValueOf(fn)
+	if f.Type().In(0).Kind() == reflect.Slice && f.Type().NumIn() > 1 {
+		args = append(append([]float64{}, args[3:]...), args[:3]...)
+	}
 	in := make([]reflect.Value, f.Type().NumIn())
 	offset := 0
 	for i := range in {
