@@ -7,3 +7,5 @@ Progress: read Rust volume methods and tests; graph index is empty, so source re
 Progress: added all requested replay and Rust property ports plus the 32-function coverage map; running tests before implementation.
 Progress: confirmed missing-function failure, implemented seven ports with explicit product rounding, and started focused race tests.
 Progress: linter flagged dynamic Rust source paths; normalized those paths without adding any lint exception. Full gate is running.
+Progress: focused tests passed; added grid/prism validation-order and signed-volume edge cases. Gate hit read-only analyzer caches; rerun with caches under /tmp.
+Progress: all focused race tests and added edge cases pass; golangci-lint reports zero issues. Full gate rerun uses writable analyzer caches.
