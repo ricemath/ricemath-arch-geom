@@ -94,9 +94,11 @@ func NewStairCheck[T Float](riser T, tread T, limits *StairLimits[T]) (StairChec
 		}
 	}
 	s := T(2*riser) + tread
-	return StairCheck{limits.RiserMin <= riser && riser <= limits.RiserMax,
+	return StairCheck{
+		limits.RiserMin <= riser && riser <= limits.RiserMax,
 		limits.TreadMin <= tread && tread <= limits.TreadMax,
-		limits.StepSumMin <= s && s <= limits.StepSumMax}, nil
+		limits.StepSumMin <= s && s <= limits.StepSumMax,
+	}, nil
 }
 
 // NewSpiralStairLayout computes n=max(ceil(totalRise/maxRiser),1), riser=totalRise/n,
