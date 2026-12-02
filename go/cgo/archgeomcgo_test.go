@@ -57,17 +57,13 @@ func fill(v reflect.Value, args *[]float64) {
 	case reflect.Pointer:
 		v.Set(reflect.New(v.Type().Elem()))
 		fill(v.Elem(), args)
-	case reflect.Array, reflect.Struct, reflect.Slice:
-		n := v.Len
-		if v.Kind() == reflect.Struct {
-			n = v.NumField
+	case reflect.Struct:
+		for i := 0; i < v.NumField(); i++ {
+			fill(v.Field(i), args)
 		}
-		for i := 0; i < n(); i++ {
-			if v.Kind() == reflect.Struct {
-				fill(v.Field(i), args)
-			} else {
-				fill(v.Index(i), args)
-			}
+	case reflect.Array, reflect.Slice:
+		for i := 0; i < v.Len(); i++ {
+			fill(v.Index(i), args)
 		}
 	default:
 		v.SetFloat((*args)[0])
@@ -106,10 +102,7 @@ func value(v reflect.Value, index int) float64 {
 	}
 	switch v.Kind() {
 	case reflect.Bool:
-		if v.Bool() {
-			return 1
-		}
-		return 0
+		return float64(map[bool]int{false: 0, true: 1}[v.Bool()])
 	case reflect.Uint32:
 		return float64(v.Uint())
 	default:
@@ -182,17 +175,17 @@ func agreement[T ag.Float](t *testing.T, file string, small bool) {
 	}
 	t.Logf("%s equal bits: %d/%d value rows", file, equal, good)
 }
-func TestFixtureAgreement(t *testing.T) {
-	agreement[float64](t, "cases.tsv", false)
-	agreement[float32](t, "cases_f32.tsv", true)
-}
 
 // Each worker replays different valid and invalid arguments with independent C replies.
 func TestConcurrentCallDetails(t *testing.T) {
 	var wg sync.WaitGroup
 	for id := 0; id < 8; id++ {
 		wg.Add(1)
-		go func() { defer wg.Done(); agreement[float64](t, "cases.tsv", false) }()
+		go func() {
+			defer wg.Done()
+			agreement[float64](t, "cases.tsv", false)
+			agreement[float32](t, "cases_f32.tsv", true)
+		}()
 	}
 	wg.Wait()
 }
