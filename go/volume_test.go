@@ -24,9 +24,9 @@ func volumeFunctions[T Float]() map[string]func([]T) ([]T, error) {
 			return []T{v}, e
 		},
 		"average_end_area_volume": ternaryVolume(AverageEndAreaVolume[T]),
-		"frustum_volume": ternaryVolume(FrustumVolume[T]),
-		"cone_frustum_volume": ternaryVolume(ConeFrustumVolume[T]),
-		"spherical_cap_volume": binary(SphericalCapVolume[T]),
+		"frustum_volume":          ternaryVolume(FrustumVolume[T]),
+		"cone_frustum_volume":     ternaryVolume(ConeFrustumVolume[T]),
+		"spherical_cap_volume":    binary(SphericalCapVolume[T]),
 		"grid_volume": func(a []T) ([]T, error) {
 			v, e := GridVolume(a[4:], int(a[0]), a[1], a[2], a[3])
 			return []T{v}, e
@@ -45,14 +45,22 @@ func TestPrismoidalVolumeAverageEndAreaVolumeFrustumVolumeConeFrustumVolumeSpher
 
 func volumeReplay[T Float](t *testing.T) {
 	functions := volumeFunctions[T]()
-	for _, c := range []struct{ name string; rows, errors int }{
-		{"prismoidal_volume", 10, 4}, {"average_end_area_volume", 8, 3},
-		{"frustum_volume", 9, 3}, {"cone_frustum_volume", 9, 3}, {"spherical_cap_volume", 11, 4},
+	for _, c := range []struct {
+		name         string
+		rows, errors int
+	}{
+		{"prismoidal_volume", 10, 4},
+		{"average_end_area_volume", 8, 3},
+		{"frustum_volume", 9, 3},
+		{"cone_frustum_volume", 9, 3},
+		{"spherical_cap_volume", 11, 4},
 	} {
 		r := replay(t, c.name, "-", functions[c.name])
 		t.Logf("%s %T: %+v", c.name, T(0), r)
 		wantErrors := c.errors
-		if is32[T]() { wantErrors++ }
+		if is32[T]() {
+			wantErrors++
+		}
 		replayAssert(t, r.rows == c.rows && r.errorRows == wantErrors, "volume replay counts")
 	}
 }
@@ -64,7 +72,9 @@ func TestGridVolumeTruncatedPrismVolumeRows(t *testing.T) {
 
 func gridVolumeReplay[T Float](t *testing.T) {
 	name, wantErrors := "grid_volume.tsv", 8
-	if is32[T]() { name, wantErrors = "grid_volume_f32.tsv", 10 }
+	if is32[T]() {
+		name, wantErrors = "grid_volume_f32.tsv", 10
+	}
 	table, e := fixture.Read("../tests/data/" + name)
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, slices.Equal(table.Columns, strings.Fields("function method case args index error o scale k x")), "grid columns")
@@ -73,12 +83,17 @@ func gridVolumeReplay[T Float](t *testing.T) {
 		args, e := fixture.Floats(f[3], ",")
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		a := make([]T, len(args))
-		for i, v := range args { a[i] = T(v) }
+		for i, v := range args {
+			a[i] = T(v)
+		}
 		r := reports[f[0]]
-		if r == nil { r = &replayReport{}; reports[f[0]] = r }
+		if r == nil {
+			r = &replayReport{}
+			reports[f[0]] = r
+		}
 		r.rows++
 		run, ok := functions[f[0]]
-		replayAssert(t, ok, "unknown grid function: " + f[0])
+		replayAssert(t, ok, "unknown grid function: "+f[0])
 		values, e := run(a)
 		if f[5] != "-" {
 			r.errorRows++
@@ -92,7 +107,8 @@ func gridVolumeReplay[T Float](t *testing.T) {
 	rows, errorRows := 0, 0
 	for function, r := range reports {
 		t.Logf("%s %T: %+v", function, T(0), *r)
-		rows += r.rows; errorRows += r.errorRows
+		rows += r.rows
+		errorRows += r.errorRows
 	}
 	replayAssert(t, len(reports) == 2 && rows == 22 && errorRows == wantErrors, "grid replay counts")
 }
@@ -112,7 +128,7 @@ func TestPrismoidalVolumeFrustumVolumeAverageEndAreaVolumeEqualAreasAreAPrism(t 
 	}
 	for _, c := range [][2]float64{{2, 3}, {.3, 3}, {1, 1}, {0, 4}} {
 		v, e := ConeFrustumVolume(c[0], c[0], c[1])
-		want := math.Pi*c[0]*c[0]*c[1]
+		want := math.Pi * c[0] * c[0] * c[1]
 		replayAssert(t, e == nil && abs(v-want) <= tol, fmt.Sprint(c, v, e))
 	}
 }
@@ -136,7 +152,9 @@ func TestSphericalCapVolumeHemisphereIsHalfTheSphere(t *testing.T) {
 
 func TestGridVolumeConstantHeightIsASlab(t *testing.T) {
 	h := make([]float64, 12)
-	for i := range h { h[i] = 5 }
+	for i := range h {
+		h[i] = 5
+	}
 	v, e := GridVolume(h, 4, 2., .5, 2.)
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	near(t, v, 3*(3*2*2*.5))
@@ -144,7 +162,11 @@ func TestGridVolumeConstantHeightIsASlab(t *testing.T) {
 
 func TestGridVolumePlaneIsExact(t *testing.T) {
 	h := make([]float64, 0, 20)
-	for i := range 4 { for j := range 5 { h = append(h, 1+.5*float64(j)*.5+.25*float64(i)) } }
+	for i := range 4 {
+		for j := range 5 {
+			h = append(h, 1+.5*float64(j)*.5+.25*float64(i))
+		}
+	}
 	v, e := GridVolume(h, 5, .5, .25, 0.)
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	near(t, v, (1+.5*.5*2+.25*1.5)*(4*.5)*(3*.25))
@@ -176,7 +198,12 @@ func TestPrismoidalVolumeInputErrors(t *testing.T) {
 
 func volumeInputErrors[T Float](t *testing.T) {
 	functions := volumeFunctions[T]()
-	for _, c := range []struct { name string; args []T; fields []string; positive int }{
+	for _, c := range []struct {
+		name     string
+		args     []T
+		fields   []string
+		positive int
+	}{
 		{"prismoidal_volume", []T{1, 1, 1, 1}, []string{"a1", "am", "a2", "length"}, 3},
 		{"average_end_area_volume", []T{1, 1, 1}, []string{"a1", "a2", "length"}, 2},
 		{"frustum_volume", []T{1, 1, 1}, []string{"a1", "a2", "height"}, 2},
@@ -184,10 +211,14 @@ func volumeInputErrors[T Float](t *testing.T) {
 	} {
 		for i, field := range c.fields {
 			for _, bad := range []T{T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1)), -1, 0} {
-				if bad == 0 && i < c.positive { continue }
+				if bad == 0 && i < c.positive {
+					continue
+				}
 				a := slices.Clone(c.args)
 				a[i] = bad
-				for j := i+1; j < len(a); j++ { a[j] = T(math.NaN()) }
+				for j := i + 1; j < len(a); j++ {
+					a[j] = T(math.NaN())
+				}
 				_, e := functions[c.name](a)
 				var invalid *InvalidInputError
 				replayAssert(t, errors.As(e, &invalid) && invalid.Name == field, fmt.Sprint(c.name, a, e))
@@ -197,7 +228,9 @@ func volumeInputErrors[T Float](t *testing.T) {
 	for _, c := range [][2]T{{0, 0}, {-1, 0}, {T(math.NaN()), 0}, {T(math.Inf(1)), 0}, {1, -1}, {1, 2.5}, {1, T(math.NaN())}, {1, T(math.Inf(1))}} {
 		_, e := SphericalCapVolume(c[0], c[1])
 		field := "height"
-		if !isFinite(c[0]) || c[0] <= 0 { field = "radius" }
+		if !isFinite(c[0]) || c[0] <= 0 {
+			field = "radius"
+		}
 		replayAssert(t, replayErrorMatches("InvalidInput:"+field, e), fmt.Sprint(c, e))
 	}
 	_, e := SphericalCapVolume(T(1), T(2.5))
@@ -212,16 +245,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"slope_factor": SlopeFactor[float64], "rafter_length": RafterLength[float64],
 		"polygon_props": NewPolygonProps[float64], "polygon_volume_under_plane": PolygonVolumeUnderPlane[float64],
 		"polygon_with_holes_props": PolygonWithHolesProps[float64],
-		"ramp_layout": NewRampLayout[float64], "ramp_check": NewRampCheck[float64],
+		"ramp_layout":              NewRampLayout[float64], "ramp_check": NewRampCheck[float64],
 		"curved_ramp_slopes": NewCurvedRampSlopes[float64], "resultant_slope": ResultantSlope[float64],
 		"hip_valley": NewHipValley[float64], "hip_valley_at_corner": HipValleyAtCorner[float64],
 		"roof_surface_area": RoofSurfaceArea[float64], "gable_end_area": GableEndArea[float64],
 		"shadow_angles": NewShadowAngles[float64], "overhang_shade": OverhangShade[float64],
 		"overhang_projection": OverhangProjection[float64], "fin_shade": FinShade[float64],
 		"finite_overhang_shade": FiniteOverhangShade[float64],
-		"stair_layout": NewStairLayout[float64], "stair_check": NewStairCheck[float64],
+		"stair_layout":          NewStairLayout[float64], "stair_check": NewStairCheck[float64],
 		"spiral_stair_layout": NewSpiralStairLayout[float64],
-		"prismoidal_volume": PrismoidalVolume[float64], "average_end_area_volume": AverageEndAreaVolume[float64],
+		"prismoidal_volume":   PrismoidalVolume[float64], "average_end_area_volume": AverageEndAreaVolume[float64],
 		"frustum_volume": FrustumVolume[float64], "cone_frustum_volume": ConeFrustumVolume[float64],
 		"spherical_cap_volume": SphericalCapVolume[float64], "grid_volume": GridVolume[float64],
 		"truncated_prism_volume": TruncatedPrismVolume[float64],
@@ -229,7 +262,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"} {
-		data, e := os.ReadFile("../src/"+module+".rs")
+		data, e := os.ReadFile("../src/" + module + ".rs")
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
@@ -239,6 +272,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			replayAssert(t, ports[name] != nil, "missing Go port: "+name)
 		}
 	}
-	for name := range ports { replayAssert(t, names[name], "unknown Rust function: "+name) }
+	for name := range ports {
+		replayAssert(t, names[name], "unknown Rust function: "+name)
+	}
 	replayAssert(t, len(names) == 32 && len(ports) == 32, "public function count")
 }
