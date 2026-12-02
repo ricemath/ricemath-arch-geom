@@ -264,17 +264,15 @@ pub struct FiniteOverhang<T> {
 
 /// Fraction of window area shaded by a finite horizontal overhang.
 /// # Usage
-/// Window coordinates seen from outside are `[0, width]` by `[0, height]`.
-/// The plate lies at `y = height + gap`, from `x = -left` to `width + right`.
-/// Depth d casts its shadow `d*tan(vertical_angle)` lower and
-/// `d*tan(horizontal_angle)` toward negative x. At each x, the shaded height is
-/// piecewise linear; a plateau and a trapezoid give the exact integral.
+/// Seen from outside: window `[0,width]` by `[0,height]`; plate at
+/// `y=height+gap` from `x=-left` to `width+right`.
+/// Depth d shifts `d*tan(vertical_angle)` down and `d*tan(horizontal_angle)`
+/// toward negative x. Integrate the piecewise linear height exactly by trapezoids.
 /// Lengths are finite: projection, width, height > 0; gap and extensions >= 0.
 /// Vertical angle is in `[0, pi/2)`; horizontal angle is in `(-pi/2, pi/2)`.
 /// # Errors
-/// Returns `InvalidInput` for the first invalid input in the order projection,
-/// width, height, gap, left, right, `vertical_angle`, `horizontal_angle`;
-/// returns `NotFinite` if an intermediate overflows.
+/// Returns `InvalidInput` in order: projection, width, height, gap, left, right,
+/// vertical angle, horizontal angle; `NotFinite` for intermediate overflow.
 /// # Examples
 /// ```
 /// use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
