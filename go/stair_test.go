@@ -125,13 +125,17 @@ func stairInvalid[T Float](t *testing.T) {
 	for _, bad := range []T{0, -1, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
 		for i, name := range []string{"total_rise", "max_riser", "tread"} {
 			a := []T{3, 1, 1}
-			for j := i; j < len(a); j++ { a[j] = bad }
+			for j := i; j < len(a); j++ {
+				a[j] = bad
+			}
 			_, e := NewStairLayout(a[0], a[1], a[2])
 			stairInvalidName(t, e, name)
 		}
 		for i, name := range []string{"total_rise", "max_riser", "turn", "walkline_radius"} {
 			a := []T{3, 1, 1, 1}
-			for j := i; j < len(a); j++ { a[j] = bad }
+			for j := i; j < len(a); j++ {
+				a[j] = bad
+			}
 			_, e := NewSpiralStairLayout(a[0], a[1], a[2], a[3])
 			stairInvalidName(t, e, name)
 		}
