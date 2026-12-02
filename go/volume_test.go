@@ -295,7 +295,7 @@ func prismVolumeEdges[T Float](t *testing.T) {
 	}
 	huge := T(math.MaxFloat32)
 	if !is32[T]() {
-		huge = T(math.MaxFloat64 / 2)
+		huge = fromF64[T](math.MaxFloat64 / 2)
 	}
 	_, e = TruncatedPrismVolume([3][2]T{{0, 0}, {huge, huge}, {huge, huge}}, [3]T{})
 	replayAssert(t, replayErrorMatches("InvalidInput:vertices", e), "NaN area is invalid")
