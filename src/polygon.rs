@@ -229,10 +229,9 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// of M, and add the ring perimeter. The centroid is `o + M / A`.
 /// The signed area is A with the sign of the outer shoelace sum.
 /// # Usage
-/// Use for slab outlines with openings. Rings follow [`polygon_props`] rules and
-/// may have either orientation or a repeated closing vertex. Hole orientation
-/// never changes subtraction. Containment, intersections and self-crossings are
-/// not checked; the caller supplies a valid outer outline and disjoint holes.
+/// Use for outlines with openings. Rings follow [`polygon_props`] rules in either direction.
+/// A repeated closing vertex is allowed. Hole orientation never changes subtraction.
+/// Containment, intersections and self-crossings are not checked; supply disjoint holes.
 /// # Errors
 /// [`Error::InvalidInput`] names `"outer"` or `"holes"` when that ring has fewer
 /// than three vertices, a nonfinite coordinate or zero area. It names `"holes"`
