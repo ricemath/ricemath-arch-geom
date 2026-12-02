@@ -1,0 +1,27 @@
+name: finite_overhang
+module: shade
+status: implemented
+row: ARCHGEOM-FINITE-OVERHANG-WINDOW-SHADE
+items: [finite_overhang_shade, FiniteOverhang]
+signatures: |
+  pub struct FiniteOverhang<T> { pub projection: T, pub gap: T, pub left: T, pub right: T }
+  pub fn finite_overhang_shade<T: Float>(overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T) -> Result<T, Error>
+summary: "window area fraction shaded by a finite overhang with side extensions"
+fixture: ../data/finite_overhang.tsv finite_overhang_shade
+formula: "v=tan(vertical); t=abs(tan(horizontal)); e=right for positive horizontal, left otherwise; integrate clamp((min(projection,(width+e-x)/t)*v-gap)/height,0,1) over x in [0,width], divide by width; t=0 uses infinite overhang"
+range_note: "projection, width, height finite positive; gap, left, right finite nonnegative; vertical in [0,pi/2), horizontal in (-pi/2,pi/2); checked intermediate overflow gives NotFinite"
+citations:
+  - source: "Elementary projection and integration of the stated plate; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit quadrature of shaded height with breakpoints; inputs rounded to target type"
+    test: tests/finite_overhang.rs
+  - route: X
+    what: "independent numpy float64 polygon clipping and shoelace area"
+    test: tests/finite_overhang.rs
+  - route: P
+    what: "large extensions match infinite overhang; reflection; projection monotonicity; range; errors and precedence"
+    test: tests/finite_overhang.rs
+types: [f32, f64]
