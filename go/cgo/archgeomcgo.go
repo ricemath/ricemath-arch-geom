@@ -45,11 +45,14 @@ import "C"
 
 import (
 	"fmt"
+
 	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
 )
 
-type f64 = float64
-type f32 = float32
+type (
+	f64 = float64
+	f32 = float32
+)
 
 func callError(code C.int32_t, d *C.rm_archgeom_error_detail) error {
 	switch code & 255 {
@@ -84,34 +87,42 @@ func call[T ag.Float](id int, args ...T) (C.reply, error) {
 	}
 	return r, callError(r.code, &r.detail)
 }
+
 func scalar[T ag.Float](id int, args ...T) (T, error) {
 	r, e := call(id, args...)
 	return T(r.v[0]), e
 }
+
 func hip[T ag.Float](id int, args ...T) (ag.HipValley[T], error) {
 	r, e := call(id, args...)
 	return ag.HipValley[T]{PlanLength: T(r.v[0]), Length: T(r.v[1]), Pitch: T(r.v[2]), PlanAngle: T(r.v[3]), Dihedral: T(r.v[4])}, e
 }
+
 func arc[T ag.Float](id int, args ...T) (ag.ArcSegment[T], error) {
 	r, e := call(id, args...)
 	return ag.ArcSegment[T]{Radius: T(r.v[0]), Angle: T(r.v[1]), Chord: T(r.v[2]), Rise: T(r.v[3]), ArcLength: T(r.v[4]), Area: T(r.v[5])}, e
 }
+
 func stair[T ag.Float](id int, args ...T) (ag.StairLayout[T], error) {
 	r, e := call(id, args...)
 	return ag.StairLayout[T]{Risers: uint32(r.v[0]), Riser: T(r.v[1]), Treads: uint32(r.v[2]), TotalRun: T(r.v[3]), Angle: T(r.v[4]), NosingLine: T(r.v[5]), StepSum: T(r.v[6])}, e
 }
+
 func ramp[T ag.Float](id int, args ...T) (ag.RampLayout[T], error) {
 	r, e := call(id, args...)
 	return ag.RampLayout[T]{Runs: uint32(r.v[0]), RunRise: T(r.v[1]), RunLength: T(r.v[2]), SlopeLength: T(r.v[3]), TotalLength: T(r.v[4]), Angle: T(r.v[5])}, e
 }
+
 func rampCheck[T ag.Float](id int, args ...T) (ag.RampCheck, error) {
 	r, e := call(id, args...)
 	return ag.RampCheck{SlopeOk: r.v[0] != 0, RiseOk: r.v[1] != 0}, e
 }
+
 func shadow[T ag.Float](id int, args ...T) (ag.ShadowAngles[T], error) {
 	r, e := call(id, args...)
 	return ag.ShadowAngles[T]{Horizontal: T(r.v[0]), Vertical: T(r.v[1]), Facing: r.v[2] != 0}, e
 }
+
 func checkStair[T ag.Float](riser, tread T, limits *ag.StairLimits[T]) (ag.StairCheck, error) {
 	if limits == nil {
 		return ag.NewStairCheck(riser, tread, limits)
@@ -119,6 +130,7 @@ func checkStair[T ag.Float](riser, tread T, limits *ag.StairLimits[T]) (ag.Stair
 	r, e := call(15, riser, tread, limits.RiserMin, limits.RiserMax, limits.TreadMin, limits.TreadMax, limits.StepSumMin, limits.StepSumMax)
 	return ag.StairCheck{RiserOk: r.v[0] != 0, TreadOk: r.v[1] != 0, StepSumOk: r.v[2] != 0}, e
 }
+
 func vertices[T ag.Float](v [][2]T) []T {
 	a := make([]T, 0, 2*len(v))
 	for _, p := range v {
@@ -126,10 +138,12 @@ func vertices[T ag.Float](v [][2]T) []T {
 	}
 	return a
 }
+
 func polygon[T ag.Float](v [][2]T) (ag.PolygonProps[T], error) {
 	r, e := call(18, vertices(v)...)
 	return ag.PolygonProps[T]{Area: T(r.v[0]), SignedArea: T(r.v[1]), Perimeter: T(r.v[2]), Cx: T(r.v[3]), Cy: T(r.v[4])}, e
 }
+
 func plane[T ag.Float](v [][2]T, z0, gx, gy T) (T, error) {
 	return scalar(19, append([]T{z0, gx, gy}, vertices(v)...)...)
 }
@@ -166,20 +180,29 @@ func NewStairLayoutF32(a, b, c f32) (ag.StairLayout[f32], error) { return stair(
 func NewStairCheck(riser f64, tread f64, limits *ag.StairLimits[f64]) (ag.StairCheck, error) {
 	return checkStair(riser, tread, limits)
 }
+
 func NewStairCheckF32(riser f32, tread f32, limits *ag.StairLimits[f32]) (ag.StairCheck, error) {
 	return checkStair(riser, tread, limits)
 }
-func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error)        { return ramp(16, a, b, c, d) }
-func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error)     { return ramp(16, a, b, c, d) }
-func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error)               { return rampCheck(17, a, b, c, d) }
-func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error)            { return rampCheck(17, a, b, c, d) }
+
+func NewRampLayout(a, b, c, d f64) (ag.RampLayout[f64], error) { return ramp(16, a, b, c, d) }
+
+func NewRampLayoutF32(a, b, c, d f32) (ag.RampLayout[f32], error) { return ramp(16, a, b, c, d) }
+
+func NewRampCheck(a, b, c, d f64) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+
+func NewRampCheckF32(a, b, c, d f32) (ag.RampCheck, error) { return rampCheck(17, a, b, c, d) }
+
 func NewPolygonProps(vertices [][2]f64) (ag.PolygonProps[f64], error) { return polygon[f64](vertices) }
+
 func NewPolygonPropsF32(vertices [][2]f32) (ag.PolygonProps[f32], error) {
 	return polygon[f32](vertices)
 }
+
 func PolygonVolumeUnderPlane(vertices [][2]f64, z0 f64, gx f64, gy f64) (f64, error) {
 	return plane(vertices, z0, gx, gy)
 }
+
 func PolygonVolumeUnderPlaneF32(vertices [][2]f32, z0 f32, gx f32, gy f32) (f32, error) {
 	return plane(vertices, z0, gx, gy)
 }
