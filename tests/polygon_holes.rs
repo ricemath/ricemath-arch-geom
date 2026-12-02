@@ -1,10 +1,8 @@
 //! Polygon holes: generated routes O and X, existing replay, and route P properties.
 mod common;
-
 use common::Case;
 use ricemath_arch_geom::polygon::{polygon_props, polygon_with_holes_props};
 use ricemath_arch_geom::{Error, Float};
-
 fn props<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let vertices: Vec<_> = (0..c.arg_count() / 2)
         .map(|i| [c.arg(2 * i), c.arg(2 * i + 1)])
@@ -12,7 +10,6 @@ fn props<T: Float>(c: &Case) -> Result<Vec<T>, Error> {
     let p = polygon_props(&vertices)?;
     Ok(vec![p.area, p.signed_area, p.perimeter, p.cx, p.cy])
 }
-
 #[test]
 fn no_holes_matches_polygon_props() {
     let ring = [[0.0_f64, 0.0], [8.0, 0.0], [8.0, 8.0], [0.0, 8.0]];
@@ -20,7 +17,6 @@ fn no_holes_matches_polygon_props() {
     let stats = common::replay::<f64, _>("polygon_props", "-", props);
     assert_eq!((stats.rows, stats.error_rows), (75, 5));
 }
-
 fn replay<T: Float>(text: &str) {
     let mut rows = 0;
     let mut errors = 0;
@@ -79,17 +75,14 @@ fn replay<T: Float>(text: &str) {
     }
     assert_eq!((rows, errors, xs), (25, 7, 25));
 }
-
 #[test]
 fn generated_rows_f64_and_f32() {
     replay::<f64>(include_str!("data/polygon_holes.tsv"));
     replay::<f32>(include_str!("data/polygon_holes_f32.tsv"));
 }
-
 fn close(a: f64, b: f64) {
     assert!((a - b).abs() <= 16.0 * f64::EPSILON * b.abs().max(1.0));
 }
-
 #[test]
 fn area_shift_order_and_orientation_properties() {
     let outer = [[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
