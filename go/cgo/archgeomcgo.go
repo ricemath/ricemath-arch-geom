@@ -115,34 +115,34 @@ func RafterLengthF32(run float32, pitch float32) (float32, error) {
 }
 
 // NewHipValley calls the Rust hip_valley function through the C library.
-func NewHipValley(rise float64, pitch_a float64, pitch_b float64) (archgeom.HipValley[float64], error) {
+func NewHipValley(rise float64, pitchA float64, pitchB float64) (archgeom.HipValley[float64], error) {
 	var out C.rm_archgeom_hip_valley_result
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_hip_valley(C.double(rise), C.double(pitch_a), C.double(pitch_b), &out, &detail)
+	code := C.rm_archgeom_hip_valley(C.double(rise), C.double(pitchA), C.double(pitchB), &out, &detail)
 	return archgeom.HipValley[float64]{PlanLength: float64(out.plan_length), Length: float64(out.length), Pitch: float64(out.pitch), PlanAngle: float64(out.plan_angle), Dihedral: float64(out.dihedral)}, callError(code, &detail, "rise", "pitch_a", "pitch_b")
 }
 
 // NewHipValleyF32 calls the Rust hip_valley function through the C library.
-func NewHipValleyF32(rise float32, pitch_a float32, pitch_b float32) (archgeom.HipValley[float32], error) {
+func NewHipValleyF32(rise float32, pitchA float32, pitchB float32) (archgeom.HipValley[float32], error) {
 	var out C.rm_archgeom_hip_valley_result_f32
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_hip_valley_f32(C.float(rise), C.float(pitch_a), C.float(pitch_b), &out, &detail)
+	code := C.rm_archgeom_hip_valley_f32(C.float(rise), C.float(pitchA), C.float(pitchB), &out, &detail)
 	return archgeom.HipValley[float32]{PlanLength: float32(out.plan_length), Length: float32(out.length), Pitch: float32(out.pitch), PlanAngle: float32(out.plan_angle), Dihedral: float32(out.dihedral)}, callError(code, &detail, "rise", "pitch_a", "pitch_b")
 }
 
 // RoofSurfaceArea calls the Rust roof_surface_area function through the C library.
-func RoofSurfaceArea(plan_area float64, pitch float64) (float64, error) {
+func RoofSurfaceArea(planArea float64, pitch float64) (float64, error) {
 	var out C.double
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_roof_surface_area(C.double(plan_area), C.double(pitch), &out, &detail)
+	code := C.rm_archgeom_roof_surface_area(C.double(planArea), C.double(pitch), &out, &detail)
 	return float64(out), callError(code, &detail, "plan_area", "pitch")
 }
 
 // RoofSurfaceAreaF32 calls the Rust roof_surface_area function through the C library.
-func RoofSurfaceAreaF32(plan_area float32, pitch float32) (float32, error) {
+func RoofSurfaceAreaF32(planArea float32, pitch float32) (float32, error) {
 	var out C.float
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_roof_surface_area_f32(C.float(plan_area), C.float(pitch), &out, &detail)
+	code := C.rm_archgeom_roof_surface_area_f32(C.float(planArea), C.float(pitch), &out, &detail)
 	return float32(out), callError(code, &detail, "plan_area", "pitch")
 }
 
@@ -275,18 +275,18 @@ func ArcFromRadiusAngleF32(radius float32, angle float32) (archgeom.ArcSegment[f
 }
 
 // NewStairLayout calls the Rust stair_layout function through the C library.
-func NewStairLayout(total_rise float64, max_riser float64, tread float64) (archgeom.StairLayout[float64], error) {
+func NewStairLayout(totalRise float64, maxRiser float64, tread float64) (archgeom.StairLayout[float64], error) {
 	var out C.rm_archgeom_stair_layout_result
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_stair_layout(C.double(total_rise), C.double(max_riser), C.double(tread), &out, &detail)
+	code := C.rm_archgeom_stair_layout(C.double(totalRise), C.double(maxRiser), C.double(tread), &out, &detail)
 	return archgeom.StairLayout[float64]{Risers: uint32(out.risers), Riser: float64(out.riser), Treads: uint32(out.treads), TotalRun: float64(out.total_run), Angle: float64(out.angle), NosingLine: float64(out.nosing_line), StepSum: float64(out.step_sum)}, callError(code, &detail, "total_rise", "max_riser", "tread")
 }
 
 // NewStairLayoutF32 calls the Rust stair_layout function through the C library.
-func NewStairLayoutF32(total_rise float32, max_riser float32, tread float32) (archgeom.StairLayout[float32], error) {
+func NewStairLayoutF32(totalRise float32, maxRiser float32, tread float32) (archgeom.StairLayout[float32], error) {
 	var out C.rm_archgeom_stair_layout_result_f32
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_stair_layout_f32(C.float(total_rise), C.float(max_riser), C.float(tread), &out, &detail)
+	code := C.rm_archgeom_stair_layout_f32(C.float(totalRise), C.float(maxRiser), C.float(tread), &out, &detail)
 	return archgeom.StairLayout[float32]{Risers: uint32(out.risers), Riser: float32(out.riser), Treads: uint32(out.treads), TotalRun: float32(out.total_run), Angle: float32(out.angle), NosingLine: float32(out.nosing_line), StepSum: float32(out.step_sum)}, callError(code, &detail, "total_rise", "max_riser", "tread")
 }
 
@@ -319,34 +319,34 @@ func NewStairCheckF32(riser float32, tread float32, limits *archgeom.StairLimits
 }
 
 // NewRampLayout calls the Rust ramp_layout function through the C library.
-func NewRampLayout(total_rise float64, max_slope float64, max_run_rise float64, landing float64) (archgeom.RampLayout[float64], error) {
+func NewRampLayout(totalRise float64, maxSlope float64, maxRunRise float64, landing float64) (archgeom.RampLayout[float64], error) {
 	var out C.rm_archgeom_ramp_layout_result
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_ramp_layout(C.double(total_rise), C.double(max_slope), C.double(max_run_rise), C.double(landing), &out, &detail)
+	code := C.rm_archgeom_ramp_layout(C.double(totalRise), C.double(maxSlope), C.double(maxRunRise), C.double(landing), &out, &detail)
 	return archgeom.RampLayout[float64]{Runs: uint32(out.runs), RunRise: float64(out.run_rise), RunLength: float64(out.run_length), SlopeLength: float64(out.slope_length), TotalLength: float64(out.total_length), Angle: float64(out.angle)}, callError(code, &detail, "total_rise", "max_slope", "max_run_rise", "landing")
 }
 
 // NewRampLayoutF32 calls the Rust ramp_layout function through the C library.
-func NewRampLayoutF32(total_rise float32, max_slope float32, max_run_rise float32, landing float32) (archgeom.RampLayout[float32], error) {
+func NewRampLayoutF32(totalRise float32, maxSlope float32, maxRunRise float32, landing float32) (archgeom.RampLayout[float32], error) {
 	var out C.rm_archgeom_ramp_layout_result_f32
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_ramp_layout_f32(C.float(total_rise), C.float(max_slope), C.float(max_run_rise), C.float(landing), &out, &detail)
+	code := C.rm_archgeom_ramp_layout_f32(C.float(totalRise), C.float(maxSlope), C.float(maxRunRise), C.float(landing), &out, &detail)
 	return archgeom.RampLayout[float32]{Runs: uint32(out.runs), RunRise: float32(out.run_rise), RunLength: float32(out.run_length), SlopeLength: float32(out.slope_length), TotalLength: float32(out.total_length), Angle: float32(out.angle)}, callError(code, &detail, "total_rise", "max_slope", "max_run_rise", "landing")
 }
 
 // NewRampCheck calls the Rust ramp_check function through the C library.
-func NewRampCheck(rise float64, run float64, max_slope float64, max_run_rise float64) (archgeom.RampCheck, error) {
+func NewRampCheck(rise float64, run float64, maxSlope float64, maxRunRise float64) (archgeom.RampCheck, error) {
 	var out C.rm_archgeom_ramp_check_result
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_ramp_check(C.double(rise), C.double(run), C.double(max_slope), C.double(max_run_rise), &out, &detail)
+	code := C.rm_archgeom_ramp_check(C.double(rise), C.double(run), C.double(maxSlope), C.double(maxRunRise), &out, &detail)
 	return archgeom.RampCheck{SlopeOk: out.slope_ok != 0, RiseOk: out.rise_ok != 0}, callError(code, &detail, "rise", "run", "max_slope", "max_run_rise")
 }
 
 // NewRampCheckF32 calls the Rust ramp_check function through the C library.
-func NewRampCheckF32(rise float32, run float32, max_slope float32, max_run_rise float32) (archgeom.RampCheck, error) {
+func NewRampCheckF32(rise float32, run float32, maxSlope float32, maxRunRise float32) (archgeom.RampCheck, error) {
 	var out C.rm_archgeom_ramp_check_result
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_ramp_check_f32(C.float(rise), C.float(run), C.float(max_slope), C.float(max_run_rise), &out, &detail)
+	code := C.rm_archgeom_ramp_check_f32(C.float(rise), C.float(run), C.float(maxSlope), C.float(maxRunRise), &out, &detail)
 	return archgeom.RampCheck{SlopeOk: out.slope_ok != 0, RiseOk: out.rise_ok != 0}, callError(code, &detail, "rise", "run", "max_slope", "max_run_rise")
 }
 
@@ -387,65 +387,65 @@ func PolygonVolumeUnderPlaneF32(vertices [][2]float32, z0 float32, gx float32, g
 }
 
 // NewShadowAngles calls the Rust shadow_angles function through the C library.
-func NewShadowAngles(altitude float64, azimuth float64, wall_azimuth float64) (archgeom.ShadowAngles[float64], error) {
+func NewShadowAngles(altitude float64, azimuth float64, wallAzimuth float64) (archgeom.ShadowAngles[float64], error) {
 	var out C.rm_archgeom_shadow_angles_result
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_shadow_angles(C.double(altitude), C.double(azimuth), C.double(wall_azimuth), &out, &detail)
+	code := C.rm_archgeom_shadow_angles(C.double(altitude), C.double(azimuth), C.double(wallAzimuth), &out, &detail)
 	return archgeom.ShadowAngles[float64]{Horizontal: float64(out.horizontal), Vertical: float64(out.vertical), Facing: out.facing != 0}, callError(code, &detail, "altitude", "azimuth", "wall_azimuth")
 }
 
 // NewShadowAnglesF32 calls the Rust shadow_angles function through the C library.
-func NewShadowAnglesF32(altitude float32, azimuth float32, wall_azimuth float32) (archgeom.ShadowAngles[float32], error) {
+func NewShadowAnglesF32(altitude float32, azimuth float32, wallAzimuth float32) (archgeom.ShadowAngles[float32], error) {
 	var out C.rm_archgeom_shadow_angles_result_f32
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_shadow_angles_f32(C.float(altitude), C.float(azimuth), C.float(wall_azimuth), &out, &detail)
+	code := C.rm_archgeom_shadow_angles_f32(C.float(altitude), C.float(azimuth), C.float(wallAzimuth), &out, &detail)
 	return archgeom.ShadowAngles[float32]{Horizontal: float32(out.horizontal), Vertical: float32(out.vertical), Facing: out.facing != 0}, callError(code, &detail, "altitude", "azimuth", "wall_azimuth")
 }
 
 // OverhangShade calls the Rust overhang_shade function through the C library.
-func OverhangShade(projection float64, gap float64, height float64, vertical_angle float64) (float64, error) {
+func OverhangShade(projection float64, gap float64, height float64, verticalAngle float64) (float64, error) {
 	var out C.double
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_overhang_shade(C.double(projection), C.double(gap), C.double(height), C.double(vertical_angle), &out, &detail)
+	code := C.rm_archgeom_overhang_shade(C.double(projection), C.double(gap), C.double(height), C.double(verticalAngle), &out, &detail)
 	return float64(out), callError(code, &detail, "projection", "gap", "height", "vertical_angle")
 }
 
 // OverhangShadeF32 calls the Rust overhang_shade function through the C library.
-func OverhangShadeF32(projection float32, gap float32, height float32, vertical_angle float32) (float32, error) {
+func OverhangShadeF32(projection float32, gap float32, height float32, verticalAngle float32) (float32, error) {
 	var out C.float
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_overhang_shade_f32(C.float(projection), C.float(gap), C.float(height), C.float(vertical_angle), &out, &detail)
+	code := C.rm_archgeom_overhang_shade_f32(C.float(projection), C.float(gap), C.float(height), C.float(verticalAngle), &out, &detail)
 	return float32(out), callError(code, &detail, "projection", "gap", "height", "vertical_angle")
 }
 
 // OverhangProjection calls the Rust overhang_projection function through the C library.
-func OverhangProjection(gap float64, height float64, vertical_angle float64, fraction float64) (float64, error) {
+func OverhangProjection(gap float64, height float64, verticalAngle float64, fraction float64) (float64, error) {
 	var out C.double
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_overhang_projection(C.double(gap), C.double(height), C.double(vertical_angle), C.double(fraction), &out, &detail)
+	code := C.rm_archgeom_overhang_projection(C.double(gap), C.double(height), C.double(verticalAngle), C.double(fraction), &out, &detail)
 	return float64(out), callError(code, &detail, "gap", "height", "vertical_angle", "fraction")
 }
 
 // OverhangProjectionF32 calls the Rust overhang_projection function through the C library.
-func OverhangProjectionF32(gap float32, height float32, vertical_angle float32, fraction float32) (float32, error) {
+func OverhangProjectionF32(gap float32, height float32, verticalAngle float32, fraction float32) (float32, error) {
 	var out C.float
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_overhang_projection_f32(C.float(gap), C.float(height), C.float(vertical_angle), C.float(fraction), &out, &detail)
+	code := C.rm_archgeom_overhang_projection_f32(C.float(gap), C.float(height), C.float(verticalAngle), C.float(fraction), &out, &detail)
 	return float32(out), callError(code, &detail, "gap", "height", "vertical_angle", "fraction")
 }
 
 // FinShade calls the Rust fin_shade function through the C library.
-func FinShade(projection float64, gap float64, width float64, horizontal_angle float64) (float64, error) {
+func FinShade(projection float64, gap float64, width float64, horizontalAngle float64) (float64, error) {
 	var out C.double
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_fin_shade(C.double(projection), C.double(gap), C.double(width), C.double(horizontal_angle), &out, &detail)
+	code := C.rm_archgeom_fin_shade(C.double(projection), C.double(gap), C.double(width), C.double(horizontalAngle), &out, &detail)
 	return float64(out), callError(code, &detail, "projection", "gap", "width", "horizontal_angle")
 }
 
 // FinShadeF32 calls the Rust fin_shade function through the C library.
-func FinShadeF32(projection float32, gap float32, width float32, horizontal_angle float32) (float32, error) {
+func FinShadeF32(projection float32, gap float32, width float32, horizontalAngle float32) (float32, error) {
 	var out C.float
 	var detail C.rm_archgeom_error_detail
-	code := C.rm_archgeom_fin_shade_f32(C.float(projection), C.float(gap), C.float(width), C.float(horizontal_angle), &out, &detail)
+	code := C.rm_archgeom_fin_shade_f32(C.float(projection), C.float(gap), C.float(width), C.float(horizontalAngle), &out, &detail)
 	return float32(out), callError(code, &detail, "projection", "gap", "width", "horizontal_angle")
 }
