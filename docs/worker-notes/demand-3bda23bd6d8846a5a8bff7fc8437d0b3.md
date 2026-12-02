@@ -3,3 +3,4 @@ I will keep changes to the six named task files and this required worker record.
 I will verify the expected-output mismatch fails, restore the output, and run tools/gate.sh.
 The launcher owns commits; verification results and timings will be recorded here.
 Read the existing header and error implementation; wrote the C99 example and the three requested release-text additions.
+- 2026-12-02T11:30:21Z launcher: no commit for 62 s; 122 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, capi/examples/example.c, docs/worker-notes/demand-3bda23bd6d8846a5a8bff7fc8437d0b3.md.
