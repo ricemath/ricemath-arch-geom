@@ -160,10 +160,10 @@ One smoke run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) X
 
 | Benchmark | ns/op |
 |---|---:|
-| PitchAngleGo | 2252 |
-| PitchAngleCgo | 15208 |
-| PrismoidalVolumeGo | 2712 |
-| PrismoidalVolumeCgo | 7916 |
+| PitchAngleGo | 1677 |
+| PitchAngleCgo | 17424 |
+| PrismoidalVolumeGo | 1745 |
+| PrismoidalVolumeCgo | 5972 |
 
 Single-iteration measurements include cold-call overhead. Choose pure Go by default for the complete
 API without native linking. Choose `archgeomcgo` for exact Rust results with native linking.
