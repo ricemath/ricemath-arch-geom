@@ -6,7 +6,7 @@
 |---|---|
 | 1: module and numbered calls | Implemented |
 | 2: JavaScript wrapper | done |
-| 3: gate, types and fixture replay | Pending |
+| 3: gate, types and fixture replay | Implemented |
 | 4: wrapper document and example | Pending |
 
 ## Module ABI
@@ -220,3 +220,40 @@ JS
 
 Given the current checkout, run `nice -n 10 tools/gate.sh`; success requires exit 0
 and the final line `GATE GREEN`. Gate integration of wrapper fixture replay remains part 3.
+
+## Tests and proof of equal bits
+
+Given Node and the `wasm32-unknown-unknown` target, running `nice -n 10 tools/gate.sh`
+builds the release module and copies it to `target/wasm/arch-geom.wasm`. The gate runs
+`wasm/tests/check-types.mjs`, then the native `wasm/examples/fixture_results.rs` example,
+and finally `wasm/tests/replay.mjs`. A missing Node executable or target prints `SKIPPED:`.
+
+The native example embeds both precisions of all seven fixture sets with `include_str!`:
+`cases`, `curved_ramp`, `finite_overhang`, `polygon_holes`, `roof_corner`, `spiral_stair`,
+and `grid_volume`. It calls the numbered interface once per row, including repeated
+components. It rejects unexpected success, a wrong error kind or field, and every
+`BadCall`. Packing follows the existing Rust test closures: polygon coordinate pairs
+discard an unmatched last coordinate, hole rings get vertex counts, and finite overhang
+arguments move into ABI order. Fixtures remain unchanged.
+
+Each tab-separated record has eight columns:
+`R`, precision (`f64` or `f32`), function number, case, arguments, results, status,
+and detail field. Numeric lists use comma-separated, lowercase, 16-digit f64 bit
+patterns; empty lists and empty fields use `-`. The f32 call returns exact widened
+f32 results. The final line is `END <count>`. This format is also suitable for
+other language replays; it contains native results, not oracle approximations.
+
+Given these records, the Node replay requires an empty WebAssembly import list,
+loads the module through `load`, and compares every result bit (including NaN bits),
+full status, and detail field. It checks the final count and coverage of every function
+in both precisions. At most 20 differences print before failure. Three named members
+(`rafterLength`, `stairLayout`, `rampCheck`) are also compared with `call` in both
+precisions. Successful runs print `wasm replay: <n> fixture rows with equal bits`.
+This proves agreement with this native build; the existing Rust fixture tests provide
+the independent oracle checks.
+
+Given the wrapper and its declarations, the types check compares JavaScript value
+exports with runtime exports and declaration value exports in both directions, and
+compares `Functions` with both precision objects. It rejects export lists and default
+exports and requires a private package with no dependencies. Success prints
+`types check:` with the export and member counts.
