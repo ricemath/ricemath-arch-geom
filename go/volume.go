@@ -14,7 +14,7 @@ func solidInputs[T Float](names []string, values ...T) error {
 
 // PrismoidalVolume returns (a1+4*am+a2)*(length/6) in cubic length units.
 // Areas use squared units. InvalidInputError checks nonnegative finite a1, am, a2, then positive finite length; NotFiniteError reports nonfinite arithmetic.
-func PrismoidalVolume[T Float](a1 T, am T, a2 T, length T) (T, error) {
+func PrismoidalVolume[T Float](a1, am, a2, length T) (T, error) {
 	if e := solidInputs([]string{"a1", "am", "a2", "length"}, a1, am, a2, length); e != nil {
 		return 0, e
 	}
@@ -23,7 +23,7 @@ func PrismoidalVolume[T Float](a1 T, am T, a2 T, length T) (T, error) {
 
 // AverageEndAreaVolume returns (a1+a2)*0.5*length in cubic length units.
 // Areas use squared units. InvalidInputError checks nonnegative finite a1, a2, then positive finite length; NotFiniteError reports nonfinite arithmetic.
-func AverageEndAreaVolume[T Float](a1 T, a2 T, length T) (T, error) {
+func AverageEndAreaVolume[T Float](a1, a2, length T) (T, error) {
 	if e := solidInputs([]string{"a1", "a2", "length"}, a1, a2, length); e != nil {
 		return 0, e
 	}
@@ -32,7 +32,7 @@ func AverageEndAreaVolume[T Float](a1 T, a2 T, length T) (T, error) {
 
 // FrustumVolume returns (a1+a2+sqrt(a1)*sqrt(a2))*(height/3) in cubic length units.
 // Similar parallel end areas use squared units. InvalidInputError checks nonnegative finite a1, a2, then positive finite height; NotFiniteError reports overflow.
-func FrustumVolume[T Float](a1 T, a2 T, height T) (T, error) {
+func FrustumVolume[T Float](a1, a2, height T) (T, error) {
 	if e := solidInputs([]string{"a1", "a2", "height"}, a1, a2, height); e != nil {
 		return 0, e
 	}
@@ -41,7 +41,7 @@ func FrustumVolume[T Float](a1 T, a2 T, height T) (T, error) {
 
 // ConeFrustumVolume returns (r1*r1+r1*r2+r2*r2)*(height/3)*pi in cubic length units.
 // Radii and height share length units. InvalidInputError checks nonnegative finite r1, r2, then positive finite height; NotFiniteError reports nonfinite arithmetic.
-func ConeFrustumVolume[T Float](r1 T, r2 T, height T) (T, error) {
+func ConeFrustumVolume[T Float](r1, r2, height T) (T, error) {
 	if e := solidInputs([]string{"r1", "r2", "height"}, r1, r2, height); e != nil {
 		return 0, e
 	}
@@ -51,7 +51,7 @@ func ConeFrustumVolume[T Float](r1 T, r2 T, height T) (T, error) {
 // SphericalCapVolume returns pi*(height*height)*(radius-height/3) in cubic length units.
 // Radius and height share length units. InvalidInputError checks positive finite
 // radius, then finite height in [0,2*radius]; NotFiniteError reports nonfinite arithmetic.
-func SphericalCapVolume[T Float](radius T, height T) (T, error) {
+func SphericalCapVolume[T Float](radius, height T) (T, error) {
 	if e := checkPositive("radius", radius); e != nil {
 		return 0, e
 	}
@@ -69,7 +69,7 @@ func SphericalCapVolume[T Float](radius T, height T) (T, error) {
 // All lengths share units; volume below datum is negative. InvalidInputError checks
 // finite heights, columns >= 2, at least two complete rows, positive finite dx, dy,
 // then finite datum. NotFiniteError reports nonfinite arithmetic.
-func GridVolume[T Float](heights []T, columns int, dx T, dy T, datum T) (T, error) {
+func GridVolume[T Float](heights []T, columns int, dx, dy, datum T) (T, error) {
 	for _, h := range heights {
 		if !isFinite(h) {
 			return 0, &InvalidInputError{Name: "heights", Reason: "must be finite"}

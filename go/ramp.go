@@ -27,7 +27,7 @@ func positiveInputs[T Float](names []string, values ...T) error {
 
 // NewCurvedRampSlopes computes (rise/turn)/(centreRadius +/- width/2) and hypot(centreRadius*turn,rise). Lengths share units, turn is radians, slopes dimensionless. InvalidInputError checks positive finite
 // rise, turn, centre_radius, width in order, then width<2*centreRadius; NotFiniteError reports overflow.
-func NewCurvedRampSlopes[T Float](rise T, turn T, centreRadius T, width T) (CurvedRampSlopes[T], error) {
+func NewCurvedRampSlopes[T Float](rise, turn, centreRadius, width T) (CurvedRampSlopes[T], error) {
 	if e := positiveInputs([]string{"rise", "turn", "centre_radius", "width"}, rise, turn, centreRadius, width); e != nil {
 		return CurvedRampSlopes[T]{}, e
 	}
@@ -40,7 +40,7 @@ func NewCurvedRampSlopes[T Float](rise T, turn T, centreRadius T, width T) (Curv
 }
 
 // ResultantSlope returns hypot(running,cross), a dimensionless slope. InvalidInputError checks finite running then cross; NotFiniteError reports overflow.
-func ResultantSlope[T Float](running T, cross T) (T, error) {
+func ResultantSlope[T Float](running, cross T) (T, error) {
 	if e := checkFinite("running", running); e != nil {
 		return 0, e
 	}
@@ -52,7 +52,7 @@ func ResultantSlope[T Float](running T, cross T) (T, error) {
 
 // NewRampLayout uses n=max(ceil(totalRise/maxRunRise),1), runRise=totalRise/n, runLength=runRise/maxSlope, slopeLength=hypot(runLength,runRise), totalLength=n*runLength+(n-1)*landing, angle=atan(maxSlope).
 // Lengths share units, angle is radians. InvalidInputError checks positive finite total_rise, max_slope, max_run_rise then nonnegative finite landing, and count<=2^24; NotFiniteError reports overflow.
-func NewRampLayout[T Float](totalRise T, maxSlope T, maxRunRise T, landing T) (RampLayout[T], error) {
+func NewRampLayout[T Float](totalRise, maxSlope, maxRunRise, landing T) (RampLayout[T], error) {
 	if e := positiveInputs([]string{"total_rise", "max_slope", "max_run_rise"}, totalRise, maxSlope, maxRunRise); e != nil {
 		return RampLayout[T]{}, e
 	}
@@ -72,7 +72,7 @@ func NewRampLayout[T Float](totalRise T, maxSlope T, maxRunRise T, landing T) (R
 
 // NewRampCheck compares rise/run<=maxSlope and rise<=maxRunRise, including equality. Lengths share units, slopes and flags are dimensionless. InvalidInputError checks positive finite
 // rise, run, max_slope, max_run_rise in order. No result-overflow error is needed for comparisons.
-func NewRampCheck[T Float](rise T, run T, maxSlope T, maxRunRise T) (RampCheck, error) {
+func NewRampCheck[T Float](rise, run, maxSlope, maxRunRise T) (RampCheck, error) {
 	if e := positiveInputs([]string{"rise", "run", "max_slope", "max_run_rise"}, rise, run, maxSlope, maxRunRise); e != nil {
 		return RampCheck{}, e
 	}

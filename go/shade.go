@@ -34,7 +34,7 @@ func checkRange[T Float](name string, v, lo, hi T, reason string) error {
 // both azimuths are in [-2pi, 2pi]; the wall azimuth is that of its outward normal.
 // It returns InvalidInputError for the first invalid name (altitude, azimuth, wall_azimuth)
 // and NotFiniteError if a result is not finite.
-func NewShadowAngles[T Float](altitude T, azimuth T, wallAzimuth T) (ShadowAngles[T], error) {
+func NewShadowAngles[T Float](altitude, azimuth, wallAzimuth T) (ShadowAngles[T], error) {
 	pi, tau := T(math.Pi), T(2*math.Pi)
 	if e := checkRange("altitude", altitude, -T(math.Pi/2), T(math.Pi/2), "must be in [-pi/2, pi/2]"); e != nil {
 		return ShadowAngles[T]{}, e
@@ -103,7 +103,7 @@ func checkHorizontalAngle[T Float](v T) error {
 // clamp((projection*tan(verticalAngle)-gap)/height, 0, 1). Lengths share one unit; the angle is in radians.
 // Projection and height are greater than 0, gap is not negative, verticalAngle is in [0, pi/2).
 // It returns InvalidInputError for the first invalid name in argument order and NotFiniteError for a nonfinite result.
-func OverhangShade[T Float](projection T, gap T, height T, verticalAngle T) (T, error) {
+func OverhangShade[T Float](projection, gap, height, verticalAngle T) (T, error) {
 	if e := checkPositive("projection", projection); e != nil {
 		return 0, e
 	}
@@ -123,7 +123,7 @@ func OverhangShade[T Float](projection T, gap T, height T, verticalAngle T) (T, 
 // of the window height. Lengths share one unit; the angle is in radians. Gap is not negative, height is greater
 // than 0, verticalAngle is in (0, pi/2), fraction is in [0, 1]. It returns InvalidInputError for the first
 // invalid name (gap, height, vertical_angle, fraction) and NotFiniteError if the result overflows.
-func OverhangProjection[T Float](gap T, height T, verticalAngle T, fraction T) (T, error) {
+func OverhangProjection[T Float](gap, height, verticalAngle, fraction T) (T, error) {
 	if e := checkNonnegative("gap", gap); e != nil {
 		return 0, e
 	}
@@ -146,7 +146,7 @@ func OverhangProjection[T Float](gap T, height T, verticalAngle T, fraction T) (
 // clamp((projection*abs(tan(horizontalAngle))-gap)/width, 0, 1). Lengths share one unit; the angle is in radians.
 // Projection and width are greater than 0, gap is not negative, abs(horizontalAngle) is below pi/2.
 // It returns InvalidInputError for the first invalid name in argument order and NotFiniteError for a nonfinite result.
-func FinShade[T Float](projection T, gap T, width T, horizontalAngle T) (T, error) {
+func FinShade[T Float](projection, gap, width, horizontalAngle T) (T, error) {
 	if e := checkPositive("projection", projection); e != nil {
 		return 0, e
 	}
@@ -188,7 +188,7 @@ func checkFiniteOverhang[T Float](o *FiniteOverhang[T], width, height, vertical,
 // the piecewise linear shaded height is integrated exactly by trapezoids. Lengths share one unit; angles are radians.
 // verticalAngle is in [0, pi/2); horizontalAngle is in (-pi/2, pi/2). It returns InvalidInputError in the order
 // projection, width, height, gap, left, right, vertical_angle, horizontal_angle, and NotFiniteError for overflow.
-func FiniteOverhangShade[T Float](overhang *FiniteOverhang[T], width T, height T, verticalAngle T, horizontalAngle T) (T, error) {
+func FiniteOverhangShade[T Float](overhang *FiniteOverhang[T], width, height, verticalAngle, horizontalAngle T) (T, error) {
 	if e := checkFiniteOverhang(overhang, width, height, verticalAngle, horizontalAngle); e != nil {
 		return 0, e
 	}
