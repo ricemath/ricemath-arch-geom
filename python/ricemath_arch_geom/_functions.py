@@ -171,6 +171,8 @@ for _name, _params, _doc in PART2:
         }.get(_name, "scalar"),
     )
 
+_native.PROTOTYPES = tuple((n, k, o) for n, (k, o) in _PROTOTYPES.items())
+
 
 def _ring(
     scalar: type[ctypes.c_float | ctypes.c_double],

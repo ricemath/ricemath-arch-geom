@@ -3,16 +3,16 @@
 
 from __future__ import annotations
 
-import ctypes
 import dataclasses
 import struct
 from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_arch_geom as ag
-from ricemath_arch_geom import _functions, _native
+from ricemath_arch_geom import _functions
 
 from .test_part1 import RESULTS, decode, require
+from .test_part1 import test_error_carries_c_code_and_detail as check_c_error
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -90,22 +90,7 @@ def test_each_function_has_two_inputs_per_precision() -> None:
 )
 def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str) -> None:
     """Given invalid input, when called, then exception status and detail match C."""
-    function = getattr(_native.LIB, "rm_archgeom_" + name + suffix)
-    out = function.argtypes[-2]._type_()
-    detail = _native.Detail()
-    status = function(*args, ctypes.byref(out), ctypes.byref(detail))
-    with pytest.raises(ag.InvalidInputError) as caught:
-        getattr(ag, name + suffix)(*args)
-    error = caught.value
-    require(
-        (error.status, error.name, error.reason, error.position)
-        == (
-            status,
-            detail.field.decode(),
-            detail.reason.decode(),
-            (status >> 8) - 1,
-        ),
-    )
+    check_c_error(name, args, suffix)
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
