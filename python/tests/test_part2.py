@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import dataclasses
 import struct
-from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_arch_geom as ag
@@ -13,9 +12,6 @@ from ricemath_arch_geom import _functions
 
 from .test_part1 import RESULTS, decode, require
 from .test_part1 import test_error_carries_c_code_and_detail as check_c_error
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
 
 MIN_INPUTS = 2
 NAMES: dict[int, str] = dict(
@@ -27,7 +23,7 @@ NAMES: dict[int, str] = dict(
 )
 
 
-def arguments(name: str, values: list[float]) -> Sequence[object]:
+def arguments(name: str, values: list[float]) -> list[object]:
     """Unpack native numbered-call inputs into public Python arguments."""
     if name == "finite_overhang_shade":
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
@@ -55,11 +51,7 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
     result = getattr(ag, name + ("_f32" if precision == "f32" else ""))(
         *arguments(name, decode(encoded)),
     )
-    values = (
-        dataclasses.astuple(result)
-        if dataclasses.is_dataclass(result) and not isinstance(result, type)
-        else (result,)
-    )
+    values = tuple(vars(result).values()) if dataclasses.is_dataclass(result) else (result,)
     wanted = decode(expected)
     if name == "stair_check":
         wanted.append(float(all(wanted)))
@@ -69,14 +61,13 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
     require([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in wanted])
 
 
-def test_each_function_has_two_inputs_per_precision() -> None:
-    """Given native cases, then every function has at least two valid inputs per precision."""
-    for identifier in NAMES:
-        for precision in ("f32", "f64"):
-            require(
-                len({r[3] for r in ROWS if r[0] == precision and int(r[1]) == identifier})
-                >= MIN_INPUTS,
-            )
+@pytest.mark.parametrize("identifier", NAMES)
+@pytest.mark.parametrize("precision", ["f32", "f64"])
+def test_each_function_has_two_inputs_per_precision(identifier: int, precision: str) -> None:
+    """Given Rust cases, then each function has two valid inputs in each precision."""
+    require(
+        len({r[3] for r in ROWS if r[0] == precision and int(r[1]) == identifier}) >= MIN_INPUTS,
+    )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -94,15 +85,12 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-@pytest.mark.parametrize(
-    ("vertices", "heights"),
-    [([], [1, 2, 3]), ([(0, 0), (1, 0), (0, 1)], []), ([(0, 0), (1, 0)], [1, 2, 3])],
-)
-def test_triangle_buffers_are_checked(
-    vertices: list[tuple[int, int]],
-    heights: list[int],
-    suffix: str,
-) -> None:
+def test_triangle_buffers_are_checked(suffix: str) -> None:
     """Given short triangle buffers, when called, then reject before reading C memory."""
-    with pytest.raises(ValueError, match="must contain three"):
-        getattr(ag, "truncated_prism_volume" + suffix)(vertices, heights)
+    for vertices, heights in [
+        ([], [1, 2, 3]),
+        ([(0, 0), (1, 0), (0, 1)], []),
+        ([(0, 0), (1, 0)], [1, 2, 3]),
+    ]:
+        with pytest.raises(ValueError, match="must contain three"):
+            getattr(ag, "truncated_prism_volume" + suffix)(vertices, heights)
