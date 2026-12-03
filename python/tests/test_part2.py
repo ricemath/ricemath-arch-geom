@@ -33,7 +33,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
         return [values[4:], int(values[0]), *values[1:4]]
     if name == "truncated_prism_volume":
         return [list(zip(values[:6:2], values[1:6:2], strict=True)), values[6:]]
-    return values
+    return [*values]
 
 
 ROWS = [
