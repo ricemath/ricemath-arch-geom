@@ -9,3 +9,4 @@ The C additions expose a stale assertion in forbidden wasm/src/lib.rs: it assume
 Python suite passed: 1915 tests in 3.33 s. C smoke passed: 322 checks. Resolving strict ruff details while the full gate runs.
 Strict Python lint and formatting now pass. The initial gate found two C lint issues, both fixed; rerunning gate.
 C clippy and lint checks now pass. Native replay covers every requested function and precision, including at least two distinct valid inputs each.
+Final: all requested bindings and tests are written; Python strict lint/format pass, 1915 Python tests pass in 3.07 s, and C smoke passes 322 checks. The full gate stops at the protected WebAssembly export-count assertion (35 tests pass, 1 fails). NEEDS_OWNER.json requests the minimal scope exception and a larger line budget; no forbidden file was changed and GATE GREEN was not reached.
