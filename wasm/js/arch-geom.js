@@ -1,0 +1,148 @@
+/** Plain WebAssembly calls for Node 22 and browsers. No I/O is performed here. */
+/** @typedef {import("./arch-geom.js").Functions} Functions */
+/** @typedef {import("./arch-geom.js").LoadedModule} LoadedModule */
+export const STATUS = Object.freeze({
+  OK: 0, INVALID_INPUT: 1, NOT_FINITE: 2, NULL_POINTER: 3,
+  PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100,
+});
+
+/** A full C status, its kind name, and copied core detail strings. */
+export class ArchGeomError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ""}${reason ? `: ${reason}` : ""}`);
+    this.name = "ArchGeomError";
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Member, module function name, positional argument names (.. marks a packed tail).
+/** @type {readonly (readonly [string, string, string])[]} */
+const MEMBERS = [
+  ["pitchAngle", "pitch_angle", "rise run"],
+  ["pitchFromAngle", "pitch_from_angle", "angle"],
+  ["slopeFactor", "slope_factor", "pitch"],
+  ["rafterLength", "rafter_length", "run pitch"],
+  ["hipValley", "hip_valley", "rise pitch_a pitch_b"],
+  ["roofSurfaceArea", "roof_surface_area", "plan_area pitch"],
+  ["gableEndArea", "gable_end_area", "span pitch"],
+  ["prismoidalVolume", "prismoidal_volume", "a1 am a2 length"],
+  ["averageEndAreaVolume", "average_end_area_volume", "a1 a2 length"],
+  ["frustumVolume", "frustum_volume", "a1 a2 height"],
+  ["coneFrustumVolume", "cone_frustum_volume", "r1 r2 height"],
+  ["sphericalCapVolume", "spherical_cap_volume", "radius height"],
+  ["arcFromChordRise", "arc_from_chord_rise", "chord rise"],
+  ["arcFromRadiusAngle", "arc_from_radius_angle", "radius angle"],
+  ["stairLayout", "stair_layout", "total_rise max_riser tread"],
+  ["stairCheck", "stair_check", "riser tread riser_min riser_max tread_min tread_max step_sum_min step_sum_max"],
+  ["rampLayout", "ramp_layout", "total_rise max_slope max_run_rise landing"],
+  ["rampCheck", "ramp_check", "rise run max_slope max_run_rise"],
+  ["polygonProps", "polygon_props", "..vertices"],
+  ["polygonVolumeUnderPlane", "polygon_volume_under_plane", "z0 gx gy ..vertices"],
+  ["shadowAngles", "shadow_angles", "altitude azimuth wall_azimuth"],
+  ["overhangShade", "overhang_shade", "projection gap height vertical_angle"],
+  ["overhangProjection", "overhang_projection", "gap height vertical_angle fraction"],
+  ["finShade", "fin_shade", "projection gap width horizontal_angle"],
+  ["polygonWithHolesProps", "polygon_with_holes_props", "..rings"],
+  ["curvedRampSlopes", "curved_ramp_slopes", "rise turn centre_radius width"],
+  ["resultantSlope", "resultant_slope", "running cross"],
+  ["hipValleyAtCorner", "hip_valley_at_corner", "rise pitch_a pitch_b corner"],
+  ["finiteOverhangShade", "finite_overhang_shade", "projection gap left right width height vertical_angle horizontal_angle"],
+  ["spiralStairLayout", "spiral_stair_layout", "total_rise max_riser turn walkline_radius"],
+  ["gridVolume", "grid_volume", "columns dx dy datum ..heights"],
+  ["truncatedPrismVolume", "truncated_prism_volume", "x1 y1 x2 y2 x3 y3 h1 h2 h3"],
+];
+/** @type {Record<string, string>} */
+const FIELDS = {
+  hip_valley: "plan_length length pitch plan_angle dihedral",
+  hip_valley_at_corner: "plan_length length pitch plan_angle dihedral",
+  arc_from_chord_rise: "radius angle chord rise arc_length area",
+  arc_from_radius_angle: "radius angle chord rise arc_length area",
+  stair_layout: "risers riser treads total_run angle nosing_line step_sum",
+  stair_check: "?riser_ok ?tread_ok ?step_sum_ok",
+  ramp_layout: "runs run_rise run_length slope_length total_length angle",
+  ramp_check: "?slope_ok ?rise_ok",
+  polygon_props: "area signed_area perimeter cx cy",
+  polygon_with_holes_props: "area signed_area perimeter cx cy",
+  shadow_angles: "horizontal vertical ?facing",
+  curved_ramp_slopes: "inner centre outer centre_length",
+  spiral_stair_layout: "risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn",
+};
+/** @param {string} reason @returns {never} */
+function badCall(reason) { throw new ArchGeomError(STATUS.BAD_CALL, "bad_call", "", reason); }
+
+/**
+ * Instantiate supplied bytes or a compiled module without fetching or importing.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<LoadedModule>}
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const instance = await WebAssembly.instantiate(module);
+  const exports = instance.exports;
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {number[]} args @returns {number} */
+  function invoke(name, ...args) {
+    const fn = /** @type {(...values: number[]) => number} */ (exports[`rm_archgeom_wasm_${name}`]);
+    return fn(...args) >>> 0;
+  }
+  const decoder = new TextDecoder();
+  /** @param {number} pointer @param {number} [limit] */
+  function text(pointer, limit = memory.buffer.byteLength - pointer) {
+    const bytes = new Uint8Array(memory.buffer, pointer, limit);
+    const end = bytes.indexOf(0);
+    return decoder.decode(end < 0 ? bytes : bytes.subarray(0, end));
+  }
+  const version = text(invoke("version"));
+  const functionNames = Object.freeze(Array.from({ length: invoke("function_count") },
+    (_, i) => text(invoke("function_name", i))));
+  /** @param {boolean} narrow @returns {Functions} */
+  function precision(narrow) {
+    /** @param {string} name @param {readonly number[]} args */
+    function call(name, args) {
+      const id = functionNames.indexOf(name);
+      if (id < 0) badCall(`unknown function: ${name}`);
+      if (args.length > 16777216) badCall("too many arguments");
+      if (!Array.from(args).every(value => typeof value === "number")) badCall("arguments must be numbers");
+      const pointer = invoke("args", args.length);
+      const input = new DataView(memory.buffer);
+      args.forEach((value, i) => input.setFloat64(pointer + i * 8, value, true));
+      const status = invoke(narrow ? "call_f32" : "call", id);
+      if (status !== STATUS.OK) {
+        const detail = invoke("error_ptr");
+        const code = text(invoke("status_name", status));
+        throw new ArchGeomError(status, code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const result = invoke("result_ptr");
+      const length = invoke("result_len");
+      const output = new DataView(memory.buffer);
+      return Array.from({ length }, (_, i) => output.getFloat64(result + i * 8, true));
+    }
+    const members = MEMBERS.map(([member, name, parameters]) => {
+      const names = parameters.split(" ");
+      /** @param {...(number | readonly number[])} args */
+      const fn = (...args) => {
+        if (args.length !== names.length) badCall(`wrong argument count: ${name}`);
+        const packed = args.flatMap((value, i) => {
+          if (names[i]?.startsWith("..")) {
+            if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
+            return Array.from(/** @type {ArrayLike<number>} */ (value));
+          }
+          if (typeof value !== "number") badCall("expected a number");
+          return [value];
+        });
+        const values = call(name, packed);
+        const fields = FIELDS[name];
+        if (!fields) return values[0];
+        return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>
+          [field.replace(/^\?/, ""), field.startsWith("?") ? Boolean(values[i]) : values[i]])));
+      };
+      return [member, fn];
+    });
+    return /** @type {Functions} */ (Object.freeze({ call, ...Object.fromEntries(members) }));
+  }
+  return Object.freeze({ version, exports, functionNames, f64: precision(false), f32: precision(true) });
+}
