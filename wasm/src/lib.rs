@@ -14,48 +14,32 @@ pub enum Fault {
     /// Core failure, using the C library's code and detail conversion.
     Core(capi::Fault),
 }
+#[rustfmt::skip]
 fn count(v: f64) -> Result<usize, Fault> {
-    v.to_count()
-        .and_then(|n| usize::try_from(n).ok())
-        .ok_or(Fault::BadCall("invalid count"))
+    v.to_count() .and_then(|n| usize::try_from(n).ok()) .ok_or(Fault::BadCall("invalid count"))
 }
+#[rustfmt::skip]
 fn vertices<T: Float>(values: &[T]) -> Result<Vec<[T; 2]>, Fault> {
-    if values.len() % 2 != 0 {
-        return Err(Fault::BadCall("incomplete vertex"));
-    }
-    Ok(values
-        .chunks_exact(2)
-        .filter_map(|v| match v {
-            [x, y] => Some([*x, *y]),
-            _ => None,
-        })
-        .collect())
+    if values.len() % 2 != 0 { return Err(Fault::BadCall("incomplete vertex"));
+    } Ok(values .chunks_exact(2) .filter_map(|v| match v { [x, y] => Some([*x, *y]), _ => None, }) .collect())
 }
+#[rustfmt::skip]
 fn rings<T: Float>(mut values: &[T]) -> Result<Vec<Vec<[T; 2]>>, Fault> {
     let mut result = Vec::new();
-    while let Some((n, rest)) = values.split_first() {
-        let len = count(n.to_f64())?
-            .checked_mul(2)
-            .ok_or(Fault::BadCall("ring too long"))?;
-        let (ring, tail) = rest
-            .split_at_checked(len)
-            .ok_or(Fault::BadCall("short ring"))?;
-        result.push(vertices(ring)?);
-        values = tail;
-    }
-    Ok(result)
+    while let Some((n, rest)) = values.split_first() { let len = count(n.to_f64())? .checked_mul(2) .ok_or(Fault::BadCall("ring too long"))?;
+    let (ring, tail) = rest .split_at_checked(len) .ok_or(Fault::BadCall("short ring"))?;
+    result.push(vertices(ring)?);
+    values = tail;
+    } Ok(result)
 }
 fn closure_result(f: impl FnOnce() -> Result<Vec<f64>, Fault>) -> Result<Vec<f64>, Fault> {
     f()
 }
+#[rustfmt::skip]
 fn validate_rings(mut values: &[f64]) -> Result<(), Fault> {
-    while let Some((n, rest)) = values.split_first() {
-        let len = count(*n)?
-            .checked_mul(2)
-            .ok_or(Fault::BadCall("ring too long"))?;
-        values = rest.get(len..).ok_or(Fault::BadCall("short ring"))?;
-    }
-    Ok(())
+    while let Some((n, rest)) = values.split_first() { let len = count(*n)? .checked_mul(2) .ok_or(Fault::BadCall("ring too long"))?;
+    values = rest.get(len..).ok_or(Fault::BadCall("short ring"))?;
+    } Ok(())
 }
 fn flag(v: bool) -> f64 {
     f64::from(u32::from(v))
@@ -254,18 +238,11 @@ struct State {
     detail: capi::RmArchgeomErrorDetail,
     valid: bool,
 }
+#[rustfmt::skip]
 fn empty_detail() -> capi::RmArchgeomErrorDetail {
-    capi::RmArchgeomErrorDetail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    capi::RmArchgeomErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;
+    32], reason: [0;
+    128], }
 }
 std::thread_local! {
     static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: empty_detail(), valid: true });
@@ -273,45 +250,29 @@ std::thread_local! {
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from((ptr as usize) & 0xffff_ffff).unwrap_or(0)
 }
+#[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 {
-    STATE.with_borrow_mut(|s| {
-        s.out.clear();
-        let result = if s.valid {
-            call::<T>(function, &s.args, &mut s.out)
-        } else {
-            Err(Fault::BadCall("too many arguments"))
-        };
-        s.detail = match result {
-            Ok(()) => empty_detail(),
-            Err(Fault::Core(fault)) => fault.detail(),
-            Err(Fault::BadCall(reason)) => {
-                let mut d = empty_detail();
-                d.code = RM_ARCHGEOM_WASM_BAD_CALL;
-                for (dst, byte) in d.reason.iter_mut().zip(reason.bytes()) {
-                    *dst = core::ffi::c_char::from_ne_bytes([byte]);
-                }
-                d
-            }
-        };
-        s.detail.code
-    })
+    STATE.with_borrow_mut(|s| { s.out.clear();
+    let result = if s.valid { call::<T>(function, &s.args, &mut s.out) } else { Err(Fault::BadCall("too many arguments")) };
+    s.detail = match result { Ok(()) => empty_detail(), Err(Fault::Core(fault)) => fault.detail(), Err(Fault::BadCall(reason)) => { let mut d = empty_detail();
+    d.code = RM_ARCHGEOM_WASM_BAD_CALL;
+    for (dst, byte) in d.reason.iter_mut().zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]);
+    } d } };
+    s.detail.code })
 }
 /// Allocates count f64 slots; returns their address, or zero for an excessive count.
 // SAFETY: exports only expose addresses of owned storage; host access follows the ABI lifetime.
 #[unsafe(no_mangle)]
+#[rustfmt::skip]
 pub extern "C" fn rm_archgeom_wasm_args(count: u32) -> u32 {
-    STATE.with_borrow_mut(|s| {
-        s.out.clear();
-        s.detail = empty_detail();
-        s.args.clear();
-        s.valid = usize::try_from(count).is_ok_and(|n| n <= MAX_VALUES);
-        if !s.valid {
-            s.detail.code = RM_ARCHGEOM_WASM_BAD_CALL;
-            return 0;
-        }
-        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
-        address(s.args.as_ptr())
-    })
+    STATE.with_borrow_mut(|s| { s.out.clear();
+    s.detail = empty_detail();
+    s.args.clear();
+    s.valid = usize::try_from(count).is_ok_and(|n| n <= MAX_VALUES);
+    if !s.valid { s.detail.code = RM_ARCHGEOM_WASM_BAD_CALL;
+    return 0;
+    } s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
+    address(s.args.as_ptr()) })
 }
 #[rustfmt::skip]
 macro_rules! exports {
