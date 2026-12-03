@@ -8,7 +8,7 @@ type HipValley[T Float] struct{ PlanLength, Length, Pitch, PlanAngle, Dihedral T
 
 // NewHipValley gives a right-corner hip: plan=hypot(rise/pitchA,rise/pitchB), length=hypot(plan,rise), pitch=rise/plan, angle=atan2(pitchB,pitchA), dihedral=atan(hypot(hypot(pitchA,pitchB),pitchA*pitchB)).
 // Lengths share units, angles are radians. InvalidInputError checks positive finite rise, pitch_a, pitch_b in order; NotFiniteError reports nonfinite result fields.
-func NewHipValley[T Float](rise T, pitchA T, pitchB T) (HipValley[T], error) {
+func NewHipValley[T Float](rise, pitchA, pitchB T) (HipValley[T], error) {
 	if e := positiveInputs([]string{"rise", "pitch_a", "pitch_b"}, rise, pitchA, pitchB); e != nil {
 		return HipValley[T]{}, e
 	}
@@ -20,7 +20,7 @@ func NewHipValley[T Float](rise T, pitchA T, pitchB T) (HipValley[T], error) {
 // HipValleyAtCorner uses ra=rise/pitchA, rb=rise/pitchB, x=(rb+ra*cos(corner))/sin(corner), plan=hypot(x,ra), length=hypot(plan,rise), pitch=rise/plan, angle=atan2(ra,x).
 // Dihedral=atan2(hypot(hypot(pitchA+pitchB*cos(corner),pitchB*sin(corner)),pitchA*pitchB*sin(corner)),1-pitchA*pitchB*cos(corner)). Lengths share units, pitches are dimensionless, angles radians. InvalidInputError checks positive
 // finite rise, pitch_a, pitch_b then corner in (0,pi); NotFiniteError reports nonfinite intermediates or fields.
-func HipValleyAtCorner[T Float](rise T, pitchA T, pitchB T, corner T) (HipValley[T], error) {
+func HipValleyAtCorner[T Float](rise, pitchA, pitchB, corner T) (HipValley[T], error) {
 	if e := positiveInputs([]string{"rise", "pitch_a", "pitch_b"}, rise, pitchA, pitchB); e != nil {
 		return HipValley[T]{}, e
 	}
@@ -40,7 +40,7 @@ func HipValleyAtCorner[T Float](rise T, pitchA T, pitchB T, corner T) (HipValley
 }
 
 // RoofSurfaceArea returns planArea*hypot(1,pitch) in squared length units; pitch is dimensionless. InvalidInputError checks positive finite plan_area then nonnegative finite pitch; NotFiniteError reports overflow.
-func RoofSurfaceArea[T Float](planArea T, pitch T) (T, error) {
+func RoofSurfaceArea[T Float](planArea, pitch T) (T, error) {
 	if e := checkPositive("plan_area", planArea); e != nil {
 		return 0, e
 	}
@@ -51,7 +51,7 @@ func RoofSurfaceArea[T Float](planArea T, pitch T) (T, error) {
 }
 
 // GableEndArea returns a*a*pitch, a=span/2, in squared length units; pitch is dimensionless. InvalidInputError checks positive finite span then nonnegative finite pitch; NotFiniteError reports overflow.
-func GableEndArea[T Float](span T, pitch T) (T, error) {
+func GableEndArea[T Float](span, pitch T) (T, error) {
 	if e := checkPositive("span", span); e != nil {
 		return 0, e
 	}

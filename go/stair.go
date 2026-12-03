@@ -42,7 +42,7 @@ type SpiralStairLayout[T Float] struct {
 // stepSum=2*riser+tread. Lengths share units; angle is radians.
 // InvalidInputError checks positive finite total_rise, max_riser, tread in order,
 // then names max_riser for counts above 2^24. NotFiniteError reports result overflow.
-func NewStairLayout[T Float](totalRise T, maxRiser T, tread T) (StairLayout[T], error) {
+func NewStairLayout[T Float](totalRise, maxRiser, tread T) (StairLayout[T], error) {
 	if e := positiveInputs([]string{"total_rise", "max_riser", "tread"}, totalRise, maxRiser, tread); e != nil {
 		return StairLayout[T]{}, e
 	}
@@ -66,7 +66,7 @@ func NewStairLayout[T Float](totalRise T, maxRiser T, tread T) (StairLayout[T], 
 // a nonnil limits pointer, then finite nonnegative limits in field order.
 // A maximum below its minimum names that maximum. An overflowing step sum fails
 // its comparison without a NotFiniteError, matching the comparison-only formula.
-func NewStairCheck[T Float](riser T, tread T, limits *StairLimits[T]) (StairCheck, error) {
+func NewStairCheck[T Float](riser, tread T, limits *StairLimits[T]) (StairCheck, error) {
 	if e := positiveInputs([]string{"riser", "tread"}, riser, tread); e != nil {
 		return StairCheck{}, e
 	}
@@ -108,7 +108,7 @@ func NewStairCheck[T Float](riser T, tread T, limits *StairLimits[T]) (StairChec
 // InvalidInputError checks positive finite total_rise, max_riser, turn,
 // walkline_radius in order, then names max_riser for counts above 2^24 or a
 // single riser without a tread. NotFiniteError reports nonfinite result fields.
-func NewSpiralStairLayout[T Float](totalRise T, maxRiser T, turn T, walklineRadius T) (SpiralStairLayout[T], error) {
+func NewSpiralStairLayout[T Float](totalRise, maxRiser, turn, walklineRadius T) (SpiralStairLayout[T], error) {
 	if e := positiveInputs([]string{"total_rise", "max_riser", "turn", "walkline_radius"}, totalRise, maxRiser, turn, walklineRadius); e != nil {
 		return SpiralStairLayout[T]{}, e
 	}
