@@ -78,7 +78,9 @@ func invoke[T ag.Float](t testing.TB, fn any, args []float64, index int) (float6
 	}
 	out := f.Call(in)
 	if !out[1].IsNil() {
-		return 0, out[1].Interface().(error)
+		e, ok := out[1].Interface().(error)
+		require(t, ok, "second result is not an error")
+		return 0, e
 	}
 	return value(out[0], index), nil
 }
