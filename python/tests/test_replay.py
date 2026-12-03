@@ -144,6 +144,19 @@ def arguments(name: str, values: list[float]) -> list[object]:
     return values_out
 
 
+def c_status(name: str, status: int) -> int:
+    """Translate logical error positions to the documented C parameter positions."""
+    # docs/c-api.md includes outer_len before holes and heights_len before columns.
+    positions = {
+        "polygon_with_holes_props": (0, 2),
+        "grid_volume": (0, 2, 3, 4, 5),
+    }
+    if status < 256 or name not in positions:
+        return status
+    position = (status >> 8) - 1
+    return (status & 255) + 256 * (positions[name][position] + 1)
+
+
 def compare_call(record: Record) -> str | None:
     """Compare one public call; return a diagnostic on any status, field or bit difference."""
     name = NAMES[record.identifier]
@@ -170,11 +183,12 @@ def compare_call(record: Record) -> str | None:
         actual = bits(outputs)
     except ag.ArchGeomError as error:
         status, field = error.status, error.name or "-"
-    if (actual, status, field) == (record.expected, record.status, record.field):
+    expected_status = c_status(name, record.status)
+    if (actual, status, field) == (record.expected, expected_status, record.field):
         return None
     return (
         f"{record.precision} {name} {record.label}: "
-        f"expected {record.status}/{record.field}/{record.expected}; "
+        f"expected {expected_status}/{record.field}/{record.expected}; "
         f"got {status}/{field}/{actual}"
     )
 
@@ -216,3 +230,28 @@ def test_results_environment_required() -> None:
         os.environ.pop("RICEMATH_ARCH_GEOM_RESULTS", None)
         with pytest.raises(AssertionError, match="RICEMATH_ARCH_GEOM_RESULTS"):
             read_records()
+
+
+def test_c_status_positions() -> None:
+    """Given logical positions, when translated, then only C length slots shift them."""
+    for name, positions in (
+        ("polygon_with_holes_props", (0, 2)),
+        ("grid_volume", (0, 2, 3, 4, 5)),
+        ("stair_check", (0, 1, 2)),
+    ):
+        for logical, c_position in enumerate(positions):
+            assert c_status(name, 1 + 256 * (logical + 1)) == 1 + 256 * (c_position + 1)
+        for status in (0, 1, 2, 5):
+            assert c_status(name, status) == status
+
+
+def test_compare_call_detects_differences() -> None:
+    """Given altered expectations, when compared, then bits, codes and names still fail."""
+    records, _ = read_records()
+    success = next(row for row in records if row.status == 0)
+    error = next(row for row in records if c_status(NAMES[row.identifier], row.status) != row.status)
+    assert compare_call(success) is None
+    assert compare_call(error) is None
+    assert compare_call(success._replace(expected="-")) is not None
+    assert compare_call(error._replace(status=1)) is not None
+    assert compare_call(error._replace(field="unexpected")) is not None
