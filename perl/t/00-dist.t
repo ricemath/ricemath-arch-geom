@@ -1,6 +1,7 @@
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use File::Find qw(find);
 use FindBin qw($RealBin);
 
@@ -12,9 +13,9 @@ require Math::RiceMath::ArchGeom;
 pass('module loads');
 
 my $dist = "$RealBin/..";
-open my $manifest_fh, '<', "$dist/MANIFEST" or die "Cannot read MANIFEST: $!";
+open my $manifest_fh, '<', "$dist/MANIFEST" or croak "Cannot read MANIFEST: $!";
 my @manifest = <$manifest_fh>;
-close $manifest_fh or die "Cannot close MANIFEST: $!";
+close $manifest_fh or croak "Cannot close MANIFEST: $!";
 chomp @manifest;
 my @files;
 find(
@@ -35,9 +36,9 @@ for my $name (@manifest) {
     ok(-f "$dist/$name", "MANIFEST entry exists: $name");
 }
 
-open my $cargo_fh, '<', "$dist/../Cargo.toml" or die "Cannot read Cargo.toml: $!";
+open my $cargo_fh, '<', "$dist/../Cargo.toml" or croak "Cannot read Cargo.toml: $!";
 my $cargo = join q{}, <$cargo_fh>;
-close $cargo_fh or die "Cannot close Cargo.toml: $!";
+close $cargo_fh or croak "Cannot close Cargo.toml: $!";
 my ($version) = $cargo =~ /^version \s* = \s* " ([^"]+) " /xms;
 is($Math::RiceMath::ArchGeom::VERSION, $version, 'version matches Cargo.toml');
 is(\@Math::RiceMath::ArchGeom::EXPORT_OK, [], 'initial export list is empty');
