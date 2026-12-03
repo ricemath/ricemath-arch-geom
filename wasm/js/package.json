@@ -1,0 +1,14 @@
+{
+  "name": "@ricemath/arch-geom",
+  "private": true,
+  "type": "module",
+  "main": "./arch-geom.js",
+  "types": "./arch-geom.d.ts",
+  "exports": {
+    ".": {
+      "types": "./arch-geom.d.ts",
+      "import": "./arch-geom.js"
+    }
+  },
+  "license": "MIT OR Apache-2.0"
+}
