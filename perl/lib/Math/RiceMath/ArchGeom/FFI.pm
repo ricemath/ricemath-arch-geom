@@ -8,6 +8,8 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::ArchGeom::Error;
 my $ffi;
+my $records = FFI::Platypus->new(api => 2);
+END { undef $ffi; undef $records; }
 our %FIELDS;
 sub library {
     return $ffi if $ffi;
@@ -78,6 +80,7 @@ sub make {
         my $status = $function->call(@args, $result ? $out : \$out, $detail);
         if ($status) {
             my %data = map { $_ => $detail->$_() } qw(set expected found index expected_value found_value field reason);
+            $data{$_} =~ s/\x00.*\z//xms for qw(field reason);
             $data{kind_name} = library()->function('rm_archgeom_error_kind_name', ['sint32'], 'string')->call($status);
             Math::RiceMath::ArchGeom::Error->throw($status, \%data);
         }
@@ -87,48 +90,48 @@ sub make {
 $FIELDS{HipValley} = [qw(plan_length length pitch plan_angle dihedral)];
 package Math::RiceMath::ArchGeom::FFI::HipValley64;
 use FFI::Platypus::Record;
-record_layout_1('double' => 'plan_length', 'double' => 'length', 'double' => 'pitch', 'double' => 'plan_angle', 'double' => 'dihedral');
+record_layout_1($records, 'double' => 'plan_length', 'double' => 'length', 'double' => 'pitch', 'double' => 'plan_angle', 'double' => 'dihedral');
 package Math::RiceMath::ArchGeom::FFI::HipValley32;
 use FFI::Platypus::Record;
-record_layout_1('float' => 'plan_length', 'float' => 'length', 'float' => 'pitch', 'float' => 'plan_angle', 'float' => 'dihedral');
+record_layout_1($records, 'float' => 'plan_length', 'float' => 'length', 'float' => 'pitch', 'float' => 'plan_angle', 'float' => 'dihedral');
 $FIELDS{ArcSegment} = [qw(radius angle chord rise arc_length area)];
 package Math::RiceMath::ArchGeom::FFI::ArcSegment64;
 use FFI::Platypus::Record;
-record_layout_1('double' => 'radius', 'double' => 'angle', 'double' => 'chord', 'double' => 'rise', 'double' => 'arc_length', 'double' => 'area');
+record_layout_1($records, 'double' => 'radius', 'double' => 'angle', 'double' => 'chord', 'double' => 'rise', 'double' => 'arc_length', 'double' => 'area');
 package Math::RiceMath::ArchGeom::FFI::ArcSegment32;
 use FFI::Platypus::Record;
-record_layout_1('float' => 'radius', 'float' => 'angle', 'float' => 'chord', 'float' => 'rise', 'float' => 'arc_length', 'float' => 'area');
+record_layout_1($records, 'float' => 'radius', 'float' => 'angle', 'float' => 'chord', 'float' => 'rise', 'float' => 'arc_length', 'float' => 'area');
 $FIELDS{PolygonProps} = [qw(area signed_area perimeter cx cy)];
 package Math::RiceMath::ArchGeom::FFI::PolygonProps64;
 use FFI::Platypus::Record;
-record_layout_1('double' => 'area', 'double' => 'signed_area', 'double' => 'perimeter', 'double' => 'cx', 'double' => 'cy');
+record_layout_1($records, 'double' => 'area', 'double' => 'signed_area', 'double' => 'perimeter', 'double' => 'cx', 'double' => 'cy');
 package Math::RiceMath::ArchGeom::FFI::PolygonProps32;
 use FFI::Platypus::Record;
-record_layout_1('float' => 'area', 'float' => 'signed_area', 'float' => 'perimeter', 'float' => 'cx', 'float' => 'cy');
+record_layout_1($records, 'float' => 'area', 'float' => 'signed_area', 'float' => 'perimeter', 'float' => 'cx', 'float' => 'cy');
 $FIELDS{CurvedRampSlopes} = [qw(inner centre outer centre_length)];
 package Math::RiceMath::ArchGeom::FFI::CurvedRampSlopes64;
 use FFI::Platypus::Record;
-record_layout_1('double' => 'inner', 'double' => 'centre', 'double' => 'outer', 'double' => 'centre_length');
+record_layout_1($records, 'double' => 'inner', 'double' => 'centre', 'double' => 'outer', 'double' => 'centre_length');
 package Math::RiceMath::ArchGeom::FFI::CurvedRampSlopes32;
 use FFI::Platypus::Record;
-record_layout_1('float' => 'inner', 'float' => 'centre', 'float' => 'outer', 'float' => 'centre_length');
+record_layout_1($records, 'float' => 'inner', 'float' => 'centre', 'float' => 'outer', 'float' => 'centre_length');
 $FIELDS{RampLayout} = [qw(runs run_rise run_length slope_length total_length angle)];
 package Math::RiceMath::ArchGeom::FFI::RampLayout64;
 use FFI::Platypus::Record;
-record_layout_1('uint32' => 'runs', 'double' => 'run_rise', 'double' => 'run_length', 'double' => 'slope_length', 'double' => 'total_length', 'double' => 'angle');
+record_layout_1($records, 'uint32' => 'runs', 'double' => 'run_rise', 'double' => 'run_length', 'double' => 'slope_length', 'double' => 'total_length', 'double' => 'angle');
 package Math::RiceMath::ArchGeom::FFI::RampLayout32;
 use FFI::Platypus::Record;
-record_layout_1('uint32' => 'runs', 'float' => 'run_rise', 'float' => 'run_length', 'float' => 'slope_length', 'float' => 'total_length', 'float' => 'angle');
+record_layout_1($records, 'uint32' => 'runs', 'float' => 'run_rise', 'float' => 'run_length', 'float' => 'slope_length', 'float' => 'total_length', 'float' => 'angle');
 $FIELDS{RampCheck} = [qw(slope_ok rise_ok all_ok)];
 package Math::RiceMath::ArchGeom::FFI::RampCheck64;
 use FFI::Platypus::Record;
-record_layout_1('sint32' => 'slope_ok', 'sint32' => 'rise_ok', 'sint32' => 'all_ok');
+record_layout_1($records, 'sint32' => 'slope_ok', 'sint32' => 'rise_ok', 'sint32' => 'all_ok');
 package Math::RiceMath::ArchGeom::FFI::RampCheck32;
 use FFI::Platypus::Record;
-record_layout_1('sint32' => 'slope_ok', 'sint32' => 'rise_ok', 'sint32' => 'all_ok');
+record_layout_1($records, 'sint32' => 'slope_ok', 'sint32' => 'rise_ok', 'sint32' => 'all_ok');
 package Math::RiceMath::ArchGeom::FFI::Detail;
 use FFI::Platypus::Record;
-record_layout_1('sint32' => 'code', 'uint32' => 'set', 'uint64' => 'expected',
+record_layout_1($records, 'sint32' => 'code', 'uint32' => 'set', 'uint64' => 'expected',
     'uint64' => 'found', 'uint64' => 'index', 'double' => 'expected_value',
     'double' => 'found_value', 'string(32)' => 'field', 'string(128)' => 'reason');
 1;
