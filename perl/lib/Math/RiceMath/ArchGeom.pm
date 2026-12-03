@@ -42,18 +42,14 @@ __END__
 
 Math::RiceMath::ArchGeom - Architectural geometry through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::ArchGeom qw(pitch_angle);
-    my $angle = pitch_angle(3, 4);
-
 =head1 DESCRIPTION
 
-Lengths share one caller-selected unit; angles are radians, pitches are rise/run.
-Each function has an _f32 twin using single precision. Structured results are
-hash references with the field names of the C header. Vertices are array
-references of [x, y] pairs; holes is an array reference of such rings. Nothing
-is exported by default. Limits are supplied by the caller.
+Import names explicitly with C<use Math::RiceMath::ArchGeom qw(pitch_angle)>.
+Angles are radians; lengths share a unit. Each _f32 twin uses single precision.
+Results are scalars or hash references with C field names. Vertices are arrays
+of [x, y] pairs; holes is an array of rings. Callers supply all limits.
+The loader uses RICEMATH_ARCH_GEOM_LIB, else the repository target/release
+shared library (.so, or .dylib on macOS).
 
 =head1 FUNCTIONS
 
@@ -77,11 +73,12 @@ is exported by default. Limits are supplied by the caller.
 
 =head1 ERRORS
 
-C failures throw Math::RiceMath::ArchGeom::Error subclasses: InvalidInput,
-NotFinite, NullPointer, Panic or UnknownError. The object exposes status, kind,
-kind_name, field, reason, position and any numeric detail fields selected by set.
-A missing library throws LibraryNotFound with both search locations. Calls keep
-independent details. See L<Math::RiceMath::ArchGeom::Error>.
+C failures throw Math::RiceMath::ArchGeom::Error subclasses InvalidInput,
+NotFinite, NullPointer, Panic or UnknownError; LibraryNotFound names both paths.
+Objects stringify to the message. Accessors expose status, kind, kind_name,
+field, reason and zero-based position (undefined for kind-only codes).
+expected, found, index, expected_value and found_value exist only if set marks
+them. C<throw(status, detail_hash)> raises an independently owned exception.
 
 =head1 LICENSE
 

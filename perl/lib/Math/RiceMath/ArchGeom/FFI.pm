@@ -155,12 +155,6 @@ sub initialize_layouts {
 __END__
 =head1 NAME
 
-Math::RiceMath::ArchGeom::FFI - Internal C ABI loader and records
-
-=head1 DESCRIPTION
-
-Uses RICEMATH_ARCH_GEOM_LIB when set, otherwise the repository target/release
-shared library (.so, or .dylib on macOS). Each invocation owns its result,
-error detail and polygon buffers. This module is internal.
+Math::RiceMath::ArchGeom::FFI - Internal loader, caller-owned records and buffers
 
 =cut

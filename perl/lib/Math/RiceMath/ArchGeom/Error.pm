@@ -38,14 +38,7 @@ for my $name (qw(InvalidInput NotFinite NullPointer Panic UnknownError LibraryNo
 __END__
 =head1 NAME
 
-Math::RiceMath::ArchGeom::Error - Caller-owned C error details
-
-=head1 DESCRIPTION
-
-Exceptions stringify to their message. status, kind, kind_name, field, reason
-and position expose C details. Position is zero based or undefined. Numeric
-accessors expected, found, index, expected_value and found_value are defined
-only when selected by set. throw(status, detail_hash) raises InvalidInput,
-NotFinite, NullPointer, Panic or UnknownError; LibraryNotFound reports paths.
+Math::RiceMath::ArchGeom::Error - Exceptions with C status, kind, kind_name,
+field, reason, position and the numeric fields selected by set
 
 =cut
