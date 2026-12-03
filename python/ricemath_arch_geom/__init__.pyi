@@ -4,6 +4,43 @@ from dataclasses import dataclass
 from typing import ClassVar
 
 __all__ = [
+    'ShadowAngles',
+    'StairLayout',
+    'StairCheck',
+    'SpiralStairLayout',
+    'StairLimits',
+    'FiniteOverhang',
+    'shadow_angles',
+    'shadow_angles_f32',
+    'overhang_shade',
+    'overhang_shade_f32',
+    'overhang_projection',
+    'overhang_projection_f32',
+    'fin_shade',
+    'fin_shade_f32',
+    'finite_overhang_shade',
+    'finite_overhang_shade_f32',
+    'stair_layout',
+    'stair_layout_f32',
+    'stair_check',
+    'stair_check_f32',
+    'spiral_stair_layout',
+    'spiral_stair_layout_f32',
+    'prismoidal_volume',
+    'prismoidal_volume_f32',
+    'average_end_area_volume',
+    'average_end_area_volume_f32',
+    'frustum_volume',
+    'frustum_volume_f32',
+    'cone_frustum_volume',
+    'cone_frustum_volume_f32',
+    'spherical_cap_volume',
+    'spherical_cap_volume_f32',
+    'grid_volume',
+    'grid_volume_f32',
+    'truncated_prism_volume',
+    'truncated_prism_volume_f32',
+
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",
@@ -202,3 +239,112 @@ def roof_surface_area(plan_area: float, pitch: float) -> float: ...
 def roof_surface_area_f32(plan_area: float, pitch: float) -> float: ...
 def gable_end_area(span: float, pitch: float) -> float: ...
 def gable_end_area_f32(span: float, pitch: float) -> float: ...
+
+@dataclass(frozen=True)
+class ShadowAngles:
+    horizontal: float
+    vertical: float
+    facing: bool
+
+@dataclass(frozen=True)
+class StairLayout:
+    risers: int
+    riser: float
+    treads: int
+    total_run: float
+    angle: float
+    nosing_line: float
+    step_sum: float
+
+@dataclass(frozen=True)
+class StairCheck:
+    riser_ok: bool
+    tread_ok: bool
+    step_sum_ok: bool
+    all_ok: bool
+
+@dataclass(frozen=True)
+class SpiralStairLayout:
+    risers: int
+    riser: float
+    treads: int
+    tread_angle: float
+    walkline_tread: float
+    walkline_angle: float
+    rise_per_turn: float
+
+@dataclass(frozen=True)
+class StairLimits:
+    riser_min: float
+    riser_max: float
+    tread_min: float
+    tread_max: float
+    step_sum_min: float
+    step_sum_max: float
+
+@dataclass(frozen=True)
+class FiniteOverhang:
+    projection: float
+    gap: float
+    left: float
+    right: float
+
+def shadow_angles(altitude: float, azimuth: float, wall_azimuth: float) -> ShadowAngles: ...
+
+def shadow_angles_f32(altitude: float, azimuth: float, wall_azimuth: float) -> ShadowAngles: ...
+
+def overhang_shade(projection: float, gap: float, height: float, vertical_angle: float) -> float: ...
+
+def overhang_shade_f32(projection: float, gap: float, height: float, vertical_angle: float) -> float: ...
+
+def overhang_projection(gap: float, height: float, vertical_angle: float, fraction: float) -> float: ...
+
+def overhang_projection_f32(gap: float, height: float, vertical_angle: float, fraction: float) -> float: ...
+
+def fin_shade(projection: float, gap: float, width: float, horizontal_angle: float) -> float: ...
+
+def fin_shade_f32(projection: float, gap: float, width: float, horizontal_angle: float) -> float: ...
+
+def finite_overhang_shade(overhang: FiniteOverhang, width: float, height: float, vertical_angle: float, horizontal_angle: float) -> float: ...
+
+def finite_overhang_shade_f32(overhang: FiniteOverhang, width: float, height: float, vertical_angle: float, horizontal_angle: float) -> float: ...
+
+def stair_layout(total_rise: float, max_riser: float, tread: float) -> StairLayout: ...
+
+def stair_layout_f32(total_rise: float, max_riser: float, tread: float) -> StairLayout: ...
+
+def stair_check(riser: float, tread: float, limits: StairLimits) -> StairCheck: ...
+
+def stair_check_f32(riser: float, tread: float, limits: StairLimits) -> StairCheck: ...
+
+def spiral_stair_layout(total_rise: float, max_riser: float, turn: float, walkline_radius: float) -> SpiralStairLayout: ...
+
+def spiral_stair_layout_f32(total_rise: float, max_riser: float, turn: float, walkline_radius: float) -> SpiralStairLayout: ...
+
+def prismoidal_volume(a1: float, am: float, a2: float, length: float) -> float: ...
+
+def prismoidal_volume_f32(a1: float, am: float, a2: float, length: float) -> float: ...
+
+def average_end_area_volume(a1: float, a2: float, length: float) -> float: ...
+
+def average_end_area_volume_f32(a1: float, a2: float, length: float) -> float: ...
+
+def frustum_volume(a1: float, a2: float, height: float) -> float: ...
+
+def frustum_volume_f32(a1: float, a2: float, height: float) -> float: ...
+
+def cone_frustum_volume(r1: float, r2: float, height: float) -> float: ...
+
+def cone_frustum_volume_f32(r1: float, r2: float, height: float) -> float: ...
+
+def spherical_cap_volume(radius: float, height: float) -> float: ...
+
+def spherical_cap_volume_f32(radius: float, height: float) -> float: ...
+
+def grid_volume(heights: Sequence[float], columns: int, dx: float, dy: float, datum: float) -> float: ...
+
+def grid_volume_f32(heights: Sequence[float], columns: int, dx: float, dy: float, datum: float) -> float: ...
+
+def truncated_prism_volume(vertices: Sequence[Sequence[float]], heights: Sequence[float]) -> float: ...
+
+def truncated_prism_volume_f32(vertices: Sequence[Sequence[float]], heights: Sequence[float]) -> float: ...
