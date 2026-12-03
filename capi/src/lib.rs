@@ -386,8 +386,10 @@ unsafe fn with_holes<T: ricemath_arch_geom::Float>(
         });
     }
     let mut rings = [&[][..]; MAX_HOLES];
-    // SAFETY: the C caller supplies hole_count pointers and counts, and each ring as for `vertices`.
-    let (pointers, counts) = unsafe { (slice(holes, hole_count), slice(hole_lens, hole_count)) };
+    // SAFETY: the C caller supplies hole_count initialized ring pointers.
+    let pointers = unsafe { slice(holes, hole_count) };
+    // SAFETY: the C caller supplies hole_count initialized vertex counts.
+    let counts = unsafe { slice(hole_lens, hole_count) };
     for ((ring, &p), &n) in rings.iter_mut().zip(pointers).zip(counts) {
         if p.is_null() {
             return Err(Error::InvalidInput {
