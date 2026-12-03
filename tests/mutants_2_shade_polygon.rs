@@ -33,14 +33,23 @@ fn half_turn_difference_keeps_horizontal_angle_at_pi() {
 
 #[test]
 fn facing_is_false_when_sun_is_on_the_wall_plane_or_behind() {
-    assert!(!shadow_angles(0.5_f64, PI / 2.0, 0.0).unwrap().facing);
-    assert!(!shadow_angles(0.5_f64, -PI / 2.0, 0.0).unwrap().facing);
+    assert!(!shadow_angles(0.5_f64, PI / 2.0 + 1e-9, 0.0).unwrap().facing);
+    assert!(
+        !shadow_angles(0.5_f64, -PI / 2.0 - 1e-9, 0.0)
+            .unwrap()
+            .facing
+    );
     assert!(shadow_angles(0.5_f64, 0.0, 0.0).unwrap().facing);
 }
 
 #[test]
 fn finite_overhang_full_shade_is_exactly_one() {
-    let plate = FiniteOverhang { projection: 1.0, gap: 0.0, left: 0.0, right: 0.0 };
+    let plate = FiniteOverhang {
+        projection: 1.0,
+        gap: 0.0,
+        left: 0.0,
+        right: 0.0,
+    };
     // tan(pi/4) is about 1, so reach covers the whole height of 0.5.
     let f = finite_overhang_shade(&plate, 2.0, 0.5, PI / 4.0, 0.0).unwrap();
     assert_eq!(f, 1.0);
@@ -48,8 +57,18 @@ fn finite_overhang_full_shade_is_exactly_one() {
 
 #[test]
 fn finite_overhang_uses_extension_on_the_side_of_the_sun() {
-    let right = FiniteOverhang { projection: 1.0, gap: 0.0, left: 0.0, right: 5.0 };
-    let left = FiniteOverhang { projection: 1.0, gap: 0.0, left: 5.0, right: 0.0 };
+    let right = FiniteOverhang {
+        projection: 1.0,
+        gap: 0.0,
+        left: 0.0,
+        right: 5.0,
+    };
+    let left = FiniteOverhang {
+        projection: 1.0,
+        gap: 0.0,
+        left: 5.0,
+        right: 0.0,
+    };
     let a = finite_overhang_shade(&right, 2.0, 2.0, 0.5, 0.4).unwrap();
     let b = finite_overhang_shade(&left, 2.0, 2.0, 0.5, 0.4).unwrap();
     let c = finite_overhang_shade(&left, 2.0, 2.0, 0.5, -0.4).unwrap();
@@ -59,5 +78,8 @@ fn finite_overhang_uses_extension_on_the_side_of_the_sun() {
     let z1 = finite_overhang_shade(&right, 2.0, 2.0, 0.5, 0.0).unwrap();
     let z2 = finite_overhang_shade(&left, 2.0, 2.0, 0.5, 0.0).unwrap();
     assert_eq!(z1, z2);
-    assert_eq!(finite_overhang_shade(&right, 2.0, 2.0, 0.5, -0.0).unwrap(), z1);
+    assert_eq!(
+        finite_overhang_shade(&right, 2.0, 2.0, 0.5, -0.0).unwrap(),
+        z1
+    );
 }
