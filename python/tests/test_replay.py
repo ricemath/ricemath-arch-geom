@@ -140,7 +140,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name == "truncated_prism_volume":
         values_out: list[object] = [pairs(values[:6]), values[6:]]
     else:
-        values_out = values.copy()
+        values_out = [*values]
     return values_out
 
 
