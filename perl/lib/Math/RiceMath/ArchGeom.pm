@@ -68,73 +68,43 @@ is exported by default. Limits are supplied by the caller.
 
 =head1 FUNCTIONS
 
-=head2 pitch_angle(rise, run), pitch_angle_f32
+=over
 
-The angle of a slope, in radians.
+=item pitch_angle(rise, run), pitch_angle_f32
 
-=head2 pitch_from_angle(angle), pitch_from_angle_f32
+=item pitch_from_angle(angle), pitch_from_angle_f32
 
-The pitch from an angle in radians.
+=item slope_factor(pitch), slope_factor_f32
 
-=head2 slope_factor(pitch), slope_factor_f32
+=item rafter_length(run, pitch), rafter_length_f32
 
-The dimensionless slope factor.
+=item arc_from_chord_rise(chord, rise), arc_from_chord_rise_f32
 
-=head2 rafter_length(run, pitch), rafter_length_f32
+=item arc_from_radius_angle(radius, angle), arc_from_radius_angle_f32
 
-The rafter length, in length units.
+=item polygon_props(vertices), polygon_props_f32
 
-=head2 arc_from_chord_rise(chord, rise), arc_from_chord_rise_f32
+=item polygon_volume_under_plane(vertices, z0, gx, gy), polygon_volume_under_plane_f32
 
-The arc geometry from chord and rise.
+=item polygon_with_holes_props(outer, holes), polygon_with_holes_props_f32
 
-=head2 arc_from_radius_angle(radius, angle), arc_from_radius_angle_f32
+=item curved_ramp_slopes(rise, turn, centre_radius, width), curved_ramp_slopes_f32
 
-The arc geometry from radius and angle.
+=item resultant_slope(running, cross), resultant_slope_f32
 
-=head2 polygon_props(vertices), polygon_props_f32
+=item ramp_layout(total_rise, max_slope, max_run_rise, landing), ramp_layout_f32
 
-Area, perimeter and centroid of a polygon.
+=item ramp_check(rise, run, max_slope, max_run_rise), ramp_check_f32
 
-=head2 polygon_volume_under_plane(vertices, z0, gx, gy), polygon_volume_under_plane_f32
+=item hip_valley(rise, pitch_a, pitch_b), hip_valley_f32
 
-The volume under a plane over a polygon.
+=item hip_valley_at_corner(rise, pitch_a, pitch_b, corner), hip_valley_at_corner_f32
 
-=head2 polygon_with_holes_props(outer, holes), polygon_with_holes_props_f32
+=item roof_surface_area(plan_area, pitch), roof_surface_area_f32
 
-Polygon properties of an outer ring minus holes (at most 64).
+=item gable_end_area(span, pitch), gable_end_area_f32
 
-=head2 curved_ramp_slopes(rise, turn, centre_radius, width), curved_ramp_slopes_f32
-
-The running slopes and centreline length of a curved ramp.
-
-=head2 resultant_slope(running, cross), resultant_slope_f32
-
-The resultant of running and cross slopes.
-
-=head2 ramp_layout(total_rise, max_slope, max_run_rise, landing), ramp_layout_f32
-
-A ramp layout, in length units and radians.
-
-=head2 ramp_check(rise, run, max_slope, max_run_rise), ramp_check_f32
-
-Checks a ramp against the limits that the caller gives.
-
-=head2 hip_valley(rise, pitch_a, pitch_b), hip_valley_f32
-
-The hip or valley geometry at a right corner.
-
-=head2 hip_valley_at_corner(rise, pitch_a, pitch_b, corner), hip_valley_at_corner_f32
-
-The hip or valley geometry at a corner angle in radians.
-
-=head2 roof_surface_area(plan_area, pitch), roof_surface_area_f32
-
-The roof area, in squared length units.
-
-=head2 gable_end_area(span, pitch), gable_end_area_f32
-
-The gable area, in squared length units.
+=back
 
 =head1 ERRORS
 

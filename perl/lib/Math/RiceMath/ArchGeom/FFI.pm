@@ -105,137 +105,39 @@ sub make {
         return $result ? { map { $_ => $out->$_() } @{ $FIELDS{$result} } } : $out;
     };
 }
-$FIELDS{HipValley} = [qw(plan_length length pitch plan_angle dihedral)];
 
-package Math::RiceMath::ArchGeom::FFI::HipValley64;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'double' => 'plan_length',
-    'double' => 'length',
-    'double' => 'pitch',
-    'double' => 'plan_angle',
-    'double' => 'dihedral'
+sub record {
+    my ( $class, @layout ) = @_;
+
+    # Only fixed package names and ABI layouts below reach this registration.
+    eval 'package ' . $class . '; FFI::Platypus::Record::record_layout_1($records, @layout); 1;'   ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The record API uses the calling package.
+        or croak $@;
+    return;
+}
+use FFI::Platypus::Record ();
+my %layouts = (
+    HipValley        => 'plan_length length pitch plan_angle dihedral',
+    ArcSegment       => 'radius angle chord rise arc_length area',
+    PolygonProps     => 'area signed_area perimeter cx cy',
+    CurvedRampSlopes => 'inner centre outer centre_length',
+    RampLayout       => 'runs run_rise run_length slope_length total_length angle',
+    RampCheck        => 'slope_ok rise_ok all_ok'
 );
-
-package Math::RiceMath::ArchGeom::FFI::HipValley32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'float' => 'plan_length',
-    'float' => 'length',
-    'float' => 'pitch',
-    'float' => 'plan_angle',
-    'float' => 'dihedral'
-);
-$FIELDS{ArcSegment} = [qw(radius angle chord rise arc_length area)];
-
-package Math::RiceMath::ArchGeom::FFI::ArcSegment64;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'double' => 'radius',
-    'double' => 'angle',
-    'double' => 'chord',
-    'double' => 'rise',
-    'double' => 'arc_length',
-    'double' => 'area'
-);
-
-package Math::RiceMath::ArchGeom::FFI::ArcSegment32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'float' => 'radius',
-    'float' => 'angle',
-    'float' => 'chord',
-    'float' => 'rise',
-    'float' => 'arc_length',
-    'float' => 'area'
-);
-$FIELDS{PolygonProps} = [qw(area signed_area perimeter cx cy)];
-
-package Math::RiceMath::ArchGeom::FFI::PolygonProps64;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'double' => 'area',
-    'double' => 'signed_area',
-    'double' => 'perimeter',
-    'double' => 'cx',
-    'double' => 'cy'
-);
-
-package Math::RiceMath::ArchGeom::FFI::PolygonProps32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'float' => 'area',
-    'float' => 'signed_area',
-    'float' => 'perimeter',
-    'float' => 'cx',
-    'float' => 'cy'
-);
-$FIELDS{CurvedRampSlopes} = [qw(inner centre outer centre_length)];
-
-package Math::RiceMath::ArchGeom::FFI::CurvedRampSlopes64;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'double' => 'inner',
-    'double' => 'centre',
-    'double' => 'outer',
-    'double' => 'centre_length'
-);
-
-package Math::RiceMath::ArchGeom::FFI::CurvedRampSlopes32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'float' => 'inner',
-    'float' => 'centre',
-    'float' => 'outer',
-    'float' => 'centre_length'
-);
-$FIELDS{RampLayout} = [qw(runs run_rise run_length slope_length total_length angle)];
-
-package Math::RiceMath::ArchGeom::FFI::RampLayout64;          ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'uint32' => 'runs',
-    'double' => 'run_rise',
-    'double' => 'run_length',
-    'double' => 'slope_length',
-    'double' => 'total_length',
-    'double' => 'angle'
-);
-
-package Math::RiceMath::ArchGeom::FFI::RampLayout32;          ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
-    'uint32' => 'runs',
-    'float'  => 'run_rise',
-    'float'  => 'run_length',
-    'float'  => 'slope_length',
-    'float'  => 'total_length',
-    'float'  => 'angle'
-);
-$FIELDS{RampCheck} = [qw(slope_ok rise_ok all_ok)];
-
-package Math::RiceMath::ArchGeom::FFI::RampCheck64;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1( $records, 'sint32' => 'slope_ok', 'sint32' => 'rise_ok', 'sint32' => 'all_ok' );
-
-package Math::RiceMath::ArchGeom::FFI::RampCheck32;    ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1( $records, 'sint32' => 'slope_ok', 'sint32' => 'rise_ok', 'sint32' => 'all_ok' );
-
-package Math::RiceMath::ArchGeom::FFI::Detail;         ## no critic (Modules::ProhibitMultiplePackages) -- ABI records share the internal loader file.
-use FFI::Platypus::Record;
-record_layout_1(
-    $records,
+for my $name ( sort keys %layouts ) {
+    $FIELDS{$name} = [ split / /xms, $layouts{$name} ];
+    for my $single ( 0, 1 ) {
+        my @layout = map {
+            (     $name eq 'RampCheck' ? 'sint32'
+                : $_ eq 'runs'         ? 'uint32'
+                : $single              ? 'float'
+                :                        'double'
+            ) => $_
+        } @{ $FIELDS{$name} };
+        record( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
+    }
+}
+record(
+    __PACKAGE__ . '::Detail',
     'sint32'      => 'code',
     'uint32'      => 'set',
     'uint64'      => 'expected',
