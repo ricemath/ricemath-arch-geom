@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, made from one table through one factory."""
 
 from __future__ import annotations
@@ -123,7 +124,7 @@ def _make(
     function = getattr(_native.LIB, f"rm_archgeom_{name}" + ("_f32" if single else ""))
     result_class = _RESULTS.get(out_kind)
 
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         bound = call.__signature__.bind(*args, **kwargs).arguments  # type: ignore[attr-defined]
         out, detail = out_type(), _native.Detail()
         code = function(
@@ -134,7 +135,12 @@ def _make(
         check(code, detail)
         if result_class is None:
             return out.value
-        return result_class(**{f: getattr(out, f) for f, _ in _native.STRUCTS[out_kind]})
+        return result_class(
+            **{
+                f: (bool(getattr(out, f)) if kind == "i" else getattr(out, f))
+                for f, kind in _native.STRUCTS[out_kind]
+            }
+        )
 
     call.__name__ = call.__qualname__ = name + ("_f32" if single else "")
     call.__doc__ = doc + (" Single precision." if single else "")

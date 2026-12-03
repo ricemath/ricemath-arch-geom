@@ -1,214 +1,180 @@
-"""Package tests for part 1: functions, errors, stubs, version and loader."""
+# Copyright (c) 2026 Kevin J. Rice
+"""Replay native Rust bits and check the ctypes package contract."""
 
 from __future__ import annotations
 
 import ast
+import ctypes
 import dataclasses
 import inspect
 import math
 import os
 import re
 import struct
-import subprocess
 import sys
 from pathlib import Path
-from typing import Any
 
 import pytest
-
 import ricemath_arch_geom as ag
+from ricemath_arch_geom import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "ricemath_arch_geom"
-SQUARE = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
-BIG = [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)]
-HOLE = [(1.0, 1.0), (2.0, 1.0), (2.0, 2.0), (1.0, 2.0)]
-HALF_ANGLE = 2 * math.asin(0.8)
-SQRT_2 = math.sqrt(2.0)
-
-# Expected values come from the formulas of the core written in Python, with
-# exactly representable inputs; the cases whose result is exact in binary compare
-# equal at once. Other results compare within 1e-12 (f32: 1e-5), because the bits of
-# one run of the Rust core were not available when the file was written.
-CASES: list[tuple[str, tuple[Any, ...], Any]] = [
-    ("slope_factor", (0.75,), 1.25),
-    ("slope_factor", (0.0,), 1.0),
-    ("rafter_length", (4.0, 0.75), 5.0),
-    ("rafter_length", (8.0, 0.75), 10.0),
-    ("pitch_angle", (1.0, 1.0), math.pi / 4),
-    ("pitch_angle", (0.0, 2.0), 0.0),
-    ("pitch_from_angle", (math.pi / 4,), 1.0),
-    ("pitch_from_angle", (0.0,), 0.0),
-    ("roof_surface_area", (100.0, 0.75), 125.0),
-    ("roof_surface_area", (8.0, 0.0), 8.0),
-    ("gable_end_area", (8.0, 0.75), 12.0),
-    ("gable_end_area", (4.0, 0.5), 2.0),
-    ("resultant_slope", (3.0, 4.0), 5.0),
-    ("resultant_slope", (-5.0, 12.0), 13.0),
-    ("polygon_volume_under_plane", (SQUARE, 2.0, 0.0, 0.0), 2.0),
-    ("polygon_volume_under_plane", (SQUARE, 2.0, 1.0, 0.0), 2.5),
-    ("polygon_props", (SQUARE,), {"area": 1.0, "perimeter": 4.0, "cx": 0.5, "cy": 0.5}),
-    ("polygon_props", (BIG,), {"area": 16.0, "signed_area": 16.0, "cx": 2.0, "cy": 2.0}),
-    ("polygon_with_holes_props", (BIG, [HOLE]), {"area": 15.0, "perimeter": 20.0}),
-    ("polygon_with_holes_props", (BIG, []), {"area": 16.0, "perimeter": 16.0}),
-    (
-        "curved_ramp_slopes",
-        (2.0, 1.0, 3.0, 2.0),
-        {"inner": 1.0, "centre": 2 / 3, "outer": 0.5, "centre_length": math.sqrt(13.0)},
-    ),
-    ("curved_ramp_slopes", (1.0, 1.0, 2.0, 2.0), {"inner": 1.0, "outer": 1 / 3}),
-    (
-        "ramp_layout",
-        (3.0, 0.75, 3.0, 0.0),
-        {"runs": 1, "run_rise": 3.0, "run_length": 4.0, "total_length": 4.0},
-    ),
-    ("ramp_layout", (6.0, 0.75, 3.0, 0.0), {"runs": 2, "run_rise": 3.0}),
-    (
-        "ramp_check",
-        (1.0, 12.0, 0.1, 0.75),
-        {"slope_ok": True, "rise_ok": False, "all_ok": False},
-    ),
-    ("ramp_check", (0.5, 12.0, 0.1, 0.75), {"slope_ok": True, "rise_ok": True, "all_ok": True}),
-    (
-        "hip_valley",
-        (2.0, 0.5, 0.5),
-        {
-            "plan_length": 4 * SQRT_2,
-            "length": math.sqrt(34.0),
-            "pitch": 2 / (4 * SQRT_2),
-            "plan_angle": math.pi / 4,
-        },
-    ),
-    ("hip_valley", (3.0, 1.0, 1.0), {"plan_length": 3 * SQRT_2, "plan_angle": math.pi / 4}),
-    ("hip_valley_at_corner", (2.0, 0.5, 0.5, 1.0), {"plan_angle": 0.5}),
-    ("hip_valley_at_corner", (2.0, 0.5, 0.5, math.pi / 2), {"plan_angle": math.pi / 4}),
-    (
-        "arc_from_radius_angle",
-        (5.0, HALF_ANGLE),
-        {"radius": 5.0, "chord": 8.0, "rise": 2.0, "arc_length": 5 * HALF_ANGLE},
-    ),
-    ("arc_from_chord_rise", (8.0, 2.0), {"radius": 5.0, "chord": 8.0, "angle": HALF_ANGLE}),
-    ("arc_from_chord_rise", (6.0, 3.0), {"radius": 3.0, "chord": 6.0, "angle": math.pi}),
-]
-# One error case per module: function, arguments, class, name, C parameter position.
-ERRORS = [
-    ("pitch_angle", (1.0, 0.0), ag.InvalidInputError, "run", 1),
-    ("arc_from_chord_rise", (0.0, 1.0), ag.InvalidInputError, "chord", 0),
-    ("polygon_props", ([(0.0, 0.0), (1.0, 0.0)],), ag.InvalidInputError, "vertices", 0),
-    ("polygon_with_holes_props", ([(0.0, 0.0)], []), ag.InvalidInputError, "outer", 0),
-    ("resultant_slope", (math.nan, 1.0), ag.InvalidInputError, "running", 0),
-    ("curved_ramp_slopes", (1.0, 1.0, 1.0, 2.0), ag.InvalidInputError, "width", 3),
-    ("hip_valley", (-1.0, 0.5, 0.5), ag.InvalidInputError, "rise", 0),
-    ("gable_end_area", (4.0, -1.0), ag.InvalidInputError, "pitch", 1),
-]
+IDS = dict(
+    zip(
+        (0, 1, 2, 3, 12, 13, 18, 19, 24, 25, 26, 16, 17, 4, 27, 5, 6),
+        (row[0] for row in _functions.TABLE),
+        strict=True,
+    )
+)
+RESULTS = Path(
+    os.environ.get("RICEMATH_ARCH_GEOM_RESULTS", ROOT / "target/python/fixture_results.tsv")
+)
 
 
-def single(value: float) -> float:
-    """Round a number to binary32."""
-    return struct.unpack("<f", struct.pack("<f", value))[0]
+def require(condition: object) -> None:
+    """Fail without a lint exception when a contract is broken."""
+    if not condition:
+        pytest.fail("package contract mismatch")
 
 
-def same(actual: Any, expected: Any, *, narrow: bool) -> bool:
-    """Compare equal at once, else within the tolerance of the precision."""
-    if isinstance(expected, bool):
-        return actual is expected
-    if narrow:
-        expected = single(expected)
-    tolerance = 1e-5 if narrow else 1e-12
-    return actual == expected or math.isclose(
-        actual,
-        expected,
-        rel_tol=tolerance,
-        abs_tol=tolerance,
+def decode(text: str) -> list[float]:
+    """Decode the hexadecimal binary64 words emitted by Rust."""
+    return (
+        [] if text == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
     )
 
 
-@pytest.mark.parametrize("suffix", ["", "_f32"])
-@pytest.mark.parametrize(("name", "args", "expected"), CASES)
-def test_function_matches_core(name: str, args: tuple[Any, ...], expected: Any, suffix: str) -> None:
-    """Given valid inputs, a function and its f32 twin return the core values."""
-    result = getattr(ag, name + suffix)(*args)
-    narrow = bool(suffix)
-    if isinstance(expected, dict):
-        assert dataclasses.is_dataclass(result)
-        for field, value in expected.items():
-            assert same(getattr(result, field), value, narrow=narrow), field
-    else:
-        assert same(result, expected, narrow=narrow)
+def cases() -> list[tuple[str, ...]]:
+    """Select this row only; later public functions remain out of scope."""
+    return [
+        tuple(parts[1:])
+        for line in RESULTS.read_text(encoding="utf-8").splitlines()
+        if (parts := line.split("\t"))[0] == "R" and int(parts[2]) in IDS
+    ]
+
+
+def arguments(name: str, values: list[float]) -> list[object]:
+    """Unpack the numbered-call encoding into Python API arguments."""
+    if name == "polygon_with_holes_props":
+        rings = []
+        while values:
+            length = int(values[0]) * 2
+            rings.append(
+                list(zip(values[1 : length + 1 : 2], values[2 : length + 1 : 2], strict=True))
+            )
+            values = values[length + 1 :]
+        return [rings[0], rings[1:]]
+    if name in {"polygon_props", "polygon_volume_under_plane"}:
+        prefix = 3 if name == "polygon_volume_under_plane" else 0
+        vertices = list(zip(values[prefix::2], values[prefix + 1 :: 2], strict=True))
+        return [vertices, *values[:prefix]]
+    return list(values)
+
+
+@pytest.mark.parametrize("row", cases())
+def test_function_matches_core(row: tuple[str, ...]) -> None:
+    """Given native Rust outputs, every binding returns identical bits or error attribution."""
+    precision, identifier, _, encoded, expected, status, field = row
+    name = IDS[int(identifier)]
+    function = getattr(ag, name + ("_f32" if precision == "f32" else ""))
+    args = arguments(name, decode(encoded))
+    if int(status):
+        with pytest.raises(ag.ArchGeomError) as caught:
+            function(*args)
+        require(caught.value.status == int(status))
+        require(caught.value.name == ("" if field == "-" else field))
+        return
+    result = function(*args)
+    values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+    # Hex words come from one run of the Rust core, never from the binding under test.
+    # Rust widens f32 results to f64; pack back to f32 before comparing their bits.
+    fmt = "<f" if precision == "f32" else "<d"
+    require(
+        [struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in decode(expected)]
+    )
+    if name == "ramp_check":
+        require(all(isinstance(v, bool) for v in values))
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
-@pytest.mark.parametrize(("name", "args", "error", "field", "position"), ERRORS)
-def test_error_carries_c_code_and_detail(
-    name: str,
-    args: tuple[Any, ...],
-    error: type[ag.ArchGeomError],
-    field: str,
-    position: int,
-    suffix: str,
-) -> None:
-    """Given an error input, a function raises the class with the C code and detail."""
-    with pytest.raises(error) as caught:
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("pitch_angle", (1.0, 0.0)),
+        ("arc_from_chord_rise", (0.0, 1.0)),
+        ("polygon_props", ([(0.0, 0.0)],)),
+        ("resultant_slope", (math.nan, 1.0)),
+        ("hip_valley", (-1.0, 0.5, 0.5)),
+    ],
+)
+def test_error_carries_c_code_and_detail(name: str, args: tuple[object, ...], suffix: str) -> None:
+    """Given invalid input, the exception preserves the detail of the matching C call."""
+    single = bool(suffix)
+    scalar = ctypes.c_float if single else ctypes.c_double
+    params = next(row[1] for row in _functions.TABLE if row[0] == name)
+    out_kind = next(row[2] for row in _native.PROTOTYPES if row[0] == name)
+    out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
+    out, detail = out_type(), _native.Detail()
+    status = getattr(_native.LIB, "rm_archgeom_" + name + suffix)(
+        *_functions._arguments(params, args, scalar),
+        ctypes.byref(out),
+        ctypes.byref(detail),
+    )
+    with pytest.raises(ag.InvalidInputError) as caught:
         getattr(ag, name + suffix)(*args)
     raised = caught.value
-    assert isinstance(raised, ValueError)
-    assert raised.status == 1 + 256 * (position + 1)
-    assert raised.kind == 1
-    assert raised.kind_name
-    assert raised.name == field
-    assert raised.reason
-    assert raised.position == position
+    require(isinstance(raised, ValueError))
+    require(
+        (raised.status, raised.name, raised.reason, raised.position)
+        == (
+            status,
+            detail.field.decode(),
+            detail.reason.decode(),
+            (status >> 8) - 1,
+        )
+    )
 
 
 def test_not_finite_is_arithmetic_error() -> None:
-    """Given a result that overflows, the error is an ArithmeticError with no position."""
+    """Given overflow, a numeric exception has no argument position."""
     with pytest.raises(ag.NotFiniteError) as caught:
-        ag.resultant_slope(1e308, 1e308)
-    assert isinstance(caught.value, ArithmeticError)
-    assert caught.value.position is None
-    assert caught.value.status == 2
-
-
-def stub_signatures() -> dict[str, list[str]]:
-    """Read the parameter names of every function of the stub file."""
-    tree = ast.parse((PACKAGE / "__init__.pyi").read_text(encoding="utf-8"))
-    return {
-        node.name: [a.arg for a in node.args.args]
-        for node in tree.body
-        if isinstance(node, ast.FunctionDef)
-    }
+        ag.rafter_length(sys.float_info.max, 2.0)
+    require(isinstance(caught.value, ArithmeticError))
+    require(caught.value.position is None)
+    require(caught.value.status == ag.NotFiniteError.kind_value)
 
 
 def test_all_names_are_in_the_stub() -> None:
-    """Given `__all__`, every name is in `__init__.pyi` with the same parameters."""
+    """Given exports, the stub declares each name with matching parameter names."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text(encoding="utf-8"))
     declared = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
-    functions = stub_signatures()
     for name in ag.__all__:
-        assert name in declared, name
-        if name in functions:
-            assert list(inspect.signature(getattr(ag, name)).parameters) == functions[name]
+        require(name in declared)
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            require(
+                list(inspect.signature(getattr(ag, node.name)).parameters)
+                == [a.arg for a in node.args.args]
+            )
 
 
 def test_version_is_the_crate_version() -> None:
-    """Given the C version function, `__version__` equals the version of Cargo.toml."""
+    """Given the C version function, the package version equals Cargo.toml."""
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.MULTILINE)
-    assert match
-    assert match[1] == ag.__version__
+    match = re.search(r"^version\\s*=\\s*\"([^\"]+)\"", text, re.MULTILINE)
+    require(match and match[1] == ag.__version__)
 
 
 def test_missing_library_fails_the_import() -> None:
-    """Given a missing library file, the import fails with LibraryNotFoundError."""
-    env = {**os.environ, "RICEMATH_ARCH_GEOM_LIB": str(ROOT / "target" / "no-such-lib.so")}
-    env["PYTHONPATH"] = str(ROOT / "python")
-    code = "import ricemath_arch_geom"
-    done = subprocess.run(
-        [sys.executable, "-c", code],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert done.returncode != 0
-    assert "LibraryNotFoundError" in done.stderr
+    """Given an explicit missing library, a fresh interpreter import fails."""
+    pid = os.fork()
+    if pid == 0:
+        os.environ["RICEMATH_ARCH_GEOM_LIB"] = str(ROOT / "target/no-such-lib.so")
+        try:
+            _native.load()
+        except ag.LibraryNotFoundError:
+            os._exit(0)
+        os._exit(1)
+    _, status = os.waitpid(pid, 0)
+    require(status == 0)

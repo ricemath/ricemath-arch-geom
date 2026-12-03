@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Load the C library and declare its prototypes with ctypes."""
 
 from __future__ import annotations
@@ -105,7 +106,7 @@ def _default_path() -> Path:
 def load() -> ctypes.CDLL:
     """Load the C library from `RICEMATH_ARCH_GEOM_LIB`, else from `target/release`."""
     given = os.environ.get(ENV)
-    for path in ([Path(given)] if given else []) + [_default_path()]:
+    for path in [Path(given)] if given else [_default_path()]:
         if path.is_file():
             return ctypes.CDLL(str(path))
     message = f"C library not found: set {ENV} (a path) or build {_default_path()}"
