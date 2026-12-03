@@ -162,3 +162,70 @@ mod tests {
         assert_eq!(rm_archgeom_wasm_function_count(), 32);
     }
 }
+#[derive(Debug)]
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    detail: capi::RmArchgeomErrorDetail,
+    valid: bool,
+}
+fn empty_detail() -> capi::RmArchgeomErrorDetail {
+    capi::RmArchgeomErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+}
+std::thread_local! {
+    static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: empty_detail(), valid: true });
+}
+fn address<T>(ptr: *const T) -> u32 {
+    u32::try_from((ptr as usize) & 0xffff_ffff).unwrap_or(0)
+}
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.out.clear();
+        let result = if s.valid { call::<T>(function, &s.args, &mut s.out) } else { Err(Fault::BadCall("too many arguments")) };
+        s.detail = match result {
+            Ok(()) => empty_detail(),
+            Err(Fault::Core(fault)) => fault.detail(),
+            Err(Fault::BadCall(reason)) => {
+                let mut d = empty_detail();
+                d.code = RM_ARCHGEOM_WASM_BAD_CALL;
+                for (dst, byte) in d.reason.iter_mut().zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([byte]); }
+                d
+            }
+        };
+        s.detail.code
+    })
+}
+/// Allocates count f64 slots; returns their address, or zero for an excessive count.
+// SAFETY: exports only expose addresses of owned storage; host access follows the ABI lifetime.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_archgeom_wasm_args(count: u32) -> u32 {
+    STATE.with_borrow_mut(|s| {
+        s.out.clear();
+        s.detail = empty_detail();
+        s.args.clear();
+        s.valid = usize::try_from(count).is_ok_and(|n| n <= MAX_VALUES);
+        if !s.valid { s.detail.code = RM_ARCHGEOM_WASM_BAD_CALL; return 0; }
+        s.args.resize(usize::try_from(count).unwrap_or(0), 0.0);
+        address(s.args.as_ptr())
+    })
+}
+#[rustfmt::skip]
+macro_rules! exports {
+    ($( $name:ident ($($arg:ident: $ty:ty),*) -> $ret:ty, $doc:literal, $body:expr; )*) => {$(
+        #[doc = $doc]
+        // SAFETY: exported functions only return owned storage addresses or compute safe calls.
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $ty),*) -> $ret { $body }
+    )*};
+}
+exports! {
+    rm_archgeom_wasm_call(function: u32) -> i32, "Calls a numbered function in f64.", run::<f64>(function);
+    rm_archgeom_wasm_call_f32(function: u32) -> i32, "Calls a numbered function with floating inputs rounded to f32.", run::<f32>(function);
+    rm_archgeom_wasm_result_ptr() -> u32, "Returns the current result list address.", STATE.with_borrow(|s| address(s.out.as_ptr()));
+    rm_archgeom_wasm_result_len() -> u32, "Returns the current result slot count.", STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0));
+    rm_archgeom_wasm_error_ptr() -> u32, "Returns the current 208-byte C detail record address.", STATE.with_borrow(|s| address(&raw const s.detail));
+    rm_archgeom_wasm_function_count() -> u32, "Returns the number of numbered functions.", u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0);
+    rm_archgeom_wasm_function_name(function: u32) -> u32, "Returns a static C name, or zero for an unknown number.", FUNCTION_NAMES.get(usize::try_from(function).unwrap_or(usize::MAX)).map_or(0, |n| address(n.as_ptr()));
+    rm_archgeom_wasm_status_name(status: i32) -> u32, "Returns a static C status name.", if status == RM_ARCHGEOM_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(capi::rm_archgeom_error_kind_name(status)) };
+    rm_archgeom_wasm_version() -> u32, "Returns the static C core version string.", address(capi::rm_archgeom_version());
+}
