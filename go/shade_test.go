@@ -73,7 +73,7 @@ func finiteReplay[T Float](t *testing.T) {
 		}
 		replayAssert(t, e == nil, fmt.Sprint(f, e))
 		c := replayCase{oracle: fixtureNumber(t, f[6]), scale: fixtureNumber(t, f[7]), k: fixtureNumber(t, f[8]), x: fixtureNumber(t, f[9])}
-		replayAssert(t, len(checkReplayValue(c, []T{y}, &r)) == 0, fmt.Sprint(f, y))
+		replayAssert(t, len(checkReplayValue(&c, []T{y}, &r)) == 0, fmt.Sprint(f, y))
 	}
 	t.Logf("finite_overhang %T: %+v", T(0), r)
 	replayAssert(t, r.rows == 40 && r.errorRows == 10, "finite counts")
