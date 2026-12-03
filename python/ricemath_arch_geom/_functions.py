@@ -15,6 +15,7 @@ from ._errors import check
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
 
+_TRIANGLE = 3
 _RINGS = {"vertices", "outer"}
 
 
@@ -227,8 +228,9 @@ def _arguments(
         if name in _RINGS:
             array, count = _ring(scalar, value)
             if function_name == "truncated_prism_volume":
-                if count != 3 or len(array) != 6:
-                    raise ValueError("vertices must contain three coordinate pairs")
+                if count != _TRIANGLE or len(array) != 2 * _TRIANGLE:
+                    message = "vertices must contain three coordinate pairs"
+                    raise ValueError(message)
                 arguments.append(array)
             else:
                 arguments += [array, count]
@@ -240,8 +242,9 @@ def _arguments(
             lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
             arguments += [pointers, lengths, len(rings)]
         elif name == "heights":
-            if function_name == "truncated_prism_volume" and len(value) != 3:
-                raise ValueError("heights must contain three values")
+            if function_name == "truncated_prism_volume" and len(value) != _TRIANGLE:
+                message = "heights must contain three values"
+                raise ValueError(message)
             array = (scalar * len(value))(*value)
             arguments += [array, len(value)] if function_name == "grid_volume" else [array]
         elif name in {"limits", "overhang"}:
