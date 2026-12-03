@@ -18,3 +18,4 @@ Second gate passed Go lint (0 issues), then failed at Go race compilation becaus
 Third full gate has passed Rust/no_std/C checks with temporary and cache directories redirected into target; rebuilding Go caches on the checkout filesystem avoids the full shared /tmp volume.
 - 2026-12-03T10:36:16Z launcher: no commit for 60 s; 684 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-013c9fe4efff4aeca2287efb89836b2c.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
 Go build/vet and lint pass with relocated caches (0 issues). Gate is running race tests and benchmarks; no repository code changes have been needed for environment workarounds.
+Go race tests and benchmarks pass. Gate has reached cross builds for all six existing target pairs; waiting for those standard-library caches to build before final wasm step.
