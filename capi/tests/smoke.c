@@ -216,6 +216,19 @@ static void errors##S(void) \
 } \
 static void precision##S(void) \
 { \
+    T out; \
+    const T vertices[] = {0, 0, 2, 0, 0, 2}; \
+    const T heights[] = {1, 2, 3, 4}; \
+    rm_archgeom_finite_overhang##S overhang = {1, 0, 0, 0}; \
+    rm_archgeom_spiral_stair_layout_result##S spiral; \
+    CHECK(rm_archgeom_finite_overhang_shade##S(&overhang, 2, 2, 0, 0, &out, NULL) == 0); \
+    CHECK(out == 0); \
+    CHECK(rm_archgeom_spiral_stair_layout##S(3, 1, 2, 1, &spiral, NULL) == 0); \
+    CHECK(spiral.risers == 3 && spiral.treads == 2); \
+    CHECK(rm_archgeom_grid_volume##S(heights, 4, 2, 1, 1, 0, &out, NULL) == 0); \
+    CHECK(out == (T)2.5); \
+    CHECK(rm_archgeom_truncated_prism_volume##S(vertices, heights, &out, NULL) == 0); \
+    CHECK(out == 4); \
     layouts##S(); \
     values##S(); \
     relations##S(); \
