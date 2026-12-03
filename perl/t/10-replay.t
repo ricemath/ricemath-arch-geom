@@ -17,7 +17,7 @@ is( $report->{differences}, 0, 'every R record preserves status, bits and detail
 
 # Given the trailer, when counted, then all records and both precisions are present.
 is( $report->{count}, $report->{end}, 'R count equals END' );
-for my $name (Replay::names()) {
+for my $name ( Replay::names() ) {
     for my $precision (qw(f64 f32)) {
         ok( $report->{seen}{"$precision:$name"}, "$precision $name has a line" );
     }
@@ -29,7 +29,7 @@ for my $name (Replay::names()) {
     open my $child, '-|', $^X, '-Iperl/lib', '-e',
         'open STDERR, ">&STDOUT" or die $!; do "./perl/t/10-replay.t"; die $@ if $@;'
         or croak "Cannot start missing-variable check: $!";
-    my $output = do { local $/ = undef; <$child> };
+    my $output  = do { local $/ = undef; <$child> };
     my $success = close $child;
     ok( !$success, 'unset results variable fails' );
     like( $output, qr/RICEMATH_ARCH_GEOM_RESULTS/xms, 'failure names results variable' );
