@@ -71,6 +71,7 @@ radians (`rad`), and pitches and slopes rise/run (dimensionless).
 | `stair_check_result` | `riser_ok`, `tread_ok`, `step_sum_ok`, `all_ok` (flags) |
 | `ramp_layout_result` | `runs` (count), `run_rise`, `run_length`, `slope_length`, `total_length` (L), `angle` (rad) |
 | `ramp_check_result` | `slope_ok`, `rise_ok`, `all_ok` (flags) |
+| `curved_ramp_slopes_result` | `inner`, `centre`, `outer` (1); `centre_length` (L) |
 | `polygon_props_result` | `area`, `signed_area` (L^2); `perimeter`, `cx`, `cy` (L) |
 | `shadow_angles_result` | `horizontal`, `vertical` (rad); `facing` (flag) |
 | `stair_limits` | `riser_min`, `riser_max`, `tread_min`, `tread_max`, `step_sum_min`, `step_sum_max` (L) |
@@ -114,6 +115,10 @@ except `vertices`, a pointer to floating coordinate pairs.
 | `stair_check` | `riser`, `tread` (L), `limits` (L fields) | `stair_check_result` (flags) |
 | `ramp_layout` | `total_rise` (L), `max_slope` (1), `max_run_rise`, `landing` (L) | `ramp_layout_result` (count, L, rad) |
 | `ramp_check` | `rise`, `run` (L), `max_slope` (1), `max_run_rise` (L) | `ramp_check_result` (flags) |
+| `polygon_with_holes_props` | `outer` (L pairs), `outer_len`, `holes` (ring pointers, L pairs), `hole_lens`, `hole_count` (counts, at most 64) | `polygon_props_result` (L^2, L) |
+| `curved_ramp_slopes` | `rise` (L), `turn` (rad), `centre_radius`, `width` (L) | `curved_ramp_slopes_result` (1, L) |
+| `resultant_slope` | `running`, `cross` (1) | 1 |
+| `hip_valley_at_corner` | `rise` (L), `pitch_a`, `pitch_b` (1), `corner` (rad) | `hip_valley_result` |
 | `polygon_props` | `vertices` (L pairs), `vertices_len` (count) | `polygon_props_result` (L^2, L) |
 | `polygon_volume_under_plane` | `vertices` (L pairs), `vertices_len` (count), `z0` (L), `gx`, `gy` (1) | volume under `z = z0 + gx*x + gy*y` (L^3) |
 | `shadow_angles` | `altitude`, `azimuth`, `wall_azimuth` (rad) | `shadow_angles_result` (rad, flag) |

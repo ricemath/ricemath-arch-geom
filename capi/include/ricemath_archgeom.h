@@ -55,6 +55,8 @@ typedef struct { uint32_t risers; float riser; uint32_t treads; float total_run;
 typedef struct { int32_t riser_ok; int32_t tread_ok; int32_t step_sum_ok; int32_t all_ok; } rm_archgeom_stair_check_result;
 typedef struct { uint32_t runs; double run_rise; double run_length; double slope_length; double total_length; double angle; } rm_archgeom_ramp_layout_result;
 typedef struct { uint32_t runs; float run_rise; float run_length; float slope_length; float total_length; float angle; } rm_archgeom_ramp_layout_result_f32;
+typedef struct { double inner; double centre; double outer; double centre_length; } rm_archgeom_curved_ramp_slopes_result;
+typedef struct { float inner; float centre; float outer; float centre_length; } rm_archgeom_curved_ramp_slopes_result_f32;
 typedef struct { int32_t slope_ok; int32_t rise_ok; int32_t all_ok; } rm_archgeom_ramp_check_result;
 typedef struct { double area; double signed_area; double perimeter; double cx; double cy; } rm_archgeom_polygon_props_result;
 typedef struct { float area; float signed_area; float perimeter; float cx; float cy; } rm_archgeom_polygon_props_result_f32;
@@ -137,6 +139,18 @@ int32_t rm_archgeom_overhang_projection_f32(float gap, float height, float verti
 /* Fraction of window width shaded by a fin. */
 int32_t rm_archgeom_fin_shade(double projection, double gap, double width, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_fin_shade_f32(float projection, float gap, float width, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
+/* Polygon properties of an outer ring minus holes; `outer` holds `2 * outer_len` numbers, `holes` holds `hole_count` ring pointers and `hole_lens` their vertex counts, at most 64 holes. */
+int32_t rm_archgeom_polygon_with_holes_props(const double *outer, size_t outer_len, const double *const *holes, const size_t *hole_lens, size_t hole_count, rm_archgeom_polygon_props_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_polygon_with_holes_props_f32(const float *outer, size_t outer_len, const float *const *holes, const size_t *hole_lens, size_t hole_count, rm_archgeom_polygon_props_result_f32 *out, rm_archgeom_error_detail *detail);
+/* The running slopes and centreline length of a curved ramp. */
+int32_t rm_archgeom_curved_ramp_slopes(double rise, double turn, double centre_radius, double width, rm_archgeom_curved_ramp_slopes_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_curved_ramp_slopes_f32(float rise, float turn, float centre_radius, float width, rm_archgeom_curved_ramp_slopes_result_f32 *out, rm_archgeom_error_detail *detail);
+/* The resultant of perpendicular running and cross slopes. */
+int32_t rm_archgeom_resultant_slope(double running, double cross, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_resultant_slope_f32(float running, float cross, float *out, rm_archgeom_error_detail *detail);
+/* The hip or valley geometry at a corner angle in radians. */
+int32_t rm_archgeom_hip_valley_at_corner(double rise, double pitch_a, double pitch_b, double corner, rm_archgeom_hip_valley_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_hip_valley_at_corner_f32(float rise, float pitch_a, float pitch_b, float corner, rm_archgeom_hip_valley_result_f32 *out, rm_archgeom_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
