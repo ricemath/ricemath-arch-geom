@@ -12,3 +12,4 @@ Full gate has passed fixtures, specs, documentation checks, formatting, clippy, 
 All workspace tests and doctests passed, including 36 wasm unit tests; gate is now compiling the no_std test pass. No implementation changes needed after the focused validations.
 No_std tests, documentation generation, microcontroller build, and C library checks have passed; the C smoke test reports 290 checks. Gate has reached the existing Go checks before the final wasm step.
 First full gate stopped after 170.86 s at existing staticcheck: its default cache is read-only in this sandbox. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/cache, without changing repository configuration or skipping checks.
+- 2026-12-03T10:33:11Z launcher: no commit for 60 s; 499 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-013c9fe4efff4aeca2287efb89836b2c.md, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/check-types.mjs, wasm/tests/replay.mjs.
