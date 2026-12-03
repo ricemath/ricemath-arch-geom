@@ -43,7 +43,13 @@ fn arguments(name: &str, text: &str) -> Result<Vec<f64>> {
         }
         return Ok(packed);
     }
-    let values = numbers(text)?;
+    let mut values = numbers(text)?;
+    if matches!(name, "polygon_props" | "polygon_volume_under_plane") {
+        let prefix = usize::from(name == "polygon_volume_under_plane") * 3;
+        if values.len().saturating_sub(prefix) % 2 != 0 {
+            values.pop();
+        }
+    }
     if name == "finite_overhang_shade" {
         let [
             projection,

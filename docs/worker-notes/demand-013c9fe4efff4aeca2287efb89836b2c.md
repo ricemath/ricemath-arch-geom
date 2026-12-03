@@ -3,3 +3,4 @@ Read repository rules and existing call/replay interfaces before writing the che
 Verify intentional type and wasm argument failures, restore them, then run the project gate.
 Record fixture counts, elapsed times, and any environment limits for the launcher commit.
 Initial Node checks failed as expected without the built module; added both checks and native producer, including finite-overhang ordering and packed ring conversion. Next build and replay all rows.
+First native run rejected an odd polygon coordinate; existing fixture closures discard the unmatched coordinate, so producer must mirror that packing. Clippy also requested borrowing the outcome, now corrected.
