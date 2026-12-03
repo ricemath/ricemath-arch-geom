@@ -248,3 +248,23 @@ arc_from_chord_rise: 2.5 4.63647609000806
 rafter_length_f32: 13.4164
 error: 513 1 invalid_input 1 pitch must be finite and not negative
 ```
+
+### Additional shade, stair and volume exports
+Each function also has an `_f32` twin; optional details and success-only outputs follow the same contract.
+- `rm_archgeom_finite_overhang_shade(overhang, width, height, vertical_angle,
+  horizontal_angle, out, detail)` takes a pointer to `rm_archgeom_finite_overhang`
+  (`projection`, `gap`, `left`, `right`, in that order) and returns a shaded fraction.
+  All lengths share a unit; angles are radians. Core errors in those four fields
+  identify C argument `overhang` at position 0 and retain the field name in detail.
+- `rm_archgeom_spiral_stair_layout(total_rise, max_riser, turn, walkline_radius,
+  out, detail)` writes `rm_archgeom_spiral_stair_layout_result`: `risers`, `riser`,
+  `treads`, `tread_angle`, `walkline_tread`, `walkline_angle`, `rise_per_turn`.
+- `rm_archgeom_grid_volume(heights, heights_len, columns, dx, dy, datum, out, detail)`
+  reads row-major heights and returns signed volume relative to datum. Counts use size_t. At least two rows and columns
+  are required; spacing is positive. Heights and datum may be signed.
+- `rm_archgeom_truncated_prism_volume(vertices, heights, out, detail)` reads exactly
+  three x,y pairs and three heights, returning signed volume over the triangle.
+  Vertices must form a nonzero-area triangle; heights may be signed.
+All input pointers must be non-null, aligned and readable for the stated lengths,
+within isize::MAX bytes. They remain unchanged during the call. Output and detail
+storage must not overlap inputs or each other. Nulls are checked in C argument order before core validation, even for an empty grid.

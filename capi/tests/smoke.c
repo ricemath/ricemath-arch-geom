@@ -296,12 +296,40 @@ static void fixed_exports(void)
     CHECK(rm_archgeom_version()[0] != '\0');
 }
 
+/* Given the appended exports, both precisions return core geometry and reject nulls. */
+#define APPENDED(T, S) \
+static void appended##S(void) \
+{ \
+    T out = 42; \
+    const T vertices[] = {0, 0, 2, 0, 0, 2}; \
+    const T heights[] = {3, 3, 3, 3}; \
+    const rm_archgeom_finite_overhang##S overhang = {1, 0, 2, 2}; \
+    rm_archgeom_spiral_stair_layout_result##S spiral = {0}; \
+    rm_archgeom_error_detail d; \
+    CHECK(rm_archgeom_finite_overhang_shade##S(&overhang, 2, 2, 0, 0, &out, &d) == 0); \
+    CHECK(out == 0 && d.code == 0); \
+    CHECK(rm_archgeom_spiral_stair_layout##S(3, 1, 4, 1, &spiral, &d) == 0); \
+    CHECK(spiral.risers == 3 && spiral.treads == 2 && spiral.walkline_tread == 2); \
+    CHECK(rm_archgeom_grid_volume##S(heights, 4, 2, 2, 5, 1, &out, &d) == 0); \
+    CHECK(out == 20); \
+    CHECK(rm_archgeom_truncated_prism_volume##S(vertices, heights, &out, &d) == 0); \
+    CHECK(out == 6); \
+    CHECK(rm_archgeom_grid_volume##S(NULL, 4, 2, 2, 5, 1, &out, &d) == 259); \
+    CHECK(rm_archgeom_truncated_prism_volume##S(vertices, NULL, &out, &d) == 515); \
+    CHECK(rm_archgeom_finite_overhang_shade##S(NULL, 2, 2, 0, 0, &out, &d) == 259); \
+    CHECK(rm_archgeom_spiral_stair_layout##S(3, 1, 4, 1, NULL, &d) == 1283); \
+}
+APPENDED(double, )
+APPENDED(float, _f32)
+
 int main(void)
 {
     precision();
     precision_f32();
     details();
     fixed_exports();
+    appended();
+    appended_f32();
     printf("%u checks\n", checks);
     return failed;
 }
