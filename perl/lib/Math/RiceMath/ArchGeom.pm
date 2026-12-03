@@ -6,31 +6,45 @@ use Math::RiceMath::ArchGeom::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @functions = (
-    ['pitch_angle', 'rm_archgeom_pitch_angle', [qw(rise run)], ''],
-    ['pitch_from_angle', 'rm_archgeom_pitch_from_angle', [qw(angle)], ''],
-    ['slope_factor', 'rm_archgeom_slope_factor', [qw(pitch)], ''],
-    ['rafter_length', 'rm_archgeom_rafter_length', [qw(run pitch)], ''],
-    ['arc_from_chord_rise', 'rm_archgeom_arc_from_chord_rise', [qw(chord rise)], 'ArcSegment'],
-    ['arc_from_radius_angle', 'rm_archgeom_arc_from_radius_angle', [qw(radius angle)], 'ArcSegment'],
-    ['polygon_props', 'rm_archgeom_polygon_props', [qw(vertices)], 'PolygonProps'],
-    ['polygon_volume_under_plane', 'rm_archgeom_polygon_volume_under_plane', [qw(vertices z0 gx gy)], ''],
-    ['polygon_with_holes_props', 'rm_archgeom_polygon_with_holes_props', [qw(outer holes)], 'PolygonProps'],
-    ['curved_ramp_slopes', 'rm_archgeom_curved_ramp_slopes', [qw(rise turn centre_radius width)], 'CurvedRampSlopes'],
-    ['resultant_slope', 'rm_archgeom_resultant_slope', [qw(running cross)], ''],
-    ['ramp_layout', 'rm_archgeom_ramp_layout', [qw(total_rise max_slope max_run_rise landing)], 'RampLayout'],
-    ['ramp_check', 'rm_archgeom_ramp_check', [qw(rise run max_slope max_run_rise)], 'RampCheck'],
-    ['hip_valley', 'rm_archgeom_hip_valley', [qw(rise pitch_a pitch_b)], 'HipValley'],
-    ['hip_valley_at_corner', 'rm_archgeom_hip_valley_at_corner', [qw(rise pitch_a pitch_b corner)], 'HipValley'],
-    ['roof_surface_area', 'rm_archgeom_roof_surface_area', [qw(plan_area pitch)], ''],
-    ['gable_end_area', 'rm_archgeom_gable_end_area', [qw(span pitch)], ''],
- );
+    [ 'pitch_angle',         'rm_archgeom_pitch_angle',         [qw(rise run)],   '' ],
+    [ 'pitch_from_angle',    'rm_archgeom_pitch_from_angle',    [qw(angle)],      '' ],
+    [ 'slope_factor',        'rm_archgeom_slope_factor',        [qw(pitch)],      '' ],
+    [ 'rafter_length',       'rm_archgeom_rafter_length',       [qw(run pitch)],  '' ],
+    [ 'arc_from_chord_rise', 'rm_archgeom_arc_from_chord_rise', [qw(chord rise)], 'ArcSegment' ],
+    [   'arc_from_radius_angle', 'rm_archgeom_arc_from_radius_angle',
+        [qw(radius angle)],      'ArcSegment'
+    ],
+    [ 'polygon_props', 'rm_archgeom_polygon_props', [qw(vertices)], 'PolygonProps' ],
+    [   'polygon_volume_under_plane', 'rm_archgeom_polygon_volume_under_plane',
+        [qw(vertices z0 gx gy)],      ''
+    ],
+    [   'polygon_with_holes_props', 'rm_archgeom_polygon_with_holes_props',
+        [qw(outer holes)],          'PolygonProps'
+    ],
+    [   'curved_ramp_slopes',                'rm_archgeom_curved_ramp_slopes',
+        [qw(rise turn centre_radius width)], 'CurvedRampSlopes'
+    ],
+    [ 'resultant_slope', 'rm_archgeom_resultant_slope', [qw(running cross)], '' ],
+    [   'ramp_layout',                                   'rm_archgeom_ramp_layout',
+        [qw(total_rise max_slope max_run_rise landing)], 'RampLayout'
+    ],
+    [ 'ramp_check', 'rm_archgeom_ramp_check', [qw(rise run max_slope max_run_rise)], 'RampCheck' ],
+    [ 'hip_valley', 'rm_archgeom_hip_valley', [qw(rise pitch_a pitch_b)],            'HipValley' ],
+    [   'hip_valley_at_corner',            'rm_archgeom_hip_valley_at_corner',
+        [qw(rise pitch_a pitch_b corner)], 'HipValley'
+    ],
+    [ 'roof_surface_area', 'rm_archgeom_roof_surface_area', [qw(plan_area pitch)], '' ],
+    [ 'gable_end_area',    'rm_archgeom_gable_end_area',    [qw(span pitch)],      '' ],
+);
+
 for my $row (@functions) {
-    my ($name, $cname, $args, $result) = @{$row};
-    for my $single (0, 1) {
+    my ( $name, $cname, $args, $result ) = @{$row};
+    for my $single ( 0, 1 ) {
         my $suffix = $single ? '_f32' : q{};
         push @EXPORT_OK, $name . $suffix;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table entries.
-        *{$name . $suffix} = Math::RiceMath::ArchGeom::FFI::make($cname . $suffix, $args, $result, $single);
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table entries.
+        *{ $name . $suffix }
+            = Math::RiceMath::ArchGeom::FFI::make( $cname . $suffix, $args, $result, $single );
     }
 }
 1;

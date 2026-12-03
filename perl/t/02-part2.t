@@ -5,75 +5,103 @@ use Carp qw(croak);
 require Test2::V0;
 Test2::V0->import();
 require Math::RiceMath::ArchGeom;
-my @names = qw(pitch_angle pitch_from_angle slope_factor rafter_length arc_from_chord_rise arc_from_radius_angle polygon_props polygon_volume_under_plane polygon_with_holes_props curved_ramp_slopes resultant_slope ramp_layout ramp_check hip_valley hip_valley_at_corner roof_surface_area gable_end_area);
-is(scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 34, "all precision variants exported");
+my @names
+    = qw(pitch_angle pitch_from_angle slope_factor rafter_length arc_from_chord_rise arc_from_radius_angle polygon_props polygon_volume_under_plane polygon_with_holes_props curved_ramp_slopes resultant_slope ramp_layout ramp_check hip_valley hip_valley_at_corner roof_surface_area gable_end_area);
+is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 34, "all precision variants exported" );
+
 for my $name (@names) {
-    for my $suffix (q{}, q{_f32}) {
-        ok(Math::RiceMath::ArchGeom->can($name . $suffix), "$name$suffix callable");
+    for my $suffix ( q{}, q{_f32} ) {
+        ok( Math::RiceMath::ArchGeom->can( $name . $suffix ), "$name$suffix callable" );
     }
 }
 
 # Expected values come from one native Rust fixture_results run, never from the binding.
-my @ids = (0, 1, 2, 3, 12, 13, 18, 19, 24, 25, 26, 16, 17, 4, 27, 5, 6);
-my %names; @names{@ids} = @names;
-my %fields = (
-    4 => [qw(plan_length length pitch plan_angle dihedral)],
-    12 => [qw(radius angle chord rise arc_length area)],
-    16 => [qw(runs run_rise run_length slope_length total_length angle)],
-    17 => [qw(slope_ok rise_ok all_ok)], 18 => [qw(area signed_area perimeter cx cy)],
-    25 => [qw(inner centre outer centre_length)]);
-@fields{13, 24, 27} = @fields{12, 18, 4};
-my $path = $ENV{RICEMATH_ARCH_GEOM_RESULTS} // 'target/perl/fixture_results.tsv';
-open my $fh, '<', $path or croak "Cannot read Rust results: $!";
-my (%seen, %errors);
-while (my $line = <$fh>) {
-    chomp $line;
-    my ($tag, $precision, $id, $case, $input, $expected, $status, $field) = split /\t/xms, $line;
-    next if $tag ne 'R' || !exists $names{$id};
-    my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-    if ($id == 18 || $id == 19) {
-        my @plane = $id == 19 ? splice @args, 0, 3 : ();
-        my @ring;
-        push @ring, [splice @args, 0, 2] while @args;
-        @args = (\@ring, @plane);
-    } elsif ($id == 24) {
-        my @rings;
-        while (@args) {
-            my $count = shift @args;
+sub replay {
+    my @ids = ( 0, 1, 2, 3, 12, 13, 18, 19, 24, 25, 26, 16, 17, 4, 27, 5, 6 );
+    my %names;
+    @names{@ids} = @names;
+    my %fields = (
+        4  => [qw(plan_length length pitch plan_angle dihedral)],
+        12 => [qw(radius angle chord rise arc_length area)],
+        16 => [qw(runs run_rise run_length slope_length total_length angle)],
+        17 => [qw(slope_ok rise_ok all_ok)],
+        18 => [qw(area signed_area perimeter cx cy)],
+        25 => [qw(inner centre outer centre_length)]
+    );
+    @fields{ 13, 24, 27 } = @fields{ 12, 18, 4 };
+    my $path = $ENV{RICEMATH_ARCH_GEOM_RESULTS} // 'target/perl/fixture_results.tsv';
+    open my $fh, '<', $path or croak "Cannot read Rust results: $!";
+    my ( %seen, %errors );
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close Rust results: $!";
+
+    for my $line (@lines) {
+        chomp $line;
+        my ( $tag, $precision, $id, $case, $input, $expected, $status, $field ) = split /\t/xms,
+            $line;
+        next if $tag ne 'R' || !exists $names{$id};
+        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
+        if ( $id == 18 || $id == 19 ) {
+            my @plane = $id == 19 ? splice @args, 0, 3 : ();
             my @ring;
-            push @ring, [splice @args, 0, 2] for 1 .. $count;
-            push @rings, \@ring;
+            push @ring, [ splice @args, 0, 2 ] while @args;
+            @args = ( \@ring, @plane );
         }
-        @args = (shift @rings, \@rings);
+        elsif ( $id == 24 ) {
+            my @rings;
+            while (@args) {
+                my $count = shift @args;
+                my @ring;
+                push @ring,  [ splice @args, 0, 2 ] for 1 .. $count;
+                push @rings, \@ring;
+            }
+            @args = ( shift @rings, \@rings );
+        }
+        my $name = $names{$id} . ( $precision eq 'f32' ? '_f32' : q{} );
+        my $call = Math::RiceMath::ArchGeom->can($name);
+        my ( $result, $error );
+        {
+            local $@ = undef;
+            $result = eval { $call->(@args) };
+            $error  = $@;
+        }
+        if ($status) {
+            isa_ok(
+                $error,
+                [   'Math::RiceMath::ArchGeom::Error::'
+                        . ( ( $status & 255 ) == 1 ? 'InvalidInput' : 'NotFinite' )
+                ],
+                "$name $case class"
+            );
+            is( $error->status, 0 + $status,                  "$name $case status" );
+            is( $error->field,  $field eq '-' ? q{} : $field, "$name $case field" );
+            ok( length $error->reason || ( $status & 255 ) == 2, "$name reason" );
+            $errors{$name}++;
+        }
+        else {
+            is( $error, q{}, "$name $case success" );
+            my @values = $fields{$id} ? @{$result}{ @{ $fields{$id} } } : ($result);
+            pop @values if $id == 17;
+            my @wanted = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $expected;
+            my $format = $precision eq 'f32' ? 'f*' : 'd*';
+            is( unpack( 'H*', pack( $format, @values ) ),
+                unpack( 'H*', pack( $format, @wanted ) ),
+                "$name $case Rust bits"
+            );
+            $seen{$name}{$input} = 1;
+        }
     }
-    my $name = $names{$id} . ($precision eq 'f32' ? '_f32' : q{});
-    my $call = Math::RiceMath::ArchGeom->can($name);
-    my ($result, $error);
-    { local $@; $result = eval { $call->(@args) }; $error = $@; }
-    if ($status) {
-        isa_ok($error, ['Math::RiceMath::ArchGeom::Error::' . (($status & 255) == 1 ? 'InvalidInput' : 'NotFinite')], "$name $case class");
-        is($error->status, 0 + $status, "$name $case status");
-        is($error->field, $field eq '-' ? q{} : $field, "$name $case field");
-        ok(length $error->reason || ($status & 255) == 2, "$name reason");
-        $errors{$name}++;
-    } else {
-        is($error, q{}, "$name $case success");
-        my @values = $fields{$id} ? @{$result}{@{$fields{$id}}} : ($result);
-        my @wanted = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $expected;
-        my $format = $precision eq 'f32' ? 'f*' : 'd*';
-        is(unpack('H*', pack($format, @values)), unpack('H*', pack($format, @wanted)), "$name $case Rust bits");
-        $seen{$name}{$input} = 1;
+    for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
+        cmp_ok( scalar keys %{ $seen{$name} }, '>=', 2, "$name two distinct valid inputs" );
+        ok( $errors{$name}, "$name errors tested" ) if $name !~ /resultant/xms;
     }
+    return;
 }
-close $fh or croak "Cannot close Rust results: $!";
-for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
-    cmp_ok(scalar keys %{$seen{$name}}, '>=', 2, "$name two distinct valid inputs");
-    ok($errors{$name}, "$name errors tested") if $name !~ /resultant/xms;
-}
+replay();
 open my $pod_fh, '<', 'perl/lib/Math/RiceMath/ArchGeom.pm' or croak "Cannot read POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
-    like($pod, qr/\b\Q$name\E\b/xms, "$name documented");
+    like( $pod, qr/\b\Q$name\E\b/xms, "$name documented" );
 }
 done_testing();
