@@ -262,7 +262,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test(root: pathlib.Path) -> list[str]:
-    """R6: a clean copy passes, and each of three planted faults fails."""
+    """R6: a clean copy passes, and direct or conditional exceptions fail."""
     faults = []
     plants = [
         ("src/lib.rs", lambda t: t.replace(
@@ -270,6 +270,9 @@ def self_test(root: pathlib.Path) -> list[str]:
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn y() {}\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, allow(dead_code))]\nfn z() {}\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, expect(dead_code))]\nfn z() {}\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, expect(dead_code, reason = "x"))]\nfn z() {}\n'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "c"
@@ -299,7 +302,7 @@ def main() -> None:
     if faults:
         sys.exit(1)
     if total is None:
-        print("lint standard v1: self-test ok (3 planted faults found)")
+        print("lint standard v1: self-test ok (6 planted faults found)")
     else:
         print(f"lint standard v1: ok, {total} baseline exceptions")
 
