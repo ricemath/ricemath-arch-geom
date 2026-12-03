@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from ._errors import (
     ArchGeomError,
     InvalidInputError,
@@ -52,5 +54,5 @@ __all__ = [
     "StairLimits",
     "UnknownError",
 ]
-for _name in FUNCTIONS:
-    __all__ += [_name]
+if not TYPE_CHECKING:
+    __all__ += list(FUNCTIONS)
