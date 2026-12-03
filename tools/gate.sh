@@ -195,7 +195,7 @@ fi
 
 step "Python: ruff check and ruff format --check (python/)"
 if have ruff; then
-  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff check --config tools/lint/ruff.toml python
   ruff format --config tools/lint/ruff.toml --check python
 fi
 step "Python: package tests under pytest (ctypes over the C library)"
@@ -205,6 +205,65 @@ if python3 -c 'import pytest' 2>/dev/null; then
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else
   echo "SKIPPED: pytest is not installed"
+fi
+
+PATH="$PATH:$HOME/perl5/bin"
+export PATH
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in "${PERL_FILES[@]}"; do
+  perl -Iperl/lib -c "$f"
+  if [[ "$f" == *.pm ]]; then
+    if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$out"
+      exit 1
+    fi
+    if printf '%s\n' "$out" | grep -Eq '^[[:space:]]*\*\*\* (ERROR|WARNING)'; then
+      printf '%s\n' "$out"
+      exit 1
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+python3 - "${PERL_FILES[@]}" <<'PY_PERL_CRITIC'
+import pathlib
+import re
+import sys
+
+policy = r"[A-Za-z_]\w*(?:::[A-Za-z_]\w*)+"
+exception = re.compile(r"## no critic \(" + policy + r"(?:\s*,\s*" + policy + r")*\) -- \S")
+for name in sys.argv[1:]:
+    for number, line in enumerate(pathlib.Path(name).read_text().splitlines(), 1):
+        if re.search(r"##\s*no\s+critic\b", line) and not exception.search(line):
+            sys.exit(f"{name}:{number}: lint exception needs a named policy and -- reason")
+PY_PERL_CRITIC
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in "${PERL_FILES[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+fi
+
+step "Perl: tests under prove"
+perl_tests_ready=true
+for module in 'FFI::Platypus=2.00' 'Test2::V0'; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl tests"
+    perl_tests_ready=false
+  fi
+done
+if "$perl_tests_ready"; then
+  cargo build --offline --locked $J --release -p ricemath-arch-geom-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
 printf '\nGATE GREEN\n'

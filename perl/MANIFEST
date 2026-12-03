@@ -1,0 +1,9 @@
+Makefile.PL
+MANIFEST
+.perlcriticrc
+.perltidyrc
+lib/Math/RiceMath/ArchGeom.pm
+t/00-dist.t
+lib/Math/RiceMath/ArchGeom/FFI.pm
+lib/Math/RiceMath/ArchGeom/Error.pm
+t/02-part2.t
