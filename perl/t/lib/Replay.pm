@@ -1,8 +1,8 @@
 package Replay;
 use strict;
 use warnings;
-use Carp qw(croak);
-use Scalar::Util qw(blessed);
+use Carp                     qw(croak);
+use Scalar::Util             qw(blessed);
 use Math::RiceMath::ArchGeom ();
 
 # IDs follow the native numbered-call ABI, not the Perl export order.
@@ -16,21 +16,21 @@ my @names = qw(pitch_angle pitch_from_angle slope_factor rafter_length hip_valle
     grid_volume truncated_prism_volume);
 my %functions = map {
     $_ => {
-        f64 => Math::RiceMath::ArchGeom->can($_),
-        f32 => Math::RiceMath::ArchGeom->can( $_ . '_f32' ),
+        f64      => Math::RiceMath::ArchGeom->can($_),
+        f32      => Math::RiceMath::ArchGeom->can( $_ . '_f32' ),
         integers => $_ eq 'grid_volume' ? [0] : []
     }
 } @names;
 my %fields = (
-    hip_valley => [qw(plan_length length pitch plan_angle dihedral)],
+    hip_valley          => [qw(plan_length length pitch plan_angle dihedral)],
     arc_from_chord_rise => [qw(radius angle chord rise arc_length area)],
-    stair_layout => [qw(risers riser treads total_run angle nosing_line step_sum)],
-    stair_check => [qw(riser_ok tread_ok step_sum_ok)],
-    ramp_layout => [qw(runs run_rise run_length slope_length total_length angle)],
-    ramp_check => [qw(slope_ok rise_ok)],
-    polygon_props => [qw(area signed_area perimeter cx cy)],
-    shadow_angles => [qw(horizontal vertical facing)],
-    curved_ramp_slopes => [qw(inner centre outer centre_length)],
+    stair_layout        => [qw(risers riser treads total_run angle nosing_line step_sum)],
+    stair_check         => [qw(riser_ok tread_ok step_sum_ok)],
+    ramp_layout         => [qw(runs run_rise run_length slope_length total_length angle)],
+    ramp_check          => [qw(slope_ok rise_ok)],
+    polygon_props       => [qw(area signed_area perimeter cx cy)],
+    shadow_angles       => [qw(horizontal vertical facing)],
+    curved_ramp_slopes  => [qw(inner centre outer centre_length)],
     spiral_stair_layout =>
         [qw(risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn)]
 );
@@ -42,7 +42,7 @@ sub names { return @names; }
 sub from_bits {
     my ( $hex, $precision ) = @_;
     my $single = defined $precision && $precision eq 'f32';
-    my $width = $single ? 8 : 16;
+    my $width  = $single ? 8 : 16;
     croak 'Invalid floating-point bits' if $hex !~ /\A[0-9a-f]{$width}\z/xms;
     my $integer = unpack $single ? 'L<' : 'Q<', scalar reverse pack 'H*', $hex;
     return unpack $single ? 'f<' : 'd<', pack $single ? 'L<' : 'Q<', $integer;
@@ -68,7 +68,7 @@ sub arguments {
         croak 'Invalid integer argument' if $args[$position] != int $args[$position];
         $args[$position] = int $args[$position];
     }
-    return ( points(@args) ) if $name eq 'polygon_props';
+    return ( points(@args) )                    if $name eq 'polygon_props';
     return ( points( splice @args, 3 ), @args ) if $name eq 'polygon_volume_under_plane';
     if ( $name eq 'polygon_with_holes_props' ) {
         my @rings;
@@ -80,20 +80,22 @@ sub arguments {
         return ( shift @rings, \@rings );
     }
     if ( $name eq 'stair_check' || $name eq 'finite_overhang_shade' ) {
-        my @keys = $name eq 'stair_check'
+        my @keys
+            = $name eq 'stair_check'
             ? qw(riser_min riser_max tread_min tread_max step_sum_min step_sum_max)
             : qw(projection gap left right);
-        my %record;
-        @record{@keys} = splice @args, $name eq 'stair_check' ? 2 : 0, scalar @keys;
-        return $name eq 'stair_check' ? ( @args, \%record ) : ( \%record, @args );
+        my %structure;
+        @structure{@keys} = splice @args, $name eq 'stair_check' ? 2 : 0, scalar @keys;
+        return $name eq 'stair_check' ? ( @args, \%structure ) : ( \%structure, @args );
     }
-    return ( [ splice @args, 4 ], @args ) if $name eq 'grid_volume';
+    return ( [ splice @args, 4 ],          @args )  if $name eq 'grid_volume';
     return ( points( splice @args, 0, 6 ), \@args ) if $name eq 'truncated_prism_volume';
     return @args;
 }
 
 sub expected_status {
     my ( $name, $status, $field ) = @_;
+
     # C counts occupy arguments omitted from the numbered-call argument groups.
     return $status + 256
         if ( $name eq 'polygon_with_holes_props' && $field eq 'holes' )
@@ -107,13 +109,14 @@ sub outcome {
     {
         local $@ = undef;
         $result = eval { $functions{$name}{$precision}->( @{$args} ) };
-        $error = $@;
+        $error  = $@;
     }
     if ($error) {
         croak $error if !blessed($error) || !$error->isa('Math::RiceMath::ArchGeom::Error');
         return ( '-', $error->status, $error->field || '-' );
     }
     my @values = $fields{$name} ? @{$result}{ @{ $fields{$name} } } : ($result);
+
     # Native f32 results are widened to f64 in the R format. Compare all 64 bits.
     return ( join( q{,}, map { to_bits($_) } @values ) || '-', 0, '-' );
 }
@@ -124,16 +127,18 @@ sub check_record {
     croak 'R record must have eight columns' if @columns != 8;
     my ( $tag, $precision, $id, $label, $input, $expected, $status, $field ) = @columns;
     croak 'Invalid R tag or precision' if $tag ne 'R' || $precision !~ /\Af(?:32|64)\z/xms;
-    croak 'Invalid function id' if $id !~ /\A(?:0|[1-9][0-9]*)\z/xms || $id >= @names;
-    croak 'Invalid status' if $status !~ /\A[0-9]+\z/xms;
-    my $name = $names[$id];
-    my @args = arguments( $name, $input );
+    croak 'Invalid function id'        if $id     !~ /\A(?:0|[1-9][0-9]*)\z/xms || $id >= @names;
+    croak 'Invalid status'             if $status !~ /\A[0-9]+\z/xms;
+    my $name   = $names[$id];
+    my @args   = arguments( $name, $input );
     my @actual = outcome( $name, $precision, \@args );
     my @wanted = ( $expected, expected_status( $name, $status, $field ), $field );
+
     if ( join( q{/}, @actual ) ne join q{/}, @wanted ) {
         if ( $report->{differences} < 10 ) {
-            push @{ $report->{messages} }, "$precision $name $label: expected "
-                . join( q{/}, @wanted ) . '; got ' . join q{/}, @actual;
+            push @{ $report->{messages} },
+                "$precision $name $label: expected " . join( q{/}, @wanted ) . '; got ' . join q{/},
+                @actual;
         }
         $report->{differences}++;
     }
@@ -145,8 +150,10 @@ sub check_record {
 sub replay {
     my ($path) = @_;
     open my $fh, '<', $path or croak "Cannot read RICEMATH_ARCH_GEOM_RESULTS: $!";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close RICEMATH_ARCH_GEOM_RESULTS: $!";
     my $report = { count => 0, differences => 0, messages => [], seen => {} };
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         croak 'Unexpected record after END' if exists $report->{end};
         if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
@@ -156,7 +163,6 @@ sub replay {
             check_record( $report, $line );
         }
     }
-    close $fh or croak "Cannot close RICEMATH_ARCH_GEOM_RESULTS: $!";
     croak 'Missing END count' if !exists $report->{end};
     return $report;
 }
