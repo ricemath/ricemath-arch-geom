@@ -408,13 +408,11 @@ unsafe fn prism<T: ricemath_arch_geom::Float>(
     vertices: *const T,
     heights: *const T,
 ) -> Result<T, Error> {
-    // SAFETY: the caller supplies six vertex coordinates and three heights, all initialized.
-    unsafe {
-        volume::truncated_prism_volume(
-            &vertices.cast::<[[T; 2]; 3]>().read(),
-            heights.cast::<[T; 3]>().read(),
-        )
-    }
+    // SAFETY: the caller supplies six initialized vertex coordinates.
+    let vertices = unsafe { vertices.cast::<[[T; 2]; 3]>().read() };
+    // SAFETY: the caller supplies three initialized heights.
+    let heights = unsafe { heights.cast::<[T; 3]>().read() };
+    volume::truncated_prism_volume(&vertices, heights)
 }
 unsafe fn with_holes<T: ricemath_arch_geom::Float>(
     outer: *const T,
@@ -560,7 +558,7 @@ export!("The resultant of perpendicular running and cross slopes.", rm_archgeom_
 export!("The hip or valley geometry at a corner angle in radians.", rm_archgeom_hip_valley_at_corner, rm_archgeom_hip_valley_at_corner_f32, (rise: val, pitch_a: val, pitch_b: val, corner: val, out: out_hip), put(out, roof::hip_valley_at_corner(rise, pitch_a, pitch_b, corner)));
 export!("Shaded window fraction for a finite overhang.", rm_archgeom_finite_overhang_shade, rm_archgeom_finite_overhang_shade_f32, (overhang: overhang, width: val, height: val, vertical_angle: val, horizontal_angle: val, out: out), put(out, shade::finite_overhang_shade(&shade::FiniteOverhang::from(overhang.read()), width, height, vertical_angle, horizontal_angle)));
 export!("A spiral stair layout in length units and radians.", rm_archgeom_spiral_stair_layout, rm_archgeom_spiral_stair_layout_f32, (total_rise: val, max_riser: val, turn: val, walkline_radius: val, out: out_spiral), put(out, stair::spiral_stair_layout(total_rise, max_riser, turn, walkline_radius)));
-export!("Signed grid volume; heights holds heights_len row-major numbers, with columns per row.", rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, (heights: arr, heights_len: len, columns: len, dx: val, dy: val, datum: val, out: out), put(out, volume::grid_volume(slice(heights, heights_len), columns, dx, dy, datum)));
+export!("Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row.", rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, (heights: arr, heights_len: len, columns: len, dx: val, dy: val, datum: val, out: out), put(out, volume::grid_volume(slice(heights, heights_len), columns, dx, dy, datum)));
 export!("Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers.", rm_archgeom_truncated_prism_volume, rm_archgeom_truncated_prism_volume_f32, (vertices: arr, heights: arr, out: out), put(out, prism(vertices, heights)));
 
 #[cfg(test)]
