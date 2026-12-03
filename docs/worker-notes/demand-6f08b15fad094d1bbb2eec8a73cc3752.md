@@ -4,3 +4,5 @@ I will add failing documentation and distribution tests before completing their 
 I will run focused Perl checks and the project gate, and record any constraints here.
 Added documentation and temporary-distribution tests first; next I will confirm their base failures and write the example and complete API guide.
 Wrote five-module example with typed error handling and the complete 64-name API guide; distribution packaging is isolated in a temporary directory.
+Both new tests failed before their inputs existed. Lint passed; corrected a zero projection rejected by the core, then copied output from the successful example run.
+Focused tests passed (82 assertions, about 2 seconds); changing the first documented output line failed with the exact line number, and the original document was restored. Starting the full gate.

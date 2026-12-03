@@ -12,7 +12,7 @@ printf "Polygon area: %.3f; perimeter: %.3f\n", $polygon->{area}, $polygon->{per
 my $stairs = stair_layout( 10, 2, 3 );
 printf "Stair risers: %d; riser: %.3f\n",        $stairs->{risers}, $stairs->{riser};
 printf "Average end area volume: %.3f\n",        average_end_area_volume( 2, 4, 3 );
-printf "Overhang shaded fraction (f32): %.3f\n", overhang_shade_f32( 0, 0, 2, 0.5 );
+printf "Overhang shaded fraction (f32): %.3f\n", overhang_shade_f32( 1, 0, 2, 0.5 );
 
 my $error;
 {
