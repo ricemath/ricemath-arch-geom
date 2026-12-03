@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from . import _native
 from ._errors import check
+from ._native import _floats, _struct
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
@@ -49,46 +50,32 @@ _STRUCTS = dict(_native.STRUCTS) | {
         ("risers", "u"),
         ("riser", "d"),
         ("treads", "u"),
-        ("total_run", "d"),
-        ("angle", "d"),
-        ("nosing_line", "d"),
-        ("step_sum", "d"),
+        *_floats("total_run", "angle", "nosing_line", "step_sum"),
     ),
-    "stair_check_result": (
-        ("riser_ok", "i"),
-        ("tread_ok", "i"),
-        ("step_sum_ok", "i"),
-        ("all_ok", "i"),
+    "stair_check_result": tuple(
+        (f, "i") for f in ("riser_ok", "tread_ok", "step_sum_ok", "all_ok")
     ),
     "spiral_stair_layout_result": (
         ("risers", "u"),
         ("riser", "d"),
         ("treads", "u"),
-        ("tread_angle", "d"),
-        ("walkline_tread", "d"),
-        ("walkline_angle", "d"),
-        ("rise_per_turn", "d"),
+        *_floats("tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"),
     ),
-    "stair_limits": (
-        ("riser_min", "d"),
-        ("riser_max", "d"),
-        ("tread_min", "d"),
-        ("tread_max", "d"),
-        ("step_sum_min", "d"),
-        ("step_sum_max", "d"),
+    "stair_limits": _floats(
+        "riser_min",
+        "riser_max",
+        "tread_min",
+        "tread_max",
+        "step_sum_min",
+        "step_sum_max",
     ),
-    "finite_overhang": (("projection", "d"), ("gap", "d"), ("left", "d"), ("right", "d")),
+    "finite_overhang": _floats("projection", "gap", "left", "right"),
 }
+_native.STRUCTS.update(_STRUCTS)
 _CTYPES = {}
-for _kind, _fields in _STRUCTS.items():
+for _kind in _STRUCTS:
     for _single in (False, True):
-        _scalar = ctypes.c_float if _single else ctypes.c_double
-        _types = {"d": _scalar, "u": ctypes.c_uint32, "i": ctypes.c_int32}
-        _CTYPES[_kind, _single] = type(
-            _kind,
-            (ctypes.Structure,),
-            {"_fields_": [(f, _types[k]) for f, k in _fields]},
-        )
+        _CTYPES[_kind, _single] = _struct(_kind, single=_single)
 ShadowAngles = _dataclass("ShadowAngles", _STRUCTS["shadow_angles_result"])
 StairLayout = _dataclass("StairLayout", _STRUCTS["stair_layout_result"])
 StairCheck = _dataclass("StairCheck", _STRUCTS["stair_check_result"])
@@ -104,38 +91,25 @@ _RESULTS.update(
     },
 )
 
-PART2 = (
-    ("shadow_angles", ("altitude", "azimuth", "wall_azimuth"), "Geometry for shadow angles."),
-    (
-        "overhang_shade",
-        ("projection", "gap", "height", "vertical_angle"),
-        "Geometry for overhang shade.",
-    ),
-    (
-        "overhang_projection",
-        ("gap", "height", "vertical_angle", "fraction"),
-        "Geometry for overhang projection.",
-    ),
-    ("fin_shade", ("projection", "gap", "width", "horizontal_angle"), "Geometry for fin shade."),
-    (
-        "finite_overhang_shade",
-        ("overhang", "width", "height", "vertical_angle", "horizontal_angle"),
-        "Geometry for finite overhang shade.",
-    ),
-    ("stair_layout", ("total_rise", "max_riser", "tread"), "Geometry for stair layout."),
-    ("stair_check", ("riser", "tread", "limits"), "Geometry for stair check."),
-    (
-        "spiral_stair_layout",
-        ("total_rise", "max_riser", "turn", "walkline_radius"),
-        "Geometry for spiral stair layout.",
-    ),
-    ("prismoidal_volume", ("a1", "am", "a2", "length"), "Geometry for prismoidal volume."),
-    ("average_end_area_volume", ("a1", "a2", "length"), "Geometry for average end area volume."),
-    ("frustum_volume", ("a1", "a2", "height"), "Geometry for frustum volume."),
-    ("cone_frustum_volume", ("r1", "r2", "height"), "Geometry for cone frustum volume."),
-    ("spherical_cap_volume", ("radius", "height"), "Geometry for spherical cap volume."),
-    ("grid_volume", ("heights", "columns", "dx", "dy", "datum"), "Geometry for grid volume."),
-    ("truncated_prism_volume", ("vertices", "heights"), "Geometry for truncated prism volume."),
+PART2 = tuple(
+    (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
+    for name, params in (
+        ("shadow_angles", "altitude azimuth wall_azimuth"),
+        ("overhang_shade", "projection gap height vertical_angle"),
+        ("overhang_projection", "gap height vertical_angle fraction"),
+        ("fin_shade", "projection gap width horizontal_angle"),
+        ("finite_overhang_shade", "overhang width height vertical_angle horizontal_angle"),
+        ("stair_layout", "total_rise max_riser tread"),
+        ("stair_check", "riser tread limits"),
+        ("spiral_stair_layout", "total_rise max_riser turn walkline_radius"),
+        ("prismoidal_volume", "a1 am a2 length"),
+        ("average_end_area_volume", "a1 a2 length"),
+        ("frustum_volume", "a1 a2 height"),
+        ("cone_frustum_volume", "r1 r2 height"),
+        ("spherical_cap_volume", "radius height"),
+        ("grid_volume", "heights columns dx dy datum"),
+        ("truncated_prism_volume", "vertices heights"),
+    )
 )
 
 # Public function name and the parameter names in C order.

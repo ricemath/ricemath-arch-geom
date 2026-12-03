@@ -5,59 +5,25 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
-import os
 import struct
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_arch_geom as ag
-from ricemath_arch_geom import _native
+from ricemath_arch_geom import _functions, _native
+from test_part1 import RESULTS, decode, require
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 MIN_INPUTS = 2
-NAMES = dict(
+NAMES: dict[int, str] = dict(
     zip(
         (20, 21, 22, 23, 28, 14, 15, 29, 7, 8, 9, 10, 11, 30, 31),
-        (
-            "shadow_angles",
-            "overhang_shade",
-            "overhang_projection",
-            "fin_shade",
-            "finite_overhang_shade",
-            "stair_layout",
-            "stair_check",
-            "spiral_stair_layout",
-            "prismoidal_volume",
-            "average_end_area_volume",
-            "frustum_volume",
-            "cone_frustum_volume",
-            "spherical_cap_volume",
-            "grid_volume",
-            "truncated_prism_volume",
-        ),
+        (row[0] for row in _functions.PART2),
         strict=True,
     ),
 )
-RESULTS = Path(
-    os.environ.get(
-        "RICEMATH_ARCH_GEOM_RESULTS",
-        Path(__file__).resolve().parents[2] / "target/python/fixture_results.tsv",
-    ),
-)
-
-
-def require(condition: object) -> None:
-    """Fail when a binding contract differs from native behavior."""
-    if not condition:
-        pytest.fail("binding contract mismatch")
-
-
-def decode(text: str) -> list[float]:
-    """Decode hexadecimal f64 words emitted by the Rust core runner."""
-    return [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
 
 
 def arguments(name: str, values: list[float]) -> Sequence[object]:
@@ -88,7 +54,11 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
     result = getattr(ag, name + ("_f32" if precision == "f32" else ""))(
         *arguments(name, decode(encoded)),
     )
-    values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+    values = (
+        dataclasses.astuple(result)
+        if dataclasses.is_dataclass(result) and not isinstance(result, type)
+        else (result,)
+    )
     wanted = decode(expected)
     if name == "stair_check":
         wanted.append(float(all(wanted)))
