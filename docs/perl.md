@@ -175,9 +175,14 @@ arbitrary stair inputs illustrate geometry, not recommended design limits.
 #!/usr/bin/env perl
 use strict;
 use warnings;
-use Carp                     qw(croak);
-use Math::RiceMath::ArchGeom qw(
-    rafter_length polygon_props stair_layout average_end_area_volume overhang_shade_f32
+use Carp qw(croak);
+
+# Load at runtime so perl -c works without the optional FFI dependency.
+require Math::RiceMath::ArchGeom;
+Math::RiceMath::ArchGeom->import(
+    qw(
+        rafter_length polygon_props stair_layout average_end_area_volume overhang_shade_f32
+    )
 );
 
 printf "Rafter length: %.3f\n", rafter_length( 4, 0.75 );

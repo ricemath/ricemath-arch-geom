@@ -20,6 +20,21 @@ sub read_text {
 my $root   = "$RealBin/../..";
 my $doc    = read_text("$root/docs/perl.md");
 my $script = read_text("$root/perl/examples/example.pl");
+# A syntax check must not load FFI, even when the dependency is unavailable.
+my $syntax_guard = <<'PERL';
+BEGIN {
+    unshift @INC, sub {
+        die "FFI loaded during syntax check\n" if $_[1] eq 'FFI/Platypus.pm';
+        return;
+    };
+}
+PERL
+open my $syntax_pipe, '-|', $^X, "-I$root/perl/lib", '-c', '-e', $syntax_guard . $script
+    or croak "Cannot check example syntax: $!";
+my $syntax_output = do { local $/ = undef; <$syntax_pipe> };
+ok( close($syntax_pipe), 'example syntax check does not load optional FFI dependency' )
+    or diag( $syntax_output // q{} );
+
 my ($code) = $doc =~ /^```perl\n(.*?)^```/xms;
 is( $code, $script, 'documented Perl block equals example script' );
 my $marker = '<!-- expected output of perl/examples/example.pl -->';
