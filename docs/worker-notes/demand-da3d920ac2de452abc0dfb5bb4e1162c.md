@@ -7,3 +7,4 @@ Added initial missing-function tests before implementation; now extending the fa
 Added all 15 bindings, their precision twins, structured inputs/results, and four missing C exports with smoke checks.
 The C additions expose a stale assertion in forbidden wasm/src/lib.rs: it assumes four functions have no C export. I will finish authorized checks and report this scope blocker.
 Python suite passed: 1915 tests in 3.33 s. C smoke passed: 322 checks. Resolving strict ruff details while the full gate runs.
+Strict Python lint and formatting now pass. The initial gate found two C lint issues, both fixed; rerunning gate.
