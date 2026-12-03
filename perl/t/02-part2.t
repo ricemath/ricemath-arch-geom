@@ -80,21 +80,16 @@ sub replay {
             $error  = $@;
         }
         if ($status) {
-            isa_ok(
-                $error,
-                [   'Math::RiceMath::ArchGeom::Error::'
-                        . ( ( $status & 255 ) == 1 ? 'InvalidInput' : 'NotFinite' )
+            my $kind = ( $status & 255 ) == 1 ? 'InvalidInput' : 'NotFinite';
+            isa_ok( $error, [ 'Math::RiceMath::ArchGeom::Error::' . $kind ] );
+            is( [ $error->status, $error->kind, $error->field, $error->position, $error->expected ],
+                [   0 + $status,
+                    $status & 255,
+                    $field eq '-' ? q{} : $field,
+                    $status >= 256 ? int( $status / 256 ) - 1 : undef, undef
                 ],
-                "$name $case class"
+                "$name C details"
             );
-            is( $error->status, 0 + $status,   "$name $case status" );
-            is( $error->kind,   $status & 255, "$name kind" );
-            is( $error->position,
-                $status >= 256 ? int( $status / 256 ) - 1 : undef,
-                "$name position"
-            );
-            is( $error->expected, undef,                        "$name absent numeric field" );
-            is( $error->field,    $field eq '-' ? q{} : $field, "$name $case field" );
             ok( length $error->reason || ( $status & 255 ) == 2, "$name reason" );
             $errors{$name}++;
         }
@@ -121,7 +116,8 @@ replay();
 open my $pod_fh, '<', 'perl/lib/Math/RiceMath/ArchGeom.pm' or croak "Cannot read POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
-($pod) = $pod =~ /__END__(.*)/xms;
+($pod) = $pod =~ /
+__END__(.*)/xms;
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
     like( $pod, qr/\b\Q$name\E\b/xms, "$name documented" );
 }
