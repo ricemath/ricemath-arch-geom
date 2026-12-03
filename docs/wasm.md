@@ -5,7 +5,7 @@
 | Part | Status |
 |---|---|
 | 1: module and numbered calls | Implemented |
-| 2: JavaScript wrapper | Pending |
+| 2: JavaScript wrapper | done |
 | 3: gate, types and fixture replay | Pending |
 | 4: wrapper document and example | Pending |
 
@@ -66,3 +66,157 @@ Call `args(count)`, refresh the memory view, fill every slot, then call either p
 The detail record is the C library's 208-byte layout, shared by both precisions: code i32 at 0; set u32 at 4; expected/found/index u64 at 8/16/24; expected_value/found_value f64 at 32/40; field C UTF-8 char[32] at 48; reason C UTF-8 char[128] at 80. Success zeroes the entire record. Current errors have set=0 and zero numeric fields; core field/reason text is retained. Codes use C argument positions, including vertices_len at polygon position 1 and limits at stair_check position 2. For appended functions, positions follow their Rust parameters, grouping each struct or slice as one parameter.
 
 Storage belongs to the instance; do not free, resize, or write result/detail/string storage. Argument storage remains valid until the next `args`; results until the next allocation/call; detail until the next allocation/call. Refresh all memory views after an export that may allocate, since memory growth detaches old views. Strings are static, null-terminated UTF-8. Use one call at a time per instance. Native state is thread-local. Numbers 0–23 preserve C export order; 24–31 append core-only functions by module order because they have no root re-export yet. The crate requires std for its buffers; the geometry core remains allocation-free.
+## JavaScript wrapper
+
+`wasm/js/arch-geom.js` is an ES module for Node 22 and browsers. It exports
+`STATUS` (frozen C kinds and `BAD_CALL: 100`), `ArchGeomError`, and `load(source)`.
+The private package has no dependencies. The adjacent declarations are hand-written.
+`load` accepts an `ArrayBuffer`, a typed array view (respecting its offset and length),
+or a compiled `WebAssembly.Module`. It performs no I/O. Supply the bytes yourself.
+It returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
+`exports` exposes the raw instance exports; `functionNames` is a frozen list from the module.
+
+Both precision objects provide `call(name, args)`, returning copied numeric slots.
+Names are the snake_case names in the ABI table; numbers are discovered from the module.
+Unknown names throw status 100 before any module call. Named members below take positional
+arguments in ABI order. A packed tail is one array argument: flat coordinate pairs for
+vertices, count-prefixed ring records for holes, or row-major grid heights. For example,
+`polygonVolumeUnderPlane(z0, gx, gy, vertices)` and `gridVolume(columns, dx, dy, datum, heights)`.
+Named scalar results are numbers; struct results are frozen objects with the Rust field
+names listed above. Counts remain numbers; flags become booleans. No geometry is computed
+in JavaScript. Memory views are created after exports return, including after memory grows.
+
+| Member | Module function |
+|---|---|
+| `pitchAngle` | `pitch_angle` |
+| `pitchFromAngle` | `pitch_from_angle` |
+| `slopeFactor` | `slope_factor` |
+| `rafterLength` | `rafter_length` |
+| `hipValley` | `hip_valley` |
+| `roofSurfaceArea` | `roof_surface_area` |
+| `gableEndArea` | `gable_end_area` |
+| `prismoidalVolume` | `prismoidal_volume` |
+| `averageEndAreaVolume` | `average_end_area_volume` |
+| `frustumVolume` | `frustum_volume` |
+| `coneFrustumVolume` | `cone_frustum_volume` |
+| `sphericalCapVolume` | `spherical_cap_volume` |
+| `arcFromChordRise` | `arc_from_chord_rise` |
+| `arcFromRadiusAngle` | `arc_from_radius_angle` |
+| `stairLayout` | `stair_layout` |
+| `stairCheck` | `stair_check` |
+| `rampLayout` | `ramp_layout` |
+| `rampCheck` | `ramp_check` |
+| `polygonProps` | `polygon_props` |
+| `polygonVolumeUnderPlane` | `polygon_volume_under_plane` |
+| `shadowAngles` | `shadow_angles` |
+| `overhangShade` | `overhang_shade` |
+| `overhangProjection` | `overhang_projection` |
+| `finShade` | `fin_shade` |
+| `polygonWithHolesProps` | `polygon_with_holes_props` |
+| `curvedRampSlopes` | `curved_ramp_slopes` |
+| `resultantSlope` | `resultant_slope` |
+| `hipValleyAtCorner` | `hip_valley_at_corner` |
+| `finiteOverhangShade` | `finite_overhang_shade` |
+| `spiralStairLayout` | `spiral_stair_layout` |
+| `gridVolume` | `grid_volume` |
+| `truncatedPrismVolume` | `truncated_prism_volume` |
+
+`ArchGeomError extends Error` provides `status` (the full C code, including argument
+position), `code` (the module status name, such as `invalid_input`), `input` (the detail
+field), and `reason` (the detail reason). Wrapper argument errors use `bad_call`, status
+100, and an empty input. Detail strings and results are copied before another call.
+Direct mutation through `exports` follows the ABI storage rules above.
+
+```js
+import { load, ArchGeomError } from "./wasm/js/arch-geom.js";
+// bytes is an ArrayBuffer or typed array supplied by the application.
+const m = await load(bytes);
+console.log(m.f64.rafterLength(4, 0.5));
+console.log(m.f32.stairLayout(3, 0.2, 0.3));
+try { m.f64.pitchAngle(1, 0); }
+catch (error) {
+  if (!(error instanceof ArchGeomError)) throw error;
+  console.log(error.status, error.code, error.input, error.reason);
+}
+```
+
+### Verification
+
+Build once from the repository root:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-arch-geom-wasm --target wasm32-unknown-unknown
+```
+
+Given the built module, the following Node checks prove named values, structured errors,
+and declaration parity. Each check is bounded to a few calls and runs in under a minute.
+They also cover both precisions, offset views, module inputs, packed tails, frozen results,
+and reuse after memory growth. The raw call provides the core values for comparison.
+
+```sh
+node --input-type=module <<'JS'
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { load, STATUS, ArchGeomError } from "./wasm/js/arch-geom.js";
+const bytes = readFileSync("target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm");
+const m = await load(bytes);
+assert.deepEqual(Object.keys(m), ["version", "exports", "functionNames", "f64", "f32"]);
+assert(Object.isFrozen(STATUS));
+for (const f of [m.f64, m.f32]) {
+  assert.equal(f.rafterLength(4, 0.5), f.call("rafter_length", [4, 0.5])[0]);
+  const stair = f.stairLayout(3, 0.2, 0.3);
+  assert.deepEqual(Object.values(stair), f.call("stair_layout", [3, 0.2, 0.3]));
+  assert(Object.isFrozen(stair));
+  assert.equal(typeof f.rampCheck(1, 10, 0.2, 2).slope_ok, "boolean");
+  const vertices = new Float64Array([0, 0, 2, 0, 0, 2]);
+  assert.deepEqual(Object.values(f.polygonProps(vertices)), f.call("polygon_props", [...vertices]));
+  assert.throws(() => f.pitchAngle(1, 0), e => e instanceof ArchGeomError &&
+    e.status === 513 && e.code === "invalid_input" && e.input === "run" && e.reason.length > 0);
+  assert.throws(() => f.call("missing", []), e => e instanceof ArchGeomError && e.status === STATUS.BAD_CALL);
+  assert.throws(() => f.call("pitch_angle", []), e => e instanceof ArchGeomError && e.code === "bad_call");
+  const before = f.rafterLength(4, 0.5);
+  m.exports.memory.grow(1);
+  assert.equal(f.rafterLength(4, 0.5), before);
+}
+const cases = [
+  [1, 2], [0.4], [0.5], [4, 0.5],
+  [2, 0.5, 0.7], [10, 0.5], [4, 0.5], [2, 3, 4, 5],
+  [2, 4, 5], [2, 4, 5], [1, 2, 3], [2, 1],
+  [4, 1], [3, 1], [3, 0.2, 0.3], [0.2, 0.3, 0.1, 0.3, 0.2, 0.4, 0.5, 0.9],
+  [1, 0.1, 0.5, 1], [1, 10, 0.2, 2], [[0, 0, 2, 0, 0, 2]], [1, 0.1, 0.2, [0, 0, 2, 0, 0, 2]],
+  [0.6, 0.2, 0], [1, 0, 2, 0.5], [0, 2, 0.5, 0.5], [1, 0, 2, 0.5],
+  [[3, 0, 0, 2, 0, 0, 2]], [1, 1, 3, 1], [0.1, 0.2], [2, 0.5, 0.7, 1.5],
+  [1, 0, 1, 1, 2, 2, 0.5, 0.2], [3, 0.2, 4, 1], [2, 1, 1, 0, [1, 2, 3, 4]], [0, 0, 2, 0, 0, 2, 1, 2, 3],
+];
+for (const f of [m.f64, m.f32]) for (const [i, name] of m.functionNames.entries()) {
+  const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+  const result = f[member](...cases[i]);
+  const values = typeof result === "number" ? [result] : Object.values(result).map(Number);
+  assert.deepEqual(values, f.call(name, cases[i].flat()));
+  if (typeof result === "object") assert(Object.isFrozen(result));
+}
+let calls = 0;
+const instantiate = WebAssembly.instantiate;
+WebAssembly.instantiate = async module => ({ exports: Object.fromEntries(Object.entries((await instantiate(module)).exports)
+  .map(([name, value]) => [name, typeof value === "function" ? (...args) => { calls++; return value(...args); } : value])) });
+let observed;
+try { observed = await load(bytes); } finally { WebAssembly.instantiate = instantiate; }
+const initialCalls = calls;
+assert.throws(() => observed.f64.call("missing", []), ArchGeomError);
+assert.equal(calls, initialCalls);
+const declarations = readFileSync("wasm/js/arch-geom.d.ts", "utf8");
+const body = declarations.match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
+const members = [...body.matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
+assert.deepEqual(members, Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32).sort(), members);
+const module = await WebAssembly.compile(bytes);
+for (const source of [module, bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)]) {
+  assert.equal((await load(source)).version, m.version);
+}
+console.log(m.f64.rafterLength(4, 0.5), JSON.stringify(m.f32.stairLayout(3, 0.2, 0.3)));
+console.log("PASS: 32 members in both precisions, errors, declarations, sources, memory growth, unknown name without exports");
+JS
+```
+
+Given the current checkout, run `nice -n 10 tools/gate.sh`; success requires exit 0
+and the final line `GATE GREEN`. Gate integration of wrapper fixture replay remains part 3.
