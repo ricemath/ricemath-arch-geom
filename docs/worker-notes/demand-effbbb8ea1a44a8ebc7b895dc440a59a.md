@@ -6,3 +6,4 @@ CodeGraph has zero indexed symbols, so its required initial query returned no so
 The configured Go linter returned zero issues, but ignored errors remain in the listed tests; I will check them explicitly and inspect lint availability.
 Grouped adjacent Go parameters of identical type and checked four ignored errors in polygon/shade properties; arithmetic expressions are unchanged.
 Go vet and the explicitly selected four task linters pass. Focused Go tests are running; the baseline stays unchanged because all listed counts are already zero.
+Focused Go package tests pass (0.425 s); the first all-package run lacked the C archive, which the gate has now built. Rust clippy and lint baseline checks pass.
