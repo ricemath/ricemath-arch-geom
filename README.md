@@ -125,7 +125,6 @@ stateless codes and an optional caller-owned error detail struct.
 It uses `unsafe` only at the C boundary and is not published; see [docs/c-api.md](docs/c-api.md).
 
 A pure Go port of every function is in `go/` (package `archgeom`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
 The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## JavaScript and WebAssembly
