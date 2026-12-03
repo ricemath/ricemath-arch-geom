@@ -46,78 +46,73 @@ sub ring {
 sub record_arg {
     my ( $value, $name, $single ) = @_;
     croak "$name must be a hash reference" if ref $value ne 'HASH';
-    my $class  = __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' );
-    my $record = $class->new();
+    my $class = __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' );
+    my $item  = $class->new();
     for my $field ( @{ $FIELDS{$name} } ) {
         croak "missing $name field $field" if !exists $value->{$field};
-        $record->$field( $value->{$field} );
+        $item->$field( $value->{$field} );
     }
-    return $record;
+    return $item;
+}
+
+sub array_arg {
+    my ( $name, $value, $single, $keep ) = @_;
+    if ( $name eq 'triangle' ) {
+        croak 'vertices must contain three pairs' if ref $value ne 'ARRAY' || @{$value} != 3;
+        my ($pointer) = ring( $value, $single, $keep );
+        return $pointer;
+    }
+    croak 'heights must be an array reference' if ref $value ne 'ARRAY';
+    croak 'heights must contain three values'  if $name eq 'elevations' && @{$value} != 3;
+    push @{$keep}, pack( $single ? 'f*' : 'd*', @{$value}, 0 );
+    my ($pointer) = scalar_to_buffer( $keep->[-1] );
+    return ( $pointer, scalar @{$value} ) if $name eq 'heights';
+    return $pointer;
+}
+
+sub marshal {
+    my ( $name, $value, $single, $keep ) = @_;
+    return ring( $value, $single, $keep ) if $name eq 'vertices' || $name eq 'outer';
+    return record_arg( $value, 'StairLimits',    $single ) if $name eq 'limits';
+    return record_arg( $value, 'FiniteOverhang', $single ) if $name eq 'overhang';
+    return array_arg( $name, $value, $single, $keep )
+        if $name =~ /\A(?:heights|elevations|triangle)\z/xms;
+    if ( $name eq 'columns' ) {
+        croak 'columns must be a nonnegative integer'
+            if !defined $value || $value !~ /\A[0-9]+\z/xms;
+    }
+    return $value                            if $name ne 'holes';
+    croak 'holes must be an array reference' if ref $value ne 'ARRAY';
+    my ( @pointers, @lengths );
+    for my $hole ( @{$value} ) {
+        my ( $pointer, $length ) = ring( $hole, $single, $keep );
+        push @pointers, $pointer;
+        push @lengths,  $length;
+    }
+    return ( \@pointers, \@lengths, scalar @{$value} );
 }
 
 sub arguments {
     my ( $names, $values, $single, $keep ) = @_;
     croak 'wrong number of arguments' if @{$names} != @{$values};
-    my @args;
-    for my $name ( @{$names} ) {
-        my $value = shift @{$values};
-        if ( $name eq 'vertices' || $name eq 'outer' ) {
-            push @args, ring( $value, $single, $keep );
-        }
-        elsif ( $name eq 'limits' || $name eq 'overhang' ) {
-            push @args,
-                record_arg( $value, $name eq 'limits' ? 'StairLimits' : 'FiniteOverhang', $single );
-        }
-        elsif ( $name eq 'columns' ) {
-            croak 'columns must be a nonnegative integer'
-                if !defined $value || $value !~ /\A[0-9]+\z/xms;
-            push @args, $value;
-        }
-        elsif ( $name eq 'triangle' ) {
-            croak 'vertices must contain three pairs' if ref $value ne 'ARRAY' || @{$value} != 3;
-            my ($pointer) = ring( $value, $single, $keep );
-            push @args, $pointer;
-        }
-        elsif ( $name eq 'heights' || $name eq 'elevations' ) {
-            croak 'heights must be an array reference' if ref $value ne 'ARRAY';
-            croak 'heights must contain three values'  if $name eq 'elevations' && @{$value} != 3;
-            push @{$keep}, pack( $single ? 'f*' : 'd*', @{$value}, 0 );
-            my ($pointer) = scalar_to_buffer( $keep->[-1] );
-            push @args, $pointer;
-            push @args, scalar @{$value} if $name eq 'heights';
-        }
-        elsif ( $name eq 'holes' ) {
-            croak 'holes must be an array reference' if ref $value ne 'ARRAY';
-            my ( @pointers, @lengths );
-            for my $hole ( @{$value} ) {
-                my ( $pointer, $length ) = ring( $hole, $single, $keep );
-                push @pointers, $pointer;
-                push @lengths,  $length;
-            }
-            push @args, \@pointers, \@lengths, scalar @{$value};
-        }
-        else { push @args, $value; }
-    }
-    return @args;
+    return map { marshal( $_, shift @{$values}, $single, $keep ) } @{$names};
+}
+
+sub arg_types {
+    my ( $name, $scalar, $single ) = @_;
+    return 'size_t'               if $name eq 'columns';
+    return ( 'opaque', 'size_t' ) if $name eq 'heights'  || $name eq 'vertices' || $name eq 'outer';
+    return 'opaque'               if $name eq 'triangle' || $name eq 'elevations';
+    return ( 'opaque[]', 'size_t[]', 'size_t' ) if $name eq 'holes';
+    return $scalar                              if $name ne 'limits' && $name ne 'overhang';
+    my $class = $name eq 'limits' ? 'StairLimits' : 'FiniteOverhang';
+    return 'record(' . __PACKAGE__ . '::' . $class . ( $single ? '32' : '64' ) . ')*';
 }
 
 sub make {
     my ( $cname, $names, $result, $single ) = @_;
-    my $scalar = $single ? 'float' : 'double';
-    my @types;
-    for my $name ( @{$names} ) {
-        push @types,
-              $name eq 'columns'                           ? 'size_t'
-            : $name eq 'heights'                           ? ( 'opaque', 'size_t' )
-            : $name eq 'triangle' || $name eq 'elevations' ? 'opaque'
-            : $name eq 'limits' || $name eq 'overhang'     ? 'record('
-            . __PACKAGE__ . '::'
-            . ( $name eq 'limits' ? 'StairLimits' : 'FiniteOverhang' )
-            . ( $single           ? '32'          : '64' ) . ')*'
-            : $name eq 'holes'                        ? ( 'opaque[]', 'size_t[]', 'size_t' )
-            : $name eq 'vertices' || $name eq 'outer' ? ( 'opaque', 'size_t' )
-            :                                           $scalar;
-    }
+    my $scalar       = $single ? 'float' : 'double';
+    my @types        = map { arg_types( $_, $scalar, $single ) } @{$names};
     my $class        = __PACKAGE__ . '::' . $result . ( $single ? '32' : '64' );
     my $detail_class = __PACKAGE__ . '::Detail';
     my $function;
