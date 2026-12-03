@@ -106,12 +106,16 @@ sub make {
     };
 }
 
-sub record {
+sub register_layout {
     my ( $class, @layout ) = @_;
 
     # Only fixed package names and ABI layouts below reach this registration.
-    eval 'package ' . $class . '; FFI::Platypus::Record::record_layout_1($records, @layout); 1;'   ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The record API uses the calling package.
-        or croak $@;
+    my $ok
+        = eval 'package '
+        . $class
+        . '; FFI::Platypus::Record::record_layout_1($records, @layout); 1;'    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The record API uses the calling package.
+        ;
+    croak $@ if !$ok;
     return;
 }
 use FFI::Platypus::Record ();
@@ -124,7 +128,7 @@ my %layouts = (
     RampCheck        => 'slope_ok rise_ok all_ok'
 );
 for my $name ( sort keys %layouts ) {
-    $FIELDS{$name} = [ split / /xms, $layouts{$name} ];
+    $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
     for my $single ( 0, 1 ) {
         my @layout = map {
             (     $name eq 'RampCheck' ? 'sint32'
@@ -133,10 +137,10 @@ for my $name ( sort keys %layouts ) {
                 :                        'double'
             ) => $_
         } @{ $FIELDS{$name} };
-        record( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
+        register_layout( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
     }
 }
-record(
+register_layout(
     __PACKAGE__ . '::Detail',
     'sint32'      => 'code',
     'uint32'      => 'set',
