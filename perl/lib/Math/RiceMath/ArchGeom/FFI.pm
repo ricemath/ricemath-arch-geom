@@ -8,8 +8,7 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::ArchGeom::Error;
 my $ffi;
-my $records;
-END { undef $ffi; undef $records; }
+END { undef $ffi; }
 our %FIELDS;
 
 sub library {
@@ -26,11 +25,8 @@ sub library {
                 . "; repository default=$default" },
             'Math::RiceMath::ArchGeom::Error::LibraryNotFound';
     }
-    my $loaded = FFI::Platypus->new( api => 2 );
-    $loaded->lib($path);
-    $records = $loaded;
+    $ffi = FFI::Platypus->new( api => 2, lib => [$path] );
     initialize_layouts();
-    $ffi = $loaded;
     return $ffi;
 }
 
@@ -110,7 +106,7 @@ sub make {
 
 sub register_layout {
     my ( $class, @layout ) = @_;
-    my $layout_ffi = $records;
+    my $layout_ffi = $ffi;
 
     # Only fixed package names and ABI layouts below reach this registration.
     my $ok = eval 'package '    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The record API uses the calling package.

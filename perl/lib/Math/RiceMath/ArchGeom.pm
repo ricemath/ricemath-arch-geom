@@ -46,10 +46,9 @@ Math::RiceMath::ArchGeom - Architectural geometry through the RiceMath C library
 
 Import names explicitly with C<use Math::RiceMath::ArchGeom qw(pitch_angle)>.
 Angles are radians; lengths share a unit. Each _f32 twin uses single precision.
-Results are scalars or hash references with C field names. Vertices are arrays
-of [x, y] pairs; holes is an array of rings. Callers supply all limits.
-The loader uses RICEMATH_ARCH_GEOM_LIB, else the repository target/release
-shared library (.so, or .dylib on macOS).
+Results are scalars or hashes with C field names. Vertices contain [x, y]
+pairs; holes contains rings. Callers supply limits. RICEMATH_ARCH_GEOM_LIB
+selects the library, else target/release (.so, or .dylib on macOS).
 
 =head1 FUNCTIONS
 
@@ -75,8 +74,8 @@ shared library (.so, or .dylib on macOS).
 
 C failures throw Math::RiceMath::ArchGeom::Error subclasses InvalidInput,
 NotFinite, NullPointer, Panic or UnknownError; LibraryNotFound names both paths.
-Objects stringify to the message. Accessors expose status, kind, kind_name,
-field, reason and zero-based position (undefined for kind-only codes).
+Objects stringify to the message; status, kind, kind_name, field, reason and
+zero-based position (undefined for kind-only codes) expose C details.
 expected, found, index, expected_value and found_value exist only if set marks
 them. C<throw(status, detail_hash)> raises an independently owned exception.
 
