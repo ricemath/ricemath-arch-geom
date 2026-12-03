@@ -73,7 +73,7 @@ func replayErrorMatches(want string, e error) bool {
 
 // checkReplayValue uses the Rust route O bound k*eps*scale and route X bound
 // k*eps*scale+abs(x-o). Worst is measured in eps*scale, without rounding o to T.
-func checkReplayValue[T Float](c replayCase, values []T, r *replayReport) []string {
+func checkReplayValue[T Float](c *replayCase, values []T, r *replayReport) []string {
 	if c.index >= len(values) {
 		return []string{fmt.Sprintf("no value %d", c.index)}
 	}
@@ -94,11 +94,11 @@ func checkReplayValue[T Float](c replayCase, values []T, r *replayReport) []stri
 	return failures
 }
 
-func replayRows[T Float](t *testing.T, function, method string, f func([]T) ([]T, error)) (replayReport, []string) {
+func replayRows[T Float](t *testing.T, function, method string, f func([]T) ([]T, error)) (report replayReport, failures []string) {
 	t.Helper()
-	var report replayReport
-	var failures []string
-	for _, c := range readReplay[T](t) {
+	cases := readReplay[T](t)
+	for i := range cases {
+		c := &cases[i]
 		if c.function != function || c.method != method {
 			continue
 		}

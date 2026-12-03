@@ -63,7 +63,7 @@ func extraReplay[T Float](t *testing.T, name string, rows int) {
 		}
 		replayAssert(t, e == nil, fmt.Sprint(f, e))
 		c := replayCase{index: int(fixtureNumber(t, f[4])), oracle: fixtureNumber(t, f[6]), scale: fixtureNumber(t, f[7]), k: fixtureNumber(t, f[8]), x: fixtureNumber(t, f[9])}
-		replayAssert(t, len(checkReplayValue(c, v, &r)) == 0, fmt.Sprint(f, v))
+		replayAssert(t, len(checkReplayValue(&c, v, &r)) == 0, fmt.Sprint(f, v))
 	}
 	t.Logf("%s %T: %+v", name, T(0), r)
 	replayAssert(t, r.rows == rows && r.errorRows == map[string]int{"curved_ramp": 5, "roof_corner": 6}[name], "extra counts")

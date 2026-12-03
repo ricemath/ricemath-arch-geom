@@ -7,3 +7,4 @@ The configured Go linter returned zero issues, but ignored errors remain in the 
 Grouped adjacent Go parameters of identical type and checked four ignored errors in polygon/shade properties; arithmetic expressions are unchanged.
 Go vet and the explicitly selected four task linters pass. Focused Go tests are running; the baseline stays unchanged because all listed counts are already zero.
 Focused Go package tests pass (0.425 s); the first all-package run lacked the C archive, which the gate has now built. Rust clippy and lint baseline checks pass.
+Expanded checks reproduce the listed replay and polygon findings. Twelve spelling findings refer to the existing public Centre field or centre_radius error name; renaming them would change the API/error contract.
