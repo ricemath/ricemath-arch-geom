@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Pure-Python ctypes bindings for the C library of ricemath-arch-geom."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Error classes for the status codes of the C library."""
 
 from __future__ import annotations
