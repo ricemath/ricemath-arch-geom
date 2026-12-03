@@ -5,3 +5,4 @@ The index is empty; direct reads show four missing C exports and a fixed part-1 
 Added initial missing-function tests before implementation; now extending the factory and C ABI.
 - 2026-12-03T12:25:43Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/include/ricemath_archgeom.h, capi/src/lib.rs, capi/tests/smoke.c, docs/worker-notes/demand-da3d920ac2de452abc0dfb5bb4e1162c.md, python/tests/test_part2.py.
 Added all 15 bindings, their precision twins, structured inputs/results, and four missing C exports with smoke checks.
+The C additions expose a stale assertion in forbidden wasm/src/lib.rs: it assumes four functions have no C export. I will finish authorized checks and report this scope blocker.

@@ -101,7 +101,7 @@ _RESULTS.update(
         "stair_layout_result": StairLayout,
         "stair_check_result": StairCheck,
         "spiral_stair_layout_result": SpiralStairLayout,
-    }
+    },
 )
 
 PART2 = (
@@ -253,8 +253,8 @@ def _arguments(
                 ctypes.byref(
                     _CTYPES[kind, scalar is ctypes.c_float](
                         *(getattr(value, f) for f, _ in _STRUCTS[kind]),
-                    )
-                )
+                    ),
+                ),
             )
         else:
             arguments.append(value if name == "columns" else float(value))
