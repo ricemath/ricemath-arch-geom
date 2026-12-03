@@ -4,10 +4,64 @@
 
 | Part | Status |
 |---|---|
-| 1: module and numbered calls | Implemented |
+| 1: module and numbered calls | done |
 | 2: JavaScript wrapper | done |
-| 3: gate, types and fixture replay | Implemented |
-| 4: wrapper document and example | Pending |
+| 3: gate, types and fixture replay | done |
+| 4: wrapper document and example | done |
+
+## Build
+
+Run from the repository root. Installing the target is an owner step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+With the target installed and the locked dependencies cached, build offline:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-arch-geom-wasm --target wasm32-unknown-unknown
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm`.
+The gate also copies it to `target/wasm/arch-geom.wasm` for its Node checks.
+
+## Use from Node
+
+Use Node 22 or later. Read the module bytes and pass them to `load`; the wrapper
+performs no file or network I/O. From the repository root:
+
+```js
+import { readFile } from "node:fs/promises";
+import { load } from "./wasm/js/arch-geom.js";
+
+const bytes = await readFile(
+  "target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm",
+);
+const geometry = await load(bytes);
+console.log(geometry.f64.rafterLength(12, 0.5));
+```
+
+Named members use camelCase; `call` accepts the snake_case ABI names below.
+Use `f64` or `f32` on the loaded object to choose the core precision.
+
+## Rules
+
+- Use one instance per thread. Argument, result and error storage belong to that
+  instance; do not share it between concurrent callers.
+- The WebAssembly import list is empty: no WASI, JavaScript math or other host
+  functions are required. `load` instantiates the module without imports.
+- The `f32` interface rounds floating inputs to f32 before computation and widens
+  floating results exactly to JavaScript numbers. Integer counts and flags retain
+  their ABI meaning; JavaScript does no geometry or separate result rounding.
+- The argument value limit is 16,777,216 f64 slots, including every packed tail
+  value. This is a count limit, not a bound on the magnitude of a numeric input.
+  Each function also checks its own finite-input and range rules.
+- A panic traps and surfaces as `WebAssembly.RuntimeError`; it is not an
+  `ArchGeomError`. Invalid inputs normally produce `ArchGeomError` with the
+  status, code, input field and reason described below.
+- The JavaScript package is private (`"private": true`), has no dependencies and
+  is not published. Use the wrapper and module from the local checkout.
 
 ## Module ABI
 
