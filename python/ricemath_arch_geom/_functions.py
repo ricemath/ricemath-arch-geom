@@ -173,16 +173,14 @@ def _arguments(
     function_name: str,
 ) -> list[Any]:
     arguments: list[Any] = []
+    triangle = function_name == "truncated_prism_volume"
     for name, value in zip(params, values, strict=True):
         if name in _RINGS:
             array, count = _ring(scalar, value)
-            if function_name == "truncated_prism_volume":
-                if count != _TRIANGLE or len(array) != 2 * _TRIANGLE:
-                    message = "vertices must contain three coordinate pairs"
-                    raise ValueError(message)
-                arguments.append(array)
-            else:
-                arguments += [array, count]
+            if triangle and len(array) != 2 * _TRIANGLE:
+                message = "vertices must contain three coordinate pairs"
+                raise ValueError(message)
+            arguments += [array] if triangle else [array, count]
         elif name == "holes":
             rings = [_ring(scalar, ring) for ring in value]
             pointers = (ctypes.POINTER(scalar) * len(rings))(
@@ -191,7 +189,7 @@ def _arguments(
             lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
             arguments += [pointers, lengths, len(rings)]
         elif name == "heights":
-            if function_name == "truncated_prism_volume" and len(value) != _TRIANGLE:
+            if triangle and len(value) != _TRIANGLE:
                 message = "heights must contain three values"
                 raise ValueError(message)
             array = (scalar * len(value))(*value)
