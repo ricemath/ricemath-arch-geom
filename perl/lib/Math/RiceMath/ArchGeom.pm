@@ -5,10 +5,9 @@ use Exporter qw(import);
 use Math::RiceMath::ArchGeom::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-my @functions = map {
-    my ( $name, $args, $result ) = @{$_};
-    [ $name, "rm_archgeom_$name", [ split /[ ]/xms, $args ], $result ]
-} ( [ 'pitch_angle',                'rise run',                      '' ],
+my @functions
+    = map { [ $_->[0], 'rm_archgeom_' . $_->[0], [ split /[ ]/xms, $_->[1] ], $_->[2] ] } (
+    [ 'pitch_angle',                'rise run',                      '' ],
     [ 'pitch_from_angle',           'angle',                         '' ],
     [ 'slope_factor',               'pitch',                         '' ],
     [ 'rafter_length',              'run pitch',                     '' ],
@@ -25,7 +24,7 @@ my @functions = map {
     [ 'hip_valley_at_corner',       'rise pitch_a pitch_b corner',               'HipValley' ],
     [ 'roof_surface_area',          'plan_area pitch',                           '' ],
     [ 'gable_end_area',             'span pitch',                                '' ],
-);
+    );
 
 for my $row (@functions) {
     my ( $name, $cname, $args, $result ) = @{$row};
@@ -58,43 +57,25 @@ is exported by default. Limits are supplied by the caller.
 
 =head1 FUNCTIONS
 
-=over
 
-=item pitch_angle(rise, run), pitch_angle_f32
+    pitch_angle(rise, run), pitch_angle_f32
+    pitch_from_angle(angle), pitch_from_angle_f32
+    slope_factor(pitch), slope_factor_f32
+    rafter_length(run, pitch), rafter_length_f32
+    arc_from_chord_rise(chord, rise), arc_from_chord_rise_f32
+    arc_from_radius_angle(radius, angle), arc_from_radius_angle_f32
+    polygon_props(vertices), polygon_props_f32
+    polygon_volume_under_plane(vertices, z0, gx, gy), polygon_volume_under_plane_f32
+    polygon_with_holes_props(outer, holes), polygon_with_holes_props_f32
+    curved_ramp_slopes(rise, turn, centre_radius, width), curved_ramp_slopes_f32
+    resultant_slope(running, cross), resultant_slope_f32
+    ramp_layout(total_rise, max_slope, max_run_rise, landing), ramp_layout_f32
+    ramp_check(rise, run, max_slope, max_run_rise), ramp_check_f32
+    hip_valley(rise, pitch_a, pitch_b), hip_valley_f32
+    hip_valley_at_corner(rise, pitch_a, pitch_b, corner), hip_valley_at_corner_f32
+    roof_surface_area(plan_area, pitch), roof_surface_area_f32
+    gable_end_area(span, pitch), gable_end_area_f32
 
-=item pitch_from_angle(angle), pitch_from_angle_f32
-
-=item slope_factor(pitch), slope_factor_f32
-
-=item rafter_length(run, pitch), rafter_length_f32
-
-=item arc_from_chord_rise(chord, rise), arc_from_chord_rise_f32
-
-=item arc_from_radius_angle(radius, angle), arc_from_radius_angle_f32
-
-=item polygon_props(vertices), polygon_props_f32
-
-=item polygon_volume_under_plane(vertices, z0, gx, gy), polygon_volume_under_plane_f32
-
-=item polygon_with_holes_props(outer, holes), polygon_with_holes_props_f32
-
-=item curved_ramp_slopes(rise, turn, centre_radius, width), curved_ramp_slopes_f32
-
-=item resultant_slope(running, cross), resultant_slope_f32
-
-=item ramp_layout(total_rise, max_slope, max_run_rise, landing), ramp_layout_f32
-
-=item ramp_check(rise, run, max_slope, max_run_rise), ramp_check_f32
-
-=item hip_valley(rise, pitch_a, pitch_b), hip_valley_f32
-
-=item hip_valley_at_corner(rise, pitch_a, pitch_b, corner), hip_valley_at_corner_f32
-
-=item roof_surface_area(plan_area, pitch), roof_surface_area_f32
-
-=item gable_end_area(span, pitch), gable_end_area_f32
-
-=back
 
 =head1 ERRORS
 
