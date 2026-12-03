@@ -17,6 +17,7 @@ from ricemath_arch_geom import _native
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+MIN_INPUTS = 2
 NAMES = dict(
     zip(
         (20, 21, 22, 23, 28, 14, 15, 29, 7, 8, 9, 10, 11, 30, 31),
@@ -46,6 +47,12 @@ RESULTS = Path(
         Path(__file__).resolve().parents[2] / "target/python/fixture_results.tsv",
     ),
 )
+
+
+def require(condition: object) -> None:
+    """Fail when a binding contract differs from native behavior."""
+    if not condition:
+        pytest.fail("binding contract mismatch")
 
 
 def decode(text: str) -> list[float]:
@@ -88,14 +95,17 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
     # Hex words come from one run of the Rust core, never the binding under test.
     # The runner widens f32 to f64; struct.pack("<f", v) restores the f32 bits.
     fmt = "<f" if precision == "f32" else "<d"
-    assert [struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in wanted]
+    require([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in wanted])
 
 
 def test_each_function_has_two_inputs_per_precision() -> None:
     """Given native cases, then every function has at least two valid inputs per precision."""
     for identifier in NAMES:
         for precision in ("f32", "f64"):
-            assert len({r[3] for r in ROWS if r[0] == precision and int(r[1]) == identifier}) >= 2
+            require(
+                len({r[3] for r in ROWS if r[0] == precision and int(r[1]) == identifier})
+                >= MIN_INPUTS,
+            )
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -116,11 +126,14 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
     with pytest.raises(ag.InvalidInputError) as caught:
         getattr(ag, name + suffix)(*args)
     error = caught.value
-    assert (error.status, error.name, error.reason, error.position) == (
-        status,
-        detail.field.decode(),
-        detail.reason.decode(),
-        (status >> 8) - 1,
+    require(
+        (error.status, error.name, error.reason, error.position)
+        == (
+            status,
+            detail.field.decode(),
+            detail.reason.decode(),
+            (status >> 8) - 1,
+        ),
     )
 
 
@@ -130,7 +143,9 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
     [([], [1, 2, 3]), ([(0, 0), (1, 0), (0, 1)], []), ([(0, 0), (1, 0)], [1, 2, 3])],
 )
 def test_triangle_buffers_are_checked(
-    vertices: list[tuple[int, int]], heights: list[int], suffix: str,
+    vertices: list[tuple[int, int]],
+    heights: list[int],
+    suffix: str,
 ) -> None:
     """Given short triangle buffers, when called, then reject before reading C memory."""
     with pytest.raises(ValueError, match="must contain three"):
