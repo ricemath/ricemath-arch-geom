@@ -176,7 +176,11 @@ def test_version_is_the_crate_version() -> None:
 def test_missing_library_fails_the_import() -> None:
     """Given an explicit missing library, a fresh interpreter import fails."""
     env = {**os.environ, "RICEMATH_ARCH_GEOM_LIB": str(ROOT / "target/no-such-lib.so")}
-    code = "try:\n import ricemath_arch_geom\nexcept OSError as e:\n assert type(e).__name__ == 'LibraryNotFoundError'\nelse:\n raise RuntimeError('import succeeded')"
+    code = (
+        "try:\n import ricemath_arch_geom\n"
+        "except OSError as e:\n assert type(e).__name__ == 'LibraryNotFoundError'\n"
+        "else:\n raise RuntimeError('import succeeded')"
+    )
     pid = os.posix_spawn(sys.executable, [sys.executable, "-c", code], env)
     _, status = os.waitpid(pid, 0)
     require(status == 0)
