@@ -49,15 +49,17 @@ _STRUCTS = {
     "shadow_angles_result": (("horizontal", "d"), ("vertical", "d"), ("facing", "i")),
     "stair_layout_result": (
         *_STAIR_PREFIX,
-        *_floats(*"total_run angle nosing_line step_sum".split()),
+        *_floats(*["total_run", "angle", "nosing_line", "step_sum"]),
     ),
-    "stair_check_result": tuple((f, "i") for f in "riser_ok tread_ok step_sum_ok all_ok".split()),
+    "stair_check_result": tuple(
+        (f, "i") for f in ["riser_ok", "tread_ok", "step_sum_ok", "all_ok"]
+    ),
     "spiral_stair_layout_result": (
         *_STAIR_PREFIX,
-        *_floats(*"tread_angle walkline_tread walkline_angle rise_per_turn".split()),
+        *_floats(*["tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"]),
     ),
     "stair_limits": _floats(
-        *"riser_min riser_max tread_min tread_max step_sum_min step_sum_max".split()
+        *["riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"],
     ),
     "finite_overhang": _floats("projection", "gap", "left", "right"),
 }
