@@ -11,7 +11,7 @@ my @names
     my $error;
     {
         local $@ = undef;
-        eval { Math::RiceMath::ArchGeom::FFI::library() };
+        my $ignored = eval { Math::RiceMath::ArchGeom::FFI::library() };
         $error = $@;
     }
     isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
