@@ -3,3 +3,4 @@ I will check the C exports and add missing exports through the existing generato
 I will add bit-level regression tests and error-detail checks, then run lint and the project gate.
 The index is empty; direct reads show four missing C exports and a fixed part-1 function table.
 Added initial missing-function tests before implementation; now extending the factory and C ABI.
+- 2026-12-03T12:25:43Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/include/ricemath_archgeom.h, capi/src/lib.rs, capi/tests/smoke.c, docs/worker-notes/demand-da3d920ac2de452abc0dfb5bb4e1162c.md, python/tests/test_part2.py.
