@@ -8,14 +8,9 @@ my @kinds = qw(UnknownError InvalidInput NotFinite NullPointer Panic UnknownErro
 sub throw {
     my ( $class, $status, $detail ) = @_;
     my $kind = $status & 255;
-    my %data = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $detail->{kind_name},
-        field     => $detail->{field},
-        reason    => $detail->{reason},
-        position  => $status >= 256 ? int( $status / 256 ) - 1 : undef
-    );
+    my %data = map { $_ => $detail->{$_} } qw(kind_name field reason);
+    @data{qw(status kind position)}
+        = ( $status, $kind, $status >= 256 ? int( $status / 256 ) - 1 : undef );
     my $bit = 1;
     for my $name (qw(expected found index expected_value found_value)) {
         $data{$name} = $detail->{$name} if $detail->{set} & $bit;
@@ -47,15 +42,10 @@ Math::RiceMath::ArchGeom::Error - Caller-owned C error details
 
 =head1 DESCRIPTION
 
-Exceptions stringify to their message. Accessors status, kind, kind_name, field,
-reason and position describe the C failure. Position is zero based, or undefined
-for a kind-only status. expected, found, index, expected_value and found_value
-are defined only when the corresponding detail set bit is present.
-
-=head1 CLASSES
-
-InvalidInput, NotFinite, NullPointer, Panic and UnknownError inherit from this
-class. LibraryNotFound reports library search paths. C failures are raised by
-throw(status, detail_hash). Each exception owns its details.
+Exceptions stringify to their message. status, kind, kind_name, field, reason
+and position expose C details. Position is zero based or undefined. Numeric
+accessors expected, found, index, expected_value and found_value are defined
+only when selected by set. throw(status, detail_hash) raises InvalidInput,
+NotFinite, NullPointer, Panic or UnknownError; LibraryNotFound reports paths.
 
 =cut

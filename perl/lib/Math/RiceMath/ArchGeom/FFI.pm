@@ -142,15 +142,10 @@ sub initialize_layouts {
             register_layout( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
         }
     }
+    my @detail = qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
+        double expected_value double found_value);
     register_layout(
-        __PACKAGE__ . '::Detail',
-        'sint32'      => 'code',
-        'uint32'      => 'set',
-        'uint64'      => 'expected',
-        'uint64'      => 'found',
-        'uint64'      => 'index',
-        'double'      => 'expected_value',
-        'double'      => 'found_value',
+        __PACKAGE__ . '::Detail', @detail,
         'string(32)'  => 'field',
         'string(128)' => 'reason'
     );
