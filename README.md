@@ -126,6 +126,8 @@ It uses `unsafe` only at the C boundary and is not published; see [docs/c-api.md
 
 A pure Go port of every function is in `go/` (package `archgeom`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module provides f64 and f32 geometry through a dependency-free JavaScript wrapper for Node and browsers.
