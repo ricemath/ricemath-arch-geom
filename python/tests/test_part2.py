@@ -17,7 +17,7 @@ IDS = (20, 21, 22, 23, 28, 14, 15, 29, 7, 8, 9, 10, 11, 30, 31)
 NAMES = {i: row[0] for i, row in zip(IDS, _functions.PART2, strict=True)}
 
 
-def arguments(name: str, values: list[float]) -> list[object]:
+def arguments(name: str, values: list[float]) -> list[object] | list[float]:
     """Unpack native numbered-call inputs into public Python arguments."""
     if name == "finite_overhang_shade":
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
@@ -27,7 +27,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
         return [values[4:], int(values[0]), *values[1:4]]
     if name == "truncated_prism_volume":
         return [list(zip(values[:6:2], values[1:6:2], strict=True)), values[6:]]
-    return list(values)
+    return values
 
 
 ROWS = [
