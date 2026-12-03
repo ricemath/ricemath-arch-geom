@@ -50,8 +50,7 @@ def test_function_matches_core(identifier: int, precision: str) -> None:
     rows = [r for r in ROWS if r[0] == precision and int(r[1]) == identifier]
     require(len({r[3] for r in rows}) >= MIN_INPUTS)
     name = NAMES[identifier]
-    for row in rows:
-        _, _, _, encoded, expected, _, _ = row
+    for _, _, _, encoded, expected, _, _ in rows:
         result = getattr(ag, name + ("_f32" if precision == "f32" else ""))(
             *arguments(name, decode(encoded)),
         )

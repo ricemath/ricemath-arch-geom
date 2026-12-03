@@ -5,3 +5,4 @@ The previous implementation is present; I preserved base exports and compacted a
 Focused Python tests passed: 1,915 cases in 3.43 seconds; refurb produced no findings. Further compaction reuses native argument declarations.
 Lint is clean after reusing native declarations and compacting stubs; the remaining work is reducing patch size and running the full gate.
 The focused suite passed 1,940 tests. Refurb found one list iteration style issue; corrected it to tuple iteration. The full gate is running.
+Focused part 2 tests pass (38 parameterized groups, 0.14 seconds); ruff and refurb pass. The C pointer conversion now preserves scalar type inference.
