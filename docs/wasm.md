@@ -311,3 +311,26 @@ exports with runtime exports and declaration value exports in both directions, a
 compares `Functions` with both precision objects. It rejects export lists and default
 exports and requires a private package with no dependencies. Success prints
 `types check:` with the export and member counts.
+
+## Example
+
+[`wasm/js/example.mjs`](../wasm/js/example.mjs) reads the module path from its
+first command-line argument. It prints values from five geometry modules,
+including an f32 arc result, then the module's error status, code, input and reason.
+Run from the repository root after the build:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm
+```
+
+The gate runs this example and compares its output exactly with this block.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+rafterLength: 13.416407864998739
+stairLayout: 12 11 5.5
+polygonProps: 12 14 2 1.5
+arcFromChordRise (f32): 2.5 4.636476039886475
+prismoidalVolume: 15
+error: 513 invalid_input run must be finite and greater than 0
+```
