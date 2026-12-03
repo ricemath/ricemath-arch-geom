@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- WebAssembly module and private JavaScript wrapper with f64/f32 calls, typed errors, fixture replay and a gate-checked example in `docs/wasm.md` (not published).
+
 - C library `capi/` (24 functions in f64 and f32, with the bits of the Rust result, stateless error codes, caller-owned error details, generated header `capi/include/ricemath_archgeom.h`, `no_std` static library, not published).
 
 ## 0.1.0 (not yet published)
