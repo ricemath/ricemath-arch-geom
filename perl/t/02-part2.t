@@ -2,15 +2,18 @@
 use strict;
 use warnings;
 use Carp qw(croak);
-require Test2::V0;
-Test2::V0->import();
+use Test2::V0;
 use Math::RiceMath::ArchGeom ();
 my @names
     = qw(pitch_angle pitch_from_angle slope_factor rafter_length arc_from_chord_rise arc_from_radius_angle polygon_props polygon_volume_under_plane polygon_with_holes_props curved_ramp_slopes resultant_slope ramp_layout ramp_check hip_valley hip_valley_at_corner roof_surface_area gable_end_area);
 {
     local $ENV{RICEMATH_ARCH_GEOM_LIB} = '/nonexistent/ricemath-library';
     my $error;
-    { local $@ = undef; eval { Math::RiceMath::ArchGeom::FFI::library() }; $error = $@; }
+    {
+        local $@ = undef;
+        eval { Math::RiceMath::ArchGeom::FFI::library() };
+        $error = $@;
+    }
     isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
     like(
         "$error",
