@@ -4,35 +4,49 @@ use core::f64::consts::{FRAC_PI_2, PI, TAU};
 use ricemath_arch_geom::stair::{StairLimits, stair_check};
 use ricemath_arch_geom::{overhang_shade, shadow_angles};
 
-fn names_arg<T: core::fmt::Debug>(r: Result<T, ricemath_arch_geom::Error>, name: &str) -> bool {
-    match r {
-        Ok(_) => false,
-        Err(e) => format!("{e:?}").contains(name),
-    }
+macro_rules! names_arg {
+    ($r:expr, $name:expr) => {
+        match &$r {
+            Ok(_) => false,
+            Err(e) => format!("{e:?}").contains($name),
+        }
+    };
 }
 
 #[test]
 fn altitude_limits_are_inclusive() {
     assert!(shadow_angles(FRAC_PI_2, 0.0, 0.0).is_ok());
     assert!(shadow_angles(-FRAC_PI_2, 0.0, 0.0).is_ok());
-    assert!(names_arg(shadow_angles(FRAC_PI_2 + 0.1, 0.0, 0.0), "altitude"));
-    assert!(names_arg(shadow_angles(-FRAC_PI_2 - 0.1, 0.0, 0.0), "altitude"));
+    assert!(names_arg!(
+        shadow_angles(FRAC_PI_2 + 0.1, 0.0, 0.0),
+        "altitude"
+    ));
+    assert!(names_arg!(
+        shadow_angles(-FRAC_PI_2 - 0.1, 0.0, 0.0),
+        "altitude"
+    ));
 }
 
 #[test]
 fn azimuth_limits_are_inclusive() {
     assert!(shadow_angles(0.5, TAU, 0.0).is_ok());
     assert!(shadow_angles(0.5, -TAU, 0.0).is_ok());
-    assert!(names_arg(shadow_angles(0.5, TAU + 0.1, 0.0), "azimuth"));
-    assert!(names_arg(shadow_angles(0.5, -TAU - 0.1, 0.0), "azimuth"));
+    assert!(names_arg!(shadow_angles(0.5, TAU + 0.1, 0.0), "azimuth"));
+    assert!(names_arg!(shadow_angles(0.5, -TAU - 0.1, 0.0), "azimuth"));
 }
 
 #[test]
 fn wall_azimuth_limits_are_inclusive() {
     assert!(shadow_angles(0.5, 0.0, TAU).is_ok());
     assert!(shadow_angles(0.5, 0.0, -TAU).is_ok());
-    assert!(names_arg(shadow_angles(0.5, 0.0, TAU + 0.1), "wall_azimuth"));
-    assert!(names_arg(shadow_angles(0.5, 0.0, -TAU - 0.1), "wall_azimuth"));
+    assert!(names_arg!(
+        shadow_angles(0.5, 0.0, TAU + 0.1),
+        "wall_azimuth"
+    ));
+    assert!(names_arg!(
+        shadow_angles(0.5, 0.0, -TAU - 0.1),
+        "wall_azimuth"
+    ));
 }
 
 #[test]
@@ -75,6 +89,9 @@ fn equal_stair_limits_are_accepted() {
     };
     let s = stair_check(0.2, 0.25, &l).unwrap();
     assert!(s.riser_ok && s.tread_ok);
-    let bad = StairLimits { riser_max: 0.1, ..l };
-    assert!(names_arg(stair_check(0.2, 0.25, &bad), "riser_max"));
+    let bad = StairLimits {
+        riser_max: 0.1,
+        ..l
+    };
+    assert!(names_arg!(stair_check(0.2, 0.25, &bad), "riser_max"));
 }
