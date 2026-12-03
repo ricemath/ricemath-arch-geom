@@ -6,6 +6,7 @@ from __future__ import annotations
 import ctypes
 import dataclasses
 import inspect
+from itertools import chain
 from typing import TYPE_CHECKING, Any
 
 from . import _native
@@ -92,7 +93,7 @@ def _ring(
     scalar: type[ctypes.c_float | ctypes.c_double],
     points: Iterable[Sequence[float]],
 ) -> tuple[Any, int]:
-    flat = [v for point in points for v in point]
+    flat = list(chain.from_iterable(points))
     return (scalar * len(flat))(*flat), len(flat) // 2
 
 
