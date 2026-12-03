@@ -108,6 +108,29 @@ sub replay {
     return;
 }
 replay();
+
+# Given one invalid input per module, when called, then exact C reasons survive.
+for my $case (
+    [ 'overhang_shade', [ 0, 0, 1, 0 ],  'projection', 'must be finite and greater than 0' ],
+    [ 'stair_layout',   [ 0, 1, 1 ],     'total_rise', 'must be finite and greater than 0' ],
+    [ 'grid_volume', [ [], 2, 1, 1, 0 ], 'heights', 'must be at least 2 rows of `columns` values' ]
+    )
+{
+    for my $suffix ( q{}, '_f32' ) {
+        my ( $name, $args, $field, $reason ) = @{$case};
+        my $call = Math::RiceMath::ArchGeom->can( $name . $suffix );
+        local $@ = undef;
+        my $ignored = eval { $call->( @{$args} ) };
+        my $error   = $@;
+        is( [   $error->kind_name, $error->field, $error->reason,
+                $error->found,     $error->index, $error->expected_value,
+                $error->found_value
+            ],
+            [ 'invalid_input', $field, $reason, undef, undef, undef, undef ],
+            "$name exact detail"
+        );
+    }
+}
 open my $pod_fh, '<', 'perl/lib/Math/RiceMath/ArchGeom.pm' or croak "Cannot read POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
