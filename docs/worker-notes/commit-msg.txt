@@ -1,3 +1,0 @@
-ARCHGEOM-MUTANTS-1-SHADE-STAIR: boundary tests for shadow_angles, overhang_shade, stair_check
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
