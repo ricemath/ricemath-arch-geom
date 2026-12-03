@@ -66,7 +66,10 @@ def c_type(rust: str, precision: str, structs: dict[str, bool]) -> str:
     pointer = re.fullmatch(r"\*(const|mut) (.+)", rust)
     if pointer:
         prefix = "const " if pointer[1] == "const" else ""
-        return prefix + c_type(pointer[2], precision, structs) + " *"
+        inner = c_type(pointer[2], precision, structs)
+        if inner.endswith("*"):
+            return inner + prefix.strip() + (" *" if prefix else "*")
+        return prefix + inner + " *"
     scalar = {"f64": "double", "f32": "float", "T": precision, "$t": precision,
               "usize": "size_t", "u32": "uint32_t", "u64": "uint64_t",
               "i32": "int32_t", "c_char": "char"}

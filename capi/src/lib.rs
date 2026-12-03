@@ -310,6 +310,12 @@ c_result!(RmArchgeomRampLayoutResult<T>, ramp::RampLayout<T>, v, "C ramp layout;
     total_length: T => v.total_length, "Horizontal length including intermediate landings.";
     angle: T => v.angle, "Slope angle, in radians.";
 });
+c_result!(RmArchgeomCurvedRampSlopesResult<T>, ramp::CurvedRampSlopes<T>, v, "C slopes of a curved ramp; the length uses the caller's unit.", {
+    inner: T => v.inner, "Running slope at the inner edge.";
+    centre: T => v.centre, "Running slope at the centreline.";
+    outer: T => v.outer, "Running slope at the outer edge.";
+    centre_length: T => v.centre_length, "Helix length along the centreline.";
+});
 c_result!(RmArchgeomRampCheckResult, ramp::RampCheck, v, "C ramp checks; each flag is 0 or 1.", {
     slope_ok: i32 => i32::from(v.slope_ok), "Slope is within the caller limit.";
     rise_ok: i32 => i32::from(v.rise_ok), "Rise is within the caller limit.";
@@ -356,6 +362,7 @@ impl<T> From<RmArchgeomStairLimits<T>> for stair::StairLimits<T> {
         }
     }
 }
+const MAX_HOLES: usize = 64;
 unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
     if n == 0 {
         &[]
@@ -364,6 +371,38 @@ unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
         // within isize::MAX bytes, kept readable without mutation for the call.
         unsafe { core::slice::from_raw_parts(p, n) }
     }
+}
+unsafe fn with_holes<T: ricemath_arch_geom::Float>(
+    outer: *const T,
+    outer_len: usize,
+    holes: *const *const T,
+    hole_lens: *const usize,
+    hole_count: usize,
+) -> Result<polygon::PolygonProps<T>, Error> {
+    if hole_count > MAX_HOLES {
+        return Err(Error::InvalidInput {
+            name: "holes",
+            reason: "at most 64 holes",
+        });
+    }
+    let mut rings = [&[][..]; MAX_HOLES];
+    // SAFETY: the C caller supplies hole_count initialized ring pointers.
+    let pointers = unsafe { slice(holes, hole_count) };
+    // SAFETY: the C caller supplies hole_count initialized vertex counts.
+    let counts = unsafe { slice(hole_lens, hole_count) };
+    for ((ring, &p), &n) in rings.iter_mut().zip(pointers).zip(counts) {
+        if p.is_null() {
+            return Err(Error::InvalidInput {
+                name: "holes",
+                reason: "a hole pointer is null",
+            });
+        }
+        // SAFETY: p is non-null and holds 2 * n initialized numbers, as for `vertices`.
+        *ring = unsafe { slice(p.cast(), n) };
+    }
+    // SAFETY: the caller supplies 2 * outer_len initialized numbers; run rejected a null outer.
+    let outer = unsafe { slice(outer.cast(), outer_len) };
+    polygon::polygon_with_holes_props(outer, rings.get(..hole_count).unwrap_or(&[]))
 }
 #[rustfmt::skip]
 macro_rules! abi {
@@ -375,6 +414,9 @@ macro_rules! abi {
     (out_stair_check, $t:ty) => { *mut RmArchgeomStairCheckResult };
     (out_ramp, $t:ty) => { *mut RmArchgeomRampLayoutResult<$t> };
     (out_ramp_check, $t:ty) => { *mut RmArchgeomRampCheckResult };
+    (out_curved, $t:ty) => { *mut RmArchgeomCurvedRampSlopesResult<$t> };
+    (rings, $t:ty) => { *const *const $t };
+    (lens, $t:ty) => { *const usize };
     (out_polygon, $t:ty) => { *mut RmArchgeomPolygonPropsResult<$t> };
     (out_shadow, $t:ty) => { *mut RmArchgeomShadowAnglesResult<$t> };
     (out, $t:ty) => { *mut $t };
@@ -457,6 +499,10 @@ export!("Shadow angles in radians relative to the wall normal.", rm_archgeom_sha
 export!("Fraction of window height shaded by an overhang.", rm_archgeom_overhang_shade, rm_archgeom_overhang_shade_f32, (projection: val, gap: val, height: val, vertical_angle: val, out: out), put(out, shade::overhang_shade(projection, gap, height, vertical_angle)));
 export!("Overhang projection in length units for a shading fraction.", rm_archgeom_overhang_projection, rm_archgeom_overhang_projection_f32, (gap: val, height: val, vertical_angle: val, fraction: val, out: out), put(out, shade::overhang_projection(gap, height, vertical_angle, fraction)));
 export!("Fraction of window width shaded by a fin.", rm_archgeom_fin_shade, rm_archgeom_fin_shade_f32, (projection: val, gap: val, width: val, horizontal_angle: val, out: out), put(out, shade::fin_shade(projection, gap, width, horizontal_angle)));
+export!("Polygon properties of an outer ring minus holes; `outer` holds `2 * outer_len` numbers, `holes` holds `hole_count` ring pointers and `hole_lens` their vertex counts, at most 64 holes.", rm_archgeom_polygon_with_holes_props, rm_archgeom_polygon_with_holes_props_f32, (outer: arr, outer_len: len, holes: rings, hole_lens: lens, hole_count: len, out: out_polygon), put(out, with_holes(outer, outer_len, holes, hole_lens, hole_count)));
+export!("The running slopes and centreline length of a curved ramp.", rm_archgeom_curved_ramp_slopes, rm_archgeom_curved_ramp_slopes_f32, (rise: val, turn: val, centre_radius: val, width: val, out: out_curved), put(out, ramp::curved_ramp_slopes(rise, turn, centre_radius, width)));
+export!("The resultant of perpendicular running and cross slopes.", rm_archgeom_resultant_slope, rm_archgeom_resultant_slope_f32, (running: val, cross: val, out: out), put(out, ramp::resultant_slope(running, cross)));
+export!("The hip or valley geometry at a corner angle in radians.", rm_archgeom_hip_valley_at_corner, rm_archgeom_hip_valley_at_corner_f32, (rise: val, pitch_a: val, pitch_b: val, corner: val, out: out_hip), put(out, roof::hip_valley_at_corner(rise, pitch_a, pitch_b, corner)));
 #[cfg(test)]
 mod tests {
     use super::*;
