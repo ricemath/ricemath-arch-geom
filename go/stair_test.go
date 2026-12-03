@@ -56,13 +56,15 @@ func spiralStairReplay[T Float](t *testing.T) {
 	var r replayReport
 	for _, row := range table.Rows {
 		replayAssert(t, row[0] == "spiral_stair_layout" && row[1] == "-", "spiral function")
-		args, e := fixture.Floats(row[3], ",")
+		var args []float64
+		args, e = fixture.Floats(row[3], ",")
 		replayAssert(t, e == nil && len(args) == 4, fmt.Sprint(row, e))
 		a := make([]T, len(args))
 		for i, v := range args {
 			a[i] = T(v)
 		}
-		v, e := spiralStairValues(a)
+		var v []T
+		v, e = spiralStairValues(a)
 		r.rows++
 		if row[5] != "-" {
 			r.errorRows++
