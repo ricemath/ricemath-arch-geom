@@ -80,7 +80,9 @@ function badCall(reason) { throw new ArchGeomError(STATUS.BAD_CALL, "bad_call", 
  * @returns {Promise<LoadedModule>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  // WebAssembly.compile validates the backing buffer at runtime.
+  const module = source instanceof WebAssembly.Module ? source
+    : await WebAssembly.compile(/** @type {BufferSource} */ (source));
   const instance = await WebAssembly.instantiate(module);
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
