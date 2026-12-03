@@ -132,6 +132,11 @@ The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/p
 The WebAssembly module provides f64 and f32 geometry through a dependency-free JavaScript wrapper for Node and browsers.
 The package is private and not published; build and usage instructions are in [docs/wasm.md](docs/wasm.md).
 
+## Python
+
+The `ricemath_arch_geom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
+It is not published and has no wheel; see [docs/python.md](docs/python.md).
+
 ## Citations and licence
 
 The sources below are those that `spec/*.yaml` cites. No source text was read, so each has the read
