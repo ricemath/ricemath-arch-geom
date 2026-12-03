@@ -249,7 +249,9 @@ def test_compare_call_detects_differences() -> None:
     """Given altered expectations, when compared, then bits, codes and names still fail."""
     records, _ = read_records()
     success = next(row for row in records if row.status == 0)
-    error = next(row for row in records if c_status(NAMES[row.identifier], row.status) != row.status)
+    error = next(
+        row for row in records if c_status(NAMES[row.identifier], row.status) != row.status
+    )
     assert compare_call(success) is None
     assert compare_call(error) is None
     assert compare_call(success._replace(expected="-")) is not None
