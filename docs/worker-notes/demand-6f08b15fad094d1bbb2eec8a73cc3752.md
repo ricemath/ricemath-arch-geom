@@ -6,3 +6,4 @@ Added documentation and temporary-distribution tests first; next I will confirm 
 Wrote five-module example with typed error handling and the complete 64-name API guide; distribution packaging is isolated in a temporary directory.
 Both new tests failed before their inputs existed. Lint passed; corrected a zero projection rejected by the core, then copied output from the successful example run.
 Focused tests passed (82 assertions, about 2 seconds); changing the first documented output line failed with the exact line number, and the original document was restored. Starting the full gate.
+Verified the README comparison against the original base: exactly one Perl sentence added. Full gate is running; no packaging files appeared in the checkout.
