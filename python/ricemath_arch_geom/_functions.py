@@ -72,13 +72,12 @@ SpiralStairLayout = _dataclass("SpiralStairLayout", _STRUCTS["spiral_stair_layou
 StairLimits = _dataclass("StairLimits", _STRUCTS["stair_limits"])
 FiniteOverhang = _dataclass("FiniteOverhang", _STRUCTS["finite_overhang"])
 _RESULTS.update(
-    (kind, cls)
-    for kind, cls in zip(
-        _STRUCTS,
-        (ShadowAngles, StairLayout, StairCheck, SpiralStairLayout),
-        strict=False,
-    )
+    shadow_angles_result=ShadowAngles,
+    stair_layout_result=StairLayout,
+    stair_check_result=StairCheck,
+    spiral_stair_layout_result=SpiralStairLayout,
 )
+
 
 PART2 = tuple(
     (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
@@ -253,3 +252,8 @@ for _name, _params, _doc in (*TABLE, *PART2):
     for _single in (False, True):
         _function = _make(_name, _params, _doc, single=_single)
         FUNCTIONS[_function.__name__] = _function
+
+
+def pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """Return both native precision wrappers from the existing function factory."""
+    return FUNCTIONS[name], FUNCTIONS[name + "_f32"]
