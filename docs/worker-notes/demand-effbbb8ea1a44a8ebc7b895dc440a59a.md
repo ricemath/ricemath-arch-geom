@@ -8,3 +8,5 @@ Grouped adjacent Go parameters of identical type and checked four ignored errors
 Go vet and the explicitly selected four task linters pass. Focused Go tests are running; the baseline stays unchanged because all listed counts are already zero.
 Focused Go package tests pass (0.425 s); the first all-package run lacked the C archive, which the gate has now built. Rust clippy and lint baseline checks pass.
 Expanded checks reproduce the listed replay and polygon findings. Twelve spelling findings refer to the existing public Centre field or centre_radius error name; renaming them would change the API/error contract.
+Cleared the three replay helper findings and three polygon shadow findings; two additional test callers now pass the replay case by pointer. All Go packages pass after C archive build.
+The gate reached Go lint but staticcheck could not write its default cache; I will rerun with a temporary writable cache.
