@@ -73,16 +73,17 @@ class Writer:
             msg = f"routes O and S differ: {key} {o} {s} (relative {d:.3e})"
             raise ValueError(msg)
 
-    def case(self, key: tuple, args: list[float], os: list, mirror: list | None,
-             xs: list | None = None, ss: list | None = None, exact: tuple = ()) -> None:
+    def case(self, key: tuple, args: list[float], *routes: list | None, exact: tuple = ()) -> None:
         """Add the value rows of one case (one row per index), or one error row.
 
-        key = (function, case). os: route O values ([] = the zero-area error). An oracle value
+        key = (function, case). routes = (os, mirror, xs, ss), the last two optional.
+        os: route O values ([] = the zero-area error). An oracle value
         that overflows the type gives a NotFinite row. exact: the indices of counts and flags,
         where the mirror must give the oracle value exactly. Route X is kept when
         |x - o| <= 1e-6 (scale + |o|).
         """
         function, case = key
+        os, mirror, xs, ss = (*routes, None, None)[:4]
         if not os:
             if mirror != []:
                 msg = f"mirror misses the zero area: {key} {args}"
@@ -102,13 +103,13 @@ class Writer:
         for i, of in enumerate(ofs):
             s = None if ss is None else ss[i]
             x = None if xs is None else xs[i]
-            self.index_row((*key, i), args, (os[i], of, s), float(mirror[i]), x, exact=i in exact)
+            self.index_row((*key, i), args, (os[i], of, s, float(mirror[i])), x, exact=i in exact)
 
-    def index_row(self, key: tuple, args: list[float], o3: tuple, y: float, x: float | None,
+    def index_row(self, key: tuple, args: list[float], o4: tuple, x: float | None,
                   *, exact: bool) -> None:
-        """Add the value row of one index: o3 = (route O, its float64, route S or None)."""
+        """Add the value row of one index: o4 = (route O, its float64, route S or None, mirror)."""
         function, case, i = key
-        o, of, s = o3
+        o, of, s, y = o4
         scale = abs(of) if of != 0 else 1.0
         if s is not None:
             self.note_s(o, s, scale, key)
