@@ -72,12 +72,13 @@ SpiralStairLayout = _dataclass("SpiralStairLayout", _STRUCTS["spiral_stair_layou
 StairLimits = _dataclass("StairLimits", _STRUCTS["stair_limits"])
 FiniteOverhang = _dataclass("FiniteOverhang", _STRUCTS["finite_overhang"])
 _RESULTS.update(
-    shadow_angles_result=ShadowAngles,
-    stair_layout_result=StairLayout,
-    stair_check_result=StairCheck,
-    spiral_stair_layout_result=SpiralStairLayout,
+    (kind, cls)
+    for kind, cls in zip(
+        _STRUCTS,
+        (ShadowAngles, StairLayout, StairCheck, SpiralStairLayout),
+        strict=False,
+    )
 )
-
 
 PART2 = tuple(
     (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
