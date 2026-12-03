@@ -59,7 +59,7 @@ func NewPolygonProps[T Float](vertices [][2]T) (PolygonProps[T], error) {
 
 // PolygonVolumeUnderPlane gives area*z(centroid), z=z0+gx*x+gy*y, in cubic length units; z0 is a length, gx and gy dimensionless.
 // InvalidInputError checks vertices, then finite z0, gx, gy in order; NotFiniteError reports overflow.
-func PolygonVolumeUnderPlane[T Float](vertices [][2]T, z0 T, gx T, gy T) (T, error) {
+func PolygonVolumeUnderPlane[T Float](vertices [][2]T, z0, gx, gy T) (T, error) {
 	s, e := shoelace(vertices, "vertices")
 	if e != nil {
 		return 0, e
