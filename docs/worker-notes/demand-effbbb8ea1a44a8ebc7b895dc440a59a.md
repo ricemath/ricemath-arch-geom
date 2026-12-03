@@ -3,3 +3,4 @@ I will remove the reported findings while preserving public signatures and arith
 I will run focused Go checks, then the project gate, and report any environment limits.
 The checkout baseline already contains only src/float.rs exceptions; I am checking actual Go lint findings before edits.
 CodeGraph has zero indexed symbols, so its required initial query returned no source; inspection uses the named files directly.
+The configured Go linter returned zero issues, but ignored errors remain in the listed tests; I will check them explicitly and inspect lint availability.
