@@ -94,7 +94,7 @@ func gridVolumeReplay[T Float](t *testing.T) {
 		}
 		replayAssert(t, e == nil, fmt.Sprint(f, e))
 		c := replayCase{index: int(fixtureNumber(t, f[4])), oracle: fixtureNumber(t, f[6]), scale: fixtureNumber(t, f[7]), k: fixtureNumber(t, f[8]), x: fixtureNumber(t, f[9])}
-		replayAssert(t, len(checkReplayValue(c, values, r)) == 0, fmt.Sprint(f, values))
+		replayAssert(t, len(checkReplayValue(&c, values, r)) == 0, fmt.Sprint(f, values))
 	}
 	rows, errorRows := 0, 0
 	for function, r := range reports {
