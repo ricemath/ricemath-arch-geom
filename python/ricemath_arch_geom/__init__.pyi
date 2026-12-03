@@ -291,20 +291,35 @@ class FiniteOverhang:
 def shadow_angles(altitude: float, azimuth: float, wall_azimuth: float) -> ShadowAngles: ...
 def shadow_angles_f32(altitude: float, azimuth: float, wall_azimuth: float) -> ShadowAngles: ...
 def overhang_shade(
-    projection: float, gap: float, height: float, vertical_angle: float
+    projection: float,
+    gap: float,
+    height: float,
+    vertical_angle: float,
 ) -> float: ...
 def overhang_shade_f32(
-    projection: float, gap: float, height: float, vertical_angle: float
+    projection: float,
+    gap: float,
+    height: float,
+    vertical_angle: float,
 ) -> float: ...
 def overhang_projection(
-    gap: float, height: float, vertical_angle: float, fraction: float
+    gap: float,
+    height: float,
+    vertical_angle: float,
+    fraction: float,
 ) -> float: ...
 def overhang_projection_f32(
-    gap: float, height: float, vertical_angle: float, fraction: float
+    gap: float,
+    height: float,
+    vertical_angle: float,
+    fraction: float,
 ) -> float: ...
 def fin_shade(projection: float, gap: float, width: float, horizontal_angle: float) -> float: ...
 def fin_shade_f32(
-    projection: float, gap: float, width: float, horizontal_angle: float
+    projection: float,
+    gap: float,
+    width: float,
+    horizontal_angle: float,
 ) -> float: ...
 def finite_overhang_shade(
     overhang: FiniteOverhang,
@@ -325,10 +340,16 @@ def stair_layout_f32(total_rise: float, max_riser: float, tread: float) -> Stair
 def stair_check(riser: float, tread: float, limits: StairLimits) -> StairCheck: ...
 def stair_check_f32(riser: float, tread: float, limits: StairLimits) -> StairCheck: ...
 def spiral_stair_layout(
-    total_rise: float, max_riser: float, turn: float, walkline_radius: float
+    total_rise: float,
+    max_riser: float,
+    turn: float,
+    walkline_radius: float,
 ) -> SpiralStairLayout: ...
 def spiral_stair_layout_f32(
-    total_rise: float, max_riser: float, turn: float, walkline_radius: float
+    total_rise: float,
+    max_riser: float,
+    turn: float,
+    walkline_radius: float,
 ) -> SpiralStairLayout: ...
 def prismoidal_volume(a1: float, am: float, a2: float, length: float) -> float: ...
 def prismoidal_volume_f32(a1: float, am: float, a2: float, length: float) -> float: ...
@@ -341,14 +362,24 @@ def cone_frustum_volume_f32(r1: float, r2: float, height: float) -> float: ...
 def spherical_cap_volume(radius: float, height: float) -> float: ...
 def spherical_cap_volume_f32(radius: float, height: float) -> float: ...
 def grid_volume(
-    heights: Sequence[float], columns: int, dx: float, dy: float, datum: float
+    heights: Sequence[float],
+    columns: int,
+    dx: float,
+    dy: float,
+    datum: float,
 ) -> float: ...
 def grid_volume_f32(
-    heights: Sequence[float], columns: int, dx: float, dy: float, datum: float
+    heights: Sequence[float],
+    columns: int,
+    dx: float,
+    dy: float,
+    datum: float,
 ) -> float: ...
 def truncated_prism_volume(
-    vertices: Sequence[Sequence[float]], heights: Sequence[float]
+    vertices: Sequence[Sequence[float]],
+    heights: Sequence[float],
 ) -> float: ...
 def truncated_prism_volume_f32(
-    vertices: Sequence[Sequence[float]], heights: Sequence[float]
+    vertices: Sequence[Sequence[float]],
+    heights: Sequence[float],
 ) -> float: ...
