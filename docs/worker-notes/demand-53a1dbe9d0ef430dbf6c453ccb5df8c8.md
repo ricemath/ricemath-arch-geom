@@ -1,2 +1,3 @@
 Plan: read the 8 mutant sites in src/shade.rs and src/polygon.rs, write boundary tests in tests/mutants_2_shade_polygon.rs, list equivalent mutants in docs/mutants/2-shade-polygon.md.
 - 2026-12-03T16:03:09Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/mutants/2-shade-polygon.md, docs/worker-notes/demand-53a1dbe9d0ef430dbf6c453ccb5df8c8.md, tests/mutants_2_shade_polygon.rs.
+- 2026-12-03T16:04:09Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/mutants/2-shade-polygon.md, docs/worker-notes/demand-53a1dbe9d0ef430dbf6c453ccb5df8c8.md, tests/mutants_2_shade_polygon.rs.
