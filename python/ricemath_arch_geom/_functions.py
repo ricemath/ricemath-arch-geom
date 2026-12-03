@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from . import _native
 from ._errors import check
-from ._native import _CLASSES, _floats, _struct
+from ._native import _CLASSES, _argtypes, _floats, _struct
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
@@ -49,17 +49,15 @@ _STRUCTS = {
     "shadow_angles_result": (("horizontal", "d"), ("vertical", "d"), ("facing", "i")),
     "stair_layout_result": (
         *_STAIR_PREFIX,
-        *_floats("total_run", "angle", "nosing_line", "step_sum"),
+        *_floats(*"total_run angle nosing_line step_sum".split()),
     ),
-    "stair_check_result": tuple(
-        (f, "i") for f in ("riser_ok", "tread_ok", "step_sum_ok", "all_ok")
-    ),
+    "stair_check_result": tuple((f, "i") for f in "riser_ok tread_ok step_sum_ok all_ok".split()),
     "spiral_stair_layout_result": (
         *_STAIR_PREFIX,
-        *_floats("tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"),
+        *_floats(*"tread_angle walkline_tread walkline_angle rise_per_turn".split()),
     ),
     "stair_limits": _floats(
-        *(f"{name}_{bound}" for name in ("riser", "tread", "step_sum") for bound in ("min", "max")),
+        *"riser_min riser_max tread_min tread_max step_sum_min step_sum_max".split()
     ),
     "finite_overhang": _floats("projection", "gap", "left", "right"),
 }
@@ -202,16 +200,9 @@ def _arguments(
             arguments += [array, len(value)] if function_name == "grid_volume" else [array]
         elif name in {"limits", "overhang"}:
             kind = "stair_limits" if name == "limits" else "finite_overhang"
-            arguments.append(
-                ctypes.cast(
-                    ctypes.pointer(
-                        _native.result_struct(kind, single=scalar is ctypes.c_float)(
-                            *(getattr(value, f) for f, _ in _STRUCTS[kind]),
-                        )
-                    ),
-                    ctypes.POINTER(scalar),
-                ),
-            )
+            native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
+            native_value = native_type(*(getattr(value, f) for f, _ in _STRUCTS[kind]))
+            arguments.append(ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar)))
         else:
             arguments.append(value if name == "columns" else float(value))
     return arguments
@@ -229,7 +220,7 @@ def _make(
     out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
     function = getattr(_native.LIB, f"rm_archgeom_{name}" + ("_f32" if single else ""))
     function.restype = ctypes.c_int32
-    function.argtypes = _native._argtypes(kinds, out_kind, single=single)
+    function.argtypes = _argtypes(kinds, out_kind, single=single)
     result_class = _RESULTS.get(out_kind)
 
     def call(*args: object, **kwargs: object) -> object:
