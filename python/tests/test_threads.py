@@ -25,11 +25,11 @@ def outcome(record: Record) -> tuple[object, ...]:
         result = function(*arguments(name, values))
     except ag.ArchGeomError as error:
         return type(error), vars(error)
-    fields = (
-        dataclasses.astuple(result)
-        if dataclasses.is_dataclass(result) and not isinstance(result, type)
-        else (result,)
-    )
+    if dataclasses.is_dataclass(result) and not isinstance(result, type):
+        fields = dataclasses.astuple(result)
+    else:
+        assert isinstance(result, (float, int))
+        fields = (result,)
     return type(result), tuple(type(value) for value in fields), bits(list(map(float, fields)))
 
 
