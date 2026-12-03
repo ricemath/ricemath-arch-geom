@@ -158,7 +158,7 @@ mod tests {
             .lines()
             .filter(|l| l.starts_with("export!("))
             .count();
-        assert_eq!(exports + 8, FUNCTION_NAMES.len());
+        assert_eq!(exports + 4, FUNCTION_NAMES.len());
         assert_eq!(rm_archgeom_wasm_function_count(), 32);
     }
     // Given invalid geometry in each module, both precisions return C codes and core fields.
