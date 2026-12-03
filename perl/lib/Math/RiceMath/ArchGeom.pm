@@ -50,8 +50,6 @@ Results are scalars or hashes with C field names. Vertices contain [x, y]
 pairs; holes contains rings. Callers supply limits. RICEMATH_ARCH_GEOM_LIB
 selects the library, else target/release (.so, or .dylib on macOS).
 
-=head1 FUNCTIONS
-
     pitch_angle(rise, run), pitch_angle_f32
     pitch_from_angle(angle), pitch_from_angle_f32
     slope_factor(pitch), slope_factor_f32
