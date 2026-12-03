@@ -15,34 +15,27 @@ my @names
         $error = $@;
     }
     isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
-    like(
-        "$error",
-        qr{RICEMATH_ARCH_GEOM_LIB=.*repository[ ]default=}xms,
-        'both library locations'
-    );
+    like( "$error", qr{RICEMATH_ARCH_GEOM_LIB=.*repository[ ]default=}xms );
 }
 
 # Expected values come from one native Rust fixture_results run, never from the binding.
+sub points {
+    my @flat = @_;
+    return [ map { [ splice @flat, 0, 2 ] } 1 .. @flat / 2 ];
+}
+
 sub decode_args {
     my ( $id, $input ) = @_;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-    if ( $id == 18 || $id == 19 ) {
-        my @plane = $id == 19 ? splice @args, 0, 3 : ();
-        my @ring;
-        push @ring, [ splice @args, 0, 2 ] while @args;
-        @args = ( \@ring, @plane );
+    return ( points(@args) )                    if $id == 18;
+    return ( points( splice @args, 3 ), @args ) if $id == 19;
+    return @args                                if $id != 24;
+    my @rings;
+    while (@args) {
+        my $count = shift @args;
+        push @rings, points( splice @args, 0, 2 * $count );
     }
-    elsif ( $id == 24 ) {
-        my @rings;
-        while (@args) {
-            my $count = shift @args;
-            my @ring;
-            push @ring,  [ splice @args, 0, 2 ] for 1 .. $count;
-            push @rings, \@ring;
-        }
-        @args = ( shift @rings, \@rings );
-    }
-    return @args;
+    return ( shift @rings, \@rings );
 }
 
 sub replay {

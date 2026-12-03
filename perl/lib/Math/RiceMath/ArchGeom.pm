@@ -57,7 +57,6 @@ is exported by default. Limits are supplied by the caller.
 
 =head1 FUNCTIONS
 
-
     pitch_angle(rise, run), pitch_angle_f32
     pitch_from_angle(angle), pitch_from_angle_f32
     slope_factor(pitch), slope_factor_f32
@@ -75,7 +74,6 @@ is exported by default. Limits are supplied by the caller.
     hip_valley_at_corner(rise, pitch_a, pitch_b, corner), hip_valley_at_corner_f32
     roof_surface_area(plan_area, pitch), roof_surface_area_f32
     gable_end_area(span, pitch), gable_end_area_f32
-
 
 =head1 ERRORS
 
