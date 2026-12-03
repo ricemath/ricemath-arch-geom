@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import struct
+from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_arch_geom as ag
@@ -12,6 +13,9 @@ from ricemath_arch_geom import _functions
 
 from .test_part1 import RESULTS, decode, require
 from .test_part1 import test_error_carries_c_code_and_detail as check_c_error
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 MIN_INPUTS = 2
 NAMES: dict[int, str] = dict(
@@ -23,7 +27,7 @@ NAMES: dict[int, str] = dict(
 )
 
 
-def arguments(name: str, values: list[float]) -> list[object]:
+def arguments(name: str, values: list[float]) -> Sequence[object]:
     """Unpack native numbered-call inputs into public Python arguments."""
     if name == "finite_overhang_shade":
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
@@ -33,7 +37,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
         return [values[4:], int(values[0]), *values[1:4]]
     if name == "truncated_prism_volume":
         return [list(zip(values[:6:2], values[1:6:2], strict=True)), values[6:]]
-    return [*values]
+    return values
 
 
 ROWS = [
