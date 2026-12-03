@@ -156,7 +156,7 @@ sub replay {
     for my $line (@lines) {
         chomp $line;
         croak 'Unexpected record after END' if exists $report->{end};
-        if ( $line =~ /\AEND ([0-9]+)\z/xms ) {
+        if ( $line =~ /\AEND[ ]([0-9]+)\z/xms ) {
             $report->{end} = 0 + $1;
         }
         else {
