@@ -74,40 +74,66 @@ def arc_from_radius_angle_f32(radius: float, angle: float) -> ArcSegment: ...
 def polygon_props(vertices: Sequence[Sequence[float]]) -> PolygonProps: ...
 def polygon_props_f32(vertices: Sequence[Sequence[float]]) -> PolygonProps: ...
 def polygon_volume_under_plane(
-    vertices: Sequence[Sequence[float]], z0: float, gx: float, gy: float
+    vertices: Sequence[Sequence[float]],
+    z0: float,
+    gx: float,
+    gy: float,
 ) -> float: ...
 def polygon_volume_under_plane_f32(
-    vertices: Sequence[Sequence[float]], z0: float, gx: float, gy: float
+    vertices: Sequence[Sequence[float]],
+    z0: float,
+    gx: float,
+    gy: float,
 ) -> float: ...
 def polygon_with_holes_props(
-    outer: Sequence[Sequence[float]], holes: Sequence[Sequence[Sequence[float]]]
+    outer: Sequence[Sequence[float]],
+    holes: Sequence[Sequence[Sequence[float]]],
 ) -> PolygonProps: ...
 def polygon_with_holes_props_f32(
-    outer: Sequence[Sequence[float]], holes: Sequence[Sequence[Sequence[float]]]
+    outer: Sequence[Sequence[float]],
+    holes: Sequence[Sequence[Sequence[float]]],
 ) -> PolygonProps: ...
 def curved_ramp_slopes(
-    rise: float, turn: float, centre_radius: float, width: float
+    rise: float,
+    turn: float,
+    centre_radius: float,
+    width: float,
 ) -> CurvedRampSlopes: ...
 def curved_ramp_slopes_f32(
-    rise: float, turn: float, centre_radius: float, width: float
+    rise: float,
+    turn: float,
+    centre_radius: float,
+    width: float,
 ) -> CurvedRampSlopes: ...
 def resultant_slope(running: float, cross: float) -> float: ...
 def resultant_slope_f32(running: float, cross: float) -> float: ...
 def ramp_layout(
-    total_rise: float, max_slope: float, max_run_rise: float, landing: float
+    total_rise: float,
+    max_slope: float,
+    max_run_rise: float,
+    landing: float,
 ) -> RampLayout: ...
 def ramp_layout_f32(
-    total_rise: float, max_slope: float, max_run_rise: float, landing: float
+    total_rise: float,
+    max_slope: float,
+    max_run_rise: float,
+    landing: float,
 ) -> RampLayout: ...
 def ramp_check(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck: ...
 def ramp_check_f32(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck: ...
 def hip_valley(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
 def hip_valley_f32(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
 def hip_valley_at_corner(
-    rise: float, pitch_a: float, pitch_b: float, corner: float
+    rise: float,
+    pitch_a: float,
+    pitch_b: float,
+    corner: float,
 ) -> HipValley: ...
 def hip_valley_at_corner_f32(
-    rise: float, pitch_a: float, pitch_b: float, corner: float
+    rise: float,
+    pitch_a: float,
+    pitch_b: float,
+    corner: float,
 ) -> HipValley: ...
 def roof_surface_area(plan_area: float, pitch: float) -> float: ...
 def roof_surface_area_f32(plan_area: float, pitch: float) -> float: ...
