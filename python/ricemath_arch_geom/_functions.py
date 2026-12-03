@@ -71,12 +71,7 @@ StairCheck = _dataclass("StairCheck", _STRUCTS["stair_check_result"])
 SpiralStairLayout = _dataclass("SpiralStairLayout", _STRUCTS["spiral_stair_layout_result"])
 StairLimits = _dataclass("StairLimits", _STRUCTS["stair_limits"])
 FiniteOverhang = _dataclass("FiniteOverhang", _STRUCTS["finite_overhang"])
-_RESULTS |= {
-    "shadow_angles_result": ShadowAngles,
-    "stair_layout_result": StairLayout,
-    "stair_check_result": StairCheck,
-    "spiral_stair_layout_result": SpiralStairLayout,
-}
+
 
 PART2 = tuple(
     (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
@@ -153,6 +148,8 @@ for _name, _params, _doc in PART2:
         _kinds = ("arr", "len", *_kinds[1:])
     _out = _name + "_result"
     _PROTOTYPES[_name] = (_kinds, _out if _out in _STRUCTS else "scalar")
+    if _out in _STRUCTS:
+        _RESULTS[_out] = globals()[_name.title().replace("_", "")]
 
 _native.PROTOTYPES = tuple((n, k, o) for n, (k, o) in _PROTOTYPES.items())
 

@@ -43,31 +43,26 @@ ROWS = [
 ]
 
 
-@pytest.mark.parametrize("row", ROWS)
-def test_function_matches_core(row: tuple[str, ...]) -> None:
-    """Given Rust hex words, when either precision runs, then every result bit matches."""
-    precision, identifier, _, encoded, expected, _, _ = row
-    name = NAMES[int(identifier)]
-    result = getattr(ag, name + ("_f32" if precision == "f32" else ""))(
-        *arguments(name, decode(encoded)),
-    )
-    values = tuple(vars(result).values()) if dataclasses.is_dataclass(result) else (result,)
-    wanted = decode(expected)
-    if name == "stair_check":
-        wanted.append(float(all(wanted)))
-    # Hex words come from one run of the Rust core, never the binding under test.
-    # The runner widens f32 to f64; struct.pack("<f", v) restores the f32 bits.
-    fmt = "<f" if precision == "f32" else "<d"
-    require([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in wanted])
-
-
 @pytest.mark.parametrize("identifier", NAMES)
 @pytest.mark.parametrize("precision", ["f32", "f64"])
-def test_each_function_has_two_inputs_per_precision(identifier: int, precision: str) -> None:
-    """Given Rust cases, then each function has two valid inputs in each precision."""
-    require(
-        len({r[3] for r in ROWS if r[0] == precision and int(r[1]) == identifier}) >= MIN_INPUTS,
-    )
+def test_function_matches_core(identifier: int, precision: str) -> None:
+    """Given two Rust inputs per precision, when called, then every result bit matches."""
+    rows = [r for r in ROWS if r[0] == precision and int(r[1]) == identifier]
+    require(len({r[3] for r in rows}) >= MIN_INPUTS)
+    name = NAMES[identifier]
+    for row in rows:
+        _, _, _, encoded, expected, _, _ = row
+        result = getattr(ag, name + ("_f32" if precision == "f32" else ""))(
+            *arguments(name, decode(encoded)),
+        )
+        values = tuple(vars(result).values()) if dataclasses.is_dataclass(result) else (result,)
+        wanted = decode(expected)
+        if name == "stair_check":
+            wanted.append(float(all(wanted)))
+        # Hex words come from one run of the Rust core, never the binding under test.
+        # The runner widens f32 to f64; struct.pack("<f", v) restores the f32 bits.
+        fmt = "<f" if precision == "f32" else "<d"
+        require([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in wanted])
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -87,10 +82,10 @@ def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_triangle_buffers_are_checked(suffix: str) -> None:
     """Given short triangle buffers, when called, then reject before reading C memory."""
-    for vertices, heights in [
+    for vertices, heights in (
         ([], [1, 2, 3]),
         ([(0, 0), (1, 0), (0, 1)], []),
         ([(0, 0), (1, 0)], [1, 2, 3]),
-    ]:
+    ):
         with pytest.raises(ValueError, match="must contain three"):
             getattr(ag, "truncated_prism_volume" + suffix)(vertices, heights)
