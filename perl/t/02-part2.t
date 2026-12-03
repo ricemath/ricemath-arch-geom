@@ -88,8 +88,8 @@ sub replay {
         else {
             is( $error, q{}, "$name $case success" );
             my @values = $fields{$id} ? @{$result}{ @{ $fields{$id} } } : ($result);
-            pop @values if $id == 17;
             my @wanted = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $expected;
+            push @wanted, $wanted[0] && $wanted[1] if $id == 17;
             my $format = $precision eq 'f32' ? 'f*' : 'd*';
             is( unpack( 'H*', pack( $format, @values ) ),
                 unpack( 'H*', pack( $format, @wanted ) ),
