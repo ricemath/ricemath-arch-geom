@@ -1,7 +1,7 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($RealBin);
 
 # Runtime loading keeps the gate's syntax check independent of optional test modules.
@@ -17,8 +17,8 @@ sub read_text {
     return $text;
 }
 
-my $root = "$RealBin/../..";
-my $doc = read_text("$root/docs/perl.md");
+my $root   = "$RealBin/../..";
+my $doc    = read_text("$root/docs/perl.md");
 my $script = read_text("$root/perl/examples/example.pl");
 my ($code) = $doc =~ /^```perl\n(.*?)^```/xms;
 is( $code, $script, 'documented Perl block equals example script' );
@@ -27,12 +27,13 @@ my ($expected) = $doc =~ /\Q$marker\E\n\n```text\n(.*?)^```/xms;
 ok( defined $expected, 'expected output block follows marker' );
 open my $pipe, '-|', $^X, "-I$root/perl/lib", "$root/perl/examples/example.pl"
     or croak "Cannot run example: $!";
-my $output = do { local $/ = undef; <$pipe> };
+my $output  = do { local $/ = undef; <$pipe> };
 my $success = close $pipe;
 ok( $success, 'example exits successfully' );
-my @actual = split /\n/xms, $output // q{}, -1;
+my @actual = split /\n/xms, $output   // q{}, -1;
 my @wanted = split /\n/xms, $expected // q{}, -1;
 is( scalar @actual, scalar @wanted, 'example output line count' );
+
 for my $index ( 0 .. $#wanted ) {
     is( $actual[$index], $wanted[$index], 'example output line ' . ( $index + 1 ) );
 }
