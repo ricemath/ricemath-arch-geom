@@ -131,6 +131,19 @@ static void values##S(void) \
     CHECK(ramp_flags.slope_ok == 1); \
     CHECK(ramp_flags.rise_ok == 0); \
     CHECK(ramp_flags.all_ok == 0); \
+    const T hole_ring[] = {0, 0, 1, 0, 0, 1}; \
+    const T *const hole_ptrs[] = {hole_ring}; \
+    const size_t hole_lens[] = {3}; \
+    rm_archgeom_curved_ramp_slopes_result##S curved = {0}; \
+    rm_archgeom_hip_valley_result##S corner = {0}; \
+    CHECK(rm_archgeom_resultant_slope##S(3, 4, &out, NULL) == 0); \
+    CHECK(out == 5); \
+    CHECK(rm_archgeom_curved_ramp_slopes##S(2, 1, 3, 2, &curved, NULL) == 0); \
+    CHECK(curved.inner > curved.centre && curved.centre > curved.outer); \
+    CHECK(rm_archgeom_hip_valley_at_corner##S(2, (T)0.5, (T)0.5, 1, &corner, NULL) == 0); \
+    CHECK(near((double)corner.plan_angle, 0.5, EPS)); \
+    CHECK(rm_archgeom_polygon_with_holes_props##S(vertices, 3, hole_ptrs, hole_lens, 1, &polygon, NULL) == 0); \
+    CHECK(near((double)polygon.area, 5.5, EPS)); \
     CHECK(rm_archgeom_polygon_props##S(vertices, 3, &polygon, NULL) == 0); \
     CHECK(polygon.area == 6); \
     CHECK(polygon.signed_area == 6); \
