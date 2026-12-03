@@ -472,9 +472,8 @@ macro_rules! export {
         /// Input `limits`, when present, must be aligned and readable for one struct.
         /// Input `vertices`, when present, holds `2 * vertices_len` initialized numbers
         /// as x,y pairs in one allocation, aligned and within `isize::MAX` bytes.
-        /// Input `overhang` holds one aligned struct. Input `heights` holds
-        /// `heights_len` numbers for a grid, or exactly three for a truncated prism.
-        /// A truncated prism has exactly three vertices (six numbers).
+        /// Input `overhang` holds one aligned struct. A grid has `heights_len` heights;
+        /// a truncated prism has three heights and three vertices (six numbers).
         /// Input storage must remain readable without mutation during the call.
         /// `detail` is null, or aligned and valid for a write of one struct,
         /// and it does not overlap another argument. One struct for each call in progress.
@@ -493,9 +492,8 @@ macro_rules! export {
         /// Input `limits`, when present, must be aligned and readable for one struct.
         /// Input `vertices`, when present, holds `2 * vertices_len` initialized numbers
         /// as x,y pairs in one allocation, aligned and within `isize::MAX` bytes.
-        /// Input `overhang` holds one aligned struct. Input `heights` holds
-        /// `heights_len` numbers for a grid, or exactly three for a truncated prism.
-        /// A truncated prism has exactly three vertices (six numbers).
+        /// Input `overhang` holds one aligned struct. A grid has `heights_len` heights;
+        /// a truncated prism has three heights and three vertices (six numbers).
         /// Input storage must remain readable without mutation during the call.
         /// `detail` is null, or aligned and valid for a write of one struct,
         /// and it does not overlap another argument. One struct for each call in progress.
