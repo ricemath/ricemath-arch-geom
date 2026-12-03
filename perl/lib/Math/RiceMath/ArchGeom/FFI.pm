@@ -43,6 +43,18 @@ sub ring {
     return ( $pointer, scalar @{$points} );
 }
 
+sub record_arg {
+    my ( $value, $name, $single ) = @_;
+    croak "$name must be a hash reference" if ref $value ne 'HASH';
+    my $class = __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' );
+    my $record = $class->new();
+    for my $field ( @{ $FIELDS{$name} } ) {
+        croak "missing $name field $field" if !exists $value->{$field};
+        $record->$field( $value->{$field} );
+    }
+    return $record;
+}
+
 sub arguments {
     my ( $names, $values, $single, $keep ) = @_;
     croak 'wrong number of arguments' if @{$names} != @{$values};
@@ -51,6 +63,26 @@ sub arguments {
         my $value = shift @{$values};
         if ( $name eq 'vertices' || $name eq 'outer' ) {
             push @args, ring( $value, $single, $keep );
+        }
+        elsif ( $name eq 'limits' || $name eq 'overhang' ) {
+            push @args, record_arg($value, $name eq 'limits' ? 'StairLimits' : 'FiniteOverhang', $single);
+        }
+        elsif ( $name eq 'columns' ) {
+            croak 'columns must be a nonnegative integer' if !defined $value || $value !~ /\A[0-9]+\z/xms;
+            push @args, $value;
+        }
+        elsif ( $name eq 'triangle' ) {
+            croak 'vertices must contain three pairs' if ref $value ne 'ARRAY' || @{$value} != 3;
+            my ($pointer) = ring($value, $single, $keep);
+            push @args, $pointer;
+        }
+        elsif ( $name eq 'heights' || $name eq 'elevations' ) {
+            croak 'heights must be an array reference' if ref $value ne 'ARRAY';
+            croak 'heights must contain three values' if $name eq 'elevations' && @{$value} != 3;
+            push @{$keep}, pack($single ? 'f*' : 'd*', @{$value}, 0);
+            my ($pointer) = scalar_to_buffer($keep->[-1]);
+            push @args, $pointer;
+            push @args, scalar @{$value} if $name eq 'heights';
         }
         elsif ( $name eq 'holes' ) {
             croak 'holes must be an array reference' if ref $value ne 'ARRAY';
@@ -73,7 +105,11 @@ sub make {
     my @types;
     for my $name ( @{$names} ) {
         push @types,
-              $name eq 'holes'                        ? ( 'opaque[]', 'size_t[]', 'size_t' )
+              $name eq 'columns' ? 'size_t'
+            : $name eq 'heights' ? ('opaque', 'size_t')
+            : $name eq 'triangle' || $name eq 'elevations' ? 'opaque'
+            : $name eq 'limits' || $name eq 'overhang' ? 'record(' . __PACKAGE__ . '::' . ($name eq 'limits' ? 'StairLimits' : 'FiniteOverhang') . ($single ? '32' : '64') . ')*'
+            : $name eq 'holes'                        ? ( 'opaque[]', 'size_t[]', 'size_t' )
             : $name eq 'vertices' || $name eq 'outer' ? ( 'opaque', 'size_t' )
             :                                           $scalar;
     }
@@ -117,6 +153,12 @@ use FFI::Platypus::Record ();
 
 sub initialize_layouts {
     my %layouts = (
+        ShadowAngles => 'horizontal vertical facing',
+        StairLayout => 'risers riser treads total_run angle nosing_line step_sum',
+        StairCheck => 'riser_ok tread_ok step_sum_ok all_ok',
+        SpiralStairLayout => 'risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn',
+        StairLimits => 'riser_min riser_max tread_min tread_max step_sum_min step_sum_max',
+        FiniteOverhang => 'projection gap left right',
         HipValley        => 'plan_length length pitch plan_angle dihedral',
         ArcSegment       => 'radius angle chord rise arc_length area',
         PolygonProps     => 'area signed_area perimeter cx cy',
@@ -128,8 +170,8 @@ sub initialize_layouts {
         $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
         for my $single ( 0, 1 ) {
             my @layout = map {
-                (     $name eq 'RampCheck' ? 'sint32'
-                    : $_ eq 'runs'         ? 'uint32'
+                (     $name eq 'RampCheck' || $name eq 'StairCheck' || $_ eq 'facing' ? 'sint32'
+                    : $_ eq 'runs' || $_ eq 'risers' || $_ eq 'treads' ? 'uint32'
                     : $single              ? 'float'
                     :                        'double'
                 ) => $_
