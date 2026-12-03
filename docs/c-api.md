@@ -126,25 +126,16 @@ except `vertices`, a pointer to floating coordinate pairs.
 | `overhang_projection` | `gap`, `height` (L), `vertical_angle` (rad), `fraction` (1) | projection (L) |
 | `fin_shade` | `projection`, `gap`, `width` (L), `horizontal_angle` (rad) | shaded width fraction (1) |
 
-The appended functions also have both precisions:
-
-| Function | Inputs before `out, detail` | Result |
-|---|---|---|
 | `finite_overhang_shade` | `overhang` pointer, `width`, `height`, `vertical_angle`, `horizontal_angle` | shaded area fraction |
 | `spiral_stair_layout` | `total_rise`, `max_riser`, `turn`, `walkline_radius` | `spiral_stair_layout_result` |
 | `grid_volume` | `heights` pointer, `heights_len`, `columns`, `dx`, `dy`, `datum` | signed volume |
 | `truncated_prism_volume` | `vertices` pointer, `heights` pointer | signed volume |
 
-`finite_overhang` holds `projection`, `gap`, `left`, `right` in length units.
-Its pointer must hold one initialized struct. These core fields map to C
-argument `overhang`, position 0, in errors. `spiral_stair_layout_result` holds
-`risers` (count), `riser` (L), `treads` (count), `tread_angle` (rad),
-`walkline_tread` (L), `walkline_angle` (rad), `rise_per_turn` (L).
-Grid heights are `heights_len` initialized row-major values; `columns` is a
-`size_t`. Grid spacing and datum use length units. A truncated prism requires
-exactly six coordinate numbers (three x,y pairs) and three height values.
-All input pointers are required, aligned, readable, and kept unchanged during
-the call. The header declares each precision and its matching struct types.
+`finite_overhang` holds `projection`, `gap`, `left`, `right` (L); these fields map to C argument `overhang`, position 0, in errors.
+`spiral_stair_layout_result` holds `risers` (count), `riser` (L), `treads` (count), `tread_angle` (rad), `walkline_tread` (L), `walkline_angle` (rad), `rise_per_turn` (L).
+Grid heights are `heights_len` row-major values; `columns` is a `size_t`. Spacing and datum use length units.
+A truncated prism requires six coordinate numbers (three x,y pairs) and three heights.
+Input pointers must be aligned, initialized, readable, and unchanged during the call. The header declares both precisions and their struct types.
 
 ## Status codes
 
