@@ -48,7 +48,7 @@
 
 All argument/result slots are little-endian f64, including the f32 call: it rounds floating inputs to f32, calls the core in f32, and widens floating results exactly. `#` marks a numeric integer count and `?` a numeric boolean (0 or 1). Vertices (`v @ ..`) are x,y pairs through the end of the list. Function 19 places z0,gx,gy first, as in its replay closure. Function 24 encodes each ring as its vertex count followed by x,y pairs: outer first, then zero or more holes, with no ring count. Function 30 puts columns,dx,dy,datum first, then heights (`h @ ..`), in row order. Function 31 has exactly three vertex pairs followed by three heights. Structural counts must be whole numbers in [0,16777216]; they do not undergo f32 rounding. No current result requires an integer wider than 53 bits. Such an integer's ABI encoding is an f64 slot containing `f64::from_bits(integer)`, for a later wrapper to decode as BigInt rather than convert numerically.
 
-The module exports memory and these plain C functions (no wasm-bindgen):
+The module exports memory and these plain C functions (no wasm-bindgen). Linked C-library exports are also present; consumers use the numbered interface below:
 
 | Export, prefixed `rm_archgeom_wasm_` | Input | Output |
 |---|---|---|
