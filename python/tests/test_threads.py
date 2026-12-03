@@ -39,9 +39,7 @@ def test_threads_match_serial_bits() -> None:
     records, count = read_records()
     assert len(records) == count
     assert {(row.precision, row.identifier) for row in records} == {
-        (precision, identifier)
-        for precision in ("f64", "f32")
-        for identifier in range(len(NAMES))
+        (precision, identifier) for precision in ("f64", "f32") for identifier in range(len(NAMES))
     }
     serial = [outcome(record) for record in records]
     # The C library has no state; each call makes its own detail struct.

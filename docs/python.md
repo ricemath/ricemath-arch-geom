@@ -1,0 +1,215 @@
+# Python ctypes package
+
+## Status
+
+`ricemath_arch_geom` is a source package in `python/`. It is not published and
+has no wheel. Build the C library locally before importing it. The runtime uses
+only the Python standard library; pytest and ruff are development tools.
+
+## Why ctypes
+
+ctypes calls the existing C library without another compiled Python extension
+or a second implementation of the mathematics. The C library computes the Rust
+core results; Python adapts arrays, result structs and errors. No geometry
+formula is reimplemented in Python.
+
+## Setup
+
+From the repository root, build the shared C library offline:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-arch-geom-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The default library is in `target/release/`: `libricemath_arch_geom_capi.so` on
+Linux, `libricemath_arch_geom_capi.dylib` on macOS, or
+`ricemath_arch_geom_capi.dll` on Windows. Set `RICEMATH_ARCH_GEOM_LIB` to the
+full path of a different shared library before importing the package:
+
+```sh
+PYTHONPATH=python RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" python3 python/examples/example.py
+```
+
+`PYTHONPATH` makes the source package importable; `RICEMATH_ARCH_GEOM_LIB`
+selects the native library. An explicit missing path raises
+`LibraryNotFoundError`; it does not fall back to another library.
+`ricemath_arch_geom.__version__` comes from the loaded C library.
+
+## API
+
+Import with `import ricemath_arch_geom as ag`. Unsuffixed functions compute in
+f64. Each `_f32` twin rounds inputs to f32, computes in f32, and widens floating
+outputs exactly to Python `float`. Both precisions use the same Python result
+classes. Counts are `int`; flags are `bool`. Angles are radians, pitch and slope
+are rise/run ratios, and lengths share a caller-chosen unit (areas and volumes
+use its square and cube). Limits are supplied by the caller.
+
+The table lists every public computing function, its C export, and its return
+type. Parameter order is the Python call order. Vertices are iterables of
+`(x, y)` pairs; `holes` is an iterable of rings. Grid heights are row-major;
+`columns` is an integer. A truncated prism takes exactly three vertex pairs
+and three heights. `limits` and `overhang` take the input dataclasses below.
+
+| Python call | C function | Result |
+|---|---|---|
+| `arc_from_chord_rise`(chord, rise) | `rm_archgeom_arc_from_chord_rise` | `ArcSegment` |
+| `arc_from_chord_rise_f32`(chord, rise) | `rm_archgeom_arc_from_chord_rise_f32` | `ArcSegment` |
+| `arc_from_radius_angle`(radius, angle) | `rm_archgeom_arc_from_radius_angle` | `ArcSegment` |
+| `arc_from_radius_angle_f32`(radius, angle) | `rm_archgeom_arc_from_radius_angle_f32` | `ArcSegment` |
+| `average_end_area_volume`(a1, a2, length) | `rm_archgeom_average_end_area_volume` | `float` |
+| `average_end_area_volume_f32`(a1, a2, length) | `rm_archgeom_average_end_area_volume_f32` | `float` |
+| `cone_frustum_volume`(r1, r2, height) | `rm_archgeom_cone_frustum_volume` | `float` |
+| `cone_frustum_volume_f32`(r1, r2, height) | `rm_archgeom_cone_frustum_volume_f32` | `float` |
+| `curved_ramp_slopes`(rise, turn, centre_radius, width) | `rm_archgeom_curved_ramp_slopes` | `CurvedRampSlopes` |
+| `curved_ramp_slopes_f32`(rise, turn, centre_radius, width) | `rm_archgeom_curved_ramp_slopes_f32` | `CurvedRampSlopes` |
+| `fin_shade`(projection, gap, width, horizontal_angle) | `rm_archgeom_fin_shade` | `float` |
+| `fin_shade_f32`(projection, gap, width, horizontal_angle) | `rm_archgeom_fin_shade_f32` | `float` |
+| `finite_overhang_shade`(overhang, width, height, vertical_angle, horizontal_angle) | `rm_archgeom_finite_overhang_shade` | `float` |
+| `finite_overhang_shade_f32`(overhang, width, height, vertical_angle, horizontal_angle) | `rm_archgeom_finite_overhang_shade_f32` | `float` |
+| `frustum_volume`(a1, a2, height) | `rm_archgeom_frustum_volume` | `float` |
+| `frustum_volume_f32`(a1, a2, height) | `rm_archgeom_frustum_volume_f32` | `float` |
+| `gable_end_area`(span, pitch) | `rm_archgeom_gable_end_area` | `float` |
+| `gable_end_area_f32`(span, pitch) | `rm_archgeom_gable_end_area_f32` | `float` |
+| `grid_volume`(heights, columns, dx, dy, datum) | `rm_archgeom_grid_volume` | `float` |
+| `grid_volume_f32`(heights, columns, dx, dy, datum) | `rm_archgeom_grid_volume_f32` | `float` |
+| `hip_valley`(rise, pitch_a, pitch_b) | `rm_archgeom_hip_valley` | `HipValley` |
+| `hip_valley_at_corner`(rise, pitch_a, pitch_b, corner) | `rm_archgeom_hip_valley_at_corner` | `HipValley` |
+| `hip_valley_at_corner_f32`(rise, pitch_a, pitch_b, corner) | `rm_archgeom_hip_valley_at_corner_f32` | `HipValley` |
+| `hip_valley_f32`(rise, pitch_a, pitch_b) | `rm_archgeom_hip_valley_f32` | `HipValley` |
+| `overhang_projection`(gap, height, vertical_angle, fraction) | `rm_archgeom_overhang_projection` | `float` |
+| `overhang_projection_f32`(gap, height, vertical_angle, fraction) | `rm_archgeom_overhang_projection_f32` | `float` |
+| `overhang_shade`(projection, gap, height, vertical_angle) | `rm_archgeom_overhang_shade` | `float` |
+| `overhang_shade_f32`(projection, gap, height, vertical_angle) | `rm_archgeom_overhang_shade_f32` | `float` |
+| `pitch_angle`(rise, run) | `rm_archgeom_pitch_angle` | `float` |
+| `pitch_angle_f32`(rise, run) | `rm_archgeom_pitch_angle_f32` | `float` |
+| `pitch_from_angle`(angle) | `rm_archgeom_pitch_from_angle` | `float` |
+| `pitch_from_angle_f32`(angle) | `rm_archgeom_pitch_from_angle_f32` | `float` |
+| `polygon_props`(vertices) | `rm_archgeom_polygon_props` | `PolygonProps` |
+| `polygon_props_f32`(vertices) | `rm_archgeom_polygon_props_f32` | `PolygonProps` |
+| `polygon_volume_under_plane`(vertices, z0, gx, gy) | `rm_archgeom_polygon_volume_under_plane` | `float` |
+| `polygon_volume_under_plane_f32`(vertices, z0, gx, gy) | `rm_archgeom_polygon_volume_under_plane_f32` | `float` |
+| `polygon_with_holes_props`(outer, holes) | `rm_archgeom_polygon_with_holes_props` | `PolygonProps` |
+| `polygon_with_holes_props_f32`(outer, holes) | `rm_archgeom_polygon_with_holes_props_f32` | `PolygonProps` |
+| `prismoidal_volume`(a1, am, a2, length) | `rm_archgeom_prismoidal_volume` | `float` |
+| `prismoidal_volume_f32`(a1, am, a2, length) | `rm_archgeom_prismoidal_volume_f32` | `float` |
+| `rafter_length`(run, pitch) | `rm_archgeom_rafter_length` | `float` |
+| `rafter_length_f32`(run, pitch) | `rm_archgeom_rafter_length_f32` | `float` |
+| `ramp_check`(rise, run, max_slope, max_run_rise) | `rm_archgeom_ramp_check` | `RampCheck` |
+| `ramp_check_f32`(rise, run, max_slope, max_run_rise) | `rm_archgeom_ramp_check_f32` | `RampCheck` |
+| `ramp_layout`(total_rise, max_slope, max_run_rise, landing) | `rm_archgeom_ramp_layout` | `RampLayout` |
+| `ramp_layout_f32`(total_rise, max_slope, max_run_rise, landing) | `rm_archgeom_ramp_layout_f32` | `RampLayout` |
+| `resultant_slope`(running, cross) | `rm_archgeom_resultant_slope` | `float` |
+| `resultant_slope_f32`(running, cross) | `rm_archgeom_resultant_slope_f32` | `float` |
+| `roof_surface_area`(plan_area, pitch) | `rm_archgeom_roof_surface_area` | `float` |
+| `roof_surface_area_f32`(plan_area, pitch) | `rm_archgeom_roof_surface_area_f32` | `float` |
+| `shadow_angles`(altitude, azimuth, wall_azimuth) | `rm_archgeom_shadow_angles` | `ShadowAngles` |
+| `shadow_angles_f32`(altitude, azimuth, wall_azimuth) | `rm_archgeom_shadow_angles_f32` | `ShadowAngles` |
+| `slope_factor`(pitch) | `rm_archgeom_slope_factor` | `float` |
+| `slope_factor_f32`(pitch) | `rm_archgeom_slope_factor_f32` | `float` |
+| `spherical_cap_volume`(radius, height) | `rm_archgeom_spherical_cap_volume` | `float` |
+| `spherical_cap_volume_f32`(radius, height) | `rm_archgeom_spherical_cap_volume_f32` | `float` |
+| `spiral_stair_layout`(total_rise, max_riser, turn, walkline_radius) | `rm_archgeom_spiral_stair_layout` | `SpiralStairLayout` |
+| `spiral_stair_layout_f32`(total_rise, max_riser, turn, walkline_radius) | `rm_archgeom_spiral_stair_layout_f32` | `SpiralStairLayout` |
+| `stair_check`(riser, tread, limits) | `rm_archgeom_stair_check` | `StairCheck` |
+| `stair_check_f32`(riser, tread, limits) | `rm_archgeom_stair_check_f32` | `StairCheck` |
+| `stair_layout`(total_rise, max_riser, tread) | `rm_archgeom_stair_layout` | `StairLayout` |
+| `stair_layout_f32`(total_rise, max_riser, tread) | `rm_archgeom_stair_layout_f32` | `StairLayout` |
+| `truncated_prism_volume`(vertices, heights) | `rm_archgeom_truncated_prism_volume` | `float` |
+| `truncated_prism_volume_f32`(vertices, heights) | `rm_archgeom_truncated_prism_volume_f32` | `float` |
+
+Result and input dataclasses are frozen. Fields appear in constructor order;
+floating fields use `float` in both precisions.
+
+| Public type | Fields and types | Role |
+|---|---|---|
+| `ArcSegment` | `radius`: `float`, `angle`: `float`, `chord`: `float`, `rise`: `float`, `arc_length`: `float`, `area`: `float` | Result |
+| `CurvedRampSlopes` | `inner`: `float`, `centre`: `float`, `outer`: `float`, `centre_length`: `float` | Result |
+| `FiniteOverhang` | `projection`: `float`, `gap`: `float`, `left`: `float`, `right`: `float` | Input |
+| `HipValley` | `plan_length`: `float`, `length`: `float`, `pitch`: `float`, `plan_angle`: `float`, `dihedral`: `float` | Result |
+| `PolygonProps` | `area`: `float`, `signed_area`: `float`, `perimeter`: `float`, `cx`: `float`, `cy`: `float` | Result |
+| `RampCheck` | `slope_ok`: `bool`, `rise_ok`: `bool`, `all_ok`: `bool` | Result |
+| `RampLayout` | `runs`: `int`, `run_rise`: `float`, `run_length`: `float`, `slope_length`: `float`, `total_length`: `float`, `angle`: `float` | Result |
+| `ShadowAngles` | `horizontal`: `float`, `vertical`: `float`, `facing`: `bool` | Result |
+| `SpiralStairLayout` | `risers`: `int`, `riser`: `float`, `treads`: `int`, `tread_angle`: `float`, `walkline_tread`: `float`, `walkline_angle`: `float`, `rise_per_turn`: `float` | Result |
+| `StairCheck` | `riser_ok`: `bool`, `tread_ok`: `bool`, `step_sum_ok`: `bool`, `all_ok`: `bool` | Result |
+| `StairLayout` | `risers`: `int`, `riser`: `float`, `treads`: `int`, `total_run`: `float`, `angle`: `float`, `nosing_line`: `float`, `step_sum`: `float` | Result |
+| `StairLimits` | `riser_min`: `float`, `riser_max`: `float`, `tread_min`: `float`, `tread_max`: `float`, `step_sum_min`: `float`, `step_sum_max`: `float` | Input |
+
+Computing calls raise `ArchGeomError` subclasses when the C status is nonzero:
+
+| Public error class | Meaning |
+|---|---|
+| `ArchGeomError` | Base for native call failures |
+| `InvalidInputError` | Kind 1, invalid input; also a `ValueError` |
+| `NotFiniteError` | Kind 2, result overflow; also an `ArithmeticError` |
+| `NullPointerError` | Kind 3, required C pointer is null |
+| `PanicError` | Kind 4, caught native panic |
+| `UnknownError` | Kind 5 or an unrecognized native error kind |
+| `LibraryNotFoundError` | Shared library missing at import; an `OSError` |
+
+Each `ArchGeomError` carries `status` (full C code), `kind`, `kind_name`, `name`
+(core field), `reason`, and `position` (zero-based C argument, or `None` for an
+error without an argument). C array-length arguments occupy positions even
+though Python derives them. Optional detail fields `expected`, `found`,
+`index`, `expected_value`, and `found_value` are `None` unless the C detail marks
+them present. The first three are integers; the last two are floating values.
+The exception text combines kind, field and reason. `LibraryNotFoundError`
+reports the library path and has no native detail fields.
+
+Python call-shape and conversion failures can also raise ordinary `TypeError`,
+`ValueError`, or `OverflowError` before reaching C. For example, truncated prism
+arrays of the wrong length raise `ValueError`. These are not native statuses.
+
+## Threads
+
+The C library has no state. Every Python call creates its own output and error
+detail struct, and ctypes.CDLL releases the Python lock during the native call.
+Independent calls may therefore execute concurrently. Keep caller-owned input
+collections unchanged while calls consume them. The frozen result dataclasses
+can be shared after a call returns.
+
+`python/tests/test_threads.py::test_threads_match_serial_bits` uses eight workers
+and runs every native R record four times, for all 32 functions in both
+precisions. It compares every output bit and type with a serial call, and
+compares exception classes and complete detail fields, including `status` and
+`name`. The test enforces a 20-second elapsed-time bound.
+
+## Equal bits
+
+`python/tests/test_replay.py` compares every native fixture R row with the Rust
+core result, status and field. Widening an f32 output to a Python float is exact;
+no Python mathematics changes the native result. Bit comparisons retain signed
+zero and floating payload bits rather than using a numerical tolerance. These
+checks describe the fixture coverage, not an accuracy bound for every input.
+
+Run the package tests with native reference results from the core:
+
+```sh
+mkdir -p target/python
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
+PYTHONPATH=python RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+```
+
+The gate builds the library, creates the reference results and runs these tests,
+plus `ruff check --config tools/lint/ruff.toml python` and the format check.
+It skips pytest or ruff when the respective development tool is unavailable.
+
+## Example
+
+[`python/examples/example.py`](../python/examples/example.py) imports only `sys`
+and the package. It prints the same lines and formats as
+[`capi/examples/example.c`](../capi/examples/example.c), including the error
+status and detail. `python/tests/test_example.py` runs it in a subprocess and
+compares its output with this nonempty block and the C document block. It also
+checks that the API tables name every entry in `__all__`.
+
+<!-- expected output of python/examples/example.py -->
+```text
+rafter_length: 13.4164078649987
+stair_layout: 12 11 5.5
+polygon_props: 11 15 1 2.75
+arc_from_chord_rise: 2.5 4.63647609000806
+rafter_length_f32: 13.4164
+error: 513 1 invalid_input 1 pitch must be finite and not negative
+```
