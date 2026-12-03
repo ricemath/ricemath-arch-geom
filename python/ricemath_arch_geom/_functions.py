@@ -11,10 +11,12 @@ from typing import TYPE_CHECKING, Any
 
 from . import _native
 from ._errors import check
+from ._native import _CLASSES, _argtypes, _floats, _struct
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
 
+_TRIANGLE = 3
 _RINGS = {"vertices", "outer"}
 
 
@@ -41,6 +43,62 @@ _RESULTS = {
     "ramp_layout_result": RampLayout,
     "ramp_check_result": RampCheck,
 }
+
+_STAIR_PREFIX = (("risers", "u"), ("riser", "d"), ("treads", "u"))
+_STRUCTS = {
+    "shadow_angles_result": (("horizontal", "d"), ("vertical", "d"), ("facing", "i")),
+    "stair_layout_result": (
+        *_STAIR_PREFIX,
+        *_floats("total_run", "angle", "nosing_line", "step_sum"),
+    ),
+    "stair_check_result": tuple(
+        (f, "i") for f in ("riser_ok", "tread_ok", "step_sum_ok", "all_ok")
+    ),
+    "spiral_stair_layout_result": (
+        *_STAIR_PREFIX,
+        *_floats("tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"),
+    ),
+    "stair_limits": _floats(
+        *(f"{name}_{bound}" for name in ("riser", "tread", "step_sum") for bound in ("min", "max")),
+    ),
+    "finite_overhang": _floats("projection", "gap", "left", "right"),
+}
+_native.STRUCTS.update(_STRUCTS)
+_CLASSES.update({(k, s): _struct(k, single=s) for k in _STRUCTS for s in (False, True)})
+ShadowAngles = _dataclass("ShadowAngles", _STRUCTS["shadow_angles_result"])
+StairLayout = _dataclass("StairLayout", _STRUCTS["stair_layout_result"])
+StairCheck = _dataclass("StairCheck", _STRUCTS["stair_check_result"])
+SpiralStairLayout = _dataclass("SpiralStairLayout", _STRUCTS["spiral_stair_layout_result"])
+StairLimits = _dataclass("StairLimits", _STRUCTS["stair_limits"])
+FiniteOverhang = _dataclass("FiniteOverhang", _STRUCTS["finite_overhang"])
+_RESULTS.update(
+    shadow_angles_result=ShadowAngles,
+    stair_layout_result=StairLayout,
+    stair_check_result=StairCheck,
+    spiral_stair_layout_result=SpiralStairLayout,
+)
+
+
+PART2 = tuple(
+    (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
+    for name, params in (
+        ("shadow_angles", "altitude azimuth wall_azimuth"),
+        ("overhang_shade", "projection gap height vertical_angle"),
+        ("overhang_projection", "gap height vertical_angle fraction"),
+        ("fin_shade", "projection gap width horizontal_angle"),
+        ("finite_overhang_shade", "overhang width height vertical_angle horizontal_angle"),
+        ("stair_layout", "total_rise max_riser tread"),
+        ("stair_check", "riser tread limits"),
+        ("spiral_stair_layout", "total_rise max_riser turn walkline_radius"),
+        ("prismoidal_volume", "a1 am a2 length"),
+        ("average_end_area_volume", "a1 a2 length"),
+        ("frustum_volume", "a1 a2 height"),
+        ("cone_frustum_volume", "r1 r2 height"),
+        ("spherical_cap_volume", "radius height"),
+        ("grid_volume", "heights columns dx dy datum"),
+        ("truncated_prism_volume", "vertices heights"),
+    )
+)
 
 # Public function name and the parameter names in C order.
 TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
@@ -88,6 +146,17 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
 )
 _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}
 
+_PARAM_KINDS: dict[str, str] = dict.fromkeys(("vertices", "heights", "overhang", "limits"), "arr")
+_PARAM_KINDS["columns"] = "len"
+for _name, _params, _doc in PART2:
+    _kinds = tuple(_PARAM_KINDS.get(p, "val") for p in _params)
+    if _name == "grid_volume":
+        _kinds = ("arr", "len", *_kinds[1:])
+    _out = _name + "_result"
+    _PROTOTYPES[_name] = (_kinds, _out if _out in _STRUCTS else "scalar")
+
+_native.PROTOTYPES = tuple((n, k, o) for n, (k, o) in _PROTOTYPES.items())
+
 
 def _ring(
     scalar: type[ctypes.c_float | ctypes.c_double],
@@ -101,12 +170,17 @@ def _arguments(
     params: tuple[str, ...],
     values: tuple[Any, ...],
     scalar: type[ctypes.c_float | ctypes.c_double],
+    function_name: str,
 ) -> list[Any]:
     arguments: list[Any] = []
+    triangle = function_name == "truncated_prism_volume"
     for name, value in zip(params, values, strict=True):
         if name in _RINGS:
             array, count = _ring(scalar, value)
-            arguments += [array, count]
+            if triangle and len(array) != 2 * _TRIANGLE:
+                message = "vertices must contain three coordinate pairs"
+                raise ValueError(message)
+            arguments += [array] if triangle else [array, count]
         elif name == "holes":
             rings = [_ring(scalar, ring) for ring in value]
             pointers = (ctypes.POINTER(scalar) * len(rings))(
@@ -114,8 +188,19 @@ def _arguments(
             )
             lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
             arguments += [pointers, lengths, len(rings)]
+        elif name == "heights":
+            if triangle and len(value) != _TRIANGLE:
+                message = "heights must contain three values"
+                raise ValueError(message)
+            array = (scalar * len(value))(*value)
+            arguments += [array, len(value)] if function_name == "grid_volume" else [array]
+        elif name in {"limits", "overhang"}:
+            kind = "stair_limits" if name == "limits" else "finite_overhang"
+            native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
+            native_value = native_type(*dataclasses.astuple(value))
+            arguments.append(ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar)))
         else:
-            arguments.append(float(value))
+            arguments.append(value if name == "columns" else float(value))
     return arguments
 
 
@@ -127,16 +212,18 @@ def _make(
     single: bool,
 ) -> Callable[..., Any]:
     scalar = ctypes.c_float if single else ctypes.c_double
-    _, out_kind = _PROTOTYPES[name]
+    kinds, out_kind = _PROTOTYPES[name]
     out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
     function = getattr(_native.LIB, f"rm_archgeom_{name}" + ("_f32" if single else ""))
+    function.restype = ctypes.c_int32
+    function.argtypes = _argtypes(kinds, out_kind, single=single)
     result_class = _RESULTS.get(out_kind)
 
     def call(*args: object, **kwargs: object) -> object:
         bound = call.__signature__.bind(*args, **kwargs).arguments  # type: ignore[attr-defined]
         out, detail = out_type(), _native.Detail()
         code = function(
-            *_arguments(params, tuple(bound[p] for p in params), scalar),
+            *_arguments(params, tuple(bound[p] for p in params), scalar, name),
             ctypes.byref(out),
             ctypes.byref(detail),
         )
@@ -159,7 +246,12 @@ def _make(
 
 
 FUNCTIONS: dict[str, Callable[..., Any]] = {}
-for _name, _params, _doc in TABLE:
+for _name, _params, _doc in (*TABLE, *PART2):
     for _single in (False, True):
         _function = _make(_name, _params, _doc, single=_single)
         FUNCTIONS[_function.__name__] = _function
+
+
+def pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """Return both native precision wrappers from the existing function factory."""
+    return FUNCTIONS[name], FUNCTIONS[name + "_f32"]

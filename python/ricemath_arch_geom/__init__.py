@@ -15,10 +15,17 @@ from ._functions import (
     FUNCTIONS,
     ArcSegment,
     CurvedRampSlopes,
+    FiniteOverhang,
     HipValley,
     PolygonProps,
     RampCheck,
     RampLayout,
+    ShadowAngles,
+    SpiralStairLayout,
+    StairCheck,
+    StairLayout,
+    StairLimits,
+    pair,
 )
 from ._native import LIB, LibraryNotFoundError
 
@@ -58,10 +65,27 @@ roof_surface_area_f32 = FUNCTIONS["roof_surface_area_f32"]
 gable_end_area = FUNCTIONS["gable_end_area"]
 gable_end_area_f32 = FUNCTIONS["gable_end_area_f32"]
 
+shadow_angles, shadow_angles_f32 = pair("shadow_angles")
+overhang_shade, overhang_shade_f32 = pair("overhang_shade")
+overhang_projection, overhang_projection_f32 = pair("overhang_projection")
+fin_shade, fin_shade_f32 = pair("fin_shade")
+finite_overhang_shade, finite_overhang_shade_f32 = pair("finite_overhang_shade")
+stair_layout, stair_layout_f32 = pair("stair_layout")
+stair_check, stair_check_f32 = pair("stair_check")
+spiral_stair_layout, spiral_stair_layout_f32 = pair("spiral_stair_layout")
+prismoidal_volume, prismoidal_volume_f32 = pair("prismoidal_volume")
+average_end_area_volume, average_end_area_volume_f32 = pair("average_end_area_volume")
+frustum_volume, frustum_volume_f32 = pair("frustum_volume")
+cone_frustum_volume, cone_frustum_volume_f32 = pair("cone_frustum_volume")
+spherical_cap_volume, spherical_cap_volume_f32 = pair("spherical_cap_volume")
+grid_volume, grid_volume_f32 = pair("grid_volume")
+truncated_prism_volume, truncated_prism_volume_f32 = pair("truncated_prism_volume")
+
 __all__ = [
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",
+    "FiniteOverhang",
     "HipValley",
     "InvalidInputError",
     "LibraryNotFoundError",
@@ -71,19 +95,40 @@ __all__ = [
     "PolygonProps",
     "RampCheck",
     "RampLayout",
+    "ShadowAngles",
+    "SpiralStairLayout",
+    "StairCheck",
+    "StairLayout",
+    "StairLimits",
     "UnknownError",
     "arc_from_chord_rise",
     "arc_from_chord_rise_f32",
     "arc_from_radius_angle",
     "arc_from_radius_angle_f32",
+    "average_end_area_volume",
+    "average_end_area_volume_f32",
+    "cone_frustum_volume",
+    "cone_frustum_volume_f32",
     "curved_ramp_slopes",
     "curved_ramp_slopes_f32",
+    "fin_shade",
+    "fin_shade_f32",
+    "finite_overhang_shade",
+    "finite_overhang_shade_f32",
+    "frustum_volume",
+    "frustum_volume_f32",
     "gable_end_area",
     "gable_end_area_f32",
+    "grid_volume",
+    "grid_volume_f32",
     "hip_valley",
     "hip_valley_at_corner",
     "hip_valley_at_corner_f32",
     "hip_valley_f32",
+    "overhang_projection",
+    "overhang_projection_f32",
+    "overhang_shade",
+    "overhang_shade_f32",
     "pitch_angle",
     "pitch_angle_f32",
     "pitch_from_angle",
@@ -94,6 +139,8 @@ __all__ = [
     "polygon_volume_under_plane_f32",
     "polygon_with_holes_props",
     "polygon_with_holes_props_f32",
+    "prismoidal_volume",
+    "prismoidal_volume_f32",
     "rafter_length",
     "rafter_length_f32",
     "ramp_check",
@@ -104,6 +151,18 @@ __all__ = [
     "resultant_slope_f32",
     "roof_surface_area",
     "roof_surface_area_f32",
+    "shadow_angles",
+    "shadow_angles_f32",
     "slope_factor",
     "slope_factor_f32",
+    "spherical_cap_volume",
+    "spherical_cap_volume_f32",
+    "spiral_stair_layout",
+    "spiral_stair_layout_f32",
+    "stair_check",
+    "stair_check_f32",
+    "stair_layout",
+    "stair_layout_f32",
+    "truncated_prism_volume",
+    "truncated_prism_volume_f32",
 ]
