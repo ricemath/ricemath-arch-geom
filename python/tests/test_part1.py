@@ -13,10 +13,14 @@ import re
 import struct
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_arch_geom as ag
 from ricemath_arch_geom import _functions, _native
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "ricemath_arch_geom"
@@ -54,7 +58,7 @@ def cases() -> list[tuple[str, ...]]:
     ]
 
 
-def arguments(name: str, values: list[float]) -> list[object]:
+def arguments(name: str, values: list[float]) -> Sequence[object]:
     """Unpack the numbered-call encoding into Python API arguments."""
     if name == "polygon_with_holes_props":
         rings = []
@@ -69,7 +73,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
         prefix = 3 if name == "polygon_volume_under_plane" else 0
         vertices = list(zip(values[prefix::2], values[prefix + 1 :: 2], strict=True))
         return [vertices, *values[:prefix]]
-    return values.copy()
+    return values
 
 
 @pytest.mark.parametrize("row", cases())
