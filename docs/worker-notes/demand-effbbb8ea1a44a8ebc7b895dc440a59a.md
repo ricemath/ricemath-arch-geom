@@ -10,3 +10,4 @@ Focused Go package tests pass (0.425 s); the first all-package run lacked the C 
 Expanded checks reproduce the listed replay and polygon findings. Twelve spelling findings refer to the existing public Centre field or centre_radius error name; renaming them would change the API/error contract.
 Cleared the three replay helper findings and three polygon shadow findings; two additional test callers now pass the replay case by pointer. All Go packages pass after C archive build.
 The gate reached Go lint but staticcheck could not write its default cache; I will rerun with a temporary writable cache.
+Expanded lint confirms all 32 non-spelling task sites are cleared. The remaining 12 are public or externally observed British spellings; unrelated expanded-check findings stay outside scope.
