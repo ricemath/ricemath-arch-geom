@@ -161,7 +161,7 @@ int32_t rm_archgeom_finite_overhang_shade_f32(const rm_archgeom_finite_overhang_
 /* A spiral stair layout in length units and radians. */
 int32_t rm_archgeom_spiral_stair_layout(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_spiral_stair_layout_f32(float total_rise, float max_riser, float turn, float walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
-/* Signed grid volume; heights holds heights_len row-major numbers, with columns per row. */
+/* Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row. */
 int32_t rm_archgeom_grid_volume(const double *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, float dx, float dy, float datum, float *out, rm_archgeom_error_detail *detail);
 /* Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers. */
