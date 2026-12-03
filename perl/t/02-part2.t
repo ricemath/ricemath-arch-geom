@@ -98,7 +98,7 @@ sub replay {
             $seen{$name}{$input} = 1;
         }
     }
-    for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
+    for my $name (map { ($_, $_ . '_f32') } @names) {
         cmp_ok( scalar keys %{ $seen{$name} }, '>=', 2, "$name two distinct valid inputs" );
     }
     return;
