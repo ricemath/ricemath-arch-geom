@@ -178,6 +178,32 @@ for (const f of [m.f64, m.f32]) {
   m.exports.memory.grow(1);
   assert.equal(f.rafterLength(4, 0.5), before);
 }
+const cases = [
+  [1, 2], [0.4], [0.5], [4, 0.5],
+  [2, 0.5, 0.7], [10, 0.5], [4, 0.5], [2, 3, 4, 5],
+  [2, 4, 5], [2, 4, 5], [1, 2, 3], [2, 1],
+  [4, 1], [3, 1], [3, 0.2, 0.3], [0.2, 0.3, 0.1, 0.3, 0.2, 0.4, 0.5, 0.9],
+  [1, 0.1, 0.5, 1], [1, 10, 0.2, 2], [[0, 0, 2, 0, 0, 2]], [1, 0.1, 0.2, [0, 0, 2, 0, 0, 2]],
+  [0.6, 0.2, 0], [1, 0, 2, 0.5], [0, 2, 0.5, 0.5], [1, 0, 2, 0.5],
+  [[3, 0, 0, 2, 0, 0, 2]], [1, 1, 3, 1], [0.1, 0.2], [2, 0.5, 0.7, 1.5],
+  [1, 0, 1, 1, 2, 2, 0.5, 0.2], [3, 0.2, 4, 1], [2, 1, 1, 0, [1, 2, 3, 4]], [0, 0, 2, 0, 0, 2, 1, 2, 3],
+];
+for (const f of [m.f64, m.f32]) for (const [i, name] of m.functionNames.entries()) {
+  const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+  const result = f[member](...cases[i]);
+  const values = typeof result === "number" ? [result] : Object.values(result).map(Number);
+  assert.deepEqual(values, f.call(name, cases[i].flat()));
+  if (typeof result === "object") assert(Object.isFrozen(result));
+}
+let calls = 0;
+const instantiate = WebAssembly.instantiate;
+WebAssembly.instantiate = async module => ({ exports: Object.fromEntries(Object.entries((await instantiate(module)).exports)
+  .map(([name, value]) => [name, typeof value === "function" ? (...args) => { calls++; return value(...args); } : value])) });
+let observed;
+try { observed = await load(bytes); } finally { WebAssembly.instantiate = instantiate; }
+const initialCalls = calls;
+assert.throws(() => observed.f64.call("missing", []), ArchGeomError);
+assert.equal(calls, initialCalls);
 const declarations = readFileSync("wasm/js/arch-geom.d.ts", "utf8");
 const body = declarations.match(/export interface Functions \{([\s\S]*?)\n\}/)[1];
 const members = [...body.matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
@@ -188,7 +214,7 @@ for (const source of [module, bytes.buffer.slice(bytes.byteOffset, bytes.byteOff
   assert.equal((await load(source)).version, m.version);
 }
 console.log(m.f64.rafterLength(4, 0.5), JSON.stringify(m.f32.stairLayout(3, 0.2, 0.3)));
-console.log("PASS: named values, errors, declarations, sources, memory growth");
+console.log("PASS: 32 members in both precisions, errors, declarations, sources, memory growth, unknown name without exports");
 JS
 ```
 
