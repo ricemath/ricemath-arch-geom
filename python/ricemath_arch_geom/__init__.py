@@ -54,3 +54,11 @@ __all__ += ["shadow_angles_f32", "slope_factor", "slope_factor_f32", "spherical_
 __all__ += ["spherical_cap_volume_f32", "spiral_stair_layout", "spiral_stair_layout_f32"]
 __all__ += ["stair_check", "stair_check_f32", "stair_layout", "stair_layout_f32"]
 __all__ += ["truncated_prism_volume", "truncated_prism_volume_f32"]
+
+
+def __getattr__(name: str) -> object:
+    """Resolve factory-generated functions for module introspection."""
+    try:
+        return FUNCTIONS[name]
+    except KeyError as error:
+        raise AttributeError(name) from error
