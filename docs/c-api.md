@@ -252,8 +252,7 @@ Each function also has an `_f32` twin; optional details and success-only outputs
   out, detail)` writes `rm_archgeom_spiral_stair_layout_result`: `risers`, `riser`,
   `treads`, `tread_angle`, `walkline_tread`, `walkline_angle`, `rise_per_turn`.
 - `rm_archgeom_grid_volume(heights, heights_len, columns, dx, dy, datum, out, detail)`
-  reads `heights_len` numbers in row-major order, with `columns` per row, and returns
-  signed volume relative to datum. Counts use size_t. At least two rows and columns
+  reads row-major heights and returns signed volume relative to datum. Counts use size_t. At least two rows and columns
   are required; spacing is positive. Heights and datum may be signed.
 - `rm_archgeom_truncated_prism_volume(vertices, heights, out, detail)` reads exactly
   three x,y pairs and three heights, returning signed volume over the triangle.
