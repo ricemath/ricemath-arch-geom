@@ -1,10 +1,25 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import ClassVar
 
+__all__: list[str]
 __version__: str
 
-class ArchGeomError(Exception): ...
+class ArchGeomError(Exception):
+    kind_value: ClassVar[int]
+    status: int
+    kind: int
+    kind_name: str
+    name: str
+    reason: str
+    position: int | None
+    expected: int | None
+    found: int | None
+    index: int | None
+    expected_value: float | None
+    found_value: float | None
+
 class LibraryNotFoundError(OSError): ...
 class InvalidInputError(ArchGeomError, ValueError): ...
 class NotFiniteError(ArchGeomError, ArithmeticError): ...
