@@ -14,3 +14,4 @@ Expanded lint confirms all 32 non-spelling task sites are cleared. The remaining
 Go race tests pass. A comparison with the starting checkout proves production changes only group same-type parameters; arithmetic, result layouts, fixtures, exports, and baseline are unchanged.
 The configured Go lint passes. The gate is still compiling cross-target Go builds; no additional code changes are needed for the 32 safe fixes.
 Cross builds pass, and WebAssembly replay confirms 2034 rows match native bits. Python package checks pass (1052 tests); the gate is finishing Perl checks.
+Final: tools/gate.sh ends GATE GREEN with writable temporary lint caches. All 32 non-spelling sites are fixed; 12 legacy spelling findings need owner direction recorded in NEEDS_OWNER.json. No API, arithmetic, fixture, or baseline change was made.
