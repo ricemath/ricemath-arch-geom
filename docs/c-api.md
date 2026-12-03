@@ -242,10 +242,8 @@ error: 513 1 invalid_input 1 pitch must be finite and not negative
 ```
 
 ### Additional shade, stair and volume exports
-
 Each function below also has an `_f32` twin with float inputs and outputs.
 They use the same caller-owned optional detail and success-only output contract.
-
 - `rm_archgeom_finite_overhang_shade(overhang, width, height, vertical_angle,
   horizontal_angle, out, detail)` takes a pointer to `rm_archgeom_finite_overhang`
   (`projection`, `gap`, `left`, `right`, in that order) and returns a shaded fraction.
@@ -262,7 +260,6 @@ They use the same caller-owned optional detail and success-only output contract.
 - `rm_archgeom_truncated_prism_volume(vertices, heights, out, detail)` reads exactly
   three x,y pairs and three heights, returning signed volume over the triangle.
   Vertices must form a nonzero-area triangle; heights may be signed.
-
 All input pointers must be non-null, aligned and readable for the stated lengths,
 within isize::MAX bytes. They remain unchanged during the call. Output and detail
 storage must not overlap inputs or each other. Null pointers are checked in C
