@@ -124,12 +124,12 @@ The C library provides 24 functions in f64 and f32, with the bits of the Rust re
 stateless codes and an optional caller-owned error detail struct.
 It uses `unsafe` only at the C boundary and is not published; see [docs/c-api.md](docs/c-api.md).
 
+A pure Go port of every function is in `go/` (package `archgeom`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module provides f64 and f32 geometry through a dependency-free JavaScript wrapper for Node and browsers.
 The package is private and not published; build and usage instructions are in [docs/wasm.md](docs/wasm.md).
-
-A pure Go port of every function is in `go/` (package `archgeom`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## Citations and licence
 
