@@ -38,6 +38,23 @@ sub decode_args {
     return @args;
 }
 
+# Given invalid geometry, when called, then the exception retains C detail fields.
+sub check_error {
+    my ( $name, $status, $field, $error ) = @_;
+    my $kind = ( $status & 255 ) == 1 ? 'InvalidInput' : 'NotFinite';
+    isa_ok( $error, [ 'Math::RiceMath::ArchGeom::Error::' . $kind ] );
+    is( [ $error->status, $error->kind, $error->field, $error->position, $error->expected ],
+        [   0 + $status,
+            $status & 255,
+            $field eq '-' ? q{} : $field,
+            $status >= 256 ? int( $status / 256 ) - 1 : undef, undef
+        ],
+        "$name C details"
+    );
+    ok( length $error->reason || ( $status & 255 ) == 2, "$name reason" );
+    return;
+}
+
 sub replay {
     my @ids = ( 20, 21, 22, 23, 28, 14, 15, 29, 7, 8, 9, 10, 11, 30, 31 );
     my %names;
@@ -70,17 +87,7 @@ sub replay {
             $error  = $@;
         }
         if ($status) {
-            my $kind = ( $status & 255 ) == 1 ? 'InvalidInput' : 'NotFinite';
-            isa_ok( $error, [ 'Math::RiceMath::ArchGeom::Error::' . $kind ] );
-            is( [ $error->status, $error->kind, $error->field, $error->position, $error->expected ],
-                [   0 + $status,
-                    $status & 255,
-                    $field eq '-' ? q{} : $field,
-                    $status >= 256 ? int( $status / 256 ) - 1 : undef, undef
-                ],
-                "$name C details"
-            );
-            ok( length $error->reason || ( $status & 255 ) == 2, "$name reason" );
+            check_error( $name, $status, $field, $error );
         }
         else {
             is( $error, q{}, "$name $case success" );
