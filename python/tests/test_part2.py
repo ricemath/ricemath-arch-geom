@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 import ricemath_arch_geom as ag
 from ricemath_arch_geom import _functions, _native
+
 from .test_part1 import RESULTS, decode, require
 
 if TYPE_CHECKING:
