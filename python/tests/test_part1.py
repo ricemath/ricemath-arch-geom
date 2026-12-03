@@ -69,7 +69,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
         prefix = 3 if name == "polygon_volume_under_plane" else 0
         vertices = list(zip(values[prefix::2], values[prefix + 1 :: 2], strict=True))
         return [vertices, *values[:prefix]]
-    return list(values)
+    return values.copy()
 
 
 @pytest.mark.parametrize("row", cases())
@@ -179,7 +179,7 @@ def test_version_is_the_crate_version() -> None:
 
 def test_missing_library_fails_the_import() -> None:
     """Given an explicit missing library, a fresh interpreter import fails."""
-    env = {**os.environ, "RICEMATH_ARCH_GEOM_LIB": str(ROOT / "target/no-such-lib.so")}
+    env = os.environ | {"RICEMATH_ARCH_GEOM_LIB": str(ROOT / "target/no-such-lib.so")}
     code = (
         "try:\n import ricemath_arch_geom\n"
         "except OSError as e:\n assert type(e).__name__ == 'LibraryNotFoundError'\n"
