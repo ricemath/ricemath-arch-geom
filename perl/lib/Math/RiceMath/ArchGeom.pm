@@ -24,6 +24,21 @@ my @functions
     [ 'hip_valley_at_corner',       'rise pitch_a pitch_b corner',               'HipValley' ],
     [ 'roof_surface_area',          'plan_area pitch',                           '' ],
     [ 'gable_end_area',             'span pitch',                                '' ],
+    [ 'shadow_angles',              'altitude azimuth wall_azimuth',             'ShadowAngles' ],
+    [ 'overhang_shade',             'projection gap height vertical_angle',      '' ],
+    [ 'overhang_projection',        'gap height vertical_angle fraction',        '' ],
+    [ 'fin_shade',                  'projection gap width horizontal_angle',     '' ],
+    [ 'finite_overhang_shade',      'overhang width height vertical_angle horizontal_angle', '' ],
+    [ 'stair_layout',            'total_rise max_riser tread',                'StairLayout' ],
+    [ 'stair_check',             'riser tread limits',                        'StairCheck' ],
+    [ 'spiral_stair_layout',     'total_rise max_riser turn walkline_radius', 'SpiralStairLayout' ],
+    [ 'prismoidal_volume',       'a1 am a2 length',                           '' ],
+    [ 'average_end_area_volume', 'a1 a2 length',                              '' ],
+    [ 'frustum_volume',          'a1 a2 height',                              '' ],
+    [ 'cone_frustum_volume',     'r1 r2 height',                              '' ],
+    [ 'spherical_cap_volume',    'radius height',                             '' ],
+    [ 'grid_volume',             'heights columns dx dy datum',               '' ],
+    [ 'truncated_prism_volume',  'triangle elevations',                       '' ],
     );
 
 for my $row (@functions) {
@@ -67,6 +82,30 @@ selects the library, else target/release (.so, or .dylib on macOS).
     hip_valley_at_corner(rise, pitch_a, pitch_b, corner), hip_valley_at_corner_f32
     roof_surface_area(plan_area, pitch), roof_surface_area_f32
     gable_end_area(span, pitch), gable_end_area_f32
+
+    shadow_angles(altitude, azimuth, wall_azimuth), shadow_angles_f32
+    overhang_shade(projection, gap, height, vertical_angle), overhang_shade_f32
+    overhang_projection(gap, height, vertical_angle, fraction), overhang_projection_f32
+    fin_shade(projection, gap, width, horizontal_angle), fin_shade_f32
+    finite_overhang_shade(overhang, width, height, vertical_angle, horizontal_angle), finite_overhang_shade_f32
+    stair_layout(total_rise, max_riser, tread), stair_layout_f32
+    stair_check(riser, tread, limits), stair_check_f32
+    spiral_stair_layout(total_rise, max_riser, turn, walkline_radius), spiral_stair_layout_f32
+    prismoidal_volume(a1, am, a2, length), prismoidal_volume_f32
+    average_end_area_volume(a1, a2, length), average_end_area_volume_f32
+    frustum_volume(a1, a2, height), frustum_volume_f32
+    cone_frustum_volume(r1, r2, height), cone_frustum_volume_f32
+    spherical_cap_volume(radius, height), spherical_cap_volume_f32
+    grid_volume(heights, columns, dx, dy, datum), grid_volume_f32
+    truncated_prism_volume(vertices, heights), truncated_prism_volume_f32
+
+C<overhang> is a hash with projection, gap, left and right fields.
+C<limits> is a hash with riser_min, riser_max, tread_min, tread_max,
+step_sum_min and step_sum_max fields. They are all required.
+C<grid_volume> takes a flat row-major height array and an integer column count.
+C<truncated_prism_volume(vertices, heights)> takes exactly three [x, y] pairs
+and three heights. Heights and datum may be signed. Stair counts are integers;
+check and facing flags are 0 or 1. Shading results are fractions in [0, 1].
 
 =head1 ERRORS
 

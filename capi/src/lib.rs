@@ -362,6 +362,38 @@ impl<T> From<RmArchgeomStairLimits<T>> for stair::StairLimits<T> {
         }
     }
 }
+c_result!(RmArchgeomSpiralStairLayoutResult<T>, stair::SpiralStairLayout<T>, v, "C spiral flight geometry; lengths use the caller's unit and angles are radians.", {
+    risers: u32 => v.risers, "Number of risers.";
+    riser: T => v.riser, "Height of each riser.";
+    treads: u32 => v.treads, "Number of treads.";
+    tread_angle: T => v.tread_angle, "Angle turned by each tread.";
+    walkline_tread: T => v.walkline_tread, "Arc length of one tread.";
+    walkline_angle: T => v.walkline_angle, "Walkline pitch angle.";
+    rise_per_turn: T => v.rise_per_turn, "Height rise of one full turn.";
+});
+/// Caller-supplied finite overhang dimensions, all in the same length unit.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomFiniteOverhang<T> {
+    /// Projection from the wall.
+    pub projection: T,
+    /// Gap above the window.
+    pub gap: T,
+    /// Extension to the left.
+    pub left: T,
+    /// Extension to the right.
+    pub right: T,
+}
+impl<T> From<RmArchgeomFiniteOverhang<T>> for shade::FiniteOverhang<T> {
+    fn from(v: RmArchgeomFiniteOverhang<T>) -> Self {
+        Self {
+            projection: v.projection,
+            gap: v.gap,
+            left: v.left,
+            right: v.right,
+        }
+    }
+}
 const MAX_HOLES: usize = 64;
 unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
     if n == 0 {
@@ -371,6 +403,16 @@ unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
         // within isize::MAX bytes, kept readable without mutation for the call.
         unsafe { core::slice::from_raw_parts(p, n) }
     }
+}
+unsafe fn prism<T: ricemath_arch_geom::Float>(
+    vertices: *const T,
+    heights: *const T,
+) -> Result<T, Error> {
+    // SAFETY: the caller supplies six initialized vertex coordinates.
+    let vertices = unsafe { vertices.cast::<[[T; 2]; 3]>().read() };
+    // SAFETY: the caller supplies three initialized heights.
+    let heights = unsafe { heights.cast::<[T; 3]>().read() };
+    volume::truncated_prism_volume(&vertices, heights)
 }
 unsafe fn with_holes<T: ricemath_arch_geom::Float>(
     outer: *const T,
@@ -410,6 +452,8 @@ macro_rules! abi {
     (len, $t:ty) => { usize };
     (arr, $t:ty) => { *const $t };
     (limits, $t:ty) => { *const RmArchgeomStairLimits<$t> };
+    (overhang, $t:ty) => { *const RmArchgeomFiniteOverhang<$t> };
+    (out_spiral, $t:ty) => { *mut RmArchgeomSpiralStairLayoutResult<$t> };
     (out_stair, $t:ty) => { *mut RmArchgeomStairLayoutResult<$t> };
     (out_stair_check, $t:ty) => { *mut RmArchgeomStairCheckResult };
     (out_ramp, $t:ty) => { *mut RmArchgeomRampLayoutResult<$t> };
@@ -431,6 +475,7 @@ macro_rules! null {
 }
 #[rustfmt::skip]
 macro_rules! names {
+    (overhang, $a:ident) => { &[stringify!($a), "projection", "gap", "left", "right"] };
     (limits, $a:ident) => { &[stringify!($a), "riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"] };
     ($kind:ident, $a:ident) => { &[stringify!($a)] };
 }
@@ -444,6 +489,10 @@ macro_rules! export {
         /// Input `limits`, when present, must be aligned and readable for one struct.
         /// Input `vertices`, when present, holds `2 * vertices_len` initialized numbers
         /// as x,y pairs in one allocation, aligned and within `isize::MAX` bytes.
+        /// Input `overhang`, when present, is readable for one struct.
+        /// Input `heights` holds `heights_len` numbers for a grid; `columns` is its row width.
+        /// For a truncated prism, `vertices` holds exactly six numbers (three x,y pairs)
+        /// and `heights` holds exactly three numbers. Every input fits within `isize::MAX` bytes.
         /// Input storage must remain readable without mutation during the call.
         /// `detail` is null, or aligned and valid for a write of one struct,
         /// and it does not overlap another argument. One struct for each call in progress.
@@ -462,6 +511,10 @@ macro_rules! export {
         /// Input `limits`, when present, must be aligned and readable for one struct.
         /// Input `vertices`, when present, holds `2 * vertices_len` initialized numbers
         /// as x,y pairs in one allocation, aligned and within `isize::MAX` bytes.
+        /// Input `overhang`, when present, is readable for one struct.
+        /// Input `heights` holds `heights_len` numbers for a grid; `columns` is its row width.
+        /// For a truncated prism, `vertices` holds exactly six numbers (three x,y pairs)
+        /// and `heights` holds exactly three numbers. Every input fits within `isize::MAX` bytes.
         /// Input storage must remain readable without mutation during the call.
         /// `detail` is null, or aligned and valid for a write of one struct,
         /// and it does not overlap another argument. One struct for each call in progress.
@@ -503,6 +556,11 @@ export!("Polygon properties of an outer ring minus holes; `outer` holds `2 * out
 export!("The running slopes and centreline length of a curved ramp.", rm_archgeom_curved_ramp_slopes, rm_archgeom_curved_ramp_slopes_f32, (rise: val, turn: val, centre_radius: val, width: val, out: out_curved), put(out, ramp::curved_ramp_slopes(rise, turn, centre_radius, width)));
 export!("The resultant of perpendicular running and cross slopes.", rm_archgeom_resultant_slope, rm_archgeom_resultant_slope_f32, (running: val, cross: val, out: out), put(out, ramp::resultant_slope(running, cross)));
 export!("The hip or valley geometry at a corner angle in radians.", rm_archgeom_hip_valley_at_corner, rm_archgeom_hip_valley_at_corner_f32, (rise: val, pitch_a: val, pitch_b: val, corner: val, out: out_hip), put(out, roof::hip_valley_at_corner(rise, pitch_a, pitch_b, corner)));
+export!("Shaded window fraction for a finite overhang.", rm_archgeom_finite_overhang_shade, rm_archgeom_finite_overhang_shade_f32, (overhang: overhang, width: val, height: val, vertical_angle: val, horizontal_angle: val, out: out), put(out, shade::finite_overhang_shade(&shade::FiniteOverhang::from(overhang.read()), width, height, vertical_angle, horizontal_angle)));
+export!("A spiral stair layout in length units and radians.", rm_archgeom_spiral_stair_layout, rm_archgeom_spiral_stair_layout_f32, (total_rise: val, max_riser: val, turn: val, walkline_radius: val, out: out_spiral), put(out, stair::spiral_stair_layout(total_rise, max_riser, turn, walkline_radius)));
+export!("Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row.", rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, (heights: arr, heights_len: len, columns: len, dx: val, dy: val, datum: val, out: out), put(out, volume::grid_volume(slice(heights, heights_len), columns, dx, dy, datum)));
+export!("Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers.", rm_archgeom_truncated_prism_volume, rm_archgeom_truncated_prism_volume_f32, (vertices: arr, heights: arr, out: out), put(out, prism(vertices, heights)));
+
 #[cfg(test)]
 mod tests {
     use super::*;
