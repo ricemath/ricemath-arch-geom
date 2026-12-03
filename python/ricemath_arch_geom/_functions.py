@@ -139,7 +139,7 @@ def _make(
             **{
                 f: (bool(getattr(out, f)) if kind == "i" else getattr(out, f))
                 for f, kind in _native.STRUCTS[out_kind]
-            }
+            },
         )
 
     call.__name__ = call.__qualname__ = name + ("_f32" if single else "")
