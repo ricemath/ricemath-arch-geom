@@ -14,6 +14,8 @@ from unittest.mock import patch
 import pytest
 import ricemath_arch_geom as ag
 
+from .test_part1 import decode
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -67,15 +69,6 @@ class Record(NamedTuple):
     field: str
 
 
-def decode(encoded: str) -> list[float]:
-    """Decode f64 words, including widened f32 values, without decimal rounding."""
-    if encoded == "-":
-        return []
-    words = encoded.split(",")
-    assert all(re.fullmatch(r"[0-9a-f]{16}", word) for word in words), encoded
-    return [struct.unpack(">d", bytes.fromhex(word))[0] for word in words]
-
-
 def bits(values: list[float]) -> str:
     """Encode widened results exactly, preserving signed zero and NaN payloads."""
     return ",".join(struct.pack(">d", value).hex() for value in values) or "-"
@@ -97,6 +90,9 @@ def read_records() -> tuple[list[Record], int]:
         assert tag == "R", f"unexpected record: {tag}"
         assert precision in {"f64", "f32"}, f"unexpected precision: {precision}"
         assert re.fullmatch(r"0|[1-9][0-9]*", identifier), identifier
+        assert arguments == "-" or re.fullmatch(r"[0-9a-f]{16}(,[0-9a-f]{16})*", arguments), (
+            arguments
+        )
         records.append(
             Record(precision, int(identifier), label, arguments, expected, int(status), field),
         )
