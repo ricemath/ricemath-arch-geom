@@ -146,28 +146,18 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
 _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}
 
 for _name, _params, _doc in PART2:
-    _kinds = []
-    for _param in _params:
-        _kinds.extend(
-            ("arr", "len")
-            if _param == "heights" and _name == "grid_volume"
-            else ("arr",)
-            if _param in {"vertices", "heights"}
-            else ("len",)
-            if _param == "columns"
-            else (_param,)
-            if _param in {"overhang", "limits"}
-            else ("val",),
-        )
-    _PROTOTYPES[_name] = (
-        tuple(_kinds),
-        {
-            "shadow_angles": "shadow_angles_result",
-            "stair_layout": "stair_layout_result",
-            "stair_check": "stair_check_result",
-            "spiral_stair_layout": "spiral_stair_layout_result",
-        }.get(_name, "scalar"),
+    _kinds = tuple(
+        "arr"
+        if p in {"vertices", "heights", "overhang", "limits"}
+        else "len"
+        if p == "columns"
+        else "val"
+        for p in _params
     )
+    if _name == "grid_volume":
+        _kinds = ("arr", "len", *_kinds[1:])
+    _out = _name + "_result"
+    _PROTOTYPES[_name] = (_kinds, _out if _out in _STRUCTS else "scalar")
 
 _native.PROTOTYPES = tuple((n, k, o) for n, (k, o) in _PROTOTYPES.items())
 
@@ -213,10 +203,13 @@ def _arguments(
         elif name in {"limits", "overhang"}:
             kind = "stair_limits" if name == "limits" else "finite_overhang"
             arguments.append(
-                ctypes.byref(
-                    _native.result_struct(kind, single=scalar is ctypes.c_float)(
-                        *(getattr(value, f) for f, _ in _STRUCTS[kind]),
+                ctypes.cast(
+                    ctypes.pointer(
+                        _native.result_struct(kind, single=scalar is ctypes.c_float)(
+                            *(getattr(value, f) for f, _ in _STRUCTS[kind]),
+                        )
                     ),
+                    ctypes.POINTER(scalar),
                 ),
             )
         else:
@@ -235,20 +228,8 @@ def _make(
     kinds, out_kind = _PROTOTYPES[name]
     out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
     function = getattr(_native.LIB, f"rm_archgeom_{name}" + ("_f32" if single else ""))
-    types = {
-        "val": scalar,
-        "arr": ctypes.POINTER(scalar),
-        "len": ctypes.c_size_t,
-        "limits": ctypes.POINTER(_native.result_struct("stair_limits", single=single)),
-        "overhang": ctypes.POINTER(_native.result_struct("finite_overhang", single=single)),
-    }
-    if name in {row[0] for row in PART2}:
-        function.restype = ctypes.c_int32
-        function.argtypes = [
-            *(types[k] for k in kinds),
-            ctypes.POINTER(out_type),
-            ctypes.POINTER(_native.Detail),
-        ]
+    function.restype = ctypes.c_int32
+    function.argtypes = _native._argtypes(kinds, out_kind, single=single)
     result_class = _RESULTS.get(out_kind)
 
     def call(*args: object, **kwargs: object) -> object:

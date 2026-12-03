@@ -16,15 +16,15 @@ from ._functions import (
     ArcSegment,
     CurvedRampSlopes,
     FiniteOverhang,
+    HipValley,
+    PolygonProps,
+    RampCheck,
+    RampLayout,
     ShadowAngles,
     SpiralStairLayout,
     StairCheck,
     StairLayout,
     StairLimits,
-    HipValley,
-    PolygonProps,
-    RampCheck,
-    RampLayout,
 )
 from ._native import LIB, LibraryNotFoundError
 
@@ -116,41 +116,13 @@ __all__ = [
 
 globals().update(FUNCTIONS)
 
-__all__ += [
-    "FiniteOverhang",
-    "ShadowAngles",
-    "SpiralStairLayout",
-    "StairCheck",
-    "StairLayout",
-    "StairLimits",
-    "average_end_area_volume",
-    "average_end_area_volume_f32",
-    "cone_frustum_volume",
-    "cone_frustum_volume_f32",
-    "fin_shade",
-    "fin_shade_f32",
-    "finite_overhang_shade",
-    "finite_overhang_shade_f32",
-    "frustum_volume",
-    "frustum_volume_f32",
-    "grid_volume",
-    "grid_volume_f32",
-    "overhang_projection",
-    "overhang_projection_f32",
-    "overhang_shade",
-    "overhang_shade_f32",
-    "prismoidal_volume",
-    "prismoidal_volume_f32",
-    "shadow_angles",
-    "shadow_angles_f32",
-    "spherical_cap_volume",
-    "spherical_cap_volume_f32",
-    "spiral_stair_layout",
-    "spiral_stair_layout_f32",
-    "stair_check",
-    "stair_check_f32",
-    "stair_layout",
-    "stair_layout_f32",
-    "truncated_prism_volume",
-    "truncated_prism_volume_f32",
-]
+__all__ += ["FiniteOverhang", "ShadowAngles", "SpiralStairLayout", "StairCheck", "StairLayout"]
+__all__ += ["StairLimits", "average_end_area_volume", "average_end_area_volume_f32"]
+__all__ += ["cone_frustum_volume", "cone_frustum_volume_f32", "fin_shade", "fin_shade_f32"]
+__all__ += ["finite_overhang_shade", "finite_overhang_shade_f32", "frustum_volume"]
+__all__ += ["frustum_volume_f32", "grid_volume", "grid_volume_f32", "overhang_projection"]
+__all__ += ["overhang_projection_f32", "overhang_shade", "overhang_shade_f32", "prismoidal_volume"]
+__all__ += ["prismoidal_volume_f32", "shadow_angles", "shadow_angles_f32", "spherical_cap_volume"]
+__all__ += ["spherical_cap_volume_f32", "spiral_stair_layout", "spiral_stair_layout_f32"]
+__all__ += ["stair_check", "stair_check_f32", "stair_layout", "stair_layout_f32"]
+__all__ += ["truncated_prism_volume", "truncated_prism_volume_f32"]
