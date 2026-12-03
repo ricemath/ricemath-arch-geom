@@ -138,8 +138,10 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name == "grid_volume":
         return [values[4:], values[0], *values[1:4]]
     if name == "truncated_prism_volume":
-        return [pairs(values[:6]), values[6:]]
-    return list(values)
+        values_out: list[object] = [pairs(values[:6]), values[6:]]
+    else:
+        values_out = list(values)
+    return values_out
 
 
 def compare_call(record: Record) -> str | None:
