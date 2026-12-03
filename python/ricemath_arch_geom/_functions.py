@@ -145,15 +145,10 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
 )
 _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}
 
+_PARAM_KINDS = dict.fromkeys(("vertices", "heights", "overhang", "limits"), "arr")
+_PARAM_KINDS["columns"] = "len"
 for _name, _params, _doc in PART2:
-    _kinds = tuple(
-        "arr"
-        if p in {"vertices", "heights", "overhang", "limits"}
-        else "len"
-        if p == "columns"
-        else "val"
-        for p in _params
-    )
+    _kinds = tuple(_PARAM_KINDS.get(p, "val") for p in _params)
     if _name == "grid_volume":
         _kinds = ("arr", "len", *_kinds[1:])
     _out = _name + "_result"
@@ -203,7 +198,7 @@ def _arguments(
         elif name in {"limits", "overhang"}:
             kind = "stair_limits" if name == "limits" else "finite_overhang"
             native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
-            native_value = native_type(*(getattr(value, f) for f, _ in _STRUCTS[kind]))
+            native_value = native_type(*dataclasses.astuple(value))
             arguments.append(ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar)))
         else:
             arguments.append(value if name == "columns" else float(value))

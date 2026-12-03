@@ -371,29 +371,12 @@ c_result!(RmArchgeomSpiralStairLayoutResult<T>, stair::SpiralStairLayout<T>, v, 
     walkline_angle: T => v.walkline_angle, "Walkline slope angle, in radians.";
     rise_per_turn: T => v.rise_per_turn, "Rise per full turn.";
 });
-/// Finite overhang input in caller length units.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmArchgeomFiniteOverhang<T> {
-    /// Projection from the wall.
-    pub projection: T,
-    /// Gap above the window.
-    pub gap: T,
-    /// Extension to the left.
-    pub left: T,
-    /// Extension to the right.
-    pub right: T,
-}
-impl<T> From<RmArchgeomFiniteOverhang<T>> for shade::FiniteOverhang<T> {
-    fn from(v: RmArchgeomFiniteOverhang<T>) -> Self {
-        Self {
-            projection: v.projection,
-            gap: v.gap,
-            left: v.left,
-            right: v.right,
-        }
-    }
-}
+c_result!(RmArchgeomFiniteOverhang<T>, shade::FiniteOverhang<T>, v, "Finite overhang input in caller length units.", {
+    projection: T => v.projection, "Projection from the wall.";
+    gap: T => v.gap, "Gap above the window.";
+    left: T => v.left, "Extension to the left.";
+    right: T => v.right, "Extension to the right.";
+});
 const MAX_HOLES: usize = 64;
 unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
     if n == 0 {
