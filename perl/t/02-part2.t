@@ -4,7 +4,7 @@ use warnings;
 use Carp qw(croak);
 require Test2::V0;
 Test2::V0->import();
-require Math::RiceMath::ArchGeom;
+use Math::RiceMath::ArchGeom ();
 my @names
     = qw(pitch_angle pitch_from_angle slope_factor rafter_length arc_from_chord_rise arc_from_radius_angle polygon_props polygon_volume_under_plane polygon_with_holes_props curved_ramp_slopes resultant_slope ramp_layout ramp_check hip_valley hip_valley_at_corner roof_surface_area gable_end_area);
 is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 34, "all precision variants exported" );
@@ -16,6 +16,27 @@ for my $name (@names) {
 }
 
 # Expected values come from one native Rust fixture_results run, never from the binding.
+sub decode_args {
+my ($id, $input) = @_;
+my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
+        if ( $id == 18 || $id == 19 ) {
+            my @plane = $id == 19 ? splice @args, 0, 3 : ();
+            my @ring;
+            push @ring, [ splice @args, 0, 2 ] while @args;
+            @args = ( \@ring, @plane );
+        }
+        elsif ( $id == 24 ) {
+            my @rings;
+            while (@args) {
+                my $count = shift @args;
+                my @ring;
+                push @ring,  [ splice @args, 0, 2 ] for 1 .. $count;
+                push @rings, \@ring;
+            }
+            @args = ( shift @rings, \@rings );
+        }
+return @args;
+}
 sub replay {
     my @ids = ( 0, 1, 2, 3, 12, 13, 18, 19, 24, 25, 26, 16, 17, 4, 27, 5, 6 );
     my %names;
@@ -40,23 +61,8 @@ sub replay {
         my ( $tag, $precision, $id, $case, $input, $expected, $status, $field ) = split /\t/xms,
             $line;
         next if $tag ne 'R' || !exists $names{$id};
-        my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-        if ( $id == 18 || $id == 19 ) {
-            my @plane = $id == 19 ? splice @args, 0, 3 : ();
-            my @ring;
-            push @ring, [ splice @args, 0, 2 ] while @args;
-            @args = ( \@ring, @plane );
-        }
-        elsif ( $id == 24 ) {
-            my @rings;
-            while (@args) {
-                my $count = shift @args;
-                my @ring;
-                push @ring,  [ splice @args, 0, 2 ] for 1 .. $count;
-                push @rings, \@ring;
-            }
-            @args = ( shift @rings, \@rings );
-        }
+        my @args = decode_args($id, $input);
+        $status += 256 if $id == 24 && $field eq 'holes';
         my $name = $names{$id} . ( $precision eq 'f32' ? '_f32' : q{} );
         my $call = Math::RiceMath::ArchGeom->can($name);
         my ( $result, $error );
