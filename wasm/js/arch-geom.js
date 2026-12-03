@@ -128,7 +128,7 @@ export async function load(source) {
         if (args.length !== names.length) badCall(`wrong argument count: ${name}`);
         const packed = args.flatMap((value, i) => {
           if (names[i]?.startsWith("..")) {
-            if (!Array.isArray(value) && !ArrayBuffer.isView(value)) badCall("expected a packed numeric array");
+            if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
             return Array.from(/** @type {ArrayLike<number>} */ (value));
           }
           if (typeof value !== "number") badCall("expected a number");
