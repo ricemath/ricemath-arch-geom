@@ -42,5 +42,5 @@ my $cargo = do { local $/ = undef; <$cargo_fh> };
 close $cargo_fh or croak "Cannot close Cargo.toml: $!";
 my ($version) = $cargo =~ /^version \s* = \s* " ([^"]+) " /xms;
 is( $Math::RiceMath::ArchGeom::VERSION,          $version, 'version matches Cargo.toml' );
-is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 34, 'both precisions of 17 functions exported' );
+is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 64, 'both precisions of 32 functions exported' );
 done_testing();
