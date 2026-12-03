@@ -20,6 +20,7 @@ sub read_text {
 my $root   = "$RealBin/../..";
 my $doc    = read_text("$root/docs/perl.md");
 my $script = read_text("$root/perl/examples/example.pl");
+
 # A syntax check must not load FFI, even when the dependency is unavailable.
 my $syntax_guard = <<'PERL';
 BEGIN {
