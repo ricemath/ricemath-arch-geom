@@ -4,3 +4,4 @@ Verify intentional type and wasm argument failures, restore them, then run the p
 Record fixture counts, elapsed times, and any environment limits for the launcher commit.
 Initial Node checks failed as expected without the built module; added both checks and native producer, including finite-overhang ordering and packed ring conversion. Next build and replay all rows.
 First native run rejected an odd polygon coordinate; existing fixture closures discard the unmatched coordinate, so producer must mirror that packing. Clippy also requested borrowing the outcome, now corrected.
+Focused checks pass: 2,034 fixture rows have equal bits; types check reports 3 value exports and 33 members. Native example passes expected error checks and clippy. Running required mutation probes with guaranteed source restoration, then full gate.
