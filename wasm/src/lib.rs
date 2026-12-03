@@ -15,32 +15,16 @@ pub enum Fault {
     Core(capi::Fault),
 }
 #[rustfmt::skip]
-fn count(v: f64) -> Result<usize, Fault> {
-    v.to_count() .and_then(|n| usize::try_from(n).ok()) .ok_or(Fault::BadCall("invalid count"))
-}
+fn count(v: f64) -> Result<usize, Fault> { v.to_count() .and_then(|n| usize::try_from(n).ok()) .ok_or(Fault::BadCall("invalid count")) }
 #[rustfmt::skip]
-fn vertices<T: Float>(values: &[T]) -> Result<Vec<[T; 2]>, Fault> {
-    if values.len() % 2 != 0 { return Err(Fault::BadCall("incomplete vertex"));
-    } Ok(values .chunks_exact(2) .filter_map(|v| match v { [x, y] => Some([*x, *y]), _ => None, }) .collect())
-}
+fn vertices<T: Float>(values: &[T]) -> Result<Vec<[T; 2]>, Fault> { if values.len() % 2 != 0 { return Err(Fault::BadCall("incomplete vertex")); } Ok(values .chunks_exact(2) .filter_map(|v| match v { [x, y] => Some([*x, *y]), _ => None, }) .collect()) }
 #[rustfmt::skip]
-fn rings<T: Float>(mut values: &[T]) -> Result<Vec<Vec<[T; 2]>>, Fault> {
-    let mut result = Vec::new();
-    while let Some((n, rest)) = values.split_first() { let len = count(n.to_f64())? .checked_mul(2) .ok_or(Fault::BadCall("ring too long"))?;
-    let (ring, tail) = rest .split_at_checked(len) .ok_or(Fault::BadCall("short ring"))?;
-    result.push(vertices(ring)?);
-    values = tail;
-    } Ok(result)
-}
+fn rings<T: Float>(mut values: &[T]) -> Result<Vec<Vec<[T; 2]>>, Fault> { let mut result = Vec::new(); while let Some((n, rest)) = values.split_first() { let len = count(n.to_f64())? .checked_mul(2) .ok_or(Fault::BadCall("ring too long"))?; let (ring, tail) = rest .split_at_checked(len) .ok_or(Fault::BadCall("short ring"))?; result.push(vertices(ring)?); values = tail; } Ok(result) }
 fn closure_result(f: impl FnOnce() -> Result<Vec<f64>, Fault>) -> Result<Vec<f64>, Fault> {
     f()
 }
 #[rustfmt::skip]
-fn validate_rings(mut values: &[f64]) -> Result<(), Fault> {
-    while let Some((n, rest)) = values.split_first() { let len = count(*n)? .checked_mul(2) .ok_or(Fault::BadCall("ring too long"))?;
-    values = rest.get(len..).ok_or(Fault::BadCall("short ring"))?;
-    } Ok(())
-}
+fn validate_rings(mut values: &[f64]) -> Result<(), Fault> { while let Some((n, rest)) = values.split_first() { let len = count(*n)? .checked_mul(2) .ok_or(Fault::BadCall("ring too long"))?; values = rest.get(len..).ok_or(Fault::BadCall("short ring"))?; } Ok(()) }
 fn flag(v: bool) -> f64 {
     f64::from(u32::from(v))
 }
@@ -239,11 +223,7 @@ struct State {
     valid: bool,
 }
 #[rustfmt::skip]
-fn empty_detail() -> capi::RmArchgeomErrorDetail {
-    capi::RmArchgeomErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;
-    32], reason: [0;
-    128], }
-}
+fn empty_detail() -> capi::RmArchgeomErrorDetail { capi::RmArchgeomErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128], } }
 std::thread_local! {
     static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: empty_detail(), valid: true });
 }
