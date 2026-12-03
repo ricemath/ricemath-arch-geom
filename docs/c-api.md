@@ -1,6 +1,6 @@
 # C library
 
-`capi/` is a thin C layer for 24 geometry functions in f64 and f32. It has no
+`capi/` is a thin C layer for 32 geometry functions in f64 and f32. It has no
 formula of its own: it calls the Rust core, and each floating result has the
 bits of the Rust result. It is not published. The generated header is
 `capi/include/ricemath_archgeom.h`; regenerate it with:
@@ -87,7 +87,7 @@ This is pure geometry with no building-code limit. The caller supplies every
 limit. Sun position also comes from the caller; azimuth differences use the
 caller's convention, with `wall_azimuth` the outward wall normal.
 
-## The 24 functions
+## The 32 functions
 
 Names below omit `rm_archgeom_` and the optional `_f32`. Parameters are in C
 order, omitting the final `out, detail`. Every row has both precisions. `1`
@@ -125,6 +125,14 @@ except `vertices`, a pointer to floating coordinate pairs.
 | `overhang_shade` | `projection`, `gap`, `height` (L), `vertical_angle` (rad) | shaded height fraction (1) |
 | `overhang_projection` | `gap`, `height` (L), `vertical_angle` (rad), `fraction` (1) | projection (L) |
 | `fin_shade` | `projection`, `gap`, `width` (L), `horizontal_angle` (rad) | shaded width fraction (1) |
+| `finite_overhang_shade` | `overhang` pointer, `width`, `height`, `vertical_angle`, `horizontal_angle` | shaded area fraction |
+| `spiral_stair_layout` | `total_rise`, `max_riser`, `turn`, `walkline_radius` | `spiral_stair_layout_result` |
+| `grid_volume` | `heights` pointer, `heights_len`, `columns`, `dx`, `dy`, `datum` | signed volume |
+| `truncated_prism_volume` | `vertices` pointer, `heights` pointer | signed volume |
+`finite_overhang` holds `projection`, `gap`, `left`, `right` (L); these fields map to C argument `overhang`, position 0, in errors.
+`spiral_stair_layout_result` holds `risers` (count), `riser` (L), `treads` (count), `tread_angle` (rad), `walkline_tread` (L), `walkline_angle` (rad), `rise_per_turn` (L).
+Grid heights are `heights_len` row-major values; `columns` is a `size_t`. Spacing and datum use length units.
+A truncated prism requires six coordinate numbers (three x,y pairs) and three heights. Input pointers must be aligned, initialized, readable, and unchanged during the call. The header declares both precisions and their struct types.
 
 ## Status codes
 

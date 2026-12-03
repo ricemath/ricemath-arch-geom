@@ -212,9 +212,19 @@ export PATH
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
+perl_tests_ready=true
+for module in 'FFI::Platypus=2.00' 'Test2::V0'; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl compilation and tests"
+    perl_tests_ready=false
+  fi
+done
+
 step "Perl: perl -c and podchecker (perl/)"
 for f in "${PERL_FILES[@]}"; do
-  perl -Iperl/lib -c "$f"
+  if "$perl_tests_ready"; then
+    perl -Iperl/lib -c "$f"
+  fi
   if [[ "$f" == *.pm ]]; then
     if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
       printf '%s\n' "$out"
@@ -252,13 +262,6 @@ if have perltidy; then
 fi
 
 step "Perl: tests under prove"
-perl_tests_ready=true
-for module in 'FFI::Platypus=2.00' 'Test2::V0'; do
-  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
-    echo "SKIPPED: $module is not installed; Perl tests"
-    perl_tests_ready=false
-  fi
-done
 if "$perl_tests_ready"; then
   cargo build --offline --locked $J --release -p ricemath-arch-geom-capi
   mkdir -p target/perl
