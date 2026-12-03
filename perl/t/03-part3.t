@@ -4,10 +4,12 @@ use warnings;
 use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::ArchGeom ();
+
 # Given native Rust results, when both precisions run, then every result preserves bits.
 my @names = qw(shadow_angles overhang_shade overhang_projection fin_shade finite_overhang_shade
     stair_layout stair_check spiral_stair_layout prismoidal_volume average_end_area_volume
     frustum_volume cone_frustum_volume spherical_cap_volume grid_volume truncated_prism_volume);
+
 # Expected values come from one native Rust fixture_results run, never from the binding.
 sub points {
     my @flat = @_;
@@ -17,21 +19,27 @@ sub points {
 sub decode_args {
     my ( $id, $input ) = @_;
     my @args = map { unpack 'd>', pack 'H*', $_ } split /,/xms, $input;
-    return ( { projection => $args[0], gap => $args[1], left => $args[2],
-        right => $args[3] }, @args[4 .. 7] ) if $id == 28;
-    return ( [ @args[4 .. $#args] ], @args[0 .. 3] ) if $id == 30;
-    return ( points(@args[0 .. 5]), [ @args[6 .. 8] ] ) if $id == 31;
-    if ($id == 15) {
+    return (
+        {   projection => $args[0],
+            gap        => $args[1],
+            left       => $args[2],
+            right      => $args[3]
+        },
+        @args[ 4 .. 7 ]
+    ) if $id == 28;
+    return ( [ @args[ 4 .. $#args ] ],  @args[ 0 .. 3 ] )     if $id == 30;
+    return ( points( @args[ 0 .. 5 ] ), [ @args[ 6 .. 8 ] ] ) if $id == 31;
+    if ( $id == 15 ) {
         my @fields = qw(riser_min riser_max tread_min tread_max step_sum_min step_sum_max);
         my %limits;
-        @limits{@fields} = @args[2 .. 7];
-        return (@args[0 .. 1], \%limits);
+        @limits{@fields} = @args[ 2 .. 7 ];
+        return ( @args[ 0 .. 1 ], \%limits );
     }
     return @args;
 }
 
 sub replay {
-    my @ids = (20, 21, 22, 23, 28, 14, 15, 29, 7, 8, 9, 10, 11, 30, 31);
+    my @ids = ( 20, 21, 22, 23, 28, 14, 15, 29, 7, 8, 9, 10, 11, 30, 31 );
     my %names;
     @names{@ids} = @names;
     my %fields = (
@@ -87,7 +95,7 @@ sub replay {
             $seen{$name}{$input} = 1;
         }
     }
-    for my $name (map { ($_, $_ . '_f32') } @names) {
+    for my $name ( map { ( $_, $_ . '_f32' ) } @names ) {
         cmp_ok( scalar keys %{ $seen{$name} }, '>=', 2, "$name two distinct valid inputs" );
     }
     return;

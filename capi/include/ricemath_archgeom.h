@@ -64,6 +64,10 @@ typedef struct { double horizontal; double vertical; int32_t facing; } rm_archge
 typedef struct { float horizontal; float vertical; int32_t facing; } rm_archgeom_shadow_angles_result_f32;
 typedef struct { double riser_min; double riser_max; double tread_min; double tread_max; double step_sum_min; double step_sum_max; } rm_archgeom_stair_limits;
 typedef struct { float riser_min; float riser_max; float tread_min; float tread_max; float step_sum_min; float step_sum_max; } rm_archgeom_stair_limits_f32;
+typedef struct { uint32_t risers; double riser; uint32_t treads; double tread_angle; double walkline_tread; double walkline_angle; double rise_per_turn; } rm_archgeom_spiral_stair_layout_result;
+typedef struct { uint32_t risers; float riser; uint32_t treads; float tread_angle; float walkline_tread; float walkline_angle; float rise_per_turn; } rm_archgeom_spiral_stair_layout_result_f32;
+typedef struct { double projection; double gap; double left; double right; } rm_archgeom_finite_overhang;
+typedef struct { float projection; float gap; float left; float right; } rm_archgeom_finite_overhang_f32;
 int32_t rm_archgeom_error_kind(int32_t code);
 const char *rm_archgeom_error_kind_name(int32_t code);
 const char *rm_archgeom_version(void);
@@ -151,6 +155,18 @@ int32_t rm_archgeom_resultant_slope_f32(float running, float cross, float *out, 
 /* The hip or valley geometry at a corner angle in radians. */
 int32_t rm_archgeom_hip_valley_at_corner(double rise, double pitch_a, double pitch_b, double corner, rm_archgeom_hip_valley_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_hip_valley_at_corner_f32(float rise, float pitch_a, float pitch_b, float corner, rm_archgeom_hip_valley_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Shaded window fraction for a finite overhang. */
+int32_t rm_archgeom_finite_overhang_shade(const rm_archgeom_finite_overhang *overhang, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_finite_overhang_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float width, float height, float vertical_angle, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
+/* A spiral stair layout in length units and radians. */
+int32_t rm_archgeom_spiral_stair_layout(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_spiral_stair_layout_f32(float total_rise, float max_riser, float turn, float walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Signed grid volume; heights holds heights_len row-major numbers, with columns per row. */
+int32_t rm_archgeom_grid_volume(const double *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, float dx, float dy, float datum, float *out, rm_archgeom_error_detail *detail);
+/* Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers. */
+int32_t rm_archgeom_truncated_prism_volume(const double *vertices, const double *heights, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_truncated_prism_volume_f32(const float *vertices, const float *heights, float *out, rm_archgeom_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
