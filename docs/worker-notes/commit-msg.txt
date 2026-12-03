@@ -1,0 +1,5 @@
+ARCHGEOM-REFACTORY-1-GEN-FIXTURES-CHECK-LINTS: refresh MANIFEST sha256 of gen_fixtures.py
+
+The generator edit (PLR0913/PLR0917 fix) changed its source hash; the gate now passes.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
