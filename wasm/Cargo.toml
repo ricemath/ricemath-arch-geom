@@ -1,0 +1,24 @@
+[package]
+name = "ricemath-arch-geom-wasm"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Plain WebAssembly interface for architectural geometry, in f32 and f64. Not published."
+
+[lib]
+name = "ricemath_arch_geom_wasm"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+ricemath-arch-geom = { path = "..", default-features = false }
+
+ricemath-arch-geom-capi = { path = "../capi", default-features = false }
+
+[features]
+default = ["std"]
+std = ["ricemath-arch-geom/std", "ricemath-arch-geom-capi/std"]
+
+[lints]
+workspace = true
