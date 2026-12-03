@@ -1,0 +1,66 @@
+/** Frozen C error kinds; full statuses also encode the C argument position. */
+export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NOT_FINITE: 2; NULL_POINTER: 3; PANIC: 4; UNKNOWN_ERROR: 5; BAD_CALL: 100 }>;
+export class ArchGeomError extends Error {
+  constructor(status: number, code: string, input: string, reason: string);
+  status: number;
+  code: string;
+  input: string;
+  reason: string;
+}
+export type HipValley = Readonly<{ plan_length: number; length: number; pitch: number; plan_angle: number; dihedral: number }>;
+export type ArcSegment = Readonly<{ radius: number; angle: number; chord: number; rise: number; arc_length: number; area: number }>;
+export type StairLayout = Readonly<{ risers: number; riser: number; treads: number; total_run: number; angle: number; nosing_line: number; step_sum: number }>;
+export type StairCheck = Readonly<{ riser_ok: boolean; tread_ok: boolean; step_sum_ok: boolean }>;
+export type RampLayout = Readonly<{ runs: number; run_rise: number; run_length: number; slope_length: number; total_length: number; angle: number }>;
+export type RampCheck = Readonly<{ slope_ok: boolean; rise_ok: boolean }>;
+export type PolygonProps = Readonly<{ area: number; signed_area: number; perimeter: number; cx: number; cy: number }>;
+export type ShadowAngles = Readonly<{ horizontal: number; vertical: number; facing: boolean }>;
+export type CurvedRampSlopes = Readonly<{ inner: number; centre: number; outer: number; centre_length: number }>;
+export type SpiralStairLayout = Readonly<{ risers: number; riser: number; treads: number; tread_angle: number; walkline_tread: number; walkline_angle: number; rise_per_turn: number }>;
+/** Packed coordinates, ring records, or row-major heights, as documented by the ABI. */
+export type NumericArray = readonly number[] | Float32Array | Float64Array;
+/** Identical members for f64 and f32; named results own their copied values. */
+export interface Functions {
+  call(name: string, args: readonly number[]): number[];
+  pitchAngle(rise: number, run: number): number;
+  pitchFromAngle(angle: number): number;
+  slopeFactor(pitch: number): number;
+  rafterLength(run: number, pitch: number): number;
+  hipValley(rise: number, pitch_a: number, pitch_b: number): HipValley;
+  roofSurfaceArea(plan_area: number, pitch: number): number;
+  gableEndArea(span: number, pitch: number): number;
+  prismoidalVolume(a1: number, am: number, a2: number, length: number): number;
+  averageEndAreaVolume(a1: number, a2: number, length: number): number;
+  frustumVolume(a1: number, a2: number, height: number): number;
+  coneFrustumVolume(r1: number, r2: number, height: number): number;
+  sphericalCapVolume(radius: number, height: number): number;
+  arcFromChordRise(chord: number, rise: number): ArcSegment;
+  arcFromRadiusAngle(radius: number, angle: number): ArcSegment;
+  stairLayout(total_rise: number, max_riser: number, tread: number): StairLayout;
+  stairCheck(riser: number, tread: number, riser_min: number, riser_max: number, tread_min: number, tread_max: number, step_sum_min: number, step_sum_max: number): StairCheck;
+  rampLayout(total_rise: number, max_slope: number, max_run_rise: number, landing: number): RampLayout;
+  rampCheck(rise: number, run: number, max_slope: number, max_run_rise: number): RampCheck;
+  polygonProps(vertices: NumericArray): PolygonProps;
+  polygonVolumeUnderPlane(z0: number, gx: number, gy: number, vertices: NumericArray): number;
+  shadowAngles(altitude: number, azimuth: number, wall_azimuth: number): ShadowAngles;
+  overhangShade(projection: number, gap: number, height: number, vertical_angle: number): number;
+  overhangProjection(gap: number, height: number, vertical_angle: number, fraction: number): number;
+  finShade(projection: number, gap: number, width: number, horizontal_angle: number): number;
+  polygonWithHolesProps(rings: NumericArray): PolygonProps;
+  curvedRampSlopes(rise: number, turn: number, centre_radius: number, width: number): CurvedRampSlopes;
+  resultantSlope(running: number, cross: number): number;
+  hipValleyAtCorner(rise: number, pitch_a: number, pitch_b: number, corner: number): HipValley;
+  finiteOverhangShade(projection: number, gap: number, left: number, right: number, width: number, height: number, vertical_angle: number, horizontal_angle: number): number;
+  spiralStairLayout(total_rise: number, max_riser: number, turn: number, walkline_radius: number): SpiralStairLayout;
+  gridVolume(columns: number, dx: number, dy: number, datum: number, heights: NumericArray): number;
+  truncatedPrismVolume(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, h1: number, h2: number, h3: number): number;
+}
+export interface LoadedModule {
+  readonly version: string;
+  readonly exports: WebAssembly.Exports;
+  readonly functionNames: readonly string[];
+  readonly f64: Readonly<Functions>;
+  readonly f32: Readonly<Functions>;
+}
+/** No I/O or imports: supply bytes (including a view with an offset) or a compiled module. */
+export async function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LoadedModule>;
