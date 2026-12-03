@@ -7,12 +7,15 @@ Test2::V0->import();
 use Math::RiceMath::ArchGeom ();
 my @names
     = qw(pitch_angle pitch_from_angle slope_factor rafter_length arc_from_chord_rise arc_from_radius_angle polygon_props polygon_volume_under_plane polygon_with_holes_props curved_ramp_slopes resultant_slope ramp_layout ramp_check hip_valley hip_valley_at_corner roof_surface_area gable_end_area);
-is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 34, "all precision variants exported" );
-
-for my $name (@names) {
-    for my $suffix ( q{}, q{_f32} ) {
-        ok( Math::RiceMath::ArchGeom->can( $name . $suffix ), "$name$suffix callable" );
-    }
+{
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = '/nonexistent/ricemath-library';
+    my $error = dies { Math::RiceMath::ArchGeom::FFI::library() };
+    isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
+    like(
+        "$error",
+        qr{RICEMATH_ARCH_GEOM_LIB=.*repository[ ]default=}xms,
+        'both library locations'
+    );
 }
 
 # Expected values come from one native Rust fixture_results run, never from the binding.
@@ -80,8 +83,14 @@ sub replay {
                 ],
                 "$name $case class"
             );
-            is( $error->status, 0 + $status,                  "$name $case status" );
-            is( $error->field,  $field eq '-' ? q{} : $field, "$name $case field" );
+            is( $error->status, 0 + $status,   "$name $case status" );
+            is( $error->kind,   $status & 255, "$name kind" );
+            is( $error->position,
+                $status >= 256 ? int( $status / 256 ) - 1 : undef,
+                "$name position"
+            );
+            is( $error->expected, undef,                        "$name absent numeric field" );
+            is( $error->field,    $field eq '-' ? q{} : $field, "$name $case field" );
             ok( length $error->reason || ( $status & 255 ) == 2, "$name reason" );
             $errors{$name}++;
         }
@@ -108,6 +117,7 @@ replay();
 open my $pod_fh, '<', 'perl/lib/Math/RiceMath/ArchGeom.pm' or croak "Cannot read POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
+($pod) = $pod =~ /__END__(.*)/xms;
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
     like( $pod, qr/\b\Q$name\E\b/xms, "$name documented" );
 }

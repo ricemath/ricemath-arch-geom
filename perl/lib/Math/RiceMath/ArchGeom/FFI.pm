@@ -110,11 +110,8 @@ sub register_layout {
     my ( $class, @layout ) = @_;
 
     # Only fixed package names and ABI layouts below reach this registration.
-    my $ok
-        = eval 'package '
-        . $class
-        . '; FFI::Platypus::Record::record_layout_1($records, @layout); 1;'    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The record API uses the calling package.
-        ;
+    my $ok = eval 'package '    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- The record API uses the calling package.
+        . $class . '; FFI::Platypus::Record::record_layout_1($records, @layout); 1;';
     croak $@ if !$ok;
     return;
 }
