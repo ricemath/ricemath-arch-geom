@@ -8,7 +8,7 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::ArchGeom::Error;
 my $ffi;
-my $records = FFI::Platypus->new( api => 2 );
+my $records;
 END { undef $ffi; undef $records; }
 our %FIELDS;
 
@@ -28,6 +28,8 @@ sub library {
     }
     my $loaded = FFI::Platypus->new( api => 2 );
     $loaded->lib($path);
+    $records = $loaded;
+    initialize_layouts();
     $ffi = $loaded;
     return $ffi;
 }
@@ -116,39 +118,43 @@ sub register_layout {
     return;
 }
 use FFI::Platypus::Record ();
-my %layouts = (
-    HipValley        => 'plan_length length pitch plan_angle dihedral',
-    ArcSegment       => 'radius angle chord rise arc_length area',
-    PolygonProps     => 'area signed_area perimeter cx cy',
-    CurvedRampSlopes => 'inner centre outer centre_length',
-    RampLayout       => 'runs run_rise run_length slope_length total_length angle',
-    RampCheck        => 'slope_ok rise_ok all_ok'
-);
-for my $name ( sort keys %layouts ) {
-    $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
-    for my $single ( 0, 1 ) {
-        my @layout = map {
-            (     $name eq 'RampCheck' ? 'sint32'
-                : $_ eq 'runs'         ? 'uint32'
-                : $single              ? 'float'
-                :                        'double'
-            ) => $_
-        } @{ $FIELDS{$name} };
-        register_layout( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
+
+sub initialize_layouts {
+    my %layouts = (
+        HipValley        => 'plan_length length pitch plan_angle dihedral',
+        ArcSegment       => 'radius angle chord rise arc_length area',
+        PolygonProps     => 'area signed_area perimeter cx cy',
+        CurvedRampSlopes => 'inner centre outer centre_length',
+        RampLayout       => 'runs run_rise run_length slope_length total_length angle',
+        RampCheck        => 'slope_ok rise_ok all_ok'
+    );
+    for my $name ( sort keys %layouts ) {
+        $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
+        for my $single ( 0, 1 ) {
+            my @layout = map {
+                (     $name eq 'RampCheck' ? 'sint32'
+                    : $_ eq 'runs'         ? 'uint32'
+                    : $single              ? 'float'
+                    :                        'double'
+                ) => $_
+            } @{ $FIELDS{$name} };
+            register_layout( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
+        }
     }
+    register_layout(
+        __PACKAGE__ . '::Detail',
+        'sint32'      => 'code',
+        'uint32'      => 'set',
+        'uint64'      => 'expected',
+        'uint64'      => 'found',
+        'uint64'      => 'index',
+        'double'      => 'expected_value',
+        'double'      => 'found_value',
+        'string(32)'  => 'field',
+        'string(128)' => 'reason'
+    );
+    return;
 }
-register_layout(
-    __PACKAGE__ . '::Detail',
-    'sint32'      => 'code',
-    'uint32'      => 'set',
-    'uint64'      => 'expected',
-    'uint64'      => 'found',
-    'uint64'      => 'index',
-    'double'      => 'expected_value',
-    'double'      => 'found_value',
-    'string(32)'  => 'field',
-    'string(128)' => 'reason'
-);
 1;
 __END__
 =head1 NAME
