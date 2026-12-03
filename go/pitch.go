@@ -3,7 +3,7 @@ package archgeom
 import "math"
 
 // PitchAngle returns atan2(rise, run) in radians for lengths in one unit. InvalidInputError names rise unless finite and nonnegative, or run unless finite and positive.
-func PitchAngle[T Float](rise T, run T) (T, error) {
+func PitchAngle[T Float](rise, run T) (T, error) {
 	if e := checkNonnegative("rise", rise); e != nil {
 		return 0, e
 	}
@@ -37,7 +37,7 @@ func SlopeFactor[T Float](pitch T) (T, error) {
 // RafterLength returns run*hypot(1, pitch), in run units. InvalidInputError names
 // run unless finite and positive, then pitch unless finite and nonnegative.
 // NotFiniteError reports result overflow.
-func RafterLength[T Float](run T, pitch T) (T, error) {
+func RafterLength[T Float](run, pitch T) (T, error) {
 	if e := checkPositive("run", run); e != nil {
 		return 0, e
 	}
