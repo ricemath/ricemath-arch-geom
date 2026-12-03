@@ -21,3 +21,11 @@ version = "0.1.0"
 dependencies = [
  "ricemath-arch-geom",
 ]
+
+[[package]]
+name = "ricemath-arch-geom-wasm"
+version = "0.1.0"
+dependencies = [
+ "ricemath-arch-geom",
+ "ricemath-arch-geom-capi",
+]
