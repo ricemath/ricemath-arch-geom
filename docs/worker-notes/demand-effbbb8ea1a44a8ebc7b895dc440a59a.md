@@ -11,3 +11,4 @@ Expanded checks reproduce the listed replay and polygon findings. Twelve spellin
 Cleared the three replay helper findings and three polygon shadow findings; two additional test callers now pass the replay case by pointer. All Go packages pass after C archive build.
 The gate reached Go lint but staticcheck could not write its default cache; I will rerun with a temporary writable cache.
 Expanded lint confirms all 32 non-spelling task sites are cleared. The remaining 12 are public or externally observed British spellings; unrelated expanded-check findings stay outside scope.
+Go race tests pass. A comparison with the starting checkout proves production changes only group same-type parameters; arithmetic, result layouts, fixtures, exports, and baseline are unchanged.
