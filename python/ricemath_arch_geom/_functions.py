@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 
 from . import _native
 from ._errors import check
-from ._native import _floats, _struct
+from ._native import _CLASSES, _floats, _struct
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
@@ -44,38 +44,40 @@ _RESULTS = {
     "ramp_check_result": RampCheck,
 }
 
-_STRUCTS = dict(_native.STRUCTS) | {
+_STRUCTS = {
     "shadow_angles_result": (("horizontal", "d"), ("vertical", "d"), ("facing", "i")),
-    "stair_layout_result": (
-        ("risers", "u"),
-        ("riser", "d"),
-        ("treads", "u"),
-        *_floats("total_run", "angle", "nosing_line", "step_sum"),
+    "stair_layout_result": tuple(
+        zip(
+            ("risers", "riser", "treads", "total_run", "angle", "nosing_line", "step_sum"),
+            "ududddd",
+            strict=True,
+        )
     ),
     "stair_check_result": tuple(
         (f, "i") for f in ("riser_ok", "tread_ok", "step_sum_ok", "all_ok")
     ),
-    "spiral_stair_layout_result": (
-        ("risers", "u"),
-        ("riser", "d"),
-        ("treads", "u"),
-        *_floats("tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"),
+    "spiral_stair_layout_result": tuple(
+        zip(
+            (
+                "risers",
+                "riser",
+                "treads",
+                "tread_angle",
+                "walkline_tread",
+                "walkline_angle",
+                "rise_per_turn",
+            ),
+            "ududddd",
+            strict=True,
+        )
     ),
     "stair_limits": _floats(
-        "riser_min",
-        "riser_max",
-        "tread_min",
-        "tread_max",
-        "step_sum_min",
-        "step_sum_max",
+        "riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"
     ),
     "finite_overhang": _floats("projection", "gap", "left", "right"),
 }
 _native.STRUCTS.update(_STRUCTS)
-_CTYPES = {}
-for _kind in _STRUCTS:
-    for _single in (False, True):
-        _CTYPES[_kind, _single] = _struct(_kind, single=_single)
+_CLASSES.update({(k, s): _struct(k, single=s) for k in _STRUCTS for s in (False, True)})
 ShadowAngles = _dataclass("ShadowAngles", _STRUCTS["shadow_angles_result"])
 StairLayout = _dataclass("StairLayout", _STRUCTS["stair_layout_result"])
 StairCheck = _dataclass("StairCheck", _STRUCTS["stair_check_result"])
@@ -225,7 +227,7 @@ def _arguments(
             kind = "stair_limits" if name == "limits" else "finite_overhang"
             arguments.append(
                 ctypes.byref(
-                    _CTYPES[kind, scalar is ctypes.c_float](
+                    _native.result_struct(kind, single=scalar is ctypes.c_float)(
                         *(getattr(value, f) for f, _ in _STRUCTS[kind]),
                     ),
                 ),
@@ -244,22 +246,14 @@ def _make(
 ) -> Callable[..., Any]:
     scalar = ctypes.c_float if single else ctypes.c_double
     kinds, out_kind = _PROTOTYPES[name]
-    out_type = (
-        scalar
-        if out_kind == "scalar"
-        else (
-            _CTYPES[out_kind, single]
-            if name in {row[0] for row in PART2}
-            else _native.result_struct(out_kind, single=single)
-        )
-    )
+    out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
     function = getattr(_native.LIB, f"rm_archgeom_{name}" + ("_f32" if single else ""))
     types = {
         "val": scalar,
         "arr": ctypes.POINTER(scalar),
         "len": ctypes.c_size_t,
-        "limits": ctypes.POINTER(_CTYPES["stair_limits", single]),
-        "overhang": ctypes.POINTER(_CTYPES["finite_overhang", single]),
+        "limits": ctypes.POINTER(_native.result_struct("stair_limits", single=single)),
+        "overhang": ctypes.POINTER(_native.result_struct("finite_overhang", single=single)),
     }
     if name in {row[0] for row in PART2}:
         function.restype = ctypes.c_int32
@@ -284,7 +278,7 @@ def _make(
         return result_class(
             **{
                 f: (bool(getattr(out, f)) if kind == "i" else getattr(out, f))
-                for f, kind in _STRUCTS[out_kind]
+                for f, kind in _native.STRUCTS[out_kind]
             },
         )
 
