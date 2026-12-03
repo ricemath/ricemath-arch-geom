@@ -13,3 +13,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. I wil
 Rerunning the full gate with a writable temporary cache; all source and distribution content is complete, and no scope changes were needed.
 The cache-adjusted gate again passed core checks and reached Go static analysis; waiting for the remaining binding checks.
 Go static analysis completed with zero issues using the temporary cache; the gate continues through race tests and binding checks.
+Go race tests and benchmarks passed; cross-platform builds are running. The Perl tests and complete documentation remain ready for the final gate stage.
