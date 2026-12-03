@@ -1,7 +1,7 @@
 //! Numbered architectural geometry calls for WebAssembly.
 use core::ffi::CStr;
 use std::cell::RefCell;
-use ricemath_arch_geom::{Float, Error, pitch, arc, polygon, ramp, roof, shade, stair, volume};
+use ricemath_arch_geom::{Float, pitch, arc, polygon, ramp, roof, shade, stair, volume};
 use ricemath_arch_geom_capi as capi;
 /// Malformed numbered call.
 pub const RM_ARCHGEOM_WASM_BAD_CALL: i32 = 100;
@@ -31,10 +31,11 @@ fn rings<T: Float>(mut values: &[T]) -> Result<Vec<Vec<[T; 2]>>, Fault> {
     }
     Ok(result)
 }
+fn closure_result(f: impl FnOnce() -> Result<Vec<f64>, Fault>) -> Result<Vec<f64>, Fault> { f() }
 fn flag(v: bool) -> f64 { f64::from(u32::from(v)) }
 #[rustfmt::skip]
 macro_rules! functions {
-    ($( $id:literal, $name:ident, $pattern:pat, $params:expr, $body:expr; )*) => {
+    ($( $id:literal, $name:ident, $pattern:pat, $body:expr; )*) => {
         /// Function numbers follow C computing export order, then core module order.
         pub const FUNCTION_NAMES: [&CStr; 32] = [$(functions!(@name $name)),*];
         /// Calls the core, rounding floating arguments to T and widening results to f64.
@@ -45,7 +46,7 @@ macro_rules! functions {
             if args.len() > MAX_VALUES { return Err(Fault::BadCall("too many arguments")); }
             let values: Vec<T> = args.iter().copied().map(T::from_f64).collect();
             let result: Result<Vec<f64>, Fault> = match (function, values.as_slice()) {
-                $(($id, $pattern) => { let result: Result<Vec<f64>, Error> = (|| $body)(); result.map_err(|e| Fault::Core(capi::fault_of(&e, $params))) },)*
+                $(($id, $pattern) => { (closure_result(|| $body)) },)*
                 _ => Err(Fault::BadCall("unknown function or wrong argument count")),
             };
             out.extend(result?);
@@ -53,4 +54,111 @@ macro_rules! functions {
         }
     };
     (@name $name:ident) => { const { match CStr::from_bytes_with_nul(concat!(stringify!($name), "\0").as_bytes()) { Ok(v) => v, Err(_) => c"" } } };
+}
+functions! {
+    0, pitch_angle, [rise, run], { let r = pitch::pitch_angle(*rise, *run).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["rise"], &["run"]])))?; Ok(vec![r.to_f64()]) };
+    1, pitch_from_angle, [angle], { let r = pitch::pitch_from_angle(*angle).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["angle"]])))?; Ok(vec![r.to_f64()]) };
+    2, slope_factor, [pitch], { let r = pitch::slope_factor(*pitch).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["pitch"]])))?; Ok(vec![r.to_f64()]) };
+    3, rafter_length, [run, pitch], { let r = pitch::rafter_length(*run, *pitch).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["run"], &["pitch"]])))?; Ok(vec![r.to_f64()]) };
+    4, hip_valley, [rise, pitch_a, pitch_b], { let r = roof::hip_valley(*rise, *pitch_a, *pitch_b).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["rise"], &["pitch_a"], &["pitch_b"]])))?; Ok(vec![r.plan_length.to_f64(), r.length.to_f64(), r.pitch.to_f64(), r.plan_angle.to_f64(), r.dihedral.to_f64()]) };
+    5, roof_surface_area, [plan_area, pitch], { let r = roof::roof_surface_area(*plan_area, *pitch).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["plan_area"], &["pitch"]])))?; Ok(vec![r.to_f64()]) };
+    6, gable_end_area, [span, pitch], { let r = roof::gable_end_area(*span, *pitch).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["span"], &["pitch"]])))?; Ok(vec![r.to_f64()]) };
+    7, prismoidal_volume, [a1, am, a2, length], { let r = volume::prismoidal_volume(*a1, *am, *a2, *length).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["a1"], &["am"], &["a2"], &["length"]])))?; Ok(vec![r.to_f64()]) };
+    8, average_end_area_volume, [a1, a2, length], { let r = volume::average_end_area_volume(*a1, *a2, *length).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["a1"], &["a2"], &["length"]])))?; Ok(vec![r.to_f64()]) };
+    9, frustum_volume, [a1, a2, height], { let r = volume::frustum_volume(*a1, *a2, *height).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["a1"], &["a2"], &["height"]])))?; Ok(vec![r.to_f64()]) };
+    10, cone_frustum_volume, [r1, r2, height], { let r = volume::cone_frustum_volume(*r1, *r2, *height).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["r1"], &["r2"], &["height"]])))?; Ok(vec![r.to_f64()]) };
+    11, spherical_cap_volume, [radius, height], { let r = volume::spherical_cap_volume(*radius, *height).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["radius"], &["height"]])))?; Ok(vec![r.to_f64()]) };
+    12, arc_from_chord_rise, [chord, rise], { let r = arc::arc_from_chord_rise(*chord, *rise).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["chord"], &["rise"]])))?; Ok(vec![r.radius.to_f64(), r.angle.to_f64(), r.chord.to_f64(), r.rise.to_f64(), r.arc_length.to_f64(), r.area.to_f64()]) };
+    13, arc_from_radius_angle, [radius, angle], { let r = arc::arc_from_radius_angle(*radius, *angle).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["radius"], &["angle"]])))?; Ok(vec![r.radius.to_f64(), r.angle.to_f64(), r.chord.to_f64(), r.rise.to_f64(), r.arc_length.to_f64(), r.area.to_f64()]) };
+    14, stair_layout, [total_rise, max_riser, tread], { let r = stair::stair_layout(*total_rise, *max_riser, *tread).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["total_rise"], &["max_riser"], &["tread"]])))?; Ok(vec![f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.total_run.to_f64(), r.angle.to_f64(), r.nosing_line.to_f64(), r.step_sum.to_f64()]) };
+    15, stair_check, [riser, tread, riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max], { let r = stair::stair_check(*riser, *tread, &stair::StairLimits { riser_min: *riser_min, riser_max: *riser_max, tread_min: *tread_min, tread_max: *tread_max, step_sum_min: *step_sum_min, step_sum_max: *step_sum_max }).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["riser"], &["tread"], &["limits", "riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"]])))?; Ok(vec![flag(r.riser_ok), flag(r.tread_ok), flag(r.step_sum_ok)]) };
+    16, ramp_layout, [total_rise, max_slope, max_run_rise, landing], { let r = ramp::ramp_layout(*total_rise, *max_slope, *max_run_rise, *landing).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["total_rise"], &["max_slope"], &["max_run_rise"], &["landing"]])))?; Ok(vec![f64::from(r.runs), r.run_rise.to_f64(), r.run_length.to_f64(), r.slope_length.to_f64(), r.total_length.to_f64(), r.angle.to_f64()]) };
+    17, ramp_check, [rise, run, max_slope, max_run_rise], { let r = ramp::ramp_check(*rise, *run, *max_slope, *max_run_rise).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["rise"], &["run"], &["max_slope"], &["max_run_rise"]])))?; Ok(vec![flag(r.slope_ok), flag(r.rise_ok)]) };
+    18, polygon_props, [v @ ..], { let v = vertices(v)?; let r = polygon::polygon_props(&v).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["vertices"], &["vertices_len"]])))?; Ok(vec![r.area.to_f64(), r.signed_area.to_f64(), r.perimeter.to_f64(), r.cx.to_f64(), r.cy.to_f64()]) };
+    19, polygon_volume_under_plane, [z0, gx, gy, v @ ..], { let v = vertices(v)?; let r = polygon::polygon_volume_under_plane(&v, *z0, *gx, *gy).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["vertices"], &["vertices_len"], &["z0"], &["gx"], &["gy"]])))?; Ok(vec![r.to_f64()]) };
+    20, shadow_angles, [altitude, azimuth, wall_azimuth], { let r = shade::shadow_angles(*altitude, *azimuth, *wall_azimuth).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["altitude"], &["azimuth"], &["wall_azimuth"]])))?; Ok(vec![r.horizontal.to_f64(), r.vertical.to_f64(), flag(r.facing)]) };
+    21, overhang_shade, [projection, gap, height, vertical_angle], { let r = shade::overhang_shade(*projection, *gap, *height, *vertical_angle).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["projection"], &["gap"], &["height"], &["vertical_angle"]])))?; Ok(vec![r.to_f64()]) };
+    22, overhang_projection, [gap, height, vertical_angle, fraction], { let r = shade::overhang_projection(*gap, *height, *vertical_angle, *fraction).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["gap"], &["height"], &["vertical_angle"], &["fraction"]])))?; Ok(vec![r.to_f64()]) };
+    23, fin_shade, [projection, gap, width, horizontal_angle], { let r = shade::fin_shade(*projection, *gap, *width, *horizontal_angle).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["projection"], &["gap"], &["width"], &["horizontal_angle"]])))?; Ok(vec![r.to_f64()]) };
+    24, polygon_with_holes_props, [v @ ..], { let r = rings(v)?; let (outer, holes) = r.split_first().ok_or(Fault::BadCall("missing outer ring"))?; let holes: Vec<_> = holes.iter().map(Vec::as_slice).collect(); let r = polygon::polygon_with_holes_props(outer, &holes).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["outer"], &["holes"]])))?; Ok(vec![r.area.to_f64(), r.signed_area.to_f64(), r.perimeter.to_f64(), r.cx.to_f64(), r.cy.to_f64()]) };
+    25, curved_ramp_slopes, [rise, turn, centre_radius, width], { let r = ramp::curved_ramp_slopes(*rise, *turn, *centre_radius, *width).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["rise"], &["turn"], &["centre_radius"], &["width"]])))?; Ok(vec![r.inner.to_f64(), r.centre.to_f64(), r.outer.to_f64(), r.centre_length.to_f64()]) };
+    26, resultant_slope, [running, cross], { let r = ramp::resultant_slope(*running, *cross).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["running"], &["cross"]])))?; Ok(vec![r.to_f64()]) };
+    27, hip_valley_at_corner, [rise, pitch_a, pitch_b, corner], { let r = roof::hip_valley_at_corner(*rise, *pitch_a, *pitch_b, *corner).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["rise"], &["pitch_a"], &["pitch_b"], &["corner"]])))?; Ok(vec![r.plan_length.to_f64(), r.length.to_f64(), r.pitch.to_f64(), r.plan_angle.to_f64(), r.dihedral.to_f64()]) };
+    28, finite_overhang_shade, [projection, gap, left, right, width, height, vertical_angle, horizontal_angle], { let r = shade::finite_overhang_shade(&shade::FiniteOverhang { projection: *projection, gap: *gap, left: *left, right: *right }, *width, *height, *vertical_angle, *horizontal_angle).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["projection", "gap", "left", "right"], &["width"], &["height"], &["vertical_angle"], &["horizontal_angle"]])))?; Ok(vec![r.to_f64()]) };
+    29, spiral_stair_layout, [total_rise, max_riser, turn, walkline_radius], { let r = stair::spiral_stair_layout(*total_rise, *max_riser, *turn, *walkline_radius).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["total_rise"], &["max_riser"], &["turn"], &["walkline_radius"]])))?; Ok(vec![f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.tread_angle.to_f64(), r.walkline_tread.to_f64(), r.walkline_angle.to_f64(), r.rise_per_turn.to_f64()]) };
+    30, grid_volume, [columns, dx, dy, datum, h @ ..], { let r = volume::grid_volume(h, count(columns.to_f64())?, *dx, *dy, *datum).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["heights"], &["columns"], &["dx"], &["dy"], &["datum"]])))?; Ok(vec![r.to_f64()]) };
+    31, truncated_prism_volume, [x1, y1, x2, y2, x3, y3, h1, h2, h3], { let r = volume::truncated_prism_volume(&[[*x1, *y1], [*x2, *y2], [*x3, *y3]], [*h1, *h2, *h3]).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["vertices"], &["heights"]])))?; Ok(vec![r.to_f64()]) };
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[rustfmt::skip]
+    macro_rules! parity {
+        ($id:literal, [$($data:expr),*], $pat:pat, $body:expr) => {{
+            fn expected<T: Float>(v: &[T]) -> Result<Vec<f64>, Fault> {
+                match v { $pat => $body, _ => Err(Fault::BadCall("test input")) }
+            }
+            let args = [$($data),*];
+            let mut out = Vec::new();
+            call::<f64>($id, &args, &mut out).unwrap();
+            let wide = expected::<f64>(&args).unwrap();
+            assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), wide.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
+            let narrow: Vec<f32> = args.into_iter().map(f32::from_f64).collect();
+            call::<f32>($id, &args, &mut out).unwrap();
+            let narrow = expected(&narrow).unwrap();
+            assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), narrow.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
+        }};
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn every_function_matches_core_bits() {
+        parity!(0, [1.1, 2.3], [rise, run], { let r = pitch::pitch_angle(*rise, *run).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(1, [0.4], [angle], { let r = pitch::pitch_from_angle(*angle).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(2, [0.3], [pitch], { let r = pitch::slope_factor(*pitch).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(3, [2.3, 0.4], [run, pitch], { let r = pitch::rafter_length(*run, *pitch).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(4, [2.3, 0.4, 0.6], [rise, pitch_a, pitch_b], { let r = roof::hip_valley(*rise, *pitch_a, *pitch_b).unwrap(); Ok(vec![r.plan_length.to_f64(), r.length.to_f64(), r.pitch.to_f64(), r.plan_angle.to_f64(), r.dihedral.to_f64()]) });
+        parity!(5, [2.3, 0.4], [plan_area, pitch], { let r = roof::roof_surface_area(*plan_area, *pitch).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(6, [2.3, 0.4], [span, pitch], { let r = roof::gable_end_area(*span, *pitch).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(7, [2.3, 3.7, 4.1, 5.2], [a1, am, a2, length], { let r = volume::prismoidal_volume(*a1, *am, *a2, *length).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(8, [2.3, 4.1, 5.2], [a1, a2, length], { let r = volume::average_end_area_volume(*a1, *a2, *length).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(9, [2.3, 4.1, 5.2], [a1, a2, height], { let r = volume::frustum_volume(*a1, *a2, *height).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(10, [2.3, 4.1, 5.2], [r1, r2, height], { let r = volume::cone_frustum_volume(*r1, *r2, *height).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(11, [2.3, 1.1], [radius, height], { let r = volume::spherical_cap_volume(*radius, *height).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(12, [2.3, 0.4], [chord, rise], { let r = arc::arc_from_chord_rise(*chord, *rise).unwrap(); Ok(vec![r.radius.to_f64(), r.angle.to_f64(), r.chord.to_f64(), r.rise.to_f64(), r.arc_length.to_f64(), r.area.to_f64()]) });
+        parity!(13, [2.3, 0.4], [radius, angle], { let r = arc::arc_from_radius_angle(*radius, *angle).unwrap(); Ok(vec![r.radius.to_f64(), r.angle.to_f64(), r.chord.to_f64(), r.rise.to_f64(), r.arc_length.to_f64(), r.area.to_f64()]) });
+        parity!(14, [3.1, 0.7, 0.8], [total_rise, max_riser, tread], { let r = stair::stair_layout(*total_rise, *max_riser, *tread).unwrap(); Ok(vec![f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.total_run.to_f64(), r.angle.to_f64(), r.nosing_line.to_f64(), r.step_sum.to_f64()]) });
+        parity!(15, [0.7, 0.8, 0.1, 1.1, 0.2, 1.2, 0.3, 2.3], [riser, tread, riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max], { let r = stair::stair_check(*riser, *tread, &stair::StairLimits { riser_min: *riser_min, riser_max: *riser_max, tread_min: *tread_min, tread_max: *tread_max, step_sum_min: *step_sum_min, step_sum_max: *step_sum_max }).unwrap(); Ok(vec![flag(r.riser_ok), flag(r.tread_ok), flag(r.step_sum_ok)]) });
+        parity!(16, [3.1, 0.3, 0.7, 0.8], [total_rise, max_slope, max_run_rise, landing], { let r = ramp::ramp_layout(*total_rise, *max_slope, *max_run_rise, *landing).unwrap(); Ok(vec![f64::from(r.runs), r.run_rise.to_f64(), r.run_length.to_f64(), r.slope_length.to_f64(), r.total_length.to_f64(), r.angle.to_f64()]) });
+        parity!(17, [0.7, 3.1, 0.4, 1.2], [rise, run, max_slope, max_run_rise], { let r = ramp::ramp_check(*rise, *run, *max_slope, *max_run_rise).unwrap(); Ok(vec![flag(r.slope_ok), flag(r.rise_ok)]) });
+        parity!(18, [0., 0., 3.1, 0., 0., 2.3], [v @ ..], { let v = vertices(v)?; let r = polygon::polygon_props(&v).unwrap(); Ok(vec![r.area.to_f64(), r.signed_area.to_f64(), r.perimeter.to_f64(), r.cx.to_f64(), r.cy.to_f64()]) });
+        parity!(19, [2.1, 0.2, 0.3, 0., 0., 3.1, 0., 0., 2.3], [z0, gx, gy, v @ ..], { let v = vertices(v)?; let r = polygon::polygon_volume_under_plane(&v, *z0, *gx, *gy).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(20, [0.4, 0.3, 0.2], [altitude, azimuth, wall_azimuth], { let r = shade::shadow_angles(*altitude, *azimuth, *wall_azimuth).unwrap(); Ok(vec![r.horizontal.to_f64(), r.vertical.to_f64(), flag(r.facing)]) });
+        parity!(21, [1.1, 0.2, 2.3, 0.4], [projection, gap, height, vertical_angle], { let r = shade::overhang_shade(*projection, *gap, *height, *vertical_angle).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(22, [0.2, 2.3, 0.4, 0.5], [gap, height, vertical_angle, fraction], { let r = shade::overhang_projection(*gap, *height, *vertical_angle, *fraction).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(23, [1.1, 0.2, 2.3, 0.4], [projection, gap, width, horizontal_angle], { let r = shade::fin_shade(*projection, *gap, *width, *horizontal_angle).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(24, [3., 0., 0., 3.1, 0., 0., 2.3, 3., 0.1, 0.1, 0.2, 0.1, 0.1, 0.2], [v @ ..], { let r = rings(v)?; let (outer, holes) = r.split_first().ok_or(Fault::BadCall("missing outer ring"))?; let holes: Vec<_> = holes.iter().map(Vec::as_slice).collect(); let r = polygon::polygon_with_holes_props(outer, &holes).unwrap(); Ok(vec![r.area.to_f64(), r.signed_area.to_f64(), r.perimeter.to_f64(), r.cx.to_f64(), r.cy.to_f64()]) });
+        parity!(25, [1.1, 0.7, 3.1, 0.8], [rise, turn, centre_radius, width], { let r = ramp::curved_ramp_slopes(*rise, *turn, *centre_radius, *width).unwrap(); Ok(vec![r.inner.to_f64(), r.centre.to_f64(), r.outer.to_f64(), r.centre_length.to_f64()]) });
+        parity!(26, [0.3, 0.4], [running, cross], { let r = ramp::resultant_slope(*running, *cross).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(27, [2.3, 0.4, 0.6, 1.1], [rise, pitch_a, pitch_b, corner], { let r = roof::hip_valley_at_corner(*rise, *pitch_a, *pitch_b, *corner).unwrap(); Ok(vec![r.plan_length.to_f64(), r.length.to_f64(), r.pitch.to_f64(), r.plan_angle.to_f64(), r.dihedral.to_f64()]) });
+        parity!(28, [1.1, 0.2, 0.3, 0.4, 2.3, 3.1, 0.4, 0.3], [projection, gap, left, right, width, height, vertical_angle, horizontal_angle], { let r = shade::finite_overhang_shade(&shade::FiniteOverhang { projection: *projection, gap: *gap, left: *left, right: *right }, *width, *height, *vertical_angle, *horizontal_angle).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(29, [3.1, 0.7, 4.1, 2.3], [total_rise, max_riser, turn, walkline_radius], { let r = stair::spiral_stair_layout(*total_rise, *max_riser, *turn, *walkline_radius).unwrap(); Ok(vec![f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.tread_angle.to_f64(), r.walkline_tread.to_f64(), r.walkline_angle.to_f64(), r.rise_per_turn.to_f64()]) });
+        parity!(30, [2., 1.1, 2.3, 0.4, 1.2, 2.3, 3.4, 4.5], [columns, dx, dy, datum, h @ ..], { let r = volume::grid_volume(h, count(columns.to_f64())?, *dx, *dy, *datum).unwrap(); Ok(vec![r.to_f64()]) });
+        parity!(31, [0., 0., 3.1, 0., 0., 2.3, 1.1, 2.3, 3.4], [x1, y1, x2, y2, x3, y3, h1, h2, h3], { let r = volume::truncated_prism_volume(&[[*x1, *y1], [*x2, *y2], [*x3, *y3]], [*h1, *h2, *h3]).unwrap(); Ok(vec![r.to_f64()]) });
+    }
+    #[test]
+    fn bad_call_clears_output() {
+        let mut out = vec![42.0];
+        assert!(call::<f64>(999, &[], &mut out).is_err());
+        assert!(out.is_empty());
+        assert!(call::<f32>(0, &[1.0], &mut out).is_err());
+        assert!(out.is_empty());
+        assert_eq!(run::<f64>(999), 100);
+        assert_eq!(rm_archgeom_wasm_result_len(), 0);
+    }
+    #[test]
+    fn c_exports_and_appended_names() {
+        let exports = include_str!("../../capi/src/lib.rs").lines().filter(|l| l.starts_with("export!(")).count();
+        assert_eq!(exports + 8, FUNCTION_NAMES.len());
+        assert_eq!(rm_archgeom_wasm_function_count(), 32);
+    }
 }
