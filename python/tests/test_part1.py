@@ -20,7 +20,7 @@ from ricemath_arch_geom import _functions, _native
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "python" / "ricemath_arch_geom"
-IDS = dict(
+IDS: dict[int, str] = dict(
     zip(
         (0, 1, 2, 3, 12, 13, 18, 19, 24, 25, 26, 16, 17, 4, 27, 5, 6),
         (row[0] for row in _functions.TABLE),
@@ -90,7 +90,11 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
         require(caught.value.name == ("" if field == "-" else field))
         return
     result = function(*args)
-    values = dataclasses.astuple(result) if dataclasses.is_dataclass(result) else (result,)
+    values = (
+        dataclasses.astuple(result)
+        if dataclasses.is_dataclass(result) and not isinstance(result, type)
+        else (result,)
+    )
     # Hex words come from one run of the Rust core, never from the binding under test.
     # Rust widens f32 results to f64; pack back to f32 before comparing their bits.
     fmt = "<f" if precision == "f32" else "<d"

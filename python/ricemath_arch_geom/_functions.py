@@ -88,12 +88,19 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
 _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}
 
 
-def _ring(scalar: type, points: Iterable[Sequence[float]]) -> tuple[Any, int]:
+def _ring(
+    scalar: type[ctypes.c_float] | type[ctypes.c_double],
+    points: Iterable[Sequence[float]],
+) -> tuple[Any, int]:
     flat = [float(v) for point in points for v in point]
     return (scalar * len(flat))(*flat), len(flat) // 2
 
 
-def _arguments(params: tuple[str, ...], values: tuple[Any, ...], scalar: type) -> list[Any]:
+def _arguments(
+    params: tuple[str, ...],
+    values: tuple[Any, ...],
+    scalar: type[ctypes.c_float] | type[ctypes.c_double],
+) -> list[Any]:
     arguments: list[Any] = []
     for name, value in zip(params, values, strict=True):
         if name in _RINGS:
