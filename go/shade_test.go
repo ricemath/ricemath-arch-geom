@@ -73,7 +73,7 @@ func finiteReplay[T Float](t *testing.T) {
 		}
 		replayAssert(t, e == nil, fmt.Sprint(f, e))
 		c := replayCase{oracle: fixtureNumber(t, f[6]), scale: fixtureNumber(t, f[7]), k: fixtureNumber(t, f[8]), x: fixtureNumber(t, f[9])}
-		replayAssert(t, len(checkReplayValue(c, []T{y}, &r)) == 0, fmt.Sprint(f, y))
+		replayAssert(t, len(checkReplayValue(&c, []T{y}, &r)) == 0, fmt.Sprint(f, y))
 	}
 	t.Logf("finite_overhang %T: %+v", T(0), r)
 	replayAssert(t, r.rows == 40 && r.errorRows == 10, "finite counts")
@@ -86,13 +86,16 @@ func finiteProperties[T Float](t *testing.T) {
 		y, e := finiteShade(a)
 		replayAssert(t, e == nil, fmt.Sprint(e))
 		a[4], a[5], a[7] = a[5], a[4], -a[7]
-		m, _ := finiteShade(a)
+		m, e := finiteShade(a)
+		replayAssert(t, e == nil, fmt.Sprint(e))
 		replayAssert(t, math.Abs(float64(m-y)) <= tol, "mirror")
 		a[0] = 2
-		larger, _ := finiteShade(a)
+		larger, e := finiteShade(a)
+		replayAssert(t, e == nil, fmt.Sprint(e))
 		replayAssert(t, float64(larger)+tol >= float64(y) && larger >= 0 && larger <= 1, "monotone")
 		a[4], a[5] = 1e6, 1e6
-		long, _ := finiteShade(a)
+		long, e := finiteShade(a)
+		replayAssert(t, e == nil, fmt.Sprint(e))
 		inf, e := OverhangShade(a[0], a[3], a[2], a[6])
 		replayAssert(t, e == nil && math.Abs(float64(long-inf)) <= tol, "infinite")
 	}

@@ -65,7 +65,7 @@ func holesReplay[T Float](t *testing.T) {
 		replayAssert(t, e == nil, fmt.Sprint(f, e))
 		i := int(fixtureNumber(t, f[4]))
 		c := replayCase{index: i, oracle: fixtureNumber(t, f[6]), scale: fixtureNumber(t, f[7]), k: fixtureNumber(t, f[8]), x: fixtureNumber(t, f[9])}
-		replayAssert(t, len(checkReplayValue(c, vals(p), &r)) == 0, fmt.Sprint(f, p))
+		replayAssert(t, len(checkReplayValue(&c, vals(p), &r)) == 0, fmt.Sprint(f, p))
 	}
 	t.Logf("holes %T: %+v", T(0), r)
 	replayAssert(t, r.rows == 32 && r.errorRows == 7 && r.xRows == 25, "holes counts")
@@ -90,21 +90,21 @@ func TestPolygonPropsShiftReverseScaleAndPlane(t *testing.T) {
 	rev := slices.Clone(v)
 	slices.Reverse(rev)
 	for i, w := range [][][2]float64{transform(v, 1, 1000003, -2000009), rev, transform(v, 3, 0, 0), append(slices.Clone(v), v[0])} {
-		b, e := NewPolygonProps(w)
-		replayAssert(t, e == nil, fmt.Sprint(e))
+		b, err := NewPolygonProps(w)
+		replayAssert(t, err == nil, fmt.Sprint(err))
 		want := [][]float64{{a.Area, a.SignedArea, a.Perimeter, a.Cx + 1000003, a.Cy - 2000009}, {a.Area, -a.SignedArea, a.Perimeter, a.Cx, a.Cy}, {9 * a.Area, 9 * a.SignedArea, 3 * a.Perimeter, 3 * a.Cx, 3 * a.Cy}, vals(a)}[i]
 		for j, x := range vals(b) {
 			near(t, x, want[j])
 		}
 	}
 	for _, z := range []float64{2.5, -2, 0} {
-		n, e := PolygonVolumeUnderPlane(v, z, 0, 0)
-		replayAssert(t, e == nil, fmt.Sprint(e))
+		n, err := PolygonVolumeUnderPlane(v, z, 0, 0)
+		replayAssert(t, err == nil, fmt.Sprint(err))
 		near(t, n, a.Area*z)
 	}
 	for _, w := range [][][2]float64{v, rev} {
-		n, e := PolygonVolumeUnderPlane(w, 1.5, -.125, .25)
-		replayAssert(t, e == nil, fmt.Sprint(e))
+		n, err := PolygonVolumeUnderPlane(w, 1.5, -.125, .25)
+		replayAssert(t, err == nil, fmt.Sprint(err))
 		near(t, n, a.Area*(1.5-.125*a.Cx+.25*a.Cy))
 	}
 	p, e := NewPolygonProps([][2]float32{{0, 0}, {1, 0}, {1, 1}, {0, 1}})
@@ -116,7 +116,8 @@ func TestPolygonWithHolesPropsProperties(t *testing.T) {
 	k := transform(h, 1, 5, 5)
 	a, e := PolygonWithHolesProps(o, [][][2]float64{h, k})
 	replayAssert(t, e == nil, fmt.Sprint(e))
-	outer, _ := NewPolygonProps(o)
+	outer, e := NewPolygonProps(o)
+	replayAssert(t, e == nil, fmt.Sprint(e))
 	near(t, a.Area, outer.Area-6)
 	no, e := PolygonWithHolesProps(o, nil)
 	replayAssert(t, e == nil && no == outer, "no holes")

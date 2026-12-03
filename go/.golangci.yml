@@ -23,6 +23,10 @@ linters:
       min-complexity: 20
     funlen:
       lines: 80
+    misspell:
+      # Public API names Centre, CentreLength and centre_radius are kept (no public API change).
+      ignore-rules:
+        - centre
     nolintlint:
       require-explanation: true
       require-specific: true

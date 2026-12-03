@@ -72,7 +72,7 @@ func spiralStairReplay[T Float](t *testing.T) {
 		replayAssert(t, e == nil, fmt.Sprint(row, e))
 		c := replayCase{index: int(fixtureNumber(t, row[4])), oracle: fixtureNumber(t, row[6]), scale: fixtureNumber(t, row[7]), k: fixtureNumber(t, row[8]), x: fixtureNumber(t, row[9])}
 		replayAssert(t, isFinite(c.oracle) && isFinite(c.x) && c.scale > 0 && c.k >= 16, "spiral bound")
-		replayAssert(t, len(checkReplayValue(c, v, &r)) == 0, fmt.Sprint(row, v))
+		replayAssert(t, len(checkReplayValue(&c, v, &r)) == 0, fmt.Sprint(row, v))
 	}
 	t.Logf("spiral %T: %+v", T(0), r)
 	replayAssert(t, r.rows == 132 && r.errorRows == 6 && r.xRows == 126, "spiral replay counts")
