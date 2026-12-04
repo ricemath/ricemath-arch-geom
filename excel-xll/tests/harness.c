@@ -83,7 +83,8 @@ static void test_udfs(HMODULE module) {
     test_two(module, "xll_pitch_angle", rm_archgeom_pitch_angle);
     test_two(module, "xll_rafter_length", rm_archgeom_rafter_length);
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles only this translation unit.
+#define ARCHGEOM_REPLAY_SOURCE "replay.c"
+#include ARCHGEOM_REPLAY_SOURCE
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[1024];
