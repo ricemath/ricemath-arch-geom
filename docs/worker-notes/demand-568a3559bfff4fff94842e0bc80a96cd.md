@@ -16,3 +16,4 @@ Gate stopped at Go Staticcheck because its default cache path is read-only. Reru
 Second gate run uses temporary lint caches and has reached Go checks after passing the repeated Rust and C stages. No task code changed for the environment failure.
 Temporary cache redirection resolved Staticcheck: Go lint reports zero issues. Gate is building/running the race-enabled Go tests before the remaining binding stages.
 Go tests and race checks passed; the gate is checking its configured cross-platform builds. All task documentation/package work is complete and awaits the final gate result.
+Gate cross builds passed. WebAssembly replay also passed all 2,034 rows with equal bits; gate has reached Python binding checks.
