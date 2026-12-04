@@ -80,42 +80,22 @@ typedef int32_t (*Core_FOUR)(double a, double b, double c, double d, double *, r
 static XLOPER12 *call_FOUR(Core_FOUR function, double a, double b, double c, double d) {
     double r = {0}; int32_t code = function(a, b, c, d, &r, NULL); double values[] = {r}; return vector(code, values, sizeof values / sizeof values[0]);
 }
-typedef int32_t (*Core_ARC)(double a, double b, rm_archgeom_arc_segment *, rm_archgeom_error_detail *);
-static XLOPER12 *call_ARC(Core_ARC function, double a, double b) {
-    rm_archgeom_arc_segment r = {0}; int32_t code = function(a, b, &r, NULL); double values[] = {r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_HIP)(double a, double b, double c, rm_archgeom_hip_valley_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_HIP(Core_HIP function, double a, double b, double c) {
-    rm_archgeom_hip_valley_result r = {0}; int32_t code = function(a, b, c, &r, NULL); double values[] = {r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_CORNER)(double a, double b, double c, double d, rm_archgeom_hip_valley_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_CORNER(Core_CORNER function, double a, double b, double c, double d) {
-    rm_archgeom_hip_valley_result r = {0}; int32_t code = function(a, b, c, d, &r, NULL); double values[] = {r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_STAIR)(double a, double b, double c, rm_archgeom_stair_layout_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_STAIR(Core_STAIR function, double a, double b, double c) {
-    rm_archgeom_stair_layout_result r = {0}; int32_t code = function(a, b, c, &r, NULL); double values[] = {r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_RAMP)(double a, double b, double c, double d, rm_archgeom_ramp_layout_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_RAMP(Core_RAMP function, double a, double b, double c, double d) {
-    rm_archgeom_ramp_layout_result r = {0}; int32_t code = function(a, b, c, d, &r, NULL); double values[] = {r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_CHECK)(double a, double b, double c, double d, rm_archgeom_ramp_check_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_CHECK(Core_CHECK function, double a, double b, double c, double d) {
-    rm_archgeom_ramp_check_result r = {0}; int32_t code = function(a, b, c, d, &r, NULL); double values[] = {r.slope_ok, r.rise_ok, r.all_ok}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_CURVED)(double a, double b, double c, double d, rm_archgeom_curved_ramp_slopes_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_CURVED(Core_CURVED function, double a, double b, double c, double d) {
-    rm_archgeom_curved_ramp_slopes_result r = {0}; int32_t code = function(a, b, c, d, &r, NULL); double values[] = {r.inner, r.centre, r.outer, r.centre_length}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_SPIRAL)(double a, double b, double c, double d, rm_archgeom_spiral_stair_layout_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_SPIRAL(Core_SPIRAL function, double a, double b, double c, double d) {
-    rm_archgeom_spiral_stair_layout_result r = {0}; int32_t code = function(a, b, c, d, &r, NULL); double values[] = {r.risers, r.riser, r.treads, r.tread_angle, r.walkline_tread, r.walkline_angle, r.rise_per_turn}; return vector(code, values, sizeof values / sizeof values[0]);
-}
-typedef int32_t (*Core_SHADOW)(double a, double b, double c, rm_archgeom_shadow_angles_result *, rm_archgeom_error_detail *);
-static XLOPER12 *call_SHADOW(Core_SHADOW function, double a, double b, double c) {
-    rm_archgeom_shadow_angles_result r = {0}; int32_t code = function(a, b, c, &r, NULL); double values[] = {r.horizontal, r.vertical, r.facing}; return vector(code, values, sizeof values / sizeof values[0]);
-}
+/* Struct shapes share invocation and conversion to a one-row Excel array. */
+#define STRUCT_CALL(shape, type, ...) \
+    typedef int32_t (*Core_##shape)(PARAMS_##shape, type *, rm_archgeom_error_detail *); \
+    static XLOPER12 *call_##shape(Core_##shape function, PARAMS_##shape) { \
+        type r = {0}; int32_t code = function(FORWARD_##shape, &r, NULL); \
+        double values[] = {__VA_ARGS__}; return vector(code, values, sizeof values / sizeof values[0]); }
+STRUCT_CALL(ARC, rm_archgeom_arc_segment, r.radius, r.angle, r.chord, r.rise, r.arc_length, r.area)
+STRUCT_CALL(HIP, rm_archgeom_hip_valley_result, r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)
+STRUCT_CALL(CORNER, rm_archgeom_hip_valley_result, r.plan_length, r.length, r.pitch, r.plan_angle, r.dihedral)
+STRUCT_CALL(STAIR, rm_archgeom_stair_layout_result, r.risers, r.riser, r.treads, r.total_run, r.angle, r.nosing_line, r.step_sum)
+STRUCT_CALL(RAMP, rm_archgeom_ramp_layout_result, r.runs, r.run_rise, r.run_length, r.slope_length, r.total_length, r.angle)
+STRUCT_CALL(CHECK, rm_archgeom_ramp_check_result, r.slope_ok, r.rise_ok, r.all_ok)
+STRUCT_CALL(CURVED, rm_archgeom_curved_ramp_slopes_result, r.inner, r.centre, r.outer, r.centre_length)
+STRUCT_CALL(SPIRAL, rm_archgeom_spiral_stair_layout_result, r.risers, r.riser, r.treads, r.tread_angle, r.walkline_tread, r.walkline_angle, r.rise_per_turn)
+STRUCT_CALL(SHADOW, rm_archgeom_shadow_angles_result, r.horizontal, r.vertical, r.facing)
+#undef STRUCT_CALL
 typedef int32_t (*Core_POLYGON)(const double *, size_t, rm_archgeom_polygon_props_result *, rm_archgeom_error_detail *);
 static XLOPER12 *call_POLYGON(Core_POLYGON function, const XLOPER12 *a) {
     Slice first = {0}; Slice second = {0}; int ok = slice(a, &first); ok = ok && first.length % 2 == 0; rm_archgeom_polygon_props_result r = {0}; int32_t code = ok ? function(first.data, first.length / 2, &r, NULL) : RM_ARCHGEOM_INVALID_INPUT; free(first.data); free(second.data); double values[] = {r.area, r.signed_area, r.perimeter, r.cx, r.cy}; return vector(code, values, sizeof values / sizeof values[0]);
