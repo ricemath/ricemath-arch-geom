@@ -2,3 +2,4 @@
 
 - 2026-12-04T13:50:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: excel/examples/example.ts.
 - 2026-12-04T13:51:39Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-d67e24d8862e46cf8d0bc3eafc9c3036.md, excel/examples/example.ts.
+Wrote excel example, docs/excel.md, docs.test.ts, README bullet; running gate.

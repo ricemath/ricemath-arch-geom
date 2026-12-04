@@ -105,6 +105,31 @@ RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" node --experimental-st
 An exception to a lint rule is a line comment with the rule name and a reason, on the line before the code:
 
 ```ts
+// eslint-disable-next-line <rule-name> -- <reason>
+```
+
+A disable comment without a reason fails the gate.
+
+## Example
+
+`excel/examples/example.ts` loads the module that is its first argument, calls `setEngine` and prints what a cell shows for seven formulas: values with 12 significant digits, a `#NUM!` with its message and a `#VALUE!`. For a function with a row result the table shows the first value. `excel/tests/docs.test.ts` runs it and compares the output with the block below.
+
+```sh
+node --experimental-strip-types excel/examples/example.ts target/wasm/arch-geom.wasm
+```
+
+<!-- expected output of excel/examples/example.ts -->
+```text
+=ARCHGEOM.PITCH_ANGLE(6, 12)            0.463647609001
+=ARCHGEOM.SLOPE_FACTOR(0.75)            1.25
+=ARCHGEOM.RAFTER_LENGTH(12, 0.5)        13.416407865
+=ARCHGEOM.ARC_FROM_CHORD_RISE(10, 2)    7.25
+=ARCHGEOM.CONE_FRUSTUM_VOLUME(2, 1, 3)  21.9911485751
+=ARCHGEOM.PITCH_ANGLE(1, 0)             #NUM! invalid input run: must be finite and greater than 0
+=ARCHGEOM.NO_SUCH_FUNCTION()            #VALUE! bad_call: unknown function: no_such_function
+```
+
+```ts
 import { readFile } from "node:fs/promises";
 import { load } from "../../wasm/js/arch-geom.js";
 import { call, engine, setEngine } from "../src/engine.ts";
@@ -142,7 +167,7 @@ const cells: [string, () => number | number[][]][] = [
   ["=ARCHGEOM.PITCH_ANGLE(1, 0)", () => pitchAngle(1, 0)],
   [
     "=ARCHGEOM.NO_SUCH_FUNCTION()",
-    () => call(() => engine().f64.call("no_such_function", []) as number),
+    () => call(() => engine().f64.call("no_such_function", [])[0] ?? Number.NaN),
   ],
 ];
 

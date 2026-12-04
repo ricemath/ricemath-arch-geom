@@ -35,7 +35,7 @@ const cells: [string, () => number | number[][]][] = [
   ["=ARCHGEOM.PITCH_ANGLE(1, 0)", () => pitchAngle(1, 0)],
   [
     "=ARCHGEOM.NO_SUCH_FUNCTION()",
-    () => call(() => engine().f64.call("no_such_function", []) as number),
+    () => call(() => engine().f64.call("no_such_function", [])[0] ?? Number.NaN),
   ],
 ];
 
