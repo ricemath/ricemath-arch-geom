@@ -97,6 +97,6 @@ int main(int argc, char **argv) {
     memcpy((void *)&close, (const void *)&address, sizeof close); check(close != NULL);
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(module) != 0);
-    (void)printf("XLL: %zu UDFs, %u failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }

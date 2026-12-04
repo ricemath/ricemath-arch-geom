@@ -30,7 +30,7 @@ static int slice(XLOPER12 *input, Slice *out) {
     int ok = 0;
     if (converted.xltype == xltypeMulti && converted.val.array.rows >= 0 && converted.val.array.columns >= 0) {
         size_t rows = (size_t)converted.val.array.rows, columns = (size_t)converted.val.array.columns;
-        if (columns == 0 || rows <= SIZE_MAX / columns / sizeof(double)) {
+        if (columns == 0 || rows <= (SIZE_MAX / sizeof(double) - 1) / columns) {
             out->length = rows * columns; out->data = malloc((out->length + 1) * sizeof(double));
             ok = out->data != NULL && (out->length == 0 || converted.val.array.lparray != NULL);
             for (size_t i = 0; ok != 0 && i < out->length; ++i) {
