@@ -9,3 +9,5 @@ Focused documentation tests pass, including a deliberate output mutation; the pa
 Full Octave runner passed in 7.124 seconds with 2,034 replay rows and zero differences. Added archive-content and in-tree-output checks; full gate is running.
 Confirmed README differs from the dependency base by exactly one MATLAB bullet. Hardened output-path rejection against symlinked parents and normalized test paths for Octave installer directory changes.
 Expanded Octave suite passes in 9.761 seconds, including archive licences/index and in-tree rejection. MATLAB lint/metrics pass and whitespace checks are clean; waiting for the full gate Rust build.
+Full gate has passed workspace Rust tests and doctests and is running no_std checks. Final cleanup clears the MEX before removing temporary package files; no publication or git writes performed.
+Final review confirms 234 MATLAB/package lines including the runner, below the 400-line limit. Full gate passed no_std tests and documentation checks and is continuing through target and binding checks.
