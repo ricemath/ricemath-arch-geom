@@ -7,3 +7,4 @@ Read existing ABI, registration and native R/END format; gate compiles harness.c
 Added the independent coverage test before implementation. Added all 28 table rows and typed shape helpers, including coercion, integer checks and structured output conversion; next complete replay dispatch and compile.
 Completed native-bit replay and per-UDF valid-case coverage; the harness includes replay.c so the unchanged gate builds it. Running the full gate now to resolve compiler and analyzer findings.
 Focused gcc compiled the UDF implementation; harness exposed an existing mingw printf %zu incompatibility, now replaced with bounded unsigned formatting. Full gate passed core and C tests and is progressing through bindings.
+The full gate stopped on staticcheck trying to cache outside writable roots; rerunning unchanged gate with cache environment variables under /tmp. Windows target build and focused analyzers are running independently.
