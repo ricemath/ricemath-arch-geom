@@ -124,7 +124,7 @@ function checkManifest() {
     fail("manifest Version differs from package.json");
   const urls = new Map();
   for (const { name, attrs } of tags) {
-    if (name === "bt:Url") {
+    if (attrs.DefaultValue?.startsWith("https://")) {
       const url = new URL(attrs.DefaultValue);
       const path = decodeURIComponent(url.pathname).slice(1);
       if (
@@ -134,7 +134,7 @@ function checkManifest() {
         fail(`unbuilt resource ${url}`);
       if (path !== "excel/src/register.js" && !existsSync(resolve(root, path)))
         fail(`missing resource ${path}`);
-      urls.set(attrs.id, path);
+      if (name === "bt:Url") urls.set(attrs.id, path);
     }
   }
   if (
