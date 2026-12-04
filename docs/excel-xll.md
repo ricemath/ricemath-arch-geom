@@ -203,4 +203,8 @@ harness prints these results at 12 significant digits and checks this block.
 
 <!-- expected output of the XLL harness example -->
 ```text
+ARCHGEOM.RAFTER_LENGTH(12,0.5) = 13.416407865
+ARCHGEOM.ROOF_SURFACE_AREA(80,0.75) = 100
+ARCHGEOM.SPHERICAL_CAP_VOLUME(3,1) = 8.37758040957
+ARCHGEOM.RAFTER_LENGTH(0,0.5) = #NUM!
 ```
