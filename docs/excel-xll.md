@@ -157,7 +157,7 @@ reference citation or claim of having read reference text is made here.
 
 Compile-time size checks pin the supported layout: 8-byte pointers, 2-byte
 UTF-16 `XCHAR`, 32-byte `XLOPER12`, and its `xltype` at byte offset 24. The
-reference arm requires a 24-byte aligned union. Registration and UDF calls
+reference arm requires a union padded to 24 bytes with 8-byte alignment. Registration and UDF calls
 are exercised by the harness; the assertions do not claim support for 32-bit
 Excel or other platforms.
 
