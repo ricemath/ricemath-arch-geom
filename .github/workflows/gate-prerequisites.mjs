@@ -177,3 +177,52 @@ for (const [name, values] of [
     assert.equal(readFileSync(path, "utf8"), input);
   }));
 }
+
+// Given release metadata, when the gate validates it, then only blank owner fields pass.
+for (const [name, mutate, status] of [
+  ["real files", () => {}, 0],
+  ["Zenodo DOI", (files) => { files.zenodo.doi = "filled"; }, 1],
+  ["citation DOI", (files) => { files.citation += '\ndoi: "filled"\n'; }, 1],
+  ["Zenodo publication date", (files) => { files.zenodo.publication_date = "filled"; }, 1],
+  ["creator ORCID", (files) => { files.zenodo.creators[0].orcid = "filled"; }, 1],
+  ["citation ORCID", (files) => { files.citation += '\n    orcid: "filled"\n'; }, 1],
+  ["citation release date", (files) => { files.citation += '\ndate-released: "filled"\n'; }, 1],
+  ["different titles", (files) => { files.zenodo.title = "different"; }, 1],
+  ["wrong license", (files) => { files.zenodo.license = "different"; }, 1],
+  ["wrong CFF version", (files) => { files.citation = files.citation.replace("1.2.0", "1.1.0"); }, 1],
+  ["explicit blank citation fields", (files) => { files.citation += '\norcid: ""\ndoi: ""\ndate-released: ""\n'; }, 0],
+  ["invalid JSON", (files) => { files.json = "{"; }, 1],
+]) {
+  test(`release files: ${name}`, () => sandbox((dir) => {
+    const source = gate.match(/python3 -I - <<\x27PY_RELEASE\x27\n([\s\S]*?)\nPY_RELEASE/);
+    assert.ok(source, "gate contains the release metadata check");
+    const files = {
+      citation: readFileSync(join(root, "CITATION.cff"), "utf8"),
+      zenodo: JSON.parse(readFileSync(join(root, ".zenodo.json"), "utf8")),
+    };
+    mutate(files);
+    writeFileSync(join(dir, "CITATION.cff"), files.citation);
+    writeFileSync(join(dir, ".zenodo.json"), files.json ?? JSON.stringify(files.zenodo));
+    const result = spawnSync("python3", ["-I", "-"], {
+      cwd: dir, input: source[1], encoding: "utf8", timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status) assert.match(result.stderr, /gate: ERROR: release files:/);
+  }));
+}
+
+// Given the CI workflow, when inspected, then both events run setup, tests and the gate.
+test("release workflow runs the provisioned gate on push and pull request", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+  const uses = workflow.split("\n").filter((line) => /uses:/.test(line));
+  assert.equal(uses.length, 3);
+  for (const line of uses) assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
+});
