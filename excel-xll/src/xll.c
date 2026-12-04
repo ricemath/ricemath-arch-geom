@@ -1,6 +1,9 @@
 #include "xll_abi.h"
 #include "ricemath_archgeom.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
@@ -58,7 +61,7 @@ static int register_one(const Registration *row, XLOPER12 *module) {
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof address == sizeof callback, "function pointer size");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
