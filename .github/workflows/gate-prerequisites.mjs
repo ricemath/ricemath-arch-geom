@@ -105,3 +105,18 @@ for (const [name, workflow, status] of [
     if (status) assert.match(result.stderr, /gate: ERROR:.*ci.yml:2/);
   }));
 }
+
+test("only repository file guards can skip checks", () => {
+  for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
+  }
+  assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
+  const raceStep = gate.split('step "Go: tests with the race detector, benchmarks once"')[1]?.split("\nstep ")[0];
+  assert.ok(raceStep);
+  assert.match(raceStep, /CGO_ENABLED=1 go test -race/);
+  assert.doesNotMatch(raceStep, /CGO_ENABLED=0/);
+  assert.match(gate, /require_tool eslint/);
+  assert.match(gate, /require_tool prettier/);
+  assert.match(gate, /fail "required JavaScript package @types\/node is not installed"/);
+  assert.match(gate, /fail "required JavaScript package typescript-eslint is not installed"/);
+});
