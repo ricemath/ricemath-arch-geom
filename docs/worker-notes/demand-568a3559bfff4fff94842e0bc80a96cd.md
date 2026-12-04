@@ -2,3 +2,4 @@ Will document the MATLAB/Octave binding and add a checked example and temporary 
 Will inspect repository rules and the existing gateway, generated API, and test runner before editing.
 Will keep changes within the named MATLAB/documentation paths and the authorized runner extension.
 Will run focused Octave checks and tools/gate.sh; the launcher handles commits.
+Inspected wrapper shapes, error forms, and gate invocation; writing failing documentation/package tests before implementation.
