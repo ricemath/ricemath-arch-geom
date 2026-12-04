@@ -8,3 +8,4 @@ The first MEX build and both Octave test blocks pass; generator check passes and
 The shared /tmp filesystem filled during validation; I am rerunning builds with a temporary directory under target/matlab. GCC and cppcheck passed; clang-tidy required splitting the planner and removing redundant generated casts.
 The unchanged gate stopped on generator line-length lint; I fixed formatting. Tests now cover both precisions, actual and empty holes, every wrapper's bad length, and unsafe type/count inputs.
 Both-precision shape and bad-input checks pass. The added scalar regression exposed an invalid zero-projection test input; I corrected it to a positive projection and clarified generated slice-output docs.
+All three Octave test blocks pass in 0.095 seconds. Generator check passes and skipped output is empty; one remaining Python line-length lint is now fixed before rerunning the gate.
