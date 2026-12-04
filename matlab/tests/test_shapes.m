@@ -104,3 +104,22 @@ end
 %! p = ricemath.archgeom.stair_check(2, 3, 1, 4, 1, 4, 1, 10);
 %! assert(p.all_ok == 1);
 %! assert(ricemath.archgeom.finite_overhang_shade(1, 0, 0, 2, 2, 2, 0, 0) == 0);
+
+%!test
+%! % Given empty matrices or N-D arrays, slice calls still require vector shapes.
+%! v = [0, 0, 4, 0, 4, 3, 0, 3];
+%! for precision = {'double', 'single'}
+%!     f = @(x) cast(x, precision{1});
+%!     bad = f(zeros(2, 0));
+%!     check_error(@() ricemath.archgeom.polygon_props(bad), 'size');
+%!     check_error(@() ricemath.archgeom.polygon_volume_under_plane(bad, f(2), f(0), f(0)), 'size');
+%!     check_error(@() ricemath.archgeom.polygon_with_holes_props(f(v), {bad}), 'size');
+%!     check_error(@() ricemath.archgeom.grid_volume(bad, f(2), f(1), f(1), f(0)), 'size');
+%!     check_error(@() ricemath.archgeom.polygon_props(f(zeros(1, 0, 2))), 'size');
+%!     check_error(@() ricemath.archgeom.polygon_with_holes_props(f(v), cell(2, 0)), 'size');
+%!     for empty = {[], zeros(0, 1), zeros(1, 0)}
+%!         check_error(@() ricemath.archgeom.polygon_props(f(empty{1})), 'invalid_input');
+%!         p = ricemath.archgeom.polygon_with_holes_props(f(v), cell(size(empty{1})));
+%!         check_bits(p.area, 12, precision{1});
+%!     end
+%! end
