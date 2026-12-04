@@ -8,3 +8,4 @@ Strict TypeScript and ESLint passed; full gate is running. Added artifact checks
 Artifact test passes; Office integration waits for the gate's wasm build. Gate passed Rust/C checks and reached Go; trimming implementation to the 400-line task budget without dropping validation.
 Implementation is 395 lines outside generated metadata; focused metadata, manifest and artifact tests pass. Hardened XML entity checks and first-differing-line reporting while retaining the exact allowed Excel file set.
 Full gate stopped at staticcheck's read-only home cache, unrelated to source changes; rerunning with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under target/cache.
+Found a pre-existing Prettier 3.10.1 failure in protected excel/tests/replay.test.ts (loop spacing and two wrapped assertions). All permitted files pass formatting; owner scope approval is needed to fix the existing file if the gate confirms this blocker.
