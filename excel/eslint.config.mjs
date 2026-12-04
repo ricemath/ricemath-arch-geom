@@ -7,19 +7,25 @@ const require = createRequire(join(tools, "package.json"));
 const tseslint = require("typescript-eslint");
 const typescript = require("typescript");
 
+const root = import.meta.dirname;
+const config = typescript.readConfigFile(join(root, "tsconfig.json"), typescript.sys.readFile);
+const parsed = typescript.parseJsonConfigFileContent(config.config, typescript.sys, root);
+const program = typescript.createProgram({
+  rootNames: [...parsed.fileNames, ...typescript.sys.readDirectory(join(root, "tests"), [".ts"])],
+  options: {
+    ...parsed.options,
+    types: ["node"],
+    typeRoots: [join(tools, "node_modules/@types")],
+  },
+});
+
 export default tseslint.config(
-  { ignores: ["tools/**"] },
-  ...tseslint.configs.strictTypeChecked,
-  ...tseslint.configs.stylisticTypeChecked,
   {
-    files: ["src/**/*.ts", "tests/**/*.ts"],
+    files: ["excel/src/**/*.ts", "excel/tests/**/*.ts"],
+    extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
     languageOptions: {
       parserOptions: {
-        projectService: {
-          allowDefaultProject: ["tests/*.ts"],
-          defaultProject: "tsconfig.json",
-          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 8,
-        },
+        programs: [program],
         tsconfigRootDir: import.meta.dirname,
       },
     },
@@ -33,4 +39,3 @@ export default tseslint.config(
   },
 );
 
-export { typescript };
