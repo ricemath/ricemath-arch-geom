@@ -5,7 +5,9 @@ function test_pkg()
 end
 
 %!function restore_package(local_list, prefix, archprefix, old_path, work)
-%! pkg('local_list', local_list);
+%! if isfile(local_list)
+%!     pkg('local_list', local_list);
+%! end
 %! pkg('prefix', prefix, archprefix);
 %! path(old_path);
 %! if isfolder(work)
