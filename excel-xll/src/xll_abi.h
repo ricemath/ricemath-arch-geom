@@ -1,8 +1,8 @@
 /* Own declarations for the Excel C interface: 64-bit Windows only. No SDK header. */
 #ifndef ARCHGEOM_XLL_ABI_H
 #define ARCHGEOM_XLL_ABI_H
-#include <windows.h>
-#include <stddef.h>
+#include <windows.h> // IWYU pragma: export
+#include <stddef.h> // IWYU pragma: export
 #include <stdint.h>
 typedef uint16_t XCHAR;
 typedef struct XLOPER12 XLOPER12;

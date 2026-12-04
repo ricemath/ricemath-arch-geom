@@ -1,9 +1,9 @@
-/* Given the XLL, verify registration, C result bits and invalid-input mapping. */
-#include "xll_abi.h"
-#include "ricemath_archgeom.h"
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
+/* Given the XLL, verify registration, C result bits and invalid-input mapping. */
+#include "xll_abi.h"
+#include "ricemath_archgeom.h"
 #include <stdio.h>
 #include <string.h>
 

@@ -1,9 +1,9 @@
-#include "xll_abi.h"
-#include "ricemath_archgeom.h"
-#include <string.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
+#include "xll_abi.h"
+#include "ricemath_archgeom.h"
+#include <string.h>
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
