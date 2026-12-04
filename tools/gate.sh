@@ -304,6 +304,28 @@ echo "XLL analyzers: $((SECONDS - xll_start)) seconds"
 step "XLL: UDF harness under wine"
 xll_start=$SECONDS
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/xll/fixture_results.tsv
+# The XLL returns all_ok after the individual stair/ramp flags; the native
+# numbered-call interface returns only the individual flags. Retain every row
+# and append their conjunction for successful f64 check results.
+node --input-type=module - target/xll/fixture_results.tsv <<'JS_XLL_RESULTS'
+import { readFileSync, writeFileSync } from "node:fs";
+const path = process.argv[2];
+const zero = "0000000000000000";
+const one = "3ff0000000000000";
+const result = readFileSync(path, "utf8").split("\n").map((line) => {
+  const fields = line.split("\t");
+  if (fields[0] !== "R" || fields[1] !== "f64" || fields[6] !== "0" ||
+      (fields[2] !== "15" && fields[2] !== "17")) return line;
+  const flags = fields[5].split(",");
+  if (flags.length !== (fields[2] === "15" ? 3 : 2) ||
+      flags.some((flag) => flag !== zero && flag !== one)) {
+    throw new Error("unexpected native stair/ramp check result shape");
+  }
+  fields[5] += `,${flags.every((flag) => flag === one) ? one : zero}`;
+  return fields.join("\t");
+}).join("\n");
+writeFileSync(path, result);
+JS_XLL_RESULTS
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_archgeom.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL harness: $((SECONDS - xll_start)) seconds"
 
