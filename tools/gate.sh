@@ -369,4 +369,18 @@ if xll_ready && have wine; then
   echo "XLL harness: $((SECONDS - xll_start)) seconds"
 fi
 
+step "MATLAB: generated wrappers and table"
+python3 -I tools/matlab/gen_mex.py --check
+if have mh_lint; then mh_lint --brief matlab; fi
+if have mh_metric; then mh_metric --ci matlab; fi
+step "MATLAB: Octave native fixture replay"
+if have octave && have mkoctfile; then
+  matlab_start=$SECONDS
+  mkdir -p target/matlab
+  mkoctfile --mex -std=c99 -Wall -Wextra -Werror -Icapi/include -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_archgeom_mex
+  cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --quiet --eval "addpath('matlab/src', 'matlab/generated', 'matlab/tests', 'target/matlab'); run_tests"
+  echo "MATLAB Octave step: $((SECONDS - matlab_start)) seconds"
+fi
+
 printf '\nGATE GREEN\n'
