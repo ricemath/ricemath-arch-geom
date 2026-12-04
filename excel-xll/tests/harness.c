@@ -19,7 +19,7 @@ static Row rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate source list builds the document check through this harness.
 
 static unsigned failures;
 static int reject_registration;
