@@ -27,7 +27,7 @@ static XLOPER12 operand(const double *values, size_t count) {
     return value;
 }
 static Inputs inputs(size_t id, const double *a, size_t count) {
-    Inputs in = {.a = a}; size_t start = count, length = 0, second = count;
+    Inputs in = {.a = a}; size_t start = count; size_t length = 0; size_t second = count;
     switch (id) {
         case 18: start = 0; length = count; break;
         case 19: start = 3; length = count - 3; break;
@@ -87,43 +87,63 @@ static int same(const XLOPER12 *value, const double *expected, size_t count, int
     }
     if (count == 0 || cells == NULL) { return 0; }
     for (size_t i = 0; i < count; ++i) {
-        uint64_t actual = 0, wanted = 0;
+        uint64_t actual = 0; uint64_t wanted = 0;
         memcpy(&actual, &cells[i].val.num, sizeof actual); memcpy(&wanted, expected + i, sizeof wanted);
         if (cells[i].xltype != xltypeNum || actual != wanted) { return 0; }
     }
     return 1;
 }
+static int valid_args(size_t id, const double *a, size_t count) {
+    switch (id) {
+        case 15: return count == 8;
+        case 19: return count >= 3;
+        case 24: return count > 0 && a[0] >= 0 && a[0] <= ((double)count - 1) / 2;
+        case 28: return count == 8;
+        case 30: return count >= 4;
+        case 31: return count == 9;
+        default: return 1;
+    }
+}
+static ReplayRow *find_row(size_t id) {
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { if (strcmp(replay_rows[i].name, functions[id]) == 0) { return &replay_rows[i]; } }
+    return NULL;
+}
 static int record(HMODULE module, char **fields) {
     char *end = NULL; unsigned long id = strtoul(fields[2], &end, 10);
     if (*end != '\0' || id >= sizeof functions / sizeof functions[0]) { return -1; }
-    ReplayRow *row = NULL;
-    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) { if (strcmp(replay_rows[i].name, functions[id]) == 0) { row = &replay_rows[i]; } }
+    ReplayRow *row = find_row(id);
     if (row == NULL) { return 2; }
-    double a[8192] = {0}, expected[8192] = {0}; size_t count = 0, outputs = 0;
+    double a[8192] = {0}; double expected[8192] = {0}; size_t count = 0; size_t outputs = 0;
     if (!decode(fields[4], a, &count) || !decode(fields[5], expected, &outputs)) { return -1; }
     long status = strtol(fields[6], &end, 10);
     if (*end != '\0' || status < 0 || status > INT32_MAX) { return -1; }
-    if ((id == 19 && count < 3) || (id == 24 && (count == 0 || !(a[0] >= 0 && a[0] <= (double)((count - 1) / 2)))) || (id == 30 && count < 4) || (id == 31 && count != 9)) { return -1; }
+    if (!valid_args(id, a, count)) { return -1; }
     Inputs in = inputs(id, a, count); char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", row->name);
     FARPROC address = GetProcAddress(module, proc); int ok = 0;
     if (address != NULL) { ok = same(row->invoke(address, &in), expected, outputs, (int32_t)status); }
     free(in.first.val.array.lparray); free(in.second.val.array.lparray);
     if (ok && status == 0) { ++row->good; } return ok;
 }
+static int split_record(char *line, char **fields) {
+    unsigned columns = 1; fields[0] = line;
+    for (char *cursor = line; *cursor != '\0'; ++cursor) { if (*cursor == '\t' && columns < 8) { *cursor = '\0'; fields[columns++] = cursor + 1; } }
+    return columns == 8 && strcmp(fields[0], "R") == 0;
+}
+static void difference(unsigned *count, char **fields) {
+    if ((*count)++ < 10) { (void)printf("difference: id %s case %s\n", fields[2], fields[3]); }
+}
 static unsigned replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)printf("missing results file: %s\n", path); return 1; }
-    char line[262144]; unsigned total = 0, wide = 0, skipped = 0, differences = 0, end_count = 0; int ended = 0;
+    char line[262144]; unsigned total = 0; unsigned wide = 0; unsigned skipped = 0; unsigned differences = 0; unsigned long end_count = 0; int ended = 0;
     while (fgets(line, sizeof line, file) != NULL) {
-        if (strncmp(line, "END ", 4) == 0) { ended = sscanf(line, "END %u", &end_count) == 1; break; }
-        char *fields[8] = {line}; unsigned columns = 1;
-        for (char *cursor = line; *cursor != '\0'; ++cursor) { if (*cursor == '\t' && columns < 8) { *cursor = '\0'; fields[columns++] = cursor + 1; } }
-        ++total;
-        if (columns != 8 || strcmp(fields[0], "R") != 0) { ++differences; continue; }
+        if (strncmp(line, "END ", 4) == 0) { char *end = NULL; errno = 0; end_count = strtoul(line + 4, &end, 10); ended = errno == 0 && (*end == '\n' || *end == '\0'); break; }
+        char *fields[8] = {0}; ++total;
+        if (!split_record(line, fields)) { ++differences; continue; }
         if (strcmp(fields[1], "f32") == 0) { continue; }
         int outcome = strcmp(fields[1], "f64") == 0 ? record(module, fields) : -1; ++wide;
         if (outcome == 2) { ++skipped; }
-        else if (outcome != 1) { if (differences++ < 10) { (void)printf("difference: id %s case %s\n", fields[2], fields[3]); } }
+        else if (outcome != 1) { difference(&differences, fields); }
     }
     if (ferror(file) != 0 || !ended || total != end_count || wide == 0) { ++differences; }
     (void)fclose(file);
