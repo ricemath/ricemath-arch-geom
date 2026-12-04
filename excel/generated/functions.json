@@ -1,0 +1,920 @@
+{
+  "functions": [
+    {
+      "id": "PITCH_ANGLE",
+      "name": "PITCH_ANGLE",
+      "description": "The angle of a slope from its rise and run.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "The rise, not negative, in the unit of the run.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run",
+          "description": "The horizontal run, greater than 0, in the unit of the rise.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PITCH_FROM_ANGLE",
+      "name": "PITCH_FROM_ANGLE",
+      "description": "The pitch (rise / run) of a slope at an angle.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The slope angle in radians, in [0, pi/2).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SLOPE_FACTOR",
+      "name": "SLOPE_FACTOR",
+      "description": "The slope factor sqrt(1 + pitch^2): the length along the slope per unit of run.",
+      "parameters": [
+        {
+          "name": "pitch",
+          "description": "The pitch (rise / run), not negative, a ratio without unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAFTER_LENGTH",
+      "name": "RAFTER_LENGTH",
+      "description": "The length of a common rafter over a horizontal run.",
+      "parameters": [
+        {
+          "name": "run",
+          "description": "The horizontal run, greater than 0, in a length unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "The pitch (rise / run), not negative, a ratio without unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ARC_FROM_CHORD_RISE",
+      "name": "ARC_FROM_CHORD_RISE",
+      "description": "Circular arc from chord and rise.",
+      "parameters": [
+        {
+          "name": "chord",
+          "description": "Positive finite chord length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise",
+          "description": "Positive finite rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ARC_FROM_RADIUS_ANGLE",
+      "name": "ARC_FROM_RADIUS_ANGLE",
+      "description": "Circular arc from radius and angle.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Positive finite radius length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "Finite angle in (0, 2*pi) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_PROPS",
+      "name": "POLYGON_PROPS",
+      "description": "Area, perimeter and centroid of a simple polygon.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_VOLUME_UNDER_PLANE",
+      "name": "POLYGON_VOLUME_UNDER_PLANE",
+      "description": "Volume under a plane over a polygon.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "z0",
+          "description": "Finite plane intercept length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gx",
+          "description": "Finite x gradient ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gy",
+          "description": "Finite y gradient ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CURVED_RAMP_SLOPES",
+      "name": "CURVED_RAMP_SLOPES",
+      "description": "Slopes of a curved ramp and its centreline length.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "Positive finite rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn",
+          "description": "Positive finite turn in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "centre_radius",
+          "description": "Positive finite centre radius length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Positive finite width length, less than twice centre_radius.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESULTANT_SLOPE",
+      "name": "RESULTANT_SLOPE",
+      "description": "Resultant of perpendicular running and cross slopes.",
+      "parameters": [
+        {
+          "name": "running",
+          "description": "Finite running slope ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cross",
+          "description": "Finite cross slope ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RAMP_LAYOUT",
+      "name": "RAMP_LAYOUT",
+      "description": "Equal ramp runs with landings between them.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Positive finite total rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_slope",
+          "description": "Positive finite rise/run limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_run_rise",
+          "description": "Positive finite rise limit length; count at most 2^24.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "landing",
+          "description": "Finite nonnegative landing length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAMP_CHECK",
+      "name": "RAMP_CHECK",
+      "description": "Compare a ramp with caller limits.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "Positive finite rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run",
+          "description": "Positive finite horizontal run length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_slope",
+          "description": "Positive finite rise/run limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_run_rise",
+          "description": "Positive finite rise limit length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HIP_VALLEY",
+      "name": "HIP_VALLEY",
+      "description": "Hip or valley at a right corner.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "Positive finite rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a",
+          "description": "Positive finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b",
+          "description": "Positive finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HIP_VALLEY_AT_CORNER",
+      "name": "HIP_VALLEY_AT_CORNER",
+      "description": "Hip or valley at an interior corner.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "Positive finite rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a",
+          "description": "Positive finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b",
+          "description": "Positive finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "corner",
+          "description": "Finite interior angle in (0, pi) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOF_SURFACE_AREA",
+      "name": "ROOF_SURFACE_AREA",
+      "description": "Sloped surface area from plan area.",
+      "parameters": [
+        {
+          "name": "plan_area",
+          "description": "Positive finite plan area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "Finite nonnegative rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GABLE_END_AREA",
+      "name": "GABLE_END_AREA",
+      "description": "Triangular area of a symmetric gable end.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Positive finite span length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "Finite nonnegative rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHADOW_ANGLES",
+      "name": "SHADOW_ANGLES",
+      "description": "Sun angles relative to the wall outward normal.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "Finite altitude in [-pi/2, pi/2] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "azimuth",
+          "description": "Finite azimuth in [-2*pi, 2*pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_azimuth",
+          "description": "Finite outward normal azimuth in [-2*pi, 2*pi] radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERHANG_SHADE",
+      "name": "OVERHANG_SHADE",
+      "description": "Window height fraction shaded by an infinite overhang.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "Positive finite projection length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "Finite nonnegative gap length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Positive finite height length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "Finite profile angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OVERHANG_PROJECTION",
+      "name": "OVERHANG_PROJECTION",
+      "description": "Projection needed for a shaded height fraction.",
+      "parameters": [
+        {
+          "name": "gap",
+          "description": "Finite nonnegative gap length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Positive finite height length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "Finite profile angle in (0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fraction",
+          "description": "Finite unitless fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIN_SHADE",
+      "name": "FIN_SHADE",
+      "description": "Window width fraction shaded by an infinite fin.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "Positive finite projection length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "Finite nonnegative gap length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Positive finite width length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "Finite angle in (-pi/2, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STAIR_LAYOUT",
+      "name": "STAIR_LAYOUT",
+      "description": "Straight flight with equal risers.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Positive finite total rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "Positive finite riser limit length; count at most 2^24.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread",
+          "description": "Positive finite tread length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIRAL_STAIR_LAYOUT",
+      "name": "SPIRAL_STAIR_LAYOUT",
+      "description": "Spiral flight with equal risers and walkline treads.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Positive finite total rise length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "Positive finite riser limit length; count at most 2^24.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn",
+          "description": "Positive finite turn in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkline_radius",
+          "description": "Positive finite walkline radius length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRISMOIDAL_VOLUME",
+      "name": "PRISMOIDAL_VOLUME",
+      "description": "Volume from end and middle cross sections.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "Finite nonnegative end area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "am",
+          "description": "Finite nonnegative middle area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Finite nonnegative end area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Positive finite length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AVERAGE_END_AREA_VOLUME",
+      "name": "AVERAGE_END_AREA_VOLUME",
+      "description": "Volume from average end area.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "Finite nonnegative end area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Finite nonnegative end area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Positive finite length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FRUSTUM_VOLUME",
+      "name": "FRUSTUM_VOLUME",
+      "description": "Volume between similar parallel end sections.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "Finite nonnegative end area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "Finite nonnegative end area in squared units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Positive finite height length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONE_FRUSTUM_VOLUME",
+      "name": "CONE_FRUSTUM_VOLUME",
+      "description": "Volume between circular end sections.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "Finite nonnegative radius length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "Finite nonnegative radius length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Positive finite height length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPHERICAL_CAP_VOLUME",
+      "name": "SPHERICAL_CAP_VOLUME",
+      "description": "Volume of a spherical cap.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "Positive finite radius length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Finite cap height in [0, 2*radius], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STAIR_CHECK",
+      "name": "STAIR_CHECK",
+      "description": "Compare stair dimensions with caller limits.",
+      "parameters": [
+        {
+          "name": "riser",
+          "description": "Positive finite riser length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread",
+          "description": "Positive finite tread length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "limits",
+          "description": "Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_WITH_HOLES_PROPS",
+      "name": "POLYGON_WITH_HOLES_PROPS",
+      "description": "Polygon properties with disjoint holes; containment is not checked.",
+      "parameters": [
+        {
+          "name": "outer",
+          "description": "Finite coordinate pairs in length units, one vertex per row; at least three, nonzero area.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "holes",
+          "description": "One hole per row of flat x,y pairs; each has at least three finite vertices and nonzero area; net area positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FINITE_OVERHANG_SHADE",
+      "name": "FINITE_OVERHANG_SHADE",
+      "description": "Window area fraction shaded by a finite horizontal overhang.",
+      "parameters": [
+        {
+          "name": "overhang",
+          "description": "Four finite lengths: projection > 0, gap >= 0, left >= 0, right >= 0; row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "width",
+          "description": "Positive finite window width length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Positive finite window height length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "Finite profile angle in [0, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "Finite angle in (-pi/2, pi/2) radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "GRID_VOLUME",
+      "name": "GRID_VOLUME",
+      "description": "Signed volume between a bilinear grid and a level datum.",
+      "parameters": [
+        {
+          "name": "heights",
+          "description": "Finite heights in length units, row by row; at least two rows and columns.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "columns",
+          "description": "Finite whole column count in [2, 4294967295]; divides the height count.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dx",
+          "description": "Positive finite spacing along rows, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dy",
+          "description": "Positive finite spacing between rows, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "datum",
+          "description": "Finite datum height in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TRUNCATED_PRISM_VOLUME",
+      "name": "TRUNCATED_PRISM_VOLUME",
+      "description": "Signed volume under a triangle with vertex heights.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Three finite x,y coordinate pairs in length units; nonzero triangle area.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "heights",
+          "description": "Three finite vertex heights in length units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
