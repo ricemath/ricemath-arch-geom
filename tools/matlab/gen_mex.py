@@ -13,17 +13,18 @@ from __future__ import annotations
 import difflib
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TypedDict
 
 
-class Function(TypedDict):
+@dataclass
+class Function:
     """Parsed C function metadata shared by the wrapper and thunk generators."""
 
     name: str
     comment: str
     params: str
-    f32: bool
+    f32: bool = False
 
 
 Structs = dict[str, list[tuple[str, str]]]
@@ -73,9 +74,9 @@ def parse(text: str) -> tuple[Structs, list[Function]]:
             continue
         name, params = found.group(1), found.group(2)
         if name.endswith("_f32"):
-            funcs[name[: -len("_f32")]]["f32"] = True
+            funcs[name[: -len("_f32")]].f32 = True
             continue
-        funcs[name] = {"name": name, "comment": comment, "params": params, "f32": False}
+        funcs[name] = Function(name, comment, params)
     return structs, list(funcs.values())
 
 
@@ -125,7 +126,7 @@ def thunk(
     """Return the C thunk of one function, for 64 (double) or 32 (float) bits."""
     ctype = "double" if bits == 64 else "float"
     suffix = "" if bits == 64 else "_f32"
-    name = func["name"]
+    name = func.name
     values = [f"((const {ctype} *)in[{i}])[0]" for i in range(len(inputs))]
     setup = ""
     if name in STRUCT_INPUTS:
@@ -199,7 +200,7 @@ def build_table(structs: Structs, bound: Bound) -> str:
     rows = []
     for func, inputs, out_type in bound:
         fields = structs.get(out_type)
-        name = func["name"]
+        name = func.name
         if fields is not None:
             names = ", ".join(f'"{fname}"' for _, fname in fields)
             lines.append(f"static const char *const rm_mex_fields_{name}[] = {{{names}}};")
@@ -223,12 +224,12 @@ def build_table(structs: Structs, bound: Bound) -> str:
 
 def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type: str) -> str:
     """Return the text of one wrapper .m file."""
-    name = func["name"]
+    name = func.name
     fields = structs.get(out_type)
     arglist = ", ".join(inputs)
     lines = [
         f"function result = {name}({arglist})",
-        f"%{name.upper()}  {func['comment']}",
+        f"%{name.upper()}  {func.comment}",
         "%",
         f"%   result = ricemath.archgeom.{name}({arglist})",
         "%",
@@ -291,25 +292,25 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     structs, funcs = parse(HEADER.read_text(encoding="utf-8"))
     bound, skipped = [], []
     for func in funcs:
-        split = split_params(func["params"])
-        if func["name"] in SHAPES:
-            split = SHAPES[func["name"]]
-        elif func["name"] in STRUCT_INPUTS:
-            _, itype = STRUCT_INPUTS[func["name"]]
-            params = func["params"].replace(f"const {itype} *", "")
-            pname = "limits" if func["name"] == "stair_check" else "overhang"
+        split = split_params(func.params)
+        if func.name in SHAPES:
+            split = SHAPES[func.name]
+        elif func.name in STRUCT_INPUTS:
+            _, itype = STRUCT_INPUTS[func.name]
+            params = func.params.replace(f"const {itype} *", "")
+            pname = "limits" if func.name == "stair_check" else "overhang"
             params = params.replace(pname, ", ".join(f"double {f}" for _, f in structs[itype]))
             split = split_params(params)
-        if split is None or not func["f32"]:
-            skipped.append(func["name"])
+        if split is None or not func.f32:
+            skipped.append(func.name)
         else:
             bound.append((func, split[0], split[1]))
     files = {OUT / "ricemath_archgeom_mex_table.h": build_table(structs, bound)}
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
     files[WRAP / "version.m"] = version_wrapper()
     for func, inputs, out_type in bound:
-        files[WRAP / f"{func['name']}.m"] = build_wrapper(structs, func, inputs, out_type)
-    return files, [b[0]["name"] for b in bound], skipped
+        files[WRAP / f"{func.name}.m"] = build_wrapper(structs, func, inputs, out_type)
+    return files, [b[0].name for b in bound], skipped
 
 
 def check(files: dict[Path, str]) -> int:
