@@ -2,9 +2,8 @@
 
 ## Status
 
-The source binding in `matlab/` is not published. No File Exchange upload has been made. `ricemath.archgeom` calls the Rust core through the
-C library and one MEX gateway; it contains no second geometry implementation. The Octave binary package is local and specific to the host
-ABI and platform.
+The unpublished `matlab/` binding calls Rust through the C library and one MEX gateway.
+The local Octave binary package is host-specific. No File Exchange upload has been made.
 
 ## Build with Octave
 
@@ -34,12 +33,11 @@ pkg('load', 'ricemath-archgeom');
 assert(ricemath.archgeom.rafter_length(3, 0) == 3);
 ```
 
-`build_pkg(out_dir, mex_file)` writes `ricemath-archgeom-0.1.0.tar.gz` under `out_dir`, which must be outside the repository. It removes its
-temporary staging folder on success or failure. The archive includes `DESCRIPTION`, an `INDEX` from the gateway function list, the gateway
-source under `gateway-source/`, and both licence files (`COPYING` also contains MIT). The installable `inst/` holds the generated
-`+ricemath` namespace, call helper and prebuilt MEX binary. The source is included for inspection; installing this binary package does not
-compile it. Rebuild for each target host. Use `pkg unload ricemath-archgeom` and `pkg uninstall -local ricemath-archgeom` to remove an
-installed package. The test uses its own temporary package prefix and list file so it does not install into your normal package collection.
+`build_pkg(out_dir, mex_file)` writes `ricemath-archgeom-0.1.0.tar.gz` outside the repository and cleans its temporary staging folder.
+The archive contains `DESCRIPTION`, an `INDEX` from the gateway function list, `gateway-source/`, both licences and MIT `COPYING`.
+Its `inst/` contains the generated namespace, call helper and prebuilt MEX binary; installation does not compile the included source.
+Rebuild for each target host. Remove with `pkg unload ricemath-archgeom` and `pkg uninstall -local ricemath-archgeom`.
+The package test uses a temporary prefix and list file.
 
 ## Build with MATLAB
 
@@ -54,29 +52,25 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust library names and system link flags for other platforms. MATLAB is not available to the gate: this command has not been run there. No
-MATLAB licence is supplied. Under owner decision D54, running MATLAB `checkcode` and checking this build are owner steps. Octave's `pkg`
-commands are for Octave; MATLAB uses the source folders and its own MEX binary directly.
+Adjust libraries and system link flags for other platforms. The gate has no MATLAB licence and does not run this build.
+MATLAB `checkcode` and build verification are owner steps (D54). MATLAB uses source folders and its own MEX binary; `pkg` is Octave-only.
 
 ## API
 
-Every call below uses `ricemath.archgeom`. The C column gives the double export; single inputs select its `_f32` twin. The gateway's listing
-command is `ricemath_archgeom_mex('functions')` (the binding's function-list facility). `ricemath.archgeom.version()` calls
-`rm_archgeom_version` and returns text. `rm_archgeom_error_kind` and `rm_archgeom_error_kind_name` are used internally to decode failures;
-they have no separate MATLAB wrapper.
+Calls use `ricemath.archgeom`; the table lists double C exports. Single inputs select `_f32` twins.
+List computing functions with `ricemath_archgeom_mex('functions')`. `version()` calls `rm_archgeom_version` and returns text.
+`rm_archgeom_error_kind` and `rm_archgeom_error_kind_name` decode failures internally and have no MATLAB wrappers.
 
-All numeric inputs must be real, full `double` arrays or all `single` arrays; mixing classes, integers, sparse arrays and complex inputs is
-rejected. Scalar arguments broadcast; nonscalars must have exactly the same shape. Results have that shape. A structured result is one
-struct whose fields are arrays, rather than an array of structs. All result fields, including counts and flags (0 or 1), have the selected
-floating class.
+Numeric inputs must be real, full arrays, all `double` or all `single`; mixed classes, integers, sparse and complex arrays fail.
+Scalars broadcast; nonscalars require identical shapes. Results preserve that shape and floating class, including counts and flags (0/1).
+Structured results are one struct with array fields.
 
 Lengths use one caller-chosen unit; areas and volumes use its square and cube. Angles are radians; pitches and slopes are rise/run ratios.
 All limits are caller inputs, with no building-code or design-code values supplied.
 
-Polygon slices are row or column vectors `[x1, y1, x2, y2, ...]`, not N-by-2 matrices. `holes` is a cell vector of at most 64 such rings in
-the same class; an empty cell vector means no holes. Grid heights are a row-major vector, with an integer `columns` value supplied in the
-same floating class. A truncated prism takes six coordinate numbers and three heights. Slice functions return one result and require other
-numeric arguments to be scalars. Polygon self-intersection is not checked.
+Polygon inputs are row/column vectors `[x1, y1, x2, y2, ...]`; self-intersection is not checked.
+`holes` is a cell vector of at most 64 same-class rings (empty means none). Grid heights are row-major with same-class integer `columns`.
+A truncated prism takes six coordinates and three heights. Slice calls return one result; other numeric arguments must be scalars.
 
 | C export (double) | MATLAB call | Arguments in order | Result fields or value |
 |---|---|---|---|
@@ -116,26 +110,20 @@ numeric arguments to be scalars. Polygon self-intersection is not checked.
 
 ### Error forms
 
-`result = ricemath.archgeom.rafter_length(2, 0)` returns a result or throws an error. `[result, err] = ricemath.archgeom.rafter_length(2,
--1)` returns `result = []` and an error struct for a core failure. On success `err = []`. A broadcast call stops at its first failing
-element and discards the whole result. The error has `status` (full C code), `kind_name`, `field` (core input name), `reason`, and
-`message`. Optional `expected`, `found`, `index`, `expected_value`, `found_value` fields appear only when marked present in the C detail;
-integer detail fields are `uint64`. See [C error details](c-api.md). The full status is kind + 256 * (C argument position + 1), or kind
-alone when there is no argument. Hidden C lengths still occupy argument positions.
+`result = ricemath.archgeom.rafter_length(2, 0)` returns a result or throws.
+`[result, err] = ricemath.archgeom.rafter_length(2, -1)` returns `result = []` and an error struct; success returns `err = []`.
+Broadcast calls stop at the first failing element and discard the result. Errors contain `status`, `kind_name`, `field`, `reason`, `message`.
+Optional `expected`, `found`, `index`, `expected_value`, `found_value` follow C detail presence flags; integer details are `uint64`.
+See [C error details](c-api.md). Status is kind + 256 * (C argument position + 1), or kind alone without an argument. Hidden lengths count.
 
-Thrown core identifiers are `ricemath:archgeom:invalid_input`, `ricemath:archgeom:not_finite`, `ricemath:archgeom:null_pointer`,
-`ricemath:archgeom:panic`, and `ricemath:archgeom:unknown_error`. Call-shape failures throw in both output forms: `ricemath:archgeom:size`
-for incompatible dimensions or vector lengths, `ricemath:archgeom:invalid_input` for invalid types or mixed precision, and
-`ricemath:archgeom:usage` for an invalid gateway command or argument count. Two outputs catch core statuses; they do not suppress gateway
-validation errors.
+Thrown core identifiers have prefix `ricemath:archgeom:` and suffix `invalid_input`, `not_finite`, `null_pointer`, `panic`, `unknown_error`.
+Gateway failures throw in both output forms: `size` for dimensions/vector lengths, `invalid_input` for types/precision, `usage` for commands/arity.
 
 ## Bits
 
-The gateway delegates every computation to the C library and Rust core. It copies floating results without recomputing them; `single`
-computes in f32, and `double` in f64. Transcendental functions use the core's `libm`. The native replay compares `num2hex` results in both
-classes, including structured fields, counts, flags, status codes, and error fields. Slice packing and broadcasting are also tested. No
-fixture is edited for this binding. See [validation](validation-report.json) for oracle accuracy bounds; matching native bits does not imply
-exact real arithmetic.
+The gateway copies Rust/C results without recomputation: `single` uses f32, `double` f64, and transcendental functions use core `libm`.
+Native replay checks `num2hex` in both classes, structured fields, counts, flags, status codes and error fields; slice/broadcast tests also run.
+No fixtures change. See [validation](validation-report.json) for oracle bounds; matching native bits does not imply exact real arithmetic.
 
 ## Lint and tests
 
@@ -145,11 +133,9 @@ Run the complete gate from the repository root:
 nice -n 10 tools/gate.sh
 ```
 
-It checks the generated gateway table and wrappers with `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_lint --brief matlab` and
-`mh_metric --ci matlab` when installed. The gateway's C lint is the MEX build with C99, `-Wall -Wextra -Werror`. Repository C-library lint
-also runs compiler warnings, clang-tidy and cppcheck when available. Generated MATLAB wrappers are excluded by their local lint
-configuration. A MATLAB lint exception uses `% mh:ignore_style -- reason` on the smallest applicable line; no exception is needed for this
-row.
+The gate checks generation with `python3 -I tools/matlab/gen_mex.py --check`, then runs available `mh_lint --brief matlab` and
+`mh_metric --ci matlab`. Gateway C lint uses C99 and `-Wall -Wextra -Werror`; C-library checks also use available clang-tidy and cppcheck.
+Generated wrappers have local lint exclusions. Exceptions use `% mh:ignore_style -- reason` on the smallest line; this row needs none.
 
 The Octave step builds the gateway with the command above and creates a native Rust fixture-results stream. To run that step separately
 after the build:
@@ -159,16 +145,14 @@ nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-arch-geom-wasm 
 RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --quiet --eval "addpath('matlab/src', 'matlab/generated', 'matlab/tests', 'target/matlab'); run_tests"
 ```
 
-`matlab/tests/run_tests.m` runs error, shape, full native replay, documentation and package tests in under one minute. `test_docs.m` checks
-the script text, compares its captured output line by line and requires every listed function in this document. It also changes an output
-line in memory and verifies the failure identifies the line. `test_pkg.m` builds and installs a tarball under a temporary prefix and package
-list, removes source paths, loads the package, calls it, then uninstalls it; `onCleanup` removes temporary folders and restores paths even
-on failure.
+`matlab/tests/run_tests.m` runs errors, shapes, native replay, documentation and package tests in under one minute.
+`test_docs.m` checks script text, output lines and function coverage, including a changed-output failure naming its line.
+`test_pkg.m` builds, installs with a temporary prefix/list, removes source paths, loads, calls and uninstalls the package.
+`onCleanup` restores paths and removes temporary folders even on failure.
 
 ## Example
 
-Run the following script after adding the binding folders to the path: `eval(fileread('matlab/examples/example.m'))` from the repository
-root.
+Run from the repository root after adding the binding folders: `eval(fileread('matlab/examples/example.m'))`.
 
 ```matlab
 %EXAMPLE  Geometry calls with caller-chosen units and limits.
