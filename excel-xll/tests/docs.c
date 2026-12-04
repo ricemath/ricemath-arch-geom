@@ -1,6 +1,7 @@
 /* Given the guide, require every registered ID and exact exported example output.
  * Built as a separate translation unit in the gate harness. */
 #include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdio.h>
 #include <string.h>
@@ -43,7 +44,9 @@ static int doc_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     size_t length = strlen(line);
     if (length == 0 || (line[length - 1] != '\n' && !feof(file))) { return 0; }
-    line[strcspn(line, "\r\n")] = '\0'; return 1;
+    size_t end = strcspn(line, "\r\n");
+    if (end >= capacity) { return 0; }
+    line[end] = '\0'; return 1;
 }
 
 static unsigned doc_output(FILE *file, HMODULE module, unsigned *number) {
