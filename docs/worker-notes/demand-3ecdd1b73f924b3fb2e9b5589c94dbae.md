@@ -2,3 +2,4 @@ Implement the Excel metadata, manifest, shared runtime registration and build wi
 Read repository rules and existing wrapper contracts first, then write focused failing Node tests.
 Keep metadata generated from JSDoc and validate the complete change with the project gate.
 Do not change the plan, fixtures, dependencies, gate or Git metadata.
+Focused Node tests fail on the missing implementation as intended; implementing the standard-library generator and validator next. External documentation cannot be read under the session network restriction and protected provenance scope.
