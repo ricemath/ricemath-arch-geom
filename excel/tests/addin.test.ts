@@ -59,3 +59,58 @@ await test("Given an invalid manifest, when checked, then namespace, resources a
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
 });
+await test("Given tsc, when built, then every runtime artifact is present", (): void => {
+  const out = mkdtempSync(join(tmpdir(), "archgeom-dist-"));
+  const result = run(root, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  for (const path of [
+    "excel/src/register.js",
+    "excel/src/engine.js",
+    "excel/src/functions.js",
+    "wasm/js/arch-geom.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(read(join(out, path)).length > 0);
+  }
+});
+await test(
+  "Given Office and wasm, when ready, then all functions associate and use Excel errors",
+  {
+    skip: !process.env.RICEMATH_ARCH_GEOM_WASM,
+  },
+  async (): Promise<void> => {
+    let ready: (() => Promise<void>) | undefined;
+    const ids: string[] = [];
+    class ExcelError extends Error {}
+    Object.assign(globalThis, {
+      Office: {
+        onReady: (fn: () => Promise<void>): void => {
+          ready = fn;
+        },
+      },
+      CustomFunctions: {
+        associate: (id: string): void => {
+          ids.push(id);
+        },
+        Error: ExcelError,
+        ErrorCode: { invalidNumber: "#NUM!", notAvailable: "#N/A", invalidValue: "#VALUE!" },
+      },
+    });
+    const original = globalThis.fetch;
+    globalThis.fetch = (): Promise<Response> =>
+      Promise.resolve(
+        new Response(new Uint8Array(readFileSync(process.env.RICEMATH_ARCH_GEOM_WASM ?? ""))),
+      );
+    try {
+      const { registrations } = await import("../src/register.ts");
+      assert.ok(ready);
+      await ready();
+      assert.deepEqual(ids.sort(), Object.keys(registrations).sort());
+      assert.throws(() => registrations.PITCH_ANGLE(1, 0), ExcelError);
+    } finally {
+      globalThis.fetch = original;
+    }
+  },
+);
