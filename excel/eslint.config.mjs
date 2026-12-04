@@ -15,8 +15,11 @@ export default tseslint.config(
     files: ["src/**/*.ts", "tests/**/*.ts"],
     languageOptions: {
       parserOptions: {
-        projectService: false,
-        project: ["./tsconfig.json"],
+        projectService: {
+          allowDefaultProject: ["tests/*.ts"],
+          defaultProject: "tsconfig.json",
+          maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 8,
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },
