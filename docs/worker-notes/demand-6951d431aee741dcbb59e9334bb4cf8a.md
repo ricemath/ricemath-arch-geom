@@ -13,3 +13,4 @@ Extended coverage to inspect every computing f64 declaration in the C header. Th
 Resolved analyzer findings on integer parsing, const inputs and explicit Windows declaration headers. Header coverage is independent of the UDF table; focused harness rerun is in progress.
 Full gate passed Go, wasm, Python, Perl and Excel checks before encountering an intermediate XLL const-copy error, now corrected. Wine requires a writable XDG_RUNTIME_DIR, supplied under /tmp for validation.
 Clang-tidy passes; cppcheck requested one final const qualifier, now corrected. XLL additions total 395 lines. Wine still attempts /run/user/1000/wine despite runtime overrides; diagnosing this environment-only test blocker.
+Removed the include lint annotation because the baseline permits no new exceptions; checking a preprocessor include for the replay translation unit. Testing the packaged Wine binary directly to bypass its shell launcher.
