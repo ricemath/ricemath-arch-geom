@@ -13,3 +13,4 @@ Full gate has passed workspace Rust tests and doctests and is running no_std che
 Final review confirms 234 MATLAB/package lines including the runner, below the 400-line limit. Full gate passed no_std tests and documentation checks and is continuing through target and binding checks.
 Gate passed Rust, no_std, C library smoke and checked C examples; it is now checking Go and the remaining bindings. MATLAB commercial build/checkcode remains the documented owner step.
 Gate stopped at Go Staticcheck because its default cache path is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to a temporary writable directory.
+Second gate run uses temporary lint caches and has reached Go checks after passing the repeated Rust and C stages. No task code changed for the environment failure.
