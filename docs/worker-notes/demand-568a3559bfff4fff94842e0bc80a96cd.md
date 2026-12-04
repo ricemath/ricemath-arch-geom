@@ -14,3 +14,4 @@ Final review confirms 234 MATLAB/package lines including the runner, below the 4
 Gate passed Rust, no_std, C library smoke and checked C examples; it is now checking Go and the remaining bindings. MATLAB commercial build/checkcode remains the documented owner step.
 Gate stopped at Go Staticcheck because its default cache path is read-only. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to a temporary writable directory.
 Second gate run uses temporary lint caches and has reached Go checks after passing the repeated Rust and C stages. No task code changed for the environment failure.
+Temporary cache redirection resolved Staticcheck: Go lint reports zero issues. Gate is building/running the race-enabled Go tests before the remaining binding stages.
