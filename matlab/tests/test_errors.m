@@ -49,3 +49,21 @@ end
 %! % Given a broadcast failure after a valid element, discard the whole result.
 %! [r, err] = ricemath.archgeom.rafter_length([2, 3], [0, -1]);
 %! assert(isempty(r) && err.status == 513 && strcmp(err.field, 'pitch'));
+
+%!test
+%! % Given a limit struct field error, both forms retain the core field name.
+%! for cls = {'double', 'single'}
+%!     f = @(x) cast(x, cls{1});
+%!     args = num2cell(f([2, 3, 4, 1, 1, 4, 1, 10]));
+%!     [r, err] = ricemath.archgeom.stair_check(args{:});
+%!     assert(isempty(r) && err.status == 769);
+%!     assert(strcmp(err.field, 'riser_max'));
+%!     assert(strcmp(err.message, ['invalid input ', err.field, ': ', err.reason]));
+%!     try
+%!         ricemath.archgeom.stair_check(args{:});
+%!         error('test:missing', 'missing error');
+%!     catch thrown
+%!         assert(strcmp(thrown.identifier, 'ricemath:archgeom:invalid_input'));
+%!         assert(~isempty(strfind(thrown.message, err.message)));
+%!     end
+%! end
