@@ -1,3 +1,4 @@
+import { ArchGeomError } from "../../wasm/js/arch-geom.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -40,4 +41,221 @@ export function slopeFactor(pitch: number): number {
  */
 export function rafterLength(run: number, pitch: number): number {
   return call(() => engine().f64.rafterLength(run, pitch));
+}
+
+type Row = (number | boolean)[][];
+const row = (value: Record<string, number | boolean>): Row => [Object.values(value)];
+function packed(values: number[][], count: number, name: string): number[] {
+  const flat = values.flat();
+  if (flat.length !== count) throw new ArchGeomError(1, "invalid_input", name, `needs ${count} values`);
+  return flat;
+}
+/** Circular arc from chord and rise.
+ * @customfunction ARC_FROM_CHORD_RISE
+ * @param chord Positive finite chord length.
+ * @param rise Positive finite rise length.
+ * @returns Row: radius, angle (rad), chord, rise, arc_length (lengths), area (squared units). */
+export function arcFromChordRise(chord: number, rise: number): Row {
+  return call(() => row(engine().f64.arcFromChordRise(chord, rise)));
+}
+/** Circular arc from radius and angle.
+ * @customfunction ARC_FROM_RADIUS_ANGLE
+ * @param radius Positive finite radius length.
+ * @param angle Finite angle in (0, 2*pi) radians.
+ * @returns Row: radius, angle (rad), chord, rise, arc_length (lengths), area (squared units). */
+export function arcFromRadiusAngle(radius: number, angle: number): Row {
+  return call(() => row(engine().f64.arcFromRadiusAngle(radius, angle)));
+}
+/** Area, perimeter and centroid of a simple polygon.
+ * @customfunction POLYGON_PROPS
+ * @param vertices Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.
+ * @returns Row: area, signed_area (squared units), perimeter, cx, cy (lengths). */
+export function polygonProps(vertices: number[][]): Row {
+  return call(() => row(engine().f64.polygonProps(vertices.flat())));
+}
+/** Volume under a plane over a polygon.
+ * @customfunction POLYGON_VOLUME_UNDER_PLANE
+ * @param vertices Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.
+ * @param z0 Finite plane intercept length.
+ * @param gx Finite x gradient ratio.
+ * @param gy Finite y gradient ratio.
+ * @returns Signed volume in cubic units. */
+export function polygonVolumeUnderPlane(vertices: number[][], z0: number, gx: number, gy: number): number {
+  return call(() => engine().f64.polygonVolumeUnderPlane(z0, gx, gy, vertices.flat()));
+}
+/** Slopes of a curved ramp and its centreline length.
+ * @customfunction CURVED_RAMP_SLOPES
+ * @param rise Positive finite rise length.
+ * @param turn Positive finite turn in radians.
+ * @param centre_radius Positive finite centre radius length.
+ * @param width Positive finite width length, less than twice centre_radius.
+ * @returns Row: inner, centre, outer (ratios), centre_length (length). */
+export function curvedRampSlopes(rise: number, turn: number, centre_radius: number, width: number): Row {
+  return call(() => row(engine().f64.curvedRampSlopes(rise, turn, centre_radius, width)));
+}
+/** Resultant of perpendicular running and cross slopes.
+ * @customfunction RESULTANT_SLOPE
+ * @param running Finite running slope ratio.
+ * @param cross Finite cross slope ratio.
+ * @returns Unitless slope ratio. */
+export function resultantSlope(running: number, cross: number): number {
+  return call(() => engine().f64.resultantSlope(running, cross));
+}
+/** Equal ramp runs with landings between them.
+ * @customfunction RAMP_LAYOUT
+ * @param total_rise Positive finite total rise length.
+ * @param max_slope Positive finite rise/run limit.
+ * @param max_run_rise Positive finite rise limit length; count at most 2^24.
+ * @param landing Finite nonnegative landing length.
+ * @returns Row: runs (count), run_rise, run_length, slope_length, total_length (lengths), angle (rad). */
+export function rampLayout(total_rise: number, max_slope: number, max_run_rise: number, landing: number): Row {
+  return call(() => row(engine().f64.rampLayout(total_rise, max_slope, max_run_rise, landing)));
+}
+/** Compare a ramp with caller limits.
+ * @customfunction RAMP_CHECK
+ * @param rise Positive finite rise length.
+ * @param run Positive finite horizontal run length.
+ * @param max_slope Positive finite rise/run limit.
+ * @param max_run_rise Positive finite rise limit length; count at most 2^24.
+ * @returns Row: slope_ok, rise_ok (booleans). */
+export function rampCheck(rise: number, run: number, max_slope: number, max_run_rise: number): Row {
+  return call(() => row(engine().f64.rampCheck(rise, run, max_slope, max_run_rise)));
+}
+/** Hip or valley at a right corner.
+ * @customfunction HIP_VALLEY
+ * @param rise Positive finite rise length.
+ * @param pitch_a Positive finite rise/run ratio.
+ * @param pitch_b Positive finite rise/run ratio.
+ * @returns Row: plan_length, length (lengths), pitch (ratio), plan_angle, dihedral (radians). */
+export function hipValley(rise: number, pitch_a: number, pitch_b: number): Row {
+  return call(() => row(engine().f64.hipValley(rise, pitch_a, pitch_b)));
+}
+/** Hip or valley at an interior corner.
+ * @customfunction HIP_VALLEY_AT_CORNER
+ * @param rise Positive finite rise length.
+ * @param pitch_a Positive finite rise/run ratio.
+ * @param pitch_b Positive finite rise/run ratio.
+ * @param corner Finite interior angle in (0, pi) radians.
+ * @returns Row: plan_length, length (lengths), pitch (ratio), plan_angle, dihedral (radians). */
+export function hipValleyAtCorner(rise: number, pitch_a: number, pitch_b: number, corner: number): Row {
+  return call(() => row(engine().f64.hipValleyAtCorner(rise, pitch_a, pitch_b, corner)));
+}
+/** Sloped surface area from plan area.
+ * @customfunction ROOF_SURFACE_AREA
+ * @param plan_area Positive finite plan area in squared units.
+ * @param pitch Finite nonnegative rise/run ratio.
+ * @returns Area in squared units. */
+export function roofSurfaceArea(plan_area: number, pitch: number): number {
+  return call(() => engine().f64.roofSurfaceArea(plan_area, pitch));
+}
+/** Triangular area of a symmetric gable end.
+ * @customfunction GABLE_END_AREA
+ * @param span Positive finite span length.
+ * @param pitch Finite nonnegative rise/run ratio.
+ * @returns Area in squared units. */
+export function gableEndArea(span: number, pitch: number): number {
+  return call(() => engine().f64.gableEndArea(span, pitch));
+}
+/** Sun angles relative to the wall outward normal.
+ * @customfunction SHADOW_ANGLES
+ * @param altitude Finite altitude in [-pi/2, pi/2] radians.
+ * @param azimuth Finite azimuth in [-2*pi, 2*pi] radians.
+ * @param wall_azimuth Finite outward normal azimuth in [-2*pi, 2*pi] radians.
+ * @returns Row: horizontal, vertical (radians), facing (boolean). */
+export function shadowAngles(altitude: number, azimuth: number, wall_azimuth: number): Row {
+  return call(() => row(engine().f64.shadowAngles(altitude, azimuth, wall_azimuth)));
+}
+/** Window height fraction shaded by an infinite overhang.
+ * @customfunction OVERHANG_SHADE
+ * @param projection Positive finite projection length.
+ * @param gap Finite nonnegative gap length.
+ * @param height Positive finite height length.
+ * @param vertical_angle Finite profile angle in [0, pi/2) radians.
+ * @returns Unitless shaded fraction in [0, 1]. */
+export function overhangShade(projection: number, gap: number, height: number, vertical_angle: number): number {
+  return call(() => engine().f64.overhangShade(projection, gap, height, vertical_angle));
+}
+/** Projection needed for a shaded height fraction.
+ * @customfunction OVERHANG_PROJECTION
+ * @param gap Finite nonnegative gap length.
+ * @param height Positive finite height length.
+ * @param vertical_angle Finite profile angle in (0, pi/2) radians.
+ * @param fraction Finite unitless fraction in [0, 1].
+ * @returns Projection length. */
+export function overhangProjection(gap: number, height: number, vertical_angle: number, fraction: number): number {
+  return call(() => engine().f64.overhangProjection(gap, height, vertical_angle, fraction));
+}
+/** Window width fraction shaded by an infinite fin.
+ * @customfunction FIN_SHADE
+ * @param projection Positive finite projection length.
+ * @param gap Finite nonnegative gap length.
+ * @param width Positive finite width length.
+ * @param horizontal_angle Finite angle in (-pi/2, pi/2) radians.
+ * @returns Unitless shaded fraction in [0, 1]. */
+export function finShade(projection: number, gap: number, width: number, horizontal_angle: number): number {
+  return call(() => engine().f64.finShade(projection, gap, width, horizontal_angle));
+}
+/** Straight flight with equal risers.
+ * @customfunction STAIR_LAYOUT
+ * @param total_rise Positive finite total rise length.
+ * @param max_riser Positive finite riser limit length; count at most 2^24.
+ * @param tread Positive finite tread length.
+ * @returns Row: risers (count), riser (length), treads (count), total_run (length), angle (rad), nosing_line, step_sum (lengths). */
+export function stairLayout(total_rise: number, max_riser: number, tread: number): Row {
+  return call(() => row(engine().f64.stairLayout(total_rise, max_riser, tread)));
+}
+/** Spiral flight with equal risers and walkline treads.
+ * @customfunction SPIRAL_STAIR_LAYOUT
+ * @param total_rise Positive finite total rise length.
+ * @param max_riser Positive finite riser limit length; count at most 2^24.
+ * @param turn Positive finite turn in radians.
+ * @param walkline_radius Positive finite walkline radius length.
+ * @returns Row: risers (count), riser (length), treads (count), tread_angle (rad), walkline_tread (length), walkline_angle (rad), rise_per_turn (length). */
+export function spiralStairLayout(total_rise: number, max_riser: number, turn: number, walkline_radius: number): Row {
+  return call(() => row(engine().f64.spiralStairLayout(total_rise, max_riser, turn, walkline_radius)));
+}
+/** Volume from end and middle cross sections.
+ * @customfunction PRISMOIDAL_VOLUME
+ * @param a1 Finite nonnegative end area in squared units.
+ * @param am Finite nonnegative middle area in squared units.
+ * @param a2 Finite nonnegative end area in squared units.
+ * @param length Positive finite length.
+ * @returns Volume in cubic units. */
+export function prismoidalVolume(a1: number, am: number, a2: number, length: number): number {
+  return call(() => engine().f64.prismoidalVolume(a1, am, a2, length));
+}
+/** Volume from average end area.
+ * @customfunction AVERAGE_END_AREA_VOLUME
+ * @param a1 Finite nonnegative end area in squared units.
+ * @param a2 Finite nonnegative end area in squared units.
+ * @param length Positive finite length.
+ * @returns Volume in cubic units. */
+export function averageEndAreaVolume(a1: number, a2: number, length: number): number {
+  return call(() => engine().f64.averageEndAreaVolume(a1, a2, length));
+}
+/** Volume between similar parallel end sections.
+ * @customfunction FRUSTUM_VOLUME
+ * @param a1 Finite nonnegative end area in squared units.
+ * @param a2 Finite nonnegative end area in squared units.
+ * @param height Positive finite height length.
+ * @returns Volume in cubic units. */
+export function frustumVolume(a1: number, a2: number, height: number): number {
+  return call(() => engine().f64.frustumVolume(a1, a2, height));
+}
+/** Volume between circular end sections.
+ * @customfunction CONE_FRUSTUM_VOLUME
+ * @param r1 Finite nonnegative radius length.
+ * @param r2 Finite nonnegative radius length.
+ * @param height Positive finite height length.
+ * @returns Volume in cubic units. */
+export function coneFrustumVolume(r1: number, r2: number, height: number): number {
+  return call(() => engine().f64.coneFrustumVolume(r1, r2, height));
+}
+/** Volume of a spherical cap.
+ * @customfunction SPHERICAL_CAP_VOLUME
+ * @param radius Positive finite radius length.
+ * @param height Finite cap height in [0, 2*radius], in length units.
+ * @returns Volume in cubic units. */
+export function sphericalCapVolume(radius: number, height: number): number {
+  return call(() => engine().f64.sphericalCapVolume(radius, height));
 }
