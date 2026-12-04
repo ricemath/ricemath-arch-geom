@@ -68,7 +68,7 @@ static unsigned doc_output(FILE *file, HMODULE module, unsigned *number) {
 
 static unsigned doc_scan(FILE *file, HMODULE module) {
     unsigned seen[sizeof documented_ids / sizeof documented_ids[0]] = {0};
-    unsigned number = 0; unsigned blocks = 0; unsigned failures = 0; char line[2048];
+    unsigned number = 0; unsigned blocks = 0; unsigned differences = 0; char line[2048];
     while (doc_line(file, line, sizeof line)) {
         ++number;
         for (size_t i = 0; i < sizeof documented_ids / sizeof documented_ids[0]; ++i) {
@@ -79,21 +79,21 @@ static unsigned doc_scan(FILE *file, HMODULE module) {
         if (!doc_line(file, line, sizeof line) || strcmp(line, "```text") != 0) {
             (void)printf("XLL docs: line %u: expected text fence, got [%s]\n", number, line); return 1;
         }
-        failures += doc_output(file, module, &number);
-        if (failures != 0) { return failures; }
+        differences += doc_output(file, module, &number);
+        if (differences != 0) { return differences; }
     }
-    if (!feof(file) || ferror(file)) { (void)puts("XLL docs: unreadable or overlong line"); ++failures; }
-    if (blocks != 1) { (void)printf("XLL docs: expected one example block, found %u\n", blocks); ++failures; }
+    if (!feof(file) || ferror(file)) { (void)puts("XLL docs: unreadable or overlong line"); ++differences; }
+    if (blocks != 1) { (void)printf("XLL docs: expected one example block, found %u\n", blocks); ++differences; }
     for (size_t i = 0; i < sizeof documented_ids / sizeof documented_ids[0]; ++i) {
-        if (seen[i] != 1) { (void)printf("XLL docs: expected one function row %s found %u\n", documented_ids[i], seen[i]); ++failures; }
+        if (seen[i] != 1) { (void)printf("XLL docs: expected one function row %s found %u\n", documented_ids[i], seen[i]); ++differences; }
     }
-    return failures;
+    return differences;
 }
 
 static unsigned xll_docs(HMODULE module) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)puts("XLL docs: cannot open docs/excel-xll.md"); return 1; }
-    unsigned failures = doc_scan(file, module);
-    if (fclose(file) != 0) { ++failures; }
-    return failures;
+    unsigned differences = doc_scan(file, module);
+    if (fclose(file) != 0) { ++differences; }
+    return differences;
 }
