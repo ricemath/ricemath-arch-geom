@@ -25,7 +25,7 @@ static int equals(const XLOPER12 *value, const char *text) {
 }
 __declspec(dllexport) int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result);
 int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
-    static XCHAR name[] = {7, t, e, s, t, ., x, l};
+    static XCHAR name[] = {7, 't', 'e', 's', 't', '.', 'x', 'l'};
     if (fn == xlGetName && count == 0) {
         result->xltype = xltypeStr; result->val.str = name; return xlretSuccess;
     }
@@ -46,8 +46,8 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 }
 #define TEST_ONE(name) do { \
     typedef XLOPER12 *(*Function)(double); \
-    Function udf = NULL; FARPROC address = GetProcAddress(module, "xll_" #name); \
-    memcpy(&udf, &address, sizeof udf); check(udf != NULL); \
+    Function udf = NULL; FARPROC udf_address = GetProcAddress(module, "xll_" #name); \
+    memcpy(&udf, &udf_address, sizeof udf); check(udf != NULL); \
     if (udf != NULL) { \
         double expected = 0; check(rm_archgeom_##name(0.5, &expected, NULL) == 0); \
         XLOPER12 *value = udf(0.5); \
@@ -57,8 +57,8 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 } while (0)
 #define TEST_TWO(name) do { \
     typedef XLOPER12 *(*Function)(double, double); \
-    Function udf = NULL; FARPROC address = GetProcAddress(module, "xll_" #name); \
-    memcpy(&udf, &address, sizeof udf); check(udf != NULL); \
+    Function udf = NULL; FARPROC udf_address = GetProcAddress(module, "xll_" #name); \
+    memcpy(&udf, &udf_address, sizeof udf); check(udf != NULL); \
     if (udf != NULL) { \
         double expected = 0; check(rm_archgeom_##name(6, 12, &expected, NULL) == 0); \
         XLOPER12 *value = udf(6, 12); \
