@@ -5,6 +5,7 @@ function test_pkg()
 end
 
 %!function restore_package(local_list, prefix, archprefix, old_path, work)
+%! % Restoring an absent registry would create a user file; leave it untouched.
 %! if isfile(local_list)
 %!     pkg('local_list', local_list);
 %! end
@@ -27,6 +28,20 @@ end
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! archive = build_pkg(fullfile(work, 'output'), which('ricemath_archgeom_mex'));
 %! assert(isfile(archive));
+%! contents = fullfile(work, 'contents');
+%! untar(archive, contents);
+%! package = fullfile(contents, 'ricemath-archgeom-0.1.0');
+%! assert(strcmp(fileread(fullfile(package, 'LICENSE-MIT')), ...
+%!               fileread(fullfile(root, 'LICENSE-MIT'))));
+%! assert(strcmp(fileread(fullfile(package, 'LICENSE-APACHE')), ...
+%!               fileread(fullfile(root, 'LICENSE-APACHE'))));
+%! index = fileread(fullfile(package, 'INDEX'));
+%! names = ricemath_archgeom_mex('functions');
+%! for i = 1:numel(names)
+%!     assert(~isempty(strfind(index, ['ricemath.archgeom.', names{i}, sprintf('\n')])));
+%! end
+%! assert(isfile(fullfile(package, 'gateway-source', 'mex_core.c')));
+%! assert(isfile(fullfile(package, 'inst', 'ricemath_archgeom_call.m')));
 %! pkg('prefix', fullfile(work, 'installed'), fullfile(work, 'arch'));
 %! pkg('local_list', fullfile(work, 'octave_packages'));
 %! pkg('install', '-local', archive);
@@ -41,3 +56,18 @@ end
 %! pkg('unload', 'ricemath-archgeom');
 %! pkg('uninstall', '-local', 'ricemath-archgeom');
 %! clear cleanup;
+
+%!test
+%! % Given an in-tree destination, reject it before making any directory.
+%! root = fileparts(fileparts(fileparts(which('test_pkg'))));
+%! old_path = path();
+%! cleanup = onCleanup(@() path(old_path));
+%! addpath(fullfile(root, 'matlab', 'pkg'));
+%! destination = tempname(fullfile(root, 'matlab', 'pkg'));
+%! try
+%!     build_pkg(destination, which('ricemath_archgeom_mex'));
+%!     error('test:missing', 'in-tree output was accepted');
+%! catch err
+%!     assert(~isempty(strfind(err.message, 'outside the repository')));
+%! end
+%! assert(~isfolder(destination), 'package build wrote into the tree');
