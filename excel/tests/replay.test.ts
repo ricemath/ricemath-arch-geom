@@ -47,12 +47,6 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   const module = await load(await readFile(path));
   setEngine(module);
   setErrorFactory((code, message) => new Error(`${code} ${message}`));
-  const grid = [
-    [1, 1],
-    [1, 1],
-  ];
-  for (const n of [NaN, Infinity, -1, 1, 2.5, 4294967296])
-    assert.throws(() => bindings.gridVolume(grid, n, 1, 1, 0), /#NUM! .*columns/);
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const name of Object.keys(module.f64).filter((name) => name !== "call")) {
     assert.equal(
@@ -63,6 +57,12 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
     const id = name.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase();
     assert.ok(source.includes(`@customfunction ${id}\n`), id);
   }
+  const grid = [
+    [1, 1],
+    [1, 1],
+  ];
+  for (const n of [NaN, Infinity, -1, 1, 2.5, 4294967296])
+    assert.throws(() => bindings.gridVolume(grid, n, 1, 1, 0), /#NUM! .*columns/);
   const seen: string[] = [];
   for (const row of rows) {
     const [, , id, label, args, expected, status, field] = row;
