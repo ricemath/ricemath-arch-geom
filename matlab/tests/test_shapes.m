@@ -1,6 +1,9 @@
 function test_shapes()
 %TEST_SHAPES  Slice bindings preserve native precision and validate lengths.
-%   Run with test('matlab/tests/test_shapes.m') after building the MEX gateway.
+%   Call test_shapes after building the MEX gateway and adding its folder and
+%   matlab/generated to the path. Octave also supports test on this file.
+    [passed, total] = test(mfilename('fullpath'));
+    assert(total > 0 && passed == total, 'shape binding tests failed');
 end
 
 %!function check_bits(actual, expected, precision)
@@ -61,6 +64,23 @@ end
 %! check_error(@() ricemath.archgeom.grid_volume(v, -1, 1, 1, 0), 'invalid_input');
 %! check_error(@() ricemath.archgeom.grid_volume(v, 2^64, 1, 1, 0), 'invalid_input');
 %! check_error(@() ricemath.archgeom.polygon_volume_under_plane(v, [1, 2], 0, 0), 'size');
+
+%!test
+%! % Given vector slices, reject mixed precision and invalid nonvector scalars.
+%! for precision = {'double', 'single'}
+%!     f = @(x) cast(x, precision{1});
+%!     v = f([0, 0, 4, 0, 4, 3, 0, 3]);
+%!     check_error(@() ricemath.archgeom.polygon_with_holes_props(v, {v, f([0, 1, 2])}), 'size');
+%!     check_error(@() ricemath.archgeom.polygon_with_holes_props(v, cell(2, 2)), 'size');
+%!     check_error(@() ricemath.archgeom.grid_volume(v, f([]), f(1), f(1), f(0)), 'size');
+%!     check_error(@() ricemath.archgeom.grid_volume(v, f(0), f(1), f(1), f(0)), 'invalid_input');
+%! end
+%! check_error(@() ricemath.archgeom.polygon_volume_under_plane(v, 2, 0, 0), 'invalid_input');
+
+%!test
+%! % Given generated wrappers, scalar broadcasting must remain independent of slices.
+%! assert(isempty(ricemath.archgeom.rafter_length([], 0)));
+%! check_error(@() ricemath.archgeom.rafter_length([1, 2], [1; 2]), 'size');
 
 %!test
 %! % Generated scalar wrappers still broadcast and pack structured results.
