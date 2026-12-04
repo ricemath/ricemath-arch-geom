@@ -10,6 +10,13 @@ function archive = build_pkg(out_dir, mex_file)
     out_dir = make_absolute_filename(out_dir);
     assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root, filesep], numel(root) + 1), ...
            'output directory must be outside the repository');
+    parent = out_dir;
+    while ~isfolder(parent)
+        parent = fileparts(parent);
+    end
+    parent = canonicalize_file_name(parent);
+    assert(~strcmp(parent, root) && ~strncmp(parent, [root, filesep], numel(root) + 1), ...
+           'output directory must be outside the repository');
     if ~isfolder(out_dir)
         mkdir(out_dir);
     end
