@@ -269,4 +269,55 @@ if "$perl_tests_ready"; then
   RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  if have node; then node excel/tools/addin.mjs functions-json --check; fi
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+if have tsc; then
+  tsc -p excel/tsconfig.json --noEmit
+  if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+    tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/src/*.ts excel/tests/*.ts wasm/js/arch-geom.d.ts
+  else
+    echo "SKIPPED: @types/node is not installed; the Excel tests are not type checked"
+  fi
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+if grep -nE 'eslint-disable' excel/src/*.ts excel/tests/*.ts | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- \S'; then
+  echo "eslint-disable needs a rule and ' -- <reason>' (lines above)"
+  exit 1
+fi
+if have eslint; then
+  if [ -d "$JS_TOOLS/node_modules/typescript-eslint" ]; then
+    eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+  else
+    echo "SKIPPED: typescript-eslint is not installed"
+  fi
+fi
+if have prettier; then prettier --config excel/package.json --check excel; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  if have node; then node excel/tools/addin.mjs check-manifest; fi
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+if ! have node; then :
+elif [ ! -f target/wasm/arch-geom.wasm ]; then
+  echo "SKIPPED: target/wasm/arch-geom.wasm is missing; Excel custom function tests"
+else
+  RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+fi
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ] && have tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: add-in build needs excel/tools/addin.mjs and tsc"; fi
+
 printf '\nGATE GREEN\n'
