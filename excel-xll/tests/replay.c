@@ -10,12 +10,12 @@ static const char *const functions[] = {
 static unsigned coverage(HMODULE module) {
     FILE *header = fopen("capi/include/ricemath_archgeom.h", "r");
     if (header == NULL) { return 1; }
-    unsigned missing = 0; char line[2048];
+    unsigned missing = 0; char line[2048]; const char prefix[] = "int32_t rm_archgeom_";
     while (fgets(line, sizeof line, header) != NULL) {
-        if (strncmp(line, "int32_t rm_archgeom_", 19) != 0) { continue; }
-        char *name = line + 19; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
+        if (strncmp(line, prefix, sizeof prefix - 1) != 0) { continue; }
+        char *name = line + sizeof prefix - 1; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
+        char proc[2052]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
         for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { found += (unsigned)(strcmp(rows[j].proc, proc) == 0); }
         if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", name); }
     }
