@@ -14,7 +14,7 @@ function archive = build_pkg(out_dir, mex_file)
         mkdir(out_dir);
     end
     [ok, attributes] = fileattrib(out_dir);
-    assert(ok, 'cannot resolve output directory');
+    assert(ok ~= 0, 'cannot resolve output directory');
     out_dir = attributes.Name;
     assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root, filesep], numel(root) + 1), ...
            'output directory must be outside the repository');
