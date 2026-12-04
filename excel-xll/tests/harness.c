@@ -1,6 +1,4 @@
-#include <minwindef.h>
-#include <libloaderapi.h>
-#include <errhandlingapi.h>
+#include <windows.h> // IWYU pragma: keep
 #include <stddef.h>
 #include <stdint.h>
 /* Given the XLL, verify registration, C result bits and invalid-input mapping. */
@@ -8,7 +6,6 @@
 #include "ricemath_archgeom.h"
 #include <stdio.h>
 #include <string.h>
-#include <winnt.h>
 #include <stringapiset.h>
 #include <winnls.h>
 
@@ -82,7 +79,7 @@ static void test_udfs(HMODULE module) {
     test_two(module, "xll_pitch_angle", rm_archgeom_pitch_angle);
     test_two(module, "xll_rafter_length", rm_archgeom_rafter_length);
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The gate compiles only this translation unit.
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[1024];

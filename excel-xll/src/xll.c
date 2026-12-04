@@ -1,5 +1,4 @@
-#include <minwindef.h>
-#include <libloaderapi.h>
+#include <windows.h> // IWYU pragma: keep
 #include <stddef.h>
 #include <stdint.h>
 #include "xll_abi.h"

@@ -8,14 +8,18 @@ static const char *const functions[] = {
     "polygon_with_holes_props", "curved_ramp_slopes", "resultant_slope", "hip_valley_at_corner", "finite_overhang_shade", "spiral_stair_layout", "grid_volume", "truncated_prism_volume"
 };
 static unsigned coverage(HMODULE module) {
-    unsigned missing = 0;
-    for (size_t i = 0; i < sizeof functions / sizeof functions[0]; ++i) {
-        char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", functions[i]);
-        unsigned found = 0;
+    FILE *header = fopen("capi/include/ricemath_archgeom.h", "r");
+    if (header == NULL) { return 1; }
+    unsigned missing = 0; char line[2048];
+    while (fgets(line, sizeof line, header) != NULL) {
+        if (strncmp(line, "int32_t rm_archgeom_", 19) != 0) { continue; }
+        char *name = line + 19; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
+        if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
         for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { found += (unsigned)(strcmp(rows[j].proc, proc) == 0); }
-        if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", functions[i]); }
+        if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", name); }
     }
-    return missing;
+    (void)fclose(header); return missing;
 }
 typedef struct { const double *a; XLOPER12 first; XLOPER12 second; } Inputs;
 static XLOPER12 operand(const double *values, size_t count) {
@@ -40,26 +44,26 @@ static Inputs inputs(size_t id, const double *a, size_t count) {
     }
     in.first = operand(a + start, length); in.second = operand(a + second, count - second); return in;
 }
-static XLOPER12 *invoke_ONE(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_ONE); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0]); }
-static XLOPER12 *invoke_TWO(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_TWO); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1]); }
-static XLOPER12 *invoke_THREE(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_THREE); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
-static XLOPER12 *invoke_FOUR(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_FOUR); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_POLYGON(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_POLYGON); Function fn = NULL; memcpy(&fn, &address, sizeof fn); return fn(&in->first); }
-static XLOPER12 *invoke_PLANE(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_PLANE); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(&in->first, a[0], a[1], a[2]); }
-static XLOPER12 *invoke_HOLES(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_HOLES); Function fn = NULL; memcpy(&fn, &address, sizeof fn); return fn(&in->first, &in->second); }
-static XLOPER12 *invoke_LIMITS(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_LIMITS); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], &in->first); }
-static XLOPER12 *invoke_OVERHANG(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_OVERHANG); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(&in->first, a[4], a[5], a[6], a[7]); }
-static XLOPER12 *invoke_GRID(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_GRID); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(&in->first, a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_PRISM(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_PRISM); Function fn = NULL; memcpy(&fn, &address, sizeof fn); return fn(&in->first, &in->second); }
-static XLOPER12 *invoke_ARC(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_ARC); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1]); }
-static XLOPER12 *invoke_HIP(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_HIP); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
-static XLOPER12 *invoke_CORNER(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_CORNER); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_STAIR(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_STAIR); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
-static XLOPER12 *invoke_RAMP(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_RAMP); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_CHECK(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_CHECK); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_CURVED(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_CURVED); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_SPIRAL(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_SPIRAL); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
-static XLOPER12 *invoke_SHADOW(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_SHADOW); Function fn = NULL; memcpy(&fn, &address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
+static XLOPER12 *invoke_ONE(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_ONE); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0]); }
+static XLOPER12 *invoke_TWO(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_TWO); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1]); }
+static XLOPER12 *invoke_THREE(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_THREE); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
+static XLOPER12 *invoke_FOUR(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_FOUR); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_POLYGON(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_POLYGON); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); return fn(&in->first); }
+static XLOPER12 *invoke_PLANE(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_PLANE); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(&in->first, a[0], a[1], a[2]); }
+static XLOPER12 *invoke_HOLES(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_HOLES); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); return fn(&in->first, &in->second); }
+static XLOPER12 *invoke_LIMITS(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_LIMITS); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], &in->first); }
+static XLOPER12 *invoke_OVERHANG(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_OVERHANG); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(&in->first, a[4], a[5], a[6], a[7]); }
+static XLOPER12 *invoke_GRID(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_GRID); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(&in->first, a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_PRISM(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_PRISM); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); return fn(&in->first, &in->second); }
+static XLOPER12 *invoke_ARC(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_ARC); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1]); }
+static XLOPER12 *invoke_HIP(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_HIP); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
+static XLOPER12 *invoke_CORNER(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_CORNER); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_STAIR(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_STAIR); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
+static XLOPER12 *invoke_RAMP(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_RAMP); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_CHECK(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_CHECK); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_CURVED(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_CURVED); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_SPIRAL(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_SPIRAL); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3]); }
+static XLOPER12 *invoke_SHADOW(FARPROC address, Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_SHADOW); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2]); }
 typedef struct { const char *name; XLOPER12 *(*invoke)(FARPROC, Inputs *); unsigned good; } ReplayRow;
 #define UDF(name, id, shape, help) {#name, invoke_##shape, 0},
 static ReplayRow replay_rows[] = {
