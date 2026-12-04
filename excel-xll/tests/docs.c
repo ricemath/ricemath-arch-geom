@@ -1,5 +1,5 @@
 /* Given the guide, require every registered ID and exact exported example output.
- * Included by harness.c so the existing gate builds and lints this check. */
+ * Built as a separate translation unit in the gate harness. */
 #include <windows.h> // IWYU pragma: keep
 #include <libloaderapi.h>
 #include <stdio.h>
@@ -90,7 +90,8 @@ static unsigned doc_scan(FILE *file, HMODULE module) {
     return differences;
 }
 
-static unsigned xll_docs(HMODULE module) {
+unsigned xll_docs(HMODULE module);
+unsigned xll_docs(HMODULE module) {
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { (void)puts("XLL docs: cannot open docs/excel-xll.md"); return 1; }
     unsigned differences = doc_scan(file, module);

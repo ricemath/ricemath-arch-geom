@@ -124,8 +124,8 @@ It then links `excel-xll/src/xll.c` with
 `-static-libgcc -shared`, and the native libraries reported by
 `cargo rustc -- --print native-static-libs`. The output to copy is
 `target/xll/ricemath_archgeom.xll`. The same gate builds
-`target/xll/harness.exe` from `harness.c` and `replay.c`; `harness.c` includes
-`docs.c`, so the document check runs in the existing harness step.
+`target/xll/harness.exe` from `harness.c`, `replay.c` and `docs.c` as separate
+translation units, so the document check runs in the existing harness step.
 
 ## Install and unblock (owner steps)
 
