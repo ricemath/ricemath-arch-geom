@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
-  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
-  xsi:type="TaskPaneApp">
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" xsi:type="TaskPaneApp">
   <Id>47fc20de-ff40-49d5-a940-ec19a50b7875</Id>
   <Version>0.1.0.0</Version>
   <ProviderName>ricemath</ProviderName>
@@ -10,8 +7,7 @@
   <DisplayName DefaultValue="ricemath architectural geometry"/>
   <Description DefaultValue="Geometry functions with caller-supplied units and limits."/>
   <!-- https://localhost:3000/ is a sideload placeholder served from the build output. -->
-  <Hosts><Host Name="Workbook"/></Hosts>
-  <Requirements><Sets DefaultMinVersion="1.1">
+  <Hosts><Host Name="Workbook"/></Hosts><Requirements><Sets DefaultMinVersion="1.1">
     <Set Name="CustomFunctionsRuntime" MinVersion="1.1"/>
     <Set Name="SharedRuntime" MinVersion="1.1"/>
   </Sets></Requirements>
@@ -27,16 +23,10 @@
         <Metadata><SourceLocation resid="Functions.Metadata"/></Metadata>
         <Namespace resid="Functions.Namespace"/>
       </ExtensionPoint></AllFormFactors>
-    </Host></Hosts>
-    <Resources>
-      <bt:Images/>
-      <bt:Urls>
+    </Host></Hosts><Resources><bt:Images/><bt:Urls>
         <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js"/>
         <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
         <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json"/>
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="ARCHGEOM"/></bt:ShortStrings>
-      <bt:LongStrings/>
-    </Resources>
-  </VersionOverrides>
+      </bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="ARCHGEOM"/></bt:ShortStrings>
+      <bt:LongStrings/></Resources></VersionOverrides>
 </OfficeApp>
