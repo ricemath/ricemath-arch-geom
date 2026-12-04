@@ -202,9 +202,7 @@ def build_table(structs: Structs, bound: Bound) -> str:
         name = func["name"]
         if fields is not None:
             names = ", ".join(f'"{fname}"' for _, fname in fields)
-            lines.append(
-                f"static const char *const rm_mex_fields_{name}[] = {{{names}}};"
-            )
+            lines.append(f"static const char *const rm_mex_fields_{name}[] = {{{names}}};")
         lines.append(thunk(func, inputs, out_type, structs, 64))
         lines.append(thunk(func, inputs, out_type, structs, 32))
         nout = len(fields) if fields is not None else 1
@@ -223,9 +221,7 @@ def build_table(structs: Structs, bound: Bound) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_wrapper(
-    structs: Structs, func: Function, inputs: list[str], out_type: str
-) -> str:
+def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type: str) -> str:
     """Return the text of one wrapper .m file."""
     name = func["name"]
     fields = structs.get(out_type)
@@ -239,16 +235,10 @@ def build_wrapper(
         "%   Inputs: real arrays; scalars broadcast; a single input gives a single result.",
     ]
     if name in SHAPES:
-        lines[-1] = (
-            "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
-        )
-        lines.append(
-            "%   Slice calls return one result; other numeric inputs must be scalars."
-        )
+        lines[-1] = "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
+        lines.append("%   Slice calls return one result; other numeric inputs must be scalars.")
         if name == "polygon_with_holes_props":
-            lines.append(
-                "%   holes is a cell vector of coordinate vectors (0 to 64 rings)."
-            )
+            lines.append("%   holes is a cell vector of coordinate vectors (0 to 64 rings).")
         if name == "truncated_prism_volume":
             lines.append("%   vertices has six numbers; heights has three numbers.")
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
@@ -308,9 +298,7 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
             _, itype = STRUCT_INPUTS[func["name"]]
             params = func["params"].replace(f"const {itype} *", "")
             pname = "limits" if func["name"] == "stair_check" else "overhang"
-            params = params.replace(
-                pname, ", ".join(f"double {f}" for _, f in structs[itype])
-            )
+            params = params.replace(pname, ", ".join(f"double {f}" for _, f in structs[itype]))
             split = split_params(params)
         if split is None or not func["f32"]:
             skipped.append(func["name"])
@@ -320,9 +308,7 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
     files[WRAP / "version.m"] = version_wrapper()
     for func, inputs, out_type in bound:
-        files[WRAP / f"{func['name']}.m"] = build_wrapper(
-            structs, func, inputs, out_type
-        )
+        files[WRAP / f"{func['name']}.m"] = build_wrapper(structs, func, inputs, out_type)
     return files, [b[0]["name"] for b in bound], skipped
 
 
