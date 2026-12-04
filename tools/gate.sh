@@ -298,7 +298,8 @@ echo "XLL cross build: $((SECONDS - xll_start)) seconds"
 step "XLL: clang-tidy and cppcheck"
 xll_start=$SECONDS
 XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
+# Keep Clang's standard headers ahead of the target's system headers.
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -idirafter "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c
 echo "XLL analyzers: $((SECONDS - xll_start)) seconds"
 step "XLL: UDF harness under wine"
