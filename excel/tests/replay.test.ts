@@ -20,7 +20,7 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       return [pairs(a.slice(3)), ...a.slice(0, 3)];
     case "polygon_with_holes_props": {
       const rings: number[][] = [];
-      for (let i = 0; i < a.length;) {
+      for (let i = 0; i < a.length; ) {
         const n = a[i++];
         assert.ok(n !== undefined);
         rings.push(a.slice(i, i + n * 2));
@@ -54,11 +54,7 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   setErrorFactory((code, message) => new Error(`${code} ${message}`));
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const name of Object.keys(module.f64).filter((name) => name !== "call")) {
-    assert.equal(
-      typeof Reflect.get(bindings, name),
-      "function",
-      `missing custom function: ${name}`,
-    );
+    assert.equal(typeof Reflect.get(bindings, name), "function", `missing custom function: ${name}`);
     const id = name.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase();
     assert.ok(source.includes(`@customfunction ${id}\n`), id);
   }
