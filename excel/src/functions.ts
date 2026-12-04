@@ -49,7 +49,8 @@ type Range = N[][];
 type Six = [N, N, N, N, N, N];
 type Nine = [...Six, N, N, N];
 type Row = (N | boolean)[][];
-const row = (value: Record<string, N | boolean>): Row => [Object.values(value)];
+const row = (fn: () => Record<string, N | boolean>): Row => call(() => [Object.values(fn())]);
+const ring = (points: N[]): N[] => [points.length / 2, ...points];
 function packed(values: Range, count: N, name: string): N[] {
   const flat = values.flat();
   if (flat.length !== count)
@@ -62,20 +63,20 @@ function packed(values: Range, count: N, name: string): N[] {
  * @param rise Positive finite rise length.
  * @returns Row: radius, angle (rad), chord, rise, arc_length (lengths), area (squared units). */
 export const arcFromChordRise = (chord: N, rise: N): Row =>
-  call(() => row(engine().f64.arcFromChordRise(chord, rise)));
+  row(() => engine().f64.arcFromChordRise(chord, rise));
 /** Circular arc from radius and angle.
  * @customfunction ARC_FROM_RADIUS_ANGLE
  * @param radius Positive finite radius length.
  * @param angle Finite angle in (0, 2*pi) radians.
  * @returns Row: radius, angle (rad), chord, rise, arc_length (lengths), area (squared units). */
 export const arcFromRadiusAngle = (radius: N, angle: N): Row =>
-  call(() => row(engine().f64.arcFromRadiusAngle(radius, angle)));
+  row(() => engine().f64.arcFromRadiusAngle(radius, angle));
 /** Area, perimeter and centroid of a simple polygon.
  * @customfunction POLYGON_PROPS
  * @param vertices Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.
  * @returns Row: area, signed_area (squared units), perimeter, cx, cy (lengths). */
 export const polygonProps = (vertices: Range): Row =>
-  call(() => row(engine().f64.polygonProps(vertices.flat())));
+  row(() => engine().f64.polygonProps(vertices.flat()));
 /** Volume under a plane over a polygon.
  * @customfunction POLYGON_VOLUME_UNDER_PLANE
  * @param vertices Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.
@@ -93,7 +94,7 @@ export const polygonVolumeUnderPlane = (vertices: Range, z0: N, gx: N, gy: N): N
  * @param width Positive finite width length, less than twice centre_radius.
  * @returns Row: inner, centre, outer (ratios), centre_length (length). */
 export const curvedRampSlopes = (rise: N, turn: N, centre_radius: N, width: N): Row =>
-  call(() => row(engine().f64.curvedRampSlopes(rise, turn, centre_radius, width)));
+  row(() => engine().f64.curvedRampSlopes(rise, turn, centre_radius, width));
 /** Resultant of perpendicular running and cross slopes.
  * @customfunction RESULTANT_SLOPE
  * @param running Finite running slope ratio.
@@ -109,7 +110,7 @@ export const resultantSlope = (running: N, cross: N): N =>
  * @param landing Finite nonnegative landing length.
  * @returns Row: runs (count), run_rise, run_length, slope_length, total_length (lengths), angle (rad). */
 export const rampLayout = (total_rise: N, max_slope: N, max_run_rise: N, landing: N): Row =>
-  call(() => row(engine().f64.rampLayout(total_rise, max_slope, max_run_rise, landing)));
+  row(() => engine().f64.rampLayout(total_rise, max_slope, max_run_rise, landing));
 /** Compare a ramp with caller limits.
  * @customfunction RAMP_CHECK
  * @param rise Positive finite rise length.
@@ -118,7 +119,7 @@ export const rampLayout = (total_rise: N, max_slope: N, max_run_rise: N, landing
  * @param max_run_rise Positive finite rise limit length; count at most 2^24.
  * @returns Row: slope_ok, rise_ok (booleans). */
 export const rampCheck = (rise: N, run: N, max_slope: N, max_run_rise: N): Row =>
-  call(() => row(engine().f64.rampCheck(rise, run, max_slope, max_run_rise)));
+  row(() => engine().f64.rampCheck(rise, run, max_slope, max_run_rise));
 /** Hip or valley at a right corner.
  * @customfunction HIP_VALLEY
  * @param rise Positive finite rise length.
@@ -126,7 +127,7 @@ export const rampCheck = (rise: N, run: N, max_slope: N, max_run_rise: N): Row =
  * @param pitch_b Positive finite rise/run ratio.
  * @returns Row: plan_length, length (lengths), pitch (ratio), plan_angle, dihedral (radians). */
 export const hipValley = (rise: N, pitch_a: N, pitch_b: N): Row =>
-  call(() => row(engine().f64.hipValley(rise, pitch_a, pitch_b)));
+  row(() => engine().f64.hipValley(rise, pitch_a, pitch_b));
 /** Hip or valley at an interior corner.
  * @customfunction HIP_VALLEY_AT_CORNER
  * @param rise Positive finite rise length.
@@ -135,7 +136,7 @@ export const hipValley = (rise: N, pitch_a: N, pitch_b: N): Row =>
  * @param corner Finite interior angle in (0, pi) radians.
  * @returns Row: plan_length, length (lengths), pitch (ratio), plan_angle, dihedral (radians). */
 export const hipValleyAtCorner = (rise: N, pitch_a: N, pitch_b: N, corner: N): Row =>
-  call(() => row(engine().f64.hipValleyAtCorner(rise, pitch_a, pitch_b, corner)));
+  row(() => engine().f64.hipValleyAtCorner(rise, pitch_a, pitch_b, corner));
 /** Sloped surface area from plan area.
  * @customfunction ROOF_SURFACE_AREA
  * @param plan_area Positive finite plan area in squared units.
@@ -157,7 +158,7 @@ export const gableEndArea = (span: N, pitch: N): N =>
  * @param wall_azimuth Finite outward normal azimuth in [-2*pi, 2*pi] radians.
  * @returns Row: horizontal, vertical (radians), facing (boolean). */
 export const shadowAngles = (altitude: N, azimuth: N, wall_azimuth: N): Row =>
-  call(() => row(engine().f64.shadowAngles(altitude, azimuth, wall_azimuth)));
+  row(() => engine().f64.shadowAngles(altitude, azimuth, wall_azimuth));
 /** Window height fraction shaded by an infinite overhang.
  * @customfunction OVERHANG_SHADE
  * @param projection Positive finite projection length.
@@ -192,7 +193,7 @@ export const finShade = (projection: N, gap: N, width: N, horizontal_angle: N): 
  * @param tread Positive finite tread length.
  * @returns Row: risers (count), riser (length), treads (count), total_run (length), angle (rad), nosing_line, step_sum (lengths). */
 export const stairLayout = (total_rise: N, max_riser: N, tread: N): Row =>
-  call(() => row(engine().f64.stairLayout(total_rise, max_riser, tread)));
+  row(() => engine().f64.stairLayout(total_rise, max_riser, tread));
 /** Spiral flight with equal risers and walkline treads.
  * @customfunction SPIRAL_STAIR_LAYOUT
  * @param total_rise Positive finite total rise length.
@@ -201,7 +202,7 @@ export const stairLayout = (total_rise: N, max_riser: N, tread: N): Row =>
  * @param walkline_radius Positive finite walkline radius length.
  * @returns Row: risers (count), riser (length), treads (count), tread_angle (rad), walkline_tread (length), walkline_angle (rad), rise_per_turn (length). */
 export const spiralStairLayout = (total_rise: N, max_riser: N, turn: N, walkline_radius: N): Row =>
-  call(() => row(engine().f64.spiralStairLayout(total_rise, max_riser, turn, walkline_radius)));
+  row(() => engine().f64.spiralStairLayout(total_rise, max_riser, turn, walkline_radius));
 /** Volume from end and middle cross sections.
  * @customfunction PRISMOIDAL_VOLUME
  * @param a1 Finite nonnegative end area in squared units.
@@ -249,22 +250,14 @@ export const sphericalCapVolume = (radius: N, height: N): N =>
  * @param limits Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max.
  * @returns Row: riser_ok, tread_ok, step_sum_ok (booleans). */
 export const stairCheck = (riser: N, tread: N, limits: Range): Row =>
-  call(() => row(engine().f64.stairCheck(riser, tread, ...(packed(limits, 6, "limits") as Six))));
+  row(() => engine().f64.stairCheck(riser, tread, ...(packed(limits, 6, "limits") as Six)));
 /** Polygon properties with disjoint holes; containment is not checked.
  * @customfunction POLYGON_WITH_HOLES_PROPS
  * @param outer Finite coordinate pairs in length units, one vertex per row; at least three, nonzero area.
  * @param holes One hole per row of flat x,y pairs; each has at least three finite vertices and nonzero area; net area positive.
  * @returns Row: area, signed_area (squared units), perimeter, cx, cy (lengths). */
 export const polygonWithHolesProps = (outer: Range, holes: Range): Row =>
-  call(() =>
-    row(
-      engine().f64.polygonWithHolesProps([
-        outer.flat().length / 2,
-        ...outer.flat(),
-        ...holes.flatMap((ring) => [ring.length / 2, ...ring]),
-      ]),
-    ),
-  );
+  row(() => engine().f64.polygonWithHolesProps([...ring(outer.flat()), ...holes.flatMap(ring)]));
 /** Window area fraction shaded by a finite horizontal overhang.
  * @customfunction FINITE_OVERHANG_SHADE
  * @param overhang Four finite lengths: projection > 0, gap >= 0, left >= 0, right >= 0; row by row.
