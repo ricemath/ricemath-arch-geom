@@ -35,7 +35,7 @@ await test("an invalid input throws #NUM! naming the input", (): void => {
   assert.throws(() => slopeFactor(-1), /^Error: #NUM! .*pitch/);
 });
 
-test("other exceptions pass through call unchanged", (): void => {
+await test("other exceptions pass through call unchanged", (): void => {
   const failure = new TypeError("other");
   assert.throws(
     () =>
