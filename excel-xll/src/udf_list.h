@@ -37,25 +37,25 @@
 #define PARAMS_SHADOW double a, double b, double c
 #define FORWARD_SHADOW a, b, c
 #define TYPES_SHADOW "QBBB$"
-#define PARAMS_POLYGON XLOPER12 *a
+#define PARAMS_POLYGON const XLOPER12 *a
 #define FORWARD_POLYGON a
 #define TYPES_POLYGON "QQ$"
-#define PARAMS_PLANE XLOPER12 *a, double b, double c, double d
+#define PARAMS_PLANE const XLOPER12 *a, double b, double c, double d
 #define FORWARD_PLANE a, b, c, d
 #define TYPES_PLANE "QQBBB$"
-#define PARAMS_HOLES XLOPER12 *a, XLOPER12 *b
+#define PARAMS_HOLES const XLOPER12 *a, const XLOPER12 *b
 #define FORWARD_HOLES a, b
 #define TYPES_HOLES "QQQ$"
-#define PARAMS_LIMITS double a, double b, XLOPER12 *c
+#define PARAMS_LIMITS double a, double b, const XLOPER12 *c
 #define FORWARD_LIMITS a, b, c
 #define TYPES_LIMITS "QBBQ$"
-#define PARAMS_OVERHANG XLOPER12 *a, double b, double c, double d, double e
+#define PARAMS_OVERHANG const XLOPER12 *a, double b, double c, double d, double e
 #define FORWARD_OVERHANG a, b, c, d, e
 #define TYPES_OVERHANG "QQBBBB$"
-#define PARAMS_GRID XLOPER12 *a, double b, double c, double d, double e
+#define PARAMS_GRID const XLOPER12 *a, double b, double c, double d, double e
 #define FORWARD_GRID a, b, c, d, e
 #define TYPES_GRID "QQBBBB$"
-#define PARAMS_PRISM XLOPER12 *a, XLOPER12 *b
+#define PARAMS_PRISM const XLOPER12 *a, const XLOPER12 *b
 #define FORWARD_PRISM a, b
 #define TYPES_PRISM "QQQ$"
 #endif

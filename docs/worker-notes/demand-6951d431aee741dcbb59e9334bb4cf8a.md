@@ -10,3 +10,4 @@ Focused gcc compiled the UDF implementation; harness exposed an existing mingw p
 The full gate stopped on staticcheck trying to cache outside writable roots; rerunning unchanged gate with cache environment variables under /tmp. Windows target build and focused analyzers are running independently.
 Addressed clang-tidy declaration and complexity findings without lint exceptions; tightened slice allocation overflow checks. Running the focused cross-build and full fixture harness now.
 Extended coverage to inspect every computing f64 declaration in the C header. The protected gate requires a justified suspicious-include annotation for replay.c; no lint settings changed. Focused linking uses Rust's synchronization library requirement.
+Resolved analyzer findings on integer parsing, const inputs and explicit Windows declaration headers. Header coverage is independent of the UDF table; focused harness rerun is in progress.

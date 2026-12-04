@@ -1,4 +1,8 @@
 #include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnt.h>
+#include <errhandlingapi.h>
 #include <stddef.h>
 #include <stdint.h>
 /* Given the XLL, verify registration, C result bits and invalid-input mapping. */
@@ -62,7 +66,7 @@ static void test_one(HMODULE module, const char *name, CoreOne core) {
     memcpy((void *)&udf, (const void *)&address, sizeof udf); check(udf != NULL);
     if (udf == NULL) { return; }
     double expected = 0; check(core(0.5, &expected, NULL) == 0); check_number(udf(0.5), expected);
-    XLOPER12 *value = udf(-1); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
+    const XLOPER12 *value = udf(-1); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
     check(core(0, &expected, NULL) == 0); check_number(udf(0), expected);
 }
 static void test_two(HMODULE module, const char *name, CoreTwo core) {
@@ -71,7 +75,7 @@ static void test_two(HMODULE module, const char *name, CoreTwo core) {
     memcpy((void *)&udf, (const void *)&address, sizeof udf); check(udf != NULL);
     if (udf == NULL) { return; }
     double expected = 0; check(core(6, 12, &expected, NULL) == 0); check_number(udf(6, 12), expected);
-    XLOPER12 *value = udf(-1, 0); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
+    const XLOPER12 *value = udf(-1, 0); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
 }
 static void test_udfs(HMODULE module) {
     test_one(module, "xll_pitch_from_angle", rm_archgeom_pitch_from_angle);
