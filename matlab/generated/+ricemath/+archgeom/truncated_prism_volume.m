@@ -8,7 +8,7 @@ function result = truncated_prism_volume(vertices, heights)
 %   vertices has six numbers; heights has three numbers.
 %     vertices  length units
 %     heights  length units
-%   Output: result has the shape of the broadcast inputs.
+%   Output: scalar result.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).
 %

@@ -69,4 +69,4 @@ end
 %! assert(ischar(ricemath.archgeom.version()));
 %! p = ricemath.archgeom.stair_check(2, 3, 1, 4, 1, 4, 1, 10);
 %! assert(p.all_ok == 1);
-%! assert(ricemath.archgeom.finite_overhang_shade(0, 0, 0, 2, 2, 2, 0, 0) == 0);
+%! assert(ricemath.archgeom.finite_overhang_shade(1, 0, 0, 2, 2, 2, 0, 0) == 0);
