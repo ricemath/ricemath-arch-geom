@@ -17,6 +17,18 @@ const tools = [
 ];
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
+test("the toolchain declares every target required by the gate", () => {
+  const toolchain = readFileSync(join(root, "rust-toolchain.toml"), "utf8");
+  const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m);
+  assert.ok(declared, "rust-toolchain.toml must provision the gate targets");
+  const names = [...declared[1].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+  const required = gate.match(/^for target in ([^;]+); do$/m);
+  assert.ok(required, "gate declares its required targets");
+  for (const target of required[1].trim().split(/\s+/)) {
+    assert.ok(names.includes(target), `rust-toolchain.toml must provision ${target}`);
+  }
+});
+
 function sandbox(run) {
   const dir = mkdtempSync(join(tmpdir(), "archgeom-gate-"));
   try {
