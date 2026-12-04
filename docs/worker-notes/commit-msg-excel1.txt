@@ -1,0 +1,8 @@
+Excel part 1: TypeScript package, engine, first 4 functions, lint configs, gate steps
+
+Adds excel/ (engine, pitch functions, dispatch test, strict configs), the Excel steps of tools/gate.sh and AGENTS.md item 9.
+Base functions pitch_angle, pitch_from_angle, slope_factor, rafter_length are unchanged in signature.
+Gate step (e) uses target/wasm/arch-geom.wasm, the path the existing WebAssembly step writes.
+Not run here: node tests, tsc, eslint, prettier (sandbox refused the commands).
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
