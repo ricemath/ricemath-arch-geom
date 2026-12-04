@@ -1,7 +1,9 @@
 /* Given the XLL, verify registration, C result bits and invalid-input mapping. */
 #include "xll_abi.h"
 #include "ricemath_archgeom.h"
-#include <float.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -44,28 +46,38 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     }
     check(found == 1); result->xltype = xltypeNum; result->val.num = 1; return xlretSuccess;
 }
-#define TEST_ONE(name) do { \
-    typedef XLOPER12 *(*Function)(double); \
-    Function udf = NULL; FARPROC udf_address = GetProcAddress(module, "xll_" #name); \
-    memcpy(&udf, &udf_address, sizeof udf); check(udf != NULL); \
-    if (udf != NULL) { \
-        double expected = 0; check(rm_archgeom_##name(0.5, &expected, NULL) == 0); \
-        XLOPER12 *value = udf(0.5); \
-        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0); \
-        value = udf(-1); check(value->xltype == xltypeErr && value->val.err == xlerrNum); \
-    } \
-} while (0)
-#define TEST_TWO(name) do { \
-    typedef XLOPER12 *(*Function)(double, double); \
-    Function udf = NULL; FARPROC udf_address = GetProcAddress(module, "xll_" #name); \
-    memcpy(&udf, &udf_address, sizeof udf); check(udf != NULL); \
-    if (udf != NULL) { \
-        double expected = 0; check(rm_archgeom_##name(6, 12, &expected, NULL) == 0); \
-        XLOPER12 *value = udf(6, 12); \
-        check(value->xltype == xltypeNum && memcmp(&value->val.num, &expected, sizeof expected) == 0); \
-        value = udf(-1, 0); check(value->xltype == xltypeErr && value->val.err == xlerrNum); \
-    } \
-} while (0)
+typedef int32_t (*CoreOne)(double, double *, rm_archgeom_error_detail *);
+typedef int32_t (*CoreTwo)(double, double, double *, rm_archgeom_error_detail *);
+static void check_number(const XLOPER12 *value, double expected) {
+    uint64_t actual_bits = 0; uint64_t expected_bits = 0;
+    memcpy(&actual_bits, &value->val.num, sizeof actual_bits);
+    memcpy(&expected_bits, &expected, sizeof expected_bits);
+    check(value->xltype == xltypeNum); check(actual_bits == expected_bits);
+}
+static void test_one(HMODULE module, const char *name, CoreOne core) {
+    typedef XLOPER12 *(*Function)(double);
+    FARPROC address = GetProcAddress(module, name); Function udf = NULL;
+    memcpy((void *)&udf, (const void *)&address, sizeof udf); check(udf != NULL);
+    if (udf == NULL) { return; }
+    double expected = 0; check(core(0.5, &expected, NULL) == 0); check_number(udf(0.5), expected);
+    XLOPER12 *value = udf(-1); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
+    check(core(0, &expected, NULL) == 0); check_number(udf(0), expected);
+}
+static void test_two(HMODULE module, const char *name, CoreTwo core) {
+    typedef XLOPER12 *(*Function)(double, double);
+    FARPROC address = GetProcAddress(module, name); Function udf = NULL;
+    memcpy((void *)&udf, (const void *)&address, sizeof udf); check(udf != NULL);
+    if (udf == NULL) { return; }
+    double expected = 0; check(core(6, 12, &expected, NULL) == 0); check_number(udf(6, 12), expected);
+    XLOPER12 *value = udf(-1, 0); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
+}
+#define TEST_ONE(name) test_one(module, "xll_" #name, rm_archgeom_##name)
+#define TEST_TWO(name) test_two(module, "xll_" #name, rm_archgeom_##name)
+static void test_udfs(HMODULE module) {
+#define UDF(name, id, shape, help) TEST_##shape(name);
+#include "udf_list.h"
+#undef UDF
+}
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[1024];
@@ -74,15 +86,13 @@ int main(int argc, char **argv) {
     if (module == NULL) { (void)printf("LoadLibrary failed: %lu\n", GetLastError()); return 1; }
     typedef int (WINAPI *Lifecycle)(void);
     Lifecycle open = NULL; FARPROC address = GetProcAddress(module, "xlAutoOpen");
-    memcpy(&open, &address, sizeof open); check(open != NULL);
+    memcpy((void *)&open, (const void *)&address, sizeof open); check(open != NULL);
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
-#define UDF(name, id, shape, help) TEST_##shape(name);
-#include "udf_list.h"
-#undef UDF
+    test_udfs(module);
     reject_registration = 1; if (open != NULL) { check(open() == 0); }
     Lifecycle close = NULL; address = GetProcAddress(module, "xlAutoClose");
-    memcpy(&close, &address, sizeof close); check(close != NULL);
+    memcpy((void *)&close, (const void *)&address, sizeof close); check(close != NULL);
     if (close != NULL) { check(close() == 1); }
     check(FreeLibrary(module) != 0);
     (void)printf("XLL: %zu UDFs, %u failures\n", sizeof rows / sizeof rows[0], failures);
