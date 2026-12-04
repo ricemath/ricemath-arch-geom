@@ -27,7 +27,7 @@ static XLOPER12 *finish(int32_t code, double value) {
 typedef struct { double *data; size_t length; } Slice;
 static int slice(const XLOPER12 *input, Slice *out) {
     XLOPER12 converted = {0}; XLOPER12 type = {.xltype = xltypeNum}; type.val.num = xltypeMulti;
-    const XLOPER12 original = {0}; if (input != NULL) { original = *input; }
+    XLOPER12 original = {0}; if (input != NULL) { original = *input; }
     XLOPER12 *args[] = {&original, &type};
     if (input == NULL || callback == NULL || callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return 0; }
     int ok = 0;
