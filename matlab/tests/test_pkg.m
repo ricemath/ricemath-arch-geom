@@ -25,6 +25,10 @@ end
 %! local_list = pkg('local_list');
 %! [prefix, archprefix] = pkg('prefix');
 %! cleanup = onCleanup(@() restore_package(local_list, prefix, archprefix, old_path, work));
+%! % Octave's installer changes directory, so keep source paths absolute until removal.
+%! entries = strsplit(old_path, pathsep());
+%! entries = cellfun(@make_absolute_filename, entries, 'UniformOutput', false);
+%! path(strjoin(entries, pathsep()));
 %! addpath(fullfile(root, 'matlab', 'pkg'));
 %! archive = build_pkg(fullfile(work, 'output'), which('ricemath_archgeom_mex'));
 %! assert(isfile(archive));
@@ -52,6 +56,7 @@ end
 %! installed = which('ricemath_archgeom_mex');
 %! assert(strncmp(installed, work, numel(work)), 'gateway is not from temporary package');
 %! assert(ricemath.archgeom.rafter_length(3, 0) == 3);
+%! assert(isa(ricemath.archgeom.rafter_length(single(3), single(0)), 'single'));
 %! assert(strcmp(ricemath.archgeom.version(), '0.1.0'));
 %! pkg('unload', 'ricemath-archgeom');
 %! pkg('uninstall', '-local', 'ricemath-archgeom');

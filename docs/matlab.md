@@ -174,8 +174,9 @@ nice -n 10 tools/gate.sh
 
 It checks the generated gateway table and wrappers with
 `python3 -I tools/matlab/gen_mex.py --check`, runs `mh_lint --brief matlab`
-and `mh_metric --ci matlab` when installed, and includes the gateway in C
-lint (compiler warnings, clang-tidy and cppcheck when available).
+and `mh_metric --ci matlab` when installed. The gateway's C lint is the
+MEX build with C99, `-Wall -Wextra -Werror`. Repository C-library lint also
+runs compiler warnings, clang-tidy and cppcheck when available.
 Generated MATLAB wrappers are excluded by their local lint configuration.
 A MATLAB lint exception uses `% mh:ignore_<rule> -- reason` on the smallest
 applicable line; no exception is needed for this row.
