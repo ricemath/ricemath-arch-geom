@@ -82,11 +82,11 @@ static int32_t rm_mex_hip_valley_64(const void *const *in, const size_t *len, do
     rm_archgeom_hip_valley_result r;
     const int32_t code = rm_archgeom_hip_valley(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.plan_length;
-        out[1] = (double)r.length;
-        out[2] = (double)r.pitch;
-        out[3] = (double)r.plan_angle;
-        out[4] = (double)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
@@ -98,11 +98,11 @@ static int32_t rm_mex_hip_valley_32(const void *const *in, const size_t *len, fl
     rm_archgeom_hip_valley_result_f32 r;
     const int32_t code = rm_archgeom_hip_valley_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.plan_length;
-        out[1] = (float)r.length;
-        out[2] = (float)r.pitch;
-        out[3] = (float)r.plan_angle;
-        out[4] = (float)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
@@ -213,12 +213,12 @@ static int32_t rm_mex_arc_from_chord_rise_64(const void *const *in, const size_t
     rm_archgeom_arc_segment r;
     const int32_t code = rm_archgeom_arc_from_chord_rise(((const double *)in[0])[0], ((const double *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.radius;
-        out[1] = (double)r.angle;
-        out[2] = (double)r.chord;
-        out[3] = (double)r.rise;
-        out[4] = (double)r.arc_length;
-        out[5] = (double)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
@@ -230,12 +230,12 @@ static int32_t rm_mex_arc_from_chord_rise_32(const void *const *in, const size_t
     rm_archgeom_arc_segment_f32 r;
     const int32_t code = rm_archgeom_arc_from_chord_rise_f32(((const float *)in[0])[0], ((const float *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.radius;
-        out[1] = (float)r.angle;
-        out[2] = (float)r.chord;
-        out[3] = (float)r.rise;
-        out[4] = (float)r.arc_length;
-        out[5] = (float)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
@@ -248,12 +248,12 @@ static int32_t rm_mex_arc_from_radius_angle_64(const void *const *in, const size
     rm_archgeom_arc_segment r;
     const int32_t code = rm_archgeom_arc_from_radius_angle(((const double *)in[0])[0], ((const double *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.radius;
-        out[1] = (double)r.angle;
-        out[2] = (double)r.chord;
-        out[3] = (double)r.rise;
-        out[4] = (double)r.arc_length;
-        out[5] = (double)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
@@ -265,12 +265,12 @@ static int32_t rm_mex_arc_from_radius_angle_32(const void *const *in, const size
     rm_archgeom_arc_segment_f32 r;
     const int32_t code = rm_archgeom_arc_from_radius_angle_f32(((const float *)in[0])[0], ((const float *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.radius;
-        out[1] = (float)r.angle;
-        out[2] = (float)r.chord;
-        out[3] = (float)r.rise;
-        out[4] = (float)r.arc_length;
-        out[5] = (float)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
@@ -284,12 +284,12 @@ static int32_t rm_mex_stair_layout_64(const void *const *in, const size_t *len, 
     const int32_t code = rm_archgeom_stair_layout(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.risers;
-        out[1] = (double)r.riser;
+        out[1] = r.riser;
         out[2] = (double)r.treads;
-        out[3] = (double)r.total_run;
-        out[4] = (double)r.angle;
-        out[5] = (double)r.nosing_line;
-        out[6] = (double)r.step_sum;
+        out[3] = r.total_run;
+        out[4] = r.angle;
+        out[5] = r.nosing_line;
+        out[6] = r.step_sum;
     }
     return code;
 }
@@ -302,12 +302,12 @@ static int32_t rm_mex_stair_layout_32(const void *const *in, const size_t *len, 
     const int32_t code = rm_archgeom_stair_layout_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.risers;
-        out[1] = (float)r.riser;
+        out[1] = r.riser;
         out[2] = (float)r.treads;
-        out[3] = (float)r.total_run;
-        out[4] = (float)r.angle;
-        out[5] = (float)r.nosing_line;
-        out[6] = (float)r.step_sum;
+        out[3] = r.total_run;
+        out[4] = r.angle;
+        out[5] = r.nosing_line;
+        out[6] = r.step_sum;
     }
     return code;
 }
@@ -354,11 +354,11 @@ static int32_t rm_mex_ramp_layout_64(const void *const *in, const size_t *len, d
     const int32_t code = rm_archgeom_ramp_layout(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.runs;
-        out[1] = (double)r.run_rise;
-        out[2] = (double)r.run_length;
-        out[3] = (double)r.slope_length;
-        out[4] = (double)r.total_length;
-        out[5] = (double)r.angle;
+        out[1] = r.run_rise;
+        out[2] = r.run_length;
+        out[3] = r.slope_length;
+        out[4] = r.total_length;
+        out[5] = r.angle;
     }
     return code;
 }
@@ -371,11 +371,11 @@ static int32_t rm_mex_ramp_layout_32(const void *const *in, const size_t *len, f
     const int32_t code = rm_archgeom_ramp_layout_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.runs;
-        out[1] = (float)r.run_rise;
-        out[2] = (float)r.run_length;
-        out[3] = (float)r.slope_length;
-        out[4] = (float)r.total_length;
-        out[5] = (float)r.angle;
+        out[1] = r.run_rise;
+        out[2] = r.run_length;
+        out[3] = r.slope_length;
+        out[4] = r.total_length;
+        out[5] = r.angle;
     }
     return code;
 }
@@ -417,11 +417,11 @@ static int32_t rm_mex_polygon_props_64(const void *const *in, const size_t *len,
     rm_archgeom_polygon_props_result r;
     const int32_t code = rm_archgeom_polygon_props((const double *)in[0], len[0] / 2U, &r, detail);
     if (code == 0) {
-        out[0] = (double)r.area;
-        out[1] = (double)r.signed_area;
-        out[2] = (double)r.perimeter;
-        out[3] = (double)r.cx;
-        out[4] = (double)r.cy;
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
     }
     return code;
 }
@@ -433,11 +433,11 @@ static int32_t rm_mex_polygon_props_32(const void *const *in, const size_t *len,
     rm_archgeom_polygon_props_result_f32 r;
     const int32_t code = rm_archgeom_polygon_props_f32((const float *)in[0], len[0] / 2U, &r, detail);
     if (code == 0) {
-        out[0] = (float)r.area;
-        out[1] = (float)r.signed_area;
-        out[2] = (float)r.perimeter;
-        out[3] = (float)r.cx;
-        out[4] = (float)r.cy;
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
     }
     return code;
 }
@@ -464,8 +464,8 @@ static int32_t rm_mex_shadow_angles_64(const void *const *in, const size_t *len,
     rm_archgeom_shadow_angles_result r;
     const int32_t code = rm_archgeom_shadow_angles(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.horizontal;
-        out[1] = (double)r.vertical;
+        out[0] = r.horizontal;
+        out[1] = r.vertical;
         out[2] = (double)r.facing;
     }
     return code;
@@ -478,8 +478,8 @@ static int32_t rm_mex_shadow_angles_32(const void *const *in, const size_t *len,
     rm_archgeom_shadow_angles_result_f32 r;
     const int32_t code = rm_archgeom_shadow_angles_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.horizontal;
-        out[1] = (float)r.vertical;
+        out[0] = r.horizontal;
+        out[1] = r.vertical;
         out[2] = (float)r.facing;
     }
     return code;
@@ -535,11 +535,11 @@ static int32_t rm_mex_polygon_with_holes_props_64(const void *const *in, const s
     rm_archgeom_polygon_props_result r;
     const int32_t code = rm_archgeom_polygon_with_holes_props((const double *)in[0], len[0] / 2U, (const double *const *)in[1], (const size_t *)in[2], len[1], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.area;
-        out[1] = (double)r.signed_area;
-        out[2] = (double)r.perimeter;
-        out[3] = (double)r.cx;
-        out[4] = (double)r.cy;
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
     }
     return code;
 }
@@ -551,11 +551,11 @@ static int32_t rm_mex_polygon_with_holes_props_32(const void *const *in, const s
     rm_archgeom_polygon_props_result_f32 r;
     const int32_t code = rm_archgeom_polygon_with_holes_props_f32((const float *)in[0], len[0] / 2U, (const float *const *)in[1], (const size_t *)in[2], len[1], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.area;
-        out[1] = (float)r.signed_area;
-        out[2] = (float)r.perimeter;
-        out[3] = (float)r.cx;
-        out[4] = (float)r.cy;
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
     }
     return code;
 }
@@ -568,10 +568,10 @@ static int32_t rm_mex_curved_ramp_slopes_64(const void *const *in, const size_t 
     rm_archgeom_curved_ramp_slopes_result r;
     const int32_t code = rm_archgeom_curved_ramp_slopes(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.inner;
-        out[1] = (double)r.centre;
-        out[2] = (double)r.outer;
-        out[3] = (double)r.centre_length;
+        out[0] = r.inner;
+        out[1] = r.centre;
+        out[2] = r.outer;
+        out[3] = r.centre_length;
     }
     return code;
 }
@@ -583,10 +583,10 @@ static int32_t rm_mex_curved_ramp_slopes_32(const void *const *in, const size_t 
     rm_archgeom_curved_ramp_slopes_result_f32 r;
     const int32_t code = rm_archgeom_curved_ramp_slopes_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.inner;
-        out[1] = (float)r.centre;
-        out[2] = (float)r.outer;
-        out[3] = (float)r.centre_length;
+        out[0] = r.inner;
+        out[1] = r.centre;
+        out[2] = r.outer;
+        out[3] = r.centre_length;
     }
     return code;
 }
@@ -613,11 +613,11 @@ static int32_t rm_mex_hip_valley_at_corner_64(const void *const *in, const size_
     rm_archgeom_hip_valley_result r;
     const int32_t code = rm_archgeom_hip_valley_at_corner(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.plan_length;
-        out[1] = (double)r.length;
-        out[2] = (double)r.pitch;
-        out[3] = (double)r.plan_angle;
-        out[4] = (double)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
@@ -629,11 +629,11 @@ static int32_t rm_mex_hip_valley_at_corner_32(const void *const *in, const size_
     rm_archgeom_hip_valley_result_f32 r;
     const int32_t code = rm_archgeom_hip_valley_at_corner_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.plan_length;
-        out[1] = (float)r.length;
-        out[2] = (float)r.pitch;
-        out[3] = (float)r.plan_angle;
-        out[4] = (float)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
@@ -663,12 +663,12 @@ static int32_t rm_mex_spiral_stair_layout_64(const void *const *in, const size_t
     const int32_t code = rm_archgeom_spiral_stair_layout(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.risers;
-        out[1] = (double)r.riser;
+        out[1] = r.riser;
         out[2] = (double)r.treads;
-        out[3] = (double)r.tread_angle;
-        out[4] = (double)r.walkline_tread;
-        out[5] = (double)r.walkline_angle;
-        out[6] = (double)r.rise_per_turn;
+        out[3] = r.tread_angle;
+        out[4] = r.walkline_tread;
+        out[5] = r.walkline_angle;
+        out[6] = r.rise_per_turn;
     }
     return code;
 }
@@ -681,12 +681,12 @@ static int32_t rm_mex_spiral_stair_layout_32(const void *const *in, const size_t
     const int32_t code = rm_archgeom_spiral_stair_layout_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.risers;
-        out[1] = (float)r.riser;
+        out[1] = r.riser;
         out[2] = (float)r.treads;
-        out[3] = (float)r.tread_angle;
-        out[4] = (float)r.walkline_tread;
-        out[5] = (float)r.walkline_angle;
-        out[6] = (float)r.rise_per_turn;
+        out[3] = r.tread_angle;
+        out[4] = r.walkline_tread;
+        out[5] = r.walkline_angle;
+        out[6] = r.rise_per_turn;
     }
     return code;
 }

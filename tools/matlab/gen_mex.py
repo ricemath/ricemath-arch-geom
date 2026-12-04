@@ -137,8 +137,9 @@ def thunk(
     body = f"    {rtype} r;\n"
     body += f"    const int32_t code = rm_archgeom_{name}{suffix}({args}&r, detail);\n"
     body += "    if (code == 0) {\n"
-    for i, (_, fname) in enumerate(fields):
-        body += f"        out[{i}] = ({ctype})r.{fname};\n"
+    for i, (field_type, fname) in enumerate(structs[rtype]):
+        cast = "" if field_type == ctype else f"({ctype})"
+        body += f"        out[{i}] = {cast}r.{fname};\n"
     return head + body + "    }\n    return code;\n}\n"
 
 
