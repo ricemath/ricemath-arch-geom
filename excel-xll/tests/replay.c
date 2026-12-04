@@ -70,7 +70,7 @@ static ReplayRow replay_rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
-static int decode(char *text, double *values, size_t *count) {
+static int decode(const char *text, double *values, size_t *count) {
     *count = 0; if (strcmp(text, "-") == 0) { return 1; }
     const char *cursor = text;
     while (*cursor != '\0') {

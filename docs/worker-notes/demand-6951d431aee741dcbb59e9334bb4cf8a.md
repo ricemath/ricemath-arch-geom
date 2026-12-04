@@ -12,3 +12,4 @@ Addressed clang-tidy declaration and complexity findings without lint exceptions
 Extended coverage to inspect every computing f64 declaration in the C header. The protected gate requires a justified suspicious-include annotation for replay.c; no lint settings changed. Focused linking uses Rust's synchronization library requirement.
 Resolved analyzer findings on integer parsing, const inputs and explicit Windows declaration headers. Header coverage is independent of the UDF table; focused harness rerun is in progress.
 Full gate passed Go, wasm, Python, Perl and Excel checks before encountering an intermediate XLL const-copy error, now corrected. Wine requires a writable XDG_RUNTIME_DIR, supplied under /tmp for validation.
+Clang-tidy passes; cppcheck requested one final const qualifier, now corrected. XLL additions total 395 lines. Wine still attempts /run/user/1000/wine despite runtime overrides; diagnosing this environment-only test blocker.
