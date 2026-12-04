@@ -20,9 +20,7 @@ static Row rows[] = {
 };
 #undef UDF
 /* The fixed gate source list builds the document check through this harness. */
-#define ARCHGEOM_DOC_TESTS "docs.c"
-#include ARCHGEOM_DOC_TESTS
-#undef ARCHGEOM_DOC_TESTS
+#include "docs.c"
 
 static unsigned failures;
 static int reject_registration;
