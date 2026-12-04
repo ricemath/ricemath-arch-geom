@@ -1,4 +1,14 @@
 /* Given native R/END records, compare every f64 UDF result and require coverage. */
+#include <windows.h> // IWYU pragma: keep
+#include <libloaderapi.h>
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+#include "xll_abi.h"
+#include "ricemath_archgeom.h"
+#define UDF(name, id, shape, help)
+#include "udf_list.h"
+#undef UDF
 #include <stdlib.h>
 #include <errno.h>
 static const char *const functions[] = {
@@ -7,7 +17,9 @@ static const char *const functions[] = {
     "ramp_layout", "ramp_check", "polygon_props", "polygon_volume_under_plane", "shadow_angles", "overhang_shade", "overhang_projection", "fin_shade",
     "polygon_with_holes_props", "curved_ramp_slopes", "resultant_slope", "hip_valley_at_corner", "finite_overhang_shade", "spiral_stair_layout", "grid_volume", "truncated_prism_volume"
 };
-static unsigned coverage(HMODULE module) {
+unsigned xll_coverage(HMODULE module);
+unsigned xll_replay(HMODULE module, const char *path);
+unsigned xll_coverage(HMODULE module) {
     FILE *header = fopen("capi/include/ricemath_archgeom.h", "r");
     if (header == NULL) { return 1; }
     unsigned missing = 0; char line[2048]; const char prefix[] = "int32_t rm_archgeom_";
@@ -16,7 +28,7 @@ static unsigned coverage(HMODULE module) {
         char *name = line + sizeof prefix - 1; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
         char proc[2052]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
-        for (size_t j = 0; j < sizeof rows / sizeof rows[0]; ++j) { found += (unsigned)(strcmp(rows[j].proc, proc) == 0); }
+        for (size_t j = 0; j < sizeof functions / sizeof functions[0]; ++j) { found += (unsigned)(strcmp(functions[j], name) == 0); }
         if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", name); }
     }
     (void)fclose(header); return missing;
@@ -136,7 +148,7 @@ static int split_record(char *line, char **fields) {
 static void difference(unsigned *count, char **fields) {
     if ((*count)++ < 10) { (void)printf("difference: id %s case %s\n", fields[2], fields[3]); }
 }
-static unsigned replay(HMODULE module, const char *path) {
+unsigned xll_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)printf("missing results file: %s\n", path); return 1; }
     char line[262144]; unsigned total = 0; unsigned wide = 0; unsigned skipped = 0; unsigned differences = 0; unsigned long end_count = 0; int ended = 0;
