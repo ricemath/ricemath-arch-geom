@@ -116,7 +116,7 @@ export const rampLayout = (total_rise: N, max_slope: N, max_run_rise: N, landing
  * @param rise Positive finite rise length.
  * @param run Positive finite horizontal run length.
  * @param max_slope Positive finite rise/run limit.
- * @param max_run_rise Positive finite rise limit length; count at most 2^24.
+ * @param max_run_rise Positive finite rise limit length.
  * @returns Row: slope_ok, rise_ok (booleans). */
 export const rampCheck = (rise: N, run: N, max_slope: N, max_run_rise: N): Row =>
   row(() => engine().f64.rampCheck(rise, run, max_slope, max_run_rise));
