@@ -5,7 +5,7 @@ function result = polygon_with_holes_props(outer, holes)
 %
 %   Inputs: real vectors of interleaved x,y pairs or row-major heights.
 %   Slice calls return one result; other numeric inputs must be scalars.
-%   holes is a cell vector of coordinate vectors (empty allowed, at most 64).
+%   holes is a cell vector of coordinate vectors (0 to 64 rings).
 %     outer  length units
 %     holes  length units
 %   Output: struct result with the fields area, signed_area, perimeter, cx, cy.
