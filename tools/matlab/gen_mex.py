@@ -95,6 +95,8 @@ def split_params(params: str) -> tuple[list[str], str] | None:
             inputs.append(pname)
         else:
             return None
+    if out_type is None:
+        return None
     return inputs, out_type
 
 
