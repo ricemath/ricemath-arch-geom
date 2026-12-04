@@ -10,3 +10,4 @@ Implementation is 395 lines outside generated metadata; focused metadata, manife
 Full gate stopped at staticcheck's read-only home cache, unrelated to source changes; rerunning with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under target/cache.
 Found a pre-existing Prettier 3.10.1 failure in protected excel/tests/replay.test.ts (loop spacing and two wrapped assertions). All permitted files pass formatting; owner scope approval is needed to fix the existing file if the gate confirms this blocker.
 Final focused checks pass: 4 Node tests; 1 Office/wasm integration test skips because only the native Rust target is installed. Metadata check, manifest check, strict types, ESLint and new-file Prettier pass; full gate is still running Go analysis with writable caches.
+Go analysis and race tests pass; gate now cross-builds. Recorded NEEDS_OWNER.json with the two scope choices for the protected replay formatting failure; no protected files changed.
