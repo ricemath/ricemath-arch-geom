@@ -14,9 +14,20 @@ import difflib
 import re
 import sys
 from pathlib import Path
+from typing import TypedDict
+
+
+class Function(TypedDict):
+    """Parsed C function metadata shared by the wrapper and thunk generators."""
+
+    name: str
+    comment: str
+    params: str
+    f32: bool
+
 
 Structs = dict[str, list[tuple[str, str]]]
-Bound = list[tuple[dict[str, object], list[str], str]]
+Bound = list[tuple[Function, list[str], str]]
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_archgeom.h"
@@ -44,13 +55,13 @@ STRUCT_INPUTS = {
 }
 
 
-def parse(text: str) -> tuple[Structs, list[dict[str, object]]]:
+def parse(text: str) -> tuple[Structs, list[Function]]:
     """Return (structs, functions); a function is a dict with name, comment, params."""
     structs = {}
     for fields, name in re.findall(r"typedef struct \{(.*?)\} (\w+);", text):
         items = [f.strip().rsplit(" ", 1) for f in fields.split(";") if f.strip()]
         structs[name] = [(ctype, fname) for ctype, fname in items]
-    funcs = {}
+    funcs: dict[str, Function] = {}
     comment = ""
     for line in text.splitlines():
         found = re.match(r"/\* (.*) \*/$", line)
@@ -103,7 +114,7 @@ def unit_of(name: str) -> str:
 
 
 def thunk(
-    func: dict[str, object],
+    func: Function,
     inputs: list[str],
     out_type: str,
     structs: Structs,
@@ -211,7 +222,7 @@ def build_table(structs: Structs, bound: Bound) -> str:
 
 
 def build_wrapper(
-    structs: Structs, func: dict[str, object], inputs: list[str], out_type: str
+    structs: Structs, func: Function, inputs: list[str], out_type: str
 ) -> str:
     """Return the text of one wrapper .m file."""
     name = func["name"]
