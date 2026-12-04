@@ -178,7 +178,7 @@ and `mh_metric --ci matlab` when installed. The gateway's C lint is the
 MEX build with C99, `-Wall -Wextra -Werror`. Repository C-library lint also
 runs compiler warnings, clang-tidy and cppcheck when available.
 Generated MATLAB wrappers are excluded by their local lint configuration.
-A MATLAB lint exception uses `% mh:ignore_<rule> -- reason` on the smallest
+A MATLAB lint exception uses `% mh:ignore_style -- reason` on the smallest
 applicable line; no exception is needed for this row.
 
 The Octave step builds the gateway with the command above and creates a native

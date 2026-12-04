@@ -11,6 +11,7 @@ end
 %! end
 %! pkg('prefix', prefix, archprefix);
 %! path(old_path);
+%! clear ricemath_archgeom_mex ricemath_archgeom_call;
 %! if isfolder(work)
 %!     rmdir(work, 's');
 %! end
