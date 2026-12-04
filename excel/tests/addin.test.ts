@@ -27,7 +27,9 @@ await test("Given JSDoc, when checked, then metadata has all 32 ids and registra
   const register = read(join(root, "excel/src/register.ts"));
   const ids = [...register.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());
-  assert.ok(metadata.functions.some((f) => f.parameters.some((p) => p.dimensionality === "matrix")));
+  assert.ok(
+    metadata.functions.some((f) => f.parameters.some((p) => p.dimensionality === "matrix")),
+  );
 });
 await test("Given changed or missing JSDoc, when checked, then failure names the function", (): void => {
   const dir = sandbox();
