@@ -19,6 +19,8 @@ static Row rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+#include "docs.c"
+
 static unsigned failures;
 static int reject_registration;
 static void check(int ok) { if (!ok) { ++failures; } }
@@ -97,6 +99,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
     test_udfs(module);
+    failures += xll_docs(module);
     failures += xll_coverage(module);
     failures += xll_replay(module, argc > 2 ? argv[2] : "");
     reject_registration = 1; if (open != NULL) { check(open() == 0); }
