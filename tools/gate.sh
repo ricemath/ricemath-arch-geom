@@ -320,4 +320,53 @@ fi
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ] && have tsc; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: add-in build needs excel/tools/addin.mjs and tsc"; fi
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_ready() {
+  if ! command -v "$XLL_CC" >/dev/null 2>&1; then
+    echo "SKIPPED: $XLL_CC is not installed; XLL"; return 1
+  fi
+  if ! rustup target list --installed | grep -qx "$XLL_TARGET"; then
+    echo "SKIPPED: Rust target $XLL_TARGET is not installed; XLL"; return 1
+  fi
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Werror -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+if xll_ready; then
+  xll_start=$SECONDS
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-arch-geom-capi
+  echo "XLL static library: $((SECONDS - xll_start)) seconds"
+fi
+step "XLL: cross build with -Werror"
+if xll_ready; then
+  xll_start=$SECONDS
+  mkdir -p target/xll
+  native_output=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-arch-geom-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1)
+  NATIVE=$(printf '%s\n' "$native_output" | sed -n 's/.*native-static-libs: //p' | tail -1)
+  NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+  XLL_LIB="target/$XLL_TARGET/release/libricemath_arch_geom_capi.a"
+  "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_archgeom.xll
+  "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  echo "XLL cross build: $((SECONDS - xll_start)) seconds"
+fi
+step "XLL: clang-tidy and cppcheck"
+if xll_ready; then
+  xll_start=$SECONDS
+  XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
+  if have clang-tidy; then
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -isystem "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+  echo "XLL analyzers: $((SECONDS - xll_start)) seconds"
+fi
+step "XLL: UDF harness under wine"
+if xll_ready && have wine; then
+  xll_start=$SECONDS
+  cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/xll/fixture_results.tsv
+  WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_archgeom.xll target/xll/fixture_results.tsv tests/fixtures
+  echo "XLL harness: $((SECONDS - xll_start)) seconds"
+fi
+
 printf '\nGATE GREEN\n'
