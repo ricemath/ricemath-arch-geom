@@ -20,20 +20,6 @@ static const char *const functions[] = {
 };
 unsigned xll_coverage(HMODULE module);
 unsigned xll_replay(HMODULE module, const char *path);
-unsigned xll_coverage(HMODULE module) {
-    FILE *header = fopen("capi/include/ricemath_archgeom.h", "r");
-    if (header == NULL) { return 1; }
-    unsigned missing = 0; char line[2048]; const char prefix[] = "int32_t rm_archgeom_";
-    while (fgets(line, sizeof line, header) != NULL) {
-        if (strncmp(line, prefix, sizeof prefix - 1) != 0) { continue; }
-        char *name = line + sizeof prefix - 1; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
-        if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        char proc[2052]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
-        for (size_t j = 0; j < sizeof functions / sizeof functions[0]; ++j) { found += (unsigned)(strcmp(functions[j], name) == 0); }
-        if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", name); }
-    }
-    (void)fclose(header); return missing;
-}
 typedef struct { const double *a; XLOPER12 first; XLOPER12 second; } Inputs;
 static XLOPER12 operand(const double *values, size_t count) {
     XLOPER12 value = {.xltype = xltypeMulti};
@@ -83,6 +69,20 @@ static ReplayRow replay_rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+unsigned xll_coverage(HMODULE module) {
+    FILE *header = fopen("capi/include/ricemath_archgeom.h", "r");
+    if (header == NULL) { return 1; }
+    unsigned missing = 0; char line[2048]; const char prefix[] = "int32_t rm_archgeom_";
+    while (fgets(line, sizeof line, header) != NULL) {
+        if (strncmp(line, prefix, sizeof prefix - 1) != 0) { continue; }
+        char *name = line + sizeof prefix - 1; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
+        if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        char proc[2052]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
+        for (size_t j = 0; j < sizeof replay_rows / sizeof replay_rows[0]; ++j) { found += (unsigned)(strcmp(replay_rows[j].name, name) == 0); }
+        if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", name); }
+    }
+    (void)fclose(header); return missing;
+}
 static int decode(const char *text, double *values, size_t *count) {
     *count = 0; if (strcmp(text, "-") == 0) { return 1; }
     const char *cursor = text;
