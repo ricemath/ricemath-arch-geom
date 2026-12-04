@@ -19,23 +19,20 @@ const program = typescript.createProgram({
   },
 });
 
-export default tseslint.config(
-  {
-    files: ["excel/src/**/*.ts", "excel/tests/**/*.ts"],
-    extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
-    languageOptions: {
-      parserOptions: {
-        programs: [program],
-        tsconfigRootDir: import.meta.dirname,
-      },
-    },
-    linterOptions: { reportUnusedDisableDirectives: "error" },
-    rules: {
-      "no-warning-comments": ["error", { terms: ["todo", "fixme", "xxx", "hack"] }],
-      "@typescript-eslint/explicit-function-return-type": "error",
-      "max-lines-per-function": ["error", 80],
-      complexity: ["error", 20],
+export default tseslint.config({
+  files: ["excel/src/**/*.ts", "excel/tests/**/*.ts"],
+  extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],
+  languageOptions: {
+    parserOptions: {
+      programs: [program],
+      tsconfigRootDir: import.meta.dirname,
     },
   },
-);
-
+  linterOptions: { reportUnusedDisableDirectives: "error" },
+  rules: {
+    "no-warning-comments": ["error", { terms: ["todo", "fixme", "xxx", "hack"] }],
+    "@typescript-eslint/explicit-function-return-type": "error",
+    "max-lines-per-function": ["error", 80],
+    complexity: ["error", 20],
+  },
+});
