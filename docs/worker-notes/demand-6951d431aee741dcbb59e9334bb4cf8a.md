@@ -8,3 +8,4 @@ Added the independent coverage test before implementation. Added all 28 table ro
 Completed native-bit replay and per-UDF valid-case coverage; the harness includes replay.c so the unchanged gate builds it. Running the full gate now to resolve compiler and analyzer findings.
 Focused gcc compiled the UDF implementation; harness exposed an existing mingw printf %zu incompatibility, now replaced with bounded unsigned formatting. Full gate passed core and C tests and is progressing through bindings.
 The full gate stopped on staticcheck trying to cache outside writable roots; rerunning unchanged gate with cache environment variables under /tmp. Windows target build and focused analyzers are running independently.
+Addressed clang-tidy declaration and complexity findings without lint exceptions; tightened slice allocation overflow checks. Running the focused cross-build and full fixture harness now.
