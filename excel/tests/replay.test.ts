@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/arch-geom.js";
@@ -40,6 +41,20 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       return a;
   }
 }
+await test("missing results fails instead of skipping", (): void => {
+  const env = { ...process.env };
+  delete env.RICEMATH_ARCH_GEOM_RESULTS;
+  const child = spawnSync(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e",
+    'import { results } from "./excel/tests/lib/fixtures.ts"; await results();'],
+    { env, encoding: "utf8", timeout: 5000 });
+  assert.equal(child.status, 1);
+  assert.match(child.stderr, /RICEMATH_ARCH_GEOM_RESULTS is not set/);
+});
+await test("absent bit fields and signed zero decode exactly", (): void => {
+  assert.deepEqual(numbers("-"), []);
+  assert.deepEqual(numbers(bits(-0)), [-0]);
+  assert.throws(() => numbers("invalid"));
+});
 await test("every f64 wrapper member and fixture replays through Excel", async (): Promise<void> => {
   const rows = await results();
   const path = process.env.RICEMATH_ARCH_GEOM_WASM;
