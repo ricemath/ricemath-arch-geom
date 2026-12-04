@@ -33,7 +33,10 @@ const cells: [string, () => number | number[][]][] = [
   ["=ARCHGEOM.ARC_FROM_CHORD_RISE(10, 2)", () => arcFromChordRise(10, 2) as number[][]],
   ["=ARCHGEOM.CONE_FRUSTUM_VOLUME(2, 1, 3)", () => coneFrustumVolume(2, 1, 3)],
   ["=ARCHGEOM.PITCH_ANGLE(1, 0)", () => pitchAngle(1, 0)],
-  ["=ARCHGEOM.NO_SUCH_CALL()", () => call(() => engine().call("no_such_function", []) as number)],
+  [
+    "=ARCHGEOM.NO_SUCH_FUNCTION()",
+    () => call(() => engine().f64.call("no_such_function", []) as number),
+  ],
 ];
 
 for (const [formula, value] of cells) {
