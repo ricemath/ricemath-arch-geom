@@ -45,7 +45,7 @@ await test("absent bit fields and signed zero decode exactly", (): void => {
   assert.deepEqual(numbers(bits(-0)), [-0]);
   assert.throws(() => numbers("invalid"));
 });
-await test("every f64 wrapper member and fixture replays through Excel", async (): Promise<void> => {
+await test("every f64 member and fixture replays through Excel", async (): Promise<void> => {
   const rows = await results();
   const path = process.env.RICEMATH_ARCH_GEOM_WASM;
   assert.ok(path, "RICEMATH_ARCH_GEOM_WASM is not set");
@@ -85,9 +85,6 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   }
   assert.deepEqual(seen.sort(), (await fixtures()).sort());
   for (const name of module.functionNames)
-    assert.ok(
-      seen.some((key) => key.startsWith(`${name}\t`)),
-      `no replay: ${name}`,
-    );
+    assert.ok(seen.some((key) => key.startsWith(`${name}\t`)), `no replay: ${name}`);
   console.log("Excel replay:", seen.length, "f64 fixture rows with equal bits; 0 unbound rows");
 });
