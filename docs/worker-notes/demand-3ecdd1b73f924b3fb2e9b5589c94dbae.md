@@ -4,3 +4,4 @@ Keep metadata generated from JSDoc and validate the complete change with the pro
 Do not change the plan, fixtures, dependencies, gate or Git metadata.
 Focused Node tests fail on the missing implementation as intended; implementing the standard-library generator and validator next. External documentation cannot be read under the session network restriction and protected provenance scope.
 Implemented all five files and generated 32 functions; tests exposed an unchecked DefaultSettings URL, now validated alongside resource URLs. Build succeeds and reports missing wasm explicitly; next run strict lint and the complete gate.
+Strict TypeScript and ESLint passed; full gate is running. Added artifact checks and an Office-ready integration test using the real wasm bytes when available, covering registration and Excel error construction.

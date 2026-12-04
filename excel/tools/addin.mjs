@@ -50,7 +50,7 @@ function metadata() {
         .filter(Boolean)
         .map((p) => {
           const [name, type] = p.split(":").map((v) => v.trim());
-          const text = new RegExp(`@param\\s+${name}([^@]*)`).exec(doc)?.[1].trim();
+          const text = new RegExp(`@param\\s+${name}\\b([^@]*)`).exec(doc)?.[1].trim();
           if (!text) fail(`${id}: missing @param ${name} text`);
           return { name, description: text, ...shape(type) };
         });
@@ -69,7 +69,8 @@ function functionsJson(check) {
     if (actual !== text) {
       const expected = text.split("\n"),
         old = actual.split("\n");
-      const line = expected.findIndex((v, i) => v !== old[i]);
+      const difference = expected.findIndex((v, i) => v !== old[i]);
+      const line = difference < 0 ? expected.length : difference;
       const id = [
         ...expected
           .slice(0, line + 1)
