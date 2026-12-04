@@ -87,11 +87,57 @@ static size_t rm_vector(const mxArray *arg, int single)
     return n;
 }
 
+static const void *rm_data(const mxArray *arg, int single)
+{
+    static const double zero64 = 0.0;
+    static const float zero32 = 0.0F;
+    const void *zero = single ? (const void *)&zero32 : (const void *)&zero64;
+    return mxGetNumberOfElements(arg) != 0U ? mxGetData(arg) : zero;
+}
+
+static void rm_holes_plan(rm_job *job, const mxArray *holes)
+{
+    const size_t n = mxGetNumberOfElements(holes);
+    if (!mxIsCell(holes) || n > 64U ||
+        (n != 0U && (mxGetNumberOfDimensions(holes) != 2U ||
+                    (mxGetM(holes) != 1U && mxGetN(holes) != 1U)))) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "holes must be a cell vector of at most 64 rings");
+    }
+    for (size_t k = 0; k < n; k++) {
+        const mxArray *ring = mxGetCell(holes, (mwIndex)k);
+        if (ring == NULL) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "missing hole ring");
+            return;
+        }
+        const size_t len = rm_vector(ring, job->single);
+        if (len % 2U != 0U) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "hole coordinates must be pairs");
+        }
+        job->hole_lens[k] = len / 2U;
+        job->holes64[k] = rm_data(ring, 0);
+        job->holes32[k] = rm_data(ring, 1);
+    }
+    job->lengths[1] = n;
+    job->data[1] = job->single ? (const void *)job->holes32 : (const void *)job->holes64;
+    job->data[2] = job->hole_lens;
+}
+
+static void rm_shape_arg(rm_job *job, const mxArray *arg, size_t k)
+{
+    const size_t n = rm_vector(arg, job->single);
+    const int slice = k == 0U || (job->shape == 5 && k == 1U);
+    const size_t prism_len = k == 0U ? 6U : 3U;
+    if ((!slice && n != 1U) || (job->shape != 4 && k == 0U && n % 2U != 0U) ||
+        (job->shape == 5 && n != prism_len)) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
+    }
+    job->lengths[k] = n;
+    job->data[k] = rm_data(arg, job->single);
+}
+
 static void rm_shape_plan(rm_job *job, const mxArray *const *args, const rm_mex_entry *entry)
 {
     static const mwSize dims[2] = {1, 1};
-    static const double zero64 = 0.0;
-    static const float zero32 = 0.0F;
     job->single = mxIsSingle(args[0]);
     job->shape = entry->shape;
     job->nargs = entry->nargs;
@@ -100,17 +146,10 @@ static void rm_shape_plan(rm_job *job, const mxArray *const *args, const rm_mex_
     job->dims = dims;
     for (size_t k = 0; k < entry->nargs; k++) {
         if (entry->shape == 3 && k == 1U) {
-            continue;
+            rm_holes_plan(job, args[k]);
+        } else {
+            rm_shape_arg(job, args[k], k);
         }
-        const size_t n = rm_vector(args[k], job->single);
-        const int slice = k == 0U || (entry->shape == 5 && k == 1U);
-        if ((!slice && n != 1U) || (entry->shape != 4 && k == 0U && n % 2U != 0U) ||
-            (entry->shape == 5 && n != (k == 0U ? 6U : 3U))) {
-            mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
-        }
-        job->lengths[k] = n;
-        job->data[k] = n != 0U ? mxGetData(args[k]) :
-                        (job->single ? (const void *)&zero32 : (const void *)&zero64);
     }
     if (entry->shape == 4) {
         const double columns = mxGetScalar(args[1]);
@@ -118,32 +157,6 @@ static void rm_shape_plan(rm_job *job, const mxArray *const *args, const rm_mex_
             floor(columns) != columns) {
             mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "columns must be an integer count");
         }
-    }
-    if (entry->shape == 3) {
-        const mxArray *holes = args[1];
-        const size_t n = mxGetNumberOfElements(holes);
-        if (!mxIsCell(holes) || n > 64U ||
-            (n != 0U && (mxGetNumberOfDimensions(holes) != 2U ||
-                        (mxGetM(holes) != 1U && mxGetN(holes) != 1U)))) {
-            mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "holes must be a cell vector of at most 64 rings");
-        }
-        for (size_t k = 0; k < n; k++) {
-            const mxArray *ring = mxGetCell(holes, (mwIndex)k);
-            if (ring == NULL) {
-                mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "missing hole ring");
-                return;
-            }
-            const size_t len = rm_vector(ring, job->single);
-            if (len % 2U != 0U) {
-                mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "hole coordinates must be pairs");
-            }
-            job->hole_lens[k] = len / 2U;
-            job->holes64[k] = len != 0U ? mxGetData(ring) : &zero64;
-            job->holes32[k] = len != 0U ? mxGetData(ring) : &zero32;
-        }
-        job->lengths[1] = n;
-        job->data[1] = job->single ? (const void *)job->holes32 : (const void *)job->holes64;
-        job->data[2] = job->hole_lens;
     }
 }
 
