@@ -1,3 +1,6 @@
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
 #include <stddef.h>
 #include <stdint.h>
 /* Given the XLL, verify registration, C result bits and invalid-input mapping. */
@@ -5,6 +8,9 @@
 #include "ricemath_archgeom.h"
 #include <stdio.h>
 #include <string.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
 
 typedef struct { const char *proc; const char *id; const char *types; unsigned seen; } Row;
 #define UDF(name, id, shape, help) {"xll_" #name, "ARCHGEOM." #id, TYPES_##shape, 0},
