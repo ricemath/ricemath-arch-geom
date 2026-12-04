@@ -118,7 +118,8 @@ def thunk(
     if name in STRUCT_INPUTS:
         start, itype = STRUCT_INPUTS[name]
         count = len(structs[itype])
-        setup = f"    const {itype}{suffix} input = {{{', '.join(values[start : start + count])}}};\n"
+        members = ", ".join(values[start : start + count])
+        setup = f"    const {itype}{suffix} input = {{{members}}};\n"
         values[start : start + count] = ["&input"]
     if name in SHAPES:
         values[0] = f"(const {ctype} *)in[0]"
