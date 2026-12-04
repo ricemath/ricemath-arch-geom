@@ -42,6 +42,20 @@ end
 %! end
 
 %!test
+%! % Native Rust C ABI run (f64 and f32): sloped plane 31.5, grid -0.5, prism 10.
+%! % Given signed nonuniform heights, preserve datum and both plane gradients.
+%! for precision = {'double', 'single'}
+%!     cls = precision{1};
+%!     f = @(x) cast(x, cls);
+%!     v = f([0, 0, 4, 0, 4, 3, 0, 3]);
+%!     check_bits(ricemath.archgeom.polygon_volume_under_plane(v, f(2), f(0.5), f(-0.25)), 31.5, cls);
+%!     check_bits(ricemath.archgeom.grid_volume(f([1, 2, 4, 3, 5, 8]), f(3), f(0.5), f(2), f(4)), -0.5, cls);
+%!     check_bits(ricemath.archgeom.truncated_prism_volume(f([0; 0; 4; 0; 0; 3]), f([-1; 2; 4])), 10, cls);
+%!     p = ricemath.archgeom.polygon_props(f([0, 3, 4, 3, 4, 0, 0, 0]));
+%!     check_bits([p.area, p.signed_area, p.perimeter, p.cx, p.cy], [12, -12, 14, 2, 1.5], cls);
+%! end
+
+%!test
 %! v = [0, 0, 4, 0, 4, 3, 0, 3];
 %! check_error(@() ricemath.archgeom.polygon_props([0, 0, 1]), 'size');
 %! check_error(@() ricemath.archgeom.polygon_volume_under_plane([0, 0, 1], 2, 0, 0), 'size');
