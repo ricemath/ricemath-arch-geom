@@ -49,6 +49,11 @@ function equal = replay_record(name, precision, fields)
             field = err.field;
         end
     end
+    if isstruct(result) && isfield(result, 'all_ok')
+        all_ok = result.all_ok;
+        result = rmfield(result, 'all_ok');
+        assert(all_ok == all(cell2mat(struct2cell(result))), 'all_ok differs');
+    end
     if isstruct(result)
         result = cell2mat(struct2cell(result));
     end
