@@ -44,7 +44,9 @@ function requireBinding(name: string, exports: object): void {
   assert.equal(typeof Reflect.get(exports, name), "function", `missing custom function: ${name}`);
 }
 await test("missing wrapper binding names its member", (): void => {
-  assert.throws(() => requireBinding("arcFromChordRise", {}), /arcFromChordRise/);
+  assert.throws(() => {
+    requireBinding("arcFromChordRise", {});
+  }, /arcFromChordRise/);
   assert.deepEqual(numbers("-"), []);
 });
 await test("every f64 wrapper member and fixture replays through Excel", async (): Promise<void> => {
@@ -66,7 +68,7 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   const covered = new Set<string>();
   for (const row of rows) {
     const [, , id, label, args, expected, status, field] = row;
-    assert.ok(args && expected && status && field);
+    assert.ok(args && expected && status && field && label);
     const name = module.functionNames[Number(id)];
     assert.ok(name);
     const fn = Reflect.get(bindings, member(name)) as (...args: unknown[]) => unknown;
@@ -99,5 +101,7 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   assert.deepEqual(seen.sort(), (await fixtures()).sort());
   for (const name of Object.keys(module.f64).filter((name) => name !== "call"))
     assert.ok(covered.has(name), `no replay: ${name}`);
-  console.log(`Excel replay: ${seen.length} f64 fixture rows with equal bits; 0 unbound rows`);
+  console.log(
+    `Excel replay: ${String(seen.length)} f64 fixture rows with equal bits; 0 unbound rows`,
+  );
 });

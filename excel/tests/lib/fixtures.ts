@@ -31,7 +31,7 @@ export async function fixtures(): Promise<string[]> {
       .filter((line) => !line.startsWith("#") && !line.startsWith("function\t"))
       .map((line) => {
         const c = line.split("\t");
-        return `${c[0]}\t${c[2]}`;
+        return `${String(c[0])}\t${String(c[2])}`;
       }),
   );
 }
@@ -40,7 +40,7 @@ export async function results(): Promise<string[][]> {
   assert.ok(path, "RICEMATH_ARCH_GEOM_RESULTS is not set");
   const lines = (await readFile(path, "utf8")).trim().split("\n");
   const rows = lines.filter((line) => line.startsWith("R\t")).map((line) => line.split("\t"));
-  assert.equal(lines.at(-1), `END ${rows.length}`);
+  assert.equal(lines.at(-1), `END ${String(rows.length)}`);
   for (const row of rows) assert.equal(row.length, 8);
   return rows.filter((row) => row[1] === "f64");
 }
