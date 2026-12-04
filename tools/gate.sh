@@ -55,6 +55,53 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 }
 JS_WORKFLOW
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY_RELEASE'
+import json
+import pathlib
+import re
+import sys
+
+
+def check_release():
+    """Validate the seed's scalar CFF fields without a YAML dependency."""
+    citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+    fields = {}
+    for line in citation.splitlines():
+        match = re.match(r"^(\s*)([\w-]+):\s*(.*?)\s*$", line)
+        if not match:
+            continue
+        indent, key, value = match.groups()
+        if key in {"orcid", "doi", "date-released"} and value != '""':
+            raise ValueError(f"CITATION.cff {key} must be absent or an empty string")
+        if not indent and key in {"cff-version", "title", "license"}:
+            if key in fields:
+                raise ValueError(f"duplicate CITATION.cff {key}")
+            fields[key] = json.loads(value) if value.startswith('"') else value
+    if fields.get("cff-version") != "1.2.0":
+        raise ValueError("CITATION.cff cff-version must be 1.2.0")
+    if not fields.get("title") or zenodo.get("title") != fields["title"]:
+        raise ValueError("release titles must be present and equal")
+    if any(value != "MIT OR Apache-2.0" for value in
+           (fields.get("license"), zenodo.get("license"))):
+        raise ValueError("release licenses must be MIT OR Apache-2.0")
+    if any(zenodo.get(key) != "" for key in ("doi", "publication_date")):
+        raise ValueError("Zenodo doi and publication_date must be empty strings")
+    creators = zenodo.get("creators")
+    if not isinstance(creators, list) or not creators:
+        raise ValueError("Zenodo creators must be a nonempty list")
+    if any(not isinstance(creator, dict) or creator.get("orcid") != ""
+           for creator in creators):
+        raise ValueError("each Zenodo creator orcid must be an empty string")
+
+
+try:
+    check_release()
+except (OSError, ValueError, TypeError, AttributeError) as error:
+    sys.exit(f"gate: ERROR: release files: {error}")
+PY_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
