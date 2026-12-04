@@ -31,7 +31,10 @@ AREA_NAMES = ("a1", "a2", "am", "plan_area")
 SHAPES = {
     "polygon_props": (["vertices"], "rm_archgeom_polygon_props_result"),
     "polygon_volume_under_plane": (["vertices", "z0", "gx", "gy"], "double"),
-    "polygon_with_holes_props": (["outer", "holes"], "rm_archgeom_polygon_props_result"),
+    "polygon_with_holes_props": (
+        ["outer", "holes"],
+        "rm_archgeom_polygon_props_result",
+    ),
     "grid_volume": (["heights", "columns", "dx", "dy", "datum"], "double"),
     "truncated_prism_volume": (["vertices", "heights"], "double"),
 }
@@ -98,7 +101,11 @@ def unit_of(name: str) -> str:
 
 
 def thunk(
-    func: dict[str, object], inputs: list[str], out_type: str, structs: Structs, bits: int
+    func: dict[str, object],
+    inputs: list[str],
+    out_type: str,
+    structs: Structs,
+    bits: int,
 ) -> str:
     """Return the C thunk of one function, for 64 (double) or 32 (float) bits."""
     ctype = "double" if bits == 64 else "float"
@@ -109,15 +116,20 @@ def thunk(
     if name in STRUCT_INPUTS:
         start, itype = STRUCT_INPUTS[name]
         count = len(structs[itype])
-        setup = f"    const {itype}{suffix} input = {{{', '.join(values[start:start + count])}}};\n"
-        values[start:start + count] = ["&input"]
+        setup = f"    const {itype}{suffix} input = {{{', '.join(values[start : start + count])}}};\n"
+        values[start : start + count] = ["&input"]
     if name in SHAPES:
         values[0] = f"(const {ctype} *)in[0]"
         if name in ("polygon_props", "polygon_volume_under_plane"):
             values.insert(1, "len[0] / 2U")
         elif name == "polygon_with_holes_props":
-            values = [values[0], "len[0] / 2U", f"(const {ctype} *const *)in[1]",
-                      "(const size_t *)in[2]", "len[1]"]
+            values = [
+                values[0],
+                "len[0] / 2U",
+                f"(const {ctype} *const *)in[1]",
+                "(const size_t *)in[2]",
+                "len[1]",
+            ]
         elif name == "grid_volume":
             values[1] = f"(size_t){values[1]}"
             values.insert(1, "len[0]")
@@ -125,7 +137,8 @@ def thunk(
             values[1] = f"(const {ctype} *)in[1]"
     args = "".join(f"{value}, " for value in values)
     head = (
-        f"static int32_t rm_mex_{name}_{bits}(const void *const *in, const size_t *len, {ctype} *out,\n"
+        f"static int32_t rm_mex_{name}_{bits}(const void *const *in, const size_t *len,\n"
+        f"    {ctype} *out, "
         f"    rm_archgeom_error_detail *detail)\n{{\n"
     )
     head += setup + "    (void)len;\n"
@@ -173,14 +186,17 @@ def build_table(structs: Structs, bound: Bound) -> str:
         name = func["name"]
         if fields is not None:
             names = ", ".join(f'"{fname}"' for _, fname in fields)
-            lines.append(f"static const char *const rm_mex_fields_{name}[] = {{{names}}};")
+            lines.append(
+                f"static const char *const rm_mex_fields_{name}[] = {{{names}}};"
+            )
         lines.append(thunk(func, inputs, out_type, structs, 64))
         lines.append(thunk(func, inputs, out_type, structs, 32))
         nout = len(fields) if fields is not None else 1
         fref = f"rm_mex_fields_{name}" if fields is not None else "NULL"
         flag = 1 if fields is not None else 0
+        shape = list(SHAPES).index(name) + 1 if name in SHAPES else 0
         rows.append(
-            f'    {{"{name}", {len(inputs)}, {nout}, {flag}, {list(SHAPES).index(name) + 1 if name in SHAPES else 0}, {fref}, '
+            f'    {{"{name}", {len(inputs)}, {nout}, {flag}, {shape}, {fref}, '
             f"rm_mex_{name}_64, rm_mex_{name}_32}},"
         )
     lines.append("static const rm_mex_entry rm_mex_table[] = {")
@@ -207,10 +223,16 @@ def build_wrapper(
         "%   Inputs: real arrays; scalars broadcast; a single input gives a single result.",
     ]
     if name in SHAPES:
-        lines[-1] = "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
-        lines.append("%   Slice calls return one result; other numeric inputs must be scalars.")
+        lines[-1] = (
+            "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
+        )
+        lines.append(
+            "%   Slice calls return one result; other numeric inputs must be scalars."
+        )
         if name == "polygon_with_holes_props":
-            lines.append("%   holes is a cell vector of coordinate vectors (empty allowed, at most 64).")
+            lines.append(
+                "%   holes is a cell vector of coordinate vectors (0 to 64 rings)."
+            )
         if name == "truncated_prism_volume":
             lines.append("%   vertices has six numbers; heights has three numbers.")
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
@@ -262,7 +284,9 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
             _, itype = STRUCT_INPUTS[func["name"]]
             params = func["params"].replace(f"const {itype} *", "")
             pname = "limits" if func["name"] == "stair_check" else "overhang"
-            params = params.replace(pname, ", ".join(f"double {f}" for _, f in structs[itype]))
+            params = params.replace(
+                pname, ", ".join(f"double {f}" for _, f in structs[itype])
+            )
             split = split_params(params)
         if split is None or not func["f32"]:
             skipped.append(func["name"])
@@ -272,7 +296,9 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
     files[WRAP / "version.m"] = version_wrapper()
     for func, inputs, out_type in bound:
-        files[WRAP / f"{func['name']}.m"] = build_wrapper(structs, func, inputs, out_type)
+        files[WRAP / f"{func['name']}.m"] = build_wrapper(
+            structs, func, inputs, out_type
+        )
     return files, [b[0]["name"] for b in bound], skipped
 
 
@@ -285,7 +311,11 @@ def check(files: dict[Path, str]) -> int:
             faults += 1
             name = str(path.relative_to(ROOT))
             diff = difflib.unified_diff(
-                old.splitlines(), text.splitlines(), name, name + " (generated)", lineterm=""
+                old.splitlines(),
+                text.splitlines(),
+                name,
+                name + " (generated)",
+                lineterm="",
             )
             print("\n".join(diff))
     for path in sorted(WRAP.glob("*.m")) if WRAP.exists() else []:
