@@ -45,7 +45,7 @@ static int text(XLOPER12 *operand, XCHAR *buffer, const char *ascii) {
     operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
 static int register_one(const Registration *row, XLOPER12 *module) {
-    XLOPER12 values[9] = {{0}}; XCHAR strings[9][256] = {{0}};
+    XLOPER12 values[9] = {0}; XCHAR strings[9][256] = {{0}};
     const char *metadata[] = {row->proc, row->types, row->name, "", "", "ricemath archgeom", "", "", row->help};
     XLOPER12 *args[10] = {module}; XLOPER12 registered = {0};
     for (size_t i = 0; i < 9; ++i) {
