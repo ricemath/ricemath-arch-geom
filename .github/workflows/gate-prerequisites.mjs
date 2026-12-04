@@ -145,3 +145,23 @@ test("XLL replay includes the aggregate flag for successful check results", () =
     record(17, `${one},${one},${one}`), record(17, `${zero},${one},${zero}`), ...unchanged,
   ].join("\n") + "\n");
 }));
+
+for (const [name, values] of [
+  ["missing individual flag", "3ff0000000000000"],
+  ["non-boolean individual flag", "3ff0000000000000,4000000000000000"],
+]) {
+  test(`XLL replay rejects ${name}`, () => sandbox((dir) => {
+    const source = gate.match(/node --input-type=module - target\/xll\/fixture_results.tsv <<\x27JS_XLL_RESULTS\x27\n([\s\S]*?)\nJS_XLL_RESULTS/);
+    assert.ok(source);
+    const path = join(dir, "results.tsv");
+    const input = `R\tf64\t17\tsynthetic\t-\t${values}\t0\t-\nEND 1\n`;
+    writeFileSync(path, input);
+    const result = spawnSync(process.execPath, ["--input-type=module", "-", path], {
+      input: source[1], encoding: "utf8", timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /unexpected native stair\/ramp check result shape/);
+    assert.equal(readFileSync(path, "utf8"), input);
+  }));
+}
