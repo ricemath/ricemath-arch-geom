@@ -18,10 +18,11 @@ function test_replay()
         name = names{id};
         seen(precision, id) = true;
         counts(precision) = counts(precision) + 1;
-        if ~replay_record(name, precision, fields)
+        [equal, actual] = replay_record(name, precision, fields);
+        if ~equal
             differences = differences + 1;
             if differences <= 10
-                fprintf(2, 'replay difference: line %d, function %s\n', line, name);
+                fprintf(2, 'replay difference: line %d, function %s: %s\n', line, name, actual);
             end
         end
     end
@@ -32,7 +33,7 @@ function test_replay()
     assert(differences == 0, 'native fixture replay differs');
 end
 
-function equal = replay_record(name, precision, fields)
+function [equal, actual] = replay_record(name, precision, fields)
 %REPLAY_RECORD  Compare statuses, all result bits, and the core detail field.
     values = unpack_bits(fields{5});
     if precision == 2
@@ -57,6 +58,8 @@ function equal = replay_record(name, precision, fields)
     if isstruct(result)
         result = cell2mat(struct2cell(result));
     end
+    actual = sprintf('expected %s/%s/%s; got %d/%s/%s', ...
+                     fields{7}, fields{8}, fields{6}, status, field, pack_bits(result));
     equal = status == str2double(fields{7}) && strcmp(field, fields{8}) && ...
             strcmp(pack_bits(result), fields{6});
 end
