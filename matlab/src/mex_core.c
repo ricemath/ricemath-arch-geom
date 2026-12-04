@@ -94,8 +94,8 @@ static int rm_same_dims(const mxArray *arg, const rm_job *job)
 
 static int rm_vector_shape(const mxArray *arg)
 {
-    const mwSize rows = mxGetM(arg);
-    const mwSize columns = mxGetN(arg);
+    const size_t rows = mxGetM(arg);
+    const size_t columns = mxGetN(arg);
     return mxGetNumberOfDimensions(arg) == 2U &&
            (rows == 1U || columns == 1U || (rows == 0U && columns == 0U));
 }
