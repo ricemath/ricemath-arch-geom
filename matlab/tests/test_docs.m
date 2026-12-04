@@ -5,8 +5,8 @@ function test_docs()
 end
 
 %!function check_lines(actual, expected, label)
-%! a = strsplit(actual, '\n');
-%! e = strsplit(expected, '\n');
+%! a = strsplit(actual, '\n', 'collapsedelimiters', false);
+%! e = strsplit(expected, '\n', 'collapsedelimiters', false);
 %! for i = 1:max(numel(a), numel(e))
 %!     assert(i <= numel(a) && i <= numel(e), '%s line %d missing', label, i);
 %!     assert(strcmp(a{i}, e{i}), '%s line %d differs: expected "%s", got "%s"', ...
