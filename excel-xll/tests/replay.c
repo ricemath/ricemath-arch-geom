@@ -1,5 +1,6 @@
 /* Given native R/END records, compare every f64 UDF result and require coverage. */
 #include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
 #include <libloaderapi.h>
 #include <stdio.h>
 #include <stdint.h>
