@@ -4,3 +4,4 @@ Write replay checks first, then add shape helpers and registrations; run the dec
 Keep generated fixtures, core code and gate unchanged; record validation and remaining limits here.
 Read existing ABI, registration and native R/END format; gate compiles harness.c alone, so replay.c will be included there. Windows compiler, Wine and both analyzers are available.
 - 2026-12-04T06:09:48Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-6951d431aee741dcbb59e9334bb4cf8a.md, excel-xll/tests/harness.c, excel-xll/tests/replay.c.
+Added the independent coverage test before implementation. Added all 28 table rows and typed shape helpers, including coercion, integer checks and structured output conversion; next complete replay dispatch and compile.
