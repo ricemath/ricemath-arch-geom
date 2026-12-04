@@ -78,6 +78,7 @@ static void test_udfs(HMODULE module) {
 #include "udf_list.h"
 #undef UDF
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     WCHAR path[1024];
@@ -90,6 +91,7 @@ int main(int argc, char **argv) {
     if (open != NULL) { check(open() == 1); }
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
     test_udfs(module);
+    failures += coverage(module);
     reject_registration = 1; if (open != NULL) { check(open() == 0); }
     Lifecycle close = NULL; address = GetProcAddress(module, "xlAutoClose");
     memcpy((void *)&close, (const void *)&address, sizeof close); check(close != NULL);
