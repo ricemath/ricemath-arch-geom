@@ -1,13 +1,7 @@
-import {
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  readdirSync,
-  writeFileSync,
-} from "node:fs";
+import * as fs from "node:fs";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+const { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } = fs;
 const root = resolve(import.meta.dirname, "../..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 const fail = (message) => {
@@ -82,6 +76,7 @@ function functionsJson(check) {
 // A deliberately small XML reader: no DTDs, external entities or processing instructions.
 function xmlTags(xml) {
   const clean = xml.replace(/<!--[\s\S]*?-->/g, "").replace(/^<\?xml[^?]*\?>/, "");
+  if (/&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(clean)) fail("invalid XML entity");
   const stack = [],
     tags = [];
   let roots = 0,
@@ -120,7 +115,7 @@ function checkManifest() {
     fail("manifest Version differs from package.json");
   const urls = new Map();
   for (const { name, attrs } of tags) {
-    if (attrs.DefaultValue?.startsWith("https://")) {
+    if (name === "bt:Url" || (name === "SourceLocation" && attrs.DefaultValue)) {
       const url = new URL(attrs.DefaultValue);
       const path = decodeURIComponent(url.pathname).slice(1);
       if (
@@ -150,20 +145,9 @@ function checkManifest() {
 function build(out) {
   checkManifest();
   functionsJson(true);
-  const result = spawnSync(
-    "tsc",
-    [
-      "-p",
-      resolve(root, "excel/tsconfig.json"),
-      "--noEmit",
-      "false",
-      "--rootDir",
-      root,
-      "--outDir",
-      out,
-    ],
-    { stdio: "inherit" },
-  );
+  const args = ["-p", resolve(root, "excel/tsconfig.json")];
+  args.push("--noEmit", "false", "--rootDir", root, "--outDir", out);
+  const result = spawnSync("tsc", args, { stdio: "inherit" });
   if (result.error || result.status !== 0) fail("tsc failed");
   for (const path of assets) {
     const target = resolve(out, path);
