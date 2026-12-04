@@ -47,7 +47,8 @@ type Row = (number | boolean)[][];
 const row = (value: Record<string, number | boolean>): Row => [Object.values(value)];
 function packed(values: number[][], count: number, name: string): number[] {
   const flat = values.flat();
-  if (flat.length !== count) throw new ArchGeomError(1, "invalid_input", name, `needs ${count} values`);
+  if (flat.length !== count)
+    throw new ArchGeomError(1, "invalid_input", name, `needs ${count} values`);
   return flat;
 }
 /** Circular arc from chord and rise.
@@ -80,7 +81,12 @@ export function polygonProps(vertices: number[][]): Row {
  * @param gx Finite x gradient ratio.
  * @param gy Finite y gradient ratio.
  * @returns Signed volume in cubic units. */
-export function polygonVolumeUnderPlane(vertices: number[][], z0: number, gx: number, gy: number): number {
+export function polygonVolumeUnderPlane(
+  vertices: number[][],
+  z0: number,
+  gx: number,
+  gy: number,
+): number {
   return call(() => engine().f64.polygonVolumeUnderPlane(z0, gx, gy, vertices.flat()));
 }
 /** Slopes of a curved ramp and its centreline length.
@@ -90,7 +96,12 @@ export function polygonVolumeUnderPlane(vertices: number[][], z0: number, gx: nu
  * @param centre_radius Positive finite centre radius length.
  * @param width Positive finite width length, less than twice centre_radius.
  * @returns Row: inner, centre, outer (ratios), centre_length (length). */
-export function curvedRampSlopes(rise: number, turn: number, centre_radius: number, width: number): Row {
+export function curvedRampSlopes(
+  rise: number,
+  turn: number,
+  centre_radius: number,
+  width: number,
+): Row {
   return call(() => row(engine().f64.curvedRampSlopes(rise, turn, centre_radius, width)));
 }
 /** Resultant of perpendicular running and cross slopes.
@@ -108,7 +119,12 @@ export function resultantSlope(running: number, cross: number): number {
  * @param max_run_rise Positive finite rise limit length; count at most 2^24.
  * @param landing Finite nonnegative landing length.
  * @returns Row: runs (count), run_rise, run_length, slope_length, total_length (lengths), angle (rad). */
-export function rampLayout(total_rise: number, max_slope: number, max_run_rise: number, landing: number): Row {
+export function rampLayout(
+  total_rise: number,
+  max_slope: number,
+  max_run_rise: number,
+  landing: number,
+): Row {
   return call(() => row(engine().f64.rampLayout(total_rise, max_slope, max_run_rise, landing)));
 }
 /** Compare a ramp with caller limits.
@@ -137,7 +153,12 @@ export function hipValley(rise: number, pitch_a: number, pitch_b: number): Row {
  * @param pitch_b Positive finite rise/run ratio.
  * @param corner Finite interior angle in (0, pi) radians.
  * @returns Row: plan_length, length (lengths), pitch (ratio), plan_angle, dihedral (radians). */
-export function hipValleyAtCorner(rise: number, pitch_a: number, pitch_b: number, corner: number): Row {
+export function hipValleyAtCorner(
+  rise: number,
+  pitch_a: number,
+  pitch_b: number,
+  corner: number,
+): Row {
   return call(() => row(engine().f64.hipValleyAtCorner(rise, pitch_a, pitch_b, corner)));
 }
 /** Sloped surface area from plan area.
@@ -172,7 +193,12 @@ export function shadowAngles(altitude: number, azimuth: number, wall_azimuth: nu
  * @param height Positive finite height length.
  * @param vertical_angle Finite profile angle in [0, pi/2) radians.
  * @returns Unitless shaded fraction in [0, 1]. */
-export function overhangShade(projection: number, gap: number, height: number, vertical_angle: number): number {
+export function overhangShade(
+  projection: number,
+  gap: number,
+  height: number,
+  vertical_angle: number,
+): number {
   return call(() => engine().f64.overhangShade(projection, gap, height, vertical_angle));
 }
 /** Projection needed for a shaded height fraction.
@@ -182,7 +208,12 @@ export function overhangShade(projection: number, gap: number, height: number, v
  * @param vertical_angle Finite profile angle in (0, pi/2) radians.
  * @param fraction Finite unitless fraction in [0, 1].
  * @returns Projection length. */
-export function overhangProjection(gap: number, height: number, vertical_angle: number, fraction: number): number {
+export function overhangProjection(
+  gap: number,
+  height: number,
+  vertical_angle: number,
+  fraction: number,
+): number {
   return call(() => engine().f64.overhangProjection(gap, height, vertical_angle, fraction));
 }
 /** Window width fraction shaded by an infinite fin.
@@ -192,7 +223,12 @@ export function overhangProjection(gap: number, height: number, vertical_angle: 
  * @param width Positive finite width length.
  * @param horizontal_angle Finite angle in (-pi/2, pi/2) radians.
  * @returns Unitless shaded fraction in [0, 1]. */
-export function finShade(projection: number, gap: number, width: number, horizontal_angle: number): number {
+export function finShade(
+  projection: number,
+  gap: number,
+  width: number,
+  horizontal_angle: number,
+): number {
   return call(() => engine().f64.finShade(projection, gap, width, horizontal_angle));
 }
 /** Straight flight with equal risers.
@@ -211,8 +247,15 @@ export function stairLayout(total_rise: number, max_riser: number, tread: number
  * @param turn Positive finite turn in radians.
  * @param walkline_radius Positive finite walkline radius length.
  * @returns Row: risers (count), riser (length), treads (count), tread_angle (rad), walkline_tread (length), walkline_angle (rad), rise_per_turn (length). */
-export function spiralStairLayout(total_rise: number, max_riser: number, turn: number, walkline_radius: number): Row {
-  return call(() => row(engine().f64.spiralStairLayout(total_rise, max_riser, turn, walkline_radius)));
+export function spiralStairLayout(
+  total_rise: number,
+  max_riser: number,
+  turn: number,
+  walkline_radius: number,
+): Row {
+  return call(() =>
+    row(engine().f64.spiralStairLayout(total_rise, max_riser, turn, walkline_radius)),
+  );
 }
 /** Volume from end and middle cross sections.
  * @customfunction PRISMOIDAL_VOLUME
@@ -258,4 +301,110 @@ export function coneFrustumVolume(r1: number, r2: number, height: number): numbe
  * @returns Volume in cubic units. */
 export function sphericalCapVolume(radius: number, height: number): number {
   return call(() => engine().f64.sphericalCapVolume(radius, height));
+}
+/** Compare stair dimensions with caller limits.
+ * @customfunction STAIR_CHECK
+ * @param riser Positive finite riser length.
+ * @param tread Positive finite tread length.
+ * @param limits Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max.
+ * @returns Row: riser_ok, tread_ok, step_sum_ok (booleans). */
+export function stairCheck(riser: number, tread: number, limits: number[][]): Row {
+  return call(() =>
+    row(
+      engine().f64.stairCheck(
+        riser,
+        tread,
+        ...(packed(limits, 6, "limits") as [number, number, number, number, number, number]),
+      ),
+    ),
+  );
+}
+/** Polygon properties with disjoint holes; containment is not checked.
+ * @customfunction POLYGON_WITH_HOLES_PROPS
+ * @param outer Finite coordinate pairs in length units, one vertex per row; at least three, nonzero area.
+ * @param holes One hole per row of flat x,y pairs; each has at least three finite vertices and nonzero area; net area positive.
+ * @returns Row: area, signed_area (squared units), perimeter, cx, cy (lengths). */
+export function polygonWithHolesProps(outer: number[][], holes: number[][]): Row {
+  return call(() =>
+    row(
+      engine().f64.polygonWithHolesProps([
+        outer.flat().length / 2,
+        ...outer.flat(),
+        ...holes.flatMap((ring) => [ring.length / 2, ...ring]),
+      ]),
+    ),
+  );
+}
+/** Window area fraction shaded by a finite horizontal overhang.
+ * @customfunction FINITE_OVERHANG_SHADE
+ * @param overhang Four finite lengths: projection > 0, gap >= 0, left >= 0, right >= 0; row by row.
+ * @param width Positive finite window width length.
+ * @param height Positive finite window height length.
+ * @param vertical_angle Finite profile angle in [0, pi/2) radians.
+ * @param horizontal_angle Finite angle in (-pi/2, pi/2) radians.
+ * @returns Unitless shaded fraction in [0, 1]. */
+export function finiteOverhangShade(
+  overhang: number[][],
+  width: number,
+  height: number,
+  vertical_angle: number,
+  horizontal_angle: number,
+): number {
+  return call(() =>
+    engine().f64.finiteOverhangShade(
+      ...(packed(overhang, 4, "overhang") as [number, number, number, number]),
+      width,
+      height,
+      vertical_angle,
+      horizontal_angle,
+    ),
+  );
+}
+/** Signed volume between a bilinear grid and a level datum.
+ * @customfunction GRID_VOLUME
+ * @param heights Finite heights in length units, row by row; at least two rows and columns.
+ * @param columns Finite whole column count in [2, 4294967295]; divides the height count.
+ * @param dx Positive finite spacing along rows, in length units.
+ * @param dy Positive finite spacing between rows, in length units.
+ * @param datum Finite datum height in length units.
+ * @returns Signed volume in cubic units. */
+export function gridVolume(
+  heights: number[][],
+  columns: number,
+  dx: number,
+  dy: number,
+  datum: number,
+): number {
+  return call(() => {
+    if (!Number.isInteger(columns) || columns < 2 || columns > 4294967295)
+      throw new ArchGeomError(
+        1,
+        "invalid_input",
+        "columns",
+        "must be a whole u32 count at least 2",
+      );
+    return engine().f64.gridVolume(columns, dx, dy, datum, heights.flat());
+  });
+}
+/** Signed volume under a triangle with vertex heights.
+ * @customfunction TRUNCATED_PRISM_VOLUME
+ * @param vertices Three finite x,y coordinate pairs in length units; nonzero triangle area.
+ * @param heights Three finite vertex heights in length units, row by row.
+ * @returns Signed volume in cubic units. */
+export function truncatedPrismVolume(vertices: number[][], heights: number[][]): number {
+  return call(() =>
+    engine().f64.truncatedPrismVolume(
+      ...([...packed(vertices, 6, "vertices"), ...packed(heights, 3, "heights")] as [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ]),
+    ),
+  );
 }
