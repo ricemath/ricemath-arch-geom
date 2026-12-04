@@ -18,7 +18,7 @@ end
 %!endfunction
 
 %!test
-%! % Expected values from one native Rust run of these functions in f64 and f32.
+%! % Expected values from one native Rust run through the C ABI in f64 and f32.
 %! % All values below are exactly representable; num2hex compares every result bit.
 %! for precision = {'double', 'single'}
 %!     cls = precision{1};
