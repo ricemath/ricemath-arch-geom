@@ -1,0 +1,107 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
+const tools = [
+  "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
+  "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric",
+  "mkoctfile", "nm", "node", "octave", "perl", "perlcritic", "perltidy",
+  "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
+  "x86_64-w64-mingw32-gcc",
+];
+const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
+
+function sandbox(run) {
+  const dir = mkdtempSync(join(tmpdir(), "archgeom-gate-"));
+  try {
+    return run(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function prerequisiteFailure({ missingTool, missingTarget, rustupFails, missingModule, missingComponent }) {
+  sandbox((dir) => {
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    mkdirSync(join(dir, "tools"));
+    copyFileSync(join(root, "tools/gate.sh"), join(dir, "tools/gate.sh"));
+    copyFileSync("/usr/bin/dirname", join(bin, "dirname"));
+    for (const tool of tools) {
+      if (tool === missingTool) continue;
+      let body = "exit 0\n";
+      if (tool === "cargo") {
+        body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != "${missingComponent ?? "none"}" ]]\n  exit $?\nfi\necho "unexpected cargo invocation" >&2\nexit 73\n`;
+      } else if (tool === "rustup") {
+        body = rustupFails ? "exit 9\n" : `printf "%s\\n" ${targets.filter((target) => target !== missingTarget).join(" ")}\n`;
+      } else if (tool === "perl" && missingModule?.startsWith("Perl")) {
+        body = `[[ "$1" != "-M${missingModule.slice(5)}" ]]\n`;
+      } else if (tool === "python3" && missingModule === "Python pytest") {
+        body = "exit 1\n";
+      }
+      const path = join(bin, tool);
+      writeFileSync(path, `#!/bin/bash\n${body}`);
+      chmodSync(path, 0o755);
+    }
+    const result = spawnSync("/bin/bash", ["tools/gate.sh"], {
+      cwd: dir,
+      env: { HOME: dir, PATH: bin },
+      encoding: "utf8",
+      timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    const message = missingTool ? `required tool ${missingTool} is not installed`
+      : missingTarget ? `required Rust target ${missingTarget} is not installed (rustup target add ${missingTarget})`
+      : rustupFails ? "cannot list installed Rust targets"
+      : missingModule ? `required ${missingModule.startsWith("Perl") ? "Perl" : "Python"} module ${missingModule.split(" ")[1]} is missing`
+      : `required Rust component ${missingComponent === "fmt" ? "rustfmt" : "clippy"} is not installed`;
+    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+  });
+}
+
+for (const missingTool of tools) {
+  test(`missing tool ${missingTool} fails before cargo`, () => prerequisiteFailure({ missingTool }));
+}
+for (const missingTarget of targets) {
+  test(`missing target ${missingTarget} fails before cargo`, () => prerequisiteFailure({ missingTarget }));
+}
+test("rustup failure is reported", () => prerequisiteFailure({ rustupFails: true }));
+for (const missingModule of ["Perl FFI::Platypus", "Perl Test2::V0", "Python pytest"]) {
+  test(`missing ${missingModule} is reported`, () => prerequisiteFailure({ missingModule }));
+}
+for (const missingComponent of ["fmt", "clippy"]) {
+  test(`missing cargo ${missingComponent} is reported`, () => prerequisiteFailure({ missingComponent }));
+}
+
+for (const [name, workflow, status] of [
+  ["absent workflow folder", null, 0],
+  ["empty workflow folder", "", 0],
+  ["unpinned action", "steps:\n  - uses: actions/checkout@v4\n", 1],
+  ["pinned action", `steps:\n  - uses: actions/checkout@${"a".repeat(40)} # v4\n`, 0],
+  ["missing tag comment", `steps:\n  - uses: actions/checkout@${"a".repeat(40)}\n`, 1],
+  ["short hash", `steps:\n  - uses: actions/checkout@${"a".repeat(39)} # v4\n`, 1],
+  ["nested action path", `steps:\n  - uses: owner/repo/path@${"B".repeat(40)} # v1\n`, 0],
+]) {
+  test(`workflow pin check: ${name}`, () => sandbox((dir) => {
+    if (workflow !== null) {
+      mkdirSync(join(dir, ".github/workflows"), { recursive: true });
+      if (workflow) writeFileSync(join(dir, ".github/workflows/ci.yml"), workflow);
+    }
+    const source = gate.match(/node --input-type=module <<\x27JS_WORKFLOW\x27\n([\s\S]*?)\nJS_WORKFLOW/);
+    assert.ok(source, "gate contains the workflow pin check");
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", source[1]], {
+      cwd: dir, encoding: "utf8", timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status) assert.match(result.stderr, /gate: ERROR:.*ci.yml:2/);
+  }));
+}
