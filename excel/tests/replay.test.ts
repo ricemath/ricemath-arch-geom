@@ -40,9 +40,6 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       return a;
   }
 }
-function requireBinding(name: string, exports: object): void {
-  assert.equal(typeof Reflect.get(exports, name), "function", `missing custom function: ${name}`);
-}
 await test("every f64 wrapper member and fixture replays through Excel", async (): Promise<void> => {
   const rows = await results();
   const path = process.env.RICEMATH_ARCH_GEOM_WASM;
@@ -52,11 +49,13 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   setErrorFactory((code, message) => new Error(`${code} ${message}`));
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const name of Object.keys(module.f64).filter((name) => name !== "call")) {
-    requireBinding(name, bindings);
-    assert.match(
-      source,
-      new RegExp(`@customfunction ${name.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase()}\\b`),
+    assert.equal(
+      typeof Reflect.get(bindings, name),
+      "function",
+      `missing custom function: ${name}`,
     );
+    const id = name.replace(/[A-Z]/g, (c) => `_${c}`).toUpperCase();
+    assert.ok(source.includes(`@customfunction ${id}\n`), id);
   }
   const seen: string[] = [];
   for (const row of rows) {
@@ -70,19 +69,10 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
     if (Number(status) === 0) {
       const value = invoke();
       const flat = (Array.isArray(value) ? value.flat() : [value]) as (number | boolean)[];
-      assert.deepEqual(
-        flat.map((v) => bits(Number(v))),
-        expected.split(","),
-        context,
-      );
+      assert.deepEqual(flat.map(bits), expected.split(","), context);
     } else {
-      const detail = (Number(status) & 255) === 1 ? field : "no value";
-      assert.throws(
-        invoke,
-        (e: unknown): boolean =>
-          e instanceof Error && e.message.startsWith("#NUM! ") && e.message.includes(detail),
-        context,
-      );
+      const pattern = (Number(status) & 255) === 1 ? `invalid input ${field}:` : "no value:";
+      assert.throws(invoke, new RegExp(`^Error: #NUM! ${pattern}`), context);
     }
     seen.push(`${name}\t${label}`);
   }

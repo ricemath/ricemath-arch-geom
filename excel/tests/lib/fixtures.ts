@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
-export function bits(value: number): string {
+export function bits(value: number | boolean): string {
   const view = new DataView(new ArrayBuffer(8));
-  view.setFloat64(0, value);
+  view.setFloat64(0, Number(value));
   return view.getBigUint64(0).toString(16).padStart(16, "0");
 }
 export function numbers(field: string): number[] {
@@ -25,14 +25,9 @@ export async function fixtures(): Promise<string[]> {
   ];
   const texts = await Promise.all(files.map((name) => readFile(new URL(name, root), "utf8")));
   return texts.flatMap((text) =>
-    text
-      .trim()
-      .split("\n")
-      .filter((line) => !line.startsWith("#") && !line.startsWith("function\t"))
-      .map((line) => {
-        const c = line.split("\t");
-        return `${String(c[0])}\t${String(c[2])}`;
-      }),
+    [...text.matchAll(/^(?!#|function\t)([^\t\n]+)\t[^\t]*\t([^\t]*)/gm)].map(
+      (match) => `${String(match[1])}\t${String(match[2])}`,
+    ),
   );
 }
 export async function results(): Promise<string[][]> {
