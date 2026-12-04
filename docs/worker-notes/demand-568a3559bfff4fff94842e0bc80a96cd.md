@@ -7,3 +7,4 @@ Both new suites fail on missing implementation as expected. Local Octave is avai
 Implemented package staging, metadata, example and runner calls. MATLAB lint and metrics pass; next checking real package installation and generating the documentation table from wrapper signatures.
 Focused documentation tests pass, including a deliberate output mutation; the package installs, loads without source paths, computes a result and uninstalls successfully.
 Full Octave runner passed in 7.124 seconds with 2,034 replay rows and zero differences. Added archive-content and in-tree-output checks; full gate is running.
+Confirmed README differs from the dependency base by exactly one MATLAB bullet. Hardened output-path rejection against symlinked parents and normalized test paths for Octave installer directory changes.
