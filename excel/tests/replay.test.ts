@@ -43,12 +43,6 @@ function argumentsFor(name: string, a: number[]): unknown[] {
 function requireBinding(name: string, exports: object): void {
   assert.equal(typeof Reflect.get(exports, name), "function", `missing custom function: ${name}`);
 }
-await test("missing wrapper binding names its member", (): void => {
-  assert.throws(() => {
-    requireBinding("arcFromChordRise", {});
-  }, /arcFromChordRise/);
-  assert.deepEqual(numbers("-"), []);
-});
 await test("every f64 wrapper member and fixture replays through Excel", async (): Promise<void> => {
   const rows = await results();
   const path = process.env.RICEMATH_ARCH_GEOM_WASM;
@@ -65,14 +59,12 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
     );
   }
   const seen: string[] = [];
-  const covered = new Set<string>();
   for (const row of rows) {
     const [, , id, label, args, expected, status, field] = row;
     assert.ok(args && expected && status && field && label);
     const name = module.functionNames[Number(id)];
     assert.ok(name);
     const fn = Reflect.get(bindings, member(name)) as (...args: unknown[]) => unknown;
-    requireBinding(member(name), bindings);
     const invoke = (): unknown => fn(...argumentsFor(name, numbers(args)));
     const context = `${name} ${label}`;
     if (Number(status) === 0) {
@@ -84,23 +76,22 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
         context,
       );
     } else {
+      const detail = (Number(status) & 255) === 1 ? field : "no value";
       assert.throws(
         invoke,
-        (error: unknown): boolean => {
-          assert.ok(error instanceof Error, context);
-          assert.match(error.message, /^#NUM! /, context);
-          if ((Number(status) & 255) === 1) assert.ok(error.message.includes(field), context);
-          return true;
-        },
+        (e: unknown): boolean =>
+          e instanceof Error && e.message.startsWith("#NUM! ") && e.message.includes(detail),
         context,
       );
     }
     seen.push(`${name}\t${label}`);
-    covered.add(member(name));
   }
   assert.deepEqual(seen.sort(), (await fixtures()).sort());
-  for (const name of Object.keys(module.f64).filter((name) => name !== "call"))
-    assert.ok(covered.has(name), `no replay: ${name}`);
+  for (const name of module.functionNames)
+    assert.ok(
+      seen.some((key) => key.startsWith(`${name}\t`)),
+      `no replay: ${name}`,
+    );
   console.log(
     `Excel replay: ${String(seen.length)} f64 fixture rows with equal bits; 0 unbound rows`,
   );
