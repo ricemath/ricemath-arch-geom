@@ -11,3 +11,6 @@ Focused checks passed: Pyright zero errors, generator --check, empty --list-skip
 The gate has passed default/no_std Rust tests, docs, C ABI checks and examples; Go checks are in progress.
 Direct MATLAB C checks passed: strict GCC, clang-tidy with repository configuration, and cppcheck; no actionable diagnostics.
 No generated output changed from the typing fix; preserving the prior gateway implementation and deleted MATLAB helper/runner paths.
+The first gate run stopped at Go staticcheck because its default cache is read-only in the sandbox; this is unrelated to the MATLAB change.
+Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to target/.
+Final: generator typing fixes and focused checks are complete; the second gate run stopped during C compilation with no space left on device, and subsequent tool processes could not start. GATE GREEN remains unverified due to the environment.
