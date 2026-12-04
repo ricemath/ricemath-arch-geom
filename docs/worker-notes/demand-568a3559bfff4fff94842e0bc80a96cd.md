@@ -3,3 +3,4 @@ Will inspect repository rules and the existing gateway, generated API, and test 
 Will keep changes within the named MATLAB/documentation paths and the authorized runner extension.
 Will run focused Octave checks and tools/gate.sh; the launcher handles commits.
 Inspected wrapper shapes, error forms, and gate invocation; writing failing documentation/package tests before implementation.
+Both new suites fail on missing implementation as expected. Local Octave is available; package registry restoration must avoid creating a missing user registry outside the temporary folder.

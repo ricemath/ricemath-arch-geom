@@ -1,0 +1,10 @@
+Name: ricemath-archgeom
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Architectural geometry through the Rust C library
+Description: Unit-neutral roof, stair, ramp, polygon, volume, shading and arc
+ geometry through a prebuilt MEX gateway. No design limits are supplied.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
