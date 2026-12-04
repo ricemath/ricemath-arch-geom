@@ -1,14 +1,12 @@
 import { load } from "../../wasm/js/arch-geom.js";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import * as functions from "./functions.ts";
-
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
   associate(id: string, fn: unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
-
 export const registrations = {
   PITCH_ANGLE: functions.pitchAngle,
   PITCH_FROM_ANGLE: functions.pitchFromAngle,
@@ -43,7 +41,6 @@ export const registrations = {
   GRID_VOLUME: functions.gridVolume,
   TRUNCATED_PRISM_VOLUME: functions.truncatedPrismVolume,
 };
-
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_arch_geom_wasm.wasm", import.meta.url));
   if (!response.ok) throw new Error(`wasm fetch failed: ${String(response.status)}`);
