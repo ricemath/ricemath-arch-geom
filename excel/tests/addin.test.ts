@@ -62,6 +62,8 @@ await test("Given tsc, when built, then every runtime artifact is present", (): 
   const out = mkdtempSync(join(tmpdir(), "archgeom-dist-"));
   const result = run(root, "build", out);
   assert.equal(result.status, 0, String(result.stderr));
+  if (process.env.RICEMATH_ARCH_GEOM_WASM)
+    assert.ok(readFileSync(join(out, "excel/src/ricemath_arch_geom_wasm.wasm")).length > 0);
   for (const path of [
     "excel/src/register.js",
     "excel/src/engine.js",
