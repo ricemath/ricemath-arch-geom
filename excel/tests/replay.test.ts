@@ -20,7 +20,7 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       return [pairs(a.slice(3)), ...a.slice(0, 3)];
     case "polygon_with_holes_props": {
       const rings: number[][] = [];
-      for (let i = 0; i < a.length; ) {
+      for (let i = 0; i < a.length;) {
         const n = a[i++];
         assert.ok(n !== undefined);
         rings.push(a.slice(i, i + n * 2));
@@ -89,6 +89,9 @@ await test("every f64 member and fixture replays through Excel", async (): Promi
   }
   assert.deepEqual(seen.sort(), (await fixtures()).sort());
   for (const name of module.functionNames)
-    assert.ok(seen.some((key) => key.startsWith(`${name}\t`)), `no replay: ${name}`);
+    assert.ok(
+      seen.some((key) => key.startsWith(`${name}\t`)),
+      `no replay: ${name}`,
+    );
   console.log("Excel replay:", seen.length, "f64 fixture rows with equal bits; 0 unbound rows");
 });
