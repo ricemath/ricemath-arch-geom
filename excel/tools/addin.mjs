@@ -8,7 +8,6 @@ import {
 } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-
 const root = resolve(import.meta.dirname, "../..");
 const read = (path) => readFileSync(resolve(root, path), "utf8");
 const fail = (message) => {
@@ -71,12 +70,8 @@ function functionsJson(check) {
         old = actual.split("\n");
       const difference = expected.findIndex((v, i) => v !== old[i]);
       const line = difference < 0 ? expected.length : difference;
-      const id = [
-        ...expected
-          .slice(0, line + 1)
-          .join("\n")
-          .matchAll(/"id": "([^"]+)"/g),
-      ].at(-1)?.[1];
+      const before = expected.slice(0, line + 1).join("\n");
+      const id = [...before.matchAll(/"id": "([^"]+)"/g)].at(-1)?.[1];
       fail(`${id ?? "metadata"}: ${metadataPath} differs at line ${line + 1}`);
     }
   } else {
