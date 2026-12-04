@@ -17,3 +17,5 @@ Second gate run uses temporary lint caches and has reached Go checks after passi
 Temporary cache redirection resolved Staticcheck: Go lint reports zero issues. Gate is building/running the race-enabled Go tests before the remaining binding stages.
 Go tests and race checks passed; the gate is checking its configured cross-platform builds. All task documentation/package work is complete and awaits the final gate result.
 Gate cross builds passed. WebAssembly replay also passed all 2,034 rows with equal bits; gate has reached Python binding checks.
+Second full gate passed Go, WebAssembly, Python and Perl, then failed Prettier on the pre-existing protected file excel/tests/replay.test.ts. Leaving that file unchanged; rerunning final task checks directly because the gate stopped before Octave.
+Finished requested documentation, checked example, package metadata/build/install tests and authorized runner extension. Full gate remains blocked by unrelated protected Excel Prettier failure; no out-of-scope fix or git write was made.
