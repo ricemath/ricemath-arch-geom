@@ -71,12 +71,11 @@ static void test_two(HMODULE module, const char *name, CoreTwo core) {
     double expected = 0; check(core(6, 12, &expected, NULL) == 0); check_number(udf(6, 12), expected);
     XLOPER12 *value = udf(-1, 0); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
 }
-#define TEST_ONE(name) test_one(module, "xll_" #name, rm_archgeom_##name)
-#define TEST_TWO(name) test_two(module, "xll_" #name, rm_archgeom_##name)
 static void test_udfs(HMODULE module) {
-#define UDF(name, id, shape, help) TEST_##shape(name);
-#include "udf_list.h"
-#undef UDF
+    test_one(module, "xll_pitch_from_angle", rm_archgeom_pitch_from_angle);
+    test_one(module, "xll_slope_factor", rm_archgeom_slope_factor);
+    test_two(module, "xll_pitch_angle", rm_archgeom_pitch_angle);
+    test_two(module, "xll_rafter_length", rm_archgeom_rafter_length);
 }
 #include "replay.c"
 int main(int argc, char **argv) {
@@ -92,6 +91,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
     test_udfs(module);
     failures += coverage(module);
+    failures += replay(module, argc > 2 ? argv[2] : "");
     reject_registration = 1; if (open != NULL) { check(open() == 0); }
     Lifecycle close = NULL; address = GetProcAddress(module, "xlAutoClose");
     memcpy((void *)&close, (const void *)&address, sizeof close); check(close != NULL);
