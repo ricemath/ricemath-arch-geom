@@ -7,6 +7,9 @@ function archive = build_pkg(out_dir, mex_file)
     [~, name, extension] = fileparts(mex_file);
     assert(strcmp(name, 'ricemath_archgeom_mex') && strcmp(extension, ['.', mexext()]), ...
            'the MEX file must be ricemath_archgeom_mex for this Octave');
+    out_dir = make_absolute_filename(out_dir);
+    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root, filesep], numel(root) + 1), ...
+           'output directory must be outside the repository');
     if ~isfolder(out_dir)
         mkdir(out_dir);
     end
