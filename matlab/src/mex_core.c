@@ -92,6 +92,14 @@ static int rm_same_dims(const mxArray *arg, const rm_job *job)
     return same;
 }
 
+static int rm_vector_shape(const mxArray *arg)
+{
+    const mwSize rows = mxGetM(arg);
+    const mwSize columns = mxGetN(arg);
+    return mxGetNumberOfDimensions(arg) == 2U &&
+           (rows == 1U || columns == 1U || (rows == 0U && columns == 0U));
+}
+
 static size_t rm_vector(const mxArray *arg, int single)
 {
     rm_check_arg(arg);
@@ -99,8 +107,7 @@ static size_t rm_vector(const mxArray *arg, int single)
     if (mxIsSingle(arg) != single) {
         mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "mixed double and single arguments");
     }
-    if (n != 0U && (mxGetNumberOfDimensions(arg) != 2U ||
-                   (mxGetM(arg) != 1U && mxGetN(arg) != 1U))) {
+    if (!rm_vector_shape(arg)) {
         mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "expected a vector");
     }
     return n;
@@ -117,9 +124,7 @@ static const void *rm_data(const mxArray *arg, int single)
 static void rm_holes_plan(rm_job *job, const mxArray *holes)
 {
     const size_t n = mxGetNumberOfElements(holes);
-    if (!mxIsCell(holes) || n > 64U ||
-        (n != 0U && (mxGetNumberOfDimensions(holes) != 2U ||
-                    (mxGetM(holes) != 1U && mxGetN(holes) != 1U)))) {
+    if (!mxIsCell(holes) || n > 64U || !rm_vector_shape(holes)) {
         mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "holes must be a cell vector of at most 64 rings");
     }
     for (size_t k = 0; k < n; k++) {
