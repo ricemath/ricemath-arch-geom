@@ -6,11 +6,11 @@ function result = grid_volume(heights, columns, dx, dy, datum)
 %   Inputs: real vectors of interleaved x,y pairs or row-major heights.
 %   Slice calls return one result; other numeric inputs must be scalars.
 %     heights  length units
-%     columns  length units
+%     columns  integer count
 %     dx  length units
 %     dy  length units
 %     datum  length units
-%   Output: result has the shape of the broadcast inputs.
+%   Output: scalar result.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).
 %

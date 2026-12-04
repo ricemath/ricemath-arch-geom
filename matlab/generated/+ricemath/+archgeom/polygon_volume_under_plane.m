@@ -9,7 +9,7 @@ function result = polygon_volume_under_plane(vertices, z0, gx, gy)
 %     z0  length units
 %     gx  length units
 %     gy  length units
-%   Output: result has the shape of the broadcast inputs.
+%   Output: scalar result.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).
 %

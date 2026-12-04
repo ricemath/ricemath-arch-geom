@@ -91,6 +91,8 @@ def unit_of(name: str) -> str:
     """Return the unit text of an input, from its name."""
     if any(word in name for word in ANGLE_WORDS):
         return "radians"
+    if name == "columns":
+        return "integer count"
     if name == "fraction":
         return "dimensionless"
     if any(word in name for word in SLOPE_WORDS):
@@ -237,11 +239,19 @@ def build_wrapper(
             lines.append("%   vertices has six numbers; heights has three numbers.")
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
     if fields is None:
-        lines.append("%   Output: result has the shape of the broadcast inputs.")
+        lines.append(
+            "%   Output: scalar result."
+            if name in SHAPES
+            else "%   Output: result has the shape of the broadcast inputs."
+        )
     else:
         names = ", ".join(fname for _, fname in fields)
         lines.append(f"%   Output: struct result with the fields {names}.")
-        lines.append("%   Each field has the shape of the broadcast inputs.")
+        lines.append(
+            "%   Each field is scalar."
+            if name in SHAPES
+            else "%   Each field has the shape of the broadcast inputs."
+        )
     lines += [
         "%   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,",
         "%   ricemath:archgeom:size (inputs of different sizes).",

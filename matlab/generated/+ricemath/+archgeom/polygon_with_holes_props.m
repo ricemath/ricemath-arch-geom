@@ -9,7 +9,7 @@ function result = polygon_with_holes_props(outer, holes)
 %     outer  length units
 %     holes  length units
 %   Output: struct result with the fields area, signed_area, perimeter, cx, cy.
-%   Each field has the shape of the broadcast inputs.
+%   Each field is scalar.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).
 %
