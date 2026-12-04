@@ -3,323 +3,390 @@
 #define RICEMATH_ARCHGEOM_MEX_TABLE_H
 #include <stddef.h>
 #include <stdint.h>
-typedef int32_t (*rm_mex_thunk64)(const double *in, double *out,
+typedef int32_t (*rm_mex_thunk64)(const void *const *in, const size_t *len, double *out,
     rm_archgeom_error_detail *detail);
-typedef int32_t (*rm_mex_thunk32)(const float *in, float *out,
+typedef int32_t (*rm_mex_thunk32)(const void *const *in, const size_t *len, float *out,
     rm_archgeom_error_detail *detail);
 typedef struct {
     const char *name;
     size_t nargs;
     size_t nout;
     int is_struct;
+    int shape;
     const char *const *fields;
     rm_mex_thunk64 call64;
     rm_mex_thunk32 call32;
 } rm_mex_entry;
 
-static int32_t rm_mex_pitch_angle_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_pitch_angle_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_pitch_angle(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_pitch_angle(((const double *)in[0])[0], ((const double *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_pitch_angle_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_pitch_angle_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_pitch_angle_f32(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_pitch_angle_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_pitch_from_angle_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_pitch_from_angle_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_pitch_from_angle(in[0], out, detail);
+    (void)len;
+    return rm_archgeom_pitch_from_angle(((const double *)in[0])[0], out, detail);
 }
 
-static int32_t rm_mex_pitch_from_angle_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_pitch_from_angle_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_pitch_from_angle_f32(in[0], out, detail);
+    (void)len;
+    return rm_archgeom_pitch_from_angle_f32(((const float *)in[0])[0], out, detail);
 }
 
-static int32_t rm_mex_slope_factor_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_slope_factor_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_slope_factor(in[0], out, detail);
+    (void)len;
+    return rm_archgeom_slope_factor(((const double *)in[0])[0], out, detail);
 }
 
-static int32_t rm_mex_slope_factor_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_slope_factor_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_slope_factor_f32(in[0], out, detail);
+    (void)len;
+    return rm_archgeom_slope_factor_f32(((const float *)in[0])[0], out, detail);
 }
 
-static int32_t rm_mex_rafter_length_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_rafter_length_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_rafter_length(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_rafter_length(((const double *)in[0])[0], ((const double *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_rafter_length_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_rafter_length_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_rafter_length_f32(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_rafter_length_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
 static const char *const rm_mex_fields_hip_valley[] = {"plan_length", "length", "pitch", "plan_angle", "dihedral"};
-static int32_t rm_mex_hip_valley_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_hip_valley_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_hip_valley_result r;
-    const int32_t code = rm_archgeom_hip_valley(in[0], in[1], in[2], &r, detail);
+    const int32_t code = rm_archgeom_hip_valley(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.plan_length;
-        out[1] = (double)r.length;
-        out[2] = (double)r.pitch;
-        out[3] = (double)r.plan_angle;
-        out[4] = (double)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
 
-static int32_t rm_mex_hip_valley_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_hip_valley_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_hip_valley_result_f32 r;
-    const int32_t code = rm_archgeom_hip_valley_f32(in[0], in[1], in[2], &r, detail);
+    const int32_t code = rm_archgeom_hip_valley_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.plan_length;
-        out[1] = (float)r.length;
-        out[2] = (float)r.pitch;
-        out[3] = (float)r.plan_angle;
-        out[4] = (float)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
 
-static int32_t rm_mex_roof_surface_area_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_roof_surface_area_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_roof_surface_area(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_roof_surface_area(((const double *)in[0])[0], ((const double *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_roof_surface_area_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_roof_surface_area_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_roof_surface_area_f32(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_roof_surface_area_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_gable_end_area_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_gable_end_area_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_gable_end_area(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_gable_end_area(((const double *)in[0])[0], ((const double *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_gable_end_area_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_gable_end_area_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_gable_end_area_f32(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_gable_end_area_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_prismoidal_volume_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_prismoidal_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_prismoidal_volume(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_prismoidal_volume(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_prismoidal_volume_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_prismoidal_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_prismoidal_volume_f32(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_prismoidal_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_average_end_area_volume_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_average_end_area_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_average_end_area_volume(in[0], in[1], in[2], out, detail);
+    (void)len;
+    return rm_archgeom_average_end_area_volume(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], out, detail);
 }
 
-static int32_t rm_mex_average_end_area_volume_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_average_end_area_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_average_end_area_volume_f32(in[0], in[1], in[2], out, detail);
+    (void)len;
+    return rm_archgeom_average_end_area_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], out, detail);
 }
 
-static int32_t rm_mex_frustum_volume_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_frustum_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_frustum_volume(in[0], in[1], in[2], out, detail);
+    (void)len;
+    return rm_archgeom_frustum_volume(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], out, detail);
 }
 
-static int32_t rm_mex_frustum_volume_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_frustum_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_frustum_volume_f32(in[0], in[1], in[2], out, detail);
+    (void)len;
+    return rm_archgeom_frustum_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], out, detail);
 }
 
-static int32_t rm_mex_cone_frustum_volume_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_cone_frustum_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_cone_frustum_volume(in[0], in[1], in[2], out, detail);
+    (void)len;
+    return rm_archgeom_cone_frustum_volume(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], out, detail);
 }
 
-static int32_t rm_mex_cone_frustum_volume_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_cone_frustum_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_cone_frustum_volume_f32(in[0], in[1], in[2], out, detail);
+    (void)len;
+    return rm_archgeom_cone_frustum_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], out, detail);
 }
 
-static int32_t rm_mex_spherical_cap_volume_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_spherical_cap_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_spherical_cap_volume(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_spherical_cap_volume(((const double *)in[0])[0], ((const double *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_spherical_cap_volume_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_spherical_cap_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_spherical_cap_volume_f32(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_spherical_cap_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
 static const char *const rm_mex_fields_arc_from_chord_rise[] = {"radius", "angle", "chord", "rise", "arc_length", "area"};
-static int32_t rm_mex_arc_from_chord_rise_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_arc_from_chord_rise_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_arc_segment r;
-    const int32_t code = rm_archgeom_arc_from_chord_rise(in[0], in[1], &r, detail);
+    const int32_t code = rm_archgeom_arc_from_chord_rise(((const double *)in[0])[0], ((const double *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.radius;
-        out[1] = (double)r.angle;
-        out[2] = (double)r.chord;
-        out[3] = (double)r.rise;
-        out[4] = (double)r.arc_length;
-        out[5] = (double)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
 
-static int32_t rm_mex_arc_from_chord_rise_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_arc_from_chord_rise_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_arc_segment_f32 r;
-    const int32_t code = rm_archgeom_arc_from_chord_rise_f32(in[0], in[1], &r, detail);
+    const int32_t code = rm_archgeom_arc_from_chord_rise_f32(((const float *)in[0])[0], ((const float *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.radius;
-        out[1] = (float)r.angle;
-        out[2] = (float)r.chord;
-        out[3] = (float)r.rise;
-        out[4] = (float)r.arc_length;
-        out[5] = (float)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
 
 static const char *const rm_mex_fields_arc_from_radius_angle[] = {"radius", "angle", "chord", "rise", "arc_length", "area"};
-static int32_t rm_mex_arc_from_radius_angle_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_arc_from_radius_angle_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_arc_segment r;
-    const int32_t code = rm_archgeom_arc_from_radius_angle(in[0], in[1], &r, detail);
+    const int32_t code = rm_archgeom_arc_from_radius_angle(((const double *)in[0])[0], ((const double *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.radius;
-        out[1] = (double)r.angle;
-        out[2] = (double)r.chord;
-        out[3] = (double)r.rise;
-        out[4] = (double)r.arc_length;
-        out[5] = (double)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
 
-static int32_t rm_mex_arc_from_radius_angle_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_arc_from_radius_angle_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_arc_segment_f32 r;
-    const int32_t code = rm_archgeom_arc_from_radius_angle_f32(in[0], in[1], &r, detail);
+    const int32_t code = rm_archgeom_arc_from_radius_angle_f32(((const float *)in[0])[0], ((const float *)in[1])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.radius;
-        out[1] = (float)r.angle;
-        out[2] = (float)r.chord;
-        out[3] = (float)r.rise;
-        out[4] = (float)r.arc_length;
-        out[5] = (float)r.area;
+        out[0] = r.radius;
+        out[1] = r.angle;
+        out[2] = r.chord;
+        out[3] = r.rise;
+        out[4] = r.arc_length;
+        out[5] = r.area;
     }
     return code;
 }
 
 static const char *const rm_mex_fields_stair_layout[] = {"risers", "riser", "treads", "total_run", "angle", "nosing_line", "step_sum"};
-static int32_t rm_mex_stair_layout_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_stair_layout_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_stair_layout_result r;
-    const int32_t code = rm_archgeom_stair_layout(in[0], in[1], in[2], &r, detail);
+    const int32_t code = rm_archgeom_stair_layout(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.risers;
-        out[1] = (double)r.riser;
+        out[1] = r.riser;
         out[2] = (double)r.treads;
-        out[3] = (double)r.total_run;
-        out[4] = (double)r.angle;
-        out[5] = (double)r.nosing_line;
-        out[6] = (double)r.step_sum;
+        out[3] = r.total_run;
+        out[4] = r.angle;
+        out[5] = r.nosing_line;
+        out[6] = r.step_sum;
     }
     return code;
 }
 
-static int32_t rm_mex_stair_layout_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_stair_layout_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_stair_layout_result_f32 r;
-    const int32_t code = rm_archgeom_stair_layout_f32(in[0], in[1], in[2], &r, detail);
+    const int32_t code = rm_archgeom_stair_layout_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.risers;
-        out[1] = (float)r.riser;
+        out[1] = r.riser;
         out[2] = (float)r.treads;
-        out[3] = (float)r.total_run;
-        out[4] = (float)r.angle;
-        out[5] = (float)r.nosing_line;
-        out[6] = (float)r.step_sum;
+        out[3] = r.total_run;
+        out[4] = r.angle;
+        out[5] = r.nosing_line;
+        out[6] = r.step_sum;
+    }
+    return code;
+}
+
+static const char *const rm_mex_fields_stair_check[] = {"riser_ok", "tread_ok", "step_sum_ok", "all_ok"};
+static int32_t rm_mex_stair_check_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_stair_limits input = {((const double *)in[2])[0], ((const double *)in[3])[0], ((const double *)in[4])[0], ((const double *)in[5])[0], ((const double *)in[6])[0], ((const double *)in[7])[0]};
+    (void)len;
+    rm_archgeom_stair_check_result r;
+    const int32_t code = rm_archgeom_stair_check(((const double *)in[0])[0], ((const double *)in[1])[0], &input, &r, detail);
+    if (code == 0) {
+        out[0] = (double)r.riser_ok;
+        out[1] = (double)r.tread_ok;
+        out[2] = (double)r.step_sum_ok;
+        out[3] = (double)r.all_ok;
+    }
+    return code;
+}
+
+static int32_t rm_mex_stair_check_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_stair_limits_f32 input = {((const float *)in[2])[0], ((const float *)in[3])[0], ((const float *)in[4])[0], ((const float *)in[5])[0], ((const float *)in[6])[0], ((const float *)in[7])[0]};
+    (void)len;
+    rm_archgeom_stair_check_result r;
+    const int32_t code = rm_archgeom_stair_check_f32(((const float *)in[0])[0], ((const float *)in[1])[0], &input, &r, detail);
+    if (code == 0) {
+        out[0] = (float)r.riser_ok;
+        out[1] = (float)r.tread_ok;
+        out[2] = (float)r.step_sum_ok;
+        out[3] = (float)r.all_ok;
     }
     return code;
 }
 
 static const char *const rm_mex_fields_ramp_layout[] = {"runs", "run_rise", "run_length", "slope_length", "total_length", "angle"};
-static int32_t rm_mex_ramp_layout_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_ramp_layout_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_ramp_layout_result r;
-    const int32_t code = rm_archgeom_ramp_layout(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_ramp_layout(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.runs;
-        out[1] = (double)r.run_rise;
-        out[2] = (double)r.run_length;
-        out[3] = (double)r.slope_length;
-        out[4] = (double)r.total_length;
-        out[5] = (double)r.angle;
+        out[1] = r.run_rise;
+        out[2] = r.run_length;
+        out[3] = r.slope_length;
+        out[4] = r.total_length;
+        out[5] = r.angle;
     }
     return code;
 }
 
-static int32_t rm_mex_ramp_layout_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_ramp_layout_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_ramp_layout_result_f32 r;
-    const int32_t code = rm_archgeom_ramp_layout_f32(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_ramp_layout_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.runs;
-        out[1] = (float)r.run_rise;
-        out[2] = (float)r.run_length;
-        out[3] = (float)r.slope_length;
-        out[4] = (float)r.total_length;
-        out[5] = (float)r.angle;
+        out[1] = r.run_rise;
+        out[2] = r.run_length;
+        out[3] = r.slope_length;
+        out[4] = r.total_length;
+        out[5] = r.angle;
     }
     return code;
 }
 
 static const char *const rm_mex_fields_ramp_check[] = {"slope_ok", "rise_ok", "all_ok"};
-static int32_t rm_mex_ramp_check_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_ramp_check_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_ramp_check_result r;
-    const int32_t code = rm_archgeom_ramp_check(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_ramp_check(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.slope_ok;
         out[1] = (double)r.rise_ok;
@@ -328,11 +395,12 @@ static int32_t rm_mex_ramp_check_64(const double *in, double *out,
     return code;
 }
 
-static int32_t rm_mex_ramp_check_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_ramp_check_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_ramp_check_result r;
-    const int32_t code = rm_archgeom_ramp_check_f32(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_ramp_check_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.slope_ok;
         out[1] = (float)r.rise_ok;
@@ -341,202 +409,349 @@ static int32_t rm_mex_ramp_check_32(const float *in, float *out,
     return code;
 }
 
-static const char *const rm_mex_fields_shadow_angles[] = {"horizontal", "vertical", "facing"};
-static int32_t rm_mex_shadow_angles_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static const char *const rm_mex_fields_polygon_props[] = {"area", "signed_area", "perimeter", "cx", "cy"};
+static int32_t rm_mex_polygon_props_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    rm_archgeom_shadow_angles_result r;
-    const int32_t code = rm_archgeom_shadow_angles(in[0], in[1], in[2], &r, detail);
+    (void)len;
+    rm_archgeom_polygon_props_result r;
+    const int32_t code = rm_archgeom_polygon_props((const double *)in[0], len[0] / 2U, &r, detail);
     if (code == 0) {
-        out[0] = (double)r.horizontal;
-        out[1] = (double)r.vertical;
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
+    }
+    return code;
+}
+
+static int32_t rm_mex_polygon_props_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_polygon_props_result_f32 r;
+    const int32_t code = rm_archgeom_polygon_props_f32((const float *)in[0], len[0] / 2U, &r, detail);
+    if (code == 0) {
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
+    }
+    return code;
+}
+
+static int32_t rm_mex_polygon_volume_under_plane_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_polygon_volume_under_plane((const double *)in[0], len[0] / 2U, ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
+}
+
+static int32_t rm_mex_polygon_volume_under_plane_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_polygon_volume_under_plane_f32((const float *)in[0], len[0] / 2U, ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_fields_shadow_angles[] = {"horizontal", "vertical", "facing"};
+static int32_t rm_mex_shadow_angles_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_shadow_angles_result r;
+    const int32_t code = rm_archgeom_shadow_angles(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.horizontal;
+        out[1] = r.vertical;
         out[2] = (double)r.facing;
     }
     return code;
 }
 
-static int32_t rm_mex_shadow_angles_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_shadow_angles_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_shadow_angles_result_f32 r;
-    const int32_t code = rm_archgeom_shadow_angles_f32(in[0], in[1], in[2], &r, detail);
+    const int32_t code = rm_archgeom_shadow_angles_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.horizontal;
-        out[1] = (float)r.vertical;
+        out[0] = r.horizontal;
+        out[1] = r.vertical;
         out[2] = (float)r.facing;
     }
     return code;
 }
 
-static int32_t rm_mex_overhang_shade_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_overhang_shade_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_overhang_shade(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_overhang_shade(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_overhang_shade_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_overhang_shade_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_overhang_shade_f32(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_overhang_shade_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_overhang_projection_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_overhang_projection_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_overhang_projection(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_overhang_projection(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_overhang_projection_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_overhang_projection_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_overhang_projection_f32(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_overhang_projection_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_fin_shade_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_fin_shade_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_fin_shade(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_fin_shade(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
 }
 
-static int32_t rm_mex_fin_shade_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_fin_shade_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_fin_shade_f32(in[0], in[1], in[2], in[3], out, detail);
+    (void)len;
+    return rm_archgeom_fin_shade_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_fields_polygon_with_holes_props[] = {"area", "signed_area", "perimeter", "cx", "cy"};
+static int32_t rm_mex_polygon_with_holes_props_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_polygon_props_result r;
+    const int32_t code = rm_archgeom_polygon_with_holes_props((const double *)in[0], len[0] / 2U, (const double *const *)in[1], (const size_t *)in[2], len[1], &r, detail);
+    if (code == 0) {
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
+    }
+    return code;
+}
+
+static int32_t rm_mex_polygon_with_holes_props_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_polygon_props_result_f32 r;
+    const int32_t code = rm_archgeom_polygon_with_holes_props_f32((const float *)in[0], len[0] / 2U, (const float *const *)in[1], (const size_t *)in[2], len[1], &r, detail);
+    if (code == 0) {
+        out[0] = r.area;
+        out[1] = r.signed_area;
+        out[2] = r.perimeter;
+        out[3] = r.cx;
+        out[4] = r.cy;
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_curved_ramp_slopes[] = {"inner", "centre", "outer", "centre_length"};
-static int32_t rm_mex_curved_ramp_slopes_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_curved_ramp_slopes_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_curved_ramp_slopes_result r;
-    const int32_t code = rm_archgeom_curved_ramp_slopes(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_curved_ramp_slopes(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.inner;
-        out[1] = (double)r.centre;
-        out[2] = (double)r.outer;
-        out[3] = (double)r.centre_length;
+        out[0] = r.inner;
+        out[1] = r.centre;
+        out[2] = r.outer;
+        out[3] = r.centre_length;
     }
     return code;
 }
 
-static int32_t rm_mex_curved_ramp_slopes_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_curved_ramp_slopes_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_curved_ramp_slopes_result_f32 r;
-    const int32_t code = rm_archgeom_curved_ramp_slopes_f32(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_curved_ramp_slopes_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.inner;
-        out[1] = (float)r.centre;
-        out[2] = (float)r.outer;
-        out[3] = (float)r.centre_length;
+        out[0] = r.inner;
+        out[1] = r.centre;
+        out[2] = r.outer;
+        out[3] = r.centre_length;
     }
     return code;
 }
 
-static int32_t rm_mex_resultant_slope_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_resultant_slope_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_resultant_slope(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_resultant_slope(((const double *)in[0])[0], ((const double *)in[1])[0], out, detail);
 }
 
-static int32_t rm_mex_resultant_slope_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_resultant_slope_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
-    return rm_archgeom_resultant_slope_f32(in[0], in[1], out, detail);
+    (void)len;
+    return rm_archgeom_resultant_slope_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
 static const char *const rm_mex_fields_hip_valley_at_corner[] = {"plan_length", "length", "pitch", "plan_angle", "dihedral"};
-static int32_t rm_mex_hip_valley_at_corner_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_hip_valley_at_corner_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_hip_valley_result r;
-    const int32_t code = rm_archgeom_hip_valley_at_corner(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_hip_valley_at_corner(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (double)r.plan_length;
-        out[1] = (double)r.length;
-        out[2] = (double)r.pitch;
-        out[3] = (double)r.plan_angle;
-        out[4] = (double)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
 }
 
-static int32_t rm_mex_hip_valley_at_corner_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_hip_valley_at_corner_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_hip_valley_result_f32 r;
-    const int32_t code = rm_archgeom_hip_valley_at_corner_f32(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_hip_valley_at_corner_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
-        out[0] = (float)r.plan_length;
-        out[1] = (float)r.length;
-        out[2] = (float)r.pitch;
-        out[3] = (float)r.plan_angle;
-        out[4] = (float)r.dihedral;
+        out[0] = r.plan_length;
+        out[1] = r.length;
+        out[2] = r.pitch;
+        out[3] = r.plan_angle;
+        out[4] = r.dihedral;
     }
     return code;
+}
+
+static int32_t rm_mex_finite_overhang_shade_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_finite_overhang input = {((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0]};
+    (void)len;
+    return rm_archgeom_finite_overhang_shade(&input, ((const double *)in[4])[0], ((const double *)in[5])[0], ((const double *)in[6])[0], ((const double *)in[7])[0], out, detail);
+}
+
+static int32_t rm_mex_finite_overhang_shade_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_finite_overhang_f32 input = {((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0]};
+    (void)len;
+    return rm_archgeom_finite_overhang_shade_f32(&input, ((const float *)in[4])[0], ((const float *)in[5])[0], ((const float *)in[6])[0], ((const float *)in[7])[0], out, detail);
 }
 
 static const char *const rm_mex_fields_spiral_stair_layout[] = {"risers", "riser", "treads", "tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"};
-static int32_t rm_mex_spiral_stair_layout_64(const double *in, double *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_spiral_stair_layout_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_spiral_stair_layout_result r;
-    const int32_t code = rm_archgeom_spiral_stair_layout(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_spiral_stair_layout(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (double)r.risers;
-        out[1] = (double)r.riser;
+        out[1] = r.riser;
         out[2] = (double)r.treads;
-        out[3] = (double)r.tread_angle;
-        out[4] = (double)r.walkline_tread;
-        out[5] = (double)r.walkline_angle;
-        out[6] = (double)r.rise_per_turn;
+        out[3] = r.tread_angle;
+        out[4] = r.walkline_tread;
+        out[5] = r.walkline_angle;
+        out[6] = r.rise_per_turn;
     }
     return code;
 }
 
-static int32_t rm_mex_spiral_stair_layout_32(const float *in, float *out,
-    rm_archgeom_error_detail *detail)
+static int32_t rm_mex_spiral_stair_layout_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
 {
+    (void)len;
     rm_archgeom_spiral_stair_layout_result_f32 r;
-    const int32_t code = rm_archgeom_spiral_stair_layout_f32(in[0], in[1], in[2], in[3], &r, detail);
+    const int32_t code = rm_archgeom_spiral_stair_layout_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
     if (code == 0) {
         out[0] = (float)r.risers;
-        out[1] = (float)r.riser;
+        out[1] = r.riser;
         out[2] = (float)r.treads;
-        out[3] = (float)r.tread_angle;
-        out[4] = (float)r.walkline_tread;
-        out[5] = (float)r.walkline_angle;
-        out[6] = (float)r.rise_per_turn;
+        out[3] = r.tread_angle;
+        out[4] = r.walkline_tread;
+        out[5] = r.walkline_angle;
+        out[6] = r.rise_per_turn;
     }
     return code;
+}
+
+static int32_t rm_mex_grid_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_grid_volume((const double *)in[0], len[0], (size_t)((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], ((const double *)in[4])[0], out, detail);
+}
+
+static int32_t rm_mex_grid_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_grid_volume_f32((const float *)in[0], len[0], (size_t)((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], ((const float *)in[4])[0], out, detail);
+}
+
+static int32_t rm_mex_truncated_prism_volume_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_truncated_prism_volume((const double *)in[0], (const double *)in[1], out, detail);
+}
+
+static int32_t rm_mex_truncated_prism_volume_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_truncated_prism_volume_f32((const float *)in[0], (const float *)in[1], out, detail);
 }
 
 static const rm_mex_entry rm_mex_table[] = {
-    {"pitch_angle", 2, 1, 0, NULL, rm_mex_pitch_angle_64, rm_mex_pitch_angle_32},
-    {"pitch_from_angle", 1, 1, 0, NULL, rm_mex_pitch_from_angle_64, rm_mex_pitch_from_angle_32},
-    {"slope_factor", 1, 1, 0, NULL, rm_mex_slope_factor_64, rm_mex_slope_factor_32},
-    {"rafter_length", 2, 1, 0, NULL, rm_mex_rafter_length_64, rm_mex_rafter_length_32},
-    {"hip_valley", 3, 5, 1, rm_mex_fields_hip_valley, rm_mex_hip_valley_64, rm_mex_hip_valley_32},
-    {"roof_surface_area", 2, 1, 0, NULL, rm_mex_roof_surface_area_64, rm_mex_roof_surface_area_32},
-    {"gable_end_area", 2, 1, 0, NULL, rm_mex_gable_end_area_64, rm_mex_gable_end_area_32},
-    {"prismoidal_volume", 4, 1, 0, NULL, rm_mex_prismoidal_volume_64, rm_mex_prismoidal_volume_32},
-    {"average_end_area_volume", 3, 1, 0, NULL, rm_mex_average_end_area_volume_64, rm_mex_average_end_area_volume_32},
-    {"frustum_volume", 3, 1, 0, NULL, rm_mex_frustum_volume_64, rm_mex_frustum_volume_32},
-    {"cone_frustum_volume", 3, 1, 0, NULL, rm_mex_cone_frustum_volume_64, rm_mex_cone_frustum_volume_32},
-    {"spherical_cap_volume", 2, 1, 0, NULL, rm_mex_spherical_cap_volume_64, rm_mex_spherical_cap_volume_32},
-    {"arc_from_chord_rise", 2, 6, 1, rm_mex_fields_arc_from_chord_rise, rm_mex_arc_from_chord_rise_64, rm_mex_arc_from_chord_rise_32},
-    {"arc_from_radius_angle", 2, 6, 1, rm_mex_fields_arc_from_radius_angle, rm_mex_arc_from_radius_angle_64, rm_mex_arc_from_radius_angle_32},
-    {"stair_layout", 3, 7, 1, rm_mex_fields_stair_layout, rm_mex_stair_layout_64, rm_mex_stair_layout_32},
-    {"ramp_layout", 4, 6, 1, rm_mex_fields_ramp_layout, rm_mex_ramp_layout_64, rm_mex_ramp_layout_32},
-    {"ramp_check", 4, 3, 1, rm_mex_fields_ramp_check, rm_mex_ramp_check_64, rm_mex_ramp_check_32},
-    {"shadow_angles", 3, 3, 1, rm_mex_fields_shadow_angles, rm_mex_shadow_angles_64, rm_mex_shadow_angles_32},
-    {"overhang_shade", 4, 1, 0, NULL, rm_mex_overhang_shade_64, rm_mex_overhang_shade_32},
-    {"overhang_projection", 4, 1, 0, NULL, rm_mex_overhang_projection_64, rm_mex_overhang_projection_32},
-    {"fin_shade", 4, 1, 0, NULL, rm_mex_fin_shade_64, rm_mex_fin_shade_32},
-    {"curved_ramp_slopes", 4, 4, 1, rm_mex_fields_curved_ramp_slopes, rm_mex_curved_ramp_slopes_64, rm_mex_curved_ramp_slopes_32},
-    {"resultant_slope", 2, 1, 0, NULL, rm_mex_resultant_slope_64, rm_mex_resultant_slope_32},
-    {"hip_valley_at_corner", 4, 5, 1, rm_mex_fields_hip_valley_at_corner, rm_mex_hip_valley_at_corner_64, rm_mex_hip_valley_at_corner_32},
-    {"spiral_stair_layout", 4, 7, 1, rm_mex_fields_spiral_stair_layout, rm_mex_spiral_stair_layout_64, rm_mex_spiral_stair_layout_32},
+    {"pitch_angle", 2, 1, 0, 0, NULL, rm_mex_pitch_angle_64, rm_mex_pitch_angle_32},
+    {"pitch_from_angle", 1, 1, 0, 0, NULL, rm_mex_pitch_from_angle_64, rm_mex_pitch_from_angle_32},
+    {"slope_factor", 1, 1, 0, 0, NULL, rm_mex_slope_factor_64, rm_mex_slope_factor_32},
+    {"rafter_length", 2, 1, 0, 0, NULL, rm_mex_rafter_length_64, rm_mex_rafter_length_32},
+    {"hip_valley", 3, 5, 1, 0, rm_mex_fields_hip_valley, rm_mex_hip_valley_64, rm_mex_hip_valley_32},
+    {"roof_surface_area", 2, 1, 0, 0, NULL, rm_mex_roof_surface_area_64, rm_mex_roof_surface_area_32},
+    {"gable_end_area", 2, 1, 0, 0, NULL, rm_mex_gable_end_area_64, rm_mex_gable_end_area_32},
+    {"prismoidal_volume", 4, 1, 0, 0, NULL, rm_mex_prismoidal_volume_64, rm_mex_prismoidal_volume_32},
+    {"average_end_area_volume", 3, 1, 0, 0, NULL, rm_mex_average_end_area_volume_64, rm_mex_average_end_area_volume_32},
+    {"frustum_volume", 3, 1, 0, 0, NULL, rm_mex_frustum_volume_64, rm_mex_frustum_volume_32},
+    {"cone_frustum_volume", 3, 1, 0, 0, NULL, rm_mex_cone_frustum_volume_64, rm_mex_cone_frustum_volume_32},
+    {"spherical_cap_volume", 2, 1, 0, 0, NULL, rm_mex_spherical_cap_volume_64, rm_mex_spherical_cap_volume_32},
+    {"arc_from_chord_rise", 2, 6, 1, 0, rm_mex_fields_arc_from_chord_rise, rm_mex_arc_from_chord_rise_64, rm_mex_arc_from_chord_rise_32},
+    {"arc_from_radius_angle", 2, 6, 1, 0, rm_mex_fields_arc_from_radius_angle, rm_mex_arc_from_radius_angle_64, rm_mex_arc_from_radius_angle_32},
+    {"stair_layout", 3, 7, 1, 0, rm_mex_fields_stair_layout, rm_mex_stair_layout_64, rm_mex_stair_layout_32},
+    {"stair_check", 8, 4, 1, 0, rm_mex_fields_stair_check, rm_mex_stair_check_64, rm_mex_stair_check_32},
+    {"ramp_layout", 4, 6, 1, 0, rm_mex_fields_ramp_layout, rm_mex_ramp_layout_64, rm_mex_ramp_layout_32},
+    {"ramp_check", 4, 3, 1, 0, rm_mex_fields_ramp_check, rm_mex_ramp_check_64, rm_mex_ramp_check_32},
+    {"polygon_props", 1, 5, 1, 1, rm_mex_fields_polygon_props, rm_mex_polygon_props_64, rm_mex_polygon_props_32},
+    {"polygon_volume_under_plane", 4, 1, 0, 2, NULL, rm_mex_polygon_volume_under_plane_64, rm_mex_polygon_volume_under_plane_32},
+    {"shadow_angles", 3, 3, 1, 0, rm_mex_fields_shadow_angles, rm_mex_shadow_angles_64, rm_mex_shadow_angles_32},
+    {"overhang_shade", 4, 1, 0, 0, NULL, rm_mex_overhang_shade_64, rm_mex_overhang_shade_32},
+    {"overhang_projection", 4, 1, 0, 0, NULL, rm_mex_overhang_projection_64, rm_mex_overhang_projection_32},
+    {"fin_shade", 4, 1, 0, 0, NULL, rm_mex_fin_shade_64, rm_mex_fin_shade_32},
+    {"polygon_with_holes_props", 2, 5, 1, 3, rm_mex_fields_polygon_with_holes_props, rm_mex_polygon_with_holes_props_64, rm_mex_polygon_with_holes_props_32},
+    {"curved_ramp_slopes", 4, 4, 1, 0, rm_mex_fields_curved_ramp_slopes, rm_mex_curved_ramp_slopes_64, rm_mex_curved_ramp_slopes_32},
+    {"resultant_slope", 2, 1, 0, 0, NULL, rm_mex_resultant_slope_64, rm_mex_resultant_slope_32},
+    {"hip_valley_at_corner", 4, 5, 1, 0, rm_mex_fields_hip_valley_at_corner, rm_mex_hip_valley_at_corner_64, rm_mex_hip_valley_at_corner_32},
+    {"finite_overhang_shade", 8, 1, 0, 0, NULL, rm_mex_finite_overhang_shade_64, rm_mex_finite_overhang_shade_32},
+    {"spiral_stair_layout", 4, 7, 1, 0, rm_mex_fields_spiral_stair_layout, rm_mex_spiral_stair_layout_64, rm_mex_spiral_stair_layout_32},
+    {"grid_volume", 5, 1, 0, 4, NULL, rm_mex_grid_volume_64, rm_mex_grid_volume_32},
+    {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32},
 };
-#define RM_MEX_TABLE_LEN 25U
+#define RM_MEX_TABLE_LEN 32U
 #endif

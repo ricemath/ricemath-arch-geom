@@ -13,10 +13,22 @@ from __future__ import annotations
 import difflib
 import re
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
+
+@dataclass
+class Function:
+    """Parsed C function metadata shared by the wrapper and thunk generators."""
+
+    name: str
+    comment: str
+    params: str
+    f32: bool = False
+
+
 Structs = dict[str, list[tuple[str, str]]]
-Bound = list[tuple[dict[str, object], list[str], str]]
+Bound = list[tuple[Function, list[str], str]]
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_archgeom.h"
@@ -28,14 +40,29 @@ ANGLE_WORDS = ("angle", "azimuth", "altitude", "turn", "corner")
 SLOPE_WORDS = ("pitch", "slope", "running", "cross")
 AREA_NAMES = ("a1", "a2", "am", "plan_area")
 
+SHAPES = {
+    "polygon_props": (["vertices"], "rm_archgeom_polygon_props_result"),
+    "polygon_volume_under_plane": (["vertices", "z0", "gx", "gy"], "double"),
+    "polygon_with_holes_props": (
+        ["outer", "holes"],
+        "rm_archgeom_polygon_props_result",
+    ),
+    "grid_volume": (["heights", "columns", "dx", "dy", "datum"], "double"),
+    "truncated_prism_volume": (["vertices", "heights"], "double"),
+}
+STRUCT_INPUTS = {
+    "stair_check": (2, "rm_archgeom_stair_limits"),
+    "finite_overhang_shade": (0, "rm_archgeom_finite_overhang"),
+}
 
-def parse(text: str) -> tuple[Structs, list[dict[str, object]]]:
+
+def parse(text: str) -> tuple[Structs, list[Function]]:
     """Return (structs, functions); a function is a dict with name, comment, params."""
     structs = {}
     for fields, name in re.findall(r"typedef struct \{(.*?)\} (\w+);", text):
         items = [f.strip().rsplit(" ", 1) for f in fields.split(";") if f.strip()]
         structs[name] = [(ctype, fname) for ctype, fname in items]
-    funcs = {}
+    funcs: dict[str, Function] = {}
     comment = ""
     for line in text.splitlines():
         found = re.match(r"/\* (.*) \*/$", line)
@@ -47,9 +74,9 @@ def parse(text: str) -> tuple[Structs, list[dict[str, object]]]:
             continue
         name, params = found.group(1), found.group(2)
         if name.endswith("_f32"):
-            funcs[name[: -len("_f32")]]["f32"] = True
+            funcs[name[: -len("_f32")]].f32 = True
             continue
-        funcs[name] = {"name": name, "comment": comment, "params": params, "f32": False}
+        funcs[name] = Function(name, comment, params)
     return structs, list(funcs.values())
 
 
@@ -69,6 +96,8 @@ def split_params(params: str) -> tuple[list[str], str] | None:
             inputs.append(pname)
         else:
             return None
+    if out_type is None:
+        return None
     return inputs, out_type
 
 
@@ -76,6 +105,8 @@ def unit_of(name: str) -> str:
     """Return the unit text of an input, from its name."""
     if any(word in name for word in ANGLE_WORDS):
         return "radians"
+    if name == "columns":
+        return "integer count"
     if name == "fraction":
         return "dimensionless"
     if any(word in name for word in SLOPE_WORDS):
@@ -86,17 +117,48 @@ def unit_of(name: str) -> str:
 
 
 def thunk(
-    func: dict[str, object], inputs: list[str], out_type: str, structs: Structs, bits: int
+    func: Function,
+    inputs: list[str],
+    out_type: str,
+    structs: Structs,
+    bits: int,
 ) -> str:
     """Return the C thunk of one function, for 64 (double) or 32 (float) bits."""
     ctype = "double" if bits == 64 else "float"
     suffix = "" if bits == 64 else "_f32"
-    name = func["name"]
-    args = "".join(f"in[{i}], " for i in range(len(inputs)))
+    name = func.name
+    values = [f"((const {ctype} *)in[{i}])[0]" for i in range(len(inputs))]
+    setup = ""
+    if name in STRUCT_INPUTS:
+        start, itype = STRUCT_INPUTS[name]
+        count = len(structs[itype])
+        members = ", ".join(values[start : start + count])
+        setup = f"    const {itype}{suffix} input = {{{members}}};\n"
+        values[start : start + count] = ["&input"]
+    if name in SHAPES:
+        values[0] = f"(const {ctype} *)in[0]"
+        if name in ("polygon_props", "polygon_volume_under_plane"):
+            values.insert(1, "len[0] / 2U")
+        elif name == "polygon_with_holes_props":
+            values = [
+                values[0],
+                "len[0] / 2U",
+                f"(const {ctype} *const *)in[1]",
+                "(const size_t *)in[2]",
+                "len[1]",
+            ]
+        elif name == "grid_volume":
+            values[1] = f"(size_t){values[1]}"
+            values.insert(1, "len[0]")
+        else:
+            values[1] = f"(const {ctype} *)in[1]"
+    args = "".join(f"{value}, " for value in values)
     head = (
-        f"static int32_t rm_mex_{name}_{bits}(const {ctype} *in, {ctype} *out,\n"
+        f"static int32_t rm_mex_{name}_{bits}(const void *const *in, const size_t *len,\n"
+        f"    {ctype} *out, "
         f"    rm_archgeom_error_detail *detail)\n{{\n"
     )
+    head += setup + "    (void)len;\n"
     fields = structs.get(out_type)
     if fields is None:
         call = f"    return rm_archgeom_{name}{suffix}({args}out, detail);\n}}\n"
@@ -105,8 +167,9 @@ def thunk(
     body = f"    {rtype} r;\n"
     body += f"    const int32_t code = rm_archgeom_{name}{suffix}({args}&r, detail);\n"
     body += "    if (code == 0) {\n"
-    for i, (_, fname) in enumerate(fields):
-        body += f"        out[{i}] = ({ctype})r.{fname};\n"
+    for i, (field_type, fname) in enumerate(structs[rtype]):
+        cast = "" if field_type == ctype else f"({ctype})"
+        body += f"        out[{i}] = {cast}r.{fname};\n"
     return head + body + "    }\n    return code;\n}\n"
 
 
@@ -118,15 +181,16 @@ def build_table(structs: Structs, bound: Bound) -> str:
         "#define RICEMATH_ARCHGEOM_MEX_TABLE_H",
         "#include <stddef.h>",
         "#include <stdint.h>",
-        "typedef int32_t (*rm_mex_thunk64)(const double *in, double *out,",
+        "typedef int32_t (*rm_mex_thunk64)(const void *const *in, const size_t *len, double *out,",
         "    rm_archgeom_error_detail *detail);",
-        "typedef int32_t (*rm_mex_thunk32)(const float *in, float *out,",
+        "typedef int32_t (*rm_mex_thunk32)(const void *const *in, const size_t *len, float *out,",
         "    rm_archgeom_error_detail *detail);",
         "typedef struct {",
         "    const char *name;",
         "    size_t nargs;",
         "    size_t nout;",
         "    int is_struct;",
+        "    int shape;",
         "    const char *const *fields;",
         "    rm_mex_thunk64 call64;",
         "    rm_mex_thunk32 call32;",
@@ -136,7 +200,7 @@ def build_table(structs: Structs, bound: Bound) -> str:
     rows = []
     for func, inputs, out_type in bound:
         fields = structs.get(out_type)
-        name = func["name"]
+        name = func.name
         if fields is not None:
             names = ", ".join(f'"{fname}"' for _, fname in fields)
             lines.append(f"static const char *const rm_mex_fields_{name}[] = {{{names}}};")
@@ -145,8 +209,9 @@ def build_table(structs: Structs, bound: Bound) -> str:
         nout = len(fields) if fields is not None else 1
         fref = f"rm_mex_fields_{name}" if fields is not None else "NULL"
         flag = 1 if fields is not None else 0
+        shape = list(SHAPES).index(name) + 1 if name in SHAPES else 0
         rows.append(
-            f'    {{"{name}", {len(inputs)}, {nout}, {flag}, {fref}, '
+            f'    {{"{name}", {len(inputs)}, {nout}, {flag}, {shape}, {fref}, '
             f"rm_mex_{name}_64, rm_mex_{name}_32}},"
         )
     lines.append("static const rm_mex_entry rm_mex_table[] = {")
@@ -157,35 +222,48 @@ def build_table(structs: Structs, bound: Bound) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_wrapper(
-    structs: Structs, func: dict[str, object], inputs: list[str], out_type: str
-) -> str:
+def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type: str) -> str:
     """Return the text of one wrapper .m file."""
-    name = func["name"]
+    name = func.name
     fields = structs.get(out_type)
     arglist = ", ".join(inputs)
     lines = [
         f"function result = {name}({arglist})",
-        f"%{name.upper()}  {func['comment']}",
+        f"%{name.upper()}  {func.comment}",
         "%",
         f"%   result = ricemath.archgeom.{name}({arglist})",
         "%",
         "%   Inputs: real arrays; scalars broadcast; a single input gives a single result.",
     ]
+    if name in SHAPES:
+        lines[-1] = "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
+        lines.append("%   Slice calls return one result; other numeric inputs must be scalars.")
+        if name == "polygon_with_holes_props":
+            lines.append("%   holes is a cell vector of coordinate vectors (0 to 64 rings).")
+        if name == "truncated_prism_volume":
+            lines.append("%   vertices has six numbers; heights has three numbers.")
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
     if fields is None:
-        lines.append("%   Output: result has the shape of the broadcast inputs.")
+        lines.append(
+            "%   Output: scalar result."
+            if name in SHAPES
+            else "%   Output: result has the shape of the broadcast inputs."
+        )
     else:
         names = ", ".join(fname for _, fname in fields)
         lines.append(f"%   Output: struct result with the fields {names}.")
-        lines.append("%   Each field has the shape of the broadcast inputs.")
+        lines.append(
+            "%   Each field is scalar."
+            if name in SHAPES
+            else "%   Each field has the shape of the broadcast inputs."
+        )
     lines += [
         "%   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,",
         "%   ricemath:archgeom:size (inputs of different sizes).",
         "%",
         "%   Generated by tools/matlab/gen_mex.py; do not edit by hand.",
         f"%   {COPYRIGHT}",
-        f"    result = ricemath_archgeom_call('{name}'{''.join(', ' + a for a in inputs)});",
+        f"    result = ricemath_archgeom_mex('{name}'{''.join(', ' + a for a in inputs)});",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -203,7 +281,7 @@ def version_wrapper() -> str:
         "%",
         "%   Generated by tools/matlab/gen_mex.py; do not edit by hand.",
         f"%   {COPYRIGHT}",
-        "    result = ricemath_archgeom_call('version');",
+        "    result = ricemath_archgeom_mex('version');",
         "end",
     ]
     return "\n".join(lines) + "\n"
@@ -214,17 +292,25 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     structs, funcs = parse(HEADER.read_text(encoding="utf-8"))
     bound, skipped = [], []
     for func in funcs:
-        split = split_params(func["params"])
-        if split is None or not func["f32"]:
-            skipped.append(func["name"])
+        split = split_params(func.params)
+        if func.name in SHAPES:
+            split = SHAPES[func.name]
+        elif func.name in STRUCT_INPUTS:
+            _, itype = STRUCT_INPUTS[func.name]
+            params = func.params.replace(f"const {itype} *", "")
+            pname = "limits" if func.name == "stair_check" else "overhang"
+            params = params.replace(pname, ", ".join(f"double {f}" for _, f in structs[itype]))
+            split = split_params(params)
+        if split is None or not func.f32:
+            skipped.append(func.name)
         else:
             bound.append((func, split[0], split[1]))
     files = {OUT / "ricemath_archgeom_mex_table.h": build_table(structs, bound)}
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
     files[WRAP / "version.m"] = version_wrapper()
     for func, inputs, out_type in bound:
-        files[WRAP / f"{func['name']}.m"] = build_wrapper(structs, func, inputs, out_type)
-    return files, [b[0]["name"] for b in bound], skipped
+        files[WRAP / f"{func.name}.m"] = build_wrapper(structs, func, inputs, out_type)
+    return files, [b[0].name for b in bound], skipped
 
 
 def check(files: dict[Path, str]) -> int:
@@ -236,7 +322,11 @@ def check(files: dict[Path, str]) -> int:
             faults += 1
             name = str(path.relative_to(ROOT))
             diff = difflib.unified_diff(
-                old.splitlines(), text.splitlines(), name, name + " (generated)", lineterm=""
+                old.splitlines(),
+                text.splitlines(),
+                name,
+                name + " (generated)",
+                lineterm="",
             )
             print("\n".join(diff))
     for path in sorted(WRAP.glob("*.m")) if WRAP.exists() else []:
@@ -252,7 +342,7 @@ def main(argv: list[str]) -> int:
     if "--list" in argv:
         print("\n".join(bound))
     elif "--list-skipped" in argv:
-        print("\n".join(skipped))
+        sys.stdout.write("".join(name + "\n" for name in skipped))
     elif "--check" in argv:
         if check(files):
             print("matlab/generated/ differs: run python3 -I tools/matlab/gen_mex.py")

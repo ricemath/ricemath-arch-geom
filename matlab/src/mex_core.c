@@ -6,6 +6,7 @@
  * broadcasts; all other arguments must have the same size. The table of functions is generated
  * by tools/matlab/gen_mex.py. Copyright (c) 2026 Kevin J. Rice
  */
+#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -26,6 +27,12 @@ typedef struct {
     int single;
     mwSize ndims;
     const mwSize *dims;
+    int shape;
+    size_t lengths[RM_MAX_ARGS];
+    const void *data[RM_MAX_ARGS];
+    const double *holes64[64];
+    const float *holes32[64];
+    size_t hole_lens[64];
 } rm_job;
 
 static const rm_mex_entry *rm_find(const char *name)
@@ -66,9 +73,97 @@ static int rm_same_dims(const mxArray *arg, const rm_job *job)
     return same;
 }
 
+static size_t rm_vector(const mxArray *arg, int single)
+{
+    rm_check_arg(arg);
+    const size_t n = mxGetNumberOfElements(arg);
+    if (mxIsSingle(arg) != single) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "mixed double and single arguments");
+    }
+    if (n != 0U && (mxGetNumberOfDimensions(arg) != 2U ||
+                   (mxGetM(arg) != 1U && mxGetN(arg) != 1U))) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "expected a vector");
+    }
+    return n;
+}
+
+static const void *rm_data(const mxArray *arg, int single)
+{
+    static const double zero64 = 0.0;
+    static const float zero32 = 0.0F;
+    const void *zero = single ? (const void *)&zero32 : (const void *)&zero64;
+    return mxGetNumberOfElements(arg) != 0U ? mxGetData(arg) : zero;
+}
+
+static void rm_holes_plan(rm_job *job, const mxArray *holes)
+{
+    const size_t n = mxGetNumberOfElements(holes);
+    if (!mxIsCell(holes) || n > 64U ||
+        (n != 0U && (mxGetNumberOfDimensions(holes) != 2U ||
+                    (mxGetM(holes) != 1U && mxGetN(holes) != 1U)))) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "holes must be a cell vector of at most 64 rings");
+    }
+    for (size_t k = 0; k < n; k++) {
+        const mxArray *ring = mxGetCell(holes, (mwIndex)k);
+        if (ring == NULL) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "missing hole ring");
+            return;
+        }
+        const size_t len = rm_vector(ring, job->single);
+        if (len % 2U != 0U) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "hole coordinates must be pairs");
+        }
+        job->hole_lens[k] = len / 2U;
+        job->holes64[k] = rm_data(ring, 0);
+        job->holes32[k] = rm_data(ring, 1);
+    }
+    job->lengths[1] = n;
+    job->data[1] = job->single ? (const void *)job->holes32 : (const void *)job->holes64;
+    job->data[2] = job->hole_lens;
+}
+
+static void rm_shape_arg(rm_job *job, const mxArray *arg, size_t k)
+{
+    const size_t n = rm_vector(arg, job->single);
+    const int slice = k == 0U || (job->shape == 5 && k == 1U);
+    const size_t prism_len = k == 0U ? 6U : 3U;
+    if ((!slice && n != 1U) || (job->shape != 4 && k == 0U && n % 2U != 0U) ||
+        (job->shape == 5 && n != prism_len)) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
+    }
+    job->lengths[k] = n;
+    job->data[k] = rm_data(arg, job->single);
+}
+
+static void rm_shape_plan(rm_job *job, const mxArray *const *args, const rm_mex_entry *entry)
+{
+    static const mwSize dims[2] = {1, 1};
+    job->single = mxIsSingle(args[0]);
+    job->shape = entry->shape;
+    job->nargs = entry->nargs;
+    job->count = 1;
+    job->ndims = 2;
+    job->dims = dims;
+    for (size_t k = 0; k < entry->nargs; k++) {
+        if (entry->shape == 3 && k == 1U) {
+            rm_holes_plan(job, args[k]);
+        } else {
+            rm_shape_arg(job, args[k], k);
+        }
+    }
+    if (entry->shape == 4) {
+        const double columns = mxGetScalar(args[1]);
+        if (!isfinite(columns) || columns < 0.0 || columns >= (double)SIZE_MAX ||
+            floor(columns) != columns) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "columns must be an integer count");
+        }
+    }
+}
+
 static void rm_plan(rm_job *job, const mxArray *const *args, size_t nargs)
 {
     size_t lead = 0;
+    job->shape = 0;
     job->nargs = nargs;
     job->single = 0;
     for (size_t k = 0; k < nargs; k++) {
@@ -97,14 +192,21 @@ static void rm_plan(rm_job *job, const mxArray *const *args, size_t nargs)
 
 static void rm_eval64(const rm_mex_entry *entry, const rm_job *job, size_t i, double *vals)
 {
-    double in[RM_MAX_ARGS] = {0.0};
+    const void *in[RM_MAX_ARGS] = {NULL};
     double out[RM_MAX_OUT] = {0.0};
     rm_archgeom_error_detail detail;
     for (size_t k = 0; k < job->nargs; k++) {
-        const double *data = mxGetData(job->arg[k]);
-        in[k] = data[i * job->stride[k]];
+        if (job->shape != 0) {
+            in[k] = job->data[k];
+        } else {
+            const double *data = mxGetData(job->arg[k]);
+            in[k] = data + i * job->stride[k];
+        }
     }
-    const int32_t code = entry->call64(in, out, &detail);
+    if (job->shape == 3) {
+        in[2] = job->data[2];
+    }
+    const int32_t code = entry->call64(in, job->lengths, out, &detail);
     if (code != 0) {
         rm_raise(code, &detail);
     }
@@ -115,14 +217,21 @@ static void rm_eval64(const rm_mex_entry *entry, const rm_job *job, size_t i, do
 
 static void rm_eval32(const rm_mex_entry *entry, const rm_job *job, size_t i, double *vals)
 {
-    float in[RM_MAX_ARGS] = {0.0F};
+    const void *in[RM_MAX_ARGS] = {NULL};
     float out[RM_MAX_OUT] = {0.0F};
     rm_archgeom_error_detail detail;
     for (size_t k = 0; k < job->nargs; k++) {
-        const float *data = mxGetData(job->arg[k]);
-        in[k] = data[i * job->stride[k]];
+        if (job->shape != 0) {
+            in[k] = job->data[k];
+        } else {
+            const float *data = mxGetData(job->arg[k]);
+            in[k] = data + i * job->stride[k];
+        }
     }
-    const int32_t code = entry->call32(in, out, &detail);
+    if (job->shape == 3) {
+        in[2] = job->data[2];
+    }
+    const int32_t code = entry->call32(in, job->lengths, out, &detail);
     if (code != 0) {
         rm_raise(code, &detail);
     }
@@ -162,9 +271,13 @@ static mxArray *rm_pack(const rm_mex_entry *entry, mxArray *const *outs)
 
 static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args)
 {
-    rm_job job;
+    rm_job job = {0};
     mxArray *outs[RM_MAX_OUT] = {NULL};
-    rm_plan(&job, args, entry->nargs);
+    if (entry->shape != 0) {
+        rm_shape_plan(&job, args, entry);
+    } else {
+        rm_plan(&job, args, entry->nargs);
+    }
     const mxClassID cls = job.single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     for (size_t k = 0; k < entry->nout; k++) {
         outs[k] = mxCreateNumericArray(job.ndims, job.dims, cls, mxREAL);
