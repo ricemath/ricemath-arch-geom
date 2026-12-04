@@ -46,11 +46,30 @@ static const rm_mex_entry *rm_find(const char *name)
     return found;
 }
 
-static void rm_raise(int32_t code, const rm_archgeom_error_detail *detail)
+static mxArray *rm_error(int32_t code, const rm_archgeom_error_detail *d)
 {
-    char id[96];
-    (void)snprintf(id, sizeof id, "%s%s", RM_ID_PREFIX, rm_archgeom_error_kind_name(code));
-    mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *err = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(err, 0, "status", mxCreateDoubleScalar((double)code));
+    mxSetField(err, 0, "kind_name", mxCreateString(rm_archgeom_error_kind_name(code)));
+    mxSetField(err, 0, "field", mxCreateString(d->field));
+    mxSetField(err, 0, "reason", mxCreateString(d->reason));
+    const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {d->expected, d->found, d->index};
+    for (size_t k = 0; k < 5U; k++) {
+        if ((d->set & (1U << k)) != 0U) {
+            mxArray *value;
+            if (k < 3U) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(value) = integers[k];
+            } else {
+                value = mxCreateDoubleScalar(k == 3U ? d->expected_value : d->found_value);
+            }
+            const int field = mxAddField(err, numbers[k]);
+            mxSetFieldByNumber(err, 0, field, value);
+        }
+    }
+    return err;
 }
 
 static void rm_check_arg(const mxArray *arg)
@@ -190,11 +209,10 @@ static void rm_plan(rm_job *job, const mxArray *const *args, size_t nargs)
     }
 }
 
-static void rm_eval64(const rm_mex_entry *entry, const rm_job *job, size_t i, double *vals)
+static int32_t rm_eval64(const rm_mex_entry *entry, const rm_job *job, size_t i, double *vals, rm_archgeom_error_detail *detail)
 {
     const void *in[RM_MAX_ARGS] = {NULL};
     double out[RM_MAX_OUT] = {0.0};
-    rm_archgeom_error_detail detail;
     for (size_t k = 0; k < job->nargs; k++) {
         if (job->shape != 0) {
             in[k] = job->data[k];
@@ -206,20 +224,20 @@ static void rm_eval64(const rm_mex_entry *entry, const rm_job *job, size_t i, do
     if (job->shape == 3) {
         in[2] = job->data[2];
     }
-    const int32_t code = entry->call64(in, job->lengths, out, &detail);
+    const int32_t code = entry->call64(in, job->lengths, out, detail);
     if (code != 0) {
-        rm_raise(code, &detail);
+        return code;
     }
     for (size_t k = 0; k < entry->nout; k++) {
         vals[k] = out[k];
     }
+    return 0;
 }
 
-static void rm_eval32(const rm_mex_entry *entry, const rm_job *job, size_t i, double *vals)
+static int32_t rm_eval32(const rm_mex_entry *entry, const rm_job *job, size_t i, double *vals, rm_archgeom_error_detail *detail)
 {
     const void *in[RM_MAX_ARGS] = {NULL};
     float out[RM_MAX_OUT] = {0.0F};
-    rm_archgeom_error_detail detail;
     for (size_t k = 0; k < job->nargs; k++) {
         if (job->shape != 0) {
             in[k] = job->data[k];
@@ -231,13 +249,14 @@ static void rm_eval32(const rm_mex_entry *entry, const rm_job *job, size_t i, do
     if (job->shape == 3) {
         in[2] = job->data[2];
     }
-    const int32_t code = entry->call32(in, job->lengths, out, &detail);
+    const int32_t code = entry->call32(in, job->lengths, out, detail);
     if (code != 0) {
-        rm_raise(code, &detail);
+        return code;
     }
     for (size_t k = 0; k < entry->nout; k++) {
         vals[k] = (double)out[k];
     }
+    return 0;
 }
 
 static void rm_store(mxArray *const *outs, size_t nout, int single, size_t i, const double *vals)
@@ -269,7 +288,7 @@ static mxArray *rm_pack(const rm_mex_entry *entry, mxArray *const *outs)
     return result;
 }
 
-static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args)
+static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
 {
     rm_job job = {0};
     mxArray *outs[RM_MAX_OUT] = {NULL};
@@ -284,10 +303,16 @@ static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args)
     }
     for (size_t i = 0; i < job.count; i++) {
         double vals[RM_MAX_OUT] = {0.0};
-        if (job.single) {
-            rm_eval32(entry, &job, i, vals);
-        } else {
-            rm_eval64(entry, &job, i, vals);
+        rm_archgeom_error_detail detail;
+        const int32_t code = job.single ? rm_eval32(entry, &job, i, vals, &detail) :
+                                         rm_eval64(entry, &job, i, vals, &detail);
+        if (code != 0) {
+            for (size_t k = 0; k < entry->nout; k++) {
+                mxDestroyArray(outs[k]);
+            }
+            mxDestroyArray(*err);
+            *err = rm_error(code, &detail);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         rm_store(outs, entry->nout, job.single, i, vals);
     }
@@ -306,10 +331,11 @@ static mxArray *rm_function_names(void)
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[64];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) || mxGetString(prhs[0], name, sizeof name) != 0) {
         mexErrMsgIdAndTxt(RM_ID_PREFIX "usage", "usage: result = mex(name, arguments...)");
         return;
     }
+    mxArray *err = mxCreateDoubleMatrix(0, 0, mxREAL);
     const rm_mex_entry *entry = rm_find(name);
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_archgeom_version());
@@ -320,6 +346,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else if ((size_t)(nrhs - 1) != entry->nargs) {
         mexErrMsgIdAndTxt(RM_ID_PREFIX "usage", "wrong number of arguments");
     } else {
-        plhs[0] = rm_call(entry, &prhs[1]);
+        plhs[0] = rm_call(entry, &prhs[1], &err);
+    }
+    if (nlhs == 2) {
+        plhs[1] = err;
+    } else {
+        mxDestroyArray(err);
     }
 }
