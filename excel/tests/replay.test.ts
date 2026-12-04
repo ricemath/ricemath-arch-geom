@@ -47,6 +47,21 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
   const module = await load(await readFile(path));
   setEngine(module);
   setErrorFactory((code, message) => new Error(`${code} ${message}`));
+  for (const n of [NaN, Infinity, -1, 1, 2.5, 4294967296])
+    assert.throws(
+      () =>
+        bindings.gridVolume(
+          [
+            [1, 1],
+            [1, 1],
+          ],
+          n,
+          1,
+          1,
+          0,
+        ),
+      /#NUM! .*columns/,
+    );
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const name of Object.keys(module.f64).filter((name) => name !== "call")) {
     assert.equal(
@@ -82,7 +97,5 @@ await test("every f64 wrapper member and fixture replays through Excel", async (
       seen.some((key) => key.startsWith(`${name}\t`)),
       `no replay: ${name}`,
     );
-  console.log(
-    `Excel replay: ${String(seen.length)} f64 fixture rows with equal bits; 0 unbound rows`,
-  );
+  console.log("Excel replay:", seen.length, "f64 fixture rows with equal bits; 0 unbound rows");
 });
