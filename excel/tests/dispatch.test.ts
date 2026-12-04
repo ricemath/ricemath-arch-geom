@@ -5,7 +5,7 @@ import { load } from "../../wasm/js/arch-geom.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import { pitchAngle, pitchFromAngle, rafterLength, slopeFactor } from "../src/functions.ts";
 
-const wasmPath = process.env["RICEMATH_ARCH_GEOM_WASM"];
+const wasmPath = process.env.RICEMATH_ARCH_GEOM_WASM;
 
 await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/);
