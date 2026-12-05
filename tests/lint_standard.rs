@@ -2,6 +2,12 @@
 
 mod common;
 
+#[test]
+fn float_conversions_need_no_lint_exceptions() {
+    let source = include_str!("../src/float.rs");
+    assert!(!source.contains(concat!("#[ex", "pect(")));
+}
+
 use std::process::Command;
 
 use common::Case;

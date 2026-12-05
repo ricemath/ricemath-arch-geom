@@ -106,12 +106,38 @@ pub trait Float:
     fn is_finite(self) -> bool;
 }
 
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "the rounding of f64 to f32 is the purpose of this function"
-)]
 fn f64_to_f32(v: f64) -> f32 {
-    v as f32
+    let bits = v.to_bits();
+    let sign = low_u32(bits >> 32) & 0x8000_0000;
+    let exponent = (bits >> 52) & 0x7ff;
+    let fraction = bits & 0x000f_ffff_ffff_ffff;
+    let magnitude = match exponent {
+        // Preserve the NaN sign and payload bits that fit, and quiet signaling NaNs.
+        0x7ff => 0x7f80_0000 | low_u32(fraction >> 29) | u32::from(fraction != 0) << 22,
+        0..=872 => 0,
+        // Subnormals share a fixed exponent; the hidden bit becomes a fraction bit.
+        873..=896 => low_u32(round_shift(fraction | (1 << 52), 926 - exponent)),
+        897..=1150 => {
+            // Adding the rounded significand carries into the exponent at a binade edge.
+            (low_u32(exponent - 897) << 23) + low_u32(round_shift(fraction | (1 << 52), 29))
+        }
+        _ => 0x7f80_0000,
+    };
+    f32::from_bits(sign | magnitude)
+}
+
+/// Round a positive significand right by `shift` bits, ties to even (shift is 29..=53).
+fn round_shift(significand: u64, shift: u64) -> u64 {
+    let whole = significand >> shift;
+    let remainder = significand & ((1 << shift) - 1);
+    let half = 1 << (shift - 1);
+    whole + u64::from(remainder > half || (remainder == half && whole & 1 != 0))
+}
+
+/// Read the low word of a bit pattern without a narrowing numeric cast.
+fn low_u32(bits: u64) -> u32 {
+    let [a, b, c, d, _, _, _, _] = bits.to_le_bytes();
+    u32::from_le_bytes([a, b, c, d])
 }
 
 fn f64_to_f64(v: f64) -> f64 {
@@ -121,13 +147,15 @@ fn f64_to_f64(v: f64) -> f64 {
 /// The largest count that [`Float::to_count`] gives: 2^24, exact in `f32` and `f64`.
 const MAX_COUNT: f64 = 16_777_216.0;
 
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "the caller checked that v is a whole number in [0, 2^24], so the cast is exact"
-)]
 fn whole_to_u32(v: f64) -> u32 {
-    v as u32
+    // The caller guarantees a whole number in [0, 2^24]. Zero has no hidden bit.
+    if v == 0.0 {
+        return 0;
+    }
+    let bits = v.to_bits();
+    let exponent = (bits >> 52) & 0x7ff;
+    let significand = (bits & 0x000f_ffff_ffff_ffff) | (1 << 52);
+    low_u32(significand >> (1075 - exponent))
 }
 
 /// `Some(v as u32)` for a whole number `v` in `[0, 2^24]`, else `None` (also for NaN).
@@ -269,6 +297,79 @@ impl_float!(
 #[cfg(test)]
 mod tests {
     use super::Float;
+
+    #[test]
+    fn narrowing_rounds_adjacent_values_and_ties_to_even() {
+        // Every finite binary32 exponent, including the zero/subnormal binade.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x0040_0000, 0x007f_fffe, 0x007f_ffff] {
+                let lower_bits = (exponent << 23) | fraction;
+                if lower_bits == f32::MAX.to_bits() {
+                    continue;
+                }
+                let lower = f64::from(f32::from_bits(lower_bits));
+                let upper = f64::from(f32::from_bits(lower_bits + 1));
+                let midpoint = lower.midpoint(upper);
+                let tie_bits = lower_bits + (lower_bits & 1);
+                for (input, expected) in [
+                    (lower, lower_bits),
+                    (upper, lower_bits + 1),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (midpoint, tie_bits),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_preserves_special_values_and_overflow_boundary() {
+        let overflow_tie = f64::from(f32::MAX) + f64::from_bits(1126 << 52);
+        for (input, expected) in [
+            (0.0, 0),
+            (-0.0, 0x8000_0000),
+            (f64::from_bits(1), 0),
+            (-f64::MIN_POSITIVE, 0x8000_0000),
+            (
+                f64::from_bits(overflow_tie.to_bits() - 1),
+                f32::MAX.to_bits(),
+            ),
+            (overflow_tie, f32::INFINITY.to_bits()),
+            (-overflow_tie, f32::NEG_INFINITY.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY.to_bits()),
+            (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
+            (f64::from_bits(0xfff8_2468_a000_0000), 0xffc1_2345),
+        ] {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+        }
+    }
+
+    #[test]
+    fn counts_preserve_each_binary_boundary() {
+        for exponent in 0..=24 {
+            let count = 1_u32 << exponent;
+            for value in [count - 1, count] {
+                let input = f64::from(value);
+                assert_eq!(Float::to_count(input), Some(value));
+                assert_eq!(
+                    Float::to_count(<f32 as Float>::from_u32(value)),
+                    Some(value)
+                );
+                assert_eq!(Float::to_count(f64::from_bits(input.to_bits() + 1)), None);
+            }
+        }
+        assert_eq!(Float::to_count(-0.0_f64), Some(0));
+        assert_eq!(Float::to_count(-0.0_f32), Some(0));
+        assert_eq!(Float::to_count(f64::NEG_INFINITY), None);
+    }
 
     #[test]
     fn libm_functions_are_used() {
