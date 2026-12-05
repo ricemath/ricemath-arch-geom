@@ -299,6 +299,79 @@ mod tests {
     use super::Float;
 
     #[test]
+    fn narrowing_rounds_adjacent_values_and_ties_to_even() {
+        // Every finite binary32 exponent, including the zero/subnormal binade.
+        for exponent in 0..255_u32 {
+            for fraction in [0, 1, 2, 0x003f_ffff, 0x0040_0000, 0x007f_fffe, 0x007f_ffff] {
+                let lower_bits = (exponent << 23) | fraction;
+                if lower_bits == f32::MAX.to_bits() {
+                    continue;
+                }
+                let lower = f64::from(f32::from_bits(lower_bits));
+                let upper = f64::from(f32::from_bits(lower_bits + 1));
+                let midpoint = (lower + upper) * 0.5;
+                let tie_bits = lower_bits + (lower_bits & 1);
+                for (input, expected) in [
+                    (lower, lower_bits),
+                    (upper, lower_bits + 1),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower_bits),
+                    (midpoint, tie_bits),
+                    (f64::from_bits(midpoint.to_bits() + 1), lower_bits + 1),
+                ] {
+                    assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        expected | 0x8000_0000
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_preserves_special_values_and_overflow_boundary() {
+        let overflow_tie = f64::from(f32::MAX) + f64::from_bits(1126 << 52);
+        for (input, expected) in [
+            (0.0, 0),
+            (-0.0, 0x8000_0000),
+            (f64::from_bits(1), 0),
+            (-f64::MIN_POSITIVE, 0x8000_0000),
+            (
+                f64::from_bits(overflow_tie.to_bits() - 1),
+                f32::MAX.to_bits(),
+            ),
+            (overflow_tie, f32::INFINITY.to_bits()),
+            (-overflow_tie, f32::NEG_INFINITY.to_bits()),
+            (f64::MAX, f32::INFINITY.to_bits()),
+            (f64::INFINITY, f32::INFINITY.to_bits()),
+            (f64::NEG_INFINITY, f32::NEG_INFINITY.to_bits()),
+            (f64::from_bits(0x7ff0_0000_0000_0001), 0x7fc0_0000),
+            (f64::from_bits(0xfff8_2468_a000_0000), 0xffc1_2345),
+        ] {
+            assert_eq!(<f32 as Float>::from_f64(input).to_bits(), expected);
+        }
+    }
+
+    #[test]
+    fn counts_preserve_each_binary_boundary() {
+        for exponent in 0..=24 {
+            let count = 1_u32 << exponent;
+            for value in [count - 1, count] {
+                let input = f64::from(value);
+                assert_eq!(Float::to_count(input), Some(value));
+                assert_eq!(
+                    Float::to_count(<f32 as Float>::from_u32(value)),
+                    Some(value)
+                );
+                assert_eq!(Float::to_count(f64::from_bits(input.to_bits() + 1)), None);
+            }
+        }
+        assert_eq!(Float::to_count(-0.0_f64), Some(0));
+        assert_eq!(Float::to_count(-0.0_f32), Some(0));
+        assert_eq!(Float::to_count(f64::NEG_INFINITY), None);
+    }
+
+    #[test]
     fn libm_functions_are_used() {
         assert_eq!(Float::sqrt(4.0_f64).to_bits(), 2.0_f64.to_bits());
         assert_eq!(Float::sqrt(9.0_f32).to_bits(), 3.0_f32.to_bits());
