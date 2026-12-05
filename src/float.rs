@@ -309,7 +309,7 @@ mod tests {
                 }
                 let lower = f64::from(f32::from_bits(lower_bits));
                 let upper = f64::from(f32::from_bits(lower_bits + 1));
-                let midpoint = (lower + upper) * 0.5;
+                let midpoint = lower.midpoint(upper);
                 let tie_bits = lower_bits + (lower_bits & 1);
                 for (input, expected) in [
                     (lower, lower_bits),
