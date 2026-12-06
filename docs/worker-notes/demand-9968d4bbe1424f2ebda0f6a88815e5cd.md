@@ -76,3 +76,5 @@ Focused mutation run finished: 28 tested, 17 caught, all 11 listed equivalents m
 Using the task-specific writable temporary root for the Wine runtime so Unix socket paths stay short; caches and compiler temporary files remain under target.
 
 All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
+
+All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
