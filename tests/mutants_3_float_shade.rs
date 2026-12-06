@@ -25,14 +25,15 @@ fn shadow_fixture_routes_cover_both_float_types() {
 
 fn half_turn_boundaries<T: Float>() {
     // Given exact half-turn endpoints, wrapping must choose positive pi.
-    for (azimuth, wall) in [
-        (T::PI, T::ZERO),
-        (-T::PI, T::ZERO),
-        (T::TAU, -T::PI),
-        (-T::TAU, T::PI),
-    ] {
+    for (azimuth, wall) in [(T::PI, T::ZERO), (-T::PI, T::ZERO)] {
         let s = shadow_angles(T::HALF, azimuth, wall).unwrap();
         assert_eq!(s.horizontal.to_f64().to_bits(), T::PI.to_f64().to_bits());
+        assert!(!s.facing);
+    }
+    // Forming three pi can round before wrapping, especially in binary32.
+    for (azimuth, wall) in [(T::TAU, -T::PI), (-T::TAU, T::PI)] {
+        let s = shadow_angles(T::HALF, azimuth, wall).unwrap();
+        assert!((s.horizontal.abs() - T::PI).abs() <= T::EPSILON * T::PI);
         assert!(!s.facing);
     }
 }
@@ -78,8 +79,8 @@ fn normal_overhang<T: Float>() {
         // Choosing height equal to reach puts the unclamped fraction exactly at one.
         let full = finite_overhang_shade(&plate, T::ONE, reach, angle, horizontal).unwrap();
         assert_eq!(full.to_f64().to_bits(), 1.0_f64.to_bits());
-        let half = finite_overhang_shade(&plate, T::ONE, reach * T::TWO, angle, horizontal)
-            .unwrap();
+        let half =
+            finite_overhang_shade(&plate, T::ONE, reach * T::TWO, angle, horizontal).unwrap();
         assert_eq!(half.to_f64().to_bits(), 0.5_f64.to_bits());
     }
 }
@@ -95,7 +96,10 @@ fn zero_area_outer<T: Float>() {
     let one = T::ONE;
     let two = T::TWO;
     // Given collinear vertices, no signed-area selection is reached.
-    for outer in [[[z, z], [one, one], [two, two]], [[two, two], [one, one], [z, z]]] {
+    for outer in [
+        [[z, z], [one, one], [two, two]],
+        [[two, two], [one, one], [z, z]],
+    ] {
         assert!(matches!(
             polygon_with_holes_props(&outer, &[]),
             Err(Error::InvalidInput { name: "outer", .. })
