@@ -24,3 +24,4 @@ Excel passed all 14 Node tests, including 1031 equal-bit fixture rows. XLL stati
 Gate reached XLL runtime after passing XLL analyzers, then Wine failed to create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR in target/ in addition to the working cache/temp overrides.
 Gate rerun continues with all temporary, cache and runtime directories writable under target/. No additional source edits or exceptions were introduced.
 Rerun passed the cached Rust/C/Go checks and continues through the binding checks. The only pending work is obtaining the complete gate result.
+WebAssembly, Python and Perl checks passed again; Excel and XLL checks are progressing toward the Wine runtime retry.
