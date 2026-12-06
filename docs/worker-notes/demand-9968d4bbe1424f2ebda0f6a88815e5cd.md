@@ -87,3 +87,5 @@ The gate still stops at Wine: wineserver uses /run/user/1000 despite XDG_RUNTIME
 Wine 10.0 rejects the harness before startup because /run/user/1000 is read-only even with both runtime overrides. All preceding gate stages passed; running the remaining MATLAB commands separately, with no skipped-check green claim.
 
 About five minutes remain: all requested files are written and all eleven equivalences are confirmed; finishing MATLAB validation and final review, with the Wine environment blocker documented.
+
+The first MATLAB package test rejected the in-repository TMPDIR as designed; rerunning Octave with the task-specific temporary directory outside the repository. No protected file was changed.
