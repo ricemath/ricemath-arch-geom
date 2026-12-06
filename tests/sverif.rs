@@ -18,3 +18,10 @@ fn signed_zero_and_error_variants() {
     assert!(matches!(pitch_angle(f64::NAN, 0.0), Err(Error::InvalidInput { name: "rise", .. })));
     assert!(matches!(ricemath_arch_geom::rafter_length(f32::MAX, 2.0), Err(Error::NotFinite)));
 }
+
+#[test]
+fn fresh_points_are_present() {
+    let data = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv")).unwrap();
+    assert!(data.starts_with("# generator: tools/sverif/fresh_points.py"));
+    assert!(data.lines().count() > 100);
+}
