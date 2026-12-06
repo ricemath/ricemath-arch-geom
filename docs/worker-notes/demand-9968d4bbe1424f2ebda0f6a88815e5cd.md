@@ -72,3 +72,5 @@ Nine listed equivalents are confirmed; Excel validation passed and the gate is c
 Nine listed equivalents are confirmed; Excel validation passed and the gate is checking the XLL.
 
 Focused mutation run finished: 28 tested, 17 caught, all 11 listed equivalents missed, no timeouts or unviable mutations. Gate reached Wine, then stopped on a read-only runtime directory; rerunning with XDG_RUNTIME_DIR under target.
+
+Using the task-specific writable temporary root for the Wine runtime so Unix socket paths stay short; caches and compiler temporary files remain under target.
