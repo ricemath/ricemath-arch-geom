@@ -20,3 +20,4 @@ Go build/vet and formatting checks passed; gate is running Go static analysis. N
 Go static analysis reported zero issues; gate now runs Go race tests and one benchmark pass. Waiting for remaining binding checks.
 Pure Go and cgo race tests passed, as did the single benchmark pass; gate now cross-builds Go targets including big-endian s390x.
 Go cross-build stage is still running without reported failures. Document remains complete; waiting for gate to reach remaining binding checks.
+Go cross-builds passed. Gate reached WebAssembly build, type checks and bitwise fixture replay against native results.
