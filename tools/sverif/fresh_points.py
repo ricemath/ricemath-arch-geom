@@ -5,7 +5,6 @@ import argparse
 import importlib
 import math
 import pathlib
-import struct
 import sys
 from datetime import date
 
@@ -108,7 +107,7 @@ def main() -> None:
             name, args = fields[0], fields[3]
             if ";" in args:
                 continue
-            values = [float(v) for v in args.split(",")]
+            values = [float(v) for v in args.split(",") if v]
             for kind, cast in (("f64", float), ("f32", np.float32)):
                 old[kind].add((name, tuple(float(cast(v)) for v in values)))
             if fields[5] == "-" and all(math.isfinite(v) and abs(v) < 1e6 for v in values):
