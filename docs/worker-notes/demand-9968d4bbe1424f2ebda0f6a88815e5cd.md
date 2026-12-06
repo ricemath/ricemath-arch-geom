@@ -29,3 +29,5 @@ Workspace Rust tests passed; no_std validation is running. Fresh mutation output
 Validation continues: workspace tests passed; full mutation run and no_std gate checks remain in progress.
 
 Validation continues: workspace tests passed; full mutation run and no_std gate checks remain in progress.
+
+Default and no_std Rust suites passed; microcontroller build and C smoke test (346 checks) passed; remaining gate stages and mutations continue.
