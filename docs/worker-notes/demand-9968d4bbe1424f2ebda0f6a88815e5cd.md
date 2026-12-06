@@ -62,3 +62,5 @@ The listed-location mutation run and remaining gate checks continue; full-enumer
 The listed-location mutation run and remaining gate checks continue; full-enumeration runtime limits are now explicitly documented.
 
 The listed-location mutation run and remaining gate checks continue; full-enumeration runtime limits are now explicitly documented.
+
+WebAssembly parity, 1060 Python tests and 4749 Perl checks passed; Excel checks and the remaining shading mutations are running.
