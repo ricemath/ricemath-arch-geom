@@ -3,3 +3,5 @@ Will fix spelling and vet findings while preserving arithmetic and public signat
 Will run focused Go tests, lint checks, and the declared project gate.
 Will keep changes limited to the assigned files and this required work record.
 Read PLAN, AGENTS and provenance; strict Go lint reproduction is running with the supplied scratch configuration. The exception baseline is already empty.
+The gate passed prerequisites and fixture verification and is compiling Rust checks. Public Centre fields and centre_radius fixture/error keys must retain their spelling.
+Strict lint reproduced 12 misspell findings (5 ramp, 4 ramp-test, 3 example-test); the stair govet site is already fixed. Corrected the two example output labels. Retained Centre public fields and centre_radius API/fixture keys as required; no baseline entries exist to remove.
