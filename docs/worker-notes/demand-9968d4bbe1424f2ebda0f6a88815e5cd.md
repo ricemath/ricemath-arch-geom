@@ -80,3 +80,5 @@ All eleven equivalences are confirmed; the cached gate rerun uses writable cache
 All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
 
 All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
+
+The gate still stops at Wine: wineserver uses /run/user/1000 despite XDG_RUNTIME_DIR override. Investigating the gate invocation without changing protected files.
