@@ -25,3 +25,4 @@ WebAssembly types and 2034 equal-bit replay rows passed; all 1060 Python ctypes 
 All 4749 Perl tests and Excel add-in checks passed. XLL Windows static library and cross-build passed; XLL static analysis is running.
 Gate exited 1 at XLL Wine harness because its runtime directory was read-only. Will retry the unchanged gate with XDG_RUNTIME_DIR under target; no protected file or service change.
 - 2026-12-06T20:48:57Z launcher: no commit for 60 s; 1267 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-0bfab1ed0f0a42a689c9b91b3e916f94.md.
+Gate retry with local runtime directory has passed all stages through Perl and reached Excel again. Prior compilation caches shortened the retry; next verify Wine harness can run.
