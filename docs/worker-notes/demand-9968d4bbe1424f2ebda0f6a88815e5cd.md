@@ -78,3 +78,5 @@ Using the task-specific writable temporary root for the Wine runtime so Unix soc
 All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
 
 All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
+
+All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
