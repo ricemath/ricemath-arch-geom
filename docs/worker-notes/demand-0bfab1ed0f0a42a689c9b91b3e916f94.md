@@ -27,3 +27,5 @@ Gate exited 1 at XLL Wine harness because its runtime directory was read-only. W
 - 2026-12-06T20:48:57Z launcher: no commit for 60 s; 1267 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-0bfab1ed0f0a42a689c9b91b3e916f94.md.
 Gate retry with local runtime directory has passed all stages through Perl and reached Excel again. Prior compilation caches shortened the retry; next verify Wine harness can run.
 - 2026-12-06T20:50:29Z launcher: no commit for 60 s; 1358 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-0bfab1ed0f0a42a689c9b91b3e916f94.md.
+Retry also exited 1 at XLL UDF harness under Wine: it still used the read-only runtime location despite XDG_RUNTIME_DIR. No gate or environment-service files were changed.
+Final: document complete, 121 criteria in 133 lines, structural checks passed; only requested document and mandatory notes differ from base. Full gate is blocked by Wine runtime filesystem permissions and did not reach GATE GREEN; subsequent stages remain unverified.
