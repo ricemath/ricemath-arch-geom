@@ -4,3 +4,4 @@ Will record unavailable sources and check only binding surfaces present at the b
 Will validate document structure, then run the required gate with local temporary/cache folders.
 The required worker notes are an explicit exception to the task's single-document diff criterion.
 Read scope, provenance and all 14 specs; filtered signatures reveal expanded surfaces. A broad Go filter exposed test names and several one-line bodies; will disclose this and use stricter filters.
+- 2026-12-06T20:29:51Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-0bfab1ed0f0a42a689c9b91b3e916f94.md.
