@@ -27,10 +27,10 @@ func ExampleArcFromChordRise() {
 
 func ExampleNewCurvedRampSlopes() {
 	r, err := archgeom.NewCurvedRampSlopes(1.0, 1.2, 3.0, 2.0)
-	fmt.Printf("curved_ramp_slopes(1, 1.2, 3, 2): inner=%.10g centre=%.10g outer=%.10g length=%.10g err=%v\n",
+	fmt.Printf("curved_ramp_slopes(1, 1.2, 3, 2): inner=%.10g center=%.10g outer=%.10g length=%.10g err=%v\n",
 		r.Inner, r.Centre, r.Outer, r.CentreLength, err)
 	// Output:
-	// curved_ramp_slopes(1, 1.2, 3, 2): inner=0.4166666667 centre=0.2777777778 outer=0.2083333333 length=3.736308338 err=<nil>
+	// curved_ramp_slopes(1, 1.2, 3, 2): inner=0.4166666667 center=0.2777777778 outer=0.2083333333 length=3.736308338 err=<nil>
 }
 
 func ExampleNewShadowAngles() {
