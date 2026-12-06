@@ -3,3 +3,5 @@ I will add tests for observable differences and document equivalent mutations.
 Production code, fixtures, dependencies and the task plan remain unchanged.
 I will run focused tests and the project gate before reporting the result.
 - 2026-12-06T16:21:09Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-9968d4bbe1424f2ebda0f6a88815e5cd.md.
+
+The eleven supplied changes appear equivalent; added boundary evidence and a per-mutation proof table while the full mutation baseline runs.
