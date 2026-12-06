@@ -68,3 +68,5 @@ WebAssembly parity, 1060 Python tests and 4749 Perl checks passed; Excel checks 
 Nine listed equivalents are confirmed; Excel validation passed and the gate is checking the XLL.
 
 Nine listed equivalents are confirmed; Excel validation passed and the gate is checking the XLL.
+
+Nine listed equivalents are confirmed; Excel validation passed and the gate is checking the XLL.
