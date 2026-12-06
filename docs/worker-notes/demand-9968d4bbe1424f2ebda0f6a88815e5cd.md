@@ -15,3 +15,5 @@ All five new tests pass (0.03 s total); the mutation run has confirmed the first
 Formatting and Clippy pass; full gate and full mutation enumeration continue, with production sources unchanged.
 
 Gate stopped at the C smoke compile because /tmp is full; rerunning with TMPDIR under target, which has ample space.
+
+Restarted mutation analysis with checkout-local temporary storage after shared /tmp filled; the interrupted run had 2 MISSED and no TIMEOUT results.
