@@ -54,3 +54,5 @@ Focused mutation checks and the gate continue; the broad enumeration was stopped
 Focused mutation checks and the gate continue; the broad enumeration was stopped because its measured runtime exceeds the session limit.
 
 Go static analysis passed with zero issues and Go race tests passed; listed-location mutation checks continue confirming the documented bit-field equivalences.
+
+The listed-location mutation run and remaining gate checks continue; full-enumeration runtime limits are now explicitly documented.
