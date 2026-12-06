@@ -82,3 +82,4 @@ All eleven equivalences are confirmed; the cached gate rerun uses writable cache
 All eleven equivalences are confirmed; the cached gate rerun uses writable caches and a short task-local Wine runtime path.
 
 The gate still stops at Wine: wineserver uses /run/user/1000 despite XDG_RUNTIME_DIR override. Investigating the gate invocation without changing protected files.
+- 2026-12-06T16:52:53Z launcher: no commit for 60 s; 1995 s elapsed. Files changed so far: docs/mutants/3-float-shade.md, docs/worker-notes/demand-9968d4bbe1424f2ebda0f6a88815e5cd.md, tests/mutants_3_float_shade.rs.
