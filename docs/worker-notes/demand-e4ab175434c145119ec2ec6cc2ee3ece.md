@@ -11,3 +11,4 @@ Strict lint rerun confirms exactly ten retained findings, all references to Cent
 The gate passed Rust workspace tests, no_std tests, fixture replays and doctests, and is progressing through documentation and cross-target builds. No numerical code or public signatures changed.
 Gate stopped at staticcheck because its default cache is read-only; C smoke passed 346 checks, and Go build/vet/formatting passed. Rerunning the gate with XDG and golangci cache directories in /tmp; no repository configuration changes.
 Gate rerun is in progress with writable caches; all authorized spelling fixes are finished and protected names are recorded for the launcher commit message.
+Writable scratch caches resolved the gate environment failure. The rerun passed Go staticcheck and repository golangci-lint and reached race tests and binding checks.
