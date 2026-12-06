@@ -48,3 +48,5 @@ Full enumeration averages about a minute per mutation and cannot fit the session
 Focused mutation checks and the gate continue; the broad enumeration was stopped because its measured runtime exceeds the session limit.
 
 Focused mutation checks and the gate continue; the broad enumeration was stopped because its measured runtime exceeds the session limit.
+
+Focused mutation checks and the gate continue; the broad enumeration was stopped because its measured runtime exceeds the session limit.
