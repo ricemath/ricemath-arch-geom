@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import importlib
 import importlib.metadata
 import math
@@ -64,6 +63,10 @@ def structured(name: str, a: list[float]) -> list[float]:
     if name == "stair_check":
         flags = [r <= p <= s, a[4] <= q <= a[5], a[6] <= 2 * p + q <= a[7]]
         return [*map(float, flags), float(all(flags))]
+    return checks(name, a)
+def checks(name: str, a: list[float]) -> list[float]:
+    """Evaluate caller limits and other geometric results."""
+    p, q, r, s = (a + [0.0] * 4)[:4]
     if name == "ramp_check":
         flags = [p / q <= r, p <= s]
         return [*map(float, flags), float(all(flags))]
@@ -107,14 +110,21 @@ def polygons(name: str, a: list[float]) -> list[float]:
     """Compute independent boundary sums or clipped shadow area."""
     p, q, r = (a + [0.0] * 3)[:3]
     if name == "finite_overhang_shade":
-        source = ROOT / "tools/oracle/gen_finite_overhang.py"
-        tree = ast.parse(source.read_text())
-        function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
-                        and n.name == "route_x")
-        namespace = {"math": math, "np": np}
-        exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), "exec"),
-             namespace)  # Execute only the authorized numpy clipping oracle, without mpmath imports.
-        return [namespace["route_x"](a)]
+        dx, dy = p*math.tan(a[7]), p*math.tan(a[6])
+        shape = [np.array(v) for v in ((-a[4],r+a[3]), (q+a[5],r+a[3]),
+                 (q+a[5]-dx,r+a[3]-dy), (-a[4]-dx,r+a[3]-dy))]
+        for axis, bound, sign in ((0,0,1), (0,q,-1), (1,0,1), (1,r,-1)):
+            output = []
+            for u, v in zip(shape, shape[1:]+shape[:1], strict=True):
+                du, dv = sign*(u[axis]-bound), sign*(v[axis]-bound)
+                if du >= 0:
+                    output.append(u)
+                if (du < 0) != (dv < 0):
+                    output.append(u+du/(du-dv)*(v-u))
+            shape = output
+        cross = sum(u[0]*v[1]-u[1]*v[0]
+                    for u,v in zip(shape,shape[1:]+shape[:1],strict=True))
+        return [float(abs(cross)/(2*q*r))]
     if name == "polygon_with_holes_props":
         outer, hole = polygons("polygon_props", a[:8]), polygons("polygon_props", a[8:])
         area = outer[0]-hole[0]
