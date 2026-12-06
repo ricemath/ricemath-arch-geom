@@ -9,3 +9,5 @@ The eleven supplied changes appear equivalent; added boundary evidence and a per
 Initial boundary test exposed binary32 rounding of three pi; corrected that assertion to allow one epsilon while retaining exact endpoint checks.
 
 Boundary tests now distinguish exact half-turn endpoints from rounded three-pi differences; focused tests and the gate are running, alongside mutation analysis.
+
+All five new tests pass (0.03 s total); the mutation run has confirmed the first disjoint-bit XOR mutation survives as expected.
