@@ -10,3 +10,4 @@ All Go packages passed go test (root package 2.015 s, cgo 0.174 s). The gate is 
 Strict lint rerun confirms exactly ten retained findings, all references to Centre or centre_radius. The two editable spelling sites are gone; no govet finding remains. Awaiting the full gate after Rust test compilation.
 The gate passed Rust workspace tests, no_std tests, fixture replays and doctests, and is progressing through documentation and cross-target builds. No numerical code or public signatures changed.
 Gate stopped at staticcheck because its default cache is read-only; C smoke passed 346 checks, and Go build/vet/formatting passed. Rerunning the gate with XDG and golangci cache directories in /tmp; no repository configuration changes.
+Gate rerun is in progress with writable caches; all authorized spelling fixes are finished and protected names are recorded for the launcher commit message.
