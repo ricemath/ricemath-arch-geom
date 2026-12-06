@@ -18,3 +18,7 @@ Gate stopped at the C smoke compile because /tmp is full; rerunning with TMPDIR 
 
 Restarted mutation analysis with checkout-local temporary storage after shared /tmp filled; the interrupted run had 2 MISSED and no TIMEOUT results.
 - 2026-12-06T16:26:15Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: docs/mutants/3-float-shade.md, docs/worker-notes/demand-9968d4bbe1424f2ebda0f6a88815e5cd.md, tests/mutants_3_float_shade.rs.
+
+The gate passed C lint with checkout-local TMPDIR; mutation analysis was restarted with the same workaround.
+
+The mutation restart waited on the interrupted run output lock; using a fresh output directory rather than altering lock files.
