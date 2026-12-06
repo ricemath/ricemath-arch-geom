@@ -89,3 +89,5 @@ Wine 10.0 rejects the harness before startup because /run/user/1000 is read-only
 About five minutes remain: all requested files are written and all eleven equivalences are confirmed; finishing MATLAB validation and final review, with the Wine environment blocker documented.
 
 The first MATLAB package test rejected the in-repository TMPDIR as designed; rerunning Octave with the task-specific temporary directory outside the repository. No protected file was changed.
+
+Finished: five new tests pass in default and no_std modes; focused mutations report 17 caught and all 11 listed equivalents missed, with no timeouts. MATLAB replay passed all 2034 rows in 7.434 seconds. Gate remains blocked only at Wine startup by read-only /run/user/1000; full mutation enumeration was not completed due measured runtime. Production sources and protected files are unchanged.

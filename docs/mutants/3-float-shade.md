@@ -50,3 +50,9 @@ the installed Wine launcher fails before the UDF harness starts because it tries
 to create its server directory under read-only `/run/user/1000`; runtime-directory
 overrides did not change that path. The gate therefore exits 1 and does not reach
 `GATE GREEN`. No gate check or protected configuration was weakened to bypass it.
+
+The remaining MATLAB gate commands passed separately: generated-file checks,
+lint, metrics, MEX compilation and the Octave suite, including 2,034 fixture rows
+with zero differences (7.434 seconds). Octave's package test requires temporary
+output outside the repository, so it used the task's writable temporary root.
+Thus the Wine harness is the only gate stage not executed successfully.
