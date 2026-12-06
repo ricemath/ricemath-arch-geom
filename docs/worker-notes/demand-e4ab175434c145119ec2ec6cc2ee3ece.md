@@ -25,3 +25,4 @@ Gate reached XLL runtime after passing XLL analyzers, then Wine failed to create
 Gate rerun continues with all temporary, cache and runtime directories writable under target/. No additional source edits or exceptions were introduced.
 Rerun passed the cached Rust/C/Go checks and continues through the binding checks. The only pending work is obtaining the complete gate result.
 WebAssembly, Python and Perl checks passed again; Excel and XLL checks are progressing toward the Wine runtime retry.
+Excel fixture replay and add-in build passed again. XLL lint is still running; the next runtime check will verify the writable Wine directory override.
