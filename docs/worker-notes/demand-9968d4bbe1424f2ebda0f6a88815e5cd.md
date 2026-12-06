@@ -7,3 +7,5 @@ I will run focused tests and the project gate before reporting the result.
 The eleven supplied changes appear equivalent; added boundary evidence and a per-mutation proof table while the full mutation baseline runs.
 
 Initial boundary test exposed binary32 rounding of three pi; corrected that assertion to allow one epsilon while retaining exact endpoint checks.
+
+Boundary tests now distinguish exact half-turn endpoints from rounded three-pi differences; focused tests and the gate are running, alongside mutation analysis.
