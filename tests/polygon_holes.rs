@@ -116,3 +116,16 @@ fn area_shift_order_and_orientation_properties() {
         Err(Error::InvalidInput { name: "holes", .. })
     ));
 }
+#[test]
+fn perturbed_outputs_leave_the_row_bound() {
+    let outer = [[0.0_f64, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
+    let hole = [[1.0, 1.0], [3.0, 1.0], [1.0, 4.0]];
+    let p = polygon_with_holes_props(&outer, &[&hole]).unwrap();
+    close(p.area, 97.0);
+    let bound = 16.0 * f64::EPSILON * 100.0;
+    for v in [p.area, p.signed_area, p.perimeter, p.cx, p.cy] {
+        assert!((v - (v + 1e-6)).abs() > bound);
+        assert!((v - (v - 1e-6)).abs() > bound);
+        assert!((v - (v + 0.5 * bound)).abs() <= bound);
+    }
+}

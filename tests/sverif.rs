@@ -94,3 +94,56 @@ fn fresh_route_x_both_types() {
     fresh::<f64>("f64");
     fresh::<f32>("f32");
 }
+
+fn discrete(name: &str, index: usize) -> bool {
+    match name {
+        "stair_layout" | "spiral_stair_layout" => index == 0 || index == 2,
+        "ramp_layout" => index == 0,
+        "shadow_angles" => index == 2,
+        "ramp_check" | "stair_check" => true,
+        _ => false,
+    }
+}
+
+fn reject<T: Float>(kind: &str) {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let (mut discrete_rows, mut bounded_rows) = (0, 0);
+    for line in text.lines().filter(|l| l.starts_with(kind)) {
+        let f: Vec<_> = line.split('\t').collect();
+        let index = f[3].parse::<usize>().unwrap();
+        let a: Vec<_> = f[2]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
+        let y = evaluate(f[1], &a).unwrap()[index].to_f64();
+        let x: f64 = f[5].parse().unwrap();
+        let bound =
+            f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap()
+                + f[8].parse::<f64>().unwrap();
+        let accepts = |want: f64| (y - want).abs() <= bound;
+        assert!(accepts(x), "{line}");
+        if discrete(f[1], index) {
+            discrete_rows += 1;
+            assert_eq!(y, x, "{line}: discrete result must be exact");
+            assert_eq!(y, y.round(), "{line}: count or flag must be integral");
+            assert_ne!(y, x + 1.0, "{line}");
+            assert_ne!(y, x - 1.0, "{line}");
+        } else {
+            bounded_rows += 1;
+            assert!(!accepts(x + 2.0 * bound + 1.0), "{line}");
+            assert!(!accepts(x - 2.0 * bound - 1.0), "{line}");
+            assert!(accepts(x + 0.5 * bound), "{line}");
+        }
+    }
+    assert!(discrete_rows > 0 && bounded_rows > 0);
+}
+
+#[test]
+fn perturbed_discrete_and_bounded_rows_are_rejected() {
+    reject::<f64>("f64");
+    reject::<f32>("f32");
+}
