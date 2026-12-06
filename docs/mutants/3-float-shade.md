@@ -31,3 +31,10 @@ exact saturation at one and both signed zero horizontal angles with unequal
 extensions. These tests support the equivalence arguments; they cannot kill an
 equivalent mutation. Existing float unit tests already check every binary32 exponent,
 rounding ties, signed special values and integer-count binade boundaries.
+
+Validation uses cargo-mutants 27.1.0. The full three-file enumeration was attempted,
+but its measured build time exceeded the session budget. The gate initially encountered
+exhausted shared temporary storage. A focused run selects all eleven listed locations
+(and the other generated operator replacements at those same locations). Temporary
+files and tool caches are redirected into ignored `target/` directories where needed;
+no repository configuration is changed. The full enumeration is not claimed complete.
