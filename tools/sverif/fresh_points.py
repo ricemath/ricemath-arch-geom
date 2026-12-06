@@ -178,7 +178,7 @@ def write_points(missing: list[str], version: str) -> None:
     today = datetime.now(UTC).date()
     rows = [
         f"# generator: tools/sverif/fresh_points.py {today} mpmath {version} upstream none",
-        "# Route O unavailable without approved packages; x is independent math/numpy; k=16.",
+        f"# numpy {np.__version__}; O unavailable; independent math/numpy X; k=16.",
         "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff",
     ]
     for kind, cast in (("f64", float), ("f32", np.float32)):
@@ -192,8 +192,9 @@ def write_points(missing: list[str], version: str) -> None:
                 if name == "grid_volume":
                     args[0] = seed[0]
                 if (name, tuple(args)) in old[kind]:
-                    args[0] = float(cast(args[0] + 0.03125))
+                    args[0] = float(cast(args[0] + 0.03125 * factor))
                 assert (name, tuple(args)) not in old[kind], name
+                old[kind].add((name, tuple(args)))
                 values = reference(name, args)
                 for index, value in enumerate(values):
                     rounding = (4*np.finfo(float).eps*values[0]**2*abs(values[1])
