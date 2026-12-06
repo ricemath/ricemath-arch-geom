@@ -26,3 +26,5 @@ Gate rerun continues with all temporary, cache and runtime directories writable 
 Rerun passed the cached Rust/C/Go checks and continues through the binding checks. The only pending work is obtaining the complete gate result.
 WebAssembly, Python and Perl checks passed again; Excel and XLL checks are progressing toward the Wine runtime retry.
 Excel fixture replay and add-in build passed again. XLL lint is still running; the next runtime check will verify the writable Wine directory override.
+Wine still writes to read-only /run/user/1000 despite the command-local runtime override, so the full gate cannot finish in this sandbox. All preceding steps passed. Running the remaining MATLAB/Octave checks directly; no synthetic GATE GREEN is claimed.
+Direct MATLAB generated-wrapper and MISS_HIT lint/metric checks passed. Octave run_tests stopped in test_pkg with “package tests failed”; investigating the subprocess diagnostic before final handoff.
