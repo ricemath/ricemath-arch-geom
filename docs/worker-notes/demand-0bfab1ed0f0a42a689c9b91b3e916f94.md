@@ -15,3 +15,4 @@ Rust test compilation is still running with no reported failure; definitions are
 Rust test compilation finished in 2m40s; reported Rust test suites are passing. Full gate still running; no code/fixture changes were needed.
 Default-feature Rust tests and all 36 core doctests passed; gate now compiles no_std host tests. Continue required validation; no document criteria changed after test output.
 No_std host tests and doctests passed; cargo doc passed with warnings denied. Gate continues with microcontroller target and binding checks.
+Microcontroller builds and C header/symbol/C99/C++11 checks passed; C smoke reported 346 checks. Gate reached Go build/vet after successful C examples.
