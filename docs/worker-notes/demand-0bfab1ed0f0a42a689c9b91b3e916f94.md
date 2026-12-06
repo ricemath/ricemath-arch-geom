@@ -23,3 +23,4 @@ Go cross-build stage is still running without reported failures. Document remain
 Go cross-builds passed. Gate reached WebAssembly build, type checks and bitwise fixture replay against native results.
 WebAssembly types and 2034 equal-bit replay rows passed; all 1060 Python ctypes tests passed. Gate is now validating Perl and remaining add-in surfaces.
 All 4749 Perl tests and Excel add-in checks passed. XLL Windows static library and cross-build passed; XLL static analysis is running.
+Gate exited 1 at XLL Wine harness because its runtime directory was read-only. Will retry the unchanged gate with XDG_RUNTIME_DIR under target; no protected file or service change.
