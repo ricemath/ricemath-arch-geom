@@ -46,3 +46,5 @@ The gate again passed all Rust modes, documentation, microcontroller and C check
 Full enumeration averages about a minute per mutation and cannot fit the session budget; stopped it after 9 caught mutations to let the listed-location run and full gate finish. The listed run confirms the first documented equivalent.
 
 Focused mutation checks and the gate continue; the broad enumeration was stopped because its measured runtime exceeds the session limit.
+
+Focused mutation checks and the gate continue; the broad enumeration was stopped because its measured runtime exceeds the session limit.
