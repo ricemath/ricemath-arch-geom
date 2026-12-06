@@ -18,3 +18,4 @@ Final: gate rerun stopped during Go cross builds because the compiler could not 
 Disk diagnosis: only /tmp tmpfs is full; the checkout volume has 11 TB available. Continuing with TMPDIR and caches under ignored target/ so the gate can finish without deleting files or changing configuration.
 Final gate rerun is using the checkout volume for temporary files and caches; earlier code/test checks remain green and no source changes are needed.
 The gate rerun passed Rust/C checks again using checkout temporary storage and has reached Go checks. Waiting for Go cross-build caches and binding validation to complete.
+Go lint reports zero repository-config issues and race tests passed again; cross-platform builds continue with sufficient checkout disk space.
