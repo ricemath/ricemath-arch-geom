@@ -17,3 +17,4 @@ Default-feature Rust tests and all 36 core doctests passed; gate now compiles no
 No_std host tests and doctests passed; cargo doc passed with warnings denied. Gate continues with microcontroller target and binding checks.
 Microcontroller builds and C header/symbol/C99/C++11 checks passed; C smoke reported 346 checks. Gate reached Go build/vet after successful C examples.
 Go build/vet and formatting checks passed; gate is running Go static analysis. No validation failure has been reported.
+Go static analysis reported zero issues; gate now runs Go race tests and one benchmark pass. Waiting for remaining binding checks.
