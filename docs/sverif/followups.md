@@ -3,7 +3,7 @@ TITLE: Complete fresh oracle and boundary verification
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F1 for D2/D3/D4/D7 with the approved local oracle environment. Extend tools/sverif/fresh_points.py, tests/sverif.rs and tests/sverif/generated/fresh_points.tsv; keep tools/oracle/, tests/fixtures/ and tests/common/ unchanged. Add the two omitted functions, independent O values, distinct main/end/regime draws, exact counts/flags and both-type properties. No ignored tests to turn on. Preserve existing passing tests and record remaining unavailable sources honestly.
+Resolve F1 for D2/D3/D4/D7 with the approved local oracle environment. Extend tools/sverif/fresh_points.py, tests/sverif.rs and tests/sverif/generated/fresh_points.tsv; keep tools/oracle/, tests/fixtures/ and tests/common/ unchanged. Add independent O values, distinct main/end/regime draws, exact counts/flags and both-type properties. No ignored tests to turn on. Preserve existing passing tests and record remaining unavailable sources honestly.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
 1. Given all 32 functions, when the generator runs with approved local packages, then every function has 3 to 6 distinct target-rounded inputs and independent O values, proved by tests/sverif.rs::fresh_route_x_both_types and a completeness test.
