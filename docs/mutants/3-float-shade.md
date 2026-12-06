@@ -23,8 +23,8 @@ successor straddle the mathematical root, whereas binary32 `FRAC_PI_2` and its
 predecessor straddle it; their cosine magnitudes are normal numbers, many orders
 above underflow, and the other represented angles in this interval are farther
 from the roots. The new grazing test checks both adjacent inputs and their negatives.
-The wrap endpoint test checks both types, including the second positive-wrap equality
-reached by an azimuth difference of three pi.
+The wrap endpoint test checks both types and three-pi differences, allowing for
+rounding when the azimuth difference is first formed in binary32.
 
 `tests/mutants_3_float_shade.rs` also checks rejection of zero-area outer rings,
 exact saturation at one and both signed zero horizontal angles with unequal
