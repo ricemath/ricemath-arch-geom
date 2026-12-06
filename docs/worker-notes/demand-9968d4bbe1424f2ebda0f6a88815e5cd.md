@@ -11,3 +11,7 @@ Initial boundary test exposed binary32 rounding of three pi; corrected that asse
 Boundary tests now distinguish exact half-turn endpoints from rounded three-pi differences; focused tests and the gate are running, alongside mutation analysis.
 
 All five new tests pass (0.03 s total); the mutation run has confirmed the first disjoint-bit XOR mutation survives as expected.
+
+Formatting and Clippy pass; full gate and full mutation enumeration continue, with production sources unchanged.
+
+Gate stopped at the C smoke compile because /tmp is full; rerunning with TMPDIR under target, which has ample space.
