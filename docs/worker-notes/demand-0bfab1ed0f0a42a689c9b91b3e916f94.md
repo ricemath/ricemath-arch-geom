@@ -21,3 +21,4 @@ Go static analysis reported zero issues; gate now runs Go race tests and one ben
 Pure Go and cgo race tests passed, as did the single benchmark pass; gate now cross-builds Go targets including big-endian s390x.
 Go cross-build stage is still running without reported failures. Document remains complete; waiting for gate to reach remaining binding checks.
 Go cross-builds passed. Gate reached WebAssembly build, type checks and bitwise fixture replay against native results.
+WebAssembly types and 2034 equal-bit replay rows passed; all 1060 Python ctypes tests passed. Gate is now validating Perl and remaining add-in surfaces.
