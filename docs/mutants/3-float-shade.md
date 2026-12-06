@@ -38,3 +38,9 @@ exhausted shared temporary storage. A focused run selects all eleven listed loca
 (and the other generated operator replacements at those same locations). Temporary
 files and tool caches are redirected into ignored `target/` directories where needed;
 no repository configuration is changed. The full enumeration is not claimed complete.
+
+The focused run tested 28 generated mutations: 17 caught, 11 missed, zero timeouts
+and zero unviable mutations. Its eleven MISSED entries are exactly the eleven
+rows above; the tool exits 2 because equivalent mutations still count as missed.
+The five new tests pass in both default and `no_std` gate runs (0.03 seconds total
+in the initial focused test run). No line in `src/` was changed.
