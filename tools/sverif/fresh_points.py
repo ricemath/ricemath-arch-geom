@@ -74,6 +74,12 @@ def structured(name: str, a: list[float]) -> list[float]:
     if name == "stair_check":
         flags = [r <= p <= s, a[4] <= q <= a[5], a[6] <= 2 * p + q <= a[7]]
         return [*map(float, flags), float(all(flags))]
+    return checks(name, a)
+
+
+def checks(name: str, a: list[float]) -> list[float]:
+    """Compute caller-supplied ramp limits or extended geometry."""
+    p, q, r, s = (a + [0.0] * 4)[:4]
     if name == "ramp_check":
         flags = [p / q <= r, p <= s]
         return [*map(float, flags), float(all(flags))]
@@ -114,6 +120,12 @@ def extended(name: str, a: list[float]) -> list[float]:
         return [float(np.sum((z[:-1, :-1] + z[1:, :-1] + z[:-1, 1:] + z[1:, 1:]) * q * r / 4))]
     if name == "truncated_prism_volume":
         return [abs((r - p) * (a[5] - q) - (a[4] - p) * (s - q)) * sum(a[6:]) / 6]
+    return polygons(name, a)
+
+
+def polygons(name: str, a: list[float]) -> list[float]:
+    """Compute independent boundary sums or clipped shadow area."""
+    p, q, r = (a + [0.0] * 3)[:3]
     if name == "finite_overhang_shade":
         return [importlib.import_module("gen_finite_overhang").route_x(a)]
     points = np.array(a[3:] if name == "polygon_volume_under_plane" else a).reshape(-1, 2)
@@ -159,8 +171,8 @@ def generate() -> None:
     write_points(missing, version)
 
 
-def write_points(missing: list[str], version: str) -> None:
-    """Collect fresh tuples separately for each target type."""
+def collect() -> tuple:
+    """Collect committed input tuples and modest seed inputs."""
     files = [*ROOT.glob("tests/fixtures/*.tsv"), *ROOT.glob("tests/data/*.tsv")]
     seeds, old = {}, {"f64": set(), "f32": set()}
     for path in files:
@@ -173,13 +185,21 @@ def write_points(missing: list[str], version: str) -> None:
                 continue
             values = [float(v) for v in args.split(",") if v]
             for kind, cast in (("f64", float), ("f32", np.float32)):
-                old[kind].add((name, tuple(float(cast(v)) for v in values)))
+                with np.errstate(over="ignore"):
+                    old[kind].add((name, tuple(float(cast(v)) for v in values)))
             if fields[5] == "-" and all(math.isfinite(v) and abs(v) < 1e6 for v in values):
                 seeds.setdefault(name, values)
+    return seeds, old
+
+
+def write_points(missing: list[str], version: str) -> None:
+    """Write independent fallback references for target-rounded draws."""
+    seeds, old = collect()
+    today = datetime.now(UTC).date()
     rows = [
-        f"# generator: tools/sverif/fresh_points.py {datetime.now(UTC).date()} mpmath {version} upstream none",
+        f"# generator: tools/sverif/fresh_points.py {today} mpmath {version} upstream none",
         "# Route O unavailable without approved packages; x is independent math/numpy; k=16.",
-        "type\tfunction\targs\tindex\to\tx\tk\tscale",
+        "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff",
     ]
     for kind, cast in (("f64", float), ("f32", np.float32)):
         for name, seed in sorted(seeds.items()):
@@ -194,23 +214,11 @@ def write_points(missing: list[str], version: str) -> None:
                 assert (name, tuple(args)) not in old[kind], name
                 values = reference(name, args)
                 for index, value in enumerate(values):
-                    rows.append(
-                        "\t".join(
-                            map(
-                                str,
-                                [
-                                    kind,
-                                    name,
-                                    ",".join(map(repr, args)),
-                                    index,
-                                    "-",
-                                    format(value, ".17g"),
-                                    16,
-                                    abs(value) or 1,
-                                ],
-                            )
-                        )
-                    )
+                    rounding = (4*np.finfo(float).eps*values[0]**2*abs(values[1])
+                                if name.startswith("arc_") and index == 5 else 0)
+                    row = [kind, name, ",".join(map(repr, args)), index, "-",
+                           format(value, ".17g"), 16, abs(value) or 1, rounding]
+                    rows.append("\t".join(map(str, row)))
     target = ROOT / "tests/sverif/generated/fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(rows) + "\n")
