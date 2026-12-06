@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import importlib
 import importlib.metadata
 import math
@@ -49,14 +50,9 @@ def structured(name: str, a: list[float]) -> list[float]:
             if name.endswith("rise")
             else (p, q)
         )
-        return [
-            radius,
-            angle,
-            2 * radius * math.sin(angle / 2),
-            2 * radius * math.sin(angle / 4) ** 2,
-            radius * angle,
-            radius * radius * (angle - math.sin(angle)) / 2,
-        ]
+        return [radius, angle, 2*radius*math.sin(angle/2),
+                2*radius*math.sin(angle/4)**2, radius*angle,
+                radius*radius*(angle-math.sin(angle))/2]
     if name in ("stair_layout", "ramp_layout", "spiral_stair_layout"):
         n = max(math.ceil(p / (r if name == "ramp_layout" else q)), 1)
         h, t = p / n, n - 1
@@ -68,10 +64,6 @@ def structured(name: str, a: list[float]) -> list[float]:
     if name == "stair_check":
         flags = [r <= p <= s, a[4] <= q <= a[5], a[6] <= 2 * p + q <= a[7]]
         return [*map(float, flags), float(all(flags))]
-    return checks(name, a)
-def checks(name: str, a: list[float]) -> list[float]:
-    """Compute caller-supplied ramp limits or extended geometry."""
-    p, q, r, s = (a + [0.0] * 4)[:4]
     if name == "ramp_check":
         flags = [p / q <= r, p <= s]
         return [*map(float, flags), float(all(flags))]
@@ -115,7 +107,20 @@ def polygons(name: str, a: list[float]) -> list[float]:
     """Compute independent boundary sums or clipped shadow area."""
     p, q, r = (a + [0.0] * 3)[:3]
     if name == "finite_overhang_shade":
-        return [importlib.import_module("gen_finite_overhang").route_x(a)]
+        source = ROOT / "tools/oracle/gen_finite_overhang.py"
+        tree = ast.parse(source.read_text())
+        function = next(n for n in tree.body if isinstance(n, ast.FunctionDef)
+                        and n.name == "route_x")
+        namespace = {"math": math, "np": np}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), "exec"),
+             namespace)  # Execute only the authorized numpy clipping oracle, without mpmath imports.
+        return [namespace["route_x"](a)]
+    if name == "polygon_with_holes_props":
+        outer, hole = polygons("polygon_props", a[:8]), polygons("polygon_props", a[8:])
+        area = outer[0]-hole[0]
+        return [area, area, outer[2]+hole[2],
+                (outer[0]*outer[3]-hole[0]*hole[3])/area,
+                (outer[0]*outer[4]-hole[0]*hole[4])/area]
     points = np.array(a[3:] if name == "polygon_volume_under_plane" else a).reshape(-1, 2)
     following = np.roll(points, -1, axis=0)
     cross = points[:, 0] * following[:, 1] - following[:, 0] * points[:, 1]
@@ -134,17 +139,9 @@ def main() -> None:
     generate()
 def generate() -> None:
     """Import authorized oracle modules, then write fallback points when unavailable."""
-    modules = [
-        "formulas",
-        "gen_curved_ramp",
-        "gen_finite_overhang",
-        "gen_fixtures",
-        "gen_grid_volume",
-        "gen_polygon_holes",
-        "gen_roof_corner",
-        "gen_spiral_stair",
-        "mirror",
-    ]
+    modules = ["formulas", "gen_curved_ramp", "gen_finite_overhang", "gen_fixtures",
+               "gen_grid_volume", "gen_polygon_holes", "gen_roof_corner", "gen_spiral_stair",
+               "mirror"]
     missing = []
     for module in modules:
         try:
@@ -163,9 +160,7 @@ def collect() -> tuple:
             if len(fields) != 10 or fields[0] == "function" or line.startswith("#"):
                 continue
             name, args = fields[0], fields[3]
-            if ";" in args:
-                continue
-            values = [float(v) for v in args.split(",") if v]
+            values = [float(v) for v in args.replace(";", ",").split(",") if v]
             for kind, cast in (("f64", float), ("f32", np.float32)):
                 with np.errstate(over="ignore"):
                     old[kind].add((name, tuple(float(cast(v)) for v in values)))
@@ -179,12 +174,10 @@ def write_points(missing: list[str], version: str) -> None:
     rows = [
         f"# generator: tools/sverif/fresh_points.py {today} mpmath {version} upstream none",
         f"# numpy {np.__version__}; O unavailable; independent math/numpy X; k=16.",
-        "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff",
+        "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff\tinputs...",
     ]
     for kind, cast in (("f64", float), ("f32", np.float32)):
         for name, seed in sorted(seeds.items()):
-            if name == "finite_overhang_shade" and missing:
-                continue
             for factor in (1.03125, 1.0625, 1.09375):
                 args = [float(cast(v * factor)) for v in seed]
                 if name == "overhang_projection":
@@ -201,7 +194,7 @@ def write_points(missing: list[str], version: str) -> None:
                                 if name.startswith("arc_") and index == 5 else 0)
                     row = [kind, name, ",".join(map(repr, args)), index, "-",
                            format(value, ".17g"), 16, abs(value) or 1, rounding]
-                    rows.append("\t".join(map(str, row)))
+                    rows.append("\t".join(map(str, [*row, *args])))
     target = ROOT / "tests/sverif/generated/fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(rows) + "\n")
