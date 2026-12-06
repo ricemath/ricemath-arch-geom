@@ -1,9 +1,9 @@
 """Generate fresh numpy/math checks; mark unavailable high-precision routes explicitly."""
-
 from __future__ import annotations
 
 import argparse
 import importlib
+import importlib.metadata
 import math
 import pathlib
 import sys
@@ -13,8 +13,6 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
-
-
 def special(name: str, a: list[float]) -> list[float]:
     """Evaluate plain closed forms independently of Rust using math/numpy (route X)."""
     p, q, r, s = (a + [0.0] * 4)[:4]
@@ -36,16 +34,12 @@ def special(name: str, a: list[float]) -> list[float]:
         "fin_shade": lambda: min(1, max(0, (p * abs(math.tan(s)) - q) / r)),
     }
     return scalar[name]()
-
-
 def reference(name: str, a: list[float]) -> list[float]:
     """Return scalar or structured independent reference values."""
     try:
         return [special(name, a)]
     except KeyError:
         return structured(name, a)
-
-
 def structured(name: str, a: list[float]) -> list[float]:
     """Calculate geometric structures and discrete check flags."""
     p, q, r, s = (a + [0.0] * 4)[:4]
@@ -75,8 +69,6 @@ def structured(name: str, a: list[float]) -> list[float]:
         flags = [r <= p <= s, a[4] <= q <= a[5], a[6] <= 2 * p + q <= a[7]]
         return [*map(float, flags), float(all(flags))]
     return checks(name, a)
-
-
 def checks(name: str, a: list[float]) -> list[float]:
     """Compute caller-supplied ramp limits or extended geometry."""
     p, q, r, s = (a + [0.0] * 4)[:4]
@@ -84,8 +76,6 @@ def checks(name: str, a: list[float]) -> list[float]:
         flags = [p / q <= r, p <= s]
         return [*map(float, flags), float(all(flags))]
     return extended(name, a)
-
-
 def extended(name: str, a: list[float]) -> list[float]:
     """Calculate planes, grids and polygon moments."""
     p, q, r, s = (a + [0.0] * 4)[:4]
@@ -121,8 +111,6 @@ def extended(name: str, a: list[float]) -> list[float]:
     if name == "truncated_prism_volume":
         return [abs((r - p) * (a[5] - q) - (a[4] - p) * (s - q)) * sum(a[6:]) / 6]
     return polygons(name, a)
-
-
 def polygons(name: str, a: list[float]) -> list[float]:
     """Compute independent boundary sums or clipped shadow area."""
     p, q, r = (a + [0.0] * 3)[:3]
@@ -136,8 +124,6 @@ def polygons(name: str, a: list[float]) -> list[float]:
     if name == "polygon_volume_under_plane":
         return [abs(area) * (p + q * centre[0] + r * centre[1])]
     return [abs(area), area, float(np.sum(np.linalg.norm(following - points, axis=1))), *centre]
-
-
 def main() -> None:
     """Draw three main-range perturbations per available function and reject fixture duplicates."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -146,8 +132,6 @@ def main() -> None:
     if options.upstream_src:
         parser.error("PROVENANCE permits package documentation, not upstream source code")
     generate()
-
-
 def generate() -> None:
     """Import authorized oracle modules, then write fallback points when unavailable."""
     modules = [
@@ -169,8 +153,6 @@ def generate() -> None:
             missing.append(str(error))
     version = importlib.metadata.version("mpmath") if not missing else "unavailable"
     write_points(missing, version)
-
-
 def collect() -> tuple:
     """Collect committed input tuples and modest seed inputs."""
     files = [*ROOT.glob("tests/fixtures/*.tsv"), *ROOT.glob("tests/data/*.tsv")]
@@ -190,8 +172,6 @@ def collect() -> tuple:
             if fields[5] == "-" and all(math.isfinite(v) and abs(v) < 1e6 for v in values):
                 seeds.setdefault(name, values)
     return seeds, old
-
-
 def write_points(missing: list[str], version: str) -> None:
     """Write independent fallback references for target-rounded draws."""
     seeds, old = collect()
@@ -207,6 +187,8 @@ def write_points(missing: list[str], version: str) -> None:
                 continue
             for factor in (1.03125, 1.0625, 1.09375):
                 args = [float(cast(v * factor)) for v in seed]
+                if name == "overhang_projection":
+                    args[3] = float(cast(seed[3] / factor))
                 if name == "grid_volume":
                     args[0] = seed[0]
                 if (name, tuple(args)) in old[kind]:
@@ -223,7 +205,5 @@ def write_points(missing: list[str], version: str) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(rows) + "\n")
     print(f"Wrote {len(rows) - 3} component checks; SKIPPED O: {sorted(set(missing))}")
-
-
 if __name__ == "__main__":
     main()
