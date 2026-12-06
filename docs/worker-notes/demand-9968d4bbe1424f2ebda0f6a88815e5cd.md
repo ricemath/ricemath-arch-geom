@@ -83,3 +83,7 @@ All eleven equivalences are confirmed; the cached gate rerun uses writable cache
 
 The gate still stops at Wine: wineserver uses /run/user/1000 despite XDG_RUNTIME_DIR override. Investigating the gate invocation without changing protected files.
 - 2026-12-06T16:52:53Z launcher: no commit for 60 s; 1995 s elapsed. Files changed so far: docs/mutants/3-float-shade.md, docs/worker-notes/demand-9968d4bbe1424f2ebda0f6a88815e5cd.md, tests/mutants_3_float_shade.rs.
+
+Wine 10.0 rejects the harness before startup because /run/user/1000 is read-only even with both runtime overrides. All preceding gate stages passed; running the remaining MATLAB commands separately, with no skipped-check green claim.
+
+About five minutes remain: all requested files are written and all eleven equivalences are confirmed; finishing MATLAB validation and final review, with the Wine environment blocker documented.

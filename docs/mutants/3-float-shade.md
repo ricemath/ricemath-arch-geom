@@ -44,3 +44,9 @@ and zero unviable mutations. Its eleven MISSED entries are exactly the eleven
 rows above; the tool exits 2 because equivalent mutations still count as missed.
 The five new tests pass in both default and `no_std` gate runs (0.03 seconds total
 in the initial focused test run). No line in `src/` was changed.
+
+Gate limitation: all stages through the XLL build and static analysis pass, but
+the installed Wine launcher fails before the UDF harness starts because it tries
+to create its server directory under read-only `/run/user/1000`; runtime-directory
+overrides did not change that path. The gate therefore exits 1 and does not reach
+`GATE GREEN`. No gate check or protected configuration was weakened to bypass it.
