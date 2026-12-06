@@ -181,10 +181,12 @@ def write_points(missing: list[str], version: str) -> None:
     """Write independent fallback references for target-rounded draws."""
     seeds, old = collect()
     today = datetime.now(UTC).date()
+    width = max(map(len, seeds.values()))
     rows = [
         f"# generator: tools/sverif/fresh_points.py {today} mpmath {version} upstream none",
         f"# numpy {np.__version__}; O unavailable; independent math/numpy X; k=16.",
-        "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff\tinputs...",
+        "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff\t"
+        + "\t".join(f"input{i}" for i in range(width)),
     ]
     for kind, cast in (("f64", float), ("f32", np.float32)):
         for name, seed in sorted(seeds.items()):
@@ -204,7 +206,7 @@ def write_points(missing: list[str], version: str) -> None:
                                 if name.startswith("arc_") and index == 5 else 0)
                     row = [kind, name, ",".join(map(repr, args)), index, "-",
                            format(value, ".17g"), 16, abs(value) or 1, rounding]
-                    rows.append("\t".join(map(str, [*row, *args])))
+                    rows.append("\t".join(map(str, [*row, *args, *["-"]*(width-len(args))])))
     target = ROOT / "tests/sverif/generated/fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(rows) + "\n")

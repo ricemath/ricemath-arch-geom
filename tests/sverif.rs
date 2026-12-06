@@ -66,8 +66,12 @@ fn fresh<T: Float>(kind: &str) {
         "/tests/sverif/generated/fresh_points.tsv"
     ))
     .unwrap();
+    let mut counts = std::collections::BTreeMap::new();
     for line in text.lines().filter(|l| l.starts_with(kind)) {
         let f: Vec<_> = line.split('\t').collect();
+        if f[3] == "0" {
+            *counts.entry(f[1]).or_insert(0) += 1;
+        }
         let a: Vec<_> = f[2]
             .split(',')
             .map(|v| T::from_f64(v.parse().unwrap()))
@@ -82,6 +86,8 @@ fn fresh<T: Float>(kind: &str) {
             "{line}: actual {y:.17e}, bound {bound:e}"
         );
     }
+    assert_eq!(counts.len(), 32);
+    assert!(counts.values().all(|n| *n == 3));
 }
 #[test]
 fn fresh_route_x_both_types() {
