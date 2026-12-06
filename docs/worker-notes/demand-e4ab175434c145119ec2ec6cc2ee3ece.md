@@ -5,3 +5,4 @@ Will keep changes limited to the assigned files and this required work record.
 Read PLAN, AGENTS and provenance; strict Go lint reproduction is running with the supplied scratch configuration. The exception baseline is already empty.
 The gate passed prerequisites and fixture verification and is compiling Rust checks. Public Centre fields and centre_radius fixture/error keys must retain their spelling.
 Strict lint reproduced 12 misspell findings (5 ramp, 4 ramp-test, 3 example-test); the stair govet site is already fixed. Corrected the two example output labels. Retained Centre public fields and centre_radius API/fixture keys as required; no baseline entries exist to remove.
+Focused Go test command first used the repository root and failed module discovery; reran from go/. Strict lint rerun uses a writable scratch cache after the initial run reported cache permission warnings. Rust clippy and lint-standard checks passed.
