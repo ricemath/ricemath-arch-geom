@@ -13,7 +13,7 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/oracle"))
-def special(name: str, a: list[float]) -> list[float]:
+def special(name: str, a: list[float]) -> float:
     """Evaluate plain closed forms independently of Rust using math/numpy (route X)."""
     p, q, r, s = (a + [0.0] * 4)[:4]
     scalar = {
@@ -151,7 +151,7 @@ def generate() -> None:
             importlib.import_module(module)
         except ModuleNotFoundError as error:
             missing.append(str(error))
-    version = importlib.metadata.version("mpmath") if not missing else "unavailable"
+    version = "unavailable" if missing else importlib.metadata.version("mpmath")
     write_points(missing, version)
 def collect() -> tuple:
     """Collect committed input tuples and modest seed inputs."""
