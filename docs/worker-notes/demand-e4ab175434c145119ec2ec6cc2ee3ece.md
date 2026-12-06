@@ -19,3 +19,4 @@ Disk diagnosis: only /tmp tmpfs is full; the checkout volume has 11 TB available
 Final gate rerun is using the checkout volume for temporary files and caches; earlier code/test checks remain green and no source changes are needed.
 The gate rerun passed Rust/C checks again using checkout temporary storage and has reached Go checks. Waiting for Go cross-build caches and binding validation to complete.
 Go lint reports zero repository-config issues and race tests passed again; cross-platform builds continue with sufficient checkout disk space.
+Cross-platform Go builds passed. WebAssembly replay passed 2034 rows with equal bits; Python passed 1060 tests and Perl passed 4749 checks. The gate is finishing Excel/XLL and remaining bindings.
