@@ -33,7 +33,7 @@ TITLE: Replay the eight extension functions in every binding
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F1 part D5 (D5.1-D5.39). No ignored test turns on. The C, Go, Python and WebAssembly replays cover the original 24 functions only. Add binding replay tests for the eight extension functions (curved ramp, finite overhang, grid volume, polygon with holes, roof corner, spiral stair and the rest named in docs/sverif/dod.md D5) that compare every result field and both error kinds with the Rust result, in f64 and f32 where the binding has f32. If a replay shows wrong binding code, record it in docs/sverif/report.md; do not fix it in this row.
+Finding F1 part D5 (D5.1-D5.39). No ignored test turns on. The C, Go, Python and WebAssembly replays cover the original 24 functions only. Add binding replay tests for the eight extension functions (the functions of spec/curved_ramp.yaml, finite_overhang.yaml, grid_volume.yaml, polygon_holes.yaml, roof_corner.yaml and spiral_stair.yaml) that compare every result field and both error kinds with the Rust result, in f64 and f32 where the binding has f32. If a replay shows wrong binding code, record it in docs/sverif/report.md; do not fix it in this row.
 Files it may change: capi/tests/, go/*_test.go, python/tests/, wasm/tests/, docs/sverif/report.md
 Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
