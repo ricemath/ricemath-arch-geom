@@ -36,7 +36,7 @@ SAMPLES = {
 
 
 def bits(value: float) -> bytes:
-    """The bytes of a Python float, so that -0.0, 0.0 and NaN payloads compare exactly."""
+    """Return the bytes of a Python float, so that -0.0, 0.0 and NaN payloads compare exactly."""
     return struct.pack("<d", value)
 
 
