@@ -142,7 +142,6 @@ rafter_length = _from_pyo3("rafter_length", rafter_length)
 rafter_length_f32 = _from_pyo3("rafter_length_f32", rafter_length_f32)
 
 __all__ = [
-    "NATIVE_PYO3",
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",
