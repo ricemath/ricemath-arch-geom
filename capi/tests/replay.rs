@@ -166,6 +166,8 @@ fn evaluate<C: Bits, O: Bits + Marker>(
             };
         }
     };
+    let mut without_detail = O::marker();
+    let success_without_detail = invoke(&raw mut without_detail, ptr::null_mut());
     let mut null_detail = detail(true);
     let null_code = invoke(ptr::null_mut(), &raw mut null_detail);
     let optional_detail_code = invoke(ptr::null_mut(), ptr::null_mut());
@@ -182,6 +184,8 @@ fn evaluate<C: Bits, O: Bits + Marker>(
             && error == "-"
             && code == expected
             && bits == expected_bits
+            && success_without_detail == expected
+            && without_detail.bits() == expected_bits
             && same_detail(&d, &expected_detail),
         call: Call {
             code,
