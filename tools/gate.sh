@@ -33,6 +33,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -241,15 +242,14 @@ cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fix
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  WHEEL_DIR="$PWD/target/wheels"
-  mkdir -p "$WHEEL_DIR"
-  find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-*.whl' -delete
-  CARGO_BUILD_JOBS=2 nice -n 10 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$WHEEL_DIR" ./python
-  mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-0.1.0-py3-none-*.whl' ! -name '*-any.whl')
-  test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one platform wheel pyrmarchgeom-0.1.0-py3-none-<platform>.whl"
-  test "$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-*.whl' | wc -l)" -eq 1 || fail "unexpected extra pyrmarchgeom wheel"
-  python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
+WHEEL_DIR="$PWD/target/wheels"
+mkdir -p "$WHEEL_DIR"
+find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-*.whl' -delete
+CARGO_BUILD_JOBS=2 nice -n 10 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w "$WHEEL_DIR" ./python
+mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-0.1.0-py3-none-*.whl' ! -name '*-any.whl')
+test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one platform wheel pyrmarchgeom-0.1.0-py3-none-<platform>.whl"
+test "$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-*.whl' | wc -l)" -eq 1 || fail "unexpected extra pyrmarchgeom wheel"
+python3 -I - "${WHEELS[0]}" <<'PY_WHEEL'
 import sys
 import zipfile
 
@@ -259,19 +259,16 @@ assert len(lib) == 1, f"no C library in pyrmarchgeom/_lib/: {names}"
 assert "pyrmarchgeom/py.typed" in names, "py.typed missing"
 print(sys.argv[1].rsplit("/", 1)[-1], "holds", lib[0])
 PY_WHEEL
-  python3 -m venv --clear --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${WHEELS[0]}"
-  (
-    unset RICEMATH_ARCH_GEOM_LIB PYTHONPATH
-    cd target/wheel-venv
-    PKG=$(bin/python -I -c 'import pyrmarchgeom; print(pyrmarchgeom.__file__)')
-    case "$PKG" in "$PWD"/*) ;; *) fail "pyrmarchgeom was not imported from the wheel: $PKG" ;; esac
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-      bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
-  )
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+(
+  unset RICEMATH_ARCH_GEOM_LIB PYTHONPATH
+  cd target/wheel-venv
+  PKG=$(bin/python -I -c 'import pyrmarchgeom; print(pyrmarchgeom.__file__)')
+  case "$PKG" in "$PWD"/*) ;; *) fail "pyrmarchgeom was not imported from the wheel: $PKG" ;; esac
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. "$OLDPWD/python/tests/test_replay.py"
+)
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
