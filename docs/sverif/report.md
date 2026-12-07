@@ -70,3 +70,13 @@ when `perturbed_o_oracles_fail_the_fresh_replay_assertion` changes it beyond the
 (or by a fractional count/flag), then the same replay assertion fails. The focused suite
 passes 11 tests, with no ignored tests, in 0.06 s. This resolves the missing fresh O
 values in F1; the other open findings and skipped checks retain their recorded scope.
+
+Validation for this follow-up: offline regeneration is byte-identical. The full
+`nice -n 10 tools/gate.sh` run passed formatting, Clippy, fixture/spec checks,
+Rust std/no_std tests, cross builds, and the C, Go, WebAssembly, Python, Perl and
+Excel checks, plus XLL compilation and static analysis. The retry used writable
+checkout-local `XDG_CACHE_HOME`, `GOLANGCI_LINT_CACHE` and `XDG_RUNTIME_DIR` after
+the default staticcheck cache was read-only. It exits 1 at the Wine XLL harness:
+`wineserver: mkdir /run/user/1000/wine/server-802-1703f35: Read-only file system`.
+Runtime and temporary-directory overrides did not resolve that environment issue;
+`GATE GREEN` was not reached. The gate script and its checks are unchanged.
