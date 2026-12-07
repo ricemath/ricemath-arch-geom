@@ -102,6 +102,70 @@ except (OSError, ValueError, TypeError, AttributeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that tests read; a name ending in / is a folder.
+EXTRA = ("PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md",
+         "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
+         "docs/python.md", "docs/release-checklist-0.1.md", "docs/wasm.md", "spec/arc.yaml",
+         "spec/roof.yaml", "spec/shade.yaml", "spec/volume.yaml",
+         "tools/oracle/gen_grid_volume.py", "tools/lint/check_fn_docs.py")
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    """Return True when the packed path is a crate or release file."""
+    if path in FILES or path in EXTRA or path.startswith(FOLDERS):
+        return True
+    return any(extra.endswith("/") and path.startswith(extra) for extra in EXTRA)
+
+
+def check_package():
+    """Check the file list of cargo package and the size of its gzip tar archive."""
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+    if run.returncode:
+        raise ValueError(f"cargo package --list failed with exit {run.returncode}: "
+                         f"{run.stderr.strip()}")
+    paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+    for path in paths:
+        if not allowed(path):
+            raise ValueError(f"path {path} is not allowed in the crate")
+    for path in REQUIRED:
+        if path not in paths:
+            raise ValueError(f"required path {path} is not in the crate")
+    handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(handle)
+    try:
+        with tarfile.open(archive, "w:gz") as tar:
+            for path in paths:
+                if pathlib.Path(path).is_file():
+                    tar.add(path)
+        size = os.path.getsize(archive)
+    finally:
+        os.unlink(archive)
+    if size > LIMIT:
+        raise ValueError(f"archive is {size} bytes, more than {LIMIT}")
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+
+
+try:
+    check_package()
+except (OSError, ValueError) as error:
+    sys.exit(f"gate: ERROR: crates.io package: {error}")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
