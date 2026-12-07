@@ -131,6 +131,13 @@ fn evaluate<C: Bits, O: Bits + Marker>(
     let (expected, expected_bits, expected_detail, kind) = match result {
         Ok(v) => (0, v.bits(), detail(false), 0),
         Err(e) => {
+            let matches_error = match &e {
+                Error::InvalidInput { name, .. } => {
+                    error == "InvalidInput" || error.strip_prefix("InvalidInput:") == Some(*name)
+                }
+                Error::NotFinite => error == "NotFinite",
+                _ => false,
+            };
             let (expected, kind) = match e {
                 Error::InvalidInput { name, .. } => {
                     let p = positions
@@ -151,7 +158,7 @@ fn evaluate<C: Bits, O: Bits + Marker>(
             let mut fresh = O::marker();
             let null_code = invoke(&raw mut fresh, ptr::null_mut());
             return Evaluation {
-                valid: error != "-"
+                valid: matches_error
                     && code == expected
                     && bits == marker
                     && same_detail(&d, &expected_detail)
