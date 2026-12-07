@@ -92,8 +92,14 @@ fn check_fresh_row<T: Float>(f: &[&str]) -> usize {
         .collect();
     let values = evaluate(f[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
     let y = values[f[3].parse::<usize>().unwrap()].to_f64();
+    let o: f64 = f[4].parse().expect("fresh rows require a numeric O oracle");
+    assert!(o.is_finite(), "{line}: O must be finite");
     let x: f64 = f[5].parse().unwrap();
     let bound = f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
+    assert!(
+        accepts(f[1], f[3].parse().unwrap(), y, o, bound),
+        "{line}: O actual {y:.17e}, oracle {o:.17e}, bound {bound:e}"
+    );
     let bound = bound + f[8].parse::<f64>().unwrap();
     assert!(
         accepts(f[1], f[3].parse().unwrap(), y, x, bound),
@@ -323,4 +329,24 @@ fn boundary_errors_name_the_argument_both_types() {
     }
     run::<f64>();
     run::<f32>();
+}
+
+// Given fresh rows with O, when O is moved beyond its bound, replay must fail.
+#[test]
+fn perturbed_o_oracles_fail_the_fresh_replay_assertion() {
+    fn run<T: Float>(kind: &str) {
+        for mut row in rows(kind) {
+            let want: f64 = row[4].parse().expect("fresh rows require O");
+            let index = row[3].parse().unwrap();
+            let bound = row[6].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64()
+                * row[7].parse::<f64>().unwrap();
+            row[4] = (want + if discrete(&row[1], index) { 0.5 } else { 4.0 * bound })
+                .to_string();
+            let fields: Vec<_> = row.iter().map(String::as_str).collect();
+            assert!(std::panic::catch_unwind(|| check_fresh_row::<T>(&fields)).is_err());
+        }
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
 }
