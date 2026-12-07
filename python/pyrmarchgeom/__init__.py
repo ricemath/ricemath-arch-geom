@@ -10,6 +10,7 @@ signatures and the error classes are the same in both cases.
 from __future__ import annotations
 
 import functools
+import importlib
 from typing import TYPE_CHECKING, TypeVar, cast
 
 from . import _errors
@@ -45,8 +46,10 @@ if TYPE_CHECKING:
 
 F = TypeVar("F", bound="Callable[..., object]")
 
+_pyo3_module: ModuleType | None
 try:
-    from . import _native_pyo3 as _pyo3_module
+    # The compiled module is optional: a source checkout has only its stub, so import it by name.
+    _pyo3_module = importlib.import_module("._native_pyo3", __name__)
 except ImportError:
     _pyo3_module = None
 
