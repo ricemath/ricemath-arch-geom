@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -57,8 +56,8 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             message = "cargo is not on PATH: the wheel needs the Rust C library"
             raise RuntimeError(message)
-        command = [cargo, "build", "--release", "--locked", "-p", CRATE]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603
+        manifest = str(ROOT / "Cargo.toml")
+        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE])
         library = release_folder() / library_name()
         if not library.is_file():
             message = f"cargo did not make {library}"
