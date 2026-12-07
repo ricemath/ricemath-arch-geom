@@ -13,12 +13,10 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Extra paths read by tests (docs/release-checklist-0.1.md, section "crates.io package").
-    "/PLAN.md", "/docs/guide/**", "/docs/validation-report.json", "/docs/c-api.md",
-    "/docs/excel-xll.md", "/docs/excel.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md",
-    "/docs/python.md", "/docs/release-checklist-0.1.md", "/docs/wasm.md", "/spec/arc.yaml",
-    "/spec/roof.yaml", "/spec/shade.yaml", "/spec/volume.yaml",
-    "/tools/oracle/gen_grid_volume.py", "/tools/lint/check_fn_docs.py",
+    # Tests that check the repository, not the crate (docs/release-checklist-0.1.md,
+    # section "crates.io package").
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    "!/tests/sverif.rs", "!/tests/validation_report.rs",
 ]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
