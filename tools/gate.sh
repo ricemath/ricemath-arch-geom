@@ -267,7 +267,7 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -296,6 +296,14 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 module pyrmarchgeom._native_pyo3 (python/pyo3, outside the root workspace)"
+cargo metadata --offline --locked --no-deps --format-version 1 |
+  python3 -I -c 'import json, sys; m = json.load(sys.stdin)["workspace_members"]; sys.exit("python/pyo3 is a workspace member" if any("python/pyo3" in x for x in m) else 0)'
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+export RICEMATH_ARCH_GEOM_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so"
+test -s "$RICEMATH_ARCH_GEOM_PYO3"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
