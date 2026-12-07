@@ -624,7 +624,10 @@ fn d3_every_argument_rejects_non_finite_in_order_both_types() {
                 for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
                     let one = poisoned_name(&name, &base, &[i], bad);
                     // An earlier bad argument is reported before a later one.
-                    if i < last {
+                    // These take their slice first, after the scalars in the row.
+                    if i < last
+                        && !matches!(name.as_str(), "grid_volume" | "polygon_volume_under_plane")
+                    {
                         assert_eq!(one, poisoned_name(&name, &base, &[i, last], bad), "{name}");
                     }
                 }
@@ -661,9 +664,15 @@ fn d5_flags_and_counts_are_exact_in_every_item_both_types() {
         for name in ["ramp_check", "stair_check"] {
             let v = evaluate(name, &first_args::<T>(name)).unwrap();
             let (flags, all) = v.split_at(v.len() - 1);
-            assert!(flags.iter().all(|f| f.to_f64() == 0.0 || f.to_f64() == 1.0));
-            let want = flags.iter().all(|f| f.to_f64() == 1.0);
-            assert_eq!(all[0].to_f64() == 1.0, want, "{name}");
+            assert!(flags.iter().all(|f| f.to_f64().to_bits() == 0 || f.to_f64().to_bits() == 1.0_f64.to_bits()));
+            let want = flags
+                .iter()
+                .all(|f| f.to_f64().to_bits() == 1.0_f64.to_bits());
+            assert_eq!(
+                all[0].to_f64().to_bits() == 1.0_f64.to_bits(),
+                want,
+                "{name}"
+            );
         }
         for (name, count_fields) in [
             ("stair_layout", &[0usize, 2][..]),
@@ -673,7 +682,10 @@ fn d5_flags_and_counts_are_exact_in_every_item_both_types() {
             let v = evaluate(name, &first_args::<T>(name)).unwrap();
             for &i in count_fields {
                 let n = v[i].to_f64();
-                assert!(n >= 0.0 && n == n.floor(), "{name}[{i}] = {n}");
+                assert!(
+                    n >= 0.0 && n.to_bits() == n.floor().to_bits(),
+                    "{name}[{i}] = {n}"
+                );
             }
         }
     }
@@ -683,18 +695,18 @@ fn d5_flags_and_counts_are_exact_in_every_item_both_types() {
 
 #[test]
 fn spiral_stair_replay_covers_every_field_both_types() {
+    fn run<T: Float>() {
+        for r in rows("f64").iter().filter(|r| r[1] == "spiral_stair_layout") {
+            let fields: Vec<&str> = r.iter().map(String::as_str).collect();
+            assert_eq!(check_fresh_row::<T>(&fields), 7);
+        }
+    }
     for kind in ["f64", "f32"] {
         let mut seen = [0usize; 7];
         for r in rows(kind).iter().filter(|r| r[1] == "spiral_stair_layout") {
             seen[r[3].parse::<usize>().unwrap()] += 1;
         }
         assert!(seen.iter().all(|n| *n > 0), "{kind}: {seen:?}");
-    }
-    fn run<T: Float>() {
-        for r in rows("f64").iter().filter(|r| r[1] == "spiral_stair_layout") {
-            let fields: Vec<&str> = r.iter().map(String::as_str).collect();
-            assert_eq!(check_fresh_row::<T>(&fields), 7);
-        }
     }
     run::<f64>();
     run::<f32>();
