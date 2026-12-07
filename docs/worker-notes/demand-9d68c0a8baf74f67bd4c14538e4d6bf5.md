@@ -7,3 +7,4 @@ The gate passed prerequisite checks, fixture/spec/documentation checks, clippy a
 The gate reached Go lint after passing Rust/no_std/C checks, then staticcheck failed writing its cache outside the writable sandbox. Rerun the unchanged gate with XDG_CACHE_HOME in /tmp to give tools writable caches.
 The writable temporary cache fixed the environment failure: Go staticcheck/golangci-lint report zero issues and Go race tests pass. The rerun continues through cross-builds and bindings; no source changes were needed.
 Go benchmarks passed; the gate is still running Go cross-builds without new failures. Preserve the resolved file and await the remaining checks.
+WebAssembly replay, Python's 1060 tests, Perl's 4749 tests and Excel's 14 tests passed. Awaiting the remaining gate checks; the conflict resolution remains unchanged.
