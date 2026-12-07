@@ -88,7 +88,7 @@ fn replay_routes<T: Float>(
             assert!(within_bound(got, coarse, x_bound), "{line}: X got {got}");
         }
     }
-    assert_eq!((rows, errors, xs), (25, 7, 25));
+    assert_eq!((rows, errors, xs), (25, 7, 25), "row inventory");
 }
 #[test]
 fn generated_rows_f64_and_f32() {
@@ -233,6 +233,42 @@ fn perturbed_x_outputs_fail_the_polygon_replay_assertion() {
                 .unwrap_err();
                 let message = failure.downcast_ref::<String>().unwrap();
                 assert!(message.contains(": X got "), "{message}");
+            }
+        }
+    }
+    run::<f64>(include_str!("data/polygon_holes.tsv"));
+    run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
+}
+
+// Given generated polygon rows, when either successful or error row counts are
+// off by one, then replay rejects the inventory after checking the retained rows.
+#[test]
+fn off_by_one_row_counts_fail_polygon_replay() {
+    fn run<T: Float>(text: &str) {
+        replay::<T>(text);
+        for error_row in [false, true] {
+            let lines: Vec<_> = text.lines().collect();
+            let index = lines
+                .iter()
+                .position(|line| {
+                    let fields: Vec<_> = line.split('\t').collect();
+                    !line.starts_with('#')
+                        && fields.len() == 10
+                        && fields[0] != "function"
+                        && (fields[5] != "-") == error_row
+                })
+                .unwrap();
+            for duplicate in [false, true] {
+                let mut changed = lines.clone();
+                if duplicate {
+                    changed.insert(index, lines[index]);
+                } else {
+                    changed.remove(index);
+                }
+                let failure = std::panic::catch_unwind(|| replay::<T>(&changed.join("\n")))
+                    .expect_err("accepted an off-by-one row count");
+                let message = failure.downcast_ref::<String>().unwrap();
+                assert!(message.contains("row inventory"), "{message}");
             }
         }
     }
