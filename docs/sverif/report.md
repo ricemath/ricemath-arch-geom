@@ -83,3 +83,5 @@ Runtime and temporary-directory overrides did not resolve that environment issue
 The remaining MATLAB wrapper checks, lint/metrics, MEX build and Octave replay
 were run separately and exited 0: 2034 rows, 0 differences. Only the Wine XLL
 runtime check remains unverified in this environment.
+
+Doc audit baseline: 142 of 143 public items lack at least one contract line. The test `every_public_item_states_the_documentation_contract` in tests/sverif.rs pins this count; D6.1-D6.5 and D7.2 stay `no` until a separate doc row closes the gaps and lowers it.
