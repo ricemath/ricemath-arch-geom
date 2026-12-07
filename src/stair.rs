@@ -8,6 +8,7 @@ use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The geometry of a straight flight with equal risers.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -16,6 +17,7 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StairLayout<T> {
     /// Number of equal risers, including the rise to the upper floor.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -23,6 +25,7 @@ pub struct StairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub risers: u32,
     /// Height of each riser.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -30,6 +33,7 @@ pub struct StairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub riser: T,
     /// Number of treads, one fewer than the number of risers.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -37,6 +41,7 @@ pub struct StairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub treads: u32,
     /// Horizontal length of all treads.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -44,12 +49,14 @@ pub struct StairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub total_run: T,
     /// Angle of the pitch line, in radians.
+    ///
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub angle: T,
     /// Length along the nosings over the treads.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -57,6 +64,7 @@ pub struct StairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub nosing_line: T,
     /// The value `2 * riser + tread`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -66,6 +74,7 @@ pub struct StairLayout<T> {
 }
 
 /// Inclusive ranges supplied by the caller for a riser, tread and their step sum.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Example: a worked call is in the tests of this crate (`tests/`).
 /// Citation status: none cited; no source text was read (read: none).
@@ -73,6 +82,7 @@ pub struct StairLayout<T> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StairLimits<T> {
     /// Smallest permitted riser height.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -80,6 +90,7 @@ pub struct StairLimits<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub riser_min: T,
     /// Largest permitted riser height.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -87,6 +98,7 @@ pub struct StairLimits<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub riser_max: T,
     /// Smallest permitted tread length.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -94,6 +106,7 @@ pub struct StairLimits<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub tread_min: T,
     /// Largest permitted tread length.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -101,6 +114,7 @@ pub struct StairLimits<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub tread_max: T,
     /// Smallest permitted value of `2 * riser + tread`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -108,6 +122,7 @@ pub struct StairLimits<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub step_sum_min: T,
     /// Largest permitted value of `2 * riser + tread`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -117,6 +132,7 @@ pub struct StairLimits<T> {
 }
 
 /// Results of the three inclusive comparisons against caller limits.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -125,18 +141,21 @@ pub struct StairLimits<T> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StairCheck {
     /// Whether the riser lies in its supplied range.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub riser_ok: bool,
     /// Whether the tread lies in its supplied range.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub tread_ok: bool,
     /// Whether `2 * riser + tread` lies in its supplied range.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
@@ -164,6 +183,7 @@ impl StairCheck {
     /// # See also
     ///
     /// [`stair_check`] computes the flags from geometry and caller limits.
+    ///
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
@@ -206,6 +226,7 @@ impl StairCheck {
 ///
 /// [`stair_check`] checks the resulting riser and a tread against caller limits.
 /// [`crate::ramp_layout`] lays out sloped runs with landings instead of steps.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn stair_layout<T: Float>(
@@ -272,6 +293,7 @@ pub fn stair_layout<T: Float>(
 ///
 /// [`stair_layout`] computes a flight from total rise, maximum riser and tread.
 /// [`StairCheck::all_ok`] combines the three comparison flags.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn stair_check<T: Float>(
@@ -309,6 +331,7 @@ pub fn stair_check<T: Float>(
 ///
 /// Angles are in radians; lengths use the caller's unit. The walkline is the path at
 /// `walkline_radius` from the spiral's centre.
+///
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
 /// Citation status: none cited; no source text was read (read: none).
@@ -316,6 +339,7 @@ pub fn stair_check<T: Float>(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpiralStairLayout<T> {
     /// Number of equal risers, including the rise to the upper floor.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -323,6 +347,7 @@ pub struct SpiralStairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub risers: u32,
     /// Height of each riser.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -330,6 +355,7 @@ pub struct SpiralStairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub riser: T,
     /// Number of treads, one fewer than the number of risers.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -337,12 +363,14 @@ pub struct SpiralStairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub treads: u32,
     /// Angle turned by each tread, in radians.
+    ///
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub tread_angle: T,
     /// Arc length of one tread along the walkline.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -350,12 +378,14 @@ pub struct SpiralStairLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub walkline_tread: T,
     /// Angle of the walkline chord over one tread, in radians.
+    ///
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub walkline_angle: T,
     /// Height rise of one full turn, `riser * (TAU / tread_angle)`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -399,6 +429,7 @@ pub struct SpiralStairLayout<T> {
 ///
 /// [`stair_check`] checks the riser and the walkline tread against caller limits.
 /// [`stair_layout`] lays out straight flights.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn spiral_stair_layout<T: Float>(

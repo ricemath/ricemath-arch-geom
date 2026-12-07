@@ -18,6 +18,7 @@ use crate::error::{Error, check_finite, check_nonnegative, check_positive, finit
 use crate::float::Float;
 
 /// The layout of a ramp that climbs in equal runs, with a level landing between two runs.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -26,6 +27,7 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RampLayout<T> {
     /// The number of equal runs, `max(ceil(total_rise / max_run_rise), 1)`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -33,6 +35,7 @@ pub struct RampLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub runs: u32,
     /// The rise of one run, `total_rise / runs`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -40,6 +43,7 @@ pub struct RampLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub run_rise: T,
     /// The horizontal length of one run, `run_rise / max_slope`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -47,6 +51,7 @@ pub struct RampLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub run_length: T,
     /// The length of one run along the slope, `hypot(run_length, run_rise)`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -56,6 +61,7 @@ pub struct RampLayout<T> {
     /// The horizontal length of the runs and of the landings between them.
     ///
     /// `runs * run_length + (runs - 1) * landing`. There is no landing at the ends.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -63,6 +69,7 @@ pub struct RampLayout<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub total_length: T,
     /// The angle of the slope, in radians, `atan(max_slope)`.
+    ///
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
@@ -71,6 +78,7 @@ pub struct RampLayout<T> {
 }
 
 /// Whether one run is within a slope and a rise that the caller gives.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -79,6 +87,7 @@ pub struct RampLayout<T> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RampCheck {
     /// `rise / run <= max_slope`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -86,6 +95,7 @@ pub struct RampCheck {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub slope_ok: bool,
     /// `rise <= max_run_rise`.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -95,6 +105,7 @@ pub struct RampCheck {
 }
 
 /// Running slopes at the inner, centre and outer edges of a curved ramp.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -103,6 +114,7 @@ pub struct RampCheck {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CurvedRampSlopes<T> {
     /// Running slope at the inner edge.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -110,6 +122,7 @@ pub struct CurvedRampSlopes<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub inner: T,
     /// Running slope at the centreline.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -117,6 +130,7 @@ pub struct CurvedRampSlopes<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub centre: T,
     /// Running slope at the outer edge.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -124,6 +138,7 @@ pub struct CurvedRampSlopes<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub outer: T,
     /// Helix length along the centreline.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -154,6 +169,7 @@ pub struct CurvedRampSlopes<T> {
 /// # See also
 ///
 /// [`resultant_slope`] combines perpendicular running and cross slopes.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn curved_ramp_slopes<T: Float>(
@@ -201,6 +217,7 @@ pub fn curved_ramp_slopes<T: Float>(
 /// # See also
 ///
 /// [`curved_ramp_slopes`] computes running slopes at radii along a curved ramp.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
@@ -230,6 +247,7 @@ impl RampCheck {
     /// # See also
     ///
     /// [`ramp_check`] compares one run with caller limits; [`ramp_layout`] lays out runs.
+    ///
     /// Range: finite values; the checks of the function reject any other input.
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
@@ -281,6 +299,7 @@ impl RampCheck {
 /// # See also
 ///
 /// - [`ramp_check`]: check one run against limits.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn ramp_layout<T: Float>(
@@ -345,6 +364,7 @@ pub fn ramp_layout<T: Float>(
 /// # See also
 ///
 /// - [`ramp_layout`]: lay out a ramp from a total rise.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn ramp_check<T: Float>(
