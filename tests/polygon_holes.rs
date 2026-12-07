@@ -199,3 +199,40 @@ fn perturbed_fields_fail_the_polygon_replay_assertion() {
     run::<f64>(include_str!("data/polygon_holes.tsv"));
     run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
 }
+
+// Given unchanged inputs and O oracles, when only an X oracle moves outside its
+// row bound, then replay rejects X for every field in both precisions.
+#[test]
+fn perturbed_x_oracles_fail_the_polygon_replay_assertion() {
+    fn run<T: Float>(text: &str) {
+        for field in 0..5 {
+            for direction in [-1.0, 1.0] {
+                let mut changed = false;
+                let mutated = text.lines().map(|line| {
+                    let mut columns: Vec<_> = line.split('\t').map(str::to_string).collect();
+                    if !changed && columns.len() == 10 && columns[5] == "-"
+                        && columns[4] == field.to_string() && columns[9] != "-"
+                    {
+                        let oracle: f64 = columns[6].parse().unwrap();
+                        let coarse: f64 = columns[9].parse().unwrap();
+                        let bound = columns[8].parse::<f64>().unwrap()
+                            * T::EPSILON.to_f64() * columns[7].parse::<f64>().unwrap();
+                        // Shift X away from O: the replay allowance includes |X - O|.
+                        // Instead increase the row's O-X discrepancy in the opposite
+                        // direction to the computed output, using the original bound.
+                        columns[9] = (coarse + direction * 4.0 *
+                            route_x_bound(bound, oracle, coarse)).to_string();
+                        changed = true;
+                    }
+                    columns.join("\t")
+                }).collect::<Vec<_>>().join("\n");
+                assert!(changed);
+                let failure = std::panic::catch_unwind(|| replay::<T>(&mutated)).unwrap_err();
+                let message = failure.downcast_ref::<String>().unwrap();
+                assert!(message.contains(": X got "), "{message}");
+            }
+        }
+    }
+    run::<f64>(include_str!("data/polygon_holes.tsv"));
+    run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
+}
