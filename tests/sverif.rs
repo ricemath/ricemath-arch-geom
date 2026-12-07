@@ -94,3 +94,20 @@ fn fresh_route_x_both_types() {
     fresh::<f64>("f64");
     fresh::<f32>("f32");
 }
+
+#[test]
+fn documented_scope_and_provenance_agree() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let read = |p: &str| std::fs::read_to_string(format!("{root}/{p}")).unwrap();
+    let plan = read("PLAN.md");
+    let later = plan.split("## Later (not 0.1)").nth(1).unwrap();
+    let later = later.split("\n## ").next().unwrap();
+    for done in ["polygons with holes", "finite overhangs", "earthwork grids"] {
+        assert!(!later.contains(done), "{done} is implemented, not later");
+    }
+    let provenance = read("PROVENANCE.md");
+    let generator = read("tools/oracle/gen_grid_volume.py");
+    assert!(generator.contains("scipy.integrate import trapezoid"));
+    assert!(provenance.contains("scipy.integrate.trapezoid"));
+    assert!(read("src/lib.rs").contains("Evaluation policy (D45)"));
+}
