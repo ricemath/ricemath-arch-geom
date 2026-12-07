@@ -1,0 +1,6 @@
+# Copies and outputs of setup.py: the licence files come from the repository root.
+/LICENSE-MIT
+/LICENSE-APACHE
+/build/
+/*.egg-info/
+/pyrmarchgeom/_lib/

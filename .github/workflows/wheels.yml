@@ -1,0 +1,66 @@
+# Platform wheels of the Python package pyrmarchgeom (the C library of capi/ inside).
+# Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64 }
+          - { os: ubuntu-24.04-arm, arch: aarch64 }
+          - { os: macos-13, arch: x86_64 }
+          - { os: macos-14, arch: arm64 }
+          - { os: windows-2022, arch: AMD64 }
+    env:
+      # One py3-none-<platform> wheel per platform: ctypes needs no Python ABI.
+      CIBW_BUILD: "cp310-*"
+      CIBW_ARCHS: ${{ matrix.arch }}
+      CIBW_BUILD_FRONTEND: build
+      # Linux: manylinux and musllinux images; Rust is installed inside the image.
+      CIBW_BEFORE_ALL_LINUX: >-
+        (command -v curl || apk add --no-cache curl || yum install -y curl) &&
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+        cd {project} && mkdir -p target/python &&
+        $HOME/.cargo/bin/cargo run --locked --release -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
+      CIBW_BEFORE_ALL_MACOS: >-
+        rustup show && cd {project} && mkdir -p target/python &&
+        cargo run --locked --release -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
+      CIBW_BEFORE_ALL_WINDOWS: >-
+        rustup show && cd /d {project} && mkdir target\python &&
+        cargo run --locked --release -p ricemath-arch-geom-wasm --example fixture_results > target\python\fixture_results.tsv
+      CIBW_ENVIRONMENT_LINUX: PATH="$HOME/.cargo/bin:$PATH"
+      CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+      CIBW_TEST_REQUIRES: pytest
+      # The replay test of the installed wheel, run outside the checkout with no library path.
+      CIBW_TEST_COMMAND_LINUX: >-
+        env -u RICEMATH_ARCH_GEOM_LIB -u PYTHONPATH
+        RICEMATH_ARCH_GEOM_RESULTS={project}/target/python/fixture_results.tsv
+        python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. {project}/python/tests/test_replay.py
+      CIBW_TEST_COMMAND_MACOS: >-
+        env -u RICEMATH_ARCH_GEOM_LIB -u PYTHONPATH
+        RICEMATH_ARCH_GEOM_RESULTS={project}/target/python/fixture_results.tsv
+        python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. {project}/python/tests/test_replay.py
+      CIBW_TEST_COMMAND_WINDOWS: >-
+        set "RICEMATH_ARCH_GEOM_LIB=" && set "PYTHONPATH=" &&
+        set "RICEMATH_ARCH_GEOM_RESULTS={project}\target\python\fixture_results.tsv" &&
+        python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. {project}\python\tests\test_replay.py
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install cibuildwheel
+        # Owner: replace this version pin with the pinned commit of pypa/cibuildwheel.
+        run: python3 -m pip install cibuildwheel==2.23.3
+      - name: Build and test wheels
+        run: python3 -m cibuildwheel --output-dir wheelhouse python
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl

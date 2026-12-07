@@ -7,7 +7,7 @@ import dataclasses
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
-import ricemath_arch_geom as ag
+import pyrmarchgeom as ag
 
 from .test_replay import FUNCTIONS, NAMES, Record, arguments, bits, decode, read_records
 

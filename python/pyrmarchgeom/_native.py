@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that `load` searches."""
+    """The C library is in none of the three places that `load` searches."""
 
 
 class Detail(ctypes.Structure):
@@ -97,19 +97,31 @@ FIXED = {
 }
 
 
-def _default_path() -> Path:
+def _library_name() -> str:
     suffix = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
     prefix = "" if sys.platform == "win32" else "lib"
-    return ROOT / "target" / "release" / f"{prefix}ricemath_arch_geom_capi{suffix}"
+    return f"{prefix}ricemath_arch_geom_capi{suffix}"
+
+
+def _bundled_path() -> Path:
+    """Return the library path inside an installed wheel."""
+    return Path(__file__).resolve().parent / "_lib" / _library_name()
+
+
+def _default_path() -> Path:
+    return ROOT / "target" / "release" / _library_name()
 
 
 def load() -> ctypes.CDLL:
-    """Load the C library from `RICEMATH_ARCH_GEOM_LIB`, else from `target/release`."""
+    """Load the C library from `RICEMATH_ARCH_GEOM_LIB`, else `_lib/`, else `target/release`."""
     given = os.environ.get(ENV)
-    for path in [Path(given)] if given else [_default_path()]:
+    for path in [Path(given)] if given else [_bundled_path(), _default_path()]:
         if path.is_file():
             return ctypes.CDLL(str(path))
-    message = f"C library not found: set {ENV} (a path) or build {_default_path()}"
+    message = (
+        f"C library not found: set {ENV} (a path), install a wheel with {_bundled_path()}"
+        f" or build {_default_path()}"
+    )
     raise LibraryNotFoundError(message)
 
 
