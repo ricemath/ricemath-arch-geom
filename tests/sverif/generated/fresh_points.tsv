@@ -1,5 +1,5 @@
 # generator: tools/sverif/fresh_points.py 2026-12-07 mpmath 1.4.1 upstream none
-# Python 3.14.4; numpy 2.3.5; precision 60 digits; O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+x_roundoff; scale=abs(o) or 1; k=16; x_roundoff=max(arc cancellation,abs(x-o)).
+# Python 3.14.4; numpy 2.3.5; scipy 1.18.1; precision 60 digits; O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+x_roundoff; scale=abs(o) or 1; k=16; x_roundoff=max(arc cancellation,abs(x-o)).
 type	function	args	index	o	x	k	scale	x_roundoff	input0	input1	input2	input3	input4	input5	input6	input7	input8	input9	input10	input11	input12	input13	input14	input15
 f64	arc_from_chord_rise	4.125,0.515625	0	4.3828125	4.3828125	16	4.3828125	0	4.125	0.515625	-	-	-	-	-	-	-	-	-	-	-	-	-	-
 f64	arc_from_chord_rise	4.125,0.515625	1	0.979914652507456616688329924845103243656576393524736268509504	0.97991465250745657	16	0.9799146525074566	4.2795022474937806e-17	4.125	0.515625	-	-	-	-	-	-	-	-	-	-	-	-	-	-
