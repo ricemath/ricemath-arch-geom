@@ -108,7 +108,7 @@ fn check_fresh_row<T: Float>(f: &[&str]) -> usize {
     values.len()
 }
 #[test]
-fn fresh_route_x_both_types() {
+fn fresh_routes_o_and_x_both_types() {
     fresh::<f64>("f64");
     fresh::<f32>("f32");
 }

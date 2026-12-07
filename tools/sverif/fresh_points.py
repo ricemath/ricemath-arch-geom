@@ -150,7 +150,7 @@ def main() -> None:
 def generate() -> None:
     """Require the authorized oracle modules; never emit missing O values."""
     modules = {name: importlib.import_module(name) for name in (
-        "mpmath", "formulas", "gen_finite_overhang", "gen_grid_volume",
+        "mpmath", "scipy", "formulas", "gen_finite_overhang", "gen_grid_volume",
         "gen_polygon_holes", "gen_roof_corner", "gen_spiral_stair",
     )}
     with modules["mpmath"].workdps(60):
@@ -231,7 +231,8 @@ def write_points(modules: dict) -> None:
     width = max(map(len, seeds.values()))
     rows = [
         f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream none",
-        (f"# Python {platform.python_version()}; numpy {np.__version__}; precision 60 digits; "
+        (f"# Python {platform.python_version()}; numpy {np.__version__}; "
+         f"scipy {modules['scipy'].__version__}; precision 60 digits; "
         "O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+x_roundoff; "
         "scale=abs(o) or 1; k=16; x_roundoff=max(arc cancellation,abs(x-o))."),
         "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff\t"
