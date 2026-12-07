@@ -1,33 +1,39 @@
-KEY_TAIL: SVERIF-FIX-1-FRESH-ORACLES
-TITLE: Complete fresh oracle and boundary verification
+KEY_TAIL: SVERIF-FIX-R2-1-FRESH-ORACLE-DIGITS
+TITLE: Generate independent mpmath O values for fresh points
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F1 for D2/D3/D4/D7 with the approved local oracle environment. Extend tools/sverif/fresh_points.py, tests/sverif.rs and tests/sverif/generated/fresh_points.tsv; keep tools/oracle/, tests/fixtures/ and tests/common/ unchanged. Add independent O values, distinct main/end/regime draws, exact counts/flags and both-type properties. No ignored tests to turn on. Preserve existing passing tests and record remaining unavailable sources honestly.
+Finding F1 (D2.1-D2.14). No ignored test turns on; this row adds the first test that needs O. mpmath imports, but the generator writes `-` in the `o` column. Make tools/sverif/fresh_points.py compute O with mpmath and the modules of tools/oracle, then regenerate the TSV and make tests/sverif.rs check the O column.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given all 32 functions, when the generator runs with approved local packages, then every function has 3 to 6 distinct target-rounded inputs and independent O values, proved by tests/sverif.rs::fresh_route_x_both_types and a completeness test.
-2. Given domain endpoints and regime boundaries, when new tests in tests/sverif.rs run for both types, then adjacent inputs, argument-specific errors and exact discrete results match the specs, with each case under 5 seconds.
-3. Given generated inputs, when tests/sverif.rs checks them against every committed fixture, then no target-rounded tuple is reused and generation is reproducible.
+1. Given the generated TSV, when tests/sverif.rs reads it, then no `o` field is `-` for a function that has an oracle in tools/oracle.
+2. Given each fresh row of both types, when the Rust result is compared with O, then it is inside the row bound.
+3. Given a perturbed O value, when the check runs, then it fails.
 
-KEY_TAIL: SVERIF-FIX-2-DOC-CONTRACTS
-TITLE: Complete public documentation and reconcile provenance
+KEY_TAIL: SVERIF-FIX-R2-2-DOC-ITEM-AUDIT
+TITLE: Test per-item documentation contracts
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F2 in public docs under src/, spec/, PLAN.md, PROVENANCE.md and docs/sverif/report.md; change documentation only. Add per-item units/ranges/examples/honest citations and explicit D45 evaluation policy; reconcile stale later-work statements and scipy value use without inventing read locators. No ignored tests to turn on.
+Findings F2 (D6.1-D6.5, D7.2). No ignored test turns on. Add a test in tests/sverif.rs that reads the public items and checks that each one states units, range, example and citation status, and the f32 evaluation policy. Change a doc comment only if the test shows a gap, and then in a separate row.
+Files it may change: tests/sverif.rs, docs/sverif/report.md
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given every public item, when Rust documentation tests and tests/fn_docs.rs run, then the examples compile and an item checklist records units, range, citation and f32 evaluation policy.
-2. Given implemented extensions and generator imports, when tests/sverif.rs audits documented scope/provenance, then implemented APIs are distinguished from later work and scipy use agrees with PROVENANCE.md.
+1. Given every public item of src/, when the new test runs, then each item has a units, range, example and citation-status line.
+2. Given a doc text with one such line removed, when the check runs, then it fails.
 
-KEY_TAIL: SVERIF-FIX-3-REPLAY-EVIDENCE
-TITLE: Close binding and replay assertion gaps
+KEY_TAIL: SVERIF-FIX-R2-3-EXACT-COUNT-REPLAY
+TITLE: Prove exact counts and flags in the replay helpers
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Resolve F1 binding coverage and F3 in tests/polygon_holes.rs, tests/sverif.rs, capi/tests/replay.rs, capi/tests/smoke.c, go/*_test.go, go/cgo/*_test.go and python/tests/. Limits: tests only. Audit functions already present on the assigned base; exclude absent APIs and pending binding rows. Assert every output field and reachable error variant, use the row X bound and exact counts/flags without editing common helpers. No ignored tests to turn on.
+Finding F3 (D7.3). No ignored test turns on. In tests/polygon_holes.rs the X bound adds `1e-6*scale` where the common helper adds `abs(x-o)`; counts and flags have no exact branch in tests/common/mod.rs. Add tests that show whether this lets a wrong count or flag pass, and record the result.
+Files it may change: tests/polygon_holes.rs, tests/sverif.rs, docs/sverif/report.md
+Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given existing binding functions, when their replay tests run, then both types and every result field have valid cases and each reachable error kind has named evidence.
-2. Given perturbed oracle counts, flags and X outputs, when rejection tests in tests/sverif.rs and tests/polygon_holes.rs run, then nonexact discrete results and values outside the documented row bounds fail.
+1. Given a polygon_holes row with a count off by one, when the replay runs, then it fails.
+2. Given a row with a flag flipped, when the replay runs, then it fails.
+3. Given an X value outside `bound + abs(x-o)`, when the replay runs, then it fails.
