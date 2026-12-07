@@ -8,18 +8,24 @@ built wheel; elsewhere they are skipped.
 
 from __future__ import annotations
 
+import importlib.util
 import inspect
 import os
 import re
-import subprocess
 import sys
 import tomllib
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pyrmarchgeom as ag
 import pytest
 from pyrmarchgeom import _errors
+from pyrmarchgeom._functions import FUNCTIONS
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
 WHEEL = os.environ.get("RICEMATH_ARCH_GEOM_WHEEL")
@@ -45,8 +51,10 @@ def test_installed_wheel_maps_pyo3_errors_to_the_public_classes() -> None:
     """Given the pyo3 module in use, when a call fails, then the error is a public class."""
     with pytest.raises(_errors.InvalidInputError) as info:
         ag.slope_factor(-1.0)
-    assert isinstance(info.value, ag.ArchGeomError)
-    assert info.value.status != 0
+    with pytest.raises(_errors.InvalidInputError) as ctypes_info:
+        FUNCTIONS["slope_factor"](-1.0)
+    assert vars(info.value) == vars(ctypes_info.value)
+    assert str(info.value) == str(ctypes_info.value)
 
 
 @installed
@@ -60,38 +68,40 @@ def test_wheel_contents() -> None:
     assert "-abi3-" in Path(WHEEL or "").name
 
 
+def fresh_package(name: str) -> ModuleType:
+    """Import the package files again as `name`, with `name._native_pyo3` blocked."""
+    folder = Path(ag.__file__).parent
+    spec = importlib.util.spec_from_file_location(
+        name, folder / "__init__.py", submodule_search_locations=[str(folder)]
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    sys.modules[name + "._native_pyo3"] = None  # type: ignore[assignment]
+    spec.loader.exec_module(module)
+    return module
+
+
+def signatures(module: ModuleType) -> dict[str, inspect.Signature]:
+    """Return the signature of each public callable that is not a class."""
+    return {
+        n: inspect.signature(getattr(module, n))
+        for n in module.__all__
+        if callable(getattr(module, n)) and not isinstance(getattr(module, n), type)
+    }
+
+
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given `_native_pyo3` cannot be imported, when imported, then ctypes serves the same names."""
-    script = (
-        "import sys; sys.modules['pyrmarchgeom._native_pyo3'] = None\n"
-        "import inspect, pyrmarchgeom as ag\n"
-        "assert ag.NATIVE_PYO3 is None\n"
-        "assert not hasattr(ag.pitch_angle, '__wrapped__')\n"
-        "print(sorted(ag.__all__))\n"
-        "print([str(inspect.signature(getattr(ag, n))) for n in sorted(ag.__all__)"
-        " if inspect.isfunction(getattr(ag, n))])\n"
-    )
-    result = subprocess.run(
-        [sys.executable, "-c", script], capture_output=True, text=True, check=True, timeout=50
-    )
-    names, signatures = result.stdout.splitlines()
-    assert names == str(sorted(ag.__all__))
-    expected = [
-        str(inspect.signature(getattr(ag, n)))
-        for n in sorted(ag.__all__)
-        if inspect.isfunction(getattr(ag, n))
-    ]
-    assert signatures == str(expected)
-
-
-def test_public_error_keeps_class_attributes_and_message() -> None:
-    """Given a pyo3-like error, when made public, then class name, attributes and text stay."""
-    native = type("InvalidInputError", (Exception,), {})("bad pitch")
-    vars(native).update(status=257, name="pitch")
-    public = ag._public_error(native)  # noqa: SLF001 (the mapping under test)
-    assert type(public) is _errors.InvalidInputError
-    assert vars(public) == vars(native)
-    assert str(public) == str(native)
+    with patch.dict(sys.modules):
+        fallback = fresh_package("pyrmarchgeom_fallback")
+        assert fallback.NATIVE_PYO3 is None
+        assert not hasattr(fallback.pitch_angle, "__wrapped__")
+        assert sorted(fallback.__all__) == sorted(ag.__all__)
+        assert signatures(fallback) == signatures(ag)
+        error_names = [n for n in ag.__all__ if n.endswith("Error")]
+        assert [getattr(fallback, n).__name__ for n in error_names] == error_names
 
 
 def test_pyproject_builds_with_maturin() -> None:
@@ -114,7 +124,9 @@ def test_workflow_builds_without_publish() -> None:
         assert f"os: {runner}," in text, runner
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert "secrets" not in code
-    assert not re.search(r"publish|upload|twine", code.replace("upload-artifact", ""), re.I)
+    assert not re.search(
+        r"publish|upload|twine", code.replace("upload-artifact", ""), re.IGNORECASE
+    )
 
 
 def test_docs_describe_the_compiled_module() -> None:
@@ -122,4 +134,4 @@ def test_docs_describe_the_compiled_module() -> None:
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
     assert "pyrmarchgeom._native_pyo3" in text
     assert re.search(r"wheel[^.]*compiled", text)
-    assert re.search(r"call overhead", text, re.I)
+    assert re.search(r"call overhead", text, re.IGNORECASE)

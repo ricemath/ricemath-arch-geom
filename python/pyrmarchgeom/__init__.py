@@ -10,9 +10,9 @@ signatures and the error classes are the same in both cases.
 from __future__ import annotations
 
 import functools
-from types import ModuleType
-from typing import Any
+from typing import TYPE_CHECKING, TypeVar, cast
 
+from . import _errors
 from ._errors import (
     ArchGeomError,
     InvalidInputError,
@@ -37,8 +37,13 @@ from ._functions import (
     StairLimits,
     pair,
 )
-from . import _errors
 from ._native import LIB, LibraryNotFoundError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from types import ModuleType
+
+F = TypeVar("F", bound="Callable[..., object]")
 
 try:
     from . import _native_pyo3 as _pyo3_module
@@ -58,7 +63,7 @@ def _public_error(error: BaseException) -> BaseException:
     return public
 
 
-def _from_pyo3(name: str, fallback: Any) -> Any:  # noqa: ANN401 (a function of any signature)
+def _from_pyo3(name: str, fallback: F) -> F:
     """Return the pyo3 function `name`, raising `_errors` classes, else the ctypes `fallback`."""
     if NATIVE_PYO3 is None or not hasattr(NATIVE_PYO3, name):
         return fallback
@@ -72,7 +77,7 @@ def _from_pyo3(name: str, fallback: Any) -> Any:  # noqa: ANN401 (a function of 
         except native_error as error:
             raise _public_error(error) from None
 
-    return call
+    return cast("F", call)
 
 
 __version__ = LIB.rm_archgeom_version().decode()
