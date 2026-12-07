@@ -128,7 +128,7 @@ The `include` key of `Cargo.toml` sets the files of the crate. The gate step
 `crates.io package: file list and size` checks the list and the size. Its output line on this
 repository:
 
-    crates.io package: 90 files, archive 190544 bytes
+    crates.io package: 90 files, archive 191577 bytes
 
 Extra paths of the `include` list (outside `src/`, `tests/`, `examples/` and the release files), and the
 test that reads each one:
