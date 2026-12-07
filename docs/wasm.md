@@ -60,8 +60,10 @@ Use `f64` or `f32` on the loaded object to choose the core precision.
 - A panic traps and surfaces as `WebAssembly.RuntimeError`; it is not an
   `ArchGeomError`. Invalid inputs normally produce `ArchGeomError` with the
   status, code, input field and reason described below.
-- The JavaScript package is private (`"private": true`), has no dependencies and
-  is not published. Use the wrapper and module from the local checkout.
+- The JavaScript package is `@ricemath/arch-geom` (`npm install @ricemath/arch-geom`).
+  It has no dependencies. `wasm/build-npm.sh` builds the module and copies it with the
+  licence files into `wasm/js/`; the workflow `.github/workflows/npm.yml` publishes it
+  on an `npm-v*` tag with npm trusted publishing (no token secret).
 
 ## Module ABI
 
