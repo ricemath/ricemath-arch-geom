@@ -341,8 +341,13 @@ fn perturbed_o_oracles_fail_the_fresh_replay_assertion() {
             let bound = row[6].parse::<f64>().unwrap()
                 * T::EPSILON.to_f64()
                 * row[7].parse::<f64>().unwrap();
-            row[4] = (want + if discrete(&row[1], index) { 0.5 } else { 4.0 * bound })
-                .to_string();
+            row[4] = (want
+                + if discrete(&row[1], index) {
+                    0.5
+                } else {
+                    4.0 * bound
+                })
+            .to_string();
             let fields: Vec<_> = row.iter().map(String::as_str).collect();
             assert!(std::panic::catch_unwind(|| check_fresh_row::<T>(&fields)).is_err());
         }
