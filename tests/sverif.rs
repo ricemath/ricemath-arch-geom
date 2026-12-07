@@ -72,23 +72,26 @@ fn fresh<T: Float>(kind: &str) {
         if f[3] == "0" {
             *counts.entry(f[1]).or_insert(0) += 1;
         }
-        let a: Vec<_> = f[2]
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
-        let values = evaluate(f[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
-        let y = values[f[3].parse::<usize>().unwrap()].to_f64();
-        let x: f64 = f[5].parse().unwrap();
-        let bound =
-            f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
-        let bound = bound + f[8].parse::<f64>().unwrap();
-        assert!(
-            accepts(f[1], f[3].parse().unwrap(), y, x, bound),
-            "{line}: actual {y:.17e}, bound {bound:e}"
-        );
+        check_fresh_row::<T>(&f);
     }
     assert_eq!(counts.len(), 32);
     assert!(counts.values().all(|n| *n == 3));
+}
+// Parse and evaluate the same row in replay and oracle-mutation evidence.
+fn check_fresh_row<T: Float>(f: &[&str]) {
+    let a: Vec<_> = f[2]
+        .split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()))
+        .collect();
+    let values = evaluate(f[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
+    let y = values[f[3].parse::<usize>().unwrap()].to_f64();
+    let x: f64 = f[5].parse().unwrap();
+    let bound = f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
+    let bound = bound + f[8].parse::<f64>().unwrap();
+    assert!(
+        accepts(f[1], f[3].parse().unwrap(), y, x, bound),
+        "{line}: actual {y:.17e}, bound {bound:e}"
+    );
 }
 #[test]
 fn fresh_route_x_both_types() {
@@ -162,6 +165,44 @@ fn reject<T: Float>(kind: &str) {
 fn perturbed_discrete_and_bounded_rows_are_rejected() {
     reject::<f64>("f64");
     reject::<f32>("f32");
+}
+
+// Given each generated output field, when its X oracle is perturbed beyond the row
+// bound (or by a fractional count/flag), then the replay assertion must fail.
+#[test]
+fn perturbed_oracles_fail_the_fresh_replay_assertion() {
+    fn run<T: Float>(kind: &str) {
+        let mut seen = std::collections::BTreeSet::new();
+        for row in rows(kind) {
+            if !seen.insert((row[1].clone(), row[3].clone())) {
+                continue;
+            }
+            let index = row[3].parse().unwrap();
+            let want: f64 = row[5].parse().unwrap();
+            let bound = row[6].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64()
+                * row[7].parse::<f64>().unwrap()
+                + row[8].parse::<f64>().unwrap();
+            for direction in [-1.0, 1.0] {
+                let mut changed = row.clone();
+                let delta = if discrete(&row[1], index) {
+                    0.5
+                } else {
+                    4.0 * bound
+                };
+                changed[5] = (want + direction * delta).to_string();
+                let fields: Vec<_> = changed.iter().map(String::as_str).collect();
+                assert!(
+                    std::panic::catch_unwind(|| check_fresh_row::<T>(&fields)).is_err(),
+                    "{kind} {} field {index}: accepted changed X oracle",
+                    row[1]
+                );
+            }
+        }
+        assert!(!seen.is_empty());
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
 }
 
 #[test]
