@@ -324,3 +324,90 @@ fn boundary_errors_name_the_argument_both_types() {
     run::<f64>();
     run::<f32>();
 }
+
+fn original_case<T: Float>(c: &common::Case) -> Result<Vec<T>, Error> {
+    let args: Vec<_> = (0..c.arg_count()).map(|i| c.arg(i)).collect();
+    evaluate(&c.function, &args)
+}
+
+// Given original count rows (including large counts), when one count changes by
+// one or a representable fraction, then common replay reports that field as failed.
+#[test]
+fn common_replay_rejects_inexact_counts() {
+    fn run<T: Float>() {
+        for (name, index) in [("stair_layout", 0), ("stair_layout", 2), ("ramp_layout", 0)] {
+            common::replay::<T, _>(name, "-", original_case);
+            for large_only in [false, true] {
+                if large_only && name == "ramp_layout" {
+                    continue;
+                }
+                for direction in [-1.0, 1.0] {
+                    for fractional in [false, true] {
+                        let mut changed = 0;
+                        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            common::replay::<T, _>(name, "-", |c| {
+                                let mut values = original_case::<T>(c)?;
+                                if c.index == index && (!large_only || c.o > 1e6) {
+                                    let delta = if fractional {
+                                        T::EPSILON.to_f64() * c.o.abs().max(1.0)
+                                    } else {
+                                        1.0
+                                    };
+                                    values[index] = T::from_f64(c.o + direction * delta);
+                                    changed += 1;
+                                }
+                                Ok(values)
+                            });
+                        }));
+                        assert!(changed > 0, "{name} field {index}: no mutation");
+                        let failure = failure.expect_err("accepted an inexact count");
+                        let message = failure.downcast_ref::<String>().unwrap();
+                        assert!(message.contains("failed rows"), "{message}");
+                        assert!(message.contains(&format!("index={index}: route O:")), "{message}");
+                    }
+                }
+            }
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+// Given original flag rows, when a flag is flipped or changed by a representable
+// fraction, then common replay rejects it, with unchanged results as controls.
+#[test]
+fn common_replay_rejects_flipped_and_fractional_flags() {
+    fn run<T: Float>() {
+        for (name, width) in [("stair_check", 4), ("ramp_check", 3), ("shadow_angles", 3)] {
+            common::replay::<T, _>(name, "-", original_case);
+            for index in 0..width {
+                if name == "shadow_angles" && index != 2 {
+                    continue;
+                }
+                for flip in [false, true] {
+                    let mut changed = 0;
+                    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        common::replay::<T, _>(name, "-", |c| {
+                            let mut values = original_case::<T>(c)?;
+                            if c.index == index {
+                                values[index] = T::from_f64(if flip {
+                                    1.0 - c.o
+                                } else {
+                                    c.o + T::EPSILON.to_f64()
+                                });
+                                changed += 1;
+                            }
+                            Ok(values)
+                        });
+                    }));
+                    assert!(changed > 0, "{name} field {index}: no mutation");
+                    let failure = failure.expect_err("accepted an inexact flag");
+                    let message = failure.downcast_ref::<String>().unwrap();
+                    assert!(message.contains(&format!("index={index}: route O:")), "{message}");
+                }
+            }
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
