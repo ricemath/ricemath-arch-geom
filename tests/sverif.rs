@@ -109,7 +109,7 @@ fn discrete(name: &str, index: usize) -> bool {
 // Replay and rejection evidence use the same decision for each generated row.
 fn accepts(name: &str, index: usize, got: f64, want: f64, bound: f64) -> bool {
     if discrete(name, index) {
-        got == want
+        (got - want).abs() <= 0.0
     } else {
         (got - want).abs() <= bound
     }

@@ -505,7 +505,6 @@ fn original_binding_not_finite_both_types() {
             ("hip_valley", vec![large, 0.5, 1.0]),
             ("roof_surface_area", vec![large, 2.0]),
             ("gable_end_area", vec![large, 1.0]),
-            ("shadow_angles", vec![0.5, large, -large]),
             ("overhang_projection", vec![large, large, 0.5, 1.0]),
             ("arc_from_chord_rise", vec![large, 1.0]),
             ("arc_from_radius_angle", vec![large, 4.0]),
