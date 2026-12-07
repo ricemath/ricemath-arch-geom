@@ -135,3 +135,21 @@ Statement table: D2.1-D2.14 and D7.3 are now yes by the evidence above; D1.18 st
 SVERIF: B 2026-12-06 3a1fb6f96761a19f771a05ab0d8cbc9ee8d5a06f
 
 F1 follow-up (D3, D4, D5): `tests/sverif.rs` now has a D3 matrix (every argument of every function, NaN and both infinities, f32 and f64, with first-argument error order), a D4 test of vertex slices and non-positive spans, a D5 test of flags and counts, and a spiral_stair_layout test that every field index is replayed in both types. The Octave replay step (D7.7) was not re-run here: `mkoctfile` is not allowed in this run, so its cause is still open.
+
+## Recheck 3
+
+Base: `00facca752e42d5aacb83a96623f2207a8532f8d`. The fix rows FIX-R3-1 and FIX-R3-2 have merged. No test in tests/sverif.rs carries `#[ignore]`, so no marker was removed. `cargo test --offline --test sverif`: 19 passed, 0 failed, 0 ignored, 0.37 s. No statement was SKIPPED for a missing tool: mpmath 1.4.1 is in the sverif environment and the fresh O values are generated. D1.18 stays SKIPPED: there is still no authorized upstream inventory or source text.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1 part D3 (D3.1-D3.22) | open, B | `d3_every_argument_rejects_non_finite_in_order_both_types` passes: NaN, +inf and -inf in every argument of all 32 functions, f32 and f64, with first-argument order. Zero, signed zero, negative finite, smallest subnormal, largest finite and adjacent-representable endpoint values are not tested. |
+| F1 part D4 (D4.1-D4.15) | open, B | `d4_vertex_slices_reject_short_and_zero_area_both_types` passes but tests only short and collinear polygons and non-positive stair and rafter spans. The transformation conjuncts of D4.1-D4.15 are not tested. |
+| F1 part D5 (D5.1-D5.39) | open, B | `d5_flags_and_counts_are_exact_in_every_item_both_types` passes for the Rust core. `git diff --stat 3a1fb6f..00facca -- capi go python wasm` is empty, so the binding replays still cover the original 24 functions only. |
+| F1 part D7.4 | open, B | `spiral_stair_replay_covers_every_field_both_types` passes: all 7 spiral_stair_layout fields in both types. There is no every-item O/X/P coverage matrix. |
+| F1 part D7.7 | GATE_PENDING |
+| F2 (D6.1-D6.5, D7.2) | closed (recheck 2) | `every_public_item_states_the_documentation_contract` and `doc_check_fails_when_one_line_is_removed` pass. The statement table now shows yes for D6.1-D6.5 and D7.2. |
+| F3 (D7.3) | closed (recheck 2) | The common replay tests pass. The statement table now shows yes for D7.3. |
+
+No code was shown to be wrong in this row, and no file under src/ or the bindings was changed. No numerical C, D or F counterexample was found.
+
+SVERIF: B 2026-12-07 00facca752e42d5aacb83a96623f2207a8532f8d
