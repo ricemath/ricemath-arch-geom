@@ -9,13 +9,17 @@ use crate::error::{Error, check_finite, check_nonnegative, check_positive, finit
 use crate::float::Float;
 
 /// Shadow angles of the sun relative to the outward normal of a wall.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShadowAngles<T> {
     /// Azimuth difference in radians, reduced to `(-pi, pi]`.
+    /// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub horizontal: T,
     /// Profile angle in radians, from the ray projected normal to the wall.
+    /// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub vertical: T,
     /// True when the sun is above the horizon and in front of the wall.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub facing: bool,
 }
 
@@ -52,6 +56,8 @@ pub struct ShadowAngles<T> {
 ///
 /// - [`overhang_shade`]: use the vertical angle.
 /// - [`fin_shade`]: use the horizontal angle.
+///
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn shadow_angles<T: Float>(
     altitude: T,
     azimuth: T,
@@ -124,6 +130,8 @@ pub fn shadow_angles<T: Float>(
 /// - [`overhang_projection`]: the inverse: projection for a fraction.
 /// - [`fin_shade`]: a vertical fin.
 /// - [`shadow_angles`]: the angles.
+///
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn overhang_shade<T: Float>(
     projection: T,
     gap: T,
@@ -172,6 +180,8 @@ pub fn overhang_shade<T: Float>(
 ///
 /// - [`overhang_shade`]: the inverse: fraction for a projection.
 /// - [`shadow_angles`]: the vertical angle.
+///
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn overhang_projection<T: Float>(
     gap: T,
     height: T,
@@ -223,6 +233,8 @@ pub fn overhang_projection<T: Float>(
 ///
 /// - [`overhang_shade`]: a horizontal overhang.
 /// - [`shadow_angles`]: the horizontal angle.
+///
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn fin_shade<T: Float>(
     projection: T,
     gap: T,
@@ -244,21 +256,27 @@ pub fn fin_shade<T: Float>(
 }
 
 /// Clamps a fraction in the operation order used by the fixture mirror.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 fn clamp_fraction<T: Float>(v: T) -> T {
     let v = if v > T::ZERO { v } else { T::ZERO };
     if v < T::ONE { v } else { T::ONE }
 }
 
 /// A horizontal plate extending past both sides of a window; lengths use one unit.
+/// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FiniteOverhang<T> {
     /// Depth outward from the wall, strictly positive.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub projection: T,
     /// Vertical distance above the window, nonnegative.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub gap: T,
     /// Extension past the left window edge, nonnegative.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub left: T,
     /// Extension past the right window edge, nonnegative.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub right: T,
 }
 
@@ -280,6 +298,7 @@ pub struct FiniteOverhang<T> {
 /// ```
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
+/// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn finite_overhang_shade<T: Float>(
     overhang: &FiniteOverhang<T>,
     width: T,

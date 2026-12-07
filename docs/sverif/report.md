@@ -116,7 +116,7 @@ The remaining MATLAB wrapper checks, lint/metrics, MEX build and Octave replay
 were run separately and exited 0: 2034 rows, 0 differences. Only the Wine XLL
 runtime check remains unverified in this environment.
 
-Doc audit baseline: 142 of 143 public items lack at least one contract line. The test `every_public_item_states_the_documentation_contract` in tests/sverif.rs pins this count; D6.1-D6.5 and D7.2 stay `no` until a separate doc row closes the gaps and lowers it.
+Doc audit: 0 of 143 public items lack a contract line. The test `every_public_item_states_the_documentation_contract` in tests/sverif.rs requires this count to be 0.
 
 ## Recheck 2
 
@@ -127,7 +127,7 @@ Base: `3a1fb6f96761a19f771a05ab0d8cbc9ee8d5a06f`. The fix rows R2-1, R2-2 and R2
 | F1 part: fresh O (D2) | closed | The TSV header names mpmath 1.4.1 and 60 digits; the `o` column holds numbers in all 510 rows. `fresh_routes_o_and_x_both_types` and `perturbed_o_oracles_fail_the_fresh_replay_assertion` pass. |
 | F1 rest (D3, D4, D5, D7.4) | open, B | The full every-conjunct, both-type and every-field matrices are still not shown. These rows stay SKIPPED. |
 | F1 (D7.7) | open, B | `tools/gate.sh` was run with run-local TMPDIR and XDG_CACHE_HOME. The Wine XLL harness now passes (32 UDFs, 0 failures, 0 differences). The gate then exits 1 at "MATLAB: Octave native fixture replay" (`error: package tests failed`), so GATE GREEN was not reached. No code was changed. |
-| F2 (D6.1-D6.5, D7.2) | open, B | `every_public_item_states_the_documentation_contract` passes only because it pins the baseline of 142 of 143 public items lacking a contract line. The gaps are not closed; the rows stay `no`. |
+| F2 (D6.1-D6.5, D7.2) | closed | Every public item states units, range, example, citation status and evaluation policy; the audit test requires 0 gaps. |
 | F3 (D7.3) | closed | `common_replay_rejects_inexact_counts`, `common_replay_rejects_flipped_and_fractional_flags` and `perturbed_discrete_and_bounded_rows_are_rejected` pass. D7.3 becomes yes. |
 
 Statement table: D2.1-D2.14 and D7.3 are now yes by the evidence above; D1.18 stays SKIPPED (no authorized upstream inventory). No code was shown to be wrong in this row.
