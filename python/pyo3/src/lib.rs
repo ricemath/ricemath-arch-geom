@@ -19,7 +19,13 @@ const NOT_FINITE: i32 = 2;
 /// Status of an error variant unknown to this version.
 const UNKNOWN_ERROR: i32 = 5;
 /// The attributes that the C detail sets only through its `set` bits; the core gives none.
-const DETAIL_FIELDS: [&str; 5] = ["expected", "found", "index", "expected_value", "found_value"];
+const DETAIL_FIELDS: [&str; 5] = [
+    "expected",
+    "found",
+    "index",
+    "expected_value",
+    "found_value",
+];
 
 /// The extra built-in base of a class after `ArchGeomError`.
 #[derive(Clone, Copy, Debug)]
@@ -31,11 +37,36 @@ enum Extra {
 
 /// Name, extra base, `kind_value` and doc string of each subclass, as in `_errors.py`.
 const CLASSES: [(&str, Extra, i32, &str); 5] = [
-    ("InvalidInputError", Extra::Value, 1, "An input is invalid (kind 1)."),
-    ("NotFiniteError", Extra::Arithmetic, 2, "A result is not finite (kind 2)."),
-    ("NullPointerError", Extra::None, 3, "A pointer is null (kind 3)."),
-    ("PanicError", Extra::None, 4, "The library caught a panic (kind 4)."),
-    ("UnknownError", Extra::None, 5, "An error unknown to this version (kind 5)."),
+    (
+        "InvalidInputError",
+        Extra::Value,
+        1,
+        "An input is invalid (kind 1).",
+    ),
+    (
+        "NotFiniteError",
+        Extra::Arithmetic,
+        2,
+        "A result is not finite (kind 2).",
+    ),
+    (
+        "NullPointerError",
+        Extra::None,
+        3,
+        "A pointer is null (kind 3).",
+    ),
+    (
+        "PanicError",
+        Extra::None,
+        4,
+        "The library caught a panic (kind 4).",
+    ),
+    (
+        "UnknownError",
+        Extra::None,
+        5,
+        "An error unknown to this version (kind 5).",
+    ),
 ];
 
 /// Makes one class with the built-in `type(name, bases, namespace)`.
@@ -75,7 +106,12 @@ fn kind_name(kind: i32) -> &'static str {
 }
 
 /// The Python exception of a non-zero status with the field name and reason of the detail.
-fn status_error(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyResult<PyErr> {
+fn status_error(
+    m: &Bound<'_, PyModule>,
+    status: i32,
+    field: &str,
+    reason: &str,
+) -> PyResult<PyErr> {
     let py = m.py();
     let kind = status & 255;
     let name = kind_name(kind);
