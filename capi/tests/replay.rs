@@ -58,6 +58,8 @@ macro_rules! records {
         pair!( stair::StairLayout<$t>, c::RmArchgeomStairLayoutResult<$t>, [ risers, riser, treads, total_run, angle, nosing_line, step_sum ] );
         pair!( ramp::RampLayout<$t>, c::RmArchgeomRampLayoutResult<$t>, [ runs, run_rise, run_length, slope_length, total_length, angle ] );
         pair!( polygon::PolygonProps<$t>, c::RmArchgeomPolygonPropsResult<$t>, [area, signed_area, perimeter, cx, cy] );
+        pair!( ramp::CurvedRampSlopes<$t>, c::RmArchgeomCurvedRampSlopesResult<$t>, [inner, centre, outer, centre_length] );
+        pair!( stair::SpiralStairLayout<$t>, c::RmArchgeomSpiralStairLayoutResult<$t>, [risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn] );
         pair!( shade::ShadowAngles<$t>, c::RmArchgeomShadowAnglesResult<$t>, [horizontal, vertical, facing] );
     };
 }
@@ -181,7 +183,15 @@ fn evaluate<C: Bits, O: Bits + Marker>(
 // Each entry supplies the core path and both C names once; positions are C argument positions.
 #[rustfmt::skip]
 macro_rules! table {
-    ($call:ident, $t:ty, $a:ident, $v:ident, $flat:ident, $lim:ident) => {
+    ($call:ident, $t:ty, $a:ident, $v:ident, $flat:ident, $lim:ident, $rings:ident, $holes:ident, $ptrs:ident, $lens:ident, $overhang:ident) => {
+        $call!( ramp::curved_ramp_slopes, rm_archgeom_curved_ramp_slopes, rm_archgeom_curved_ramp_slopes_f32, [$a[0], $a[1], $a[2], $a[3]], [$a[0], $a[1], $a[2], $a[3]], &[("rise", 0), ("turn", 1), ("centre_radius", 2), ("width", 3)] );
+        $call!( ramp::resultant_slope, rm_archgeom_resultant_slope, rm_archgeom_resultant_slope_f32, [$a[0], $a[1]], [$a[0], $a[1]], &[("running", 0), ("cross", 1)] );
+        $call!( roof::hip_valley_at_corner, rm_archgeom_hip_valley_at_corner, rm_archgeom_hip_valley_at_corner_f32, [$a[0], $a[1], $a[2], $a[3]], [$a[0], $a[1], $a[2], $a[3]], &[("rise", 0), ("pitch_a", 1), ("pitch_b", 2), ("corner", 3)] );
+        $call!( stair::spiral_stair_layout, rm_archgeom_spiral_stair_layout, rm_archgeom_spiral_stair_layout_f32, [$a[0], $a[1], $a[2], $a[3]], [$a[0], $a[1], $a[2], $a[3]], &[("total_rise", 0), ("max_riser", 1), ("turn", 2), ("walkline_radius", 3)] );
+        $call!( polygon::polygon_with_holes_props, rm_archgeom_polygon_with_holes_props, rm_archgeom_polygon_with_holes_props_f32, [&$rings[0], &$holes], [$a.as_ptr(), 4, $ptrs.as_ptr(), $lens.as_ptr(), $holes.len()], &[("outer", 0), ("holes", 2)] );
+        $call!( shade::finite_overhang_shade, rm_archgeom_finite_overhang_shade, rm_archgeom_finite_overhang_shade_f32, [&shade::FiniteOverhang { projection: $a[0], gap: $a[1], left: $a[2], right: $a[3] }, $a[4], $a[5], $a[6], $a[7]], [&$overhang, $a[4], $a[5], $a[6], $a[7]], &[("projection", 0), ("gap", 0), ("left", 0), ("right", 0), ("width", 1), ("height", 2), ("vertical_angle", 3), ("horizontal_angle", 4)] );
+        $call!( volume::grid_volume, rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, [&$a[4..], $a[0].to_count().unwrap() as usize, $a[1], $a[2], $a[3]], [$a[4..].as_ptr(), $a.len() - 4, $a[0].to_count().unwrap() as usize, $a[1], $a[2], $a[3]], &[("heights", 0), ("columns", 2), ("dx", 3), ("dy", 4), ("datum", 5)] );
+        $call!( volume::truncated_prism_volume, rm_archgeom_truncated_prism_volume, rm_archgeom_truncated_prism_volume_f32, [&[[$a[0], $a[1]], [$a[2], $a[3]], [$a[4], $a[5]]], [$a[6], $a[7], $a[8]]], [$a.as_ptr(), $a[6..].as_ptr()], &[("vertices", 0), ("heights", 1)] );
         $call!( pitch::pitch_angle, rm_archgeom_pitch_angle, rm_archgeom_pitch_angle_f32, [$a[0], $a[1]], [$a[0], $a[1]], &[("rise", 0), ("run", 1)] );
         $call!( pitch::pitch_from_angle, rm_archgeom_pitch_from_angle, rm_archgeom_pitch_from_angle_f32, [$a[0]], [$a[0]], &[("angle", 0)] );
         $call!( pitch::slope_factor, rm_archgeom_slope_factor, rm_archgeom_slope_factor_f32, [$a[0]], [$a[0]], &[("pitch", 0)] );
@@ -224,10 +234,18 @@ macro_rules! runner {
             let v: Vec<[$t; 2]> = a[start..].chunks_exact(2).map(|p| [p[0], p[1]]).collect();
             let flat: Vec<$t> = v.iter().flatten().copied().collect();
             let mut padded = a.clone();
-            padded.resize(8.max(a.len()), 0.0);
+            padded.resize(16.max(a.len()), 0.0);
             let lim = c::RmArchgeomStairLimits {
                 riser_min: padded[2], riser_max: padded[3], tread_min: padded[4],
                 tread_max: padded[5], step_sum_min: padded[6], step_sum_max: padded[7],
+            };
+            let rings: Vec<Vec<[$t; 2]>> = padded.chunks_exact(8)
+                .map(|r| r.chunks_exact(2).map(|p| [p[0], p[1]]).collect()).collect();
+            let holes = [rings[1].as_slice()];
+            let ptrs = [padded[8..].as_ptr()];
+            let lens = [4];
+            let overhang = c::RmArchgeomFiniteOverhang {
+                projection: padded[0], gap: padded[1], left: padded[2], right: padded[3],
             };
             macro_rules! call {
                 ($d module:ident::$d name:ident, $d c64:ident, $d c32:ident,
@@ -241,7 +259,7 @@ macro_rules! runner {
                     }
                 };
             }
-            table!(call, $t, a, v, flat, lim);
+            table!(call, $t, a, v, flat, lim, rings, holes, ptrs, lens, overhang);
             None
         }
     };
@@ -355,4 +373,26 @@ fn threads() {
             });
         }
     });
+}
+
+// Given fresh independent inputs, both C precisions preserve every core field and discrete bit.
+#[test]
+fn fresh_binding_fields_both_types() {
+    let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+    let mut seen = std::collections::BTreeSet::new();
+    for line in text.lines().filter(|l| l.starts_with("f32\t") || l.starts_with("f64\t")) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[3] != "0" {
+            continue;
+        }
+        let row = Row {
+            function: f[1], label: "fresh", line: 0, error: "-",
+            args: f[2].split(',').map(|v| v.parse().unwrap()).collect(),
+        };
+        let result = if f[0] == "f32" { run_f32(&row) } else { run_f64(&row) }.unwrap();
+        assert!(result.valid, "{line}: {result:?}");
+        assert_eq!(result.kind, 0, "{line}");
+        seen.insert((f[0], f[1]));
+    }
+    assert_eq!(seen.len(), 64);
 }
