@@ -6,7 +6,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 |---|---|---|---|---|
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods in the generator (tolerance factors); route X values (float64 plain forms) |
-| scipy | 1.18.1 | BSD-3-Clause | documentation | imported by the generator for its version line only; no value comes from it |
+| scipy | 1.18.1 | BSD-3-Clause | documentation | imported by the generator for its version line and, in `tools/oracle/gen_grid_volume.py`, `scipy.integrate.trapezoid` gives route X grid-volume values (values only; its source was not read) |
 | Textbooks of plane and solid geometry, trigonometry, roof framing, stair and ramp geometry and building shading geometry | as published | books (cite, no text copied) | text | the methods; not read for the seed (`read: none`), not on the machine of the seed session |
 
 The Rust code is written new from the mathematics: `atan2`, `tan` and `hypot` of a pitch, the ceiling of

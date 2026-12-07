@@ -19,6 +19,22 @@
 //! feature `std`. All transcendental math goes through `libm`, so results are the same bits on
 //! every platform.
 //!
+//! # Evaluation policy (D45) and item checklist
+//!
+//! Every function is generic over `T: Float` and evaluates in the caller's type `T`: an `f32`
+//! call is computed in `f32` operations (through `libm` for transcendental functions), never
+//! computed in `f64` and rounded at the end. Its error bound is therefore stated in units of
+//! the epsilon of `T` (`f32::EPSILON` about 1.2e-7, `f64::EPSILON` about 2.2e-16). Only
+//! `Float::from_f64` and `Float::to_f64` convert between the types, for constants and for
+//! callers that choose to convert.
+//!
+//! Checklist for every public item: its doc names the unit (the caller's length unit, its
+//! square or cube, or radians), the accepted range (the `# Errors` section), a compiled
+//! example, and its citation status. The citation status of the whole crate is the same: the
+//! methods are plain plane and solid geometry written from the mathematics, with no source
+//! text read (`read: none` in `spec/*.yaml`, see `PROVENANCE.md`); no locator is given because
+//! none was read.
+//!
 //! ```
 //! use ricemath_arch_geom::{pitch_angle, rafter_length, slope_factor};
 //! // A 6 in 12 roof over a run of 4.2: the angle, the slope factor and the rafter length.
