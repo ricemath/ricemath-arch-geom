@@ -66,11 +66,12 @@ fn replay<T: Float>(text: &str) {
             .to_f64();
         let want: f64 = oracle.parse().unwrap();
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
-        assert!((got - want).abs() <= bound, "{line}: got {got}");
+        assert!(within_bound(got, want, bound), "{line}: got {got}");
         if *x != "-" {
             xs += 1;
             let coarse: f64 = x.parse().unwrap();
-            assert!((got - coarse).abs() <= bound + 1e-6 * scale.parse::<f64>().unwrap());
+            let x_bound = bound + 1e-6 * scale.parse::<f64>().unwrap();
+            assert!(within_bound(got, coarse, x_bound), "{line}: X got {got}");
         }
     }
     assert_eq!((rows, errors, xs), (25, 7, 25));
@@ -116,16 +117,37 @@ fn area_shift_order_and_orientation_properties() {
         Err(Error::InvalidInput { name: "holes", .. })
     ));
 }
+fn within_bound(got: f64, want: f64, bound: f64) -> bool {
+    (got - want).abs() <= bound
+}
+
+fn reject<T: Float>(text: &str) {
+    let mut checked = [0; 5];
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[5] != "-" {
+            continue;
+        }
+        let index: usize = f[4].parse().unwrap();
+        checked[index] += 1;
+        let scale: f64 = f[7].parse().unwrap();
+        let bound = f[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+        for (column, tolerance) in [(6, bound), (9, bound + 1e-6 * scale)] {
+            let want: f64 = f[column].parse().unwrap();
+            let accepts = |got| within_bound(got, want, tolerance);
+            assert!(accepts(want), "{line}");
+            assert!(accepts(want + 0.5 * tolerance), "{line}");
+            assert!(!accepts(want + 2.0 * tolerance), "{line}");
+            assert!(!accepts(want - 2.0 * tolerance), "{line}");
+            assert!(!accepts(f64::NAN), "{line}");
+            assert!(!accepts(f64::INFINITY), "{line}");
+        }
+    }
+    assert_eq!(checked, [5; 5]);
+}
+
 #[test]
 fn perturbed_outputs_leave_the_row_bound() {
-    let outer = [[0.0_f64, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
-    let hole = [[1.0, 1.0], [3.0, 1.0], [1.0, 4.0]];
-    let p = polygon_with_holes_props(&outer, &[&hole]).unwrap();
-    close(p.area, 97.0);
-    let bound = 16.0 * f64::EPSILON * 100.0;
-    for v in [p.area, p.signed_area, p.perimeter, p.cx, p.cy] {
-        assert!((v - (v + 1e-6)).abs() > bound);
-        assert!((v - (v - 1e-6)).abs() > bound);
-        assert!((v - (v + 0.5 * bound)).abs() <= bound);
-    }
+    reject::<f64>(include_str!("data/polygon_holes.tsv"));
+    reject::<f32>(include_str!("data/polygon_holes_f32.tsv"));
 }
