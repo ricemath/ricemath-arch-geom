@@ -237,8 +237,13 @@ def _make(
             },
         )
 
-    call.__name__ = call.__qualname__ = name + ("_f32" if single else "")
-    call.__doc__ = doc + (" Single precision." if single else "")
+    full_name = name + ("_f32" if single else "")
+    for attribute, value in (
+        ("__name__", full_name),
+        ("__qualname__", full_name),
+        ("__doc__", doc + (" Single precision." if single else "")),
+    ):
+        setattr(call, attribute, value)
     call.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in params],
     )
