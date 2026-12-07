@@ -345,7 +345,7 @@ fn common_replay_rejects_inexact_counts() {
                     for fractional in [false, true] {
                         let mut changed = 0;
                         let failure =
-                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
                                 common::replay::<T, _>(name, "-", |c| {
                                     let mut values = original_case::<T>(c)?;
                                     if c.index == index && (!large_only || c.o > 1e6) {
@@ -390,7 +390,7 @@ fn common_replay_rejects_flipped_and_fractional_flags() {
                 }
                 for flip in [false, true] {
                     let mut changed = 0;
-                    let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let failure = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| {
                         common::replay::<T, _>(name, "-", |c| {
                             let mut values = original_case::<T>(c)?;
                             if c.index == index {
