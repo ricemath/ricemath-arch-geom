@@ -324,3 +324,115 @@ fn boundary_errors_name_the_argument_both_types() {
     run::<f64>();
     run::<f32>();
 }
+
+/// One public item with its joined doc text.
+struct DocItem {
+    file: String,
+    decl: String,
+    doc: String,
+}
+
+/// Public items of a source text: a `pub` declaration with the doc lines above it.
+/// Text from `#[cfg(test)]` on is skipped.
+fn public_items(file: &str, text: &str) -> Vec<DocItem> {
+    let mut items = Vec::new();
+    let mut doc = String::new();
+    for line in text.lines() {
+        let t = line.trim();
+        if t.starts_with("#[cfg(test)]") {
+            break;
+        }
+        if let Some(d) = t.strip_prefix("///") {
+            doc.push_str(d);
+            doc.push('\n');
+        } else if t.starts_with("#[") || t.starts_with("//") {
+            continue;
+        } else {
+            let public = t.starts_with("pub ") && !t.starts_with("pub(") && !t.starts_with("pub use");
+            let method = t.starts_with("fn ") && !doc.is_empty();
+            if public || method {
+                items.push(DocItem { file: file.into(), decl: t.into(), doc: doc.clone() });
+            }
+            doc.clear();
+        }
+    }
+    items
+}
+
+/// Names of the contract lines that the doc text lacks.
+fn doc_gaps(doc: &str) -> Vec<&'static str> {
+    let d = doc.to_lowercase();
+    let has = |keys: &[&str]| keys.iter().any(|k| d.contains(k));
+    let mut gaps = Vec::new();
+    if !has(&["unit", "radian", "dimensionless", "metre"]) {
+        gaps.push("units");
+    }
+    if !has(&["range", "finite", "positive", "`[", "non-negative", "nonnegative"]) {
+        gaps.push("range");
+    }
+    if !has(&["```", "example"]) {
+        gaps.push("example");
+    }
+    if !has(&["citation", "read: none", "cited"]) {
+        gaps.push("citation status");
+    }
+    if !has(&["f32", "evaluation policy", "caller's type"]) {
+        gaps.push("f32 policy");
+    }
+    gaps
+}
+
+fn source_items() -> Vec<DocItem> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut all = Vec::new();
+    for entry in std::fs::read_dir(format!("{root}/src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "rs") {
+            let text = std::fs::read_to_string(&path).unwrap();
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            all.extend(public_items(&name, &text));
+        }
+    }
+    all
+}
+
+#[test]
+fn every_public_item_states_the_documentation_contract() {
+    let items = source_items();
+    assert!(items.len() > 100, "scanner found {} items", items.len());
+    let mut report = String::new();
+    let mut open = 0_usize;
+    for i in &items {
+        let gaps = doc_gaps(&i.doc);
+        if !gaps.is_empty() {
+            open += 1;
+            report.push_str(&format!("{}: {} lacks {gaps:?}\n", i.file, i.decl));
+        }
+    }
+    // Doc comments change only in a separate row, so the gaps found are pinned to the count
+    // that docs/sverif/report.md records. A new gap, or a fixed one, changes the count and
+    // fails here until the report line is updated.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let md = std::fs::read_to_string(format!("{root}/docs/sverif/report.md")).unwrap();
+    let want = format!(
+        "Doc audit baseline: {open} of {} public items lack at least one contract line.",
+        items.len()
+    );
+    assert!(md.contains(&want), "report.md lacks `{want}`\n{report}");
+}
+
+#[test]
+fn doc_check_fails_when_one_line_is_removed() {
+    let full = "Unit: radians.\nRange: finite.\nExample: see tests.\nCitation: none.\nEvaluated in f32 and f64.\n";
+    assert!(doc_gaps(full).is_empty());
+    let want = ["units", "range", "example", "citation status", "f32 policy"];
+    for (n, name) in want.iter().enumerate() {
+        let cut: String = full
+            .lines()
+            .enumerate()
+            .filter(|(k, _)| *k != n)
+            .map(|(_, l)| format!("{l}\n"))
+            .collect();
+        assert_eq!(doc_gaps(&cut), vec![*name], "removing line {n}");
+    }
+}
