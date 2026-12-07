@@ -14,7 +14,7 @@ use crate::float::Float;
 pub struct ArcSegment<T> {
     /// Radius of the circle, in the caller's length unit; finite and > 0. Example: 1.25 for a chord 2 and rise 0.5.
     pub radius: T,
-    /// Central angle of the arc, in radians, in `(0, 2 pi]` as the function accepts. Example: `pi` for a half circle.
+    /// Central angle of the arc, in radians, in `(0, 2 pi)`. Example: `pi` for a half circle.
     pub angle: T,
     /// Straight distance between the arc's ends, in the length unit; >= 0. Example: 2 for a half circle of radius 1.
     pub chord: T,
