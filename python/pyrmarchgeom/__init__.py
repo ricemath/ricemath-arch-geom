@@ -1,7 +1,17 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Pure-Python ctypes bindings for the C library of ricemath-arch-geom."""
+"""Python bindings of ricemath-arch-geom: the compiled pyo3 module, else the ctypes layer.
+
+`import pyrmarchgeom` imports `pyrmarchgeom._native_pyo3` when it is present. Each public function
+that the pyo3 module has comes from it; the other functions come from the ctypes layer over the C
+library. With no pyo3 module, every function comes from the ctypes layer. The public names, the
+signatures and the error classes are the same in both cases.
+"""
 
 from __future__ import annotations
+
+import functools
+from types import ModuleType
+from typing import Any
 
 from ._errors import (
     ArchGeomError,
@@ -27,7 +37,43 @@ from ._functions import (
     StairLimits,
     pair,
 )
+from . import _errors
 from ._native import LIB, LibraryNotFoundError
+
+try:
+    from . import _native_pyo3 as _pyo3_module
+except ImportError:
+    _pyo3_module = None
+
+NATIVE_PYO3: ModuleType | None = _pyo3_module
+"""The compiled module `pyrmarchgeom._native_pyo3`, or None when the ctypes layer is in use."""
+
+
+def _public_error(error: BaseException) -> BaseException:
+    """Return the error of `_errors` with the class name, attributes and message of `error`."""
+    cls = getattr(_errors, type(error).__name__, _errors.UnknownError)
+    public = cls.__new__(cls)
+    public.args = error.args
+    vars(public).update(vars(error))
+    return public
+
+
+def _from_pyo3(name: str, fallback: Any) -> Any:  # noqa: ANN401 (a function of any signature)
+    """Return the pyo3 function `name`, raising `_errors` classes, else the ctypes `fallback`."""
+    if NATIVE_PYO3 is None or not hasattr(NATIVE_PYO3, name):
+        return fallback
+    function = getattr(NATIVE_PYO3, name)
+    native_error = NATIVE_PYO3.ArchGeomError
+
+    @functools.wraps(function)
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return function(*args, **kwargs)
+        except native_error as error:
+            raise _public_error(error) from None
+
+    return call
+
 
 __version__ = LIB.rm_archgeom_version().decode()
 pitch_angle = FUNCTIONS["pitch_angle"]
@@ -81,7 +127,17 @@ spherical_cap_volume, spherical_cap_volume_f32 = pair("spherical_cap_volume")
 grid_volume, grid_volume_f32 = pair("grid_volume")
 truncated_prism_volume, truncated_prism_volume_f32 = pair("truncated_prism_volume")
 
+pitch_angle = _from_pyo3("pitch_angle", pitch_angle)
+pitch_angle_f32 = _from_pyo3("pitch_angle_f32", pitch_angle_f32)
+pitch_from_angle = _from_pyo3("pitch_from_angle", pitch_from_angle)
+pitch_from_angle_f32 = _from_pyo3("pitch_from_angle_f32", pitch_from_angle_f32)
+slope_factor = _from_pyo3("slope_factor", slope_factor)
+slope_factor_f32 = _from_pyo3("slope_factor_f32", slope_factor_f32)
+rafter_length = _from_pyo3("rafter_length", rafter_length)
+rafter_length_f32 = _from_pyo3("rafter_length_f32", rafter_length_f32)
+
 __all__ = [
+    "NATIVE_PYO3",
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",
