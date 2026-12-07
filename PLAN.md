@@ -45,17 +45,16 @@ Adjustments to the plan row STRUCT-9 (2026-12-01). The owner can change each one
    headroom, guard heights) is in the crate, its docs, its specs or its fixtures. The checks compare with
    limits that the caller gives; the fixture limits are arbitrary test numbers, not code values.
 2. Stairs: straight flights with equal risers (the count is the ceiling of the total rise over the largest
-   riser). Winders, spiral stairs, headroom and landings of stairs are later.
-3. Ramps: equal runs at the largest slope with level landings between them. Cross slopes and curved ramps
-   are later.
+   riser). Spiral stairs are implemented (`spec/spiral_stair.yaml`); winders, headroom and landings of stairs are later.
+3. Ramps: equal runs at the largest slope with level landings between them. Curved ramps are implemented (`spec/curved_ramp.yaml`); cross slopes are later.
 4. Polygon takeoffs: simple polygons (no self-crossing; not checked), either orientation; area, perimeter,
-   centroid and the volume between the polygon and a sloped plane. Holes, offsets (wall thickness),
-   clipping and triangulation are later.
+   centroid and the volume between the polygon and a sloped plane. Polygons with holes and grid volumes are implemented (`spec/polygon_holes.yaml`,
+   `spec/grid_volume.yaml`); offsets (wall thickness), clipping and triangulation are later.
 5. Roofs: the hip or valley of two planes over a right-angle corner, the area of a roof plane, the gable
-   end area. Corners at other plan angles, the backing and side cuts of rafters and roof framing lists are
+   end area. Corners at other plan angles are implemented (`spec/roof_corner.yaml`); the backing and side cuts of rafters and roof framing lists are
    later.
 6. Sun shading: the shadow angles from a sun position of the caller, an infinitely long overhang and an
-   infinitely tall fin. Finite overhangs, combined overhangs and fins and shaded areas of window grids are
+   infinitely tall fin. Finite overhangs are implemented (`spec/finite_overhang.yaml`); combined overhangs and fins and shaded areas of window grids are
    later. Solar position is the job of `ricemath-solar` (BUILD-4).
 7. Circular arcs (arches, curved walls, bay windows): added from the plan word "general geometry"; the
    segment area uses a series below an angle of 1 because `angle - sin(angle)` cancels.
@@ -125,9 +124,9 @@ rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-Winders and spiral stairs, stair headroom, cross slopes, polygons with holes, wall offsets, clipping and
-triangulation, roof corners at any plan angle and rafter cuts, finite overhangs and combined shading
-devices, shaded areas of windows, earthwork grids, units, the Python package, calculator pages,
+Winders, stair headroom, cross slopes, wall offsets, clipping and
+triangulation, rafter cuts, combined shading
+devices, shaded areas of windows, units, the Python package, calculator pages,
 WebAssembly, the platform matrix. Building-code limits stay out (owner decision D13): a later, separate
 crate may hold them after the legal check R4-7.
 
