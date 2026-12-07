@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
 import pytest
-import ricemath_arch_geom as ag
+import pyrmarchgeom as ag
 
 from .test_part1 import decode
 

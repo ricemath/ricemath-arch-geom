@@ -16,14 +16,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-import ricemath_arch_geom as ag
-from ricemath_arch_geom import _functions, _native
+import pyrmarchgeom as ag
+from pyrmarchgeom import _functions, _native
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "python" / "ricemath_arch_geom"
+PACKAGE = ROOT / "python" / "pyrmarchgeom"
 IDS: dict[int, str] = dict(
     zip(
         (0, 1, 2, 3, 12, 13, 18, 19, 24, 25, 26, 16, 17, 4, 27, 5, 6),
@@ -185,7 +185,7 @@ def test_missing_library_fails_the_import() -> None:
     """Given an explicit missing library, a fresh interpreter import fails."""
     env = os.environ | {"RICEMATH_ARCH_GEOM_LIB": str(ROOT / "target/no-such-lib.so")}
     code = (
-        "try:\n import ricemath_arch_geom\n"
+        "try:\n import pyrmarchgeom\n"
         "except OSError as e:\n assert type(e).__name__ == 'LibraryNotFoundError'\n"
         "else:\n raise RuntimeError('import succeeded')"
     )

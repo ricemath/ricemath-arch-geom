@@ -30,13 +30,13 @@ ricemath-arch-geom = "0.1"
 ```
 
 Until then, use a local checkout: `ricemath-arch-geom = { path = "../ricemath-arch-geom" }`
-(change the path to the folder of your checkout). The Rust import name is `ricemath_arch_geom`.
+(change the path to the folder of your checkout). The Rust import name is `pyrmarchgeom`.
 The minimum Rust version declared in `Cargo.toml` is 1.85.
 
 ## Compute roof pitch angle and rafter length
 
 ```rust
-use ricemath_arch_geom::{pitch_angle, rafter_length};
+use pyrmarchgeom::{pitch_angle, rafter_length};
 
 // Rise 6 over run 12: the pitch (rise / run) is 0.5.
 let angle = pitch_angle(6.0_f64, 12.0).unwrap();
@@ -95,7 +95,7 @@ overflows the type. `Error` is `#[non_exhaustive]`. A self-crossing polygon is n
 Each function takes `f32` or `f64` through the sealed `Float` trait:
 
 ```rust
-use ricemath_arch_geom::{Error, rafter_length, slope_factor};
+use pyrmarchgeom::{Error, rafter_length, slope_factor};
 
 let bad = rafter_length(0.0_f64, 0.5);
 assert!(matches!(bad, Err(Error::InvalidInput { name: "run", .. })));
@@ -137,7 +137,7 @@ The package is private and not published; build and usage instructions are in [d
 
 ## Python
 
-The `ricemath_arch_geom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
+The `pyrmarchgeom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
 It is not published and has no wheel; see [docs/python.md](docs/python.md).
 
 ## Citations and licence

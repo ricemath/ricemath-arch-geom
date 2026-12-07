@@ -2,7 +2,7 @@
 
 ## Status
 
-`ricemath_arch_geom` is a source package in `python/`. It is not published and
+`pyrmarchgeom` is a source package in `python/`. It is not published and
 has no wheel. Build the C library locally before importing it. The runtime uses
 only the Python standard library; pytest and ruff are development tools.
 
@@ -34,11 +34,11 @@ PYTHONPATH=python RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_g
 `PYTHONPATH` makes the source package importable; `RICEMATH_ARCH_GEOM_LIB`
 selects the native library. An explicit missing path raises
 `LibraryNotFoundError`; it does not fall back to another library.
-`ricemath_arch_geom.__version__` comes from the loaded C library.
+`pyrmarchgeom.__version__` comes from the loaded C library.
 
 ## API
 
-Import with `import ricemath_arch_geom as ag`. Unsuffixed functions compute in
+Import with `import pyrmarchgeom as ag`. Unsuffixed functions compute in
 f64. Each `_f32` twin rounds inputs to f32, computes in f32, and widens floating
 outputs exactly to Python `float`. Both precisions use the same Python result
 classes. Counts are `int`; flags are `bool`. Angles are radians, pitch and slope

@@ -8,7 +8,7 @@ import re
 import sys
 from pathlib import Path
 
-import ricemath_arch_geom as ag
+import pyrmarchgeom as ag
 
 ROOT = Path(__file__).resolve().parents[2]
 

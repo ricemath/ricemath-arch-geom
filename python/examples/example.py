@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_arch_geom as ag
+import pyrmarchgeom as ag
 
 sys.stdout.write(f"rafter_length: {ag.rafter_length(12, 0.5):.15g}\n")
 stair = ag.stair_layout(3, 0.25, 0.5)
