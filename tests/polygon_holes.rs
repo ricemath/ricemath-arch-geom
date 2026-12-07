@@ -70,7 +70,7 @@ fn replay<T: Float>(text: &str) {
         if *x != "-" {
             xs += 1;
             let coarse: f64 = x.parse().unwrap();
-            let x_bound = bound + 1e-6 * scale.parse::<f64>().unwrap();
+            let x_bound = route_x_bound(bound, want, coarse);
             assert!(within_bound(got, coarse, x_bound), "{line}: X got {got}");
         }
     }
@@ -117,6 +117,11 @@ fn area_shift_order_and_orientation_properties() {
         Err(Error::InvalidInput { name: "holes", .. })
     ));
 }
+// Route X includes only the row bound and the measured oracle discrepancy.
+fn route_x_bound(bound: f64, oracle: f64, coarse: f64) -> f64 {
+    bound + (coarse - oracle).abs()
+}
+
 fn within_bound(got: f64, want: f64, bound: f64) -> bool {
     (got - want).abs() <= bound
 }
@@ -132,9 +137,20 @@ fn reject<T: Float>(text: &str) {
         checked[index] += 1;
         let scale: f64 = f[7].parse().unwrap();
         let bound = f[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
-        for (column, tolerance) in [(6, bound), (9, bound + 1e-6 * scale)] {
+        let oracle: f64 = f[6].parse().unwrap();
+        let coarse: f64 = f[9].parse().unwrap();
+        for (column, tolerance) in [(6, bound), (9, route_x_bound(bound, oracle, coarse))] {
             let want: f64 = f[column].parse().unwrap();
+            let documented = if column == 9 {
+                bound + (want - oracle).abs()
+            } else {
+                bound
+            };
             let accepts = |got| within_bound(got, want, tolerance);
+            assert!(
+                !accepts(want + 2.0 * documented),
+                "{line}: documented bound"
+            );
             assert!(accepts(want), "{line}");
             assert!(accepts(want + 0.5 * tolerance), "{line}");
             assert!(!accepts(want + 2.0 * tolerance), "{line}");
