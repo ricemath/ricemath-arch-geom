@@ -57,7 +57,9 @@ class BuildWithLibrary(build_py):
             message = "cargo is not on PATH: the wheel needs the Rust C library"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
-        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE])
+        self.spawn(
+            [cargo, "build", "--release", "--locked", "--manifest-path", manifest, "-p", CRATE]
+        )
         library = release_folder() / library_name()
         if not library.is_file():
             message = f"cargo did not make {library}"
