@@ -121,3 +121,46 @@ review the final clean-checkout list again before publishing.
 - `tools/oracle/formulas.py`
 - `tools/oracle/gen_fixtures.py`
 - `tools/oracle/mirror.py`
+
+## crates.io package
+
+The `include` key of `Cargo.toml` sets the files of the crate. The gate step
+`crates.io package: file list and size` checks the list and the size. Its output line on this
+repository:
+
+    crates.io package: 90 files, archive 190544 bytes
+
+Extra paths of the `include` list (outside `src/`, `tests/`, `examples/` and the release files), and the
+test that reads each one:
+
+- `PLAN.md`: `tests/sverif.rs` (`documented_scope_and_provenance_agree`), and a link of `README.md`
+  (`tests/doc_examples.rs`, `readme_and_guide_links_resolve`).
+- `docs/guide/` (folder): `tests/doc_examples.rs` (`guide_index_covers_readme_task_groups`,
+  `readme_and_guide_links_resolve`).
+- `docs/validation-report.json`: `tests/validation_report.rs` (`validation_report_matches_committed_output`).
+- `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`,
+  `docs/python.md`, `docs/release-checklist-0.1.md`, `docs/wasm.md`, `spec/arc.yaml`, `spec/roof.yaml`,
+  `spec/shade.yaml`, `spec/volume.yaml`: link targets of `README.md` and `docs/guide/*.md`, checked by
+  `tests/doc_examples.rs` (`readme_and_guide_links_resolve`).
+- `tools/oracle/gen_grid_volume.py`: `tests/sverif.rs` (`documented_scope_and_provenance_agree`).
+- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (`public_function_docs_and_rejection_cases_pass`).
+
+Trusted publishing (owner steps, after the first publish by hand):
+
+1. crates.io, crate settings of `ricemath-arch-geom`, Trusted Publishing: add a GitHub publisher with
+   repository `ricemath/ricemath-arch-geom-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: make the environment `crates-io` with required reviewers.
+3. Remove `publish = false` from `Cargo.toml` before the first publish. Push a tag `v<version>`; the
+   workflow `.github/workflows/release.yml` publishes only a version that is not on crates.io.
+
+Proof (run once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s``
+- `cargo test --offline` in a copy of `package/ricemath-arch-geom-0.1.0/` outside the repository,
+  last line: `` `--test lint_standard` `` (the command fails). 25 test targets pass. One test fails:
+  `tests/lint_standard.rs` (`lint_standard_and_direct_and_conditional_rejection_cases_pass`). It runs
+  `tools/lint/check_lints.py` on the repository tree. Cargo rewrites `Cargo.toml` in the package (no
+  `[workspace.lints.*]` tables, own `[lints.*]` tables), and `.cargo/config.toml` is not in the package.
+  No addition to the `include` list makes this test pass. It is an open point for the owner (see
+  `NEEDS_OWNER.json` of this task).
