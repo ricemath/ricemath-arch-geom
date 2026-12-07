@@ -14,6 +14,7 @@ import struct
 import threading
 import time
 from pathlib import Path
+from typing import Any
 
 import pyrmarchgeom as ag
 import pytest
@@ -132,7 +133,8 @@ def test_stubs_match_the_module() -> None:
 def test_wrong_argument_types_raise_type_error_in_both_layers() -> None:
     """A string argument is a TypeError or ValueError in both layers."""
     module = native()
+    bad: Any = "x"
     with pytest.raises(TypeError):
-        module.pitch_angle("x", 1.0)
+        module.pitch_angle(bad, 1.0)
     with pytest.raises((TypeError, ValueError)):
-        ag.pitch_angle("x", 1.0)
+        ag.pitch_angle(bad, 1.0)
