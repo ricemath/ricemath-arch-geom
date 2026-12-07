@@ -81,8 +81,9 @@ fn fresh<T: Float>(kind: &str) {
         let x: f64 = f[5].parse().unwrap();
         let bound =
             f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
+        let bound = bound + f[8].parse::<f64>().unwrap();
         assert!(
-            (y - x).abs() <= bound + f[8].parse::<f64>().unwrap(),
+            accepts(f[1], f[3].parse().unwrap(), y, x, bound),
             "{line}: actual {y:.17e}, bound {bound:e}"
         );
     }
@@ -105,6 +106,15 @@ fn discrete(name: &str, index: usize) -> bool {
     }
 }
 
+// Replay and rejection evidence use the same decision for each generated row.
+fn accepts(name: &str, index: usize, got: f64, want: f64, bound: f64) -> bool {
+    if discrete(name, index) {
+        got == want
+    } else {
+        (got - want).abs() <= bound
+    }
+}
+
 fn reject<T: Float>(kind: &str) {
     let text = std::fs::read_to_string(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -124,19 +134,22 @@ fn reject<T: Float>(kind: &str) {
         let bound =
             f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap()
                 + f[8].parse::<f64>().unwrap();
-        let accepts = |want: f64| (y - want).abs() <= bound;
-        assert!(accepts(x), "{line}");
+        let accepts = |got: f64| accepts(f[1], index, got, x, bound);
+        assert!(accepts(y), "{line}");
         if discrete(f[1], index) {
             discrete_rows += 1;
             assert_eq!(y, x, "{line}: discrete result must be exact");
             assert_eq!(y, y.round(), "{line}: count or flag must be integral");
-            assert_ne!(y, x + 1.0, "{line}");
-            assert_ne!(y, x - 1.0, "{line}");
+            for delta in [1.0, -1.0, 0.5, -0.5, f64::EPSILON * x.abs().max(1.0)] {
+                assert!(!accepts(x + delta), "{line}: accepted discrete perturbation {delta}");
+            }
         } else {
             bounded_rows += 1;
             assert!(!accepts(x + 2.0 * bound + 1.0), "{line}");
             assert!(!accepts(x - 2.0 * bound - 1.0), "{line}");
             assert!(accepts(x + 0.5 * bound), "{line}");
+            assert!(!accepts(f64::NAN), "{line}");
+            assert!(!accepts(f64::INFINITY), "{line}");
         }
     }
     assert!(discrete_rows > 0 && bounded_rows > 0);
