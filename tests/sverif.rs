@@ -345,13 +345,16 @@ fn public_items(file: &str, text: &str) -> Vec<DocItem> {
         if let Some(d) = t.strip_prefix("///") {
             doc.push_str(d);
             doc.push('\n');
-        } else if t.starts_with("#[") || t.starts_with("//") {
-            continue;
-        } else {
-            let public = t.starts_with("pub ") && !t.starts_with("pub(") && !t.starts_with("pub use");
+        } else if !(t.starts_with("#[") || t.starts_with("//")) {
+            let public =
+                t.starts_with("pub ") && !t.starts_with("pub(") && !t.starts_with("pub use");
             let method = t.starts_with("fn ") && !doc.is_empty();
             if public || method {
-                items.push(DocItem { file: file.into(), decl: t.into(), doc: doc.clone() });
+                items.push(DocItem {
+                    file: file.into(),
+                    decl: t.into(),
+                    doc: doc.clone(),
+                });
             }
             doc.clear();
         }
@@ -367,7 +370,14 @@ fn doc_gaps(doc: &str) -> Vec<&'static str> {
     if !has(&["unit", "radian", "dimensionless", "metre"]) {
         gaps.push("units");
     }
-    if !has(&["range", "finite", "positive", "`[", "non-negative", "nonnegative"]) {
+    if !has(&[
+        "range",
+        "finite",
+        "positive",
+        "`[",
+        "non-negative",
+        "nonnegative",
+    ]) {
         gaps.push("range");
     }
     if !has(&["```", "example"]) {
@@ -398,6 +408,7 @@ fn source_items() -> Vec<DocItem> {
 
 #[test]
 fn every_public_item_states_the_documentation_contract() {
+    use core::fmt::Write;
     let items = source_items();
     assert!(items.len() > 100, "scanner found {} items", items.len());
     let mut report = String::new();
@@ -406,7 +417,7 @@ fn every_public_item_states_the_documentation_contract() {
         let gaps = doc_gaps(&i.doc);
         if !gaps.is_empty() {
             open += 1;
-            report.push_str(&format!("{}: {} lacks {gaps:?}\n", i.file, i.decl));
+            writeln!(report, "{}: {} lacks {gaps:?}", i.file, i.decl).unwrap();
         }
     }
     // Doc comments change only in a separate row, so the gaps found are pinned to the count
@@ -424,15 +435,16 @@ fn every_public_item_states_the_documentation_contract() {
 #[test]
 fn doc_check_fails_when_one_line_is_removed() {
     let full = "Unit: radians.\nRange: finite.\nExample: see tests.\nCitation: none.\nEvaluated in f32 and f64.\n";
-    assert!(doc_gaps(full).is_empty());
+    assert_eq!(doc_gaps(full), Vec::<&str>::new());
     let want = ["units", "range", "example", "citation status", "f32 policy"];
     for (n, name) in want.iter().enumerate() {
-        let cut: String = full
+        let kept: Vec<&str> = full
             .lines()
             .enumerate()
             .filter(|(k, _)| *k != n)
-            .map(|(_, l)| format!("{l}\n"))
+            .map(|(_, l)| l)
             .collect();
+        let cut = kept.join("\n");
         assert_eq!(doc_gaps(&cut), vec![*name], "removing line {n}");
     }
 }
