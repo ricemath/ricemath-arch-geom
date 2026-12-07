@@ -1,6 +1,2 @@
-# Copies and outputs of setup.py: the licence files come from the repository root.
-/LICENSE-MIT
-/LICENSE-APACHE
-/build/
-/*.egg-info/
-/pyrmarchgeom/_lib/
+# The C library that the wheel build copies in (tools/gate.sh, wheels.yml).
+pyrmarchgeom/_lib/

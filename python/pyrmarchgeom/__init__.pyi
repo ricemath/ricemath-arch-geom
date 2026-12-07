@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from dataclasses import dataclass
+from types import ModuleType
 from typing import ClassVar, TypeAlias
 
 __all__ = [
@@ -121,6 +122,8 @@ class RampLayout:
     slope_length: float
     total_length: float
     angle: float
+
+NATIVE_PYO3: ModuleType | None
 
 def pitch_angle(rise: float, run: float) -> float: ...
 def pitch_angle_f32(rise: float, run: float) -> float: ...
@@ -319,3 +322,4 @@ __all__ += ["prismoidal_volume_f32", "shadow_angles", "shadow_angles_f32", "sphe
 __all__ += ["spherical_cap_volume_f32", "spiral_stair_layout", "spiral_stair_layout_f32"]
 __all__ += ["stair_check", "stair_check_f32", "stair_layout", "stair_layout_f32"]
 __all__ += ["truncated_prism_volume", "truncated_prism_volume_f32"]
+__all__ += ["NATIVE_PYO3"]
