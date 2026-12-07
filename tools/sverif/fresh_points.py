@@ -177,24 +177,34 @@ def oracle(name: str, args: list[float], modules: dict) -> list:
         rings = [list(zip(a[i:i+8:2], a[i+1:i+8:2], strict=True))
                  for i in range(0, len(a), 8)]
         return modules["gen_polygon_holes"].evaluate(rings, mp.mpf, local=False)
+    if name in ("grid_volume", "truncated_prism_volume", "hip_valley_at_corner",
+                "spiral_stair_layout", "finite_overhang_shade"):
+        return extension_oracle(name, args, modules)
+    if name in ("resultant_slope", "curved_ramp_slopes"):
+        return extension_oracle(name, args, modules)
+    result = getattr(formulas, aliases.get(name, name))(*a)
+    return result if isinstance(result, list) else [result]
+
+def extension_oracle(name: str, args: list[float], modules: dict) -> list:
+    """Dispatch extension modules and the two elementary curved-ramp formulas."""
+    mp = modules["mpmath"]
+    a = list(map(mp.mpf, args))
     if name == "grid_volume":
         return [modules["gen_grid_volume"].grid_o(int(args[0]), *a[1:4], a[4:])]
     if name == "truncated_prism_volume":
         return [modules["gen_grid_volume"].prism_o(a[:6], a[6:])]
-    if name == "hip_valley_at_corner":
-        return modules["gen_roof_corner"].oracle(args)[0]
-    if name == "spiral_stair_layout":
-        return modules["gen_spiral_stair"].oracle(args)
-    if name == "finite_overhang_shade":
-        return [modules["gen_finite_overhang"].oracle(args)]
+    dispatch = {
+        "hip_valley_at_corner": lambda: modules["gen_roof_corner"].oracle(args)[0],
+        "spiral_stair_layout": lambda: modules["gen_spiral_stair"].oracle(args),
+        "finite_overhang_shade": lambda: [modules["gen_finite_overhang"].oracle(args)],
+    }
+    if name in dispatch:
+        return dispatch[name]()
     if name == "resultant_slope":
         return [mp.hypot(*a)]
-    if name == "curved_ramp_slopes":
-        rise, turn, radius, width = a
-        return [rise / ((radius - width / 2) * turn), rise / (radius * turn),
-                rise / ((radius + width / 2) * turn), mp.hypot(radius * turn, rise)]
-    result = getattr(formulas, aliases.get(name, name))(*a)
-    return result if isinstance(result, list) else [result]
+    rise, turn, radius, width = a
+    return [rise / ((radius - width / 2) * turn), rise / (radius * turn),
+            rise / ((radius + width / 2) * turn), mp.hypot(radius * turn, rise)]
 
 def collect() -> tuple:
     """Collect committed input tuples and modest seed inputs."""
@@ -221,9 +231,9 @@ def write_points(modules: dict) -> None:
     width = max(map(len, seeds.values()))
     rows = [
         f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream none",
-        f"# Python {platform.python_version()}; numpy {np.__version__}; precision 60 digits; "
+        (f"# Python {platform.python_version()}; numpy {np.__version__}; precision 60 digits; "
         "O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+x_roundoff; "
-        "scale=abs(o) or 1; k=16; x_roundoff=max(arc cancellation,abs(x-o)).",
+        "scale=abs(o) or 1; k=16; x_roundoff=max(arc cancellation,abs(x-o))."),
         "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff\t"
         + "\t".join(f"input{i}" for i in range(width)),
     ]
