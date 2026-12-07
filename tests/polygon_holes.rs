@@ -22,6 +22,14 @@ fn replay<T: Float>(text: &str) {
 }
 
 fn replay_outputs<T: Float>(text: &str, output: impl Fn(usize, f64, f64) -> f64) {
+    replay_routes::<T>(text, output, |_, got, _| got);
+}
+
+fn replay_routes<T: Float>(
+    text: &str,
+    output: impl Fn(usize, f64, f64) -> f64,
+    x_output: impl Fn(usize, f64, f64) -> f64,
+) {
     let mut rows = 0;
     let mut errors = 0;
     let mut xs = 0;
@@ -76,6 +84,7 @@ fn replay_outputs<T: Float>(text: &str, output: impl Fn(usize, f64, f64) -> f64)
             xs += 1;
             let coarse: f64 = x.parse().unwrap();
             let x_bound = route_x_bound(bound, want, coarse);
+            let got = x_output(index.parse().unwrap(), got, x_bound);
             assert!(within_bound(got, coarse, x_bound), "{line}: X got {got}");
         }
     }
@@ -200,34 +209,28 @@ fn perturbed_fields_fail_the_polygon_replay_assertion() {
     run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
 }
 
-// Given unchanged inputs and O oracles, when only an X oracle moves outside its
-// row bound, then replay rejects X for every field in both precisions.
+// Given unchanged inputs and oracles, when only the X output moves outside its
+// documented row bound, then replay rejects every field in both precisions.
 #[test]
-fn perturbed_x_oracles_fail_the_polygon_replay_assertion() {
+fn perturbed_x_outputs_fail_the_polygon_replay_assertion() {
     fn run<T: Float>(text: &str) {
+        replay::<T>(text);
         for field in 0..5 {
             for direction in [-1.0, 1.0] {
-                let mut changed = false;
-                let mutated = text.lines().map(|line| {
-                    let mut columns: Vec<_> = line.split('\t').map(str::to_string).collect();
-                    if !changed && columns.len() == 10 && columns[5] == "-"
-                        && columns[4] == field.to_string() && columns[9] != "-"
-                    {
-                        let oracle: f64 = columns[6].parse().unwrap();
-                        let coarse: f64 = columns[9].parse().unwrap();
-                        let bound = columns[8].parse::<f64>().unwrap()
-                            * T::EPSILON.to_f64() * columns[7].parse::<f64>().unwrap();
-                        // Shift X away from O: the replay allowance includes |X - O|.
-                        // Instead increase the row's O-X discrepancy in the opposite
-                        // direction to the computed output, using the original bound.
-                        columns[9] = (coarse + direction * 4.0 *
-                            route_x_bound(bound, oracle, coarse)).to_string();
-                        changed = true;
-                    }
-                    columns.join("\t")
-                }).collect::<Vec<_>>().join("\n");
-                assert!(changed);
-                let failure = std::panic::catch_unwind(|| replay::<T>(&mutated)).unwrap_err();
+                let failure = std::panic::catch_unwind(|| {
+                    replay_routes::<T>(
+                        text,
+                        |_, got, _| got,
+                        |index, got, bound| {
+                            if index == field {
+                                got + direction * 4.0 * bound
+                            } else {
+                                got
+                            }
+                        },
+                    );
+                })
+                .unwrap_err();
                 let message = failure.downcast_ref::<String>().unwrap();
                 assert!(message.contains(": X got "), "{message}");
             }
