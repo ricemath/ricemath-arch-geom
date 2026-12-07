@@ -368,6 +368,10 @@ fn common_replay_rejects_inexact_counts() {
                             message.contains(&format!("index={index}: route O:")),
                             "{message}"
                         );
+                        assert!(
+                            message.contains(&format!("index={index}: route X:")),
+                            "{message}"
+                        );
                     }
                 }
             }
@@ -409,6 +413,10 @@ fn common_replay_rejects_flipped_and_fractional_flags() {
                     let message = failure.downcast_ref::<String>().unwrap();
                     assert!(
                         message.contains(&format!("index={index}: route O:")),
+                        "{message}"
+                    );
+                    assert!(
+                        message.contains(&format!("index={index}: route X:")),
                         "{message}"
                     );
                 }
