@@ -553,16 +553,12 @@ fn every_public_item_states_the_documentation_contract() {
             writeln!(report, "{}: {} lacks {gaps:?}", i.file, i.decl).unwrap();
         }
     }
-    // Doc comments change only in a separate row, so the gaps found are pinned to the count
-    // that docs/sverif/report.md records. A new gap, or a fixed one, changes the count and
-    // fails here until the report line is updated.
-    let root = env!("CARGO_MANIFEST_DIR");
-    let md = std::fs::read_to_string(format!("{root}/docs/sverif/report.md")).unwrap();
-    let want = format!(
-        "Doc audit baseline: {open} of {} public items lack at least one contract line.",
+    assert_eq!(
+        open,
+        0,
+        "{open} of {} public items lack a contract line\n{report}",
         items.len()
     );
-    assert!(md.contains(&want), "report.md lacks `{want}`\n{report}");
 }
 
 #[test]

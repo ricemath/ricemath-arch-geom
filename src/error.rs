@@ -9,6 +9,7 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no result.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

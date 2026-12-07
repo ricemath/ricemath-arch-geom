@@ -8,49 +8,68 @@ use crate::error::{Error, check_nonnegative, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The geometry of a straight flight with equal risers.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StairLayout<T> {
     /// Number of equal risers, including the rise to the upper floor.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub risers: u32,
     /// Height of each riser.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub riser: T,
     /// Number of treads, one fewer than the number of risers.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub treads: u32,
     /// Horizontal length of all treads.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub total_run: T,
     /// Angle of the pitch line, in radians.
+    /// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub angle: T,
     /// Length along the nosings over the treads.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub nosing_line: T,
     /// The value `2 * riser + tread`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub step_sum: T,
 }
 
 /// Inclusive ranges supplied by the caller for a riser, tread and their step sum.
+/// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StairLimits<T> {
     /// Smallest permitted riser height.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub riser_min: T,
     /// Largest permitted riser height.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub riser_max: T,
     /// Smallest permitted tread length.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub tread_min: T,
     /// Largest permitted tread length.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub tread_max: T,
     /// Smallest permitted value of `2 * riser + tread`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub step_sum_min: T,
     /// Largest permitted value of `2 * riser + tread`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub step_sum_max: T,
 }
 
 /// Results of the three inclusive comparisons against caller limits.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct StairCheck {
     /// Whether the riser lies in its supplied range.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub riser_ok: bool,
     /// Whether the tread lies in its supplied range.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub tread_ok: bool,
     /// Whether `2 * riser + tread` lies in its supplied range.
+    /// Units: caller's units; radians for angles. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub step_sum_ok: bool,
 }
 
@@ -74,6 +93,7 @@ impl StairCheck {
     /// # See also
     ///
     /// [`stair_check`] computes the flags from geometry and caller limits.
+    /// Citation: none cited. Evaluated in `f32` or `f64`.
     #[must_use]
     pub fn all_ok(&self) -> bool {
         self.riser_ok && self.tread_ok && self.step_sum_ok
@@ -114,6 +134,7 @@ impl StairCheck {
 ///
 /// [`stair_check`] checks the resulting riser and a tread against caller limits.
 /// [`crate::ramp_layout`] lays out sloped runs with landings instead of steps.
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn stair_layout<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -178,6 +199,7 @@ pub fn stair_layout<T: Float>(
 ///
 /// [`stair_layout`] computes a flight from total rise, maximum riser and tread.
 /// [`StairCheck::all_ok`] combines the three comparison flags.
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn stair_check<T: Float>(
     riser: T,
     tread: T,
@@ -213,21 +235,29 @@ pub fn stair_check<T: Float>(
 ///
 /// Angles are in radians; lengths use the caller's unit. The walkline is the path at
 /// `walkline_radius` from the spiral's centre.
+/// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SpiralStairLayout<T> {
     /// Number of equal risers, including the rise to the upper floor.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub risers: u32,
     /// Height of each riser.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub riser: T,
     /// Number of treads, one fewer than the number of risers.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub treads: u32,
     /// Angle turned by each tread, in radians.
+    /// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub tread_angle: T,
     /// Arc length of one tread along the walkline.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub walkline_tread: T,
     /// Angle of the walkline chord over one tread, in radians.
+    /// Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub walkline_angle: T,
     /// Height rise of one full turn, `riser * (TAU / tread_angle)`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub rise_per_turn: T,
 }
 
@@ -266,6 +296,7 @@ pub struct SpiralStairLayout<T> {
 ///
 /// [`stair_check`] checks the riser and the walkline tread against caller limits.
 /// [`stair_layout`] lays out straight flights.
+/// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn spiral_stair_layout<T: Float>(
     total_rise: T,
     max_riser: T,
