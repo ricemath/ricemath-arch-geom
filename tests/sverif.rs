@@ -67,18 +67,25 @@ fn fresh<T: Float>(kind: &str) {
     ))
     .unwrap();
     let mut counts = std::collections::BTreeMap::new();
+    let mut coverage = std::collections::BTreeMap::new();
     for line in text.lines().filter(|l| l.starts_with(kind)) {
         let f: Vec<_> = line.split('\t').collect();
         if f[3] == "0" {
             *counts.entry(f[1]).or_insert(0) += 1;
         }
-        check_fresh_row::<T>(&f);
+        let width = check_fresh_row::<T>(&f);
+        let fields = coverage.entry(f[1]).or_insert_with(|| vec![0; width]);
+        fields[f[3].parse::<usize>().unwrap()] += 1;
     }
     assert_eq!(counts.len(), 32);
     assert!(counts.values().all(|n| *n == 3));
+    for (name, fields) in coverage {
+        assert!(fields.iter().all(|n| *n == 3), "{name}: {fields:?}");
+    }
 }
 // Parse and evaluate the same row in replay and oracle-mutation evidence.
-fn check_fresh_row<T: Float>(f: &[&str]) {
+fn check_fresh_row<T: Float>(f: &[&str]) -> usize {
+    let line = f.join("\t");
     let a: Vec<_> = f[2]
         .split(',')
         .map(|v| T::from_f64(v.parse().unwrap()))
@@ -92,6 +99,7 @@ fn check_fresh_row<T: Float>(f: &[&str]) {
         accepts(f[1], f[3].parse().unwrap(), y, x, bound),
         "{line}: actual {y:.17e}, bound {bound:e}"
     );
+    values.len()
 }
 #[test]
 fn fresh_route_x_both_types() {
