@@ -6,8 +6,8 @@ from __future__ import annotations
 import dataclasses
 import struct
 
-import pytest
 import pyrmarchgeom as ag
+import pytest
 from pyrmarchgeom import _functions
 
 from .test_part1 import RESULTS, decode, require

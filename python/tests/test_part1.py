@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pytest
 import pyrmarchgeom as ag
+import pytest
 from pyrmarchgeom import _functions, _native
 
 if TYPE_CHECKING:
