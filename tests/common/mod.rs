@@ -181,11 +181,24 @@ fn error_matches(want: &str, got: &Error) -> bool {
     }
 }
 
+// Fixture result indices follow the public struct field order; these outputs
+// are counts or flags, so floating-point tolerances must never apply to them.
+fn discrete(function: &str, index: usize) -> bool {
+    match function {
+        "stair_layout" => index == 0 || index == 2,
+        "ramp_layout" => index == 0,
+        "shadow_angles" => index == 2,
+        "stair_check" | "ramp_check" => true,
+        _ => false,
+    }
+}
+
 /// Replays every row of `function` and `method` (`-` for none) through `f(case)`, which
 /// gives the whole result vector of the row (the row checks `values[index]`).
 ///
 /// - Column `error` not `-`: `f` must return that error.
-/// - Route O: `|y - o| <= k * eps * scale`, `eps` the `EPSILON` of `T`.
+/// - Counts and flags: exact equality with O and, when present, X.
+/// - Other fields, route O: `|y - o| <= k * eps * scale`, `eps` the `EPSILON` of `T`.
 /// - Route X, where the row has an `x`: `|y - x| <= k * eps * scale + |x - o|`.
 pub(crate) fn replay<T, F>(function: &str, method: &str, mut f: F) -> Report
 where
@@ -221,7 +234,8 @@ where
             failures.push(format!("{at}: no value {}", c.index));
             continue;
         };
-        let bound = c.k * eps * c.scale;
+        let exact = discrete(function, c.index);
+        let bound = if exact { 0.0 } else { c.k * eps * c.scale };
         report.worst = report.worst.max((y - c.o).abs() / (eps * c.scale));
         if (y - c.o).abs() > bound || y.is_nan() {
             failures.push(format!(
@@ -232,7 +246,8 @@ where
         }
         if let Some(x) = c.x {
             report.x_rows += 1;
-            if (y - x).abs() > bound + (x - c.o).abs() {
+            let x_bound = if exact { 0.0 } else { bound + (x - c.o).abs() };
+            if (y - x).abs() > x_bound || y.is_nan() {
                 failures.push(format!("{at}: route X: got {y:e}, x {x:e}"));
             }
         }
