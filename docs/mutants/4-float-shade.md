@@ -25,5 +25,7 @@ support the claims above; they cannot kill an equivalent mutant. The `shadow_ang
 wrap, the grazing cosine and the signed zero horizontal angle are checked by
 `tests/mutants_3_float_shade.rs`.
 
-Validation: in this session the `cargo mutants` command was not permitted to run, so
-the mutants were checked by hand edits of `src/float.rs` (each edit was undone).
+Validation: in this session the `cargo mutants` command was not permitted to run. The
+mutants at `src/float.rs:146:30` and `src/float.rs:156:25` were applied by hand
+together; the library tests and `tests/mutants_4_float_shade.rs` still passed, and the
+edit was undone. The other nine entries rest on the code facts in the table.
