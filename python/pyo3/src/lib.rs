@@ -180,6 +180,62 @@ fn raise_core_error(m: &Bound<'_, PyModule>, case: &str) -> PyResult<()> {
     result.map(|_| ()).map_err(|e| core_error(m, &e, params))
 }
 
+/// One scalar function of the core in the f64 and f32 forms. The GIL is released around the
+/// core call (pure math, no Python callback); an error gets the class and status that the
+/// ctypes layer raises, with each parameter name as the input name of its position.
+macro_rules! scalar_fn {
+    ($doc:literal, $name:ident, $name_f32:ident, $core:path, ($($a:ident),*)) => {
+        #[doc = $doc]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name(m: &Bound<'_, PyModule>, $($a: f64),*) -> PyResult<f64> {
+            m.py()
+                .detach(|| $core($($a),*))
+                .map_err(|e| core_error(m, &e, &[$(&[stringify!($a)]),*]))
+        }
+
+        #[doc = $doc]
+        #[doc = " Single precision."]
+        #[pyfunction]
+        #[pyo3(pass_module)]
+        fn $name_f32(m: &Bound<'_, PyModule>, $($a: f32),*) -> PyResult<f32> {
+            m.py()
+                .detach(|| $core($($a),*))
+                .map_err(|e| core_error(m, &e, &[$(&[stringify!($a)]),*]))
+        }
+    };
+}
+
+// Source module `pitch` (src/pitch.rs).
+scalar_fn!(
+    "The angle of a slope, in radians.",
+    pitch_angle,
+    pitch_angle_f32,
+    pitch::pitch_angle,
+    (rise, run)
+);
+scalar_fn!(
+    "The pitch from an angle in radians.",
+    pitch_from_angle,
+    pitch_from_angle_f32,
+    pitch::pitch_from_angle,
+    (angle)
+);
+scalar_fn!(
+    "The dimensionless slope factor.",
+    slope_factor,
+    slope_factor_f32,
+    pitch::slope_factor,
+    (pitch)
+);
+scalar_fn!(
+    "The rafter length, in length units.",
+    rafter_length,
+    rafter_length_f32,
+    pitch::rafter_length,
+    (run, pitch)
+);
+
 /// The module `pyrmarchgeom._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
@@ -205,5 +261,17 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     }
     m.add_function(wrap_pyfunction!(check_status, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    for function in [
+        wrap_pyfunction!(pitch_angle, m)?,
+        wrap_pyfunction!(pitch_angle_f32, m)?,
+        wrap_pyfunction!(pitch_from_angle, m)?,
+        wrap_pyfunction!(pitch_from_angle_f32, m)?,
+        wrap_pyfunction!(slope_factor, m)?,
+        wrap_pyfunction!(slope_factor_f32, m)?,
+        wrap_pyfunction!(rafter_length, m)?,
+        wrap_pyfunction!(rafter_length_f32, m)?,
+    ] {
+        m.add_function(function)?;
+    }
     Ok(())
 }
