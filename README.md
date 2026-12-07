@@ -138,7 +138,7 @@ The package is private and not published; build and usage instructions are in [d
 ## Python
 
 The `pyrmarchgeom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
-It is not published and has no wheel; see [docs/python.md](docs/python.md).
+The PyPI package is `pyrmarchgeom` (`pip install pyrmarchgeom`, platform wheels); see [docs/python.md](docs/python.md).
 
 ## Citations and licence
 

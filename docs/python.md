@@ -2,9 +2,29 @@
 
 ## Status
 
-`pyrmarchgeom` is a source package in `python/`. It is not published and
-has no wheel. Build the C library locally before importing it. The runtime uses
+`pyrmarchgeom` is the package in `python/`. Its platform wheels hold the C
+library in `pyrmarchgeom/_lib/`; from a checkout, build the C library before
+importing it. The runtime uses
 only the Python standard library; pytest and ruff are development tools.
+
+## Install
+
+```sh
+pip install pyrmarchgeom
+```
+
+```python
+import pyrmarchgeom
+```
+
+The wheel is `py3-none-<platform>` (Linux x86_64 and aarch64, manylinux and
+musllinux; macOS x86_64 and arm64; Windows AMD64). `load()` searches
+`RICEMATH_ARCH_GEOM_LIB`, then `_lib/` next to `_native.py` (the installed
+wheel), then `target/release/` of the checkout. A local wheel:
+
+```sh
+python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+```
 
 ## Why ctypes
 
