@@ -538,3 +538,46 @@ fn original_binding_not_finite_both_types() {
         }
     }
 }
+
+// Given a row naming the wrong error, when replayed, then matching the core call
+// alone cannot count as evidence for that row's error kind or argument.
+#[test]
+fn replay_rejects_wrong_error_kind_and_input_both_types() {
+    let run64: fn(&Row) -> Option<Evaluation> = run_f64;
+    for (precision, run, large) in [
+        ("f64", run64, f64::MAX),
+        ("f32", run_f32, f64::from(f32::MAX)),
+    ] {
+        for (function, args, correct, wrong) in [
+            (
+                "pitch_angle",
+                vec![-1.0, 1.0],
+                "InvalidInput:rise",
+                "InvalidInput:run",
+            ),
+            (
+                "pitch_angle",
+                vec![-1.0, 1.0],
+                "InvalidInput:rise",
+                "NotFinite",
+            ),
+            (
+                "rafter_length",
+                vec![large, 2.0],
+                "NotFinite",
+                "InvalidInput:run",
+            ),
+        ] {
+            let mut row = Row {
+                function,
+                args,
+                label: "error identity",
+                error: correct,
+                line: 0,
+            };
+            assert!(run(&row).unwrap().valid, "{precision}: {row:?}");
+            row.error = wrong;
+            assert!(!run(&row).unwrap().valid, "{precision}: {row:?}");
+        }
+    }
+}
