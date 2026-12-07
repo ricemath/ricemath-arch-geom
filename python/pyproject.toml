@@ -1,7 +1,7 @@
 [build-system]
-# setuptools 77 is the first release that reads a licence expression in `project.license`.
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+# maturin builds the pyo3 module pyrmarchgeom._native_pyo3 (python/pyo3) into the wheel.
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmarchgeom"
@@ -9,8 +9,7 @@ version = "0.1.0"
 description = "Architectural geometry (roof pitch, stairs, ramps, polygon area, volumes, shading) over the Rust C library."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -28,9 +27,16 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
 
-[tool.setuptools]
-packages = ["pyrmarchgeom"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmarchgeom = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+# The pyo3 module, built with the stable ABI (abi3-py311 in python/pyo3/Cargo.toml).
+bindings = "pyo3"
+module-name = "pyrmarchgeom._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmarchgeom"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+# The ctypes layer: its Python files come from python-source; the C library of capi/ is
+# copied into pyrmarchgeom/_lib/ before the build (tools/gate.sh, .github/workflows/wheels.yml).
+include = [{ path = "pyrmarchgeom/_lib/*", format = "wheel" }]
+exclude = [{ path = "**/__pycache__/**", format = "wheel" }]

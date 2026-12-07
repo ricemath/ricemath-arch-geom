@@ -1,11 +1,21 @@
-# Python ctypes package
+# Python package (pyo3 module and ctypes layer)
 
 ## Status
 
-`pyrmarchgeom` is the package in `python/`. Its platform wheels hold the C
-library in `pyrmarchgeom/_lib/`; from a checkout, build the C library before
-importing it. The runtime uses
-only the Python standard library; pytest and ruff are development tools.
+`pyrmarchgeom` is the package in `python/`. The wheel uses the compiled module
+`pyrmarchgeom._native_pyo3` (pyo3, stable ABI `abi3`, Python 3.11 or later),
+built by maturin from `python/pyo3/`. The wheel also holds the ctypes layer and
+the C library in `pyrmarchgeom/_lib/`. From a checkout, build the C library
+before importing the package. The runtime uses only the Python standard library;
+pytest, ruff and maturin are development tools.
+
+`import pyrmarchgeom` imports `pyrmarchgeom._native_pyo3` when it is present.
+Each public function that the compiled module has comes from it; the other
+functions come from the ctypes layer. When the compiled module cannot be
+imported (for example in a checkout with no build), every function comes from
+the ctypes layer. The public names, signatures, results and error classes are
+the same in both cases. `pyrmarchgeom.NATIVE_PYO3` is the compiled module in
+use, or `None`.
 
 ## Install
 
@@ -17,13 +27,17 @@ pip install pyrmarchgeom
 import pyrmarchgeom
 ```
 
-The wheel is `py3-none-<platform>` (Linux x86_64 and aarch64, manylinux and
-musllinux; macOS x86_64 and arm64; Windows AMD64). `load()` searches
+The wheel is `cp311-abi3-<platform>` (Linux x86_64 and aarch64; macOS x86_64
+and arm64; Windows AMD64). `load()` of the ctypes layer searches
 `RICEMATH_ARCH_GEOM_LIB`, then `_lib/` next to `_native.py` (the installed
-wheel), then `target/release/` of the checkout. A local wheel:
+wheel), then `target/release/` of the checkout. A local wheel (the C library is
+copied into the package first; `python/.gitignore` keeps it out of git):
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
+cargo build --offline --locked --release -p ricemath-arch-geom-capi
+mkdir -p python/pyrmarchgeom/_lib
+cp target/release/libricemath_arch_geom_capi.so python/pyrmarchgeom/_lib/
+(cd python && maturin build --release --locked --offline --out ../target/wheels)
 ```
 
 ## Why ctypes
@@ -31,7 +45,21 @@ python3 -m pip wheel --no-deps --no-build-isolation -w target/wheels ./python
 ctypes calls the existing C library without another compiled Python extension
 or a second implementation of the mathematics. The C library computes the Rust
 core results; Python adapts arrays, result structs and errors. No geometry
-formula is reimplemented in Python.
+formula is reimplemented in Python. The compiled module calls the same Rust
+core directly, so both layers give equal bits.
+
+Call overhead, ctypes and pyo3: one `slope_factor(0.5)` call, best of 5 runs of
+200000 calls (CPython 3.14, Linux x86_64, 2 cores, release wheel):
+
+| Layer | Time per call |
+|---|---|
+| ctypes layer | about 7.5 µs |
+| pyo3 module, through the public package name | about 0.46 µs |
+| pyo3 module, `pyrmarchgeom._native_pyo3` directly | about 0.21 µs |
+
+The public name wraps the pyo3 function so that its errors are the error
+classes of the package. The numbers depend on the computer; the ratio shows
+that the call overhead of ctypes is much larger than that of pyo3.
 
 ## Setup
 
