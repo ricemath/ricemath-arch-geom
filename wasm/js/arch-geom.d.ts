@@ -62,5 +62,5 @@ export interface LoadedModule {
   readonly f64: Readonly<Functions>;
   readonly f32: Readonly<Functions>;
 }
-/** No I/O or imports: supply bytes (including a view with an offset) or a compiled module. */
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LoadedModule>;
+/** Supply bytes (including a view with an offset) or a compiled module; with no argument, load the packaged arch-geom.wasm (node:fs in Node, fetch in a browser). */
+export function load(source?:ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<LoadedModule>;

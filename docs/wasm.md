@@ -60,8 +60,10 @@ Use `f64` or `f32` on the loaded object to choose the core precision.
 - A panic traps and surfaces as `WebAssembly.RuntimeError`; it is not an
   `ArchGeomError`. Invalid inputs normally produce `ArchGeomError` with the
   status, code, input field and reason described below.
-- The JavaScript package is private (`"private": true`), has no dependencies and
-  is not published. Use the wrapper and module from the local checkout.
+- The JavaScript package is `@ricemath/arch-geom` (`npm install @ricemath/arch-geom`).
+  It has no dependencies. `wasm/build-npm.sh` builds the module and copies it with the
+  licence files into `wasm/js/`; the workflow `.github/workflows/npm.yml` publishes it
+  on an `npm-v*` tag with npm trusted publishing (no token secret).
 
 ## Module ABI
 
@@ -124,9 +126,11 @@ Storage belongs to the instance; do not free, resize, or write result/detail/str
 
 `wasm/js/arch-geom.js` is an ES module for Node 22 and browsers. It exports
 `STATUS` (frozen C kinds and `BAD_CALL: 100`), `ArchGeomError`, and `load(source)`.
-The private package has no dependencies. The adjacent declarations are hand-written.
+The package has no dependencies. The adjacent declarations are hand-written.
 `load` accepts an `ArrayBuffer`, a typed array view (respecting its offset and length),
-or a compiled `WebAssembly.Module`. It performs no I/O. Supply the bytes yourself.
+or a compiled `WebAssembly.Module`; then it performs no I/O. With no argument, `load()`
+reads the packaged `arch-geom.wasm` next to `arch-geom.js` (`new URL(..., import.meta.url)`:
+`node:fs/promises` in Node, `fetch` in a browser).
 It returns exactly `version`, `exports`, `functionNames`, `f64`, and `f32`.
 `exports` exposes the raw instance exports; `functionNames` is a frozen list from the module.
 
@@ -309,7 +313,7 @@ the independent oracle checks.
 Given the wrapper and its declarations, the types check compares JavaScript value
 exports with runtime exports and declaration value exports in both directions, and
 compares `Functions` with both precision objects. It rejects export lists and default
-exports and requires a private package with no dependencies. Success prints
+exports and requires a public package with no dependencies. Success prints
 `types check:` with the export and member counts.
 
 ## Example

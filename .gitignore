@@ -8,3 +8,8 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# npm package files made by wasm/build-npm.sh; never commit them
+/wasm/js/arch-geom.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE

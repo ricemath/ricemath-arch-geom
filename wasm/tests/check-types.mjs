@@ -6,7 +6,7 @@ import * as api from '../js/arch-geom.js';
 const source = readFileSync(new URL('../js/arch-geom.js', import.meta.url), 'utf8');
 const types = readFileSync(new URL('../js/arch-geom.d.ts', import.meta.url), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('../js/package.json', import.meta.url), 'utf8'));
-assert.equal(pkg.private, true);
+assert.equal(pkg.private, undefined, 'the npm package is public');
 for (const key of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, key);
 }
