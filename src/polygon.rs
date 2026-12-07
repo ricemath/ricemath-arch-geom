@@ -149,6 +149,7 @@ fn shoelace<T: Float>(vertices: &[[T; 2]], name: &'static str) -> Result<Sums<T>
 /// # See also
 ///
 /// - [`polygon_volume_under_plane`]: volume under a plane over the polygon.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error> {
     let sums = shoelace(vertices, "vertices")?;
@@ -211,6 +212,7 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 /// # See also
 ///
 /// - [`polygon_props`]: area and centroid of the outline.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn polygon_volume_under_plane<T: Float>(
     vertices: &[[T; 2]],
@@ -257,6 +259,7 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// ```
 /// # See also
 /// - [`polygon_props`]: properties of one ring.
+///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn polygon_with_holes_props<T: Float>(
     outer: &[[T; 2]],
