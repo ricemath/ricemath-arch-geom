@@ -11,21 +11,21 @@ Base: `21db4ac9046b00e27065c2d3ff5749ac4af4de16`. Date: 2026-12-06. Grade **B**,
 | D1.18 | SKIPPED | F1: no authorized upstream function inventory or source text supplied. |
 | D1.19 | yes | Cargo.toml: libm only, publish=false; src/lib.rs: no_std/forbid unsafe; std/no_std and thumb builds passed in gate. |
 | D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14 | yes | Fresh O follow-up: 510 component rows across 32 functions and both types have 60-digit mpmath O values. `fresh_routes_o_and_x_both_types` checks every component against its O bound and X bound. |
-| D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22 | SKIPPED | F1: fixture error/overflow cases and properties pass, but full adjacent-representable/all-input replacement matrix was not established. New signed-zero/error tests pass. |
-| D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15 | SKIPPED | F1: existing module property tests pass; exhaustive both-type transformation coverage for every conjunct has not been established. |
-| D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14, D5.15, D5.16, D5.17, D5.18, D5.19, D5.20, D5.21, D5.22, D5.23, D5.24, D5.25, D5.26, D5.27, D5.28, D5.29, D5.30, D5.31, D5.32, D5.33, D5.34, D5.35, D5.36, D5.37, D5.38, D5.39 | SKIPPED | F1: base binding replays pass where run; C primary replay and cgo table contain the original 24 functions, not the eight extension functions. Missing API work excluded per owner; extension/error-path audit incomplete. |
-| D6.1 | no | F2: public documentation audit below; structural check_fn_docs passes but does not prove this stronger statement. |
-| D6.2 | no | F2: public documentation audit below; structural check_fn_docs passes but does not prove this stronger statement. |
-| D6.3 | no | F2: public documentation audit below; structural check_fn_docs passes but does not prove this stronger statement. |
-| D6.4 | no | F2: public documentation audit below; structural check_fn_docs passes but does not prove this stronger statement. |
-| D6.5 | no | F2: public documentation audit below; structural check_fn_docs passes but does not prove this stronger statement. |
+| D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22 | SKIPPED | F1 (recheck 3): `d3_every_argument_rejects_non_finite_in_order_both_types` passes for NaN and both infinities in every argument of all 32 functions, f32 and f64, with first-argument order. Zero, signed zero, negative finite, smallest subnormal, largest finite and adjacent-representable endpoint replacements are still not tested. |
+| D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15 | SKIPPED | F1 (recheck 3): `d4_vertex_slices_reject_short_and_zero_area_both_types` checks short and collinear polygons and non-positive stair and rafter spans only. The transformation and comparison conjuncts of D4.1-D4.15 are not tested in both types. |
+| D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14, D5.15, D5.16, D5.17, D5.18, D5.19, D5.20, D5.21, D5.22, D5.23, D5.24, D5.25, D5.26, D5.27, D5.28, D5.29, D5.30, D5.31, D5.32, D5.33, D5.34, D5.35, D5.36, D5.37, D5.38, D5.39 | SKIPPED | F1 (recheck 3): `d5_flags_and_counts_are_exact_in_every_item_both_types` checks the Rust core only. `git diff --stat 3a1fb6f..00facca -- capi go python wasm` is empty: the binding replays still do not cover the eight extension functions. |
+| D6.1 | yes | F2 closed in recheck 2: `every_public_item_states_the_documentation_contract` requires 0 of 143 items without units, range, example and citation status; `doc_check_fails_when_one_line_is_removed` passes. |
+| D6.2 | yes | F2 closed in recheck 2: `every_public_item_states_the_documentation_contract` requires 0 of 143 items without units, range, example and citation status; `doc_check_fails_when_one_line_is_removed` passes. |
+| D6.3 | yes | F2 closed in recheck 2: `every_public_item_states_the_documentation_contract` requires 0 of 143 items without units, range, example and citation status; `doc_check_fails_when_one_line_is_removed` passes. |
+| D6.4 | yes | F2 closed in recheck 2: `every_public_item_states_the_documentation_contract` requires 0 of 143 items without units, range, example and citation status; `doc_check_fails_when_one_line_is_removed` passes. |
+| D6.5 | yes | F2 closed in recheck 2: `every_public_item_states_the_documentation_contract` requires 0 of 143 items without units, range, example and citation status; `doc_check_fails_when_one_line_is_removed` passes. |
 | D7.1 | yes | `tools/check_fixtures.py`: 5 files match MANIFEST; generators import math/numpy/mpmath, never Rust or a binding. |
-| D7.2 | no | F2: gen_grid_volume.py imports scipy.integrate.trapezoid for values; PROVENANCE says scipy is version-only. Original metadata inspected; fresh O is F1. |
-| D7.3 | no | F3: tests/polygon_holes.rs uses bound + 1e-6*scale for X instead of bound + abs(x-o); common::replay applies a relative bound to counts/flags. |
-| D7.4 | SKIPPED | F1: no complete every-item O/X/P and every-field matrix; spiral_stair.rs also has no common::replay call. |
+| D7.2 | yes | F2 closed in recheck 2: PROVENANCE records scipy trapezoid as an X value source; `documented_scope_and_provenance_agree` passes. |
+| D7.3 | yes | F3 closed in recheck 2: `common_replay_rejects_inexact_counts`, `common_replay_rejects_flipped_and_fractional_flags` and `perturbed_discrete_and_bounded_rows_are_rejected` pass. |
+| D7.4 | SKIPPED | F1 (recheck 3): `spiral_stair_replay_covers_every_field_both_types` now replays all 7 spiral_stair_layout fields in both types. No every-item O/X/P coverage matrix exists yet. |
 | D7.5 | yes | Existing checked tests pass and no ignored marker found in inspected core tests; four new tests all enabled. Ignored run: 0 tests. |
 | D7.6 | yes | Generator rejects matching target-rounded tuples across fixtures/data; 510 fresh X component checks, no Rust imported. Missing O explicitly F1. |
-| D7.7 | SKIPPED | F1: initial gate exit 1 at Wine runtime mkdir (read-only runtime path); local-runtime rerun also exits 1 at the same Wine runtime mkdir. New Rust tests 0.02 s. |
+| D7.7 | yes | Recheck 3: `bash tools/gate.sh` exits 0 and its last line is `GATE GREEN` (Octave replay 2034 rows, 0 differences). The sverif tests take 0.37 s in all. |
 
 F1 — B — all SKIPPED checks. Local mpmath/scipy unavailable; local package search found no copy. Network is forbidden in this session, so no package download was attempted. Fresh points use numpy/math float64 at inputs rounded separately to f32/f64, three deterministic main-range perturbations of committed valid geometries per covered function. O is `-`, not a fabricated oracle value. Endpoints, range extremes and both sides of every regime change remain unverified by fresh O. `--upstream-src` rejects source because PROVENANCE authorizes package documentation only. No upstream code was read. Public-api is not installed: root re-exports/spec checker used instead. llvm-cov is installed but failed because llvm-tools-preview is absent and toolchain installation is read-only; coverage is SKIPPED and would not be correctness proof. No fresh oracle package/version claim is made. The gate was run twice with run-local TMPDIR and XDG_CACHE_HOME; the second also set a local XDG_RUNTIME_DIR. Both exit 1, final output `wineserver: mkdir …: Read-only file system`. GATE GREEN was not reached; the remaining Wine/late gate checks are SKIPPED, not passed.
 
@@ -135,3 +135,21 @@ Statement table: D2.1-D2.14 and D7.3 are now yes by the evidence above; D1.18 st
 SVERIF: B 2026-12-06 3a1fb6f96761a19f771a05ab0d8cbc9ee8d5a06f
 
 F1 follow-up (D3, D4, D5): `tests/sverif.rs` now has a D3 matrix (every argument of every function, NaN and both infinities, f32 and f64, with first-argument error order), a D4 test of vertex slices and non-positive spans, a D5 test of flags and counts, and a spiral_stair_layout test that every field index is replayed in both types. The Octave replay step (D7.7) was not re-run here: `mkoctfile` is not allowed in this run, so its cause is still open.
+
+## Recheck 3
+
+Base: `00facca752e42d5aacb83a96623f2207a8532f8d`. The fix rows FIX-R3-1 and FIX-R3-2 have merged. No test in tests/sverif.rs carries `#[ignore]`, so no marker was removed. `cargo test --offline --test sverif`: 19 passed, 0 failed, 0 ignored, 0.37 s. No statement was SKIPPED for a missing tool: mpmath 1.4.1 is in the sverif environment and the fresh O values are generated. D1.18 stays SKIPPED: there is still no authorized upstream inventory or source text.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1 part D3 (D3.1-D3.22) | open, B | `d3_every_argument_rejects_non_finite_in_order_both_types` passes: NaN, +inf and -inf in every argument of all 32 functions, f32 and f64, with first-argument order. Zero, signed zero, negative finite, smallest subnormal, largest finite and adjacent-representable endpoint values are not tested. |
+| F1 part D4 (D4.1-D4.15) | open, B | `d4_vertex_slices_reject_short_and_zero_area_both_types` passes but tests only short and collinear polygons and non-positive stair and rafter spans. The transformation conjuncts of D4.1-D4.15 are not tested. |
+| F1 part D5 (D5.1-D5.39) | open, B | `d5_flags_and_counts_are_exact_in_every_item_both_types` passes for the Rust core. `git diff --stat 3a1fb6f..00facca -- capi go python wasm` is empty, so the binding replays still cover the original 24 functions only. |
+| F1 part D7.4 | open, B | `spiral_stair_replay_covers_every_field_both_types` passes: all 7 spiral_stair_layout fields in both types. There is no every-item O/X/P coverage matrix. |
+| F1 part D7.7 | closed | `bash tools/gate.sh` on the base plus this row exits 0 and its last line is `GATE GREEN`. The Octave step reports `Octave replay: 2034 rows (f64 1031, f32 1003), 0 differences`; the XLL step reports 32 UDFs, 0 failures. The session used the temporary folder of the run, because the run-local TMPDIR and XDG_CACHE_HOME prefix was not allowed in this session. The new sverif tests take 0.37 s in all. |
+| F2 (D6.1-D6.5, D7.2) | closed (recheck 2) | `every_public_item_states_the_documentation_contract` and `doc_check_fails_when_one_line_is_removed` pass. The statement table now shows yes for D6.1-D6.5 and D7.2. |
+| F3 (D7.3) | closed (recheck 2) | The common replay tests pass. The statement table now shows yes for D7.3. |
+
+No code was shown to be wrong in this row, and no file under src/ or the bindings was changed. No numerical C, D or F counterexample was found.
+
+SVERIF: B 2026-12-07 00facca752e42d5aacb83a96623f2207a8532f8d
