@@ -121,12 +121,12 @@ fn evaluate<C: Bits, O: Bits + Marker>(
     result: Result<C, Error>,
     positions: &[(&str, usize)],
     error: &str,
-    mut invoke: impl FnMut(&mut O, *mut c::RmArchgeomErrorDetail) -> i32,
+    mut invoke: impl FnMut(*mut O, *mut c::RmArchgeomErrorDetail) -> i32,
 ) -> Evaluation {
     let mut out = O::marker();
     let marker = out.bits();
     let mut d = detail(true);
-    let code = invoke(&mut out, &raw mut d);
+    let code = invoke(&raw mut out, &raw mut d);
     let bits = out.bits();
     let (expected, expected_bits, expected_detail, kind) = match result {
         Ok(v) => (0, v.bits(), detail(false), 0),
@@ -149,7 +149,7 @@ fn evaluate<C: Bits, O: Bits + Marker>(
             let params: Vec<&[&str]> = params.iter().map(Vec::as_slice).collect();
             let expected_detail = c::fault_of(&e, &params).detail();
             let mut fresh = O::marker();
-            let null_code = invoke(&mut fresh, ptr::null_mut());
+            let null_code = invoke(&raw mut fresh, ptr::null_mut());
             return Evaluation {
                 valid: error != "-"
                     && code == expected
@@ -166,8 +166,20 @@ fn evaluate<C: Bits, O: Bits + Marker>(
             };
         }
     };
+    let mut null_detail = detail(true);
+    let null_code = invoke(ptr::null_mut(), &raw mut null_detail);
+    let optional_detail_code = invoke(ptr::null_mut(), ptr::null_mut());
     Evaluation {
-        valid: error == "-"
+        valid: (null_code & 255) == c::RM_ARCHGEOM_NULL_POINTER
+            && null_detail.code == null_code
+            && null_detail
+                .field
+                .iter()
+                .take(4)
+                .copied()
+                .eq([111, 117, 116, 0])
+            && optional_detail_code == null_code
+            && error == "-"
             && code == expected
             && bits == expected_bits
             && same_detail(&d, &expected_detail),
