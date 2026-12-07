@@ -52,3 +52,35 @@ Base: `aa32004946f5dfcbd5d06a2f0c194259cbd61fcd`. The fix rows FIX-1, FIX-2 and 
 Statement table: no statement changed. D1.18 stays SKIPPED because there is still no authorized upstream inventory. No code was changed or shown to be wrong in this row. No numerical C, D or F counterexample was found.
 
 SVERIF: B 2026-12-06 aa32004946f5dfcbd5d06a2f0c194259cbd61fcd
+
+## F3 exact-count replay follow-up
+
+The polygon X replay already uses `bound + abs(x-o)` in this checkout. Its enabled
+`perturbed_x_outputs_fail_the_polygon_replay_assertion` test runs the full replay
+with only X outputs changed beyond that bound, in both directions, for all five
+fields in f64 and f32. `off_by_one_row_counts_fail_polygon_replay` additionally
+removes or duplicates one generated success/error row in memory and requires the
+final inventory assertion to fail. Polygon properties return no count or flag
+field; the polygon count criterion is therefore checked against row inventory.
+No fixture is edited or synthesized.
+
+The original common replay did accept incorrect discrete results. Before the
+helper fix, `common_replay_rejects_inexact_counts` failed because the existing
+large f32 stair-layout count, reduced by one, passed both O and X. Its relative
+bound was about 19, larger than the count error of 1.
+`common_replay_rejects_flipped_and_fractional_flags` also failed because a flag
+changed by one representable fractional step passed. A full 0/1 flip was already
+outside the relative bound; exactness was nevertheless unproved and unenforced.
+
+The test-only common helper now compares stair riser/tread counts, ramp run
+counts, stair/ramp check flags (including `all_ok`), and the shadow-facing flag
+exactly against both O and X. Continuous fields retain their documented bounds.
+The enabled regressions replay actual library results as positive controls, then
+require a replay failure naming the changed field for count changes of plus or
+minus one, representable fractional changes, and flipped/fractional flags, in
+both precisions. Large-count-only mutations prevent small-count failures from
+masking the original f32 gap. Production code and generated fixtures are unchanged.
+
+Focused validation: `cargo test --offline --locked -j 2 --test sverif --test
+polygon_holes`: 12 + 7 passed, no ignored tests; measured test-binary times 0.48 s
+and 0.01 s. Full-gate result is recorded below after completion.
