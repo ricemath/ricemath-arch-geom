@@ -18,6 +18,10 @@ fn no_holes_matches_polygon_props() {
     assert_eq!((stats.rows, stats.error_rows), (75, 5));
 }
 fn replay<T: Float>(text: &str) {
+    replay_outputs::<T>(text, |_, got, _| got);
+}
+
+fn replay_outputs<T: Float>(text: &str, output: impl Fn(usize, f64, f64) -> f64) {
     let mut rows = 0;
     let mut errors = 0;
     let mut xs = 0;
@@ -66,6 +70,7 @@ fn replay<T: Float>(text: &str) {
             .to_f64();
         let want: f64 = oracle.parse().unwrap();
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+        let got = output(index.parse().unwrap(), got, bound);
         assert!(within_bound(got, want, bound), "{line}: got {got}");
         if *x != "-" {
             xs += 1;
@@ -166,4 +171,31 @@ fn reject<T: Float>(text: &str) {
 fn perturbed_outputs_leave_the_row_bound() {
     reject::<f64>(include_str!("data/polygon_holes.tsv"));
     reject::<f32>(include_str!("data/polygon_holes_f32.tsv"));
+}
+
+// Given generated polygons, when any returned field leaves its row bound, then
+// the complete replay rejects it before its final row inventory assertion.
+#[test]
+fn perturbed_fields_fail_the_polygon_replay_assertion() {
+    fn run<T: Float>(text: &str) {
+        replay::<T>(text);
+        for field in 0..5 {
+            for direction in [-1.0, 1.0] {
+                let failure = std::panic::catch_unwind(|| {
+                    replay_outputs::<T>(text, |index, got, bound| {
+                        if index == field {
+                            got + direction * 4.0 * bound
+                        } else {
+                            got
+                        }
+                    });
+                })
+                .unwrap_err();
+                let message = failure.downcast_ref::<String>().unwrap();
+                assert!(message.contains(": got "), "{message}");
+            }
+        }
+    }
+    run::<f64>(include_str!("data/polygon_holes.tsv"));
+    run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
 }
