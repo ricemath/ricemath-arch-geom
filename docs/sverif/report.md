@@ -52,3 +52,5 @@ Base: `aa32004946f5dfcbd5d06a2f0c194259cbd61fcd`. The fix rows FIX-1, FIX-2 and 
 Statement table: no statement changed. D1.18 stays SKIPPED because there is still no authorized upstream inventory. No code was changed or shown to be wrong in this row. No numerical C, D or F counterexample was found.
 
 SVERIF: B 2026-12-06 aa32004946f5dfcbd5d06a2f0c194259cbd61fcd
+
+Doc audit baseline: 142 of 143 public items lack at least one contract line. The test `every_public_item_states_the_documentation_contract` in tests/sverif.rs pins this count; D6.1-D6.5 and D7.2 stay `no` until a separate doc row closes the gaps and lowers it.
