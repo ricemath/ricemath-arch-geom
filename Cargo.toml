@@ -10,8 +10,19 @@ keywords = ["geometry", "architecture", "roof-pitch", "stairs", "polygon-area"]
 categories = ["science", "mathematics", "no-std", "algorithms"]
 repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/**",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/NOTICE",
+    "/PROVENANCE.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/Cargo.toml",
+]
 [lib]
 name = "ricemath_arch_geom"
 
