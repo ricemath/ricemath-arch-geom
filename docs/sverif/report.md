@@ -133,3 +133,5 @@ Base: `3a1fb6f96761a19f771a05ab0d8cbc9ee8d5a06f`. The fix rows R2-1, R2-2 and R2
 Statement table: D2.1-D2.14 and D7.3 are now yes by the evidence above; D1.18 stays SKIPPED (no authorized upstream inventory). No code was shown to be wrong in this row.
 
 SVERIF: B 2026-12-06 3a1fb6f96761a19f771a05ab0d8cbc9ee8d5a06f
+
+F1 follow-up (D3, D4, D5): `tests/sverif.rs` now has a D3 matrix (every argument of every function, NaN and both infinities, f32 and f64, with first-argument error order), a D4 test of vertex slices and non-positive spans, a D5 test of flags and counts, and a spiral_stair_layout test that every field index is replayed in both types. The Octave replay step (D7.7) was not re-run here: `mkoctfile` is not allowed in this run, so its cause is still open.
