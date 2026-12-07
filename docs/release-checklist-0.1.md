@@ -128,22 +128,25 @@ The `include` key of `Cargo.toml` sets the files of the crate. The gate step
 `crates.io package: file list and size` checks the list and the size. Its output line on this
 repository:
 
-    crates.io package: 90 files, archive 191577 bytes
+    crates.io package: 59 files, archive 121286 bytes
 
-Extra paths of the `include` list (outside `src/`, `tests/`, `examples/` and the release files), and the
-test that reads each one:
+Extra paths of the `include` list (outside `src/`, `tests/`, `examples/` and the release files): none.
+The tuple `EXTRA` of the gate step is empty. The tests of the crate's functions read only files under
+`tests/` (`tests/data/`, `tests/fixtures/`, `tests/sverif/`).
 
-- `PLAN.md`: `tests/sverif.rs` (`documented_scope_and_provenance_agree`), and a link of `README.md`
-  (`tests/doc_examples.rs`, `readme_and_guide_links_resolve`).
-- `docs/guide/` (folder): `tests/doc_examples.rs` (`guide_index_covers_readme_task_groups`,
-  `readme_and_guide_links_resolve`).
-- `docs/validation-report.json`: `tests/validation_report.rs` (`validation_report_matches_committed_output`).
-- `docs/c-api.md`, `docs/excel-xll.md`, `docs/excel.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`,
-  `docs/python.md`, `docs/release-checklist-0.1.md`, `docs/wasm.md`, `spec/arc.yaml`, `spec/roof.yaml`,
-  `spec/shade.yaml`, `spec/volume.yaml`: link targets of `README.md` and `docs/guide/*.md`, checked by
-  `tests/doc_examples.rs` (`readme_and_guide_links_resolve`).
-- `tools/oracle/gen_grid_volume.py`: `tests/sverif.rs` (`documented_scope_and_provenance_agree`).
-- `tools/lint/check_fn_docs.py`: `tests/fn_docs.rs` (`public_function_docs_and_rejection_cases_pass`).
+Test files left out of the package (owner answer 2026-12-07: the package holds the crate and the tests
+of its functions, not the tests of the repository). Each one is an entry `"!/tests/<file>.rs"` at the
+end of `include`:
+
+- `tests/doc_examples.rs`: reads `docs/guide/` and checks the links of `README.md` to `PLAN.md`,
+  `docs/` and `spec/` files.
+- `tests/fn_docs.rs`: runs `tools/lint/check_fn_docs.py` on the repository tree.
+- `tests/lint_standard.rs`: runs `tools/lint/check_lints.py` on the repository tree and reads the
+  lint tables of the `Cargo.toml` that cargo rewrites in the package.
+- `tests/sverif.rs`: reads `PLAN.md` and `tools/oracle/gen_grid_volume.py`.
+- `tests/validation_report.rs`: reads `docs/validation-report.json`.
+
+The full repository still runs these tests in `tools/gate.sh`.
 
 Trusted publishing (owner steps, after the first publish by hand):
 
@@ -156,11 +159,8 @@ Trusted publishing (owner steps, after the first publish by hand):
 Proof (run once, not a gate step):
 
 - `cargo package --allow-dirty --offline`, last line:
-  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s``
-- `cargo test --offline` in a copy of `package/ricemath-arch-geom-0.1.0/` outside the repository,
-  last line: `` `--test lint_standard` `` (the command fails). 25 test targets pass. One test fails:
-  `tests/lint_standard.rs` (`lint_standard_and_direct_and_conditional_rejection_cases_pass`). It runs
-  `tools/lint/check_lints.py` on the repository tree. Cargo rewrites `Cargo.toml` in the package (no
-  `[workspace.lints.*]` tables, own `[lints.*]` tables), and `.cargo/config.toml` is not in the package.
-  No addition to the `include` list makes this test pass. It is an open point for the owner (see
-  `NEEDS_OWNER.json` of this task).
+  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.16s``
+- `cargo test --offline` in a copy of `package/ricemath-arch-geom-0.1.0/` outside the repository
+  (exit 0, 21 test targets pass, then the doc tests), last line:
+  `all doctests ran in 0.51s; merged doctests compilation took 0.48s`
+- The temporary folder was removed.
