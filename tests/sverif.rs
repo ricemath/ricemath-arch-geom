@@ -148,8 +148,8 @@ fn reject<T: Float>(kind: &str) {
             }
         } else {
             bounded_rows += 1;
-            assert!(!accepts(x + 2.0 * bound + 1.0), "{line}");
-            assert!(!accepts(x - 2.0 * bound - 1.0), "{line}");
+            assert!(!accepts(x + 2.0 * bound), "{line}");
+            assert!(!accepts(x - 2.0 * bound), "{line}");
             assert!(accepts(x + 0.5 * bound), "{line}");
             assert!(!accepts(f64::NAN), "{line}");
             assert!(!accepts(f64::INFINITY), "{line}");

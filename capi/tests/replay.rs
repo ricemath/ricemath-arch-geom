@@ -310,12 +310,12 @@ fn replay() {
         ("cases_f32.tsv", F32, run_f32, (703, 98, 13)),
     ] {
         let mut counts = [0; 3];
-        let mut seen = std::collections::BTreeSet::new();
+        let mut seen = std::collections::BTreeMap::new();
         let mut skipped = 0;
         for row in read(text) {
             if let Some(e) = run(&row) {
                 counts[e.kind] += 1;
-                seen.insert(row.function);
+                seen.entry(row.function).or_insert([0; 3])[e.kind] += 1;
                 if !e.valid && failures.len() < 20 {
                     failures.push(format!(
                         "{file}:{} {} {}: {e:?}",
@@ -335,6 +335,10 @@ fn replay() {
         );
         assert_eq!((rows, counts[1], counts[2]), expected);
         assert_eq!(seen.len(), 24);
+        for (name, kinds) in seen {
+            assert!(kinds[0] > 0, "{file}: {name} lacks valid evidence");
+            assert!(kinds[1] > 0, "{file}: {name} lacks InvalidInput evidence");
+        }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
@@ -472,6 +476,50 @@ fn appended_binding_error_kinds_both_types() {
                 assert_eq!(e.kind, expected, "{kind} {function} {label}: {e:?}");
                 assert!(e.valid, "{kind} {function} {label}: {e:?}");
             }
+        }
+    }
+}
+
+// Given finite extreme inputs, original bindings report overflow in either precision.
+#[test]
+fn original_binding_not_finite_both_types() {
+    let run64: fn(&Row) -> Option<Evaluation> = run_f64;
+    for (kind, run, large) in [
+        ("f64", run64, f64::MAX),
+        ("f32", run_f32, f64::from(f32::MAX)),
+    ] {
+        for (function, args) in [
+            ("rafter_length", vec![large, 2.0]),
+            ("stair_layout", vec![3.0, 1.0, large]),
+            ("ramp_layout", vec![large, 0.5, large, 0.0]),
+            ("polygon_props", vec![0.0, 0.0, large, 0.0, 0.0, large]),
+            (
+                "polygon_volume_under_plane",
+                vec![large, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 2.0],
+            ),
+            ("prismoidal_volume", vec![large, large, large, 1.0]),
+            ("average_end_area_volume", vec![large, large, 1.0]),
+            ("frustum_volume", vec![large, large, 1.0]),
+            ("cone_frustum_volume", vec![large, 1.0, 1.0]),
+            ("spherical_cap_volume", vec![large, large]),
+            ("hip_valley", vec![large, 0.5, 1.0]),
+            ("roof_surface_area", vec![large, 2.0]),
+            ("gable_end_area", vec![large, 1.0]),
+            ("shadow_angles", vec![0.5, large, -large]),
+            ("overhang_projection", vec![large, large, 0.5, 1.0]),
+            ("arc_from_chord_rise", vec![large, 1.0]),
+            ("arc_from_radius_angle", vec![large, 4.0]),
+        ] {
+            let row = Row {
+                function,
+                args,
+                label: "finite overflow",
+                line: 0,
+                error: "NotFinite",
+            };
+            let e = run(&row).unwrap();
+            assert_eq!(e.kind, 2, "{kind} {function}: {e:?}");
+            assert!(e.valid, "{kind} {function}: {e:?}");
         }
     }
 }
