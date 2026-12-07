@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["geometry", "architecture", "roof-pitch", "stairs", "polygon-area"]
 categories = ["science", "mathematics", "no-std", "algorithms"]
 repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Tests that check the repository, not the crate (docs/release-checklist-0.1.md,
+    # section "crates.io package").
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    "!/tests/sverif.rs", "!/tests/validation_report.rs",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
