@@ -39,4 +39,16 @@ Validation: four new Rust tests pass (0.01 s); `cargo test --offline --test sver
 
 F2 follow-up (documentation only): `src/lib.rs` now states the D45 caller-type evaluation policy and a per-item checklist (unit, range, example, citation status `read: none`); `src/float.rs` and `ArcSegment` fields carry units, ranges and examples; PLAN lists implemented extensions as implemented; PROVENANCE records scipy trapezoid as a route X value source. `tests/sverif.rs` audits scope and provenance agreement.
 
-SVERIF: B 2026-12-06 21db4ac9046b00e27065c2d3ff5749ac4af4de16
+## Recheck 1
+
+Base: `aa32004946f5dfcbd5d06a2f0c194259cbd61fcd`. The fix rows FIX-1, FIX-2 and FIX-3 have merged. No test in tests/sverif.rs carries `#[ignore]`, so there was no marker to remove. `cargo test --offline --test sverif`: 10 passed, 0 failed, 0 ignored.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1 (D2, D3, D4, D5, D7.4, D7.7) | open, B | `python3 -I -c 'import mpmath'` now succeeds (mpmath 1.3.0), but `tests/sverif/generated/fresh_points.tsv` still has `-` in every `o` column and its header says `mpmath unavailable`. The generator never calls an oracle module for O. The D2 SKIPPED rows stay SKIPPED: the fresh O values are not generated. D3, D4 and D5 stay SKIPPED: the full matrices are not shown. The D7.7 gate Wine step was not rerun in this recheck. |
+| F2 (D6.1-D6.5, D7.2) | open, B | The F2 follow-up text in this report says the docs and PROVENANCE were changed, and `documented_scope_and_provenance_agree` passes. That test checks scope and provenance text only. It does not check per-item units, ranges, examples and citations. The rows D6.1-D6.5 and D7.2 keep `no` until that check exists. |
+| F3 (D7.3) | open, B | `perturbed_discrete_and_bounded_rows_are_rejected` and `perturbed_oracles_fail_the_fresh_replay_assertion` pass. They cover the fresh rows only. tests/polygon_holes.rs and tests/common/mod.rs are not shown to be changed here, so D7.3 stays `no`. |
+
+Statement table: no statement changed. D1.18 stays SKIPPED because there is still no authorized upstream inventory. No code was changed or shown to be wrong in this row. No numerical C, D or F counterexample was found.
+
+SVERIF: B 2026-12-06 aa32004946f5dfcbd5d06a2f0c194259cbd61fcd
