@@ -581,3 +581,121 @@ fn doc_check_fails_when_one_line_is_removed() {
         assert_eq!(doc_gaps(&cut), vec![*name], "removing line {n}");
     }
 }
+
+// D3 matrix: every argument of every function, both types, NaN and infinity.
+fn first_args<T: Float>(name: &str) -> Vec<T> {
+    let all = rows("f64");
+    let row = all.iter().find(|r| r[1] == name).unwrap();
+    row[2]
+        .split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()))
+        .collect()
+}
+
+fn names_of() -> Vec<String> {
+    let mut names: Vec<String> = rows("f64").iter().map(|r| r[1].clone()).collect();
+    names.dedup();
+    names
+}
+
+fn poisoned_name<T: Float>(name: &str, base: &[T], at: &[usize], bad: f64) -> &'static str {
+    let mut a = base.to_vec();
+    for &i in at {
+        a[i] = T::from_f64(bad);
+    }
+    match evaluate(name, &a) {
+        Err(Error::InvalidInput { name, .. }) => name,
+        other => panic!("{name} {at:?} {bad}: expected InvalidInput, got {other:?}"),
+    }
+}
+
+#[test]
+fn d3_every_argument_rejects_non_finite_in_order_both_types() {
+    fn run<T: Float>() {
+        let names = names_of();
+        assert_eq!(names.len(), 32);
+        for name in names {
+            let base = first_args::<T>(&name);
+            assert!(evaluate(&name, &base).is_ok(), "{name}");
+            let last = base.len() - 1;
+            // grid_volume reads its first value as a count.
+            let start = usize::from(name == "grid_volume");
+            for i in start..base.len() {
+                for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                    let one = poisoned_name(&name, &base, &[i], bad);
+                    // An earlier bad argument is reported before a later one.
+                    if i < last {
+                        assert_eq!(one, poisoned_name(&name, &base, &[i, last], bad), "{name}");
+                    }
+                }
+            }
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+#[test]
+fn d4_vertex_slices_reject_short_and_zero_area_both_types() {
+    fn run<T: Float>() {
+        let p = |x: f64, y: f64| [T::from_f64(x), T::from_f64(y)];
+        let short = [p(0.0, 0.0), p(1.0, 0.0)];
+        assert!(ricemath_arch_geom::polygon::polygon_props(&short).is_err());
+        let line = [p(0.0, 0.0), p(1.0, 1.0), p(2.0, 2.0)];
+        assert!(ricemath_arch_geom::polygon::polygon_props(&line).is_err());
+        let ok = [p(0.0, 0.0), p(1.0, 0.0), p(0.0, 1.0)];
+        assert!(ricemath_arch_geom::polygon::polygon_props(&ok).is_ok());
+        let one = T::ONE;
+        let zero = T::from_f64(0.0);
+        assert!(ricemath_arch_geom::stair::stair_layout(zero, one, one).is_err());
+        assert!(ricemath_arch_geom::stair::stair_layout(T::from_f64(-1.0), one, one).is_err());
+        assert!(ricemath_arch_geom::rafter_length(zero, zero).is_err());
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+#[test]
+fn d5_flags_and_counts_are_exact_in_every_item_both_types() {
+    fn run<T: Float>() {
+        for name in ["ramp_check", "stair_check"] {
+            let v = evaluate(name, &first_args::<T>(name)).unwrap();
+            let (flags, all) = v.split_at(v.len() - 1);
+            assert!(flags.iter().all(|f| f.to_f64() == 0.0 || f.to_f64() == 1.0));
+            let want = flags.iter().all(|f| f.to_f64() == 1.0);
+            assert_eq!(all[0].to_f64() == 1.0, want, "{name}");
+        }
+        for (name, count_fields) in [
+            ("stair_layout", &[0usize, 2][..]),
+            ("spiral_stair_layout", &[0, 2]),
+            ("ramp_layout", &[0]),
+        ] {
+            let v = evaluate(name, &first_args::<T>(name)).unwrap();
+            for &i in count_fields {
+                let n = v[i].to_f64();
+                assert!(n >= 0.0 && n == n.floor(), "{name}[{i}] = {n}");
+            }
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
+
+#[test]
+fn spiral_stair_replay_covers_every_field_both_types() {
+    for kind in ["f64", "f32"] {
+        let mut seen = [0usize; 7];
+        for r in rows(kind).iter().filter(|r| r[1] == "spiral_stair_layout") {
+            seen[r[3].parse::<usize>().unwrap()] += 1;
+        }
+        assert!(seen.iter().all(|n| *n > 0), "{kind}: {seen:?}");
+    }
+    fn run<T: Float>() {
+        for r in rows("f64").iter().filter(|r| r[1] == "spiral_stair_layout") {
+            let fields: Vec<&str> = r.iter().map(String::as_str).collect();
+            assert_eq!(check_fresh_row::<T>(&fields), 7);
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
