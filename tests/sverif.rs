@@ -337,40 +337,44 @@ fn common_replay_rejects_inexact_counts() {
     fn run<T: Float>() {
         for (name, index) in [("stair_layout", 0), ("stair_layout", 2), ("ramp_layout", 0)] {
             common::replay::<T, _>(name, "-", original_case);
-            for large_only in [false, true] {
+            for large_only in [true, false] {
                 if large_only && name == "ramp_layout" {
                     continue;
                 }
                 for direction in [-1.0, 1.0] {
                     for fractional in [false, true] {
                         let mut changed = 0;
-                        let failure = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                            common::replay::<T, _>(name, "-", |c| {
-                                let mut values = original_case::<T>(c)?;
-                                if c.index == index && (!large_only || c.o > 1e6) {
-                                    let delta = if fractional {
-                                        T::EPSILON.to_f64() * c.o.abs().max(1.0)
-                                    } else {
-                                        1.0
-                                    };
-                                    values[index] = T::from_f64(c.o + direction * delta);
-                                    changed += 1;
-                                }
-                                Ok(values)
-                            });
-                        }));
+                        let failure =
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                common::replay::<T, _>(name, "-", |c| {
+                                    let mut values = original_case::<T>(c)?;
+                                    if c.index == index && (!large_only || c.o > 1e6) {
+                                        let delta = if fractional {
+                                            T::EPSILON.to_f64() * c.o.abs().max(1.0)
+                                        } else {
+                                            1.0
+                                        };
+                                        values[index] = T::from_f64(c.o + direction * delta);
+                                        changed += 1;
+                                    }
+                                    Ok(values)
+                                });
+                            }));
                         assert!(changed > 0, "{name} field {index}: no mutation");
                         let failure = failure.expect_err("accepted an inexact count");
                         let message = failure.downcast_ref::<String>().unwrap();
                         assert!(message.contains("failed rows"), "{message}");
-                        assert!(message.contains(&format!("index={index}: route O:")), "{message}");
+                        assert!(
+                            message.contains(&format!("index={index}: route O:")),
+                            "{message}"
+                        );
                     }
                 }
             }
         }
     }
-    run::<f64>();
     run::<f32>();
+    run::<f64>();
 }
 
 // Given original flag rows, when a flag is flipped or changed by a representable
@@ -403,7 +407,10 @@ fn common_replay_rejects_flipped_and_fractional_flags() {
                     assert!(changed > 0, "{name} field {index}: no mutation");
                     let failure = failure.expect_err("accepted an inexact flag");
                     let message = failure.downcast_ref::<String>().unwrap();
-                    assert!(message.contains(&format!("index={index}: route O:")), "{message}");
+                    assert!(
+                        message.contains(&format!("index={index}: route O:")),
+                        "{message}"
+                    );
                 }
             }
         }
