@@ -111,3 +111,98 @@ fn documented_scope_and_provenance_agree() {
     assert!(provenance.contains("scipy.integrate.trapezoid"));
     assert!(read("src/lib.rs").contains("Evaluation policy (D45)"));
 }
+
+type Keys = std::collections::BTreeSet<(String, Vec<u64>)>;
+
+fn rows(kind: &str) -> Vec<Vec<String>> {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    text.lines()
+        .filter(|l| l.starts_with(kind))
+        .map(|l| l.split('\t').map(str::to_string).collect())
+        .collect()
+}
+
+fn rounded<T: Float>(args: &str) -> Vec<u64> {
+    args.split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()).to_f64().to_bits())
+        .collect()
+}
+
+#[test]
+fn fresh_inputs_are_distinct_per_function_both_types() {
+    fn run<T: Float>(kind: &str) {
+        let mut seen = Keys::new();
+        let mut counts = std::collections::BTreeMap::new();
+        for f in rows(kind).iter().filter(|f| f[3] == "0") {
+            assert!(seen.insert((f[1].clone(), rounded::<T>(&f[2]))), "{}", f[1]);
+            *counts.entry(f[1].clone()).or_insert(0) += 1;
+        }
+        assert_eq!(counts.len(), 32);
+        assert!(counts.values().all(|n| (3..=6).contains(n)));
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
+}
+
+#[test]
+fn fresh_inputs_are_not_in_any_fixture_both_types() {
+    fn run<T: Float>(kind: &str) {
+        let mut old = Keys::new();
+        for dir in ["fixtures", "data"] {
+            let path = format!("{}/tests/{dir}", env!("CARGO_MANIFEST_DIR"));
+            let Ok(entries) = std::fs::read_dir(path) else {
+                continue;
+            };
+            for e in entries
+                .flatten()
+                .filter(|e| e.path().extension().is_some_and(|x| x == "tsv"))
+            {
+                for line in std::fs::read_to_string(e.path()).unwrap().lines() {
+                    let f: Vec<_> = line.split('\t').collect();
+                    if line.starts_with('#') || f.len() != 10 || f[0] == "function" {
+                        continue;
+                    }
+                    let args = f[3].replace(';', ",");
+                    let parts: Vec<_> = args.split(',').filter(|v| !v.is_empty()).collect();
+                    if !parts.is_empty() && parts.iter().all(|v| v.parse::<f64>().is_ok()) {
+                        old.insert((f[0].to_string(), rounded::<T>(&parts.join(","))));
+                    }
+                }
+            }
+        }
+        for f in rows(kind).iter().filter(|f| f[3] == "0") {
+            assert!(
+                !old.contains(&(f[1].clone(), rounded::<T>(&f[2]))),
+                "reused: {}",
+                f[1]
+            );
+        }
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
+}
+
+#[test]
+fn boundary_errors_name_the_argument_both_types() {
+    fn run<T: Float>() {
+        let nan = T::from_f64(f64::NAN);
+        let one = T::from_f64(1.0);
+        assert!(matches!(
+            pitch_angle(nan, one),
+            Err(Error::InvalidInput { name: "rise", .. })
+        ));
+        assert!(matches!(
+            pitch_angle(one, nan),
+            Err(Error::InvalidInput { name: "run", .. })
+        ));
+        assert!(slope_factor(nan).is_err());
+        assert!(slope_factor(T::from_f64(f64::INFINITY)).is_err());
+        assert_eq!(pitch_angle(T::from_f64(0.0), one).unwrap().to_f64(), 0.0);
+    }
+    run::<f64>();
+    run::<f32>();
+}

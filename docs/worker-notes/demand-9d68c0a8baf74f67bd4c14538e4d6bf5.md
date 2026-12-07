@@ -1,0 +1,5 @@
+Resolve the merge conflict in tests/sverif.rs while preserving both sides' test intent.
+Read PLAN.md and provenance rules before inspecting the conflicted test.
+Change only the conflicted test and this required work record.
+Run the focused Rust test and repository gate; leave git writes to the launcher.
+Resolved the additive conflict by closing the documentation contract test before retaining the base's fresh-input helpers and three tests; all eight focused tests pass (0.02 s), formatting and whitespace checks pass, and the full gate is running.
