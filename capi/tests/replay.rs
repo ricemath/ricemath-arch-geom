@@ -189,7 +189,7 @@ macro_rules! table {
         $call!( roof::hip_valley_at_corner, rm_archgeom_hip_valley_at_corner, rm_archgeom_hip_valley_at_corner_f32, [$a[0], $a[1], $a[2], $a[3]], [$a[0], $a[1], $a[2], $a[3]], &[("rise", 0), ("pitch_a", 1), ("pitch_b", 2), ("corner", 3)] );
         $call!( stair::spiral_stair_layout, rm_archgeom_spiral_stair_layout, rm_archgeom_spiral_stair_layout_f32, [$a[0], $a[1], $a[2], $a[3]], [$a[0], $a[1], $a[2], $a[3]], &[("total_rise", 0), ("max_riser", 1), ("turn", 2), ("walkline_radius", 3)] );
         $call!( polygon::polygon_with_holes_props, rm_archgeom_polygon_with_holes_props, rm_archgeom_polygon_with_holes_props_f32, [&$rings[0], &$holes], [$a.as_ptr(), 4, $ptrs.as_ptr(), $lens.as_ptr(), $holes.len()], &[("outer", 0), ("holes", 2)] );
-        $call!( shade::finite_overhang_shade, rm_archgeom_finite_overhang_shade, rm_archgeom_finite_overhang_shade_f32, [&shade::FiniteOverhang { projection: $a[0], gap: $a[1], left: $a[2], right: $a[3] }, $a[4], $a[5], $a[6], $a[7]], [&$overhang, $a[4], $a[5], $a[6], $a[7]], &[("projection", 0), ("gap", 0), ("left", 0), ("right", 0), ("width", 1), ("height", 2), ("vertical_angle", 3), ("horizontal_angle", 4)] );
+        $call!( shade::finite_overhang_shade, rm_archgeom_finite_overhang_shade, rm_archgeom_finite_overhang_shade_f32, [&shade::FiniteOverhang { projection: $a[0], gap: $a[3], left: $a[4], right: $a[5] }, $a[1], $a[2], $a[6], $a[7]], [&$overhang, $a[1], $a[2], $a[6], $a[7]], &[("projection", 0), ("gap", 0), ("left", 0), ("right", 0), ("width", 1), ("height", 2), ("vertical_angle", 3), ("horizontal_angle", 4)] );
         $call!( volume::grid_volume, rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, [&$a[4..], $a[0].to_count().unwrap() as usize, $a[1], $a[2], $a[3]], [$a[4..].as_ptr(), $a.len() - 4, $a[0].to_count().unwrap() as usize, $a[1], $a[2], $a[3]], &[("heights", 0), ("columns", 2), ("dx", 3), ("dy", 4), ("datum", 5)] );
         $call!( volume::truncated_prism_volume, rm_archgeom_truncated_prism_volume, rm_archgeom_truncated_prism_volume_f32, [&[[$a[0], $a[1]], [$a[2], $a[3]], [$a[4], $a[5]]], [$a[6], $a[7], $a[8]]], [$a.as_ptr(), $a[6..].as_ptr()], &[("vertices", 0), ("heights", 1)] );
         $call!( pitch::pitch_angle, rm_archgeom_pitch_angle, rm_archgeom_pitch_angle_f32, [$a[0], $a[1]], [$a[0], $a[1]], &[("rise", 0), ("run", 1)] );
@@ -245,7 +245,7 @@ macro_rules! runner {
             let ptrs = [padded[8..].as_ptr()];
             let lens = [4];
             let overhang = c::RmArchgeomFiniteOverhang {
-                projection: padded[0], gap: padded[1], left: padded[2], right: padded[3],
+                projection: padded[0], gap: padded[3], left: padded[4], right: padded[5],
             };
             macro_rules! call {
                 ($d module:ident::$d name:ident, $d c64:ident, $d c32:ident,
@@ -380,19 +380,98 @@ fn threads() {
 fn fresh_binding_fields_both_types() {
     let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
     let mut seen = std::collections::BTreeSet::new();
-    for line in text.lines().filter(|l| l.starts_with("f32\t") || l.starts_with("f64\t")) {
+    for line in text
+        .lines()
+        .filter(|l| l.starts_with("f32\t") || l.starts_with("f64\t"))
+    {
         let f: Vec<_> = line.split('\t').collect();
         if f[3] != "0" {
             continue;
         }
         let row = Row {
-            function: f[1], label: "fresh", line: 0, error: "-",
+            function: f[1],
+            label: "fresh",
+            line: 0,
+            error: "-",
             args: f[2].split(',').map(|v| v.parse().unwrap()).collect(),
         };
-        let result = if f[0] == "f32" { run_f32(&row) } else { run_f64(&row) }.unwrap();
+        let result = if f[0] == "f32" {
+            run_f32(&row)
+        } else {
+            run_f64(&row)
+        }
+        .unwrap();
         assert!(result.valid, "{line}: {result:?}");
         assert_eq!(result.kind, 0, "{line}");
         seen.insert((f[0], f[1]));
     }
     assert_eq!(seen.len(), 64);
+}
+
+// Given invalid inputs or finite overflow, each appended binding reports the named kind,
+// preserves every output field, and supports both caller-owned and null detail pointers.
+#[test]
+fn appended_binding_error_kinds_both_types() {
+    let run64: fn(&Row) -> Option<Evaluation> = run_f64;
+    for (kind, run, large) in [
+        ("f64", run64, f64::MAX),
+        ("f32", run_f32, f64::from(f32::MAX)),
+    ] {
+        for (function, invalid, overflow) in [
+            ("resultant_slope", vec![f64::NAN, 1.0], vec![large, large]),
+            (
+                "curved_ramp_slopes",
+                vec![1.0, 1.0, 1.0, 2.0],
+                vec![large, 0.5, 1.0, 1.0],
+            ),
+            (
+                "hip_valley_at_corner",
+                vec![1.0, 1.0, 1.0, 0.0],
+                vec![large, 0.5, 1.0, 1.0],
+            ),
+            (
+                "spiral_stair_layout",
+                vec![1.0, 1.0, 1.0, 1.0],
+                vec![3.0, 1.0, 4.0, large],
+            ),
+            (
+                "finite_overhang_shade",
+                vec![1.0, 0.0, 2.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                vec![large, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0],
+            ),
+            (
+                "grid_volume",
+                vec![2.0, 0.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0],
+                vec![2.0, 1.0, 1.0, 0.0, large, large, large, large],
+            ),
+            (
+                "truncated_prism_volume",
+                vec![0.0, 0.0, 1.0, 0.0, 0.0, 1.0, f64::NAN, 1.0, 1.0],
+                vec![0.0, 0.0, 1.0, 0.0, 0.0, 1.0, large, large, large],
+            ),
+            (
+                "polygon_with_holes_props",
+                vec![0.0; 16],
+                vec![
+                    0.0, 0.0, large, 0.0, large, large, 0.0, large, 0.0, 0.0, 1.0, 0.0, 1.0, 1.0,
+                    0.0, 1.0,
+                ],
+            ),
+        ] {
+            for (label, args, expected) in
+                [("InvalidInput", invalid, 1), ("NotFinite", overflow, 2)]
+            {
+                let row = Row {
+                    function,
+                    label,
+                    args,
+                    error: label,
+                    line: 0,
+                };
+                let e = run(&row).unwrap();
+                assert_eq!(e.kind, expected, "{kind} {function} {label}: {e:?}");
+                assert!(e.valid, "{kind} {function} {label}: {e:?}");
+            }
+        }
+    }
 }

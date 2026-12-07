@@ -141,7 +141,10 @@ fn reject<T: Float>(kind: &str) {
             assert_eq!(y, x, "{line}: discrete result must be exact");
             assert_eq!(y, y.round(), "{line}: count or flag must be integral");
             for delta in [1.0, -1.0, 0.5, -0.5, f64::EPSILON * x.abs().max(1.0)] {
-                assert!(!accepts(x + delta), "{line}: accepted discrete perturbation {delta}");
+                assert!(
+                    !accepts(x + delta),
+                    "{line}: accepted discrete perturbation {delta}"
+                );
             }
         } else {
             bounded_rows += 1;
