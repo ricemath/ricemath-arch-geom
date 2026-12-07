@@ -100,6 +100,7 @@ pub struct HipValley<T> {
 /// - [`rafter_length`](crate::rafter_length): a common rafter.
 /// - [`pitch_from_angle`](crate::pitch_from_angle): angle to pitch.
 /// - [`roof_surface_area`]: area of a plane.
+///
 /// Citation: none cited.
 pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error> {
     check_positive("rise", rise)?;
@@ -217,6 +218,7 @@ pub fn hip_valley_at_corner<T: Float>(
 ///
 /// - [`slope_factor`](crate::slope_factor): the factor alone.
 /// - [`gable_end_area`]: the gable wall area.
+///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
     check_positive("plan_area", plan_area)?;
@@ -255,6 +257,7 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 ///
 /// - [`roof_surface_area`]: the roof plane area.
 /// - [`slope_factor`](crate::slope_factor): the slope factor.
+///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
     check_positive("span", span)?;

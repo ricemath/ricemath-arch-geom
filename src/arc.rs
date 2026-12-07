@@ -108,6 +108,7 @@ fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegmen
 /// # See also
 ///
 /// - [`arc_from_radius_angle`]: from a radius and an angle.
+///
 /// Citation: none cited.
 pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
     check_positive("chord", chord)?;
@@ -150,6 +151,7 @@ pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>,
 /// # See also
 ///
 /// - [`arc_from_chord_rise`]: from a chord and a rise.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error> {
     check_positive("radius", radius)?;

@@ -217,6 +217,7 @@ impl RampCheck {
 /// # See also
 ///
 /// - [`ramp_check`]: check one run against limits.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn ramp_layout<T: Float>(
     total_rise: T,
@@ -280,6 +281,7 @@ pub fn ramp_layout<T: Float>(
 /// # See also
 ///
 /// - [`ramp_layout`]: lay out a ramp from a total rise.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn ramp_check<T: Float>(
     rise: T,

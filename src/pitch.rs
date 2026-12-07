@@ -42,6 +42,7 @@ use crate::float::Float;
 ///
 /// - [`pitch_from_angle`]: the inverse: angle to pitch.
 /// - [`slope_factor`]: the length per unit of run.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
     check_nonnegative("rise", rise)?;
@@ -75,6 +76,7 @@ pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
 ///
 /// - [`pitch_angle`]: the inverse: rise and run to angle.
 /// - [`slope_factor`]: the slope factor of a pitch.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
     check_finite("angle", angle)?;
@@ -113,6 +115,7 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// - [`rafter_length`]: run times the slope factor.
 /// - [`pitch_from_angle`]: angle to pitch.
 /// - [`roof_surface_area`](crate::roof_surface_area): the same factor on an area.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
     check_nonnegative("pitch", pitch)?;
@@ -147,6 +150,7 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
 ///
 /// - [`slope_factor`]: the factor without the run.
 /// - [`hip_valley`](crate::hip_valley): hip and valley rafters.
+///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
     check_positive("run", run)?;

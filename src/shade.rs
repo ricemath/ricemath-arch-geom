@@ -56,6 +56,7 @@ pub struct ShadowAngles<T> {
 ///
 /// - [`overhang_shade`]: use the vertical angle.
 /// - [`fin_shade`]: use the horizontal angle.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn shadow_angles<T: Float>(
     altitude: T,
@@ -129,6 +130,7 @@ pub fn shadow_angles<T: Float>(
 /// - [`overhang_projection`]: the inverse: projection for a fraction.
 /// - [`fin_shade`]: a vertical fin.
 /// - [`shadow_angles`]: the angles.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn overhang_shade<T: Float>(
     projection: T,
@@ -178,6 +180,7 @@ pub fn overhang_shade<T: Float>(
 ///
 /// - [`overhang_shade`]: the inverse: fraction for a projection.
 /// - [`shadow_angles`]: the vertical angle.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn overhang_projection<T: Float>(
     gap: T,
@@ -230,6 +233,7 @@ pub fn overhang_projection<T: Float>(
 ///
 /// - [`overhang_shade`]: a horizontal overhang.
 /// - [`shadow_angles`]: the horizontal angle.
+///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
 pub fn fin_shade<T: Float>(
     projection: T,
