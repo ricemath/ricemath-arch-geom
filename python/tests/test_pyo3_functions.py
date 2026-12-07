@@ -44,9 +44,7 @@ def outcome(function: object, args: tuple[float, ...]) -> tuple[str, object]:
     """Call a function and return its result bits or its error."""
     try:
         return "ok", bits(function(*args))  # type: ignore[operator]
-    except _errors.ArchGeomError as error:
-        return "error", error
-    except Exception as error:  # noqa: BLE001 - a pyo3 class is not an _errors subclass
+    except (_errors.ArchGeomError, native().ArchGeomError) as error:
         return "error", error
 
 
@@ -122,12 +120,13 @@ def test_gil_is_released_around_pure_math() -> None:
 def test_stubs_match_the_module() -> None:
     """Each ported function has a stub whose parameter names equal the pyo3 signature."""
     module = native()
-    text = STUBS.read_text(encoding="utf-8")
-    for name in NAMES:
-        match = re.search(rf"^def {name}\(([^)]*)\)", text, re.MULTILINE)
-        assert match is not None, name
-        stub = [p.split(":")[0].strip() for p in match.group(1).split(",") if p.strip()]
-        assert stub == list(inspect.signature(getattr(module, name)).parameters), name
+    for path in (STUBS, STUBS.with_name("_native_pyo3.pyi")):
+        text = path.read_text(encoding="utf-8")
+        for name in NAMES:
+            match = re.search(rf"^def {name}\(([^)]*)\)", text, re.MULTILINE)
+            assert match is not None, (path.name, name)
+            stub = [p.split(":")[0].strip() for p in match.group(1).split(",") if p.strip()]
+            assert stub == list(inspect.signature(getattr(module, name)).parameters), name
 
 
 def test_wrong_argument_types_raise_type_error_in_both_layers() -> None:
