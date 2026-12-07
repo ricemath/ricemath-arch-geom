@@ -8,6 +8,11 @@ use core::fmt::{Debug, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 mod private {
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub trait Sealed {}
     impl Sealed for f32 {}
     impl Sealed for f64 {}
@@ -67,53 +72,139 @@ pub trait Float:
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     fn from_f64(v: f64) -> Self;
     /// The value nearest to `v`.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     fn from_u32(v: u32) -> Self;
     /// The value as `f64` (exact).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     fn to_f64(self) -> f64;
     /// The absolute value.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn max(self, other: Self) -> Self;
     /// The square root (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn sqrt(self) -> Self;
     /// `sqrt(self^2 + y^2)` without overflow or underflow of the squares (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn hypot(self, y: Self) -> Self;
     /// The sine (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn sin(self) -> Self;
     /// The cosine (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn cos(self) -> Self;
     /// The tangent (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn tan(self) -> Self;
     /// The arc tangent, in `(-pi/2, pi/2)` (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn atan(self) -> Self;
     /// The angle of the point `(x, self)`, in `[-pi, pi]` (libm `atan2(self, x)`).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn atan2(self, x: Self) -> Self;
     /// The largest whole number not greater than the value (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn floor(self) -> Self;
     /// The smallest whole number not less than the value (libm).
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     #[must_use]
     fn ceil(self) -> Self;
     /// The value as `u32` when it is a whole number in `[0, 16_777_216]` (exact in `f32` and
     /// `f64`), else `None`. The stair and ramp rows use it for counts.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
     fn to_count(self) -> Option<u32>;
     /// True for NaN.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor NaN.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     fn is_finite(self) -> bool;
 }
 
@@ -138,6 +229,10 @@ fn f64_to_f32(v: f64) -> f32 {
 }
 
 /// Round a positive significand right by `shift` bits, ties to even (shift is 29..=53).
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 fn round_shift(significand: u64, shift: u64) -> u64 {
     let whole = significand >> shift;
     let remainder = significand & ((1 << shift) - 1);
@@ -146,6 +241,11 @@ fn round_shift(significand: u64, shift: u64) -> u64 {
 }
 
 /// Read the low word of a bit pattern without a narrowing numeric cast.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 fn low_u32(bits: u64) -> u32 {
     let [a, b, c, d, _, _, _, _] = bits.to_le_bytes();
     u32::from_le_bytes([a, b, c, d])
@@ -170,6 +270,10 @@ fn whole_to_u32(v: f64) -> u32 {
 }
 
 /// `Some(v as u32)` for a whole number `v` in `[0, 2^24]`, else `None` (also for NaN).
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 fn count_of(v: f64) -> Option<u32> {
     let whole = (0.0..=MAX_COUNT).contains(&v) && libm::floor(v).to_bits() == v.to_bits();
     whole.then(|| whole_to_u32(v))

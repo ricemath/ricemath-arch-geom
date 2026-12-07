@@ -553,7 +553,12 @@ fn every_public_item_states_the_documentation_contract() {
             writeln!(report, "{}: {} lacks {gaps:?}", i.file, i.decl).unwrap();
         }
     }
-    assert_eq!(open, 0, "{open} of {} public items lack a contract line\n{report}", items.len());
+    assert_eq!(
+        open,
+        0,
+        "{open} of {} public items lack a contract line\n{report}",
+        items.len()
+    );
 }
 
 #[test]

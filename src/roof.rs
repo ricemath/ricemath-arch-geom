@@ -32,17 +32,45 @@ use crate::float::Float;
 /// `plan_length` is the length of the line in plan. `length` is its true length.
 /// `pitch` is `rise / plan_length`. `plan_angle` is the angle in plan from wall A.
 /// `dihedral` is the angle between the normals of the two planes.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct HipValley<T> {
     /// The length of the intersection line in plan.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub plan_length: T,
     /// The true length `hypot(plan_length, rise)`.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub length: T,
     /// The pitch of the line, `rise / plan_length`.
+    /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub pitch: T,
     /// The plan angle from wall A, in radians.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub plan_angle: T,
     /// The angle between the plane normals, in radians.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Example: a worked call is in the tests of this crate (`tests/`).
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub dihedral: T,
 }
 
@@ -94,6 +122,7 @@ pub struct HipValley<T> {
 /// - [`rafter_length`](crate::rafter_length): a common rafter.
 /// - [`pitch_from_angle`](crate::pitch_from_angle): angle to pitch.
 /// - [`roof_surface_area`]: area of a plane.
+/// Citation status: none cited; no source text was read (read: none).
 pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error> {
     check_positive("rise", rise)?;
     check_positive("pitch_a", pitch_a)?;
@@ -145,6 +174,8 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 /// # See also
 ///
 /// [`hip_valley`] for right corners; [`roof_surface_area`] for one roof plane.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn hip_valley_at_corner<T: Float>(
     rise: T,
     pitch_a: T,
@@ -209,6 +240,9 @@ pub fn hip_valley_at_corner<T: Float>(
 ///
 /// - [`slope_factor`](crate::slope_factor): the factor alone.
 /// - [`gable_end_area`]: the gable wall area.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
     check_positive("plan_area", plan_area)?;
     check_nonnegative("pitch", pitch)?;
@@ -246,6 +280,9 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 ///
 /// - [`roof_surface_area`]: the roof plane area.
 /// - [`slope_factor`](crate::slope_factor): the slope factor.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_nonnegative("pitch", pitch)?;

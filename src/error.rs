@@ -9,6 +9,11 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no result.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

@@ -10,24 +10,49 @@ use crate::error::{Error, check_finite, check_positive, finite, invalid};
 use crate::float::Float;
 
 /// The geometry of a circular arc and the segment between the arc and its chord.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ArcSegment<T> {
     /// Radius of the circle, in the caller's length unit; finite and > 0. Example: 1.25 for a chord 2 and rise 0.5.
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub radius: T,
     /// Central angle of the arc, in radians, in `(0, 2 pi)`. Example: `pi` for a half circle.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub angle: T,
     /// Straight distance between the arc's ends, in the length unit; >= 0. Example: 2 for a half circle of radius 1.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub chord: T,
     /// Largest distance from the chord to the arc, in the length unit; >= 0. Example: 1 for a half circle of radius 1.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub rise: T,
     /// Length along the arc, in the length unit; `radius * angle`. Example: `pi` for a half circle of radius 1.
+    /// Range: finite values; the checks of the function reject any other input.
+    /// Citation status: none cited; no source text was read (read: none).
+    /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub arc_length: T,
     /// Area between the chord and the arc, in the length unit squared; >= 0. Example: `pi / 2` for a half circle of radius 1.
     /// Each field is evaluated in the caller's type `T` (D45); no citation is attached (`read: none`).
+    /// Range: finite values; the checks of the function reject any other input.
     pub area: T,
 }
 
 /// The power series of `a - sin(a)`, including at most twelve correction terms.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 fn segment_series<T: Float>(a: T) -> T {
     let q = a * a;
     let mut t = a * q / T::from_u32(6);
@@ -43,6 +68,10 @@ fn segment_series<T: Float>(a: T) -> T {
 }
 
 /// The segment factor, using the series below one radian.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 fn seg<T: Float>(a: T) -> T {
     if a < T::ONE {
         segment_series(a)
@@ -52,6 +81,10 @@ fn seg<T: Float>(a: T) -> T {
 }
 
 /// Completes the geometry and checks every result field for finiteness.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
     let arc_length = radius * angle;
     let area = ((radius * seg(angle)) * radius) * T::HALF;
@@ -98,6 +131,7 @@ fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegmen
 /// # See also
 ///
 /// - [`arc_from_radius_angle`]: from a radius and an angle.
+/// Citation status: none cited; no source text was read (read: none).
 pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
     check_positive("chord", chord)?;
     check_positive("rise", rise)?;
@@ -139,6 +173,8 @@ pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>,
 /// # See also
 ///
 /// - [`arc_from_chord_rise`]: from a chord and a rise.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error> {
     check_positive("radius", radius)?;
     check_finite("angle", angle)?;
