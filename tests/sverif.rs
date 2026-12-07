@@ -67,32 +67,150 @@ fn fresh<T: Float>(kind: &str) {
     ))
     .unwrap();
     let mut counts = std::collections::BTreeMap::new();
+    let mut coverage = std::collections::BTreeMap::new();
     for line in text.lines().filter(|l| l.starts_with(kind)) {
         let f: Vec<_> = line.split('\t').collect();
         if f[3] == "0" {
             *counts.entry(f[1]).or_insert(0) += 1;
         }
-        let a: Vec<_> = f[2]
-            .split(',')
-            .map(|v| T::from_f64(v.parse().unwrap()))
-            .collect();
-        let values = evaluate(f[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
-        let y = values[f[3].parse::<usize>().unwrap()].to_f64();
-        let x: f64 = f[5].parse().unwrap();
-        let bound =
-            f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
-        assert!(
-            (y - x).abs() <= bound + f[8].parse::<f64>().unwrap(),
-            "{line}: actual {y:.17e}, bound {bound:e}"
-        );
+        let width = check_fresh_row::<T>(&f);
+        let fields = coverage.entry(f[1]).or_insert_with(|| vec![0; width]);
+        fields[f[3].parse::<usize>().unwrap()] += 1;
     }
     assert_eq!(counts.len(), 32);
     assert!(counts.values().all(|n| *n == 3));
+    for (name, fields) in coverage {
+        assert!(fields.iter().all(|n| *n == 3), "{name}: {fields:?}");
+    }
+}
+// Parse and evaluate the same row in replay and oracle-mutation evidence.
+fn check_fresh_row<T: Float>(f: &[&str]) -> usize {
+    let line = f.join("\t");
+    let a: Vec<_> = f[2]
+        .split(',')
+        .map(|v| T::from_f64(v.parse().unwrap()))
+        .collect();
+    let values = evaluate(f[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
+    let y = values[f[3].parse::<usize>().unwrap()].to_f64();
+    let x: f64 = f[5].parse().unwrap();
+    let bound = f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
+    let bound = bound + f[8].parse::<f64>().unwrap();
+    assert!(
+        accepts(f[1], f[3].parse().unwrap(), y, x, bound),
+        "{line}: actual {y:.17e}, bound {bound:e}"
+    );
+    values.len()
 }
 #[test]
 fn fresh_route_x_both_types() {
     fresh::<f64>("f64");
     fresh::<f32>("f32");
+}
+
+fn discrete(name: &str, index: usize) -> bool {
+    match name {
+        "stair_layout" | "spiral_stair_layout" => index == 0 || index == 2,
+        "ramp_layout" => index == 0,
+        "shadow_angles" => index == 2,
+        "ramp_check" | "stair_check" => true,
+        _ => false,
+    }
+}
+
+// Replay and rejection evidence use the same decision for each generated row.
+fn accepts(name: &str, index: usize, got: f64, want: f64, bound: f64) -> bool {
+    if discrete(name, index) {
+        (got - want).abs() <= 0.0
+    } else {
+        (got - want).abs() <= bound
+    }
+}
+
+fn reject<T: Float>(kind: &str) {
+    let text = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    ))
+    .unwrap();
+    let (mut discrete_rows, mut bounded_rows) = (0, 0);
+    for line in text.lines().filter(|l| l.starts_with(kind)) {
+        let f: Vec<_> = line.split('\t').collect();
+        let index = f[3].parse::<usize>().unwrap();
+        let a: Vec<_> = f[2]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
+        let y = evaluate(f[1], &a).unwrap()[index].to_f64();
+        let x: f64 = f[5].parse().unwrap();
+        let bound =
+            f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap()
+                + f[8].parse::<f64>().unwrap();
+        let accepts = |got: f64| accepts(f[1], index, got, x, bound);
+        assert!(accepts(y), "{line}");
+        if discrete(f[1], index) {
+            discrete_rows += 1;
+            assert_eq!(y, x, "{line}: discrete result must be exact");
+            assert_eq!(y, y.round(), "{line}: count or flag must be integral");
+            for delta in [1.0, -1.0, 0.5, -0.5, f64::EPSILON * x.abs().max(1.0)] {
+                assert!(
+                    !accepts(x + delta),
+                    "{line}: accepted discrete perturbation {delta}"
+                );
+            }
+        } else {
+            bounded_rows += 1;
+            assert!(!accepts(x + 2.0 * bound), "{line}");
+            assert!(!accepts(x - 2.0 * bound), "{line}");
+            assert!(accepts(x + 0.5 * bound), "{line}");
+            assert!(!accepts(f64::NAN), "{line}");
+            assert!(!accepts(f64::INFINITY), "{line}");
+        }
+    }
+    assert!(discrete_rows > 0 && bounded_rows > 0);
+}
+
+#[test]
+fn perturbed_discrete_and_bounded_rows_are_rejected() {
+    reject::<f64>("f64");
+    reject::<f32>("f32");
+}
+
+// Given each generated output field, when its X oracle is perturbed beyond the row
+// bound (or by a fractional count/flag), then the replay assertion must fail.
+#[test]
+fn perturbed_oracles_fail_the_fresh_replay_assertion() {
+    fn run<T: Float>(kind: &str) {
+        let mut seen = std::collections::BTreeSet::new();
+        for row in rows(kind) {
+            if !seen.insert((row[1].clone(), row[3].clone())) {
+                continue;
+            }
+            let index = row[3].parse().unwrap();
+            let want: f64 = row[5].parse().unwrap();
+            let bound = row[6].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64()
+                * row[7].parse::<f64>().unwrap()
+                + row[8].parse::<f64>().unwrap();
+            for direction in [-1.0, 1.0] {
+                let mut changed = row.clone();
+                let delta = if discrete(&row[1], index) {
+                    0.5
+                } else {
+                    4.0 * bound
+                };
+                changed[5] = (want + direction * delta).to_string();
+                let fields: Vec<_> = changed.iter().map(String::as_str).collect();
+                assert!(
+                    std::panic::catch_unwind(|| check_fresh_row::<T>(&fields)).is_err(),
+                    "{kind} {} field {index}: accepted changed X oracle",
+                    row[1]
+                );
+            }
+        }
+        assert!(!seen.is_empty());
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
 }
 
 #[test]

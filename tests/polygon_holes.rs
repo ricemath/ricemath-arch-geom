@@ -18,6 +18,18 @@ fn no_holes_matches_polygon_props() {
     assert_eq!((stats.rows, stats.error_rows), (75, 5));
 }
 fn replay<T: Float>(text: &str) {
+    replay_outputs::<T>(text, |_, got, _| got);
+}
+
+fn replay_outputs<T: Float>(text: &str, output: impl Fn(usize, f64, f64) -> f64) {
+    replay_routes::<T>(text, output, |_, got, _| got);
+}
+
+fn replay_routes<T: Float>(
+    text: &str,
+    output: impl Fn(usize, f64, f64) -> f64,
+    x_output: impl Fn(usize, f64, f64) -> f64,
+) {
     let mut rows = 0;
     let mut errors = 0;
     let mut xs = 0;
@@ -66,11 +78,14 @@ fn replay<T: Float>(text: &str) {
             .to_f64();
         let want: f64 = oracle.parse().unwrap();
         let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
-        assert!((got - want).abs() <= bound, "{line}: got {got}");
+        let got = output(index.parse().unwrap(), got, bound);
+        assert!(within_bound(got, want, bound), "{line}: got {got}");
         if *x != "-" {
             xs += 1;
             let coarse: f64 = x.parse().unwrap();
-            assert!((got - coarse).abs() <= bound + 1e-6 * scale.parse::<f64>().unwrap());
+            let x_bound = route_x_bound(bound, want, coarse);
+            let got = x_output(index.parse().unwrap(), got, x_bound);
+            assert!(within_bound(got, coarse, x_bound), "{line}: X got {got}");
         }
     }
     assert_eq!((rows, errors, xs), (25, 7, 25));
@@ -115,4 +130,112 @@ fn area_shift_order_and_orientation_properties() {
         polygon_with_holes_props(&h1, &[&outer]),
         Err(Error::InvalidInput { name: "holes", .. })
     ));
+}
+// Route X includes only the row bound and the measured oracle discrepancy.
+fn route_x_bound(bound: f64, oracle: f64, coarse: f64) -> f64 {
+    bound + (coarse - oracle).abs()
+}
+
+fn within_bound(got: f64, want: f64, bound: f64) -> bool {
+    (got - want).abs() <= bound
+}
+
+fn reject<T: Float>(text: &str) {
+    let mut checked = [0; 5];
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[5] != "-" {
+            continue;
+        }
+        let index: usize = f[4].parse().unwrap();
+        checked[index] += 1;
+        let scale: f64 = f[7].parse().unwrap();
+        let bound = f[8].parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
+        let oracle: f64 = f[6].parse().unwrap();
+        let coarse: f64 = f[9].parse().unwrap();
+        for (column, tolerance) in [(6, bound), (9, route_x_bound(bound, oracle, coarse))] {
+            let want: f64 = f[column].parse().unwrap();
+            let documented = if column == 9 {
+                bound + (want - oracle).abs()
+            } else {
+                bound
+            };
+            let accepts = |got| within_bound(got, want, tolerance);
+            assert!(
+                !accepts(want + 2.0 * documented),
+                "{line}: documented bound"
+            );
+            assert!(accepts(want), "{line}");
+            assert!(accepts(want + 0.5 * tolerance), "{line}");
+            assert!(!accepts(want + 2.0 * tolerance), "{line}");
+            assert!(!accepts(want - 2.0 * tolerance), "{line}");
+            assert!(!accepts(f64::NAN), "{line}");
+            assert!(!accepts(f64::INFINITY), "{line}");
+        }
+    }
+    assert_eq!(checked, [5; 5]);
+}
+
+#[test]
+fn perturbed_outputs_leave_the_row_bound() {
+    reject::<f64>(include_str!("data/polygon_holes.tsv"));
+    reject::<f32>(include_str!("data/polygon_holes_f32.tsv"));
+}
+
+// Given generated polygons, when any returned field leaves its row bound, then
+// the complete replay rejects it before its final row inventory assertion.
+#[test]
+fn perturbed_fields_fail_the_polygon_replay_assertion() {
+    fn run<T: Float>(text: &str) {
+        replay::<T>(text);
+        for field in 0..5 {
+            for direction in [-1.0, 1.0] {
+                let failure = std::panic::catch_unwind(|| {
+                    replay_outputs::<T>(text, |index, got, bound| {
+                        if index == field {
+                            got + direction * 4.0 * bound
+                        } else {
+                            got
+                        }
+                    });
+                })
+                .unwrap_err();
+                let message = failure.downcast_ref::<String>().unwrap();
+                assert!(message.contains(": got "), "{message}");
+            }
+        }
+    }
+    run::<f64>(include_str!("data/polygon_holes.tsv"));
+    run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
+}
+
+// Given unchanged inputs and oracles, when only the X output moves outside its
+// documented row bound, then replay rejects every field in both precisions.
+#[test]
+fn perturbed_x_outputs_fail_the_polygon_replay_assertion() {
+    fn run<T: Float>(text: &str) {
+        replay::<T>(text);
+        for field in 0..5 {
+            for direction in [-1.0, 1.0] {
+                let failure = std::panic::catch_unwind(|| {
+                    replay_routes::<T>(
+                        text,
+                        |_, got, _| got,
+                        |index, got, bound| {
+                            if index == field {
+                                got + direction * 4.0 * bound
+                            } else {
+                                got
+                            }
+                        },
+                    );
+                })
+                .unwrap_err();
+                let message = failure.downcast_ref::<String>().unwrap();
+                assert!(message.contains(": X got "), "{message}");
+            }
+        }
+    }
+    run::<f64>(include_str!("data/polygon_holes.tsv"));
+    run::<f32>(include_str!("data/polygon_holes_f32.tsv"));
 }
