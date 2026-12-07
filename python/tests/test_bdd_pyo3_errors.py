@@ -129,17 +129,17 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     assert issubclass(module.NotFiniteError, ArithmeticError)
     for status in STATUSES:
         with pytest.raises(module.ArchGeomError) as info:
-            module._check_status(status, FIELD, REASON)  # noqa: SLF001
+            module.check_status(status, FIELD, REASON)
         assert set(vars(info.value)) == set(vars(ctypes_error(status, FIELD, REASON)))
 
 
 def test_each_status_maps_to_the_ctypes_class() -> None:
     """A status and a real core error give the class, attributes and message of ctypes."""
     module = native()
-    module._check_status(0, "", "")  # noqa: SLF001
+    module.check_status(0, "", "")
     for status in STATUSES:
         with pytest.raises(module.ArchGeomError) as info:
-            module._check_status(status, FIELD, REASON)  # noqa: SLF001
+            module.check_status(status, FIELD, REASON)
         expected = ctypes_error(status, FIELD, REASON)
         same_error(info.value, expected)
         assert type(info.value).kind_value == type(expected).kind_value
@@ -150,7 +150,7 @@ def test_each_status_maps_to_the_ctypes_class() -> None:
     )
     for case, call in cases:
         with pytest.raises(module.ArchGeomError) as ours:
-            module._raise_core_error(case)  # noqa: SLF001
+            module.raise_core_error(case)
         with pytest.raises(_errors.ArchGeomError) as theirs:
             call()
         same_error(ours.value, theirs.value)

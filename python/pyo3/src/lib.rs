@@ -159,7 +159,7 @@ fn core_error(m: &Bound<'_, PyModule>, e: &Error, params: &[&[&str]]) -> PyErr {
 
 /// Raises the error class of a non-zero status, as `pyrmarchgeom._errors.check` does.
 #[pyfunction]
-#[pyo3(pass_module, name = "_check_status")]
+#[pyo3(pass_module)]
 fn check_status(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyResult<()> {
     if status == 0 {
         return Ok(());
@@ -170,7 +170,7 @@ fn check_status(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str)
 /// Raises the error of a real core call: `"invalid_input"` (`pitch_angle(-1, 1)`) or
 /// `"not_finite"` (`rafter_length(1e308, 1e308)`); any other case returns `None`.
 #[pyfunction]
-#[pyo3(pass_module, name = "_raise_core_error")]
+#[pyo3(pass_module)]
 fn raise_core_error(m: &Bound<'_, PyModule>, case: &str) -> PyResult<()> {
     let (result, params): (Result<f64, Error>, &[&[&str]]) = match case {
         "invalid_input" => (pitch::pitch_angle(-1.0, 1.0), &[&["rise"], &["run"]]),
