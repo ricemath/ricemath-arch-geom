@@ -115,11 +115,7 @@ FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", 
          "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/")
 # Extra paths of the Cargo.toml include list that tests read; a name ending in / is a folder.
-EXTRA = ("PLAN.md", "docs/guide/", "docs/validation-report.json", "docs/c-api.md",
-         "docs/excel-xll.md", "docs/excel.md", "docs/go.md", "docs/matlab.md", "docs/perl.md",
-         "docs/python.md", "docs/release-checklist-0.1.md", "docs/wasm.md", "spec/arc.yaml",
-         "spec/roof.yaml", "spec/shade.yaml", "spec/volume.yaml",
-         "tools/oracle/gen_grid_volume.py", "tools/lint/check_fn_docs.py")
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5000000
 
