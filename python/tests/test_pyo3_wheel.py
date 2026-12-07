@@ -87,8 +87,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
 def test_public_error_keeps_class_attributes_and_message() -> None:
     """Given a pyo3-like error, when made public, then class name, attributes and text stay."""
     native = type("InvalidInputError", (Exception,), {})("bad pitch")
-    native.status = 257
-    native.name = "pitch"
+    vars(native).update(status=257, name="pitch")
     public = ag._public_error(native)  # noqa: SLF001 (the mapping under test)
     assert type(public) is _errors.InvalidInputError
     assert vars(public) == vars(native)
