@@ -129,6 +129,7 @@ pub use volume::{
 };
 
 /// The crate version, from `Cargo.toml`.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).

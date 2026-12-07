@@ -26,6 +26,7 @@ use crate::error::{Error, check_finite, finite, invalid};
 use crate::float::Float;
 
 /// Area, signed area, perimeter and centroid of one simple polygon.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -34,6 +35,7 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PolygonProps<T> {
     /// Absolute area. It does not depend on the direction of the vertices.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -41,12 +43,14 @@ pub struct PolygonProps<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub area: T,
     /// Signed area: positive counterclockwise, negative clockwise.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Example: a worked call is in the tests of this crate (`tests/`).
     /// Citation status: none cited; no source text was read (read: none).
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub signed_area: T,
     /// Sum of the edge lengths.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -54,6 +58,7 @@ pub struct PolygonProps<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub perimeter: T,
     /// The x coordinate of the centroid.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -61,6 +66,7 @@ pub struct PolygonProps<T> {
     /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
     pub cx: T,
     /// The y coordinate of the centroid.
+    ///
     /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
     /// Range: finite values; the checks of the function reject any other input.
     /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -81,6 +87,7 @@ struct Sums<T> {
 /// True for +0 and -0, and false for NaN, the same split as `value == 0`.
 ///
 /// `Float` has `PartialOrd` and not `PartialEq`, so this cannot be `==`.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -92,6 +99,7 @@ fn is_zero<T: Float>(value: T) -> bool {
 }
 
 /// Shoelace sums about the first vertex, or the input error of the vertices.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
@@ -180,6 +188,7 @@ fn shoelace<T: Float>(vertices: &[[T; 2]], name: &'static str) -> Result<Sums<T>
 /// # See also
 ///
 /// - [`polygon_volume_under_plane`]: volume under a plane over the polygon.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error> {
@@ -243,6 +252,7 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 /// # See also
 ///
 /// - [`polygon_props`]: area and centroid of the outline.
+///
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn polygon_volume_under_plane<T: Float>(
@@ -290,6 +300,7 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// ```
 /// # See also
 /// - [`polygon_props`]: properties of one ring.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Citation status: none cited; no source text was read (read: none).
 /// Evaluation policy: computed in the caller's type, `f32` or `f64`.

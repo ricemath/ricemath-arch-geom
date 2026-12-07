@@ -53,6 +53,7 @@ use crate::float::Float;
 ///
 /// [`average_end_area_volume`] uses only the two end areas.
 /// [`frustum_volume`] uses similar, parallel end sections without a middle area.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
@@ -96,6 +97,7 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 ///
 /// [`prismoidal_volume`] also uses the middle area for nonlinear section variation.
 /// [`frustum_volume`] gives the volume for similar, parallel end sections.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
@@ -139,6 +141,7 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 ///
 /// [`cone_frustum_volume`] accepts circular end radii instead of areas.
 /// [`prismoidal_volume`] accepts a measured middle area.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
@@ -181,6 +184,7 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 ///
 /// [`frustum_volume`] accepts end areas for similar sections.
 /// [`spherical_cap_volume`] handles a curved spherical surface.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error> {
     check_nonnegative("r1", r1)?;
@@ -225,6 +229,7 @@ pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error
 ///
 /// [`cone_frustum_volume`] handles straight-sided circular frustums.
 /// [`frustum_volume`] accepts areas of similar, parallel end sections.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
@@ -272,6 +277,7 @@ pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> 
 ///
 /// [`truncated_prism_volume`] gives the volume under one triangle.
 /// [`average_end_area_volume`] handles earthwork along a line.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn grid_volume<T: Float>(
     heights: &[T],
@@ -348,6 +354,7 @@ pub fn grid_volume<T: Float>(
 ///
 /// [`grid_volume`] sums a whole height grid.
 /// [`prismoidal_volume`] handles solids along a length.
+///
 /// Citation status: none cited; no source text was read (read: none).
 pub fn truncated_prism_volume<T: Float>(
     vertices: &[[T; 2]; 3],

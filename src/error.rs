@@ -9,6 +9,7 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no result.
+///
 /// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
 /// Range: finite values; the checks of the function reject any other input.
 /// Example: a worked call is in the tests of this crate (`tests/`).
