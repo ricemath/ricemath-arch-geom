@@ -16,6 +16,17 @@ mod private {
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
 /// The trait is sealed: other crates cannot implement it.
+///
+/// Units and range: the constants and conversions are unit-free numbers of the type; the
+/// angle constants are in radians. Evaluation policy (D45): operations run in the type `T`
+/// itself, so `f32` results carry `f32` rounding. Citation: none; the constants are the
+/// mathematical values rounded to the type, and no source text was read.
+///
+/// ```
+/// use ricemath_arch_geom::Float;
+/// assert_eq!(<f32 as Float>::TWO, 2.0_f32);
+/// assert_eq!(<f64 as Float>::HALF, 0.5_f64);
+/// ```
 pub trait Float:
     Copy
     + Debug
