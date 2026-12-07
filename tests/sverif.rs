@@ -92,8 +92,14 @@ fn check_fresh_row<T: Float>(f: &[&str]) -> usize {
         .collect();
     let values = evaluate(f[1], &a).unwrap_or_else(|e| panic!("{line}: {e:?}"));
     let y = values[f[3].parse::<usize>().unwrap()].to_f64();
+    let o: f64 = f[4].parse().expect("fresh rows require a numeric O oracle");
+    assert!(o.is_finite(), "{line}: O must be finite");
     let x: f64 = f[5].parse().unwrap();
     let bound = f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[7].parse::<f64>().unwrap();
+    assert!(
+        accepts(f[1], f[3].parse().unwrap(), y, o, bound),
+        "{line}: O actual {y:.17e}, oracle {o:.17e}, bound {bound:e}"
+    );
     let bound = bound + f[8].parse::<f64>().unwrap();
     assert!(
         accepts(f[1], f[3].parse().unwrap(), y, x, bound),
@@ -102,7 +108,7 @@ fn check_fresh_row<T: Float>(f: &[&str]) -> usize {
     values.len()
 }
 #[test]
-fn fresh_route_x_both_types() {
+fn fresh_routes_o_and_x_both_types() {
     fresh::<f64>("f64");
     fresh::<f32>("f32");
 }
@@ -425,4 +431,153 @@ fn common_replay_rejects_flipped_and_fractional_flags() {
     }
     run::<f64>();
     run::<f32>();
+}
+
+// Given fresh rows with O, when O is moved beyond its bound, replay must fail.
+#[test]
+fn perturbed_o_oracles_fail_the_fresh_replay_assertion() {
+    fn run<T: Float>(kind: &str) {
+        for mut row in rows(kind) {
+            let want: f64 = row[4].parse().expect("fresh rows require O");
+            let index = row[3].parse().unwrap();
+            let bound = row[6].parse::<f64>().unwrap()
+                * T::EPSILON.to_f64()
+                * row[7].parse::<f64>().unwrap();
+            row[4] = (want
+                + if discrete(&row[1], index) {
+                    0.5
+                } else {
+                    4.0 * bound
+                })
+            .to_string();
+            let fields: Vec<_> = row.iter().map(String::as_str).collect();
+            assert!(std::panic::catch_unwind(|| check_fresh_row::<T>(&fields)).is_err());
+        }
+    }
+    run::<f64>("f64");
+    run::<f32>("f32");
+}
+
+/// One public item with its joined doc text.
+struct DocItem {
+    file: String,
+    decl: String,
+    doc: String,
+}
+
+/// Public items of a source text: a `pub` declaration with the doc lines above it.
+/// Text from `#[cfg(test)]` on is skipped.
+fn public_items(file: &str, text: &str) -> Vec<DocItem> {
+    let mut items = Vec::new();
+    let mut doc = String::new();
+    for line in text.lines() {
+        let t = line.trim();
+        if t.starts_with("#[cfg(test)]") {
+            break;
+        }
+        if let Some(d) = t.strip_prefix("///") {
+            doc.push_str(d);
+            doc.push('\n');
+        } else if !(t.starts_with("#[") || t.starts_with("//")) {
+            let public =
+                t.starts_with("pub ") && !t.starts_with("pub(") && !t.starts_with("pub use");
+            let method = t.starts_with("fn ") && !doc.is_empty();
+            if public || method {
+                items.push(DocItem {
+                    file: file.into(),
+                    decl: t.into(),
+                    doc: doc.clone(),
+                });
+            }
+            doc.clear();
+        }
+    }
+    items
+}
+
+/// Names of the contract lines that the doc text lacks.
+fn doc_gaps(doc: &str) -> Vec<&'static str> {
+    let d = doc.to_lowercase();
+    let has = |keys: &[&str]| keys.iter().any(|k| d.contains(k));
+    let mut gaps = Vec::new();
+    if !has(&["unit", "radian", "dimensionless", "metre"]) {
+        gaps.push("units");
+    }
+    if !has(&[
+        "range",
+        "finite",
+        "positive",
+        "`[",
+        "non-negative",
+        "nonnegative",
+    ]) {
+        gaps.push("range");
+    }
+    if !has(&["```", "example"]) {
+        gaps.push("example");
+    }
+    if !has(&["citation", "read: none", "cited"]) {
+        gaps.push("citation status");
+    }
+    if !has(&["f32", "evaluation policy", "caller's type"]) {
+        gaps.push("f32 policy");
+    }
+    gaps
+}
+
+fn source_items() -> Vec<DocItem> {
+    let root = env!("CARGO_MANIFEST_DIR");
+    let mut all = Vec::new();
+    for entry in std::fs::read_dir(format!("{root}/src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|e| e == "rs") {
+            let text = std::fs::read_to_string(&path).unwrap();
+            let name = path.file_name().unwrap().to_string_lossy().into_owned();
+            all.extend(public_items(&name, &text));
+        }
+    }
+    all
+}
+
+#[test]
+fn every_public_item_states_the_documentation_contract() {
+    use core::fmt::Write;
+    let items = source_items();
+    assert!(items.len() > 100, "scanner found {} items", items.len());
+    let mut report = String::new();
+    let mut open = 0_usize;
+    for i in &items {
+        let gaps = doc_gaps(&i.doc);
+        if !gaps.is_empty() {
+            open += 1;
+            writeln!(report, "{}: {} lacks {gaps:?}", i.file, i.decl).unwrap();
+        }
+    }
+    // Doc comments change only in a separate row, so the gaps found are pinned to the count
+    // that docs/sverif/report.md records. A new gap, or a fixed one, changes the count and
+    // fails here until the report line is updated.
+    let root = env!("CARGO_MANIFEST_DIR");
+    let md = std::fs::read_to_string(format!("{root}/docs/sverif/report.md")).unwrap();
+    let want = format!(
+        "Doc audit baseline: {open} of {} public items lack at least one contract line.",
+        items.len()
+    );
+    assert!(md.contains(&want), "report.md lacks `{want}`\n{report}");
+}
+
+#[test]
+fn doc_check_fails_when_one_line_is_removed() {
+    let full = "Unit: radians.\nRange: finite.\nExample: see tests.\nCitation: none.\nEvaluated in f32 and f64.\n";
+    assert_eq!(doc_gaps(full), Vec::<&str>::new());
+    let want = ["units", "range", "example", "citation status", "f32 policy"];
+    for (n, name) in want.iter().enumerate() {
+        let kept: Vec<&str> = full
+            .lines()
+            .enumerate()
+            .filter(|(k, _)| *k != n)
+            .map(|(_, l)| l)
+            .collect();
+        let cut = kept.join("\n");
+        assert_eq!(doc_gaps(&cut), vec![*name], "removing line {n}");
+    }
 }

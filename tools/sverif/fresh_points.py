@@ -1,11 +1,11 @@
-"""Generate fresh numpy/math checks; mark unavailable high-precision routes explicitly."""
+"""Generate fresh independent mpmath O and numpy/math X checks."""
 from __future__ import annotations
 
 import argparse
 import importlib
-import importlib.metadata
 import math
 import pathlib
+import platform
 import sys
 from datetime import UTC, datetime
 
@@ -148,18 +148,64 @@ def main() -> None:
         parser.error("PROVENANCE permits package documentation, not upstream source code")
     generate()
 def generate() -> None:
-    """Import authorized oracle modules, then write fallback points when unavailable."""
-    modules = ["formulas", "gen_curved_ramp", "gen_finite_overhang", "gen_fixtures",
-               "gen_grid_volume", "gen_polygon_holes", "gen_roof_corner", "gen_spiral_stair",
-               "mirror"]
-    missing = []
-    for module in modules:
-        try:
-            importlib.import_module(module)
-        except ModuleNotFoundError as error:
-            missing.append(str(error))
-    version = "unavailable" if missing else importlib.metadata.version("mpmath")
-    write_points(missing, version)
+    """Require the authorized oracle modules; never emit missing O values."""
+    modules = {name: importlib.import_module(name) for name in (
+        "mpmath", "scipy", "formulas", "gen_finite_overhang", "gen_grid_volume",
+        "gen_polygon_holes", "gen_roof_corner", "gen_spiral_stair",
+    )}
+    with modules["mpmath"].workdps(60):
+        write_points(modules)
+
+def oracle(name: str, args: list[float], modules: dict) -> list:
+    """Evaluate O at exact target-rounded inputs, independently of Rust and X."""
+    mp, formulas = modules["mpmath"], modules["formulas"]
+    a = list(map(mp.mpf, args))
+    aliases = {
+        "prismoidal_volume": "prismoidal", "average_end_area_volume": "average_end",
+        "frustum_volume": "frustum", "cone_frustum_volume": "cone_frustum",
+        "spherical_cap_volume": "cap", "roof_surface_area": "roof_area",
+        "gable_end_area": "gable", "overhang_shade": "overhang", "fin_shade": "fin",
+        "arc_from_chord_rise": "arc_chord_rise", "arc_from_radius_angle": "arc_radius_angle",
+    }
+    if name in ("stair_check", "ramp_check"):
+        return getattr(formulas, name)(a)
+    if name in ("polygon_props", "polygon_volume_under_plane"):
+        start = 3 if name == "polygon_volume_under_plane" else 0
+        points = list(zip(a[start::2], a[start+1::2], strict=True))
+        return ([formulas.plane_volume(points, *a[:3])] if start else formulas.polygon(points))
+    if name == "polygon_with_holes_props":
+        rings = [list(zip(a[i:i+8:2], a[i+1:i+8:2], strict=True))
+                 for i in range(0, len(a), 8)]
+        return modules["gen_polygon_holes"].evaluate(rings, mp.mpf, local=False)
+    if name in ("grid_volume", "truncated_prism_volume", "hip_valley_at_corner",
+                "spiral_stair_layout", "finite_overhang_shade"):
+        return extension_oracle(name, args, modules)
+    if name in ("resultant_slope", "curved_ramp_slopes"):
+        return extension_oracle(name, args, modules)
+    result = getattr(formulas, aliases.get(name, name))(*a)
+    return result if isinstance(result, list) else [result]
+
+def extension_oracle(name: str, args: list[float], modules: dict) -> list:
+    """Dispatch extension modules and the two elementary curved-ramp formulas."""
+    mp = modules["mpmath"]
+    a = list(map(mp.mpf, args))
+    if name == "grid_volume":
+        return [modules["gen_grid_volume"].grid_o(int(args[0]), *a[1:4], a[4:])]
+    if name == "truncated_prism_volume":
+        return [modules["gen_grid_volume"].prism_o(a[:6], a[6:])]
+    dispatch = {
+        "hip_valley_at_corner": lambda: modules["gen_roof_corner"].oracle(args)[0],
+        "spiral_stair_layout": lambda: modules["gen_spiral_stair"].oracle(args),
+        "finite_overhang_shade": lambda: [modules["gen_finite_overhang"].oracle(args)],
+    }
+    if name in dispatch:
+        return dispatch[name]()
+    if name == "resultant_slope":
+        return [mp.hypot(*a)]
+    rise, turn, radius, width = a
+    return [rise / ((radius - width / 2) * turn), rise / (radius * turn),
+            rise / ((radius + width / 2) * turn), mp.hypot(radius * turn, rise)]
+
 def collect() -> tuple:
     """Collect committed input tuples and modest seed inputs."""
     files = [*ROOT.glob("tests/fixtures/*.tsv"), *ROOT.glob("tests/data/*.tsv")]
@@ -177,14 +223,18 @@ def collect() -> tuple:
             if fields[5] == "-" and all(math.isfinite(v) and abs(v) < 1e6 for v in values):
                 seeds.setdefault(name, values)
     return seeds, old
-def write_points(missing: list[str], version: str) -> None:
-    """Write independent fallback references for target-rounded draws."""
+def write_points(modules: dict) -> None:
+    """Write independent O and X references for target-rounded draws."""
+    mp = modules["mpmath"]
     seeds, old = collect()
     today = datetime.now(UTC).date()
     width = max(map(len, seeds.values()))
     rows = [
-        f"# generator: tools/sverif/fresh_points.py {today} mpmath {version} upstream none",
-        f"# numpy {np.__version__}; O unavailable; independent math/numpy X; k=16.",
+        f"# generator: tools/sverif/fresh_points.py {today} mpmath {mp.__version__} upstream none",
+        (f"# Python {platform.python_version()}; numpy {np.__version__}; "
+         f"scipy {modules['scipy'].__version__}; precision 60 digits; "
+        "O: |y-o|<=k*eps*scale; X: |y-x|<=k*eps*scale+x_roundoff; "
+        "scale=abs(o) or 1; k=16; x_roundoff=max(arc cancellation,abs(x-o))."),
         "type\tfunction\targs\tindex\to\tx\tk\tscale\tx_roundoff\t"
         + "\t".join(f"input{i}" for i in range(width)),
     ]
@@ -201,15 +251,17 @@ def write_points(missing: list[str], version: str) -> None:
                 assert (name, tuple(args)) not in old[kind], name
                 old[kind].add((name, tuple(args)))
                 values = reference(name, args)
-                for index, value in enumerate(values):
+                os = oracle(name, args, modules)
+                for index, (value, o) in enumerate(zip(values, os, strict=True)):
                     rounding = (4*np.finfo(float).eps*values[0]**2*abs(values[1])
                                 if name.startswith("arc_") and index == 5 else 0)
-                    row = [kind, name, ",".join(map(repr, args)), index, "-",
-                           format(value, ".17g"), 16, abs(value) or 1, rounding]
+                    rounding = max(rounding, float(abs(mp.mpf(value) - o)))
+                    row = [kind, name, ",".join(map(repr, args)), index, mp.nstr(o, 60),
+                           format(value, ".17g"), 16, float(abs(o)) or 1, rounding]
                     rows.append("\t".join(map(str, [*row, *args, *["-"]*(width-len(args))])))
     target = ROOT / "tests/sverif/generated/fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(rows) + "\n")
-    print(f"Wrote {len(rows) - 3} component checks; SKIPPED O: {sorted(set(missing))}")
+    print(f"Wrote {len(rows) - 3} component checks with O and X")
 if __name__ == "__main__":
     main()

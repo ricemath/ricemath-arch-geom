@@ -10,7 +10,7 @@ Base: `21db4ac9046b00e27065c2d3ff5749ac4af4de16`. Date: 2026-12-06. Grade **B**,
 | D1.17 | yes | PLAN scope/later list reconciled with public modules; no solar position, prescribed limits, offsets or clipping API. |
 | D1.18 | SKIPPED | F1: no authorized upstream function inventory or source text supplied. |
 | D1.19 | yes | Cargo.toml: libm only, publish=false; src/lib.rs: no_std/forbid unsafe; std/no_std and thumb builds passed in gate. |
-| D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14 | SKIPPED | F1: fresh O unavailable (mpmath); existing O fixtures pass. Fresh X covers all 32 functions; no fresh high-precision claim. |
+| D2.1, D2.2, D2.3, D2.4, D2.5, D2.6, D2.7, D2.8, D2.9, D2.10, D2.11, D2.12, D2.13, D2.14 | yes | Fresh O follow-up: 510 component rows across 32 functions and both types have 60-digit mpmath O values. `fresh_routes_o_and_x_both_types` checks every component against its O bound and X bound. |
 | D3.1, D3.2, D3.3, D3.4, D3.5, D3.6, D3.7, D3.8, D3.9, D3.10, D3.11, D3.12, D3.13, D3.14, D3.15, D3.16, D3.17, D3.18, D3.19, D3.20, D3.21, D3.22 | SKIPPED | F1: fixture error/overflow cases and properties pass, but full adjacent-representable/all-input replacement matrix was not established. New signed-zero/error tests pass. |
 | D4.1, D4.2, D4.3, D4.4, D4.5, D4.6, D4.7, D4.8, D4.9, D4.10, D4.11, D4.12, D4.13, D4.14, D4.15 | SKIPPED | F1: existing module property tests pass; exhaustive both-type transformation coverage for every conjunct has not been established. |
 | D5.1, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.14, D5.15, D5.16, D5.17, D5.18, D5.19, D5.20, D5.21, D5.22, D5.23, D5.24, D5.25, D5.26, D5.27, D5.28, D5.29, D5.30, D5.31, D5.32, D5.33, D5.34, D5.35, D5.36, D5.37, D5.38, D5.39 | SKIPPED | F1: base binding replays pass where run; C primary replay and cgo table contain the original 24 functions, not the eight extension functions. Missing API work excluded per owner; extension/error-path audit incomplete. |
@@ -84,3 +84,36 @@ masking the original f32 gap. Production code and generated fixtures are unchang
 Focused validation: `cargo test --offline --locked -j 2 --test sverif --test
 polygon_holes`: 12 + 7 passed, no ignored tests; measured test-binary times 0.48 s
 and 0.01 s. Full-gate result is recorded below after completion.
+
+## Fresh O follow-up
+
+`tools/sverif/fresh_points.py` now requires mpmath and calls the existing `tools/oracle`
+functions for O. The two curved-ramp forms, whose original generator exposes no oracle
+helper, are evaluated directly in mpmath. All O calculations run at 60 digits with exact
+values of the target-rounded inputs; no Rust code or X evaluator supplies O. The TSV
+records Python, mpmath, numpy and scipy versions and has numeric O values on all 510
+rows (255 per type), with three fresh input tuples for each of the 32 functions.
+
+Given the generated TSV, when `tests/sverif.rs::fresh_routes_o_and_x_both_types` replays
+both types, then each O must parse as a finite number and each Rust result must satisfy
+`abs(y-o) <= k*eps*scale`, with exact equality for counts and flags. X retains its own
+roundoff allowance; that allowance is never added to the O bound. Given each fresh O,
+when `perturbed_o_oracles_fail_the_fresh_replay_assertion` changes it beyond the bound
+(or by a fractional count/flag), then the same replay assertion fails. The focused suite
+passes 11 tests, with no ignored tests, in 0.06 s. This resolves the missing fresh O
+values in F1; the other open findings and skipped checks retain their recorded scope.
+
+Validation for this follow-up: offline regeneration is byte-identical. The full
+`nice -n 10 tools/gate.sh` run passed formatting, Clippy, fixture/spec checks,
+Rust std/no_std tests, cross builds, and the C, Go, WebAssembly, Python, Perl and
+Excel checks, plus XLL compilation and static analysis. The retry used writable
+checkout-local `XDG_CACHE_HOME`, `GOLANGCI_LINT_CACHE` and `XDG_RUNTIME_DIR` after
+the default staticcheck cache was read-only. It exits 1 at the Wine XLL harness:
+`wineserver: mkdir /run/user/1000/wine/server-802-1703f35: Read-only file system`.
+Runtime and temporary-directory overrides did not resolve that environment issue;
+`GATE GREEN` was not reached. The gate script and its checks are unchanged.
+The remaining MATLAB wrapper checks, lint/metrics, MEX build and Octave replay
+were run separately and exited 0: 2034 rows, 0 differences. Only the Wine XLL
+runtime check remains unverified in this environment.
+
+Doc audit baseline: 142 of 143 public items lack at least one contract line. The test `every_public_item_states_the_documentation_contract` in tests/sverif.rs pins this count; D6.1-D6.5 and D7.2 stay `no` until a separate doc row closes the gaps and lowers it.
