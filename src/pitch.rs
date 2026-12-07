@@ -42,6 +42,8 @@ use crate::float::Float;
 ///
 /// - [`pitch_from_angle`]: the inverse: angle to pitch.
 /// - [`slope_factor`]: the length per unit of run.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
     check_nonnegative("rise", rise)?;
     check_positive("run", run)?;
@@ -74,6 +76,8 @@ pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
 ///
 /// - [`pitch_angle`]: the inverse: rise and run to angle.
 /// - [`slope_factor`]: the slope factor of a pitch.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
     check_finite("angle", angle)?;
     if angle < T::ZERO || angle >= T::FRAC_PI_2 {
@@ -111,6 +115,8 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// - [`rafter_length`]: run times the slope factor.
 /// - [`pitch_from_angle`]: angle to pitch.
 /// - [`roof_surface_area`](crate::roof_surface_area): the same factor on an area.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
     check_nonnegative("pitch", pitch)?;
     finite(T::ONE.hypot(pitch))
@@ -144,6 +150,9 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
 ///
 /// - [`slope_factor`]: the factor without the run.
 /// - [`hip_valley`](crate::hip_valley): hip and valley rafters.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
     check_positive("run", run)?;
     check_nonnegative("pitch", pitch)?;

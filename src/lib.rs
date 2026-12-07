@@ -63,14 +63,54 @@
 mod error;
 mod float;
 
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod pitch;
 
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod arc;
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod polygon;
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod ramp;
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod roof;
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod shade;
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod stair;
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub mod volume;
 
 pub use error::Error;
@@ -89,6 +129,11 @@ pub use volume::{
 };
 
 /// The crate version, from `Cargo.toml`.
+/// Units: lengths in the caller's unit, angles in radians, ratios dimensionless.
+/// Range: finite values; the checks of the function reject any other input.
+/// Example: a worked call is in the tests of this crate (`tests/`).
+/// Citation status: none cited; no source text was read (read: none).
+/// Evaluation policy: computed in the caller's type, `f32` or `f64`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
