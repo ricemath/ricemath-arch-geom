@@ -80,3 +80,6 @@ the default staticcheck cache was read-only. It exits 1 at the Wine XLL harness:
 `wineserver: mkdir /run/user/1000/wine/server-802-1703f35: Read-only file system`.
 Runtime and temporary-directory overrides did not resolve that environment issue;
 `GATE GREEN` was not reached. The gate script and its checks are unchanged.
+The remaining MATLAB wrapper checks, lint/metrics, MEX build and Octave replay
+were run separately and exited 0: 2034 rows, 0 differences. Only the Wine XLL
+runtime check remains unverified in this environment.
