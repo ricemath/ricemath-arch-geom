@@ -437,3 +437,894 @@ lint standard v1: self-test ok (6 planted faults found)
 
 == C lint v1
     Finished `release` profile [optimized] target(s) in 0.09s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109865-1d432de9a070429f8cdeca54d9dfd904/demand-f4646be4030f4813b9dccd3b09eb1e3f-20261208-144108/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-109865-1d432de9a070429f8cdeca54d9dfd904/demand-f4646be4030f4813b9dccd3b09eb1e3f-20261208-144108/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (target/debug/build/ricemath-arch-geom/903c25e07e2bec64/out/ricemath_arch_geom-903c25e07e2bec64)
+
+running 13 tests
+test error::tests::checks ... ok
+test arc::tests::series_agrees_at_one ... ok
+test error::tests::errors_display ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::arc_tangents_ceil_and_tau ... ok
+test float::tests::counts ... ok
+test float::tests::counts_preserve_each_binary_boundary ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow_boundary ... ok
+test pitch::tests::angle_and_pitch_are_inverse ... ok
+test pitch::tests::inputs_are_checked ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_rounds_adjacent_values_and_ties_to_even ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arc.rs (target/debug/build/ricemath-arch-geom/85c3b46de30fbaae/out/arc-85c3b46de30fbaae)
+
+running 5 tests
+test chord_and_rise_round_trip ... ok
+test invalid_inputs_name_the_argument ... ok
+test semicircle_angle_and_area ... ok
+test chord_rise_rows_f64_and_f32 ... ok
+test radius_angle_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/curved_ramp.rs (target/debug/build/ricemath-arch-geom/0572b185b1790866/out/curved_ramp-0572b185b1790866)
+
+running 2 tests
+test curved_slope_and_resultant_properties_and_errors ... ok
+test curved_ramp_rows_and_seed_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-arch-geom/9894f45b9ffbe551/out/doc_examples-9894f45b9ffbe551)
+
+running 16 tests
+test guide_circular_arc_radius_from_chord_and_rise_block_1 ... ok
+test guide_hip_and_valley_length_and_roof_area_block_1 ... ok
+test guide_polygon_area_block_1 ... ok
+test guide_polygon_area_block_2 ... ok
+test guide_ramp_layout_block_1 ... ok
+test guide_index_covers_readme_task_groups ... ok
+test guide_ramp_layout_block_2 ... ok
+test guide_roof_pitch_block_1 ... ok
+test guide_roof_pitch_block_2 ... ok
+test guide_stair_layout_block_1 ... ok
+test guide_sun_shadow_angles_overhang_and_fin_shading_block_1 ... ok
+test guide_volume_of_prismoid_frustum_and_spherical_cap_block_1 ... ok
+test readme_compute_roof_pitch_angle_and_rafter_length ... ok
+test guide_stair_layout_block_2 ... ok
+test readme_handle_errors_f32_f64_and_no_std ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/finite_overhang.rs (target/debug/build/ricemath-arch-geom/0705ede9c186c70c/out/finite_overhang-0705ede9c186c70c)
+
+running 1 test
+test finite_overhang_rows_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-arch-geom/233d85a2d25c5468/out/fn_docs-233d85a2d25c5468)
+
+running 2 tests
+test documented_ramp_check_method_matches_fixture_rows ... ok
+test public_function_docs_and_rejection_cases_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/grid_volume.rs (target/debug/build/ricemath-arch-geom/74ad894a13e9917e/out/grid_volume-74ad894a13e9917e)
+
+running 5 tests
+test constant_height_is_a_slab ... ok
+test planar_cell_is_two_prisms ... ok
+test datum_shift ... ok
+test plane_is_exact ... ok
+test grid_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-arch-geom/062379b109121a31/out/lint_standard-062379b109121a31)
+
+running 3 tests
+test float_conversions_need_no_lint_exceptions ... ok
+test lint_changes_preserve_fixture_replay ... ok
+test lint_standard_and_direct_and_conditional_rejection_cases_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+     Running tests/mutants_1_shade_stair.rs (target/debug/build/ricemath-arch-geom/c2180bb96507b8fc/out/mutants_1_shade_stair-c2180bb96507b8fc)
+
+running 7 tests
+test azimuth_limits_are_inclusive ... ok
+test horizontal_angle_wraps_to_half_open_interval ... ok
+test equal_stair_limits_are_accepted ... ok
+test facing_needs_sun_above_horizon ... ok
+test negative_zero_fraction_is_clamped_to_positive_zero ... ok
+test wall_azimuth_limits_are_inclusive ... ok
+test altitude_limits_are_inclusive ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_shade_polygon.rs (target/debug/build/ricemath-arch-geom/ddbce5e4bb249e6b/out/mutants_2_shade_polygon-ddbce5e4bb249e6b)
+
+running 6 tests
+test clockwise_outer_ring_gives_negative_signed_area ... ok
+test counterclockwise_outer_ring_gives_positive_signed_area ... ok
+test facing_is_false_when_sun_is_on_the_wall_plane_or_behind ... ok
+test finite_overhang_full_shade_is_exactly_one ... ok
+test finite_overhang_uses_extension_on_the_side_of_the_sun ... ok
+test half_turn_difference_keeps_horizontal_angle_at_pi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_float_shade.rs (target/debug/build/ricemath-arch-geom/10cb0d24f23b244f/out/mutants_3_float_shade-10cb0d24f23b244f)
+
+running 5 tests
+test half_turn_corrections_preserve_endpoint_bits ... ok
+test nearest_grazing_angles_straddle_the_wall_plane ... ok
+test normal_ray_and_exact_saturation_ignore_side_extensions ... ok
+test zero_cross_sum_is_rejected_before_signed_area_selection ... ok
+test shadow_fixture_routes_cover_both_float_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_4_float_shade.rs (target/debug/build/ricemath-arch-geom/ae8d372836239f9e/out/mutants_4_float_shade-ae8d372836239f9e)
+
+running 4 tests
+test clamp_at_one_gives_the_bits_of_one ... ok
+test counts_keep_the_hidden_bit_at_binade_edges ... ok
+test negative_narrowing_sets_only_the_sign_bit ... ok
+test nan_narrowing_keeps_sign_payload_and_quiet_bit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_shade.rs (target/debug/build/ricemath-arch-geom/182d8a88973d4421/out/mutants_5_float_shade-182d8a88973d4421)
+
+running 2 tests
+test signed_zero_horizontal_angle_takes_the_early_branch ... ok
+test cosine_near_a_quarter_turn_is_never_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_float_shade.rs (target/debug/build/ricemath-arch-geom/57ec6d08906066d9/out/mutants_6_float_shade-57ec6d08906066d9)
+
+running 5 tests
+test f32_midpoints_round_to_even_in_both_arms ... ok
+test counts_at_powers_of_two_are_exact ... ok
+test f32_nan_keeps_sign_and_stays_nan ... ok
+test zero_area_outer_with_hole_is_an_error ... ok
+test f32_round_trip_keeps_sign_and_hidden_bit_cases ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pitch.rs (target/debug/build/ricemath-arch-geom/b0e5c32bf13777b9/out/pitch-b0e5c32bf13777b9)
+
+running 3 tests
+test angle_and_pitch_round_trip ... ok
+test rafter_is_run_times_slope_factor ... ok
+test pitch_rows_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/polygon.rs (target/debug/build/ricemath-arch-geom/9dd27fee4fef51f8/out/polygon-9dd27fee4fef51f8)
+
+running 6 tests
+test bad_inputs_are_invalid ... ok
+test flat_plane_volume_is_area_times_height ... ok
+test reversed_order_flips_only_the_signed_area ... ok
+test scale_by_three_multiplies_the_area_by_nine ... ok
+test shift_moves_the_centroid_only ... ok
+test polygon_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/polygon_holes.rs (target/debug/build/ricemath-arch-geom/35a55383f4f68c50/out/polygon_holes-35a55383f4f68c50)
+
+running 7 tests
+test area_shift_order_and_orientation_properties ... ok
+test perturbed_outputs_leave_the_row_bound ... ok
+test generated_rows_f64_and_f32 ... ok
+test perturbed_fields_fail_the_polygon_replay_assertion ... ok
+test perturbed_x_outputs_fail_the_polygon_replay_assertion ... ok
+test off_by_one_row_counts_fail_polygon_replay ... ok
+test no_holes_matches_polygon_props ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/ramp.rs (target/debug/build/ricemath-arch-geom/8caf13bf967c3e23/out/ramp-8caf13bf967c3e23)
+
+running 6 tests
+test check_compares_the_slope_and_the_rise ... ok
+test check_rejects_bad_inputs ... ok
+test layout_rejects_bad_inputs ... ok
+test total_length_with_no_landing_is_the_rise_over_the_slope ... ok
+test runs_rebuild_the_rise_and_the_slope_is_the_hypotenuse ... ok
+test ramp_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-arch-geom/c12e89390fe43498/out/readme_for_users-c12e89390fe43498)
+
+running 5 tests
+test readme_has_an_introduction_before_install ... ok
+test readme_headings_are_in_order ... ok
+test readme_has_one_header_per_language ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_starts_with_the_crate_name ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-arch-geom/92b5f43084f6d932/out/replay_guard-92b5f43084f6d932)
+
+running 3 tests
+test moved_value_fails ... ok
+test oracle_values_pass ... ok
+test wrong_or_missing_error_fails ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/roof.rs (target/debug/build/ricemath-arch-geom/5b7a9f11cb155007/out/roof-5b7a9f11cb155007)
+
+running 5 tests
+test equal_pitches_bisect_the_corner ... ok
+test input_errors ... ok
+test roof_area_is_plan_times_slope_factor ... ok
+test swapped_pitches_mirror_the_plan_angle ... ok
+test roof_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/roof_corner.rs (target/debug/build/ricemath-arch-geom/57d0e368777c9e9a/out/roof_corner-57d0e368777c9e9a)
+
+running 1 test
+test corner_rows_existing_hip_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/shade.rs (target/debug/build/ricemath-arch-geom/aa9e231bf4047a6a/out/shade-aa9e231bf4047a6a)
+
+running 5 tests
+test fin_is_symmetric ... ok
+test horizontal_angle_wraps_a_full_turn ... ok
+test invalid_inputs_name_the_argument ... ok
+test overhang_projection_round_trip ... ok
+test shade_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/spiral_stair.rs (target/debug/build/ricemath-arch-geom/82606724c17608a5/out/spiral_stair-82606724c17608a5)
+
+running 1 test
+test spiral_rows_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/stair.rs (target/debug/build/ricemath-arch-geom/3b248783024a9913/out/stair-3b248783024a9913)
+
+running 5 tests
+test invalid_inputs_name_the_argument ... ok
+test layout_preserves_total_rise ... ok
+test limits_are_inclusive_and_flags_are_combined ... ok
+test layout_rows_f64_and_f32 ... ok
+test check_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-arch-geom/c733a05a1802d4e7/out/sverif-c733a05a1802d4e7)
+
+running 19 tests
+test boundary_errors_name_the_argument_both_types ... ok
+test d4_vertex_slices_reject_short_and_zero_area_both_types ... ok
+test doc_check_fails_when_one_line_is_removed ... ok
+test documented_scope_and_provenance_agree ... ok
+test fresh_points_are_present ... ok
+test every_public_item_states_the_documentation_contract ... ok
+test fresh_routes_o_and_x_both_types ... ok
+test fresh_inputs_are_distinct_per_function_both_types ... ok
+test original_pitch_routes_remain_green ... ok
+test perturbed_discrete_and_bounded_rows_are_rejected ... ok
+test signed_zero_and_error_variants ... ok
+test d5_flags_and_counts_are_exact_in_every_item_both_types ... ok
+test spiral_stair_replay_covers_every_field_both_types ... ok
+test perturbed_oracles_fail_the_fresh_replay_assertion ... ok
+test perturbed_o_oracles_fail_the_fresh_replay_assertion ... ok
+test fresh_inputs_are_not_in_any_fixture_both_types ... ok
+test common_replay_rejects_flipped_and_fractional_flags ... ok
+test d3_every_argument_rejects_non_finite_in_order_both_types ... ok
+test common_replay_rejects_inexact_counts ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-arch-geom/85856028b1dbe881/out/validation_report-85856028b1dbe881)
+
+running 1 test
+test validation_report_matches_committed_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/volume.rs (target/debug/build/ricemath-arch-geom/baa92325da0fd998/out/volume-baa92325da0fd998)
+
+running 5 tests
+test equal_areas_are_a_prism ... ok
+test hemisphere_is_half_the_sphere ... ok
+test input_errors ... ok
+test zero_end_area_is_a_pyramid ... ok
+test volume_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-arch-geom-capi/ea8386a89261e010/out/ricemath_arch_geom_capi-ea8386a89261e010)
+
+running 29 tests
+test tests::arc_from_chord_rise ... ok
+test tests::arc_from_radius_angle ... ok
+test tests::average_end_area_volume ... ok
+test tests::caller_details_f32 ... ok
+test tests::cone_frustum_volume ... ok
+test tests::caller_details_f64 ... ok
+test tests::detail_layout ... ok
+test tests::errors_preserve_outputs ... ok
+test tests::fixed_queries ... ok
+test tests::fault_text ... ok
+test tests::frustum_volume ... ok
+test tests::gable_end_area ... ok
+test tests::hip_valley ... ok
+test tests::layout ... ok
+test tests::pitch_angle ... ok
+test tests::panic_detail ... ok
+test tests::independent_threads ... ok
+test tests::rafter_length ... ok
+test tests::pitch_from_angle ... ok
+test tests::prismoidal_volume ... ok
+test tests::remaining_f32::parity ... ok
+test tests::remaining_f64::errors ... ok
+test tests::remaining_layouts ... ok
+test tests::roof_surface_area ... ok
+test tests::remaining_f32::errors ... ok
+test tests::slope_factor ... ok
+test tests::remaining_f64::parity ... ok
+test tests::spherical_cap_volume ... ok
+test tests::stateless_codes_and_null_order ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-arch-geom-capi/f281404845c0e8c3/out/replay-f281404845c0e8c3)
+
+running 6 tests
+test replay_rejects_wrong_error_kind_and_input_both_types ... ok
+test appended_binding_error_kinds_both_types ... ok
+test original_binding_not_finite_both_types ... ok
+test fresh_binding_fields_both_types ... ok
+test threads ... ok
+test replay ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-arch-geom-wasm/bbc8ccec1f701497/out/ricemath_arch_geom_wasm-bbc8ccec1f701497)
+
+running 36 tests
+test tests::arc_from_radius_angle ... ok
+test tests::arc_from_chord_rise ... ok
+test tests::average_end_area_volume ... ok
+test tests::cone_frustum_volume ... ok
+test tests::curved_ramp_slopes ... ok
+test tests::core_errors_have_c_details ... ok
+test tests::bad_call_clears_output ... ok
+test tests::fin_shade ... ok
+test tests::finite_overhang_shade ... ok
+test tests::frustum_volume ... ok
+test tests::gable_end_area ... ok
+test tests::c_exports_and_appended_names ... ok
+test tests::framing_and_buffer_lifecycle ... ok
+test tests::grid_volume ... ok
+test tests::hip_valley ... ok
+test tests::hip_valley_at_corner ... ok
+test tests::overhang_projection ... ok
+test tests::overhang_shade ... ok
+test tests::pitch_angle ... ok
+test tests::pitch_from_angle ... ok
+test tests::polygon_props ... ok
+test tests::polygon_volume_under_plane ... ok
+test tests::prismoidal_volume ... ok
+test tests::rafter_length ... ok
+test tests::polygon_with_holes_props ... ok
+test tests::ramp_check ... ok
+test tests::ramp_layout ... ok
+test tests::resultant_slope ... ok
+test tests::roof_surface_area ... ok
+test tests::shadow_angles ... ok
+test tests::slope_factor ... ok
+test tests::spherical_cap_volume ... ok
+test tests::spiral_stair_layout ... ok
+test tests::stair_check ... ok
+test tests::stair_layout ... ok
+test tests::truncated_prism_volume ... ok
+
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_arch_geom
+
+running 37 tests
+test src/float.rs - float::Float (line 26) ... ok
+test src/arc.rs - arc::arc_from_chord_rise (line 101) ... ok
+test src/arc.rs - arc::arc_from_radius_angle (line 144) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/lib.rs - (line 48) ... ok
+test src/polygon.rs - polygon::polygon_props (line 142) ... ok
+test src/polygon.rs - polygon::polygon_volume_under_plane (line 199) ... ok
+test src/pitch.rs - pitch::rafter_length (line 142) ... ok
+test src/polygon.rs - polygon::polygon_with_holes_props (line 253) ... ok
+test src/ramp.rs - ramp::RampCheck::all_ok (line 162) ... ok
+test src/ramp.rs - ramp::ramp_layout (line 207) ... ok
+test src/ramp.rs - ramp::curved_ramp_slopes (line 89) ... ok
+test src/ramp.rs - ramp::resultant_slope (line 136) ... ok
+test src/roof.rs - roof::gable_end_area (line 249) ... ok
+test src/ramp.rs - ramp::ramp_check (line 272) ... ok
+test src/pitch.rs - pitch::pitch_from_angle (line 69) ... ok
+test src/roof.rs - roof::hip_valley (line 89) ... ok
+test src/roof.rs - roof::hip_valley_at_corner (line 147) ... ok
+test src/roof.rs - roof::roof_surface_area (line 210) ... ok
+test src/pitch.rs - pitch::slope_factor (line 106) ... ok
+test src/shade.rs - shade::fin_shade (line 226) ... ok
+test src/shade.rs - shade::finite_overhang_shade (line 294) ... ok
+test src/shade.rs - shade::overhang_projection (line 173) ... ok
+test src/stair.rs - stair::stair_check (line 189) ... ok
+test src/stair.rs - stair::StairCheck::all_ok (line 87) ... ok
+test src/shade.rs - shade::shadow_angles (line 48) ... ok
+test src/stair.rs - stair::spiral_stair_layout (line 288) ... ok
+test src/shade.rs - shade::overhang_shade (line 122) ... ok
+test src/stair.rs - stair::stair_layout (line 126) ... ok
+test src/volume.rs - volume::average_end_area_volume (line 88) ... ok
+test src/volume.rs - volume::grid_volume (line 264) ... ok
+test src/volume.rs - volume::spherical_cap_volume (line 216) ... ok
+test src/volume.rs - volume::truncated_prism_volume (line 339) ... ok
+test src/volume.rs - volume::frustum_volume (line 131) ... ok
+test src/volume.rs - volume::cone_frustum_volume (line 172) ... ok
+test src/volume.rs - volume::prismoidal_volume (line 45) ... ok
+test src/pitch.rs - pitch::pitch_angle (line 34) ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.58s; merged doctests compilation took 0.56s
+   Doc-tests ricemath_arch_geom_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_arch_geom_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-arch-geom/37a2e9ff018b2bb5/out/ricemath_arch_geom-37a2e9ff018b2bb5)
+
+running 12 tests
+test arc::tests::series_agrees_at_one ... ok
+test error::tests::checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::counts ... ok
+test float::tests::arc_tangents_ceil_and_tau ... ok
+test float::tests::counts_preserve_each_binary_boundary ... ok
+test float::tests::libm_functions_are_used ... ok
+test pitch::tests::angle_and_pitch_are_inverse ... ok
+test pitch::tests::inputs_are_checked ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow_boundary ... ok
+test float::tests::narrowing_rounds_adjacent_values_and_ties_to_even ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arc.rs (target/debug/build/ricemath-arch-geom/01ec2bdf4efa0083/out/arc-01ec2bdf4efa0083)
+
+running 5 tests
+test chord_and_rise_round_trip ... ok
+test invalid_inputs_name_the_argument ... ok
+test semicircle_angle_and_area ... ok
+test chord_rise_rows_f64_and_f32 ... ok
+test radius_angle_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/curved_ramp.rs (target/debug/build/ricemath-arch-geom/5df0154ae50a26f3/out/curved_ramp-5df0154ae50a26f3)
+
+running 2 tests
+test curved_slope_and_resultant_properties_and_errors ... ok
+test curved_ramp_rows_and_seed_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-arch-geom/0a75802159e3d018/out/doc_examples-0a75802159e3d018)
+
+running 16 tests
+test guide_circular_arc_radius_from_chord_and_rise_block_1 ... ok
+test guide_hip_and_valley_length_and_roof_area_block_1 ... ok
+test guide_polygon_area_block_2 ... ok
+test guide_polygon_area_block_1 ... ok
+test guide_ramp_layout_block_1 ... ok
+test guide_index_covers_readme_task_groups ... ok
+test guide_ramp_layout_block_2 ... ok
+test guide_roof_pitch_block_1 ... ok
+test guide_roof_pitch_block_2 ... ok
+test guide_stair_layout_block_1 ... ok
+test guide_stair_layout_block_2 ... ok
+test guide_sun_shadow_angles_overhang_and_fin_shading_block_1 ... ok
+test guide_volume_of_prismoid_frustum_and_spherical_cap_block_1 ... ok
+test readme_compute_roof_pitch_angle_and_rafter_length ... ok
+test readme_handle_errors_f32_f64_and_no_std ... ok
+test readme_and_guide_links_resolve ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finite_overhang.rs (target/debug/build/ricemath-arch-geom/4a560aa51b6b5f7f/out/finite_overhang-4a560aa51b6b5f7f)
+
+running 1 test
+test finite_overhang_rows_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fn_docs.rs (target/debug/build/ricemath-arch-geom/fc28493071ac74c3/out/fn_docs-fc28493071ac74c3)
+
+running 2 tests
+test documented_ramp_check_method_matches_fixture_rows ... ok
+test public_function_docs_and_rejection_cases_pass ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/grid_volume.rs (target/debug/build/ricemath-arch-geom/1fff0a4e64aa9869/out/grid_volume-1fff0a4e64aa9869)
+
+running 5 tests
+test constant_height_is_a_slab ... ok
+test datum_shift ... ok
+test plane_is_exact ... ok
+test planar_cell_is_two_prisms ... ok
+test grid_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/lint_standard.rs (target/debug/build/ricemath-arch-geom/2fcd342f96529f30/out/lint_standard-2fcd342f96529f30)
+
+running 3 tests
+test float_conversions_need_no_lint_exceptions ... ok
+test lint_changes_preserve_fixture_replay ... ok
+test lint_standard_and_direct_and_conditional_rejection_cases_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.47s
+
+     Running tests/mutants_1_shade_stair.rs (target/debug/build/ricemath-arch-geom/8bf9d44b4120f758/out/mutants_1_shade_stair-8bf9d44b4120f758)
+
+running 7 tests
+test altitude_limits_are_inclusive ... ok
+test azimuth_limits_are_inclusive ... ok
+test facing_needs_sun_above_horizon ... ok
+test negative_zero_fraction_is_clamped_to_positive_zero ... ok
+test wall_azimuth_limits_are_inclusive ... ok
+test equal_stair_limits_are_accepted ... ok
+test horizontal_angle_wraps_to_half_open_interval ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_shade_polygon.rs (target/debug/build/ricemath-arch-geom/24d40febb3ca4d56/out/mutants_2_shade_polygon-24d40febb3ca4d56)
+
+running 6 tests
+test clockwise_outer_ring_gives_negative_signed_area ... ok
+test counterclockwise_outer_ring_gives_positive_signed_area ... ok
+test finite_overhang_full_shade_is_exactly_one ... ok
+test facing_is_false_when_sun_is_on_the_wall_plane_or_behind ... ok
+test finite_overhang_uses_extension_on_the_side_of_the_sun ... ok
+test half_turn_difference_keeps_horizontal_angle_at_pi ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_float_shade.rs (target/debug/build/ricemath-arch-geom/b307d359756b2b18/out/mutants_3_float_shade-b307d359756b2b18)
+
+running 5 tests
+test half_turn_corrections_preserve_endpoint_bits ... ok
+test normal_ray_and_exact_saturation_ignore_side_extensions ... ok
+test nearest_grazing_angles_straddle_the_wall_plane ... ok
+test zero_cross_sum_is_rejected_before_signed_area_selection ... ok
+test shadow_fixture_routes_cover_both_float_types ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_float_shade.rs (target/debug/build/ricemath-arch-geom/c0683eca62d118e9/out/mutants_4_float_shade-c0683eca62d118e9)
+
+running 4 tests
+test nan_narrowing_keeps_sign_payload_and_quiet_bit ... ok
+test negative_narrowing_sets_only_the_sign_bit ... ok
+test clamp_at_one_gives_the_bits_of_one ... ok
+test counts_keep_the_hidden_bit_at_binade_edges ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_float_shade.rs (target/debug/build/ricemath-arch-geom/e7304e6e3ecadb0f/out/mutants_5_float_shade-e7304e6e3ecadb0f)
+
+running 2 tests
+test signed_zero_horizontal_angle_takes_the_early_branch ... ok
+test cosine_near_a_quarter_turn_is_never_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_6_float_shade.rs (target/debug/build/ricemath-arch-geom/d0e0f5ef6c374041/out/mutants_6_float_shade-d0e0f5ef6c374041)
+
+running 5 tests
+test counts_at_powers_of_two_are_exact ... ok
+test f32_nan_keeps_sign_and_stays_nan ... ok
+test f32_midpoints_round_to_even_in_both_arms ... ok
+test zero_area_outer_with_hole_is_an_error ... ok
+test f32_round_trip_keeps_sign_and_hidden_bit_cases ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/pitch.rs (target/debug/build/ricemath-arch-geom/f147091eed357be4/out/pitch-f147091eed357be4)
+
+running 3 tests
+test angle_and_pitch_round_trip ... ok
+test rafter_is_run_times_slope_factor ... ok
+test pitch_rows_f64_and_f32 ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/polygon.rs (target/debug/build/ricemath-arch-geom/0adb53296b2eecb1/out/polygon-0adb53296b2eecb1)
+
+running 6 tests
+test bad_inputs_are_invalid ... ok
+test shift_moves_the_centroid_only ... ok
+test scale_by_three_multiplies_the_area_by_nine ... ok
+test flat_plane_volume_is_area_times_height ... ok
+test reversed_order_flips_only_the_signed_area ... ok
+test polygon_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/polygon_holes.rs (target/debug/build/ricemath-arch-geom/d6afb4578bbb603b/out/polygon_holes-d6afb4578bbb603b)
+
+running 7 tests
+test area_shift_order_and_orientation_properties ... ok
+test perturbed_outputs_leave_the_row_bound ... ok
+test generated_rows_f64_and_f32 ... ok
+test perturbed_fields_fail_the_polygon_replay_assertion ... ok
+test perturbed_x_outputs_fail_the_polygon_replay_assertion ... ok
+test no_holes_matches_polygon_props ... ok
+test off_by_one_row_counts_fail_polygon_replay ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ramp.rs (target/debug/build/ricemath-arch-geom/31839f66e92d08e2/out/ramp-31839f66e92d08e2)
+
+running 6 tests
+test check_compares_the_slope_and_the_rise ... ok
+test check_rejects_bad_inputs ... ok
+test runs_rebuild_the_rise_and_the_slope_is_the_hypotenuse ... ok
+test layout_rejects_bad_inputs ... ok
+test total_length_with_no_landing_is_the_rise_over_the_slope ... ok
+test ramp_rows_f64_and_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-arch-geom/e01a02a50e3d7f64/out/readme_for_users-e01a02a50e3d7f64)
+
+running 5 tests
+test readme_has_an_introduction_before_install ... ok
+test readme_has_no_repository_work_text ... ok
+test readme_has_one_header_per_language ... ok
+test readme_headings_are_in_order ... ok
+test readme_starts_with_the_crate_name ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-arch-geom/cba0e547f8408441/out/replay_guard-cba0e547f8408441)
+
+running 3 tests
+test moved_value_fails ... ok
+test wrong_or_missing_error_fails ... ok
+test oracle_values_pass ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/roof.rs (target/debug/build/ricemath-arch-geom/bcb54d5097f5fef1/out/roof-bcb54d5097f5fef1)
+
+running 5 tests
+test equal_pitches_bisect_the_corner ... ok
+test input_errors ... ok
+test swapped_pitches_mirror_the_plan_angle ... ok
+test roof_area_is_plan_times_slope_factor ... ok
+test roof_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/roof_corner.rs (target/debug/build/ricemath-arch-geom/dea51f202dc29824/out/roof_corner-dea51f202dc29824)
+
+running 1 test
+test corner_rows_existing_hip_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/shade.rs (target/debug/build/ricemath-arch-geom/02a108b3b1217a89/out/shade-02a108b3b1217a89)
+
+running 5 tests
+test fin_is_symmetric ... ok
+test horizontal_angle_wraps_a_full_turn ... ok
+test invalid_inputs_name_the_argument ... ok
+test overhang_projection_round_trip ... ok
+test shade_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/spiral_stair.rs (target/debug/build/ricemath-arch-geom/ef8e15a7f068bd8a/out/spiral_stair-ef8e15a7f068bd8a)
+
+running 1 test
+test spiral_rows_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/stair.rs (target/debug/build/ricemath-arch-geom/b2551ee6822ee344/out/stair-b2551ee6822ee344)
+
+running 5 tests
+test invalid_inputs_name_the_argument ... ok
+test limits_are_inclusive_and_flags_are_combined ... ok
+test layout_preserves_total_rise ... ok
+test layout_rows_f64_and_f32 ... ok
+test check_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-arch-geom/2be634770e5cf871/out/sverif-2be634770e5cf871)
+
+running 19 tests
+test boundary_errors_name_the_argument_both_types ... ok
+test d4_vertex_slices_reject_short_and_zero_area_both_types ... ok
+test doc_check_fails_when_one_line_is_removed ... ok
+test documented_scope_and_provenance_agree ... ok
+test fresh_points_are_present ... ok
+test every_public_item_states_the_documentation_contract ... ok
+test fresh_routes_o_and_x_both_types ... ok
+test fresh_inputs_are_distinct_per_function_both_types ... ok
+test perturbed_discrete_and_bounded_rows_are_rejected ... ok
+test original_pitch_routes_remain_green ... ok
+test signed_zero_and_error_variants ... ok
+test d5_flags_and_counts_are_exact_in_every_item_both_types ... ok
+test spiral_stair_replay_covers_every_field_both_types ... ok
+test perturbed_o_oracles_fail_the_fresh_replay_assertion ... ok
+test fresh_inputs_are_not_in_any_fixture_both_types ... ok
+test perturbed_oracles_fail_the_fresh_replay_assertion ... ok
+test common_replay_rejects_inexact_counts ... ok
+test common_replay_rejects_flipped_and_fractional_flags ... ok
+test d3_every_argument_rejects_non_finite_in_order_both_types ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-arch-geom/ab6301ebd8659c60/out/validation_report-ab6301ebd8659c60)
+
+running 1 test
+test validation_report_matches_committed_output ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/volume.rs (target/debug/build/ricemath-arch-geom/4ce276016839dfb5/out/volume-4ce276016839dfb5)
+
+running 5 tests
+test equal_areas_are_a_prism ... ok
+test input_errors ... ok
+test zero_end_area_is_a_pyramid ... ok
+test hemisphere_is_half_the_sphere ... ok
+test volume_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Doc-tests ricemath_arch_geom
+
+running 37 tests
+test src/arc.rs - arc::arc_from_chord_rise (line 101) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/arc.rs - arc::arc_from_radius_angle (line 144) ... ok
+test src/pitch.rs - pitch::pitch_angle (line 34) ... ok
+test src/lib.rs - (line 38) ... ok
+test src/lib.rs - (line 48) ... ok
+test src/polygon.rs - polygon::polygon_props (line 142) ... ok
+test src/pitch.rs - pitch::rafter_length (line 142) ... ok
+test src/pitch.rs - pitch::pitch_from_angle (line 69) ... ok
+test src/polygon.rs - polygon::polygon_volume_under_plane (line 199) ... ok
+test src/ramp.rs - ramp::RampCheck::all_ok (line 162) ... ok
+test src/pitch.rs - pitch::slope_factor (line 106) ... ok
+test src/polygon.rs - polygon::polygon_with_holes_props (line 253) ... ok
+test src/ramp.rs - ramp::resultant_slope (line 136) ... ok
+test src/roof.rs - roof::hip_valley_at_corner (line 147) ... ok
+test src/ramp.rs - ramp::curved_ramp_slopes (line 89) ... ok
+test src/ramp.rs - ramp::ramp_check (line 272) ... ok
+test src/shade.rs - shade::fin_shade (line 226) ... ok
+test src/shade.rs - shade::finite_overhang_shade (line 294) ... ok
+test src/roof.rs - roof::hip_valley (line 89) ... ok
+test src/ramp.rs - ramp::ramp_layout (line 207) ... ok
+test src/roof.rs - roof::gable_end_area (line 249) ... ok
+test src/shade.rs - shade::overhang_shade (line 122) ... ok
+test src/roof.rs - roof::roof_surface_area (line 210) ... ok
+test src/shade.rs - shade::shadow_angles (line 48) ... ok
+test src/stair.rs - stair::StairCheck::all_ok (line 87) ... ok
+test src/volume.rs - volume::cone_frustum_volume (line 172) ... ok
+test src/stair.rs - stair::spiral_stair_layout (line 288) ... ok
+test src/shade.rs - shade::overhang_projection (line 173) ... ok
+test src/stair.rs - stair::stair_check (line 189) ... ok
+test src/stair.rs - stair::stair_layout (line 126) ... ok
+test src/volume.rs - volume::grid_volume (line 264) ... ok
+test src/volume.rs - volume::frustum_volume (line 131) ... ok
+test src/volume.rs - volume::average_end_area_volume (line 88) ... ok
+test src/volume.rs - volume::prismoidal_volume (line 45) ... ok
+test src/volume.rs - volume::spherical_cap_volume (line 216) ... ok
+test src/volume.rs - volume::truncated_prism_volume (line 339) ... ok
+
+test result: ok. 37 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.62s; merged doctests compilation took 0.59s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-109865-1d432de9a070429f8cdeca54d9dfd904/demand-f4646be4030f4813b9dccd3b09eb1e3f-20261208-144108/work/target/doc/ricemath_arch_geom/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.05s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.03s
+
+== C library: header names equal the exported symbols
+
+== C library: header is valid C99 and C++11
+
+== C library: C99 smoke test
+346 checks
+
+== C library: C99 smoke test against the shared library
+346 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-arch-geom-rust/go	7.084s
+ok  	github.com/ricemath/ricemath-arch-geom-rust/go/cgo	1.307s
+?   	github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-arch-geom-rust/go	0.011s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-arch-geom-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkPitchAngleGo-88           	       1	      1926 ns/op
+BenchmarkPitchAngleCgo-88          	       1	     17939 ns/op
+BenchmarkPrismoidalVolumeGo-88     	       1	      2338 ns/op
+BenchmarkPrismoidalVolumeCgo-88    	       1	      7264 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-arch-geom-rust/go/cgo	0.061s
+?   	github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
