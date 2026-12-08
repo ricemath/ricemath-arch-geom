@@ -20,6 +20,7 @@ Wheels are built for these platforms:
 - Windows AMD64
 
 A wheel has no runtime dependency.
+Read the [install guide](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python-notes.md).
 To build from source, see the
 [install instructions](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python.md#install).
 
