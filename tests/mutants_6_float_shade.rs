@@ -47,7 +47,13 @@ fn f32_round_trip_keeps_sign_and_hidden_bit_cases() {
 #[test]
 fn f32_midpoints_round_to_even_in_both_arms() {
     // The exact midpoint of two neighbours rounds to the one with an even last bit.
-    for lower in [0x0000_0001_u32, 0x0000_0002, 0x007f_fffe, 0x3f80_0000, 0x3f80_0001] {
+    for lower in [
+        0x0000_0001_u32,
+        0x0000_0002,
+        0x007f_fffe,
+        0x3f80_0000,
+        0x3f80_0001,
+    ] {
         let a = f64::from(f32::from_bits(lower));
         let b = f64::from(f32::from_bits(lower + 1));
         let mid = (a + b) * 0.5;
@@ -59,7 +65,11 @@ fn f32_midpoints_round_to_even_in_both_arms() {
 
 #[test]
 fn f32_nan_keeps_sign_and_stays_nan() {
-    for bits in [0x7ff8_0000_0000_0000_u64, 0x7ff0_0000_0000_0001, 0x7fff_ffff_ffff_ffff] {
+    for bits in [
+        0x7ff8_0000_0000_0000_u64,
+        0x7ff0_0000_0000_0001,
+        0x7fff_ffff_ffff_ffff,
+    ] {
         for sign in [0_u64, 1 << 63] {
             let r = <f32 as Float>::from_f64(f64::from_bits(bits | sign));
             assert!(r.is_nan());
