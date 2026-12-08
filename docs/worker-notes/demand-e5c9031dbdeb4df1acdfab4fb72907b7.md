@@ -10,3 +10,4 @@ Wrote doc and half-turn tests; same 11 sites as docs/mutants/4-6, all equivalent
 - 2026-12-08T21:17:47Z launcher: no commit for 61 s; 535 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
 - 2026-12-08T21:18:49Z launcher: no commit for 61 s; 597 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
 - 2026-12-08T21:19:52Z launcher: no commit for 60 s; 660 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
+First mutants run cut off at 590 s with 9 MISSED, all in the doc; rerunning in background, then gate.
