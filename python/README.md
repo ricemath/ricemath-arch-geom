@@ -47,7 +47,9 @@ except ag.InvalidInputError as error:
 The example prints this output:
 
 ```text
-@OUTPUT@
+rafter: 13.4164
+risers: 15, riser: 7.20, total run: 154.0
+error: pitch: must be finite and not negative
 ```
 
 ## What you can calculate
