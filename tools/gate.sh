@@ -56,6 +56,9 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 }
 JS_WORKFLOW
 
+step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
+python3 -I tools/check_wheels_publish.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
