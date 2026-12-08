@@ -1444,3 +1444,117 @@ Result: PASS
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given JSDoc, when checked, then metadata has all 32 ids and registration matches
+ok 1 - Given JSDoc, when checked, then metadata has all 32 ids and registration matches
+  ---
+  duration_ms: 97.631428
+  type: 'test'
+  ...
+# Subtest: Given changed or missing JSDoc, when checked, then failure names the function
+ok 2 - Given changed or missing JSDoc, when checked, then failure names the function
+  ---
+  duration_ms: 245.382073
+  type: 'test'
+  ...
+# Subtest: Given an invalid manifest, when checked, then namespace, resources and XML fail
+ok 3 - Given an invalid manifest, when checked, then namespace, resources and XML fail
+  ---
+  duration_ms: 375.657817
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then every runtime artifact is present
+ok 4 - Given tsc, when built, then every runtime artifact is present
+  ---
+  duration_ms: 1688.200581
+  type: 'test'
+  ...
+# Subtest: Given Office and wasm, when ready, then all functions associate and use Excel errors
+ok 5 - Given Office and wasm, when ready, then all functions associate and use Excel errors
+  ---
+  duration_ms: 65.514827
+  type: 'test'
+  ...
+# Subtest: engine() before setEngine throws
+ok 6 - engine() before setEngine throws
+  ---
+  duration_ms: 3.072195
+  type: 'test'
+  ...
+# Subtest: the functions of the pitch row equal the wrapper bit for bit
+ok 7 - the functions of the pitch row equal the wrapper bit for bit
+  ---
+  duration_ms: 22.144646
+  type: 'test'
+  ...
+# Subtest: an invalid input throws \#NUM! naming the input
+ok 8 - an invalid input throws \#NUM! naming the input
+  ---
+  duration_ms: 1.68619
+  type: 'test'
+  ...
+# Subtest: other exceptions pass through call unchanged
+ok 9 - other exceptions pass through call unchanged
+  ---
+  duration_ms: 1.229281
+  type: 'test'
+  ...
+# Subtest: the example output equals the text block of docs/excel.md
+ok 10 - the example output equals the text block of docs/excel.md
+  ---
+  duration_ms: 202.929177
+  type: 'test'
+  ...
+# Subtest: the ts block of docs/excel.md equals the example source
+ok 11 - the ts block of docs/excel.md equals the example source
+  ---
+  duration_ms: 5.853481
+  type: 'test'
+  ...
+# Subtest: the document names every id of functions.json and has no TODO
+ok 12 - the document names every id of functions.json and has no TODO
+  ---
+  duration_ms: 4.506298
+  type: 'test'
+  ...
+# Subtest: absent bit fields and signed zero decode exactly
+ok 13 - absent bit fields and signed zero decode exactly
+  ---
+  duration_ms: 6.110149
+  type: 'test'
+  ...
+# Excel replay: 1031 f64 fixture rows with equal bits; 0 unbound rows
+# Subtest: every f64 member and fixture replays through Excel
+ok 14 - every f64 member and fixture replays through Excel
+  ---
+  duration_ms: 158.469896
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2728.404032
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-arch-geom v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109865-1d432de9a070429f8cdeca54d9dfd904/demand-f4646be4030f4813b9dccd3b09eb1e3f-20261208-144108/work)
+   Compiling ricemath-arch-geom-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-109865-1d432de9a070429f8cdeca54d9dfd904/demand-f4646be4030f4813b9dccd3b09eb1e3f-20261208-144108/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.29s
+XLL static library: 6 seconds
+
+== XLL: cross build with -Werror
