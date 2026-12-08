@@ -120,7 +120,8 @@ def test_workflow_builds_and_publishes_on_py_tags() -> None:
     """Given wheels.yml, when read, then maturin builds the platforms and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert "PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text
-    for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"):
+    runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022")
+    for runner in runners:
         assert f"os: {runner}," in text, runner
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert "secrets" not in code
