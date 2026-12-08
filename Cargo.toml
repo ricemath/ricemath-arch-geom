@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-arch-geom"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Architectural geometry: roof pitch, rafter length, stair and ramp layout, polygon area, frustum volume, sun shadow angles, arc radius from chord and rise. f32/f64, no_std."
