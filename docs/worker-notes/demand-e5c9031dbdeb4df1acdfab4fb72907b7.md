@@ -28,3 +28,4 @@ Full mutants run: 388 tested, 11 missed (exactly the 11 listed), 334 caught, 43 
 - 2026-12-08T21:35:04Z launcher: no commit for 60 s; 1572 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
 - 2026-12-08T21:36:07Z launcher: no commit for 60 s; 1636 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
 - 2026-12-08T21:37:12Z launcher: no commit for 60 s; 1700 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
+Done: tools/gate.sh exit 0, GATE GREEN. 0 killed, 11 equivalent; no src/ change. Nothing remains.
