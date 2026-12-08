@@ -133,42 +133,42 @@ All transcendental math goes through `libm`, so results are bit-identical on eve
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmarchgeom`)..
+The repository of this crate also contains a binding over the C library for Python (package `pyrmarchgeom`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
-The repository of this crate also contains a binding over the Rust core for C, with 32 functions in `f64` and `f32`..
+The repository of this crate also contains a binding over the Rust core for C, with 32 functions in `f64` and `f32`.
 Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a binding over the Rust core for WebAssembly, with a JavaScript wrapper for Node and browsers..
+The repository of this crate also contains a binding over the Rust core for WebAssembly, with a JavaScript wrapper for Node and browsers.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `archgeom`, standard library only)..
+The repository of this crate also contains a complete port for Go (package `archgeom`, standard library only).
 Status: complete, not yet published. See [docs/go.md](docs/go.md).
 
 ### Perl
 
-The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::ArchGeom`, with FFI::Platypus)..
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::ArchGeom`, with FFI::Platypus).
 Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
 
 ### Excel (Office add-in)
 
-The repository of this crate also contains an Office add-in for Excel, with one custom function for each core function..
+The repository of this crate also contains an Office add-in for Excel, with one custom function for each core function.
 Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
 ### Excel (XLL add-in)
 
-The repository of this crate also contains a binding over the C library for Excel as an XLL add-in (64-bit Excel for Windows only)..
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in (64-bit Excel for Windows only).
 Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
 
-The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway..
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway.
 Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
