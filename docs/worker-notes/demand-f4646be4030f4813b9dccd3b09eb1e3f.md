@@ -1,0 +1,2 @@
+- Plan: fix wheels.yml (py-v* trigger, publish job, pinned uses), docs/python-release.md, gate check; make python/tests/test_pyo3_wheel.py pass.
+- Failing: test_workflow_builds_without_publish (gate exit 1).
