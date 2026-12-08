@@ -1,4 +1,4 @@
-# Platform wheels of the Python package pyrmarchgeom: the pyo3 module pyrmarchgeom._native_pyo3
+# Platform wheels of the Python package pyrmatharchgeom: the pyo3 module pyrmatharchgeom._native_pyo3
 # (abi3, built by maturin) and the ctypes layer with the C library of capi/ inside.
 # Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
 name: wheels
@@ -32,8 +32,8 @@ jobs:
         shell: bash
         run: |
           cargo build --locked --release -p ricemath-arch-geom-capi
-          mkdir -p python/pyrmarchgeom/_lib target/python
-          cp "target/release/${{ matrix.lib }}" python/pyrmarchgeom/_lib/
+          mkdir -p python/pyrmatharchgeom/_lib target/python
+          cp "target/release/${{ matrix.lib }}" python/pyrmatharchgeom/_lib/
           cargo run --locked --release -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
       - name: Build the wheel with maturin
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0

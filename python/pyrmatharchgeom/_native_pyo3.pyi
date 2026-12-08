@@ -1,4 +1,4 @@
-# Stubs of the pyo3 module pyrmarchgeom._native_pyo3 (python/pyo3/src/lib.rs).
+# Stubs of the pyo3 module pyrmatharchgeom._native_pyo3 (python/pyo3/src/lib.rs).
 from typing import ClassVar
 
 class ArchGeomError(Exception):

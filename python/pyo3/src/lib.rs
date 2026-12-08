@@ -1,5 +1,5 @@
-//! Python module `pyrmarchgeom._native_pyo3`: the error classes of the ctypes layer
-//! (`pyrmarchgeom._errors`) and the map from a core [`Error`] to those classes.
+//! Python module `pyrmatharchgeom._native_pyo3`: the error classes of the ctypes layer
+//! (`pyrmatharchgeom._errors`) and the map from a core [`Error`] to those classes.
 //!
 //! The classes have the names, bases, attributes and `kind_value` numbers of the ctypes layer. A
 //! core error gets the status code that the C library gives for it: the kind plus
@@ -11,7 +11,7 @@ use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_arch_geom::{Error, pitch};
 
 /// The full name of this module.
-const MODULE: &str = "pyrmarchgeom._native_pyo3";
+const MODULE: &str = "pyrmatharchgeom._native_pyo3";
 /// Status of an invalid input.
 const INVALID_INPUT: i32 = 1;
 /// Status of a result that is not finite.
@@ -157,7 +157,7 @@ fn core_error(m: &Bound<'_, PyModule>, e: &Error, params: &[&[&str]]) -> PyErr {
     status_error(m, error_status(e, params), field, reason).unwrap_or_else(|error| error)
 }
 
-/// Raises the error class of a non-zero status, as `pyrmarchgeom._errors.check` does.
+/// Raises the error class of a non-zero status, as `pyrmatharchgeom._errors.check` does.
 #[pyfunction]
 #[pyo3(pass_module)]
 fn check_status(m: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyResult<()> {
@@ -236,7 +236,7 @@ scalar_fn!(
     (run, pitch)
 );
 
-/// The module `pyrmarchgeom._native_pyo3`.
+/// The module `pyrmatharchgeom._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {

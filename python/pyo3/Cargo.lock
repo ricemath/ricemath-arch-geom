@@ -99,7 +99,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "pyrmarchgeom-native-pyo3"
+name = "pyrmatharchgeom-native-pyo3"
 version = "0.1.0"
 dependencies = [
  "pyo3",

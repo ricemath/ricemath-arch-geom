@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Python wheel built by maturin: the abi3 pyo3 module `pyrmarchgeom._native_pyo3` is used first, with the ctypes layer as fallback; the gate installs the wheel in a fresh virtual environment and replays the fixtures (not published).
+- Python wheel built by maturin: the abi3 pyo3 module `pyrmatharchgeom._native_pyo3` is used first, with the ctypes layer as fallback; the gate installs the wheel in a fresh virtual environment and replays the fixtures (not published).
 
 - Python ctypes package with f64/f32 calls, typed errors, equal-bit fixture and thread tests, and a checked example in `docs/python.md` (not published, no wheel).
 

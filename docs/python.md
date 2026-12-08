@@ -2,29 +2,29 @@
 
 ## Status
 
-`pyrmarchgeom` is the package in `python/`. The wheel uses the compiled module
-`pyrmarchgeom._native_pyo3` (pyo3, stable ABI `abi3`, Python 3.11 or later),
+`pyrmatharchgeom` is the package in `python/`. The wheel uses the compiled module
+`pyrmatharchgeom._native_pyo3` (pyo3, stable ABI `abi3`, Python 3.11 or later),
 built by maturin from `python/pyo3/`. The wheel also holds the ctypes layer and
-the C library in `pyrmarchgeom/_lib/`. From a checkout, build the C library
+the C library in `pyrmatharchgeom/_lib/`. From a checkout, build the C library
 before importing the package. The runtime uses only the Python standard library;
 pytest, ruff and maturin are development tools.
 
-`import pyrmarchgeom` imports `pyrmarchgeom._native_pyo3` when it is present.
+`import pyrmatharchgeom` imports `pyrmatharchgeom._native_pyo3` when it is present.
 Each public function that the compiled module has comes from it; the other
 functions come from the ctypes layer. When the compiled module cannot be
 imported (for example in a checkout with no build), every function comes from
 the ctypes layer. The public names, signatures, results and error classes are
-the same in both cases. `pyrmarchgeom.NATIVE_PYO3` is the compiled module in
+the same in both cases. `pyrmatharchgeom.NATIVE_PYO3` is the compiled module in
 use, or `None`.
 
 ## Install
 
 ```sh
-pip install pyrmarchgeom
+pip install pyrmatharchgeom
 ```
 
 ```python
-import pyrmarchgeom
+import pyrmatharchgeom
 ```
 
 The wheel is `cp311-abi3-<platform>` (Linux x86_64 and aarch64; macOS x86_64
@@ -35,8 +35,8 @@ copied into the package first; `python/.gitignore` keeps it out of git):
 
 ```sh
 cargo build --offline --locked --release -p ricemath-arch-geom-capi
-mkdir -p python/pyrmarchgeom/_lib
-cp target/release/libricemath_arch_geom_capi.so python/pyrmarchgeom/_lib/
+mkdir -p python/pyrmatharchgeom/_lib
+cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
 (cd python && maturin build --release --locked --offline --out ../target/wheels)
 ```
 
@@ -55,7 +55,7 @@ Call overhead, ctypes and pyo3: one `slope_factor(0.5)` call, best of 5 runs of
 |---|---|
 | ctypes layer | about 7.5 µs |
 | pyo3 module, through the public package name | about 0.46 µs |
-| pyo3 module, `pyrmarchgeom._native_pyo3` directly | about 0.21 µs |
+| pyo3 module, `pyrmatharchgeom._native_pyo3` directly | about 0.21 µs |
 
 The public name wraps the pyo3 function so that its errors are the error
 classes of the package. The numbers depend on the computer; the ratio shows
@@ -82,11 +82,11 @@ PYTHONPATH=python RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_g
 `PYTHONPATH` makes the source package importable; `RICEMATH_ARCH_GEOM_LIB`
 selects the native library. An explicit missing path raises
 `LibraryNotFoundError`; it does not fall back to another library.
-`pyrmarchgeom.__version__` comes from the loaded C library.
+`pyrmatharchgeom.__version__` comes from the loaded C library.
 
 ## API
 
-Import with `import pyrmarchgeom as ag`. Unsuffixed functions compute in
+Import with `import pyrmatharchgeom as ag`. Unsuffixed functions compute in
 f64. Each `_f32` twin rounds inputs to f32, computes in f32, and widens floating
 outputs exactly to Python `float`. Both precisions use the same Python result
 classes. Counts are `int`; flags are `bool`. Angles are radians, pitch and slope

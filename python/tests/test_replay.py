@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
-import pyrmarchgeom as ag
+import pyrmatharchgeom as ag
 import pytest
 
 from .test_part1 import decode

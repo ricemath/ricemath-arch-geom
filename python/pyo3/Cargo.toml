@@ -1,9 +1,9 @@
 [package]
-name = "pyrmarchgeom-native-pyo3"
+name = "pyrmatharchgeom-native-pyo3"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Python module pyrmarchgeom._native_pyo3: the architectural geometry crate through pyo3."
+description = "Python module pyrmatharchgeom._native_pyo3: the architectural geometry crate through pyo3."
 license = "MIT OR Apache-2.0"
 # Guard: refuses `cargo publish`.
 publish = false

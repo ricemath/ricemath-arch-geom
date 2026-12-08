@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Python bindings of ricemath-arch-geom: the compiled pyo3 module, else the ctypes layer.
 
-`import pyrmarchgeom` imports `pyrmarchgeom._native_pyo3` when it is present. Each public function
+`import pyrmatharchgeom` imports `pyrmatharchgeom._native_pyo3` when it is present. Each public function
 that the pyo3 module has comes from it; the other functions come from the ctypes layer over the C
 library. With no pyo3 module, every function comes from the ctypes layer. The public names, the
 signatures and the error classes are the same in both cases.
@@ -54,7 +54,7 @@ except ImportError:
     _pyo3_module = None
 
 NATIVE_PYO3: ModuleType | None = _pyo3_module
-"""The compiled module `pyrmarchgeom._native_pyo3`, or None when the ctypes layer is in use."""
+"""The compiled module `pyrmatharchgeom._native_pyo3`, or None when the ctypes layer is in use."""
 
 
 def _public_error(error: BaseException) -> BaseException:
