@@ -1,3 +1,4 @@
 Plan: for the 11 missed mutants in float.rs, shade.rs, polygon.rs, kill those a test can see; list the rest as equivalent.
 First reading: all 11 look equivalent (disjoint bits, unreachable equality, equal results). Verify with code and a run, then pin the boundaries with tests.
 Wrote doc and half-turn tests; same 11 sites as docs/mutants/4-6, all equivalent. Next: tests, mutants run, gate.
+- 2026-12-08T21:11:23Z launcher: no commit for 61 s; 151 s elapsed. Files changed so far: docs/mutants/7-float-shade.md, docs/worker-notes/demand-e5c9031dbdeb4df1acdfab4fb72907b7.md, tests/mutants_7_float_shade.rs.
