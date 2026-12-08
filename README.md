@@ -1,39 +1,39 @@
-# ricemath-arch-geom: roof pitch, stairs, ramps, polygon area and shading geometry in Rust
+# ricemath-arch-geom
 
-This crate computes roof pitch and rafter length, stair and ramp layouts, polygon area (shoelace
-formula), frustum and prismoidal volume, sun shadow angles and circular arc radius for engineers,
-architects and scientists, in `f32` and `f64`.
+This crate calculates the geometry of buildings: roof pitch and rafter length, stair and ramp
+layouts, polygon area, volumes, sun shadow angles and circular arcs. It is for engineers,
+architects and scientists who write Rust. The polygon functions use the shoelace formula, and the
+volume functions use the prismoidal and frustum formulas. The crate is pure geometry. It holds no
+limit, factor, table or clause of a building code or a design standard.
 
-It is a library of pure geometry, not a code-compliance tool. It holds no limit, factor, table or
-clause of a building code or a design standard. A check compares with the limits that you give.
-Check every result that a design depends on.
+- Works with `f32` and `f64`.
+- `no_std`: the `std` feature is optional.
+- No allocation and no unsafe code.
+- One dependency (`libm`), so results have the same bits on every platform.
+- No fixed unit: give all lengths in one unit.
 
-## What you can compute
+A check compares with the limits that you give. Check every result that a design depends on.
 
-- [Roof pitch angle, slope factor and rafter length](docs/guide/roof-pitch-and-rafter-length.md)
-- [Stair rise, run and tread layout, with the 2R + T step sum (Blondel)](docs/guide/stair-rise-run-and-tread-layout.md)
-- [Ramp slope, run length and landings](docs/guide/ramp-slope-and-landing-layout.md)
-- [Polygon area, perimeter and centroid (shoelace formula), and volume under a sloped plane](docs/guide/polygon-area-perimeter-and-centroid.md)
-- [Volume of a prismoid, average end area, pyramid frustum, cone frustum and spherical cap](docs/guide/volume-of-prismoid-frustum-and-spherical-cap.md)
-- [Hip and valley length, roof surface area and gable end area](docs/guide/hip-and-valley-length-and-roof-area.md)
-- [Sun shadow angles, overhang shading and fin shading](docs/guide/sun-shadow-angles-overhang-and-fin-shading.md)
-- [Circular arc radius from chord and rise, arc length and segment area](docs/guide/circular-arc-radius-from-chord-and-rise.md)
+## Install
 
-## Add the crate to a Rust project
+```sh
+cargo add ricemath-arch-geom
+```
 
-Release 0.1.0 is not on crates.io yet (`publish = false` is set; see the
-[release checklist](docs/release-checklist-0.1.md)). After the release, the dependency line is:
+Or add this line to `Cargo.toml`:
 
 ```toml
 [dependencies]
 ricemath-arch-geom = "0.1"
 ```
 
-Until then, use a local checkout: `ricemath-arch-geom = { path = "../ricemath-arch-geom" }`
-(change the path to the folder of your checkout). The Rust import name is `ricemath_arch_geom`.
-The minimum Rust version declared in `Cargo.toml` is 1.85.
+For `no_std`, turn off the default feature `std`:
+`ricemath-arch-geom = { version = "0.1", default-features = false }`.
+The import name is `ricemath_arch_geom`. The minimum Rust version is 1.85.
 
-## Compute roof pitch angle and rafter length
+## Example
+
+This example calculates a roof pitch angle and a rafter length.
 
 ```rust
 use ricemath_arch_geom::{pitch_angle, rafter_length};
@@ -47,12 +47,23 @@ let rafter = rafter_length(12.0_f64, 0.5).unwrap();
 assert!((rafter - 13.416_407_864_998_739).abs() < 1e-13);
 ```
 
-## Find a function by quantity
+## What you can calculate
 
-The crate is unit-neutral. Give every length in one unit, written `L` below. Areas are `L^2` and
-volumes are `L^3`. Angles are in radians (`rad`). A pitch or slope is the ratio rise / run (no
-unit). Every function returns `Result<_, Error>`; the table names the value inside `Ok`. All 24
-public functions at the crate root are listed.
+- [Roof pitch angle, slope factor and rafter length](docs/guide/roof-pitch-and-rafter-length.md)
+- [Stair rise, run and tread layout, with the 2R + T step sum (Blondel)](docs/guide/stair-rise-run-and-tread-layout.md)
+- [Ramp slope, run length and landings](docs/guide/ramp-slope-and-landing-layout.md)
+- [Polygon area, perimeter and centroid (shoelace formula), and volume under a sloped plane](docs/guide/polygon-area-perimeter-and-centroid.md)
+- [Volume of a prismoid, average end area, pyramid frustum, cone frustum and spherical cap](docs/guide/volume-of-prismoid-frustum-and-spherical-cap.md)
+- [Hip and valley length, roof surface area and gable end area](docs/guide/hip-and-valley-length-and-roof-area.md)
+- [Sun shadow angles, overhang shading and fin shading](docs/guide/sun-shadow-angles-overhang-and-fin-shading.md)
+- [Circular arc radius from chord and rise, arc length and segment area](docs/guide/circular-arc-radius-from-chord-and-rise.md)
+
+## Functions
+
+The crate has no fixed unit. Give every length in one unit, written `L` below. Areas are `L^2`
+and volumes are `L^3`. Angles are in radians (`rad`). A pitch or slope is the ratio rise / run (no
+unit). Every function returns `Result<_, Error>`. The table names the value inside `Ok`. The table
+lists all 24 public functions at the crate root.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -81,16 +92,17 @@ public functions at the crate root are listed.
 | `arc_from_chord_rise` | `ArcSegment`: radius, chord, rise, arc length (L), central angle (rad), segment area (L^2) | chord, rise (L) | minor and major arcs |
 | `arc_from_radius_angle` | `ArcSegment`: the same six fields | radius (L), central angle (rad) | angle in (0, 2 pi) |
 
-The root also exports the result and limit structs named above, the `Error` type, the sealed
+The root also exports the result and limit structs in the table, the `Error` type, the sealed
 `Float` trait and the `VERSION` string.
 
-## Handle errors, f32, f64 and no_std
+## Errors and number types
 
-`Error::InvalidInput { name, reason }` means an input is NaN, infinite or outside its range.
-Inputs are checked first, and `name` is the first one that fails; a polygon outline is reported as
-`"vertices"` (fewer than 3, not finite, or zero area). A stair or ramp count above 2^24 names
-`"max_riser"` or `"max_run_rise"`. `Error::NotFinite` means the inputs are valid but a result
-overflows the type. `Error` is `#[non_exhaustive]`. A self-crossing polygon is not detected.
+`Error::InvalidInput { name, reason }` means that an input is NaN, infinite or out of its range.
+The crate checks the inputs first. `name` is the first input that fails. For a polygon outline,
+`name` is `"vertices"` (fewer than 3 vertices, a value that is not finite, or zero area). A stair
+or ramp count above 2^24 gives `"max_riser"` or `"max_run_rise"`. `Error::NotFinite` means that
+the inputs are valid but a result overflows the type. `Error` is `#[non_exhaustive]`. The crate
+does not find a self-crossing polygon.
 
 Each function takes `f32` or `f64` through the sealed `Float` trait:
 
@@ -104,46 +116,65 @@ let factor = slope_factor(0.75_f32).unwrap();
 assert!((factor - 1.25).abs() <= 2.0 * f32::EPSILON);
 ```
 
-For `no_std`, turn off the default feature `std`:
-`ricemath-arch-geom = { version = "0.1", default-features = false }`. The crate does not allocate
-and has no unsafe code. Its one dependency is `libm`, which does all transcendental math, so
-results are bit-identical on every platform.
+All transcendental math goes through `libm`, so results are bit-identical on every platform.
 
-## How accuracy is validated
+## Accuracy and validation
 
-Route O is an mpmath oracle at 60 digits; the generator cross-checks it with a second mpmath
-route S. Route X is numpy and math float64 (a coarse check); route P is property tests.
-[`docs/validation-report.json`](docs/validation-report.json) covers 24 functions with 731 `f64` and
-703 `f32` fixture rows. Its largest route O error is 15.01 (`f64`) and 17.63 (`f32`), both for
-`shadow_angles`, and at most 1.582 for the other functions, in units of `EPSILON * scale` of each
-row. These are maxima over the fixture rows, not bounds for every input; counts and flags are exact.
+- Route O is an mpmath oracle at 60 digits. The generator checks it against a second mpmath route S.
+- Route X is numpy and math float64 (a coarse check). Route P is property tests.
+- [`docs/validation-report.json`](docs/validation-report.json) covers 24 functions with 731 `f64`
+  and 703 `f32` fixture rows.
+- The largest route O error is 15.01 (`f64`) and 17.63 (`f32`), both for `shadow_angles`. For the
+  other functions it is at most 1.582. The unit is `EPSILON * scale` of each row.
+- These values are maxima over the fixture rows, not bounds for every input. Counts and flags are
+  exact.
 
-## C library
+## Other languages
 
-The C library provides 24 functions in f64 and f32, with the bits of the Rust result,
-stateless codes and an optional caller-owned error detail struct.
-It uses `unsafe` only at the C boundary and is not published; see [docs/c-api.md](docs/c-api.md).
+### Python
 
-A pure Go port of every function is in `go/` (package `archgeom`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-- The MATLAB/Octave functions use a MEX gateway over the C library; see [docs/matlab.md](docs/matlab.md).
-The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
-- [Excel XLL](docs/excel-xll.md)
+The repository of this crate also contains a binding over the C library for Python (package `pyrmarchgeom`)..
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The WebAssembly module provides f64 and f32 geometry through a dependency-free JavaScript wrapper for Node and browsers.
-The package is private and not published; build and usage instructions are in [docs/wasm.md](docs/wasm.md).
-- [Excel add-in](docs/excel.md)
+The repository of this crate also contains a binding over the Rust core for C, with 32 functions in `f64` and `f32`..
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-## Python
+### WebAssembly and JavaScript
 
-The `pyrmarchgeom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
-The PyPI package is `pyrmarchgeom` (`pip install pyrmarchgeom`, platform wheels); see [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the Rust core for WebAssembly, with a JavaScript wrapper for Node and browsers..
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `archgeom`, standard library only)..
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::ArchGeom`, with FFI::Platypus)..
+Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains an Office add-in for Excel, with one custom function for each core function..
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel as an XLL add-in (64-bit Excel for Windows only)..
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway..
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
 
 ## Citations and licence
 
-The sources below are those that `spec/*.yaml` cites. No source text was read, so each has the read
-state `none`.
+The table gives the sources that `spec/*.yaml` cites. No source text was read, so the read state of
+each source is `none`.
 
 | Subject or source | Used for | Locator | Read |
 |---|---|---|---|
@@ -157,5 +188,5 @@ state `none`.
 | mpmath 1.4.1 (BSD-3-Clause) | route O and S values only | called, source not read | none |
 | numpy 2.5.5 (BSD-3-Clause) | route X values and the float mirror only | called, source not read | none |
 
-Licence: MIT OR Apache-2.0. See [`NOTICE`](NOTICE) for the third-party material used to design and
-check the crate.
+Licence: MIT OR Apache-2.0. [`NOTICE`](NOTICE) gives the third-party material that we used to
+design and check the crate.
