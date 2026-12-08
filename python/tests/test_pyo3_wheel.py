@@ -116,17 +116,19 @@ def test_pyproject_builds_with_maturin() -> None:
     assert re.search(r'pyo3 = \{ version = "=0\.30\.1", features = \[[^]]*"abi3-py311"', cargo)
 
 
-def test_workflow_builds_without_publish() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the old platforms, no publish."""
+def test_workflow_builds_and_publishes_on_py_tags() -> None:
+    """Given wheels.yml, when read, then maturin builds the platforms and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
     assert "PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text
-    for runner in ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-13", "macos-14", "windows-2022"):
+    runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2022")
+    for runner in runners:
         assert f"os: {runner}," in text, runner
     code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
     assert "secrets" not in code
-    assert not re.search(
-        r"publish|upload|twine", code.replace("upload-artifact", ""), re.IGNORECASE
-    )
+    assert 'tags: ["py-v*"]' in code
+    assert "refs/tags/py-v" in code
+    assert "pypa/gh-action-pypi-publish@" in code
+    assert code.count("id-token: write") == 1
 
 
 def test_docs_describe_the_compiled_module() -> None:

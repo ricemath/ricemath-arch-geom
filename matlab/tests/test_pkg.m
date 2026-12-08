@@ -35,7 +35,7 @@ end
 %! assert(isfile(archive));
 %! contents = fullfile(work, 'contents');
 %! untar(archive, contents);
-%! package = fullfile(contents, 'ricemath-archgeom-0.1.0');
+%! package = fullfile(contents, 'ricemath-archgeom-0.1.1');
 %! assert(strcmp(fileread(fullfile(package, 'LICENSE-MIT')), ...
 %!               fileread(fullfile(root, 'LICENSE-MIT'))));
 %! assert(strcmp(fileread(fullfile(package, 'LICENSE-APACHE')), ...
@@ -58,7 +58,7 @@ end
 %! assert(strncmp(installed, work, numel(work)), 'gateway is not from temporary package');
 %! assert(ricemath.archgeom.rafter_length(3, 0) == 3);
 %! assert(isa(ricemath.archgeom.rafter_length(single(3), single(0)), 'single'));
-%! assert(strcmp(ricemath.archgeom.version(), '0.1.0'));
+%! assert(strcmp(ricemath.archgeom.version(), '0.1.1'));
 %! pkg('unload', 'ricemath-archgeom');
 %! pkg('uninstall', '-local', 'ricemath-archgeom');
 %! clear cleanup;

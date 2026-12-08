@@ -1,10 +1,11 @@
 # Platform wheels of the Python package pyrmatharchgeom: the pyo3 module pyrmatharchgeom._native_pyo3
 # (abi3, built by maturin) and the ctypes layer with the C library of capi/ inside.
-# Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
+# This workflow builds the wheels and publishes them on a py-v* tag, with PyPI trusted publishing
+# (no token, no secret). Release steps: docs/python-release.md.
 name: wheels
 on:
   push:
-    tags: ["v*"]
+    tags: ["py-v*"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,8 +19,8 @@ jobs:
         include:
           - { os: ubuntu-24.04, arch: x86_64, lib: libricemath_arch_geom_capi.so }
           - { os: ubuntu-24.04-arm, arch: aarch64, lib: libricemath_arch_geom_capi.so }
-          - { os: macos-13, arch: x86_64, lib: libricemath_arch_geom_capi.dylib }
-          - { os: macos-14, arch: arm64, lib: libricemath_arch_geom_capi.dylib }
+          - { os: macos-15-intel, arch: x86_64, lib: libricemath_arch_geom_capi.dylib }
+          - { os: macos-15, arch: arm64, lib: libricemath_arch_geom_capi.dylib }
           - { os: windows-2022, arch: AMD64, lib: ricemath_arch_geom_capi.dll }
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -59,3 +60,40 @@ jobs:
         with:
           name: wheels-${{ matrix.os }}-${{ matrix.arch }}
           path: wheelhouse/*.whl
+  publish:
+    name: publish to PyPI
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pyrmatharchgeom
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - name: The tag version must equal the version of python/pyproject.toml
+        shell: bash
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -1)
+          TAG="${GITHUB_REF_NAME#py-v}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "tag $GITHUB_REF_NAME does not match python/pyproject.toml version $VERSION" >&2
+            exit 1
+          fi
+      - name: Every file in dist is a pyrmatharchgeom distribution
+        shell: bash
+        run: |
+          test -n "$(ls dist)" || { echo "dist is empty" >&2; exit 1; }
+          for f in dist/*; do
+            case "$(basename "$f")" in pyrmatharchgeom-*) ;; *) echo "unexpected file $f" >&2; exit 1 ;; esac
+          done
+      - name: Publish with PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        with:
+          packages-dir: dist

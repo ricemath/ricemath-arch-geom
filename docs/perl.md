@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::ArchGeom` version 0.1.0 is in `perl/`. It is not on CPAN.
+`Math::RiceMath::ArchGeom` version 0.1.1 is in `perl/`. It is not on CPAN.
 The distribution is licensed MIT OR Apache-2.0. It provides 32 geometry functions,
 each in double precision and single precision, with explicit imports and no default exports.
 
