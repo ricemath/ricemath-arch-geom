@@ -1393,3 +1393,54 @@ All checks passed!
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmatharchgeom/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-109865-1d432de9a070429f8cdeca54d9dfd904/demand-f4646be4030f4813b9dccd3b09eb1e3f-20261208-144108/work/target/wheels/pyrmatharchgeom-0.1.0-cp311-abi3-manylinux_2_34_x86_64.whl
+............                                                             [100%]
+12 passed in 0.38s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/ArchGeom/Error.pm syntax OK
+perl/lib/Math/RiceMath/ArchGeom/FFI.pm syntax OK
+perl/lib/Math/RiceMath/ArchGeom.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/ArchGeom/Error.pm source OK
+perl/lib/Math/RiceMath/ArchGeom/FFI.pm source OK
+perl/lib/Math/RiceMath/ArchGeom.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+-e syntax OK
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=6, Tests=4749,  4 wallclock secs ( 0.49 usr  0.04 sys +  3.07 cusr  0.45 csys =  4.05 CPU)
+Result: PASS
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
