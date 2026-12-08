@@ -212,6 +212,68 @@ for (const [name, mutate, status] of [
   }));
 }
 
+// Given a cargo package file list, when the gate checks it, then only crate files pass.
+const packageList = (() => {
+  const run = spawnSync("cargo", ["package", "--list", "--allow-dirty", "--offline"], {
+    cwd: root, encoding: "utf8", timeout: 50000,
+    env: { ...process.env, PATH: `${process.env.HOME}/.cargo/bin:${process.env.PATH}` },
+  });
+  assert.ifError(run.error);
+  assert.equal(run.status, 0, run.stderr);
+  return run.stdout;
+})();
+for (const [name, list, exit, message] of [
+  ["list of this repository", packageList, 0, null],
+  ["extra path tools/gate.sh", `${packageList}tools/gate.sh\n`, 0, /path tools\/gate\.sh is not allowed/],
+  ["missing LICENSE-MIT", packageList.replace(/^LICENSE-MIT\n/m, ""), 0, /required path LICENSE-MIT/],
+  ["failing cargo", packageList, 1, /cargo package --list failed with exit 1/],
+]) {
+  test(`crates.io package: ${name}`, () => sandbox((dir) => {
+    const source = gate.match(/python3 -I - <<\x27PY_PACKAGE\x27\n([\s\S]*?)\nPY_PACKAGE/);
+    assert.ok(source, "gate contains the crates.io package check");
+    const bin = join(dir, "bin");
+    mkdirSync(bin);
+    writeFileSync(join(dir, "list.txt"), list);
+    writeFileSync(join(bin, "cargo"), `#!/bin/bash\ncat "${join(dir, "list.txt")}"\nexit ${exit}\n`);
+    chmodSync(join(bin, "cargo"), 0o755);
+    const result = spawnSync("python3", ["-I", "-"], {
+      cwd: dir, input: source[1], encoding: "utf8", timeout: 5000,
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    });
+    assert.ifError(result.error);
+    if (message) {
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /gate: ERROR: crates\.io package:/);
+      assert.match(result.stderr, message);
+    } else {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout, /^crates\.io package: \d+ files, archive \d+ bytes$/m);
+    }
+  }));
+}
+
+// Given the release workflow, when inspected, then only a tag publishes, through trusted publishing.
+test("release workflow publishes on a v tag through trusted publishing only", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+  assert.match(workflow, /^name: release$/m);
+  assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
+  assert.doesNotMatch(workflow, /secrets\./);
+  const [top, publish] = workflow.split(/^  publish-crate:$/m);
+  assert.ok(publish, "workflow has the job publish-crate");
+  assert.doesNotMatch(top, /id-token/);
+  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
+  assert.match(publish, /^    needs: check$/m);
+  assert.match(publish, /^    environment: crates-io$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(top, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
+  assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-arch-geom/);
+  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+id: auth/);
+  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  for (const line of workflow.split("\n").filter((line) => /uses:/.test(line))) {
+    assert.match(line, /uses: [\w./-]+@[a-f0-9]{40} # v[\d.]+$/);
+  }
+});
+
 // Given the CI workflow, when inspected, then both events run setup, tests and the gate.
 test("release workflow runs the provisioned gate on push and pull request", () => {
   const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");

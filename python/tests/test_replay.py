@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 from unittest.mock import patch
 
+import pyrmatharchgeom as ag
 import pytest
-import ricemath_arch_geom as ag
 
 from .test_part1 import decode
 

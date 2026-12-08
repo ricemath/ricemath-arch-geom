@@ -1,6 +1,7 @@
 {
   "name": "@ricemath/arch-geom",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Architectural geometry in WebAssembly (f64 and f32) for Node 22 and browsers.",
   "type": "module",
   "main": "./arch-geom.js",
   "types": "./arch-geom.d.ts",
@@ -9,6 +10,26 @@
       "types": "./arch-geom.d.ts",
       "import": "./arch-geom.js"
     }
+  },
+  "files": [
+    "arch-geom.js",
+    "arch-geom.d.ts",
+    "arch-geom.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-arch-geom-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "license": "MIT OR Apache-2.0"
 }

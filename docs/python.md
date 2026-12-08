@@ -1,17 +1,85 @@
-# Python ctypes package
+# Python package (pyo3 module and ctypes layer)
+
+## Install
+
+```sh
+pip install pyrmatharchgeom
+```
+
+```python
+import pyrmatharchgeom
+```
+
+The package needs Python 3.11 or later. A wheel has no runtime dependency.
+The wheel tag is `cp311-abi3-<platform>`. Wheels are built for these platforms:
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and arm64
+- Windows AMD64
+
+`load()` of the ctypes layer searches for the C library in this sequence:
+
+1. `RICEMATH_ARCH_GEOM_LIB`
+2. `_lib/` next to `_native.py` (the installed wheel)
+3. `target/release/` of the checkout
+
+### Build from source
+
+You need a checkout of the repository, a Rust toolchain and maturin.
+Run these commands from the repository root.
+They copy the C library into the package, then build a wheel in `target/wheels/`.
+`python/.gitignore` keeps the copied library out of git.
+
+```sh
+cargo build --offline --locked --release -p ricemath-arch-geom-capi
+mkdir -p python/pyrmatharchgeom/_lib
+cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
+(cd python && maturin build --release --locked --offline --out ../target/wheels)
+```
+
+The `cp` command is for Linux.
+On macOS, copy `libricemath_arch_geom_capi.dylib`.
+On Windows, copy `ricemath_arch_geom_capi.dll`.
+The `--offline` option needs the Rust dependencies on your computer.
+To let Cargo download them, remove `--offline`.
 
 ## Status
 
-`ricemath_arch_geom` is a source package in `python/`. It is not published and
-has no wheel. Build the C library locally before importing it. The runtime uses
-only the Python standard library; pytest and ruff are development tools.
+`pyrmatharchgeom` is the package in `python/`. The wheel uses the compiled module
+`pyrmatharchgeom._native_pyo3` (pyo3, stable ABI `abi3`, Python 3.11 or later),
+built by maturin from `python/pyo3/`. The wheel also holds the ctypes layer and
+the C library in `pyrmatharchgeom/_lib/`. From a checkout, build the C library
+before importing the package. The runtime uses only the Python standard library;
+pytest, ruff and maturin are development tools.
+
+`import pyrmatharchgeom` imports `pyrmatharchgeom._native_pyo3` when it is present.
+Each public function that the compiled module has comes from it; the other
+functions come from the ctypes layer. When the compiled module cannot be
+imported (for example in a checkout with no build), every function comes from
+the ctypes layer. The public names, signatures, results and error classes are
+the same in both cases. `pyrmatharchgeom.NATIVE_PYO3` is the compiled module in
+use, or `None`.
 
 ## Why ctypes
 
 ctypes calls the existing C library without another compiled Python extension
 or a second implementation of the mathematics. The C library computes the Rust
 core results; Python adapts arrays, result structs and errors. No geometry
-formula is reimplemented in Python.
+formula is reimplemented in Python. The compiled module calls the same Rust
+core directly, so both layers give equal bits.
+
+Call overhead, ctypes and pyo3: one `slope_factor(0.5)` call, best of 5 runs of
+200000 calls (CPython 3.14, Linux x86_64, 2 cores, release wheel):
+
+| Layer | Time per call |
+|---|---|
+| ctypes layer | about 7.5 µs |
+| pyo3 module, through the public package name | about 0.46 µs |
+| pyo3 module, `pyrmatharchgeom._native_pyo3` directly | about 0.21 µs |
+
+The public name wraps the pyo3 function so that its errors are the error
+classes of the package. The numbers depend on the computer; the ratio shows
+that the call overhead of ctypes is much larger than that of pyo3.
 
 ## Setup
 
@@ -34,11 +102,11 @@ PYTHONPATH=python RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_g
 `PYTHONPATH` makes the source package importable; `RICEMATH_ARCH_GEOM_LIB`
 selects the native library. An explicit missing path raises
 `LibraryNotFoundError`; it does not fall back to another library.
-`ricemath_arch_geom.__version__` comes from the loaded C library.
+`pyrmatharchgeom.__version__` comes from the loaded C library.
 
 ## API
 
-Import with `import ricemath_arch_geom as ag`. Unsuffixed functions compute in
+Import with `import pyrmatharchgeom as ag`. Unsuffixed functions compute in
 f64. Each `_f32` twin rounds inputs to f32, computes in f32, and widens floating
 outputs exactly to Python `float`. Both precisions use the same Python result
 classes. Counts are `int`; flags are `bool`. Angles are radians, pitch and slope

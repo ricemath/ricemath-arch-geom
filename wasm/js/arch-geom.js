@@ -1,4 +1,4 @@
-/** Plain WebAssembly calls for Node 22 and browsers. No I/O is performed here. */
+/** Plain WebAssembly calls for Node 22 and browsers. Only load() with no argument reads a file. */
 /** @typedef {import("./arch-geom.js").Functions} Functions */
 /** @typedef {import("./arch-geom.js").LoadedModule} LoadedModule */
 export const STATUS = Object.freeze({
@@ -74,15 +74,36 @@ const FIELDS = {
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new ArchGeomError(STATUS.BAD_CALL, "bad_call", "", reason); }
 
+/** File name of the module packaged next to this file. */
+const WASM_FILE = "arch-geom.wasm";
 /**
- * Instantiate supplied bytes or a compiled module without fetching or importing.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs for a file URL (Node), fetch otherwise (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Specifiers held in variables keep the declarations free of Node types.
+    /** @type {string} */ const fsName = "node:fs/promises";
+    /** @type {string} */ const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: ${response.status}`);
+  return response.arrayBuffer();
+}
+/**
+ * Instantiate supplied bytes or a compiled module; with no argument, the packaged module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<LoadedModule>}
  */
 export async function load(source) {
+  const input = source === undefined ? await packagedBytes() : source;
   // WebAssembly.compile validates the backing buffer at runtime.
-  const module = source instanceof WebAssembly.Module ? source
-    : await WebAssembly.compile(/** @type {BufferSource} */ (source));
+  const module = input instanceof WebAssembly.Module ? input
+    : await WebAssembly.compile(/** @type {BufferSource} */ (input));
   const instance = await WebAssembly.instantiate(module);
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);

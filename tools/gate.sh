@@ -33,6 +33,7 @@ done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -101,6 +102,66 @@ try:
 except (OSError, ValueError, TypeError, AttributeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PY_RELEASE
+
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+FILES = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+         "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list that tests read; a name ending in / is a folder.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def allowed(path):
+    """Return True when the packed path is a crate or release file."""
+    if path in FILES or path in EXTRA or path.startswith(FOLDERS):
+        return True
+    return any(extra.endswith("/") and path.startswith(extra) for extra in EXTRA)
+
+
+def check_package():
+    """Check the file list of cargo package and the size of its gzip tar archive."""
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+    if run.returncode:
+        raise ValueError(f"cargo package --list failed with exit {run.returncode}: "
+                         f"{run.stderr.strip()}")
+    paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+    for path in paths:
+        if not allowed(path):
+            raise ValueError(f"path {path} is not allowed in the crate")
+    for path in REQUIRED:
+        if path not in paths:
+            raise ValueError(f"required path {path} is not in the crate")
+    handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+    os.close(handle)
+    try:
+        with tarfile.open(archive, "w:gz") as tar:
+            for path in paths:
+                if pathlib.Path(path).is_file():
+                    tar.add(path)
+        size = os.path.getsize(archive)
+    finally:
+        os.unlink(archive)
+    if size > LIMIT:
+        raise ValueError(f"archive is {size} bytes, more than {LIMIT}")
+    print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+
+
+try:
+    check_package()
+except (OSError, ValueError) as error:
+    sys.exit(f"gate: ERROR: crates.io package: {error}")
+PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -206,7 +267,7 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+(cd go && golangci-lint run --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -232,13 +293,53 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker = 1; next }
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
+step "Python: pyo3 module pyrmatharchgeom._native_pyo3 (python/pyo3, outside the root workspace)"
+cargo metadata --offline --locked --no-deps --format-version 1 |
+  python3 -I -c 'import json, sys; m = json.load(sys.stdin)["workspace_members"]; sys.exit("python/pyo3 is a workspace member" if any("python/pyo3" in x for x in m) else 0)'
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --all-targets -- -D warnings
+cargo build --offline --locked $J --manifest-path python/pyo3/Cargo.toml
+export RICEMATH_ARCH_GEOM_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so"
+test -s "$RICEMATH_ARCH_GEOM_PYO3"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pip install --user maturin)"
+WHEEL_DIR="$PWD/target/wheels"
+mkdir -p "$WHEEL_DIR" python/pyrmatharchgeom/_lib
+find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' -delete
+cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
+(cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin build --quiet --release --locked --offline --out "$WHEEL_DIR")
+mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-0.1.0-cp311-abi3-*.whl')
+test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one abi3 wheel pyrmatharchgeom-0.1.0-cp311-abi3-<platform>.whl"
+test "$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' | wc -l)" -eq 1 || fail "unexpected extra pyrmatharchgeom wheel"
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${WHEELS[0]}"
+(
+  unset RICEMATH_ARCH_GEOM_LIB RICEMATH_ARCH_GEOM_PYO3 PYTHONPATH
+  cd target/wheel-venv
+  PKG=$(bin/python -I -c 'import pyrmatharchgeom; print(pyrmatharchgeom.__file__)')
+  case "$PKG" in "$PWD"/*) ;; *) fail "pyrmatharchgeom was not imported from the wheel: $PKG" ;; esac
+  NATIVE=$(bin/python -I -c 'import pyrmatharchgeom; print(pyrmatharchgeom.NATIVE_PYO3.__name__)')
+  test "$NATIVE" = "pyrmatharchgeom._native_pyo3" || fail "the wheel does not use pyrmatharchgeom._native_pyo3"
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_WHEEL="${WHEELS[0]}" \
+    RICEMATH_ARCH_GEOM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+    "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+)
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 

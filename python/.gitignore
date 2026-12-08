@@ -1,0 +1,2 @@
+# The C library that the wheel build copies in (tools/gate.sh, wheels.yml).
+pyrmatharchgeom/_lib/

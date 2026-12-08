@@ -6,9 +6,9 @@ from __future__ import annotations
 import dataclasses
 import struct
 
+import pyrmatharchgeom as ag
 import pytest
-import ricemath_arch_geom as ag
-from ricemath_arch_geom import _functions
+from pyrmatharchgeom import _functions
 
 from .test_part1 import RESULTS, decode, require
 from .test_part1 import test_error_carries_c_code_and_detail as check_c_error

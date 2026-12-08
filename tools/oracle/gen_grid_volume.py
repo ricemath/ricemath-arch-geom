@@ -5,7 +5,7 @@ tests/fixtures/cases.tsv. Route O: mpmath at 60 digits of the stated formula. Th
 factor k: a numpy mirror of the stated operation order (PLAN.md D10). Route X: scipy
 trapezoid along both axes for the grid, numpy for the prism. Run from the repository root:
 
-    nice -n 10 /home/kevin/my_code/ricemath-oracles/bin/python -I tools/oracle/gen_grid_volume.py
+    nice -n 10 <oracle-venv>/bin/python -I tools/oracle/gen_grid_volume.py
         --date YYYY-MM-DD
 """
 

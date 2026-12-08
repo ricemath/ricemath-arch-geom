@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-arch-geom"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Architectural geometry: roof pitch, rafter length, stair and ramp layout, polygon area, frustum volume, sun shadow angles, arc radius from chord and rise. f32/f64, no_std."
@@ -9,19 +9,14 @@ readme = "README.md"
 keywords = ["geometry", "architecture", "roof-pitch", "stairs", "polygon-area"]
 categories = ["science", "mathematics", "no-std", "algorithms"]
 repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 include = [
-    "/src/**",
-    "/tests/**",
-    "/examples/**",
-    "/README.md",
-    "/LICENSE-MIT",
-    "/LICENSE-APACHE",
-    "/NOTICE",
-    "/PROVENANCE.md",
-    "/CHANGELOG.md",
-    "/CITATION.cff",
-    "/Cargo.toml",
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Tests that check the repository, not the crate (docs/release-checklist-0.1.md,
+    # section "crates.io package").
+    "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
+    "!/tests/sverif.rs", "!/tests/validation_report.rs",
 ]
 [lib]
 name = "ricemath_arch_geom"
@@ -42,6 +37,7 @@ workspace = true
 # these two tables are exact.
 [workspace]
 members = ["capi", "wasm"]
+exclude = ["python/pyo3"]
 
 [workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }

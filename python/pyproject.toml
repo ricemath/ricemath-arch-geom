@@ -1,0 +1,45 @@
+[build-system]
+# maturin builds the pyo3 module pyrmatharchgeom._native_pyo3 (python/pyo3) into the wheel.
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmatharchgeom"
+version = "0.1.0"
+description = "Calculate roof, stair, ramp, arc, area, volume and sun shading geometry of buildings."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/ricemath/ricemath-arch-geom"
+Documentation = "https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
+Issues = "https://github.com/ricemath/ricemath-arch-geom/issues"
+
+[tool.maturin]
+# The pyo3 module, built with the stable ABI (abi3-py311 in python/pyo3/Cargo.toml).
+bindings = "pyo3"
+module-name = "pyrmatharchgeom._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+python-packages = ["pyrmatharchgeom"]
+features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+locked = true
+# The ctypes layer: its Python files come from python-source; the C library of capi/ is
+# copied into pyrmatharchgeom/_lib/ before the build (tools/gate.sh, .github/workflows/wheels.yml).
+include = [{ path = "pyrmatharchgeom/_lib/*", format = "wheel" }]
+exclude = [{ path = "**/__pycache__/**", format = "wheel" }]

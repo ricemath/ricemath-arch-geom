@@ -1,0 +1,61 @@
+# Platform wheels of the Python package pyrmatharchgeom: the pyo3 module pyrmatharchgeom._native_pyo3
+# (abi3, built by maturin) and the ctypes layer with the C library of capi/ inside.
+# Builds and tests only: the wheels are kept as a workflow artifact. No publish step, no secret.
+name: wheels
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64, lib: libricemath_arch_geom_capi.so }
+          - { os: ubuntu-24.04-arm, arch: aarch64, lib: libricemath_arch_geom_capi.so }
+          - { os: macos-13, arch: x86_64, lib: libricemath_arch_geom_capi.dylib }
+          - { os: macos-14, arch: arm64, lib: libricemath_arch_geom_capi.dylib }
+          - { os: windows-2022, arch: AMD64, lib: ricemath_arch_geom_capi.dll }
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: C library for the ctypes layer and fixture results
+        shell: bash
+        run: |
+          cargo build --locked --release -p ricemath-arch-geom-capi
+          mkdir -p python/pyrmatharchgeom/_lib target/python
+          cp "target/release/${{ matrix.lib }}" python/pyrmatharchgeom/_lib/
+          cargo run --locked --release -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
+      - name: Build the wheel with maturin
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          manylinux: "off"
+      - name: Install the wheel in a fresh environment and replay the fixtures
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
+          "$PY" -m pip install pytest
+          "$PY" -m pip install --no-deps --no-index wheelhouse/*.whl
+          WHEEL=$(ls "$PWD"/wheelhouse/*.whl)
+          mkdir -p outside && cd outside
+          env -u RICEMATH_ARCH_GEOM_LIB -u PYTHONPATH \
+            RICEMATH_ARCH_GEOM_WHEEL="$WHEEL" RICEMATH_ARCH_GEOM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+            "../$PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
+            "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl

@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from dataclasses import dataclass
+from types import ModuleType
 from typing import ClassVar, TypeAlias
 
 __all__ = [
@@ -121,6 +122,8 @@ class RampLayout:
     slope_length: float
     total_length: float
     angle: float
+
+NATIVE_PYO3: ModuleType | None
 
 def pitch_angle(rise: float, run: float) -> float: ...
 def pitch_angle_f32(rise: float, run: float) -> float: ...
