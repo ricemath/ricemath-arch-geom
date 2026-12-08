@@ -56,6 +56,10 @@ for (const file of existsSync(folder) ? readdirSync(folder).filter((name) => nam
 }
 JS_WORKFLOW
 
+step "workflow files name no retired macOS runner"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py
+
 step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
 python3 -I tools/check_wheels_publish.py
 
