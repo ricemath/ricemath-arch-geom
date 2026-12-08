@@ -293,10 +293,17 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marker = 1; next }
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
-step "Python: pyo3 module pyrmarchgeom._native_pyo3 (python/pyo3, outside the root workspace)"
+step "Python: pyo3 module pyrmatharchgeom._native_pyo3 (python/pyo3, outside the root workspace)"
 cargo metadata --offline --locked --no-deps --format-version 1 |
   python3 -I -c 'import json, sys; m = json.load(sys.stdin)["workspace_members"]; sys.exit("python/pyo3 is a workspace member" if any("python/pyo3" in x for x in m) else 0)'
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
@@ -312,22 +319,22 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pip install --user maturin)"
 WHEEL_DIR="$PWD/target/wheels"
-mkdir -p "$WHEEL_DIR" python/pyrmarchgeom/_lib
-find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-*.whl' -delete
-cp target/release/libricemath_arch_geom_capi.so python/pyrmarchgeom/_lib/
+mkdir -p "$WHEEL_DIR" python/pyrmatharchgeom/_lib
+find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' -delete
+cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
 (cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin build --quiet --release --locked --offline --out "$WHEEL_DIR")
-mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-0.1.0-cp311-abi3-*.whl')
-test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one abi3 wheel pyrmarchgeom-0.1.0-cp311-abi3-<platform>.whl"
-test "$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmarchgeom-*.whl' | wc -l)" -eq 1 || fail "unexpected extra pyrmarchgeom wheel"
+mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-0.1.0-cp311-abi3-*.whl')
+test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one abi3 wheel pyrmatharchgeom-0.1.0-cp311-abi3-<platform>.whl"
+test "$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' | wc -l)" -eq 1 || fail "unexpected extra pyrmatharchgeom wheel"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${WHEELS[0]}"
 (
   unset RICEMATH_ARCH_GEOM_LIB RICEMATH_ARCH_GEOM_PYO3 PYTHONPATH
   cd target/wheel-venv
-  PKG=$(bin/python -I -c 'import pyrmarchgeom; print(pyrmarchgeom.__file__)')
-  case "$PKG" in "$PWD"/*) ;; *) fail "pyrmarchgeom was not imported from the wheel: $PKG" ;; esac
-  NATIVE=$(bin/python -I -c 'import pyrmarchgeom; print(pyrmarchgeom.NATIVE_PYO3.__name__)')
-  test "$NATIVE" = "pyrmarchgeom._native_pyo3" || fail "the wheel does not use pyrmarchgeom._native_pyo3"
+  PKG=$(bin/python -I -c 'import pyrmatharchgeom; print(pyrmatharchgeom.__file__)')
+  case "$PKG" in "$PWD"/*) ;; *) fail "pyrmatharchgeom was not imported from the wheel: $PKG" ;; esac
+  NATIVE=$(bin/python -I -c 'import pyrmatharchgeom; print(pyrmatharchgeom.NATIVE_PYO3.__name__)')
+  test "$NATIVE" = "pyrmatharchgeom._native_pyo3" || fail "the wheel does not use pyrmatharchgeom._native_pyo3"
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_WHEEL="${WHEELS[0]}" \
     RICEMATH_ARCH_GEOM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \

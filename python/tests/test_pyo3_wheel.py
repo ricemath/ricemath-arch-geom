@@ -19,10 +19,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
-import pyrmarchgeom as ag
+import pyrmatharchgeom as ag
 import pytest
-from pyrmarchgeom import _errors
-from pyrmarchgeom._functions import FUNCTIONS
+from pyrmatharchgeom import _errors
+from pyrmatharchgeom._functions import FUNCTIONS
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -38,7 +38,7 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when imported, then `_native_pyo3` is the compiled module."""
     module = ag.NATIVE_PYO3
     assert module is not None
-    assert module.__name__ == "pyrmarchgeom._native_pyo3"
+    assert module.__name__ == "pyrmatharchgeom._native_pyo3"
     assert Path(module.__file__ or "").suffix in {".so", ".pyd"}
     assert Path(ag.__file__).parent == Path(module.__file__ or "").parent
     for name in PYO3_NAMES:
@@ -61,10 +61,10 @@ def test_installed_wheel_maps_pyo3_errors_to_the_public_classes() -> None:
 def test_wheel_contents() -> None:
     """Given the built wheel, when listed, then it holds the pyo3 module and the ctypes layer."""
     names = zipfile.ZipFile(WHEEL or "").namelist()
-    assert any(re.fullmatch(r"pyrmarchgeom/_native_pyo3\.(abi3\.so|pyd)", n) for n in names)
+    assert any(re.fullmatch(r"pyrmatharchgeom/_native_pyo3\.(abi3\.so|pyd)", n) for n in names)
     for part in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
-        assert "pyrmarchgeom/" + part in names, part
-    assert any(n.startswith("pyrmarchgeom/_lib/") for n in names)
+        assert "pyrmatharchgeom/" + part in names, part
+    assert any(n.startswith("pyrmatharchgeom/_lib/") for n in names)
     assert "-abi3-" in Path(WHEEL or "").name
 
 
@@ -95,7 +95,7 @@ def signatures(module: ModuleType) -> dict[str, inspect.Signature]:
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given `_native_pyo3` cannot be imported, when imported, then ctypes serves the same names."""
     with patch.dict(sys.modules):
-        fallback = fresh_package("pyrmarchgeom_fallback")
+        fallback = fresh_package("pyrmatharchgeom_fallback")
         assert fallback.NATIVE_PYO3 is None
         assert not hasattr(fallback.pitch_angle, "__wrapped__")
         assert sorted(fallback.__all__) == sorted(ag.__all__)
@@ -110,7 +110,7 @@ def test_pyproject_builds_with_maturin() -> None:
     assert data["build-system"]["build-backend"] == "maturin"
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
-    assert maturin["module-name"] == "pyrmarchgeom._native_pyo3"
+    assert maturin["module-name"] == "pyrmatharchgeom._native_pyo3"
     assert any(f.startswith("pyo3/abi3") for f in maturin["features"])
     cargo = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8")
     assert re.search(r'pyo3 = \{ version = "=0\.30\.1", features = \[[^]]*"abi3-py311"', cargo)
@@ -132,6 +132,6 @@ def test_workflow_builds_without_publish() -> None:
 def test_docs_describe_the_compiled_module() -> None:
     """Given docs/python.md, when read, then it names the compiled module and the overhead."""
     text = (ROOT / "docs" / "python.md").read_text(encoding="utf-8")
-    assert "pyrmarchgeom._native_pyo3" in text
+    assert "pyrmatharchgeom._native_pyo3" in text
     assert re.search(r"wheel[^.]*compiled", text)
     assert re.search(r"call overhead", text, re.IGNORECASE)

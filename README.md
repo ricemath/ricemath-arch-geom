@@ -133,8 +133,10 @@ All transcendental math goes through `libm`, so results are bit-identical on eve
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmarchgeom`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmatharchgeom`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The `pyrmatharchgeom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
+The PyPI package is `pyrmatharchgeom` (`pip install pyrmatharchgeom`, platform wheels); see [docs/python.md](docs/python.md).
 
 ### C
 

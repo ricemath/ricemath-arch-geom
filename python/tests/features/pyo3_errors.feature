@@ -1,12 +1,12 @@
-Feature: pyo3 error classes of pyrmarchgeom._native_pyo3
-  The pyo3 module raises the same error classes as the ctypes layer (pyrmarchgeom._errors).
+Feature: pyo3 error classes of pyrmatharchgeom._native_pyo3
+  The pyo3 module raises the same error classes as the ctypes layer (pyrmatharchgeom._errors).
   Each scenario is proved by the test function of python/tests/test_bdd_pyo3_errors.py whose name
   is test_ followed by the scenario name with spaces as underscores.
 
   Scenario: native module builds and imports
     Given the head
     When cargo build --manifest-path python/pyo3/Cargo.toml runs
-    Then it builds a cdylib whose Python module name is pyrmarchgeom._native_pyo3 with abi3-py311
+    Then it builds a cdylib whose Python module name is pyrmatharchgeom._native_pyo3 with abi3-py311
 
   Scenario: pyo3 package is outside the root workspace
     Given the root Cargo.toml
@@ -15,7 +15,7 @@ Feature: pyo3 error classes of pyrmarchgeom._native_pyo3
     And the root lint tables are equal to those in python/pyo3/Cargo.toml
 
   Scenario: error classes match the ctypes layer
-    Given python/pyrmarchgeom/_errors.py and the pyo3 module
+    Given python/pyrmatharchgeom/_errors.py and the pyo3 module
     When their exception classes are compared
     Then each class exists in both with the same name, base classes, fields and status number
 

@@ -11,9 +11,9 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmarchgeom as ag
+import pyrmatharchgeom as ag
 import pytest
-from pyrmarchgeom import _errors, _native
+from pyrmatharchgeom import _errors, _native
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[2]
 FEATURE = Path(__file__).resolve().parent / "features" / "pyo3_errors.feature"
 PACKAGE = ROOT / "python" / "pyo3"
-MODULE = "pyrmarchgeom._native_pyo3"
+MODULE = "pyrmatharchgeom._native_pyo3"
 NATIVE = Path(
     os.environ.get(
         "RICEMATH_ARCH_GEOM_PYO3",
@@ -91,7 +91,7 @@ def test_feature_scenarios_have_tests() -> None:
 
 
 def test_native_module_builds_and_imports() -> None:
-    """The cdylib is the abi3-py311 module pyrmarchgeom._native_pyo3."""
+    """The cdylib is the abi3-py311 module pyrmatharchgeom._native_pyo3."""
     manifest = tomllib.loads((PACKAGE / "Cargo.toml").read_text(encoding="utf-8"))
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     assert manifest["lib"]["name"] == "_native_pyo3"

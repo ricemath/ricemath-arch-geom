@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmarchgeom as ag
+import pyrmatharchgeom as ag
 
 sys.stdout.write(f"rafter_length: {ag.rafter_length(12, 0.5):.15g}\n")
 stair = ag.stair_layout(3, 0.25, 0.5)

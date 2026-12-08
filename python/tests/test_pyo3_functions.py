@@ -16,14 +16,14 @@ import time
 from pathlib import Path
 from typing import Any
 
-import pyrmarchgeom as ag
+import pyrmatharchgeom as ag
 import pytest
-from pyrmarchgeom import _errors
+from pyrmatharchgeom import _errors
 
 from .test_bdd_pyo3_errors import native, same_error
 
 PACKAGE = Path(__file__).resolve().parents[1] / "pyo3"
-STUBS = Path(__file__).resolve().parents[1] / "pyrmarchgeom" / "__init__.pyi"
+STUBS = Path(__file__).resolve().parents[1] / "pyrmatharchgeom" / "__init__.pyi"
 # Source module and its public functions (each also has an `_f32` form).
 DONE = {"pitch": ("pitch_angle", "pitch_from_angle", "slope_factor", "rafter_length")}
 NAMES = tuple(n + s for names in DONE.values() for n in names for s in ("", "_f32"))
