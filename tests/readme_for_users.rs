@@ -67,7 +67,9 @@ fn readme_has_one_header_per_language() {
     // Given README.md, when reading Other languages, then each language has a header, status and link.
     let start = README.find("\n## Other languages\n").unwrap();
     let section = &README[start..];
-    let end = section[1..].find("\n## ").map_or(section.len(), |at| at + 1);
+    let end = section[1..]
+        .find("\n## ")
+        .map_or(section.len(), |at| at + 1);
     let section = &section[..end];
     let languages = [
         ("### Python", "docs/python.md"),
@@ -98,6 +100,9 @@ fn readme_has_one_header_per_language() {
                 || block.contains("Status: partial."),
             "{header} has no status"
         );
-        assert!(block.contains(&format!("]({document})")), "{header} has no link");
+        assert!(
+            block.contains(&format!("]({document})")),
+            "{header} has no link"
+        );
     }
 }
