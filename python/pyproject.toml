@@ -6,7 +6,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmatharchgeom"
 version = "0.1.0"
-description = "Architectural geometry (roof pitch, stairs, ramps, polygon area, volumes, shading) over the Rust C library."
+description = "Calculate roof, stair, ramp, arc, area, volume and sun shading geometry of buildings."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-arch-geom"
+Documentation = "https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
+Issues = "https://github.com/ricemath/ricemath-arch-geom/issues"
 
 [tool.maturin]
 # The pyo3 module, built with the stable ABI (abi3-py311 in python/pyo3/Cargo.toml).

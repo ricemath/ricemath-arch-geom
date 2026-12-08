@@ -1,5 +1,48 @@
 # Python package (pyo3 module and ctypes layer)
 
+## Install
+
+```sh
+pip install pyrmatharchgeom
+```
+
+```python
+import pyrmatharchgeom
+```
+
+The package needs Python 3.11 or later. A wheel has no runtime dependency.
+The wheel tag is `cp311-abi3-<platform>`. Wheels are built for these platforms:
+
+- Linux x86_64 and aarch64
+- macOS x86_64 and arm64
+- Windows AMD64
+
+`load()` of the ctypes layer searches for the C library in this sequence:
+
+1. `RICEMATH_ARCH_GEOM_LIB`
+2. `_lib/` next to `_native.py` (the installed wheel)
+3. `target/release/` of the checkout
+
+### Build from source
+
+You need a checkout of the repository, a Rust toolchain and maturin.
+Run these commands from the repository root.
+They copy the C library into the package, then build a wheel in `target/wheels/`.
+`python/.gitignore` keeps the copied library out of git.
+
+```sh
+cargo build --offline --locked --release -p ricemath-arch-geom-capi
+mkdir -p python/pyrmatharchgeom/_lib
+cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
+(cd python && maturin build --release --locked --offline --out ../target/wheels)
+```
+
+The `cp` command is for Linux.
+On macOS, copy `libricemath_arch_geom_capi.dylib`.
+On Windows, copy `ricemath_arch_geom_capi.dll`.
+The `--offline` option needs the Rust dependencies on your computer.
+To let Cargo download them, remove `--offline`.
+
 ## Status
 
 `pyrmatharchgeom` is the package in `python/`. The wheel uses the compiled module
@@ -16,29 +59,6 @@ imported (for example in a checkout with no build), every function comes from
 the ctypes layer. The public names, signatures, results and error classes are
 the same in both cases. `pyrmatharchgeom.NATIVE_PYO3` is the compiled module in
 use, or `None`.
-
-## Install
-
-```sh
-pip install pyrmatharchgeom
-```
-
-```python
-import pyrmatharchgeom
-```
-
-The wheel is `cp311-abi3-<platform>` (Linux x86_64 and aarch64; macOS x86_64
-and arm64; Windows AMD64). `load()` of the ctypes layer searches
-`RICEMATH_ARCH_GEOM_LIB`, then `_lib/` next to `_native.py` (the installed
-wheel), then `target/release/` of the checkout. A local wheel (the C library is
-copied into the package first; `python/.gitignore` keeps it out of git):
-
-```sh
-cargo build --offline --locked --release -p ricemath-arch-geom-capi
-mkdir -p python/pyrmatharchgeom/_lib
-cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
-(cd python && maturin build --release --locked --offline --out ../target/wheels)
-```
 
 ## Why ctypes
 
