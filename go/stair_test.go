@@ -152,10 +152,10 @@ func stairInvalid[T Float](t *testing.T) {
 	_, e := NewSpiralStairLayout(T(1), 2, T(math.Pi), 1)
 	stairInvalidName(t, e, "max_riser")
 	for _, fn := range []func([]T) ([]T, error){stairValues[T], spiralStairValues[T]} {
-		_, e := fn([]T{T(33554432), 1, 1, 1})
-		stairInvalidName(t, e, "max_riser")
-		_, e = fn([]T{T(16777216), 1, 1, 1})
-		replayAssert(t, e == nil, "maximum count accepted")
+		_, fe := fn([]T{T(33554432), 1, 1, 1})
+		stairInvalidName(t, fe, "max_riser")
+		_, fe = fn([]T{T(16777216), 1, 1, 1})
+		replayAssert(t, fe == nil, "maximum count accepted")
 	}
 	_, e = NewStairLayout(16777217., 1, 1)
 	stairInvalidName(t, e, "max_riser")
