@@ -133,8 +133,10 @@ All transcendental math goes through `libm`, so results are bit-identical on eve
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (package `pyrmarchgeom`).
+The repository of this crate also contains a binding over the C library for Python (package `pyrmatharchgeom`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The `pyrmatharchgeom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
+The PyPI package is `pyrmatharchgeom` (`pip install pyrmatharchgeom`, platform wheels); see [docs/python.md](docs/python.md).
 
 ### C
 
@@ -143,10 +145,6 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
 ### WebAssembly and JavaScript
 
-<<<<<<< HEAD
-The `pyrmatharchgeom` package uses standard-library ctypes over the C library, with f64/f32 calls and typed errors.
-The PyPI package is `pyrmatharchgeom` (`pip install pyrmatharchgeom`, platform wheels); see [docs/python.md](docs/python.md).
-=======
 The repository of this crate also contains a binding over the Rust core for WebAssembly, with a JavaScript wrapper for Node and browsers.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
@@ -174,7 +172,6 @@ Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
 The repository of this crate also contains a binding over the C library for MATLAB and Octave, through one MEX gateway.
 Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
->>>>>>> 7b9a849b082afe8d536f92b3735a98b5c91d8bc2
 
 ## Citations and licence
 
