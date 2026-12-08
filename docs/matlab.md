@@ -32,7 +32,7 @@ pkg('load', 'ricemath-archgeom');
 assert(ricemath.archgeom.rafter_length(3, 0) == 3);
 ```
 
-`build_pkg(out_dir, mex_file)` writes `ricemath-archgeom-0.1.0.tar.gz` outside the repository and cleans its temporary staging folder. The archive contains `DESCRIPTION`, an `INDEX` from the gateway function list, `gateway-source/`, both
+`build_pkg(out_dir, mex_file)` writes `ricemath-archgeom-0.1.1.tar.gz` outside the repository and cleans its temporary staging folder. The archive contains `DESCRIPTION`, an `INDEX` from the gateway function list, `gateway-source/`, both
 licences and MIT `COPYING`. Its `inst/` contains the generated namespace, call helper and prebuilt MEX binary; installation does not compile the included source. Rebuild for each target host. Remove with `pkg unload ricemath-archgeom` and
 `pkg uninstall -local ricemath-archgeom`. The package test uses a temporary prefix and list file.
 

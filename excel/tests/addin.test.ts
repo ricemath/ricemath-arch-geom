@@ -52,7 +52,7 @@ await test("Given an invalid manifest, when checked, then namespace, resources a
     original.replace('DefaultValue="ARCHGEOM"', 'DefaultValue="WRONG"'),
     original.replace("functions.html", "missing.html"),
     original.replace("</OfficeApp>", "</Other>"),
-    original.replace("0.1.0.0", "0.2.0.0"),
+    original.replace("0.1.1.0", "0.2.0.0"),
   ]) {
     writeFileSync(path, xml);
     assert.notEqual(run(dir, "check-manifest").status, 0);

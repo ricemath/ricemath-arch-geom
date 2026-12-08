@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Exporter qw(import);
 use Math::RiceMath::ArchGeom::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions
     = map { [ $_->[0], 'rm_archgeom_' . $_->[0], [ split /[ ]/xms, $_->[1] ], $_->[2] ] } (
