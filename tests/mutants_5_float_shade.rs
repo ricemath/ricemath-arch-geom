@@ -35,12 +35,20 @@ fn cosine_near_a_quarter_turn_is_never_zero() {
     // Start 2048 steps below each quarter turn and walk 4096 steps up.
     for q in [core::f32::consts::FRAC_PI_2, -core::f32::consts::FRAC_PI_2] {
         let start = f32::from_bits(q.to_bits() - 2048);
-        let start = if q > 0.0 { start } else { f32::from_bits(q.to_bits() + 2048) };
+        let start = if q > 0.0 {
+            start
+        } else {
+            f32::from_bits(q.to_bits() + 2048)
+        };
         quarter_turn_scan::<f32>(start, up_f32, 4096);
     }
     for q in [core::f64::consts::FRAC_PI_2, -core::f64::consts::FRAC_PI_2] {
         let start = f64::from_bits(q.to_bits() - 2048);
-        let start = if q > 0.0 { start } else { f64::from_bits(q.to_bits() + 2048) };
+        let start = if q > 0.0 {
+            start
+        } else {
+            f64::from_bits(q.to_bits() + 2048)
+        };
         quarter_turn_scan::<f64>(start, up_f64, 4096);
     }
 }
