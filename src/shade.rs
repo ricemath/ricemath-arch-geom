@@ -76,10 +76,10 @@ pub fn shadow_angles<T: Float>(
         return Err(invalid("wall_azimuth", "must be in [-TAU, TAU]"));
     }
     let mut d = azimuth - wall_azimuth;
-    if d > T::PI {
+    if d >= T::PI {
         d = d - T::TAU;
     }
-    if d > T::PI {
+    if d >= T::PI {
         d = d - T::TAU;
     }
     if d <= -T::PI {
@@ -93,7 +93,7 @@ pub fn shadow_angles<T: Float>(
     Ok(ShadowAngles {
         horizontal: finite(d)?,
         vertical: finite(vertical)?,
-        facing: altitude > T::ZERO && cd > T::ZERO,
+        facing: altitude > T::ZERO && cd >= T::ZERO,
     })
 }
 
@@ -259,7 +259,7 @@ pub fn fin_shade<T: Float>(
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 fn clamp_fraction<T: Float>(v: T) -> T {
     let v = if v > T::ZERO { v } else { T::ZERO };
-    if v < T::ONE { v } else { T::ONE }
+    if v <= T::ONE { v } else { T::ONE }
 }
 
 /// A horizontal plate extending past both sides of a window; lengths use one unit.
@@ -332,7 +332,7 @@ pub fn finite_overhang_shade<T: Float>(
     if t == T::ZERO {
         return Ok(clamp_fraction((reach - overhang.gap) / height));
     }
-    let extension = if horizontal_angle > T::ZERO {
+    let extension = if horizontal_angle >= T::ZERO {
         overhang.right
     } else {
         overhang.left
