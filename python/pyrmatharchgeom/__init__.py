@@ -3,8 +3,8 @@
 
 `import pyrmatharchgeom` imports `pyrmatharchgeom._native_pyo3` when it is present.
 Each public function that the pyo3 module has comes from it; the other functions come from the
-ctypes layer over the C library. With no pyo3 module, every function comes from the ctypes layer. The public names, the
-signatures and the error classes are the same in both cases.
+ctypes layer over the C library. With no pyo3 module, every function comes from the ctypes layer.
+The public names, the signatures and the error classes are the same in both cases.
 """
 
 from __future__ import annotations
