@@ -52,7 +52,8 @@ def test_links_are_absolute() -> None:
 def test_text_has_no_repository_work_notes() -> None:
     """Given the readme, when read, then it has no text about the work on the repository."""
     for text in ("factory-progress", "dev-0", "owner", "path/to/"):
-        assert text not in README.lower()
+        # Case matters: the class name `UnknownError` holds "ownE".
+        assert text not in README
 
 
 def test_metadata_names_the_readme_and_urls() -> None:
