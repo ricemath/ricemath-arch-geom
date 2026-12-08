@@ -56,7 +56,7 @@ fn f32_midpoints_round_to_even_in_both_arms() {
     ] {
         let a = f64::from(f32::from_bits(lower));
         let b = f64::from(f32::from_bits(lower + 1));
-        let mid = (a + b) * 0.5;
+        let mid = f64::midpoint(a, b);
         let even = if lower & 1 == 0 { lower } else { lower + 1 };
         assert_eq!(<f32 as Float>::from_f64(mid).to_bits(), even);
         assert_eq!(<f32 as Float>::from_f64(-mid).to_bits(), even | 0x8000_0000);
