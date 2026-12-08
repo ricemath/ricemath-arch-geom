@@ -143,17 +143,17 @@ fn f64_to_f32(v: f64) -> f32 {
     let fraction = bits & 0x000f_ffff_ffff_ffff;
     let magnitude = match exponent {
         // Preserve the NaN sign and payload bits that fit, and quiet signaling NaNs.
-        0x7ff => 0x7f80_0000 ^ low_u32(fraction >> 29) | u32::from(fraction != 0) << 22,
+        0x7ff => 0x7f80_0000 | low_u32(fraction >> 29) | u32::from(fraction != 0) << 22,
         0..=872 => 0,
         // Subnormals share a fixed exponent; the hidden bit becomes a fraction bit.
-        873..=896 => low_u32(round_shift(fraction ^ (1 << 52), 926 - exponent)),
+        873..=896 => low_u32(round_shift(fraction | (1 << 52), 926 - exponent)),
         897..=1150 => {
             // Adding the rounded significand carries into the exponent at a binade edge.
-            (low_u32(exponent - 897) << 23) + low_u32(round_shift(fraction ^ (1 << 52), 29))
+            (low_u32(exponent - 897) << 23) + low_u32(round_shift(fraction | (1 << 52), 29))
         }
         _ => 0x7f80_0000,
     };
-    f32::from_bits(sign ^ magnitude)
+    f32::from_bits(sign | magnitude)
 }
 
 /// Round a positive significand right by `shift` bits, ties to even (shift is 29..=53).
@@ -186,7 +186,7 @@ fn whole_to_u32(v: f64) -> u32 {
     }
     let bits = v.to_bits();
     let exponent = (bits >> 52) & 0x7ff;
-    let significand = (bits & 0x000f_ffff_ffff_ffff) ^ (1 << 52);
+    let significand = (bits & 0x000f_ffff_ffff_ffff) | (1 << 52);
     low_u32(significand >> (1075 - exponent))
 }
 

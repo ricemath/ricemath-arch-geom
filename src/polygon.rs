@@ -289,7 +289,7 @@ pub fn polygon_with_holes_props<T: Float>(
     }
     Ok(PolygonProps {
         area,
-        signed_area: if sums.cross <= T::ZERO { -area } else { area },
+        signed_area: if sums.cross < T::ZERO { -area } else { area },
         perimeter,
         cx: finite(ox + mx / area)?,
         cy: finite(oy + my / area)?,
