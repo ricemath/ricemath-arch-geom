@@ -64,6 +64,10 @@ step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
 python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py
 
+step "every workflow action is pinned to a 40-character sha, no retired publish pin"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "Python package version equals the crate version"
 python3 -I tools/check_version.py --self-test
 python3 -I tools/check_version.py
