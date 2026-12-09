@@ -146,6 +146,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the Rust core for WebAssembly, with a JavaScript wrapper for Node and browsers.
+Install from npm: `npm install @ricemath/arch-geom`. Use Node 22 or later.
 Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go

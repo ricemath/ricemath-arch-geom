@@ -9,6 +9,16 @@
 | 3: gate, types and fixture replay | done |
 | 4: wrapper document and example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/arch-geom
+```
+
+Use Node 22 or later. The package is an ES module and has no dependencies. The npm page is
+https://www.npmjs.com/package/@ricemath/arch-geom. The source is
+https://github.com/ricemath/ricemath-arch-geom.
+
 ## Build
 
 Run from the repository root. Installing the target is an owner step:
