@@ -28,7 +28,9 @@ def problems_in(name: str, text: str) -> list[str]:
             continue
         match = USES.match(line)
         if match and not SHA.fullmatch(match.group(2)):
-            found.append(f"{name}:{number}: {match.group(1)} is not pinned to a 40-character lowercase sha")
+            found.append(
+                f"{name}:{number}: {match.group(1)} is not pinned to a 40-character lowercase sha"
+            )
     return found
 
 
@@ -58,7 +60,9 @@ def main(argv: Sequence[str]) -> int:
     """Check the given paths, or every workflow file when none are given."""
     if argv and argv[0] == "--self-test":
         return self_test()
-    paths = [pathlib.Path(arg) for arg in argv] or sorted(WORKFLOWS.glob("*.yml")) + sorted(WORKFLOWS.glob("*.yaml"))
+    paths = [pathlib.Path(arg) for arg in argv]
+    if not paths:
+        paths = sorted(WORKFLOWS.glob("*.yml")) + sorted(WORKFLOWS.glob("*.yaml"))
     problems: list[str] = []
     for path in paths:
         problems.extend(problems_in(str(path), path.read_text(encoding="utf-8")))
