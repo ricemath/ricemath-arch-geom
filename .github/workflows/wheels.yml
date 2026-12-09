@@ -29,20 +29,33 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
-      - name: C library for the ctypes layer and fixture results
+      # Linux builds the C library in before-script-linux of the maturin step, inside the manylinux
+      # container, so that it links against the same old glibc as the pyo3 module.
+      - name: C library for the ctypes layer (macOS and Windows)
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --locked --release -p ricemath-arch-geom-capi
-          mkdir -p python/pyrmatharchgeom/_lib target/python
+          mkdir -p python/pyrmatharchgeom/_lib
           cp "target/release/${{ matrix.lib }}" python/pyrmatharchgeom/_lib/
-          cargo run --locked --release -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
+      # Its own target directory: the manylinux container shares target/ and cannot run
+      # build scripts that the newer glibc of the runner linked.
+      - name: Fixture results
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --release --target-dir target/host -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
       - name: Build the wheel with maturin
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           command: build
           args: --release --locked --out ../wheelhouse
-          manylinux: "off"
+          manylinux: auto
+          before-script-linux: |
+            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/capi -p ricemath-arch-geom-capi
+            mkdir -p pyrmatharchgeom/_lib
+            cp "../target/capi/release/${{ matrix.lib }}" pyrmatharchgeom/_lib/
       - name: Install the wheel in a fresh environment and replay the fixtures
         shell: bash
         run: |
