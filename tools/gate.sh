@@ -61,6 +61,7 @@ python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
 step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
+python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py
 
 step "Python package version equals the crate version"
