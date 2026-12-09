@@ -13,6 +13,7 @@ Each problem prints as `file:line: rule`. Exit 1 when a problem is found. Run wi
 --self-test to check known good and bad workflow text, or give the path of a workflow file.
 """
 
+import pathlib
 import re
 import sys
 from collections.abc import Sequence
@@ -87,6 +88,31 @@ def job_has_environment(lines: list[str], job_line: int) -> bool:
     return False
 
 
+def publish_guarded(lines: list[str], index: int) -> bool:
+    """Return True when a real npm publish at lines[index] needs a tag run of npm-v."""
+    job_line, _job = job_of(lines, index)
+    if tag_guarded(step_condition(lines, step_start(lines, index))):
+        return True
+    return job_line >= 0 and tag_guarded(job_condition(lines, job_line))
+
+
+def line_problems(name: str, lines: list[str], index: int) -> list[str]:
+    """Return the problems that one line of the workflow breaks, by file and line."""
+    number = index + 1
+    line = lines[index]
+    found: list[str] = []
+    tags = TAGS.match(line)
+    if tags and not TAG_PATTERN.match(tags.group(1).strip()):
+        found.append(f"{name}:{number}: tag pattern is not npm-v*")
+    uses = USES.match(line)
+    if uses and not SHA.search(uses.group(1)):
+        found.append(f"{name}:{number}: action is not pinned by a 40-character sha")
+    if PUBLISH.search(line) and DRY_RUN not in line and not publish_guarded(lines, index):
+        found.append(f"{name}:{number}: npm publish without --dry-run can run "
+                     "on workflow_dispatch")
+    return found
+
+
 def problems_in(name: str, text: str) -> list[str]:
     """Return one line per rule the workflow text breaks, naming the file and line."""
     lines = text.split("\n")
@@ -94,25 +120,12 @@ def problems_in(name: str, text: str) -> list[str]:
     has_tag_check = False
     publishing_jobs: dict[int, tuple[str, int]] = {}
     for index, line in enumerate(lines):
-        number = index + 1
+        found.extend(line_problems(name, lines, index))
         if "npm-v" in line and TAG_CHECK.search(line):
             has_tag_check = True
-        tags = TAGS.match(line)
-        if tags and not TAG_PATTERN.match(tags.group(1).strip()):
-            found.append(f"{name}:{number}: tag pattern is not npm-v*")
-        uses = USES.match(line)
-        if uses and not SHA.search(uses.group(1)):
-            found.append(f"{name}:{number}: action is not pinned by a 40-character sha")
-        if PUBLISH.search(line) and DRY_RUN not in line:
-            start = step_start(lines, index)
-            job_line, job = job_of(lines, index)
-            guarded = tag_guarded(step_condition(lines, start)) or (
-                job_line >= 0 and tag_guarded(job_condition(lines, job_line)))
-            if not guarded:
-                found.append(f"{name}:{number}: npm publish without --dry-run can run "
-                             "on workflow_dispatch")
-            if job_line >= 0:
-                publishing_jobs.setdefault(job_line, (job, number))
+        job_line, job = job_of(lines, index)
+        if PUBLISH.search(line) and DRY_RUN not in line and job_line >= 0:
+            publishing_jobs.setdefault(job_line, (job, index + 1))
     for job_line, (job, number) in publishing_jobs.items():
         if not job_has_environment(lines, job_line):
             found.append(f"{name}:{number}: job {job} publishes without environment: npm")
@@ -205,8 +218,7 @@ def main(argv: Sequence[str]) -> int:
         print("usage: check_npm_workflow.py --self-test | FILE", file=sys.stderr)
         return 2
     try:
-        with open(argv[0], encoding="utf-8") as handle:
-            text = handle.read()
+        text = pathlib.Path(argv[0]).read_text(encoding="utf-8")
     except OSError as error:
         print(f"{argv[0]}: cannot read: {error}", file=sys.stderr)
         return 1
