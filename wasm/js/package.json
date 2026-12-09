@@ -25,9 +25,22 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-arch-geom-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-arch-geom.git",
     "directory": "wasm/js"
   },
+  "homepage": "https://github.com/ricemath/ricemath-arch-geom/blob/HEAD/docs/wasm.md",
+  "bugs": {
+    "url": "https://github.com/ricemath/ricemath-arch-geom/issues"
+  },
+  "keywords": [
+    "geometry",
+    "architecture",
+    "roof-pitch",
+    "stairs",
+    "polygon-area",
+    "webassembly",
+    "wasm"
+  ],
   "engines": {
     "node": ">=22"
   },

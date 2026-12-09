@@ -8,7 +8,7 @@ license = "MIT OR Apache-2.0"
 readme = "README.md"
 keywords = ["geometry", "architecture", "roof-pitch", "stairs", "polygon-area"]
 categories = ["science", "mathematics", "no-std", "algorithms"]
-repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
+repository = "https://github.com/ricemath/ricemath-arch-geom"
 include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
