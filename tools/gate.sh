@@ -64,6 +64,10 @@ step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
 python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py
 
+step "npm.yml publishes on npm-v* tags only, from environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "every workflow action is pinned to a 40-character sha, no retired publish pin"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
