@@ -205,7 +205,7 @@ def main() -> None:
         print(f"gate: ERROR: wheels.yml: {problem}", file=sys.stderr)
     if problems:
         sys.exit(1)
-    print("wheels.yml: publish job, py-v* trigger and pins are as required")
+    print("wheels.yml: publish job, py-v* trigger, pins and Linux builds are as required")
 
 
 if __name__ == "__main__":
