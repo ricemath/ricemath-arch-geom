@@ -8,6 +8,7 @@ to check the Linux rules on known good and bad workflows, or give the path of a 
 import pathlib
 import re
 import sys
+from collections.abc import Sequence
 
 WORKFLOW = pathlib.Path(".github/workflows/wheels.yml")
 PIN = re.compile(r"@[0-9a-f]{40}\b")
@@ -20,7 +21,7 @@ CAPI_BUILD = re.compile(r"cargo build\b.*-p ricemath-arch-geom-capi\b")
 NOT_LINUX = re.compile(r"^\s*(?:-\s+)?if:\s*runner\.os\s*!=\s*'Linux'\s*$", re.MULTILINE)
 
 
-def jobs_of(lines: list[str]) -> dict[str, list[str]]:
+def jobs_of(lines: Sequence[str]) -> dict[str, list[str]]:
     """Map each job name under the top-level jobs key to its lines."""
     jobs: dict[str, list[str]] = {}
     current = None
