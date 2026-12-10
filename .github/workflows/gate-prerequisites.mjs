@@ -125,7 +125,7 @@ test("only repository file guards can skip checks", () => {
   assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
   const raceStep = gate.split('step "Go: tests with the race detector, benchmarks once"')[1]?.split("\nstep ")[0];
   assert.ok(raceStep);
-  assert.match(raceStep, /CGO_ENABLED=1 go test -race/);
+  assert.match(raceStep, /CGO_ENABLED=1 go test -tags ricemath_capi -race/);
   assert.doesNotMatch(raceStep, /CGO_ENABLED=0/);
   assert.match(gate, /require_tool eslint/);
   assert.match(gate, /require_tool prettier/);
