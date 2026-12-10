@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func vals[T Float](p PolygonProps[T]) []T {
@@ -43,7 +43,7 @@ func holesReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name = "polygon_holes_f32.tsv"
 	}
-	table, e := fixture.Read("../tests/data/" + name)
+	table, e := fixture.Read(repoPath(t, "tests/data/"+name))
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	var r replayReport
 	for _, f := range table.Rows {

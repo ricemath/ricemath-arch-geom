@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	archgeom "github.com/ricemath/ricemath-arch-geom-rust/go"
+	archgeom "ricemath.com/arch-geom"
 )
 
 func ExamplePitchAngle() {

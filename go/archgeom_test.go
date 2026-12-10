@@ -10,14 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func TestModuleAndVersion(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	cargo := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -25,7 +22,7 @@ func TestModuleAndVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-arch-geom-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/arch-geom\n\ngo 1.24\n" {
 		t.Fatal("unexpected module definition")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -64,7 +61,7 @@ func TestFixtureTables(t *testing.T) {
 		file string
 		rows int
 	}{{"cases.tsv", 731}, {"cases_f32.tsv", 703}} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.file)
+		table, err := fixture.Read("testdata/fixtures/" + tc.file)
 		if err != nil {
 			t.Fatal(err)
 		}
