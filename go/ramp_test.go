@@ -88,6 +88,7 @@ func TestNewRampCheckFlagsAndDocs(t *testing.T) {
 		r, e := NewRampCheck(c[0], c[1], c[2], c[3])
 		replayAssert(t, e == nil && r.SlopeOk == (c[4] == 1) && r.RiseOk == (c[5] == 1) && r.AllOk() == (c[4]*c[5] == 1), "flags")
 	}
+	repoFile(t, "tools/lint/check_fn_docs.py")
 	for _, cmd := range []*exec.Cmd{exec.Command("python3", "-I", "tools/lint/check_fn_docs.py"), exec.Command("python3", "-I", "tools/lint/check_fn_docs.py", "--self-test")} {
 		cmd.Dir = ".."
 		out, e := cmd.CombinedOutput()
