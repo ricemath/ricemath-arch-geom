@@ -2,6 +2,7 @@ package archgeom
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -10,7 +11,7 @@ var licenceFiles = []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"}
 
 func TestLicenceFilesExistInModuleFolder(t *testing.T) {
 	for _, name := range licenceFiles {
-		data, err := os.ReadFile(name)
+		data, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
@@ -24,7 +25,7 @@ func TestLicenceFilesExistInModuleFolder(t *testing.T) {
 func TestLicenceFilesEqualRootFiles(t *testing.T) {
 	for _, name := range licenceFiles {
 		root := repoFile(t, name)
-		copyData, err := os.ReadFile(name)
+		copyData, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
