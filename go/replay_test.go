@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 type replayReport struct {

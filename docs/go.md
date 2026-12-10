@@ -19,13 +19,13 @@ It uses the standard library only. It works with `float32` and `float64` through
 
 ## Use
 
-- Module path: `github.com/ricemath/ricemath-arch-geom-rust/go`; package: `archgeom`.
+- Module path: `ricemath.com/arch-geom`; package: `archgeom`.
 - Go 1.24 or newer. Standard library only.
 - It is not published. Use it from a clone, with a `replace` line in your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-arch-geom-rust/go v0.0.0
-replace github.com/ricemath/ricemath-arch-geom-rust/go => ../ricemath-arch-geom-rust/go
+require ricemath.com/arch-geom v0.0.0
+replace ricemath.com/arch-geom => ../ricemath-arch-geom-rust/go
 ```
 
 Change the path to the folder of your clone.
@@ -143,7 +143,7 @@ invalid input rise: must be finite and not negative
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-arch-geom-rust/go/cgo` as `archgeomcgo`.
+Import `ricemath.com/arch-geom/cgo` as `archgeomcgo`.
 Build the Rust static library from the repository root before using this package:
 
 ```sh

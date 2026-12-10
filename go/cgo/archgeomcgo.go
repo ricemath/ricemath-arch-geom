@@ -27,7 +27,7 @@ import "C"
 import (
 	"fmt"
 
-	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
+	ag "ricemath.com/arch-geom"
 )
 
 type (

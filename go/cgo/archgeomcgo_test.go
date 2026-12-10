@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
-	native "github.com/ricemath/ricemath-arch-geom-rust/go/cgo"
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	ag "ricemath.com/arch-geom"
+	native "ricemath.com/arch-geom/cgo"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func functions[T ag.Float]() [][4]any {

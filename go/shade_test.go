@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func anglesValues[T Float](a []T) ([]T, error) {

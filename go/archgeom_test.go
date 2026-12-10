@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func TestModuleAndVersion(t *testing.T) {
@@ -25,7 +25,7 @@ func TestModuleAndVersion(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(mod) != "module github.com/ricemath/ricemath-arch-geom-rust/go\n\ngo 1.24\n" {
+	if string(mod) != "module ricemath.com/arch-geom\n\ngo 1.24\n" {
 		t.Fatal("unexpected module definition")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {

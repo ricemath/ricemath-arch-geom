@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-arch-geom-rust/go
+module ricemath.com/arch-geom
 
 go 1.24
