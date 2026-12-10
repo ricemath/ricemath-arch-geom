@@ -40,6 +40,35 @@ test('package.json is public and matches the root Cargo.toml', () => {
   assert.equal(pkg.engines.node, '>=22');
 });
 
+test('package.json npm page fields match the root Cargo.toml', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert(repository, 'root Cargo.toml has no repository field');
+  const cargoVersion = cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'package.json field repository.url');
+  assert(pkg.homepage?.startsWith(repository), 'package.json field homepage');
+  assert(pkg.bugs?.url?.startsWith(repository), 'package.json field bugs.url');
+  assert(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'package.json field keywords');
+  assert.equal(pkg.version, cargoVersion, 'package.json field version');
+});
+
+test('packed tarball contains no old repository name', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'arch-geom-npm-old-'));
+  try {
+    const [packed] = JSON.parse(run('npm', ['pack', '--json', '--pack-destination', tmp], pkgDir));
+    const extract = join(tmp, 'x');
+    mkdirSync(extract, { recursive: true });
+    run('tar', ['-xzf', join(tmp, packed.filename), '-C', extract], tmp);
+    const hits = run('grep', ['-rl', 'ricemath-arch-geom-rust', extract], tmp).trim();
+    assert.equal(hits, '', 'packed tarball names ricemath-arch-geom-rust');
+  } catch (err) {
+    if (err.status === 1) return; // grep found no match
+    throw err;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('packed tarball installs; load() and load(bytes) give the recorded value', () => {
   run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
   for (const file of ['arch-geom.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {

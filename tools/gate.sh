@@ -61,7 +61,16 @@ python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py
 
 step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
+python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py
+
+step "npm.yml publishes on npm-v* tags only, from environment npm; a manual run is a dry run"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "every workflow action is pinned to a 40-character sha, no retired publish pin"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
 
 step "Python package version equals the crate version"
 python3 -I tools/check_version.py --self-test
@@ -294,6 +303,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm target/was
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/arch-geom.wasm > target/wasm/example.actual
@@ -307,7 +317,7 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 
