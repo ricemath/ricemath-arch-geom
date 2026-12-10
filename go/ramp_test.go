@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func rampValues[T Float](a []T) ([]T, error) {
@@ -43,7 +43,7 @@ func rampReplay[T Float](t *testing.T) {
 
 func extraReplay[T Float](t *testing.T, name string, rows int) {
 	suffix := map[bool]string{false: ".tsv", true: "_f32.tsv"}[is32[T]()]
-	table, e := fixture.Read("../tests/data/" + name + suffix)
+	table, e := fixture.Read(repoPath(t, "tests/data/"+name+suffix))
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "columns")
 	var r replayReport
@@ -88,6 +88,7 @@ func TestNewRampCheckFlagsAndDocs(t *testing.T) {
 		r, e := NewRampCheck(c[0], c[1], c[2], c[3])
 		replayAssert(t, e == nil && r.SlopeOk == (c[4] == 1) && r.RiseOk == (c[5] == 1) && r.AllOk() == (c[4]*c[5] == 1), "flags")
 	}
+	repoFile(t, "tools/lint/check_fn_docs.py")
 	for _, cmd := range []*exec.Cmd{exec.Command("python3", "-I", "tools/lint/check_fn_docs.py"), exec.Command("python3", "-I", "tools/lint/check_fn_docs.py", "--self-test")} {
 		cmd.Dir = ".."
 		out, e := cmd.CombinedOutput()

@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package archgeomcgo_test
 
@@ -13,9 +13,9 @@ import (
 	"strings"
 	"testing"
 
-	ag "github.com/ricemath/ricemath-arch-geom-rust/go"
-	native "github.com/ricemath/ricemath-arch-geom-rust/go/cgo"
-	"github.com/ricemath/ricemath-arch-geom-rust/go/internal/fixture"
+	ag "ricemath.com/arch-geom"
+	native "ricemath.com/arch-geom/cgo"
+	"ricemath.com/arch-geom/internal/fixture"
 )
 
 func functions[T ag.Float]() [][4]any {
@@ -113,7 +113,7 @@ func matches(want string, e error) bool {
 }
 
 func fixtureRows(file string) [][]string {
-	return must(fixture.Read("../../tests/fixtures/" + file)).Rows
+	return must(fixture.Read("../testdata/fixtures/" + file)).Rows
 }
 
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }

@@ -54,7 +54,7 @@ func markedExample(source string) (parts, outputs []string) {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	parts, outputs := markedExample(readDocFile(t, "example_test.go"))
 	if len(parts) != 2 {
 		t.Fatalf("want 2 marked parts, got %d", len(parts))
@@ -86,7 +86,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readDocFile(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	names := []string{
 		"ArcFromChordRise", "ArcFromRadiusAngle", "PitchAngle", "PitchFromAngle", "SlopeFactor",
 		"RafterLength", "NewPolygonProps", "PolygonVolumeUnderPlane", "PolygonWithHolesProps", "NewRampLayout",
