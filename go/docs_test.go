@@ -105,3 +105,96 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		}
 	}
 }
+
+func TestReadmeSectionsInOrder(t *testing.T) {
+	readme := readDocFile(t, "README.md")
+	pos := 0
+	for _, h := range []string{
+		"# archgeom\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/arch-geom.svg)](https://pkg.go.dev/ricemath.com/arch-geom)",
+		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
+		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+	} {
+		i := strings.Index(readme[pos:], h)
+		if i < 0 {
+			t.Fatalf("README.md lacks %q after byte %d, or it is out of order", h, pos)
+		}
+		pos += i + len(h)
+	}
+}
+
+func TestReadmeHoldsTheFirstExample(t *testing.T) {
+	readme := readDocFile(t, "README.md")
+	parts, outputs := markedExample(readDocFile(t, "example_test.go"))
+	goBlock := regexp.MustCompile("(?s)```go\n(.*?)\n```").FindStringSubmatch(readme)
+	if goBlock == nil {
+		t.Fatal("go block missing in README.md")
+	}
+	lines := strings.Split(goBlock[1], "\n")
+	start := -1
+	for i, l := range lines {
+		if l == "func main() {" {
+			start = i + 1
+		}
+	}
+	if start < 0 || lines[len(lines)-1] != "}" {
+		t.Fatal("README.md go block has no func main")
+	}
+	if body := dedent(lines[start : len(lines)-1]); body != parts[0] {
+		t.Errorf("README.md code differs from the first example:\n%s\nwant:\n%s", body, parts[0])
+	}
+	textBlock := regexp.MustCompile("(?s)```text\n(.*?)\n```").FindStringSubmatch(readme)
+	if textBlock == nil {
+		t.Fatal("text block missing in README.md")
+	}
+	got := strings.Split(textBlock[1], "\n")
+	if len(got) != 1 {
+		t.Fatalf("text block has %d lines, want 1", len(got))
+	}
+	if got[0] != outputs[0] {
+		t.Errorf("README.md output line 1 is %q, want %q", got[0], outputs[0])
+	}
+}
+
+func TestDocLinks(t *testing.T) {
+	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
+		for _, m := range link.FindAllStringSubmatch(readDocFile(t, name), -1) {
+			target := m[1]
+			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if _, err := os.Stat(filepath.Clean(target)); err != nil {
+				t.Errorf("%s: link %q is not https and not a file in go/", name, target)
+			}
+		}
+	}
+}
+
+func TestChangelogTopVersion(t *testing.T) {
+	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(readDocFile(t, "CHANGELOG.md"))
+	if m == nil || m[1] != Version {
+		t.Fatalf("top version of CHANGELOG.md is %v, want %s", m, Version)
+	}
+	if !strings.Contains(readDocFile(t, "CHANGELOG.md"), "go/v"+Version) {
+		t.Error("CHANGELOG.md does not name the tag go/v" + Version)
+	}
+}
+
+func TestNoReplaceLine(t *testing.T) {
+	module := "ricemath.com/arch-geom"
+	old := "github.com/ricemath/" + "ricemath-arch-geom-rust/go"
+	re := regexp.MustCompile(`replace\s+` + regexp.QuoteMeta(module))
+	entries, err := os.ReadDir(".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if e.IsDir() || e.Name() == "docs_test.go" {
+			continue
+		}
+		text := readDocFile(t, e.Name())
+		if re.MatchString(text) || strings.Contains(text, old) {
+			t.Errorf("%s names a replace line or the old path", e.Name())
+		}
+	}
+}

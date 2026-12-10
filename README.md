@@ -152,6 +152,7 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 ### Go
 
 The repository of this crate also contains a complete port for Go (package `archgeom`, standard library only).
+Install: `go get ricemath.com/arch-geom@latest`. Documentation: https://pkg.go.dev/ricemath.com/arch-geom
 Status: complete, not yet published. See [docs/go.md](docs/go.md).
 
 ### Perl
