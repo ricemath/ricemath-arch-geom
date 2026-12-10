@@ -21,14 +21,13 @@ It uses the standard library only. It works with `float32` and `float64` through
 
 - Module path: `ricemath.com/arch-geom`; package: `archgeom`.
 - Go 1.24 or newer. Standard library only.
-- It is not published. Use it from a clone, with a `replace` line in your `go.mod`:
+- Install from the module proxy:
 
-```text
-require ricemath.com/arch-geom v0.0.0
-replace ricemath.com/arch-geom => ../ricemath-arch-geom-rust/go
+```sh
+go get ricemath.com/arch-geom@latest
 ```
 
-Change the path to the folder of your clone.
+See [go/README.md](../go/README.md) for the short guide.
 
 ## API
 
