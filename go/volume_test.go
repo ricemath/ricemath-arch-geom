@@ -67,7 +67,7 @@ func gridVolumeReplay[T Float](t *testing.T) {
 	if is32[T]() {
 		name, wantErrors = "grid_volume_f32.tsv", 10
 	}
-	table, e := fixture.Read("../tests/data/" + name)
+	table, e := fixture.Read(repoPath(t, "tests/data/"+name))
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, slices.Equal(table.Columns, strings.Fields("function method case args index error o scale k x")), "grid columns")
 	functions, reports := volumeFunctions[T](), make(map[string]*replayReport)
@@ -242,8 +242,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"} {
-		data, e := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		replayAssert(t, e == nil, fmt.Sprint(e))
+		data := repoFile(t, "src/"+module+".rs")
 		source, _, _ := strings.Cut(string(data), "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			name := match[1]

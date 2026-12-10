@@ -53,7 +53,7 @@ func shadeReplay[T Float](t *testing.T) {
 
 func finiteReplay[T Float](t *testing.T) {
 	suffix := map[bool]string{false: ".tsv", true: "_f32.tsv"}[is32[T]()]
-	table, e := fixture.Read("../tests/data/finite_overhang" + suffix)
+	table, e := fixture.Read(repoPath(t, "tests/data/finite_overhang"+suffix))
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "columns")
 	var r replayReport

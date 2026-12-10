@@ -14,10 +14,7 @@ import (
 )
 
 func TestModuleAndVersion(t *testing.T) {
-	cargo, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
+	cargo := repoFile(t, "Cargo.toml")
 	if !strings.Contains(string(cargo), "\nversion = \""+Version+"\"\n") {
 		t.Fatal("version differs from Cargo.toml")
 	}
@@ -64,7 +61,7 @@ func TestFixtureTables(t *testing.T) {
 		file string
 		rows int
 	}{{"cases.tsv", 731}, {"cases_f32.tsv", 703}} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.file)
+		table, err := fixture.Read("testdata/fixtures/" + tc.file)
 		if err != nil {
 			t.Fatal(err)
 		}

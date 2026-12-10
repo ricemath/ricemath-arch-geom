@@ -43,7 +43,7 @@ func rampReplay[T Float](t *testing.T) {
 
 func extraReplay[T Float](t *testing.T, name string, rows int) {
 	suffix := map[bool]string{false: ".tsv", true: "_f32.tsv"}[is32[T]()]
-	table, e := fixture.Read("../tests/data/" + name + suffix)
+	table, e := fixture.Read(repoPath(t, "tests/data/"+name+suffix))
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, strings.Join(table.Columns, " ") == "function method case args index error o scale k x", "columns")
 	var r replayReport

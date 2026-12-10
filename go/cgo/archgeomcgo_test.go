@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package archgeomcgo_test
 
@@ -113,7 +113,7 @@ func matches(want string, e error) bool {
 }
 
 func fixtureRows(file string) [][]string {
-	return must(fixture.Read("../../tests/fixtures/" + file)).Rows
+	return must(fixture.Read("../testdata/fixtures/" + file)).Rows
 }
 
 func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }

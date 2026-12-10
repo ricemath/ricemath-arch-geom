@@ -39,7 +39,7 @@ func readReplay[T Float](t *testing.T) []replayCase {
 	if is32[T]() {
 		name = "cases_f32.tsv"
 	}
-	table, e := fixture.Read("../tests/fixtures/" + name)
+	table, e := fixture.Read("testdata/fixtures/" + name)
 	replayAssert(t, e == nil, fmt.Sprint(e))
 	replayAssert(t, slices.Equal(table.Columns, strings.Fields("function method case args index error o scale k x")), "fixture columns")
 	cases := make([]replayCase, 0, len(table.Rows))
