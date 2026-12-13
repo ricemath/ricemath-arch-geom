@@ -39,3 +39,4 @@ WebAssembly and JavaScript validation passed, including the documentation exampl
 - 2026-12-13T23:36:42Z launcher: no commit for 60 s; 1816 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
 Python native-module checks passed, and the package suite reported 1088 passed and 4 skipped. The gate is now building and installing the Python wheel for validation.
 The Python wheel build remains in progress without new output. All implementation files are complete and unchanged while the final gate continues.
+The Python wheel built successfully and all 12 wheel-validation tests passed. The gate is now running Perl syntax, lint, formatting and package checks.
