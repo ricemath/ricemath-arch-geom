@@ -65,7 +65,8 @@ def public_functions(root: Path) -> set[str]:
         source = (root / f"src/{module}.rs").read_text()
         names.update(re.findall(r"^pub (?:const )?fn (\w+)", source, re.MULTILINE))
         for owner, body in re.findall(r"impl (\w+) \{(.*?)^}", source, re.DOTALL | re.MULTILINE):
-            names.update(f"{owner}::{name}" for name in re.findall(r"pub (?:const )?fn (\w+)", body))
+            names.update(f"{owner}::{name}"
+                         for name in re.findall(r"pub (?:const )?fn (\w+)", body))
     source = (root / "src/float.rs").read_text().split("fn f64_to_f32", 1)[0]
     names.update("Float::" + name for name in re.findall(r"^    fn (\w+)", source, re.MULTILINE))
     return names
@@ -82,9 +83,9 @@ def check_catalog(path: str, text: str, names: set[str]) -> list[str]:
         elif not paragraphs(f"### {name}\n{found[0]}").get(normalize(name)):
             errors.append(f"{path}: {name}: missing plain words")
         else:
-            for label in ("Inputs", "Result", "It fails when", "Method"):
-                if not re.search(rf"\*\*{label}:\*\*\s*\S", found[0]):
-                    errors.append(f"{path}: {name}: missing {label}")
+            errors.extend(f"{path}: {name}: missing {label}"
+                          for label in ("Inputs", "Result", "It fails when", "Method")
+                          if not re.search(rf"\*\*{label}:\*\*\s*\S", found[0]))
     return errors
 
 
@@ -96,17 +97,24 @@ def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
     for value, fault in ((LANGUAGES, "Languages line"), (FOOTER, "footer")):
         if value not in text:
             errors.append(f"{path}: missing {fault}")
-    if Path(path).name not in ("functions.md", "under-construction.md") and "## Release notes" not in text.splitlines():
+    shared = Path(path).name in ("functions.md", "under-construction.md")
+    if not shared and "## Release notes" not in text.splitlines():
         errors.append(f"{path}: missing Release notes")
     body, separator, technical = text.partition("\n## Technical notes\n")
     if separator and re.search(r"^#{1,2} +", technical, re.MULTILINE):
         errors.append(f"{path}: Technical notes must be the last section")
-    for banned in BANNED:
-        if banned.lower() in body.lower():
-            errors.append(f"{path}: banned text: {banned}")
+    errors.extend(f"{path}: banned text: {banned}" for banned in BANNED
+                  if banned.lower() in body.lower())
     if Path(path).name == "under-construction.md":
         return errors
-    omitted = {normalize(name) for line in re.findall(r"^Not in this language: (.+)$", body, re.MULTILINE)
+    return errors + check_functions(path, body, catalog)
+
+
+def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
+    """Check function coverage and exact wording, allowing explicit omissions."""
+    errors = []
+    lines = re.findall(r"^Not in this language: (.+)$", body, re.MULTILINE)
+    omitted = {normalize(name) for line in lines
                for name in re.findall(r"[\w:]+", line)}
     actual = paragraphs(body)
     for name, paragraph in catalog.items():
@@ -114,14 +122,14 @@ def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
             errors.append(f"{path}: missing function {name}")
         elif name in actual and actual[name] != paragraph:
             errors.append(f"{path}: {name}: changed or missing plain words")
-    for name in omitted - catalog.keys():
-        errors.append(f"{path}: unknown omitted function {name}")
+    errors.extend(f"{path}: unknown omitted function {name}" for name in omitted - catalog.keys())
     return errors
 
 
-def self_test():
+def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
-    reference = "### rafter_length\n\n**In plain words:** Finds the cut length.\n\n**Inputs:** run\n"
+    reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
+                 "**Inputs:** run\n")
     catalog = paragraphs(reference)
     page = LANGUAGES + "\n## Release notes\n" + reference + "\n" + FOOTER
     assert not check_page("sample.md", page, catalog)
@@ -141,7 +149,8 @@ def self_test():
     assert check_page("sample.md", page + "\n## Technical notes\nfixture\n## More", catalog)
     assert not check_page("sample.md", page.replace("rafter_length", "NewRafterLength"), catalog)
     assert not check_page("sample.md", page.replace("rafter_length", "rafterLength"), catalog)
-    assert not check_page("sample.md", page.replace(reference, "Not in this language: rafter_length"), catalog)
+    omitted = page.replace(reference, "Not in this language: rafter_length")
+    assert not check_page("sample.md", omitted, catalog)
     assert check_page("sample.md", page.replace(reference, "Not in this language: other"), catalog)
     assert check_catalog("functions.md", reference, {"rafter_length", "pitch_angle"})
     assert not check_page("sample.md", "unmarked page", catalog)
@@ -159,7 +168,8 @@ def main() -> int:
     reference = root / "docs/pages/functions.md"
     text = reference.read_text()
     errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
-    paths = [root / name for name in ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    paths = [root / name for name in
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
     paths.extend(root.glob("docs/*.md"))
     paths.extend(root.glob("docs/pages/*.md"))
     for path in paths:
