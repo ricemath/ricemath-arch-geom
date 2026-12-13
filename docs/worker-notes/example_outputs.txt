@@ -1,0 +1,54 @@
+pitch_angle|Ok(0.4636476090008061)
+pitch_from_angle|Ok(0.5463024898437905)
+slope_factor|Ok(1.25)
+rafter_length|Ok(13.416407864998739)
+stair_layout|Ok(StairLayout { risers: 16, riser: 175.0, treads: 15, total_run: 4200.0, angle: 0.5585993153435624, nosing_line: 4952.8400943297165, step_sum: 630.0 })
+stair_check|Ok(StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: true })
+staircheck_all_ok|false
+spiral_stair_layout|Ok(SpiralStairLayout { risers: 16, riser: 175.0, treads: 15, tread_angle: 0.41887902047863906, walkline_tread: 418.87902047863906, walkline_angle: 0.3957408528355796, rise_per_turn: 2625.0 })
+ramp_layout|Ok(RampLayout { runs: 3, run_rise: 300.0, run_length: 3750.0, slope_length: 3761.980861195336, total_length: 14250.0, angle: 0.07982998571223732 })
+ramp_check|Ok(RampCheck { slope_ok: true, rise_ok: true })
+rampcheck_all_ok|false
+curved_ramp_slopes|Ok(CurvedRampSlopes { inner: 0.08681178714103382, centre: 0.07639437268410976, outer: 0.068209261325098, centre_length: 7876.866604609252 })
+resultant_slope|Ok(0.05385164807134504)
+polygon_props|Ok(PolygonProps { area: 12.0, signed_area: 12.0, perimeter: 14.0, cx: 2.0, cy: 1.5 })
+polygon_volume_under_plane|Ok(14.399999999999999)
+polygon_with_holes_props|Ok(PolygonProps { area: 11.0, signed_area: 11.0, perimeter: 18.0, cx: 2.0454545454545454, cy: 1.5 })
+grid_volume|Ok(7.0)
+truncated_prism_volume|Ok(12.0)
+prismoidal_volume|Ok(12.0)
+average_end_area_volume|Ok(260.0)
+frustum_volume|Ok(28.0)
+cone_frustum_volume|Ok(25.132741228718345)
+spherical_cap_volume|Ok(2.0943951023931957)
+hip_valley|Ok(HipValley { plan_length: 8.48528137423857, length: 9.0, pitch: 0.3535533905932738, plan_angle: 0.7853981633974483, dihedral: 0.6435011087932845 })
+hip_valley_at_corner|Ok(HipValley { plan_length: 8.48528137423857, length: 9.0, pitch: 0.3535533905932738, plan_angle: 0.7853981633974483, dihedral: 0.6435011087932845 })
+roof_surface_area|Ok(15.0)
+gable_end_area|Ok(8.0)
+shadow_angles|Ok(ShadowAngles { horizontal: 0.0, vertical: 0.7853981633974483, facing: true })
+overhang_shade|Ok(0.49999999999999994)
+overhang_projection|Ok(1.0000000000000002)
+fin_shade|Ok(0.49999999999999994)
+finite_overhang_shade|Ok(0.49999999999999994)
+arc_from_chord_rise|Ok(ArcSegment { radius: 1.0, angle: 3.141592653589793, chord: 2.0, rise: 1.0, arc_length: 3.141592653589793, area: 1.5707963267948966 })
+arc_from_radius_angle|Ok(ArcSegment { radius: 1.0, angle: 3.141592653589793, chord: 2.0, rise: 0.9999999999999998, arc_length: 3.141592653589793, area: 1.5707963267948966 })
+float_from_f64|0.1
+float_from_u32|7.0
+float_to_f64|0.5
+float_abs|2.5
+float_min|2.0
+float_max|3.0
+float_sqrt|1.4142135623730951
+float_hypot|5.0
+float_sin|1.0
+float_cos|1.0
+float_tan|0.9999999999999999
+float_atan|0.7853981633974483
+float_atan2|0.7853981633974483
+float_floor|2.0
+float_ceil|3.0
+float_to_count|Some(12)
+float_is_nan|true
+float_is_finite|false
+quick_result|(Ok(26.56505117707799), Ok(13.416407864998739))
+quick_error|Err(InvalidInput { name: "run", reason: "must be finite and greater than 0" })
