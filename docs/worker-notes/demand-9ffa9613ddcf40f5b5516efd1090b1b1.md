@@ -29,3 +29,4 @@ Go race tests passed for the core and C binding, and benchmark smoke runs passed
 Go cross builds remain in progress with no failures reported. The completed page and checker changes remain unchanged while the gate runs.
 The gate continues through the Go cross-build stage without new output. Waiting for completion; all task implementation and focused verification are complete.
 Go cross builds passed. The gate then failed because git archive produced no valid tar stream for the isolated-module check; checking the environment Git command before another run.
+Confirmed system Git produces a valid archive while the worker shim does not. Rerunning the unchanged gate with system Git first on PATH and the same writable analyzer caches.
