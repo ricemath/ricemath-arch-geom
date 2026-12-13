@@ -24,3 +24,4 @@ The cache-adjusted gate passed Rust, no_std, documentation and C checks and has 
 Go static analysis passed with zero issues using the writable cache. Go race-detector tests and benchmark smoke runs are now running.
 Go race-detector compilation and tests remain in progress without new output or failures. No further file changes are needed; waiting for the gate result.
 The gate is still in the Go race-detector stage with no additional output. Keeping the completed task files unchanged while the required validation runs.
+Go race tests passed for the core and C binding, and benchmark smoke runs passed. Go cross builds are now running for the supported platforms.
