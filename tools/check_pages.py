@@ -53,14 +53,15 @@ def paragraphs(text: str) -> dict[str, str]:
     for name, block in sections(text):
         match = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n].*?)(?=\n\s*\n|$)",
                           block, re.DOTALL)
-        result[normalize(name)] = match[1].strip() if match else ""
+        paragraph = match[1].strip() if match else ""
+        result[normalize(name)] = "" if paragraph.startswith(("**", "#")) else paragraph
     return result
 
 
 def public_functions(root: Path) -> set[str]:
     """Read public modules and methods, including the root-exported Float trait."""
     lib = (root / "src/lib.rs").read_text()
-    names = set()
+    names = set(re.findall(r"^pub (?:const )?fn (\w+)", lib, re.MULTILINE))
     for module in re.findall(r"pub mod (\w+);", lib):
         source = (root / f"src/{module}.rs").read_text()
         names.update(re.findall(r"^pub (?:const )?fn (\w+)", source, re.MULTILINE))
@@ -129,7 +130,8 @@ def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
-                 "**Inputs:** run\n")
+                 "**Inputs:** run (L), positive.\n\n**Result:** length.\n\n"
+                 "**It fails when:** run is invalid.\n\n**Method:** geometry.\n")
     catalog = paragraphs(reference)
     page = LANGUAGES + "\n## Release notes\n" + reference + "\n" + FOOTER
     assert not check_page("sample.md", page, catalog)
@@ -152,7 +154,11 @@ def self_test() -> None:
     omitted = page.replace(reference, "Not in this language: rafter_length")
     assert not check_page("sample.md", omitted, catalog)
     assert check_page("sample.md", page.replace(reference, "Not in this language: other"), catalog)
+    assert not check_catalog("functions.md", reference, {"rafter_length"})
     assert check_catalog("functions.md", reference, {"rafter_length", "pitch_angle"})
+    assert check_catalog("functions.md", reference * 2, {"rafter_length"})
+    for label in ("Inputs", "Result", "It fails when", "Method"):
+        assert check_catalog("functions.md", reference.replace(label, "Removed"), {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
     print("check_pages self-test: OK")
 

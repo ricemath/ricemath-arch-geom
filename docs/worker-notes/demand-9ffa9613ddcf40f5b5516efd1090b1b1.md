@@ -7,3 +7,4 @@ Read the API and checks; found 32 geometry functions plus public methods. Added 
 - 2026-12-13T23:10:27Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py.
 Wrote the geometry reference from input checks and the nine language holding sections. The checker self-test now passes; next I will finish number methods and release notes, then run the gate.
 Completed all function and number-method sections and user release notes. The focused checker and strict Python lint pass; the complete gate is running now.
+Added positive catalog tests, duplicate-section tests and missing-field tests. Release notes now give separate dated headers for each published Rust, Python and JavaScript release.

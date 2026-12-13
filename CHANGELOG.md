@@ -1,22 +1,30 @@
 # Release notes
 
-## 0.1.1 — 2026-12-08
+## Python 0.1.1 — 2026-12-13
 
-- Rust release 0.1.1 provides the building geometry calculations for `f32` and `f64`.
-- JavaScript and TypeScript users can install `@ricemath/arch-geom` from npm.
-  Its 0.1.1 release was published on 2026-12-10.
-  The package runs the Rust calculations through WebAssembly in Node and browsers.
-- Python users can install `pyrmatharchgeom` from PyPI.
-  Its 0.1.1 release was published on 2026-12-13.
-  Platform wheels use the native module first, with the ctypes interface as a fallback.
-- The C library offers `f64` and `f32` calls with caller-owned error details.
-  Build it from a checkout with the steps in [the C guide](docs/c-api.md).
+- Install `pyrmatharchgeom` from PyPI to use the building geometry calculations in Python.
+- Platform wheels use the native module first, with the ctypes interface as a fallback.
+- Choose `f64` or `f32` calculations and receive named results and typed errors.
+  See [the Python guide](docs/python.md).
+
+## JavaScript 0.1.1 — 2026-12-10
+
+- Install `@ricemath/arch-geom` from npm for JavaScript and TypeScript.
+- Run the Rust calculations through WebAssembly in Node and browsers.
+- Choose `f64` or `f32` calls with typed errors.
+  See [the JavaScript guide](wasm/js/README.md).
+
+## Rust 0.1.1 — 2026-12-08
+
+- Release 0.1.1 provides the building geometry calculations for `f32` and `f64`.
+- The C interface provides calls in both number types and caller-owned error details.
+  Build from a checkout with the steps in [the C guide](docs/c-api.md).
 - Go, Perl, MATLAB and Octave, and Excel support is available in this repository.
   Build from a checkout with the [Go](docs/go.md), [Perl](docs/perl.md),
   [MATLAB and Octave](docs/matlab.md), or [Excel](docs/excel.md) guide.
   Go has no released package yet, so `go get` is not available.
 
-## 0.1.0 — 2026-12-07
+## Rust 0.1.0 — 2026-12-07
 
 - First Rust release of `ricemath-arch-geom`.
 - Find roof pitch angles, slope factors and common rafter lengths.
