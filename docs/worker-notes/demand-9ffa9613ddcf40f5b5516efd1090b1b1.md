@@ -13,3 +13,4 @@ The added repeated-section test exposed a missing newline in its sample page; co
 The first gate caught a transient lint fault while I was enhancing the checker; that fault is fixed and focused tests pass. Added explanations of method terms. Restarting the full gate on the finished files.
 Final diff has no whitespace errors. Only the authorized pages, release notes, checker, added gate step and required work notes are changed; the final gate run is in progress.
 - 2026-12-13T23:16:03Z launcher: no commit for 60 s; 577 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
+The final gate passed the Rust workspace tests and documentation examples. It is continuing through no_std and the language-binding checks; no source edits remain.
