@@ -9,3 +9,5 @@ Wrote the geometry reference from input checks and the nine language holding sec
 Completed all function and number-method sections and user release notes. The focused checker and strict Python lint pass; the complete gate is running now.
 Added positive catalog tests, duplicate-section tests and missing-field tests. Release notes now give separate dated headers for each published Rust, Python and JavaScript release.
 Reviewed edge cases: repeated sections cannot hide changed wording, and invalid numeric inputs are distinguished from false check flags. Focused tests still pass; the gate has reached Rust tests after the lint checks.
+The added repeated-section test exposed a missing newline in its sample page; corrected the sample and lint issue. The checker, its rejection tests, all 52 API sections and nine language anchors now pass focused checks.
+The first gate caught a transient lint fault while I was enhancing the checker; that fault is fixed and focused tests pass. Added explanations of method terms. Restarting the full gate on the finished files.

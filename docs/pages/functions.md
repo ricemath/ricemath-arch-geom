@@ -40,7 +40,7 @@ You choose the units and the limits for each check.
 - Signed area records the direction in which vertices go around a shape.
 - A datum is a chosen height from which other heights are measured.
 - A cross-section is a flat slice through a solid.
-- A prismoid has parallel ends and flat or twisted side surfaces formed by straight lines.
+- A prismoid is a solid whose corner points all lie in two parallel planes.
 - A frustum is the part of a cone or pyramid left after a parallel cut removes its tip.
 - A spherical cap is the part of a sphere cut off by a plane.
 - A hip is an outward roof ridge; a valley is an inward roof join.
@@ -65,6 +65,24 @@ You choose the units and the limits for each check.
 - Overflow means a number is too large for the chosen number type.
 - A flag is a true or false result.
 - libm is the maths library used for roots and angle calculations.
+- A square root is a number that gives the original value when multiplied by itself.
+- Sine and cosine give the vertical and horizontal parts of a line of length one at an angle.
+- Tangent is sine divided by cosine; for a slope angle it gives rise divided by run.
+- Inverse tangent converts that ratio back to an angle.
+- A geometric mean of two nonnegative values is the square root of their product.
+- A weighted average gives some values more influence than others.
+- A series adds a sequence of terms to calculate a value.
+- Integration adds small contributions across a length, area or volume.
+- Clipping limits a value or shape to a chosen boundary.
+- Inclusive limits accept values on the limits.
+- Counterclockwise means the direction opposite to a clock's hands.
+- Perpendicular lines meet at a right angle; parallel lines stay the same distance apart.
+- Logical AND is true only when every input flag is true.
+- A bit is one binary digit; f32 uses 32 bits and f64 uses 64 bits.
+- An unsigned integer is a whole number with no negative values.
+- Rounding selects a nearby value that the number type can store.
+- A conversion changes the type used to store a value.
+- Some holds a value in Rust; None means that no value was returned.
 
 Use one length unit throughout a call.
 Below, L means that length unit, L² means its square and L³ means its cube.
