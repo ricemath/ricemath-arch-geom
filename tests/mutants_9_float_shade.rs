@@ -1,7 +1,7 @@
 //! Boundary checks near the equivalent mutants of `docs/mutants/9-float-shade.md`.
+use ricemath_arch_geom::Float;
 use ricemath_arch_geom::polygon::polygon_with_holes_props;
 use ricemath_arch_geom::shade::shadow_angles;
-use ricemath_arch_geom::Float;
 
 #[test]
 fn f32_conversion_keeps_nan_payload_and_sign() {
@@ -12,9 +12,15 @@ fn f32_conversion_keeps_nan_payload_and_sign() {
 
 #[test]
 fn f32_conversion_of_subnormal_and_edge_values() {
-    assert_eq!(<f32 as Float>::from_f64(f64::from_bits(0x3690_0000_0000_0000)).to_bits(), 0x0000_0001);
+    assert_eq!(
+        <f32 as Float>::from_f64(f64::from_bits(0x36a0_0000_0000_0000)).to_bits(),
+        0x0000_0001
+    );
     assert_eq!(<f32 as Float>::from_f64(-1.0).to_bits(), 0xbf80_0000);
-    assert_eq!(<f32 as Float>::from_f64(f64::INFINITY).to_bits(), 0x7f80_0000);
+    assert_eq!(
+        <f32 as Float>::from_f64(f64::INFINITY).to_bits(),
+        0x7f80_0000
+    );
 }
 
 #[test]
