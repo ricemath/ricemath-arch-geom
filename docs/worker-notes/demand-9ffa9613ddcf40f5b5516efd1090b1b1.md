@@ -22,3 +22,4 @@ The rerun with writable cache paths passed page checks, release-file checks, fix
 The cache-adjusted gate passed Rust, no_std, documentation and C checks and has reached Go static analysis again. Waiting for analyzer completion before the remaining binding checks.
 - 2026-12-13T23:23:17Z launcher: no commit for 62 s; 1012 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
 Go static analysis passed with zero issues using the writable cache. Go race-detector tests and benchmark smoke runs are now running.
+Go race-detector compilation and tests remain in progress without new output or failures. No further file changes are needed; waiting for the gate result.
