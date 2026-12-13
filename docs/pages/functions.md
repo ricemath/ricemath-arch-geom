@@ -500,3 +500,231 @@ The library supplies no building or design limits.
 
 **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
 
+## Number methods
+
+`Float` is the shared interface for f32 and f64.
+These methods do not return the geometry Error type.
+They use the same unit as their input unless stated otherwise.
+
+### Float::from_f64
+
+**In plain words:** Converts a 64-bit number to the number type used by your calculation. Use it to supply a constant in shared f32 and f64 code.
+
+**Inputs:** `v` (same unit as the result), any f64 value, including infinity and NaN.
+
+**Result:** Nearest value in the chosen type; narrowing to f32 can round or overflow.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Uses the conversion with rounding to the nearest value and ties to an even last bit.
+
+### Float::from_u32
+
+**In plain words:** Converts a whole-number count to the number type used by your calculation. Use it when a count must take part in a length or area calculation.
+
+**Inputs:** `v` (count, no unit), any u32 from 0 through 4,294,967,295.
+
+**Result:** Count as the chosen floating-point type; large counts can round in f32.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Converts the unsigned integer to the chosen number type.
+
+### Float::to_f64
+
+**In plain words:** Converts a number to a 64-bit number. Use it when the next tool needs f64.
+
+**Inputs:** `self` (same unit as the result), any f32 or f64 value, including infinity and NaN.
+
+**Result:** The value as f64, exact for finite inputs.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Widens f32 to f64 or keeps an f64 value.
+
+### Float::abs
+
+**In plain words:** Removes the sign from a number. Use it when you need a distance without a direction.
+
+**Inputs:** `self` (any unit), any value, including infinity and NaN.
+
+**Result:** Magnitude in the same unit; NaN stays NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Clears the sign bit.
+
+### Float::min
+
+**In plain words:** Chooses the smaller of two numbers. Use it to cap a value at an upper bound.
+
+**Inputs:** `self`, `other` (matching units), any values, including infinity and NaN.
+
+**Result:** The smaller value in the same unit; returns `other` when `self` is NaN, and `self` when only `other` is NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Uses the number type’s minimum operation.
+
+### Float::max
+
+**In plain words:** Chooses the larger of two numbers. Use it to keep a value above a lower bound.
+
+**Inputs:** `self`, `other` (matching units), any values, including infinity and NaN.
+
+**Result:** The larger value in the same unit; returns `other` when `self` is NaN, and `self` when only `other` is NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Uses the number type’s maximum operation.
+
+### Float::sqrt
+
+**In plain words:** Finds the side length of a square from its area. Use it when you need a square root in code that accepts either number type.
+
+**Inputs:** `self` (for example L²), any value; nonnegative values give real roots.
+
+**Result:** Square root (for example L); negative inputs give NaN, while positive infinity stays infinity.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm square-root function for the chosen type.
+
+### Float::hypot
+
+**In plain words:** Finds the straight distance across a right-angle corner. Use it for a diagonal when you know the two side lengths.
+
+**Inputs:** `self`, `y` (matching units), any values; signs do not change the distance.
+
+**Result:** Nonnegative diagonal length in the input unit; it can be infinite or NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls libm to find the diagonal without directly squaring the inputs.
+
+### Float::sin
+
+**In plain words:** Finds the vertical part of a unit-length line at a given angle. Use it to project a length in angle calculations.
+
+**Inputs:** `self` (radians), any value; finite angles give values from -1 through 1.
+
+**Result:** Sine (ratio, no unit); infinity or NaN gives NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm sine function for the chosen type.
+
+### Float::cos
+
+**In plain words:** Finds the horizontal part of a unit-length line at a given angle. Use it to project a length in angle calculations.
+
+**Inputs:** `self` (radians), any value; finite angles give values from -1 through 1.
+
+**Result:** Cosine (ratio, no unit); infinity or NaN gives NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm cosine function for the chosen type.
+
+### Float::tan
+
+**In plain words:** Converts an angle to a signed slope. Use it in angle calculations that need rise per unit run.
+
+**Inputs:** `self` (radians), any value; the method does not restrict the angle.
+
+**Result:** Tangent (ratio, no unit); it can be very large near odd quarter turns, and nonfinite inputs give NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm tangent function for the chosen type.
+
+### Float::atan
+
+**In plain words:** Converts a signed slope to an angle. Use it when the horizontal direction is positive.
+
+**Inputs:** `self` (ratio, no unit), any value, including infinity and NaN.
+
+**Result:** Angle in radians from -pi/2 through pi/2; infinite slopes reach the endpoints, and NaN stays NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm inverse-tangent function for the chosen type.
+
+### Float::atan2
+
+**In plain words:** Finds the direction of a point from its horizontal and vertical position. Use it when the point can lie on either side of the origin.
+
+**Inputs:** `self` (vertical coordinate), `x` (horizontal coordinate), matching units; any values are accepted.
+
+**Result:** Direction in radians from -pi through pi; NaN coordinates give NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls libm’s two-input inverse tangent with self as the vertical coordinate.
+
+### Float::floor
+
+**In plain words:** Rounds a number down to a whole number. Use it to find the whole amount that fits without exceeding a value.
+
+**Inputs:** `self` (any unit), any value, including infinity and NaN.
+
+**Result:** Largest whole value no greater than the input, in the same type and unit; infinity and NaN pass through.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm floor function for the chosen type.
+
+### Float::ceil
+
+**In plain words:** Rounds a number up to a whole number. Use it to find how many equal parts you need to cover a total.
+
+**Inputs:** `self` (any unit), any value, including infinity and NaN.
+
+**Result:** Smallest whole value no less than the input, in the same type and unit; infinity and NaN pass through.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Calls the libm ceiling function for the chosen type.
+
+### Float::to_count
+
+**In plain words:** Turns a whole-valued number into a checked count. Use it for step and run counts that both number types can store exactly.
+
+**Inputs:** `self` (count, no unit), any value; conversion succeeds only for whole numbers from 0 through 16,777,216.
+
+**Result:** `Some(u32)` for a valid count, otherwise `None`.
+
+**It fails when:** Never returns an Error; a value outside the count range returns `None`.
+
+**Method:** Checks the range and the absence of a fractional part before conversion.
+
+### Float::is_nan
+
+**In plain words:** Tells you whether a number means that no numeric answer exists. Use it to detect NaN before you use a result.
+
+**Inputs:** `self` (any unit), any value, including infinity and NaN.
+
+**Result:** True for NaN; false for every other value.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Uses the number type’s NaN test.
+
+### Float::is_finite
+
+**In plain words:** Tells you whether a number has a finite value. Use it to reject infinity and NaN.
+
+**Inputs:** `self` (any unit), any value, including infinity and NaN.
+
+**Result:** True for finite values; false for infinity and NaN.
+
+**It fails when:** Never returns an Error; special numeric results are described above.
+
+**Method:** Uses the number type’s finite-value test.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

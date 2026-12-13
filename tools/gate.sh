@@ -72,6 +72,10 @@ step "every workflow action is pinned to a 40-character sha, no retired publish 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "user pages and shared plain-language text"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "Python package version equals the crate version"
 python3 -I tools/check_version.py --self-test
 python3 -I tools/check_version.py
