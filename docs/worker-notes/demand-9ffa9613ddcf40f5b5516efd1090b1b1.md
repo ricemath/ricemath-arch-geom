@@ -18,3 +18,4 @@ The no_std test suite passed. The gate is building API documentation with warnin
 Documentation, microcontroller builds, C header and symbol checks, and both C smoke tests passed. The final gate has reached the Go checks.
 - 2026-12-13T23:19:39Z launcher: no commit for 60 s; 793 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
 The gate stopped at Go staticcheck because its default cache is read-only. I will rerun with writable analyzer caches under target, without changing the gate or project settings.
+The rerun with writable cache paths passed page checks, release-file checks, fixture integrity, Rust lint and C lint again. It is continuing through the complete gate.
