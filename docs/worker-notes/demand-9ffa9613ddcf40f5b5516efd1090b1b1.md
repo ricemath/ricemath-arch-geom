@@ -8,3 +8,4 @@ Read the API and checks; found 32 geometry functions plus public methods. Added 
 Wrote the geometry reference from input checks and the nine language holding sections. The checker self-test now passes; next I will finish number methods and release notes, then run the gate.
 Completed all function and number-method sections and user release notes. The focused checker and strict Python lint pass; the complete gate is running now.
 Added positive catalog tests, duplicate-section tests and missing-field tests. Release notes now give separate dated headers for each published Rust, Python and JavaScript release.
+Reviewed edge cases: repeated sections cannot hide changed wording, and invalid numeric inputs are distinguished from false check flags. Focused tests still pass; the gate has reached Rust tests after the lint checks.

@@ -118,11 +118,13 @@ def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
     omitted = {normalize(name) for line in lines
                for name in re.findall(r"[\w:]+", line)}
     actual = paragraphs(body)
-    for name, paragraph in catalog.items():
+    for header, block in sections(body):
+        name = normalize(header)
+        if name in catalog and paragraphs(f"### {header}\n{block}")[name] != catalog[name]:
+            errors.append(f"{path}: {name}: changed or missing plain words")
+    for name in catalog:
         if name not in actual and name not in omitted:
             errors.append(f"{path}: missing function {name}")
-        elif name in actual and actual[name] != paragraph:
-            errors.append(f"{path}: {name}: changed or missing plain words")
     errors.extend(f"{path}: unknown omitted function {name}" for name in omitted - catalog.keys())
     return errors
 
@@ -147,6 +149,8 @@ def self_test() -> None:
     for broken, fault in cases:
         errors = check_page("sample.md", broken, catalog)
         assert any("sample.md" in error and fault in error for error in errors), errors
+    assert check_page("sample.md", page + reference.replace("Finds", "Changes"), catalog)
+    assert check_page("sample.md", page.replace("Finds", "Changes") + reference, catalog)
     assert not check_page("sample.md", page + "\n## Technical notes\nfixture", catalog)
     assert check_page("sample.md", page + "\n## Technical notes\nfixture\n## More", catalog)
     assert not check_page("sample.md", page.replace("rafter_length", "NewRafterLength"), catalog)

@@ -4,7 +4,7 @@
 
 ## In plain words
 
-This library helps you find sizes and amounts for building shapes.
+This library is a set of calculations for computer programs that work with building shapes.
 It works out lengths, areas and volumes from numbers that you give.
 Builders, designers and people who write calculation tools can use it.
 For example, you can find the length of a sloping roof beam from its horizontal reach and roof steepness.
