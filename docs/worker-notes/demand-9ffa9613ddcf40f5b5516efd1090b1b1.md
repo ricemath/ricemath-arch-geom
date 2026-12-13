@@ -37,3 +37,4 @@ All Go checks, including the isolated-module archive test, passed with system Gi
 - 2026-12-13T23:35:41Z launcher: no commit for 62 s; 1755 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
 WebAssembly and JavaScript validation passed, including the documentation example. Python lint passed; the gate is compiling the Python native module.
 - 2026-12-13T23:36:42Z launcher: no commit for 60 s; 1816 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
+Python native-module checks passed, and the package suite reported 1088 passed and 4 skipped. The gate is now building and installing the Python wheel for validation.
