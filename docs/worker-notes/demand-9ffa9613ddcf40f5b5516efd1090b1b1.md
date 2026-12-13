@@ -46,3 +46,4 @@ Excel tests stopped because the system Node build lacks TypeScript support. The 
 With five minutes left, confirmed the normal Node build supports TypeScript. Restarting the cached gate with normal tool paths, a shell override for read-only system Git calls, and writable analyzer caches.
 - 2026-12-13T23:42:25Z launcher: no commit for 63 s; 2159 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
 The final rerun with the correct Node build has passed page checks and lint stages. Waiting for the cached gate to finish; no implementation edits remain.
+The final rerun passed Rust, no_std, documentation and C checks and has reached Go analysis. Both environment fixes are in place; waiting for the remaining stages.
