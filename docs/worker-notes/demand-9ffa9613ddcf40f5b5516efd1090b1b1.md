@@ -32,3 +32,4 @@ Go cross builds passed. The gate then failed because git archive produced no val
 Confirmed system Git produces a valid archive while the worker shim does not. Rerunning the unchanged gate with system Git first on PATH and the same writable analyzer caches.
 - 2026-12-13T23:32:02Z launcher: no commit for 60 s; 1536 s elapsed. Files changed so far: CHANGELOG.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/worker-notes/demand-9ffa9613ddcf40f5b5516efd1090b1b1.md, tools/check_pages.py, tools/gate.sh.
 The system-Git rerun passed page checks, release checks and lint stages again. Waiting for the complete gate result with both environment-only fixes applied.
+Rust, no_std, documentation and C checks passed in the system-Git rerun. The gate has reached Go analysis with the earlier cross-build results cached.
