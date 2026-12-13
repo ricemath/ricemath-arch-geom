@@ -11,3 +11,4 @@ Added positive catalog tests, duplicate-section tests and missing-field tests. R
 Reviewed edge cases: repeated sections cannot hide changed wording, and invalid numeric inputs are distinguished from false check flags. Focused tests still pass; the gate has reached Rust tests after the lint checks.
 The added repeated-section test exposed a missing newline in its sample page; corrected the sample and lint issue. The checker, its rejection tests, all 52 API sections and nine language anchors now pass focused checks.
 The first gate caught a transient lint fault while I was enhancing the checker; that fault is fixed and focused tests pass. Added explanations of method terms. Restarting the full gate on the finished files.
+Final diff has no whitespace errors. Only the authorized pages, release notes, checker, added gate step and required work notes are changed; the final gate run is in progress.
