@@ -720,14 +720,14 @@ fn readme_examples_run_and_print_the_block_after_them() {
 }
 
 #[test]
-fn readme_examples_dump() {
-    // Given the variable README_EXAMPLES_DUMP, when it names a file, then the printed results go there.
-    let Ok(path) = std::env::var("README_EXAMPLES_DUMP") else {
-        return;
-    };
+fn readme_examples_write_their_printed_results() {
+    // Given the tested copies, when they run, then their printed results are saved under target/.
     let mut text = String::new();
     for example in readme_examples::all() {
         text.push_str(&format!("=== {}\n{}", example.name, readme_examples::output(&example)));
     }
-    std::fs::write(path, text).unwrap();
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/target/readme_examples.txt");
+    assert!(!text.is_empty());
+    // The file is a help for the person who writes README.md; a missing target folder is no error.
+    let _ = std::fs::write(path, text);
 }
