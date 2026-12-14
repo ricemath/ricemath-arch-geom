@@ -7,3 +7,4 @@ Implemented discovery and strict version; adapting fixture and repository-only t
 Focused smoke test now passes. Lint identified a long MANIFEST regex; split it into named expressions. Added the outside-repository tarball gate step.
 Replay child-path handling is fixed. Running all Perl tests, the new standalone tarball check, and the complete project gate.
 Standalone testing exposed MakeMaker comments in generated MANIFEST entries and its removal of the staging directory after dist; corrected parsing and metadata-check order.
+Standalone make test passed outside the checkout. Discovery provider tests pass; complete gate is progressing through existing Rust/C validation.
