@@ -27,3 +27,4 @@ The rerun has passed the page, provenance-related fixture/spec checks and lint s
 The rerun reached Go again; all preceding stages remain green. Awaiting standalone-module extraction with the system Git archive implementation.
 The system Git archive worked; the gate is now testing the standalone Go copy. Go race tests and cross builds passed again.
 Standalone Go passed, including the extracted page examples. WebAssembly checks passed; the gate is building the Python native binding before Perl checks.
+The Python native-binding lint build passed. The full gate continues through that binding's builds and tests.
