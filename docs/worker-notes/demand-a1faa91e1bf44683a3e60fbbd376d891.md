@@ -16,3 +16,5 @@ Full gate stopped at staticcheck: its default cache is outside writable roots. R
 No implementation changes remain. Waiting for the complete gate with a writable cache; earlier Perl and standalone checks remain green.
 The cache-adjusted gate passed cached Rust/C checks and reached Go static analysis. Source files are complete and unchanged during this run.
 Go static analysis passed with zero issues; the full gate is running Go race tests and benchmarks.
+Go race tests and benchmarks passed. The gate is cross-building Go targets before continuing with WebAssembly and package bindings.
+Cache-adjusted gate passed Go race tests and cross builds, then stopped in its existing standalone Go tar-copy step: tar reports an invalid archive. Investigating the command environment before retrying.
