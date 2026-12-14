@@ -80,7 +80,9 @@ fn readme_has_a_full_section_for_each_public_function() {
     // Given the source files, when reading README.md, then each public function has all its parts.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut names = Vec::new();
-    for module in ["arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"] {
+    for module in [
+        "arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume",
+    ] {
         let source = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
         for line in source.lines() {
             if let Some(rest) = line.strip_prefix("pub fn ") {
@@ -99,8 +101,19 @@ fn readme_has_a_full_section_for_each_public_function() {
             .find("\n### ")
             .map_or(rest.len(), |at| at + heading.len());
         let section = &rest[..end];
-        for label in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
-            assert!(section.contains(&format!("- **{label}:**")), "{name}: no {label}");
+        for label in [
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ] {
+            assert!(
+                section.contains(&format!("- **{label}:**")),
+                "{name}: no {label}"
+            );
         }
     }
 }

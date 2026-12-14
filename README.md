@@ -38,7 +38,7 @@ ricemath-arch-geom = "0.1"
   `ricemath-arch-geom = { version = "0.1", default-features = false }`.
 - The import name is `ricemath_arch_geom`. Import a function like this:
 
-```rust
+```rust,ignore
 use ricemath_arch_geom::pitch_angle;
 ```
 
@@ -179,7 +179,7 @@ The root also exports the result and limit structs in the tables, the `Error` ty
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error>
 ```
 
@@ -220,7 +220,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error>
 ```
 
@@ -260,7 +260,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error>
 ```
 
@@ -300,7 +300,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error>
 ```
 
@@ -341,7 +341,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn stair_layout<T: Float>(total_rise: T, max_riser: T, tread: T) -> Result<StairLayout<T>, Error>
 ```
 
@@ -395,7 +395,7 @@ StairLayout { risers: 16, riser: 175.0, treads: 15, total_run: 4200.0, angle: 0.
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn stair_check<T: Float>(riser: T, tread: T, limits: &StairLimits<T>) -> Result<StairCheck, Error>
 ```
 
@@ -464,7 +464,7 @@ StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: true }
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn all_ok(&self) -> bool
 ```
 
@@ -509,7 +509,7 @@ true
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn spiral_stair_layout<T: Float>(total_rise: T, max_riser: T, turn: T, walkline_radius: T) -> Result<SpiralStairLayout<T>, Error>
 ```
 
@@ -566,7 +566,7 @@ SpiralStairLayout { risers: 15, riser: 200.0, treads: 14, tread_angle: 0.4487989
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn ramp_layout<T: Float>(total_rise: T, max_slope: T, max_run_rise: T, landing: T) -> Result<RampLayout<T>, Error>
 ```
 
@@ -620,7 +620,7 @@ RampLayout { runs: 2, run_rise: 0.75, run_length: 9.375, slope_length: 9.4049521
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn ramp_check<T: Float>(rise: T, run: T, max_slope: T, max_run_rise: T) -> Result<RampCheck, Error>
 ```
 
@@ -670,7 +670,7 @@ RampCheck { slope_ok: true, rise_ok: true }
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn all_ok(&self) -> bool
 ```
 
@@ -707,7 +707,7 @@ true
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T) -> Result<CurvedRampSlopes<T>, Error>
 ```
 
@@ -761,7 +761,7 @@ CurvedRampSlopes { inner: 0.08814735309704973, centre: 0.0716197243913529, outer
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error>
 ```
 
@@ -804,7 +804,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error>
 ```
 
@@ -855,7 +855,7 @@ PolygonProps { area: 12.0, signed_area: 12.0, perimeter: 14.0, cx: 2.0, cy: 1.5 
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, gy: T) -> Result<T, Error>
 ```
 
@@ -898,7 +898,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn polygon_with_holes_props<T: Float>(outer: &[[T; 2]], holes: &[&[[T; 2]]]) -> Result<PolygonProps<T>, Error>
 ```
 
@@ -943,7 +943,7 @@ PolygonProps { area: 96.0, signed_area: 96.0, perimeter: 48.0, cx: 5.0, cy: 5.0 
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn grid_volume<T: Float>(heights: &[T], columns: usize, dx: T, dy: T, datum: T) -> Result<T, Error>
 ```
 
@@ -989,7 +989,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn truncated_prism_volume<T: Float>(vertices: &[[T; 2]; 3], heights: [T; 3]) -> Result<T, Error>
 ```
 
@@ -1033,7 +1033,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error>
 ```
 
@@ -1074,7 +1074,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error>
 ```
 
@@ -1115,7 +1115,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error>
 ```
 
@@ -1156,7 +1156,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error>
 ```
 
@@ -1197,7 +1197,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error>
 ```
 
@@ -1238,7 +1238,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error>
 ```
 
@@ -1289,7 +1289,7 @@ HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn hip_valley_at_corner<T: Float>(rise: T, pitch_a: T, pitch_b: T, corner: T) -> Result<HipValley<T>, Error>
 ```
 
@@ -1333,7 +1333,7 @@ HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error>
 ```
 
@@ -1374,7 +1374,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error>
 ```
 
@@ -1415,7 +1415,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn shadow_angles<T: Float>(altitude: T, azimuth: T, wall_azimuth: T) -> Result<ShadowAngles<T>, Error>
 ```
 
@@ -1465,7 +1465,7 @@ ShadowAngles { horizontal: 0.3, vertical: 0.6214638863392152, facing: true }
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn overhang_shade<T: Float>(projection: T, gap: T, height: T, vertical_angle: T) -> Result<T, Error>
 ```
 
@@ -1508,7 +1508,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn overhang_projection<T: Float>(gap: T, height: T, vertical_angle: T, fraction: T) -> Result<T, Error>
 ```
 
@@ -1551,7 +1551,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn fin_shade<T: Float>(projection: T, gap: T, width: T, horizontal_angle: T) -> Result<T, Error>
 ```
 
@@ -1594,7 +1594,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn finite_overhang_shade<T: Float>(overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T) -> Result<T, Error>
 ```
 
@@ -1655,7 +1655,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
 ```
 
@@ -1707,7 +1707,7 @@ ArcSegment { radius: 5.0, angle: 1.8545904360032244, chord: 8.0, rise: 2.0, arc_
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
 ```
 
@@ -1748,7 +1748,7 @@ ArcSegment { radius: 5.0, angle: 1.5707963267948966, chord: 7.071067811865475, r
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn from_f64(v: f64) -> Self
 ```
 
@@ -1785,7 +1785,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn from_u32(v: u32) -> Self
 ```
 
@@ -1822,7 +1822,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn to_f64(self) -> f64
 ```
 
@@ -1859,7 +1859,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn abs(self) -> Self
 ```
 
@@ -1896,7 +1896,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn min(self, other: Self) -> Self
 ```
 
@@ -1933,7 +1933,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn max(self, other: Self) -> Self
 ```
 
@@ -1970,7 +1970,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sqrt(self) -> Self
 ```
 
@@ -2007,7 +2007,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn hypot(self, y: Self) -> Self
 ```
 
@@ -2044,7 +2044,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn sin(self) -> Self
 ```
 
@@ -2081,7 +2081,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn cos(self) -> Self
 ```
 
@@ -2118,7 +2118,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn tan(self) -> Self
 ```
 
@@ -2155,7 +2155,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn atan(self) -> Self
 ```
 
@@ -2192,7 +2192,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn atan2(self, x: Self) -> Self
 ```
 
@@ -2229,7 +2229,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn floor(self) -> Self
 ```
 
@@ -2266,7 +2266,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn ceil(self) -> Self
 ```
 
@@ -2303,7 +2303,7 @@ Printed result:
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn to_count(self) -> Option<u32>
 ```
 
@@ -2340,7 +2340,7 @@ Some(16)
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn is_nan(self) -> bool
 ```
 
@@ -2377,7 +2377,7 @@ true
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn is_finite(self) -> bool
 ```
 

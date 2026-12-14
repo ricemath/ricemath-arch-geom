@@ -273,7 +273,11 @@ mod readme_examples {
 
     macro_rules! snippet {
         ($name:literal, $body:block) => {
-            Example { name: $name, code: stringify!($body), run: || $body }
+            Example {
+                name: $name,
+                code: stringify!($body),
+                run: || $body,
+            }
         };
     }
 
@@ -299,25 +303,32 @@ mod readme_examples {
 
     pub(crate) fn all() -> Vec<Example> {
         vec![
-            program!("quick_ok", use ricemath_arch_geom::{pitch_angle, rafter_length};
-
+            program!(
+                "quick_ok",
+                use ricemath_arch_geom::{pitch_angle, rafter_length};,
                 fn main() {
                     let angle = pitch_angle(6.0_f64, 12.0).unwrap();
                     println!("pitch angle: {:.4} degrees", angle.to_degrees());
                     let rafter = rafter_length(12.0_f64, 0.5).unwrap();
                     println!("rafter length: {rafter:.4}");
-                }),
-            program!("quick_err", use ricemath_arch_geom::{Error, rafter_length};
-
+                }
+            ),
+            program!(
+                "quick_err",
+                use ricemath_arch_geom::{Error, rafter_length};,
                 fn main() {
                     match rafter_length(0.0_f64, 0.5) {
                         Ok(length) => println!("rafter length: {length}"),
-                        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+                        Err(Error::InvalidInput { name, reason }) => {
+                            println!("bad input {name}: {reason}")
+                        }
                         Err(other) => println!("error: {other}"),
                     }
-                }),
-            program!("number_types", use ricemath_arch_geom::{Error, rafter_length, slope_factor};
-
+                }
+            ),
+            program!(
+                "number_types",
+                use ricemath_arch_geom::{Error, rafter_length, slope_factor};,
                 fn main() {
                     let narrow = slope_factor(0.75_f32).unwrap();
                     println!("f32 slope factor: {narrow}");
@@ -325,7 +336,8 @@ mod readme_examples {
                     println!("f64 slope factor: {wide}");
                     let overflow = rafter_length(1e30_f32, 1e10);
                     println!("{}", overflow == Err(Error::NotFinite));
-                }),
+                }
+            ),
             snippet!("pitch_angle", {
                 use ricemath_arch_geom::pitch_angle;
 
@@ -387,7 +399,8 @@ mod readme_examples {
             snippet!("spiral_stair_layout", {
                 use ricemath_arch_geom::stair::spiral_stair_layout;
 
-                let spiral = spiral_stair_layout(3000.0_f64, 200.0, 6.283_185_307_179_586, 600.0).unwrap();
+                let spiral =
+                    spiral_stair_layout(3000.0_f64, 200.0, 6.283_185_307_179_586, 600.0).unwrap();
                 println!("{spiral:?}");
             }),
             snippet!("ramp_layout", {
@@ -728,7 +741,11 @@ fn readme_examples_write_their_printed_results() {
     // Given the tested copies, when they run, then their printed results are saved under target/.
     let mut text = String::new();
     for example in readme_examples::all() {
-        text.push_str(&format!("=== {}\n{}", example.name, readme_examples::output(&example)));
+        text.push_str(&format!(
+            "=== {}\n{}",
+            example.name,
+            readme_examples::output(&example)
+        ));
     }
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/target/readme_examples.txt");
     assert!(!text.is_empty());
