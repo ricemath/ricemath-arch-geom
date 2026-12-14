@@ -2481,6 +2481,34 @@ No limit, factor or clause of a building code or design standard is in this crat
 The licence is MIT OR Apache-2.0. [`NOTICE`](https://github.com/ricemath/ricemath-arch-geom/blob/main/NOTICE) gives the third-party material that we used to
 design and check the crate.
 
+## Batch volume calculations
+
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
+
+### prismoidal_volume_batch
+
+**In plain words:** Computes many prismoidal volume results in one call.
+
+### average_end_area_volume_batch
+
+**In plain words:** Computes many average end area volume results in one call.
+
+### frustum_volume_batch
+
+**In plain words:** Computes many frustum volume results in one call.
+
+### cone_frustum_volume_batch
+
+**In plain words:** Computes many cone frustum volume results in one call.
+
+### spherical_cap_volume_batch
+
+**In plain words:** Computes many spherical cap volume results in one call.
+
+### batch_kernel
+
+**In plain words:** Names the active batch calculation method.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
