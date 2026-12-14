@@ -9,3 +9,6 @@ Both focused suites pass: Go completes in about four seconds, and Perl passes 14
 Go lint now reports zero issues. The full gate has passed the page check, fixture and spec checks, lint checks and the first Rust test groups; waiting for the remaining language checks.
 The standard Rust tests and documentation examples passed. The full gate is compiling the no_std tests; no new failure has appeared.
 The no_std test build is still running. Focused Go and Perl tests and lint are green; I am waiting for the full gate before handing in the change.
+The no_std tests, Rust documentation, microcontroller build and C smoke checks passed. The gate has reached Go checks.
+Waiting for the gate's Go build and vet checks. No additional source or documentation edits were needed after the focused tests passed.
+The gate stopped at Staticcheck because its shared cache is read-only and contains stale paths. Rerunning the unchanged gate with temporary cache directories to isolate this environment failure.
