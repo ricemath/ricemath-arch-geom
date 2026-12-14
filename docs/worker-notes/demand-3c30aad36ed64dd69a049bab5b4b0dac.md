@@ -40,3 +40,4 @@ XLL lint passed, but Wine could not create its server under the read-only /run/u
 The gate rerun is using writable cache and runtime locations. All task-specific tests passed in earlier full-gate stages; waiting for a full run to complete.
 The rerun is passing the same Rust, C and page checks with cached builds. No repository configuration has been altered for the environment workarounds.
 The cached rerun continues without failures. The final checks will confirm that the private Wine runtime directory resolves the last environment obstacle.
+Go race tests and lint passed again on the final rerun; the gate continues through standalone Go and the remaining bindings.
