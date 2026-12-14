@@ -3,13 +3,10 @@ mod common;
 use ag::{BatchError, Error, Float};
 use ricemath_arch_geom as ag;
 
+type Results<T> = Vec<Result<T, Error>>;
 type Batch<T, const N: usize> = fn([&[T]; N], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn run<T: Float, const N: usize>(
-    f: Batch<T, N>,
-    args: &[Vec<T>; N],
-    n: usize,
-) -> Vec<Result<T, Error>> {
+fn run<T: Float, const N: usize>(f: Batch<T, N>, args: &[Vec<T>; N], n: usize) -> Results<T> {
     let mut output = vec![Err(Error::NotFinite); n];
     f(args.each_ref().map(Vec::as_slice), &mut output).unwrap();
     output
