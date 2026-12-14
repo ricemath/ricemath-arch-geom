@@ -317,6 +317,43 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+ADA_OBJ="$PWD/target/ada"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+ada_before=$(git status --porcelain --ignored=no -- ada)
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  (cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  (cd ada && gnatformat --check -P ricemath_arch_geom.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -q -P ricemath_arch_geom.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=error -j2 --output-dir="$ADA_OBJ/gnatprove")
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests, Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -q -P aunit >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: AUnit"
+fi
+step "Ada: the build left no file under ada/"
+test "$(git status --porcelain --ignored=no -- ada)" = "$ada_before" || fail "the Ada steps changed files under ada/"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-arch-geom-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm

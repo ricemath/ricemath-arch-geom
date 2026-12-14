@@ -43,6 +43,9 @@ is
    end record;
    --  The Rust BatchError: a name and two lengths.
 
+   function Image (N : Natural) return String;
+   --  The decimal text of N, with no leading space.
+
    function Batch_Message (E : Batch_Error) return String;
    --  The Rust Display text: "name: actual != expected".
 

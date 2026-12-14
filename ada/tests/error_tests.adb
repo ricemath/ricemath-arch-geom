@@ -1,4 +1,3 @@
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
@@ -68,11 +67,10 @@ package body Error_Tests is
 
    procedure Test_Results (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Ricemath_Arch_Geom.Float_Types;
-      use Ricemath_Arch_Geom.Long_Float_Types;
-      F  : constant Result := Success (1.5);
+      F  : constant Float_Types.Result := Float_Types.Success (1.5);
       L  : constant Long_Float_Types.Result := Long_Float_Types.Success (1.5);
-      FE : constant Result := Failed (Not_Finite_Error);
+      FE : constant Float_Types.Result :=
+        Float_Types.Failed (Not_Finite_Error);
    begin
       AUnit.Assertions.Assert (F.Ok and then F.Value = 1.5, "Float ok");
       AUnit.Assertions.Assert (L.Ok and then L.Value = 1.5, "Long_Float ok");
@@ -95,7 +93,5 @@ package body Error_Tests is
       Register_Routine (T, Test_Batch'Access, "Batch text equals Rust");
       Register_Routine (T, Test_Results'Access, "Result, both float types");
    end Register_Tests;
-
-   pragma Unreferenced (Ada.Strings.Fixed.Index);
 
 end Error_Tests;
