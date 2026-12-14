@@ -68,10 +68,8 @@ like( $code, qr/use[ ]Math::RiceMath::ArchGeom/xms, 'SYNOPSIS loads the module' 
 like( $code, qr/\bprintf?\b/xms,                    'SYNOPSIS prints' );
 unlike( $code, qr/print\w*[^;]*\$VERSION/xms, 'SYNOPSIS does not only print the version' );
 my $available = eval { Math::RiceMath::ArchGeom::library_path(); 1 };
-if ( !$available ) {
-    skip( q{no native library on this machine}, 2 );
-}
-else {
+SKIP: {
+    skip( q{no native library on this machine}, 2 ) if !$available;
     my ( $fh, $file ) = tempfile( 'synopsis-XXXXXXXX', TMPDIR => 1, UNLINK => 1, SUFFIX => '.pl' );
     print {$fh} $code, "\n" or croak "Cannot write SYNOPSIS: $!";
     close $fh or croak "Cannot close SYNOPSIS file: $!";

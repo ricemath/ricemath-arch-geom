@@ -140,6 +140,8 @@ for my $row (@functions) {
 }
 1;
 __END__
+=encoding utf-8
+
 =head1 NAME
 
 Math::RiceMath::ArchGeom - Architectural geometry for roofs, stairs, ramps, shading, areas and volumes
@@ -222,17 +224,8 @@ Tells you how steep a roof is as an angle. Use it when you know the height gaine
 
 Inputs:
 
-=over 4
-
-=item C<rise>
-
-number; unit L; height gained; limit: nonnegative.
-
-=item C<run>
-
-number; unit L; horizontal reach; limit: positive.
-
-=back
+    rise: number; unit L; height gained; limit: nonnegative.
+    run: number; unit L; horizontal reach; limit: positive.
 
 Returns: a Perl number. Slope angle in radians.
 
@@ -261,13 +254,7 @@ Converts a roof angle to the height gained for each unit of horizontal distance.
 
 Inputs:
 
-=over 4
-
-=item C<angle>
-
-number; unit radians; slope above horizontal; limit: at least 0 and less than pi/2.
-
-=back
+    angle: number; unit radians; slope above horizontal; limit: at least 0 and less than pi/2.
 
 Returns: a Perl number. Pitch as a ratio with no unit.
 
@@ -296,13 +283,7 @@ Tells you how much longer a sloping line is than its horizontal reach. Use it to
 
 Inputs:
 
-=over 4
-
-=item C<pitch>
-
-number; unit ratio, no unit; rise per unit run; limit: nonnegative.
-
-=back
+    pitch: number; unit ratio, no unit; rise per unit run; limit: nonnegative.
 
 Returns: a Perl number. Length multiplier with no unit.
 
@@ -331,17 +312,8 @@ Tells you how long a rafter must be when you know its horizontal reach and the r
 
 Inputs:
 
-=over 4
-
-=item C<run>
-
-number; unit L; horizontal reach; limit: positive.
-
-=item C<pitch>
-
-number; unit ratio, no unit; roof steepness; limit: nonnegative.
-
-=back
+    run: number; unit L; horizontal reach; limit: positive.
+    pitch: number; unit ratio, no unit; roof steepness; limit: nonnegative.
 
 Returns: a Perl number. Length along the rafter (L).
 
@@ -370,17 +342,8 @@ Finds the circle size and curved length of an arch from its width and rise. Use 
 
 Inputs:
 
-=over 4
-
-=item C<chord>
-
-number; unit L; straight distance between arc ends; limit: positive.
-
-=item C<rise>
-
-number; unit L; greatest distance from chord to arc; limit: positive. Rise may exceed half the chord for an arc larger than a semicircle.
-
-=back
+    chord: number; unit L; straight distance between arc ends; limit: positive.
+    rise: number; unit L; greatest distance from chord to arc; limit: positive. Rise may exceed half the chord for an arc larger than a semicircle.
 
 Returns: an unblessed hash reference with these fields: C<radius>, C<angle>, C<chord>, C<rise>, C<arc_length>, C<area>. C<ArcSegment>: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
 
@@ -415,17 +378,8 @@ Finds the size of a circular arc when you know its circle radius and angle. Use 
 
 Inputs:
 
-=over 4
-
-=item C<radius>
-
-number; unit L; circle radius; limit: positive.
-
-=item C<angle>
-
-number; unit radians; central angle; limit: greater than 0 and less than TAU.
-
-=back
+    radius: number; unit L; circle radius; limit: positive.
+    angle: number; unit radians; central angle; limit: greater than 0 and less than TAU.
 
 Returns: an unblessed hash reference with these fields: C<radius>, C<angle>, C<chord>, C<rise>, C<arc_length>, C<area>. C<ArcSegment>: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
 
@@ -460,13 +414,7 @@ Finds the area, edge length and balance point of a flat shape with straight side
 
 Inputs:
 
-=over 4
-
-=item C<vertices>
-
-array ref of [x, y] pairs; unit pairs of x and y coordinates, L; at least three finite points in boundary order; limit: with nonzero area. Either direction is allowed. Edges must not cross; the function does not check crossings.
-
-=back
+    vertices: array ref of [x, y] pairs; unit pairs of x and y coordinates, L; at least three finite points in boundary order; limit: with nonzero area. Either direction is allowed. Edges must not cross; the function does not check crossings.
 
 Returns: an unblessed hash reference with these fields: C<area>, C<signed_area>, C<perimeter>, C<cx>, C<cy>. C<PolygonProps>: positive C<area> and C<signed_area> (L²), C<perimeter> (L), and centroid coordinates C<cx>, C<cy> (L). Counterclockwise order gives positive signed area.
 
@@ -500,21 +448,9 @@ Finds how much space lies between a flat base shape and a sloping surface. Use i
 
 Inputs:
 
-=over 4
-
-=item C<vertices>
-
-array ref of [x, y] pairs; unit coordinate pairs, L; the same range as C<polygon_props>; limit: none stated.
-
-=item C<z0>
-
-number; unit L; surface height at the coordinate origin; limit: none stated.
-
-=item C<gx>
-
-number; unit none; C<gy> (ratios; limit: no unit), height changes per unit x and y distance; these three values must be finite and may have either sign.
-
-=back
+    vertices: array ref of [x, y] pairs; unit coordinate pairs, L; the same range as polygon_props; limit: none stated.
+    z0: number; unit L; surface height at the coordinate origin; limit: none stated.
+    gx: number; unit none; gy (ratios; limit: no unit), height changes per unit x and y distance; these three values must be finite and may have either sign.
 
 Returns: a Perl number. Signed volume (L³).
 
@@ -543,17 +479,8 @@ Finds the usable area and balance point of a flat shape with openings. Use it fo
 
 Inputs:
 
-=over 4
-
-=item C<outer>
-
-array ref of [x, y] pairs; unit coordinate pairs, L; the outer boundary; limit: none stated.
-
-=item C<holes>
-
-array ref of rings; unit list of boundaries, coordinate pairs, L; possibly empty. Each boundary needs at least three finite points and nonzero area; limit: in either direction. The remaining area must be positive. Supply holes inside the outer boundary with no overlap or crossing; containment and intersections are not checked.
-
-=back
+    outer: array ref of [x, y] pairs; unit coordinate pairs, L; the outer boundary; limit: none stated.
+    holes: array ref of rings; unit list of boundaries, coordinate pairs, L; possibly empty. Each boundary needs at least three finite points and nonzero area; limit: in either direction. The remaining area must be positive. Supply holes inside the outer boundary with no overlap or crossing; containment and intersections are not checked.
 
 Returns: an unblessed hash reference with these fields: C<area>, C<signed_area>, C<perimeter>, C<cx>, C<cy>. C<PolygonProps>: net area and signed area (L²), total boundary perimeter (L), and net centroid coordinates (L). Signed area follows the outer boundary direction.
 
@@ -587,25 +514,10 @@ Tells you how steep a curved ramp is at its inner edge, centre and outer edge. U
 
 Inputs:
 
-=over 4
-
-=item C<rise>
-
-number; unit L; height gain; limit: positive.
-
-=item C<turn>
-
-number; unit radians; rotation along the ramp; limit: positive with no upper bound.
-
-=item C<centre_radius>
-
-number; unit L; radius of the centre path; limit: positive.
-
-=item C<width>
-
-number; unit L; ramp width; limit: positive and less than twice the centre radius.
-
-=back
+    rise: number; unit L; height gain; limit: positive.
+    turn: number; unit radians; rotation along the ramp; limit: positive with no upper bound.
+    centre_radius: number; unit L; radius of the centre path; limit: positive.
+    width: number; unit L; ramp width; limit: positive and less than twice the centre radius.
 
 Returns: an unblessed hash reference with these fields: C<inner>, C<centre>, C<outer>, C<centre_length>. C<CurvedRampSlopes>: C<inner>, C<centre> and C<outer> slopes (ratios, no unit), and sloping C<centre_length> (L).
 
@@ -638,17 +550,8 @@ Combines steepness along a path with steepness across it. Use it to find the gre
 
 Inputs:
 
-=over 4
-
-=item C<running>
-
-number; unit ratio, no unit; slope along the path; limit: none stated.
-
-=item C<cross>
-
-number; unit ratio, no unit; slope across it; both finite; limit: with either sign allowed.
-
-=back
+    running: number; unit ratio, no unit; slope along the path; limit: none stated.
+    cross: number; unit ratio, no unit; slope across it; both finite; limit: with either sign allowed.
 
 Returns: a Perl number. Nonnegative combined slope (ratio, no unit).
 
@@ -677,25 +580,10 @@ Splits a ramp into equal sloping runs with level landings between them. Use it t
 
 Inputs:
 
-=over 4
-
-=item C<total_rise>
-
-number; unit L; total height; limit: positive.
-
-=item C<max_slope>
-
-number; unit ratio, no unit; your largest slope; limit: positive.
-
-=item C<max_run_rise>
-
-number; unit L; your largest height gain per run; limit: positive.
-
-=item C<landing>
-
-number; unit L; length of each intermediate landing; limit: nonnegative.
-
-=back
+    total_rise: number; unit L; total height; limit: positive.
+    max_slope: number; unit ratio, no unit; your largest slope; limit: positive.
+    max_run_rise: number; unit L; your largest height gain per run; limit: positive.
+    landing: number; unit L; length of each intermediate landing; limit: nonnegative.
 
 Returns: an unblessed hash reference with these fields: C<runs>, C<run_rise>, C<run_length>, C<slope_length>, C<total_length>, C<angle>. C<RampLayout>: run count; rise, horizontal length and sloping length per run (L); total horizontal length including intermediate landings (L); slope angle (radians). End landings are not included.
 
@@ -730,25 +618,10 @@ Checks a ramp run against the slope and height limits you supply. Use it to see 
 
 Inputs:
 
-=over 4
-
-=item C<rise>
-
-number; unit L; run height gain; limit: positive.
-
-=item C<run>
-
-number; unit L; horizontal distance; limit: positive.
-
-=item C<max_slope>
-
-number; unit ratio, no unit; your largest slope; limit: positive.
-
-=item C<max_run_rise>
-
-number; unit L; your largest run height gain; limit: positive.
-
-=back
+    rise: number; unit L; run height gain; limit: positive.
+    run: number; unit L; horizontal distance; limit: positive.
+    max_slope: number; unit ratio, no unit; your largest slope; limit: positive.
+    max_run_rise: number; unit L; your largest run height gain; limit: positive.
 
 Returns: an unblessed hash reference with these fields: C<slope_ok>, C<rise_ok>, C<all_ok>. C<RampCheck> with C<slope_ok> and C<rise_ok> flags. A value on a limit passes.
 
@@ -780,17 +653,8 @@ Finds the length and direction of a roof join above a right-angle corner. Use it
 
 Inputs:
 
-=over 4
-
-=item C<rise>
-
-number; unit L; height of the join; limit: positive.
-
-=item C<pitch_a>
-
-number; unit none; C<pitch_b> (ratios; limit: no unit), the two roof pitches, positive.
-
-=back
+    rise: number; unit L; height of the join; limit: positive.
+    pitch_a: number; unit none; pitch_b (ratios; limit: no unit), the two roof pitches, positive.
 
 Returns: an unblessed hash reference with these fields: C<plan_length>, C<length>, C<pitch>, C<plan_angle>, C<dihedral>. C<HipValley>: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
 
@@ -824,21 +688,9 @@ Finds a roof join above a corner that need not be a right angle. Use it for a hi
 
 Inputs:
 
-=over 4
-
-=item C<rise>
-
-number; unit L; height of the join; limit: positive.
-
-=item C<pitch_a>
-
-number; unit none; C<pitch_b> (ratios; limit: no unit), roof pitches, positive.
-
-=item C<corner>
-
-number; unit radians; interior plan corner angle; limit: greater than 0 and less than pi.
-
-=back
+    rise: number; unit L; height of the join; limit: positive.
+    pitch_a: number; unit none; pitch_b (ratios; limit: no unit), roof pitches, positive.
+    corner: number; unit radians; interior plan corner angle; limit: greater than 0 and less than pi.
 
 Returns: an unblessed hash reference with these fields: C<plan_length>, C<length>, C<pitch>, C<plan_angle>, C<dihedral>. C<HipValley>: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
 
@@ -872,17 +724,8 @@ Finds how much sloping roof surface covers a horizontal area. Use it to estimate
 
 Inputs:
 
-=over 4
-
-=item C<plan_area>
-
-number; unit L²; area seen from above; limit: positive.
-
-=item C<pitch>
-
-number; unit ratio, no unit; roof steepness; limit: nonnegative.
-
-=back
+    plan_area: number; unit L²; area seen from above; limit: positive.
+    pitch: number; unit ratio, no unit; roof steepness; limit: nonnegative.
 
 Returns: a Perl number. Sloping surface area (L²).
 
@@ -911,17 +754,8 @@ Finds the triangular wall area below a roof with two equal slopes. Use it when y
 
 Inputs:
 
-=over 4
-
-=item C<span>
-
-number; unit L; full width between the roof supports; limit: positive.
-
-=item C<pitch>
-
-number; unit ratio, no unit; roof steepness; limit: nonnegative.
-
-=back
+    span: number; unit L; full width between the roof supports; limit: positive.
+    pitch: number; unit ratio, no unit; roof steepness; limit: nonnegative.
 
 Returns: a Perl number. Gable triangle area (L²).
 
@@ -950,21 +784,9 @@ Tells you where the sun is relative to a wall. Use it before working out the sha
 
 Inputs:
 
-=over 4
-
-=item C<altitude>
-
-number; unit radians; sun angle above the horizon; limit: from -pi/2 through pi/2.
-
-=item C<azimuth>
-
-number; unit radians; sun direction; limit: from -TAU through TAU.
-
-=item C<wall_azimuth>
-
-number; unit radians; outward wall-normal direction in the same convention; limit: from -TAU through TAU; all endpoints are included.
-
-=back
+    altitude: number; unit radians; sun angle above the horizon; limit: from -pi/2 through pi/2.
+    azimuth: number; unit radians; sun direction; limit: from -TAU through TAU.
+    wall_azimuth: number; unit radians; outward wall-normal direction in the same convention; limit: from -TAU through TAU; all endpoints are included.
 
 Returns: an unblessed hash reference with these fields: C<horizontal>, C<vertical>, C<facing>. C<ShadowAngles>: horizontal angle in (-pi, pi] and vertical angle (radians), plus C<facing>, true when the sun is above the horizon and in front of the wall. Check the flag before using shade functions.
 
@@ -996,25 +818,10 @@ Finds the part of a window's height shaded by an overhang. Use it when the overh
 
 Inputs:
 
-=over 4
-
-=item C<projection>
-
-number; unit L; reach out from the wall; limit: positive.
-
-=item C<gap>
-
-number; unit L; vertical distance above the window; limit: nonnegative.
-
-=item C<height>
-
-number; unit L; window height; limit: positive.
-
-=item C<vertical_angle>
-
-number; unit radians; vertical shadow angle; limit: at least 0 and less than pi/2.
-
-=back
+    projection: number; unit L; reach out from the wall; limit: positive.
+    gap: number; unit L; vertical distance above the window; limit: nonnegative.
+    height: number; unit L; window height; limit: positive.
+    vertical_angle: number; unit radians; vertical shadow angle; limit: at least 0 and less than pi/2.
 
 Returns: a Perl number. Shaded height fraction, from 0 through 1, with no unit.
 
@@ -1043,25 +850,10 @@ Finds how far an overhang must reach to shade a chosen part of a window. Use it 
 
 Inputs:
 
-=over 4
-
-=item C<gap>
-
-number; unit L; vertical distance above the window; limit: nonnegative.
-
-=item C<height>
-
-number; unit L; window height; limit: positive.
-
-=item C<vertical_angle>
-
-number; unit radians; vertical shadow angle; limit: greater than 0 and less than pi/2.
-
-=item C<fraction>
-
-number; unit no unit; wanted shaded height fraction; limit: from 0 through 1, inclusive.
-
-=back
+    gap: number; unit L; vertical distance above the window; limit: nonnegative.
+    height: number; unit L; window height; limit: positive.
+    vertical_angle: number; unit radians; vertical shadow angle; limit: greater than 0 and less than pi/2.
+    fraction: number; unit no unit; wanted shaded height fraction; limit: from 0 through 1, inclusive.
 
 Returns: a Perl number. Required projection (L) for an overhang whose side ends do not affect shade.
 
@@ -1090,25 +882,10 @@ Finds the part of a window's width shaded by a side fin. Use it for a fin on the
 
 Inputs:
 
-=over 4
-
-=item C<projection>
-
-number; unit L; reach out from the wall; limit: positive.
-
-=item C<gap>
-
-number; unit L; horizontal distance beside the window; limit: nonnegative.
-
-=item C<width>
-
-number; unit L; window width; limit: positive.
-
-=item C<horizontal_angle>
-
-number; unit radians; horizontal shadow angle; limit: greater than -pi/2 and less than pi/2.
-
-=back
+    projection: number; unit L; reach out from the wall; limit: positive.
+    gap: number; unit L; horizontal distance beside the window; limit: nonnegative.
+    width: number; unit L; window width; limit: positive.
+    horizontal_angle: number; unit radians; horizontal shadow angle; limit: greater than -pi/2 and less than pi/2.
 
 Returns: a Perl number. Shaded width fraction, from 0 through 1, with no unit.
 
@@ -1137,29 +914,11 @@ Finds the part of a window's area shaded by an overhang with a limited width. Us
 
 Inputs:
 
-=over 4
-
-=item C<overhang>
-
-hash ref; unit C<FiniteOverhang>; : C<projection> (L); limit: positive reach from the wall.
-
-=item C<gap>
-
-?; unit L; nonnegative height above the window; limit: none stated.
-
-=item C<left>
-
-?; unit none; C<right> (L); limit: nonnegative extensions past the window edges. C<width>, C<height> (L), window sizes, positive.
-
-=item C<vertical_angle>
-
-number; unit radians; at least 0 and less than pi/2; limit: none stated.
-
-=item C<horizontal_angle>
-
-number; unit radians; greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left; limit: none stated.
-
-=back
+    overhang: hash ref; unit FiniteOverhang; : projection (L); limit: positive reach from the wall.
+    gap: ?; unit L; nonnegative height above the window; limit: none stated.
+    left: ?; unit none; right (L); limit: nonnegative extensions past the window edges. width, height (L), window sizes, positive.
+    vertical_angle: number; unit radians; at least 0 and less than pi/2; limit: none stated.
+    horizontal_angle: number; unit radians; greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left; limit: none stated.
 
 Returns: a Perl number. Shaded window area fraction, from 0 through 1, with no unit.
 
@@ -1188,21 +947,9 @@ Splits a stair height into equal steps. Use it to find the number of steps and t
 
 Inputs:
 
-=over 4
-
-=item C<total_rise>
-
-number; unit L; floor-to-floor height; limit: positive.
-
-=item C<max_riser>
-
-number; unit L; your largest permitted step height; limit: positive.
-
-=item C<tread>
-
-number; unit L; depth of each tread; limit: positive.
-
-=back
+    total_rise: number; unit L; floor-to-floor height; limit: positive.
+    max_riser: number; unit L; your largest permitted step height; limit: positive.
+    tread: number; unit L; depth of each tread; limit: positive.
 
 Returns: an unblessed hash reference with these fields: C<risers>, C<riser>, C<treads>, C<total_run>, C<angle>, C<nosing_line>, C<step_sum>. C<StairLayout>: riser and tread counts; riser height, total horizontal run, nosing-line length and step sum (L); stair angle (radians). There is one fewer tread than risers. The upper floor is the last step.
 
@@ -1238,21 +985,9 @@ Checks a stair step against the limits you supply. Use it to see which of the he
 
 Inputs:
 
-=over 4
-
-=item C<riser>
-
-number; unit L; step height; limit: positive.
-
-=item C<tread>
-
-number; unit L; step depth; limit: positive.
-
-=item C<limits>
-
-hash ref; unit C<StairLimits>; your C<riser_min>; limit: C<riser_max>, C<tread_min>, C<tread_max>, C<step_sum_min> and C<step_sum_max> (L), all nonnegative with each minimum at most its maximum.
-
-=back
+    riser: number; unit L; step height; limit: positive.
+    tread: number; unit L; step depth; limit: positive.
+    limits: hash ref; unit StairLimits; your riser_min; limit: riser_max, tread_min, tread_max, step_sum_min and step_sum_max (L), all nonnegative with each minimum at most its maximum.
 
 Returns: an unblessed hash reference with these fields: C<riser_ok>, C<tread_ok>, C<step_sum_ok>, C<all_ok>. C<StairCheck> with C<riser_ok>, C<tread_ok> and C<step_sum_ok> flags. A value on a limit passes.
 
@@ -1285,25 +1020,10 @@ Splits a turning stair into equal steps. Use it to find tread sizes along the pa
 
 Inputs:
 
-=over 4
-
-=item C<total_rise>
-
-number; unit L; total height; limit: positive.
-
-=item C<max_riser>
-
-number; unit L; largest step height; limit: positive.
-
-=item C<turn>
-
-number; unit radians; total rotation; limit: positive with no upper bound.
-
-=item C<walkline_radius>
-
-number; unit L; distance from the centre to the walking path; limit: positive.
-
-=back
+    total_rise: number; unit L; total height; limit: positive.
+    max_riser: number; unit L; largest step height; limit: positive.
+    turn: number; unit radians; total rotation; limit: positive with no upper bound.
+    walkline_radius: number; unit L; distance from the centre to the walking path; limit: positive.
 
 Returns: an unblessed hash reference with these fields: C<risers>, C<riser>, C<treads>, C<tread_angle>, C<walkline_tread>, C<walkline_angle>, C<rise_per_turn>. C<SpiralStairLayout>: riser and tread counts; riser height (L); tread angle (radians); tread length along the walkline (L); walkline slope angle (radians); height gained per full turn (L).
 
@@ -1339,17 +1059,8 @@ Finds a solid's volume from slices at its two ends and middle. Use it when the m
 
 Inputs:
 
-=over 4
-
-=item C<a1>
-
-number; unit none; C<am>; limit: C<a2> (L²), first-end, middle and second-end cross-section areas, nonnegative.
-
-=item C<length>
-
-number; unit L; distance between ends; limit: positive.
-
-=back
+    a1: number; unit none; am; limit: a2 (L²), first-end, middle and second-end cross-section areas, nonnegative.
+    length: number; unit L; distance between ends; limit: positive.
 
 Returns: a Perl number. Volume (L³), exact for a prismoid.
 
@@ -1378,17 +1089,8 @@ Estimates volume from the areas at two ends. Use it when you have end measuremen
 
 Inputs:
 
-=over 4
-
-=item C<a1>
-
-number; unit none; C<a2> (L²); limit: end cross-section areas, nonnegative.
-
-=item C<length>
-
-number; unit L; distance between ends; limit: positive.
-
-=back
+    a1: number; unit none; a2 (L²); limit: end cross-section areas, nonnegative.
+    length: number; unit L; distance between ends; limit: positive.
 
 Returns: a Perl number. Volume (L³), exact when cross-section area changes at a constant rate along the length.
 
@@ -1417,17 +1119,8 @@ Finds the volume of a pyramid with its tip cut off. Use it when the two parallel
 
 Inputs:
 
-=over 4
-
-=item C<a1>
-
-number; unit none; C<a2> (L²); limit: areas of the similar parallel ends, nonnegative.
-
-=item C<height>
-
-number; unit L; perpendicular distance between ends; limit: positive.
-
-=back
+    a1: number; unit none; a2 (L²); limit: areas of the similar parallel ends, nonnegative.
+    height: number; unit L; perpendicular distance between ends; limit: positive.
 
 Returns: a Perl number. Volume (L³).
 
@@ -1456,17 +1149,8 @@ Finds the volume of a cone with its tip cut off. Use it for a solid with two cir
 
 Inputs:
 
-=over 4
-
-=item C<r1>
-
-number; unit none; C<r2> (L); limit: end radii, nonnegative.
-
-=item C<height>
-
-number; unit L; perpendicular distance between ends; limit: positive.
-
-=back
+    r1: number; unit none; r2 (L); limit: end radii, nonnegative.
+    height: number; unit L; perpendicular distance between ends; limit: positive.
 
 Returns: a Perl number. Volume (L³).
 
@@ -1495,17 +1179,8 @@ Finds the volume of a rounded cap cut from a sphere. Use it when you know the sp
 
 Inputs:
 
-=over 4
-
-=item C<radius>
-
-number; unit L; sphere radius; limit: positive.
-
-=item C<height>
-
-number; unit L; distance from the cut plane to the cap top; limit: from 0 through twice the radius, inclusive.
-
-=back
+    radius: number; unit L; sphere radius; limit: positive.
+    height: number; unit L; distance from the cut plane to the cap top; limit: from 0 through twice the radius, inclusive.
 
 Returns: a Perl number. Volume (L³); zero height gives zero volume.
 
@@ -1534,25 +1209,10 @@ Finds the volume above or below a chosen height from a grid of measured heights.
 
 Inputs:
 
-=over 4
-
-=item C<heights>
-
-array ref of numbers; unit L; finite grid heights listed row by row; limit: none stated.
-
-=item C<columns>
-
-integer; unit count; at least 2; limit: with an exact number of complete rows and at least 2 rows.
-
-=item C<dx>
-
-number; unit none; C<dy> (L); limit: positive column and row spacing.
-
-=item C<datum>
-
-number; unit L; finite reference height of either sign; limit: none stated.
-
-=back
+    heights: array ref of numbers; unit L; finite grid heights listed row by row; limit: none stated.
+    columns: integer; unit count; at least 2; limit: with an exact number of complete rows and at least 2 rows.
+    dx: number; unit none; dy (L); limit: positive column and row spacing.
+    datum: number; unit L; finite reference height of either sign; limit: none stated.
 
 Returns: a Perl number. Signed volume (L³).
 
@@ -1581,17 +1241,8 @@ Finds the volume over a triangular base with a height at each corner. Use it whe
 
 Inputs:
 
-=over 4
-
-=item C<vertices>
-
-array ref of 3 [x, y] pairs; unit exactly three x and y pairs, L; finite points forming a nonzero-area triangle; limit: none stated.
-
-=item C<heights>
-
-array ref of 3 numbers; unit exactly three values, L; finite heights at the corresponding corners; limit: with either sign allowed.
-
-=back
+    vertices: array ref of 3 [x, y] pairs; unit exactly three x and y pairs, L; finite points forming a nonzero-area triangle; limit: none stated.
+    heights: array ref of 3 numbers; unit exactly three values, L; finite heights at the corresponding corners; limit: with either sign allowed.
 
 Returns: a Perl number. Signed volume (L³).
 
