@@ -15,3 +15,4 @@ The gate stopped at Staticcheck because its shared cache is read-only and contai
 The full gate rerun is in progress with writable temporary caches; the page-example tests and their lint checks remain green.
 The gate rerun passed Rust and C checks again and is proceeding toward Go with the isolated caches.
 Writable caches resolved the environment failure. Go build, vet, formatting, Staticcheck and golangci-lint all pass in the full gate; race tests are running.
+The Go race-test build is still running with the new cache location. No test failure has appeared.
