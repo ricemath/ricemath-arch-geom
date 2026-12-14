@@ -31,3 +31,14 @@ pub(super) fn run<T: Float, const N: usize>(
     }
     Ok(())
 }
+
+// One argument list defines both length-check order and scalar argument order.
+macro_rules! apply {
+    ($output:expr, $scalar:ident, $($arg:ident),+) => {
+        $crate::batch::kernel::run(
+            [$( (stringify!($arg), $arg) ),+], $output,
+            |[$($arg),+]| $crate::$scalar($($arg),+),
+        )
+    };
+}
+pub(super) use apply;

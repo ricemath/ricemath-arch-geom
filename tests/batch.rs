@@ -95,36 +95,19 @@ fn check<T: Bits, const N: usize>(
 }
 
 fn all<T: Bits>() {
-    check::<T, 4>(
-        "prismoidal_volume",
-        ["a1", "am", "a2", "length"],
-        |[a, b, c, d]| prismoidal_volume(a, b, c, d),
-        |[a, b, c, d], out| prismoidal_volume_batch(a, b, c, d, out),
-    );
-    check::<T, 3>(
-        "average_end_area_volume",
-        ["a1", "a2", "length"],
-        |[a, b, c]| average_end_area_volume(a, b, c),
-        |[a, b, c], out| average_end_area_volume_batch(a, b, c, out),
-    );
-    check::<T, 3>(
-        "frustum_volume",
-        ["a1", "a2", "height"],
-        |[a, b, c]| frustum_volume(a, b, c),
-        |[a, b, c], out| frustum_volume_batch(a, b, c, out),
-    );
-    check::<T, 3>(
-        "cone_frustum_volume",
-        ["r1", "r2", "height"],
-        |[a, b, c]| cone_frustum_volume(a, b, c),
-        |[a, b, c], out| cone_frustum_volume_batch(a, b, c, out),
-    );
-    check::<T, 2>(
-        "spherical_cap_volume",
-        ["radius", "height"],
-        |[a, b]| spherical_cap_volume(a, b),
-        |[a, b], out| spherical_cap_volume_batch(a, b, out),
-    );
+    // The same adapter builds scalar and batch calls from the declared argument order.
+    macro_rules! case {
+        ($scalar:ident, $batch:ident, $($arg:ident),+) => {
+            check::<T, _>(stringify!($scalar), [$(stringify!($arg)),+],
+                |[$($arg),+]| $scalar($($arg),+),
+                |[$($arg),+], out| $batch($($arg),+, out));
+        };
+    }
+    case!(prismoidal_volume, prismoidal_volume_batch, a1, am, a2, length);
+    case!(average_end_area_volume, average_end_area_volume_batch, a1, a2, length);
+    case!(frustum_volume, frustum_volume_batch, a1, a2, height);
+    case!(cone_frustum_volume, cone_frustum_volume_batch, r1, r2, height);
+    case!(spherical_cap_volume, spherical_cap_volume_batch, radius, height);
 }
 
 #[test]

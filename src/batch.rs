@@ -1,7 +1,8 @@
 //! Batch volume takeoffs. Inputs are parallel slices; output holds one scalar result per lane.
 //! All slice lengths must equal the output length. Length faults write nothing.
 //! Each lane calls the scalar function, with its exact operation order and errors.
-//! Empty slices are valid. Execution uses chunks of at most 64 lanes without allocation.
+//! Empty slices are valid. Stack chunks hold at most 64 results. Types: f32 and f64.
+//! Inputs use scalar units and ranges; volume results are in cubic length units.
 use crate::{Error, Float};
 use core::fmt;
 mod kernel;
@@ -13,11 +14,9 @@ pub struct BatchError {
     /// The first input slice with a wrong length, in scalar argument order.
     /// Unitless name; range: scalar arguments. Example: `"a1"`. Citation: none. Same for f32/f64.
     pub name: &'static str,
-    /// The required length, taken from the output slice.
-    /// Units: lanes; range: usize. Example: 2. Citation: none. Same for f32/f64.
+    /// Required output length, in lanes (usize). Example: 2.
     pub expected: usize,
-    /// The input slice length.
-    /// Units: lanes; range: usize. Example: 1. Citation: none. Same for f32/f64.
+    /// Actual input length, in lanes (usize). Example: 1.
     pub actual: usize,
 }
 impl fmt::Display for BatchError {
@@ -45,13 +44,11 @@ pub const fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-/// Batch form of [`crate::prismoidal_volume`], in cubic length units.
 /// # Usage
-/// Supply parallel slices in the scalar units, ranges and type (f32/f64).
-/// Output holds scalar results or errors. All lengths must match; empty slices are valid.
+/// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
 /// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Each output lane retains the errors of [`crate::prismoidal_volume`]; other lanes still run.
+/// Scalar errors affect only their output lane.
 /// # Examples
 /// ```
 /// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
@@ -73,13 +70,11 @@ pub fn prismoidal_volume_batch<T: Float>(
     )
 }
 
-/// Batch form of [`crate::average_end_area_volume`], in cubic length units.
 /// # Usage
-/// Supply parallel slices in the scalar units, ranges and type (f32/f64).
-/// Output holds scalar results or errors. All lengths must match; empty slices are valid.
+/// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
 /// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Each output lane retains the errors of [`crate::average_end_area_volume`]; other lanes still run.
+/// Scalar errors affect only their output lane.
 /// # Examples
 /// ```
 /// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
@@ -100,13 +95,11 @@ pub fn average_end_area_volume_batch<T: Float>(
     )
 }
 
-/// Batch form of [`crate::frustum_volume`], in cubic length units.
 /// # Usage
-/// Supply parallel slices in the scalar units, ranges and type (f32/f64).
-/// Output holds scalar results or errors. All lengths must match; empty slices are valid.
+/// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
 /// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Each output lane retains the errors of [`crate::frustum_volume`]; other lanes still run.
+/// Scalar errors affect only their output lane.
 /// # Examples
 /// ```
 /// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
@@ -127,13 +120,11 @@ pub fn frustum_volume_batch<T: Float>(
     )
 }
 
-/// Batch form of [`crate::cone_frustum_volume`], in cubic length units.
 /// # Usage
-/// Supply parallel slices in the scalar units, ranges and type (f32/f64).
-/// Output holds scalar results or errors. All lengths must match; empty slices are valid.
+/// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
 /// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Each output lane retains the errors of [`crate::cone_frustum_volume`]; other lanes still run.
+/// Scalar errors affect only their output lane.
 /// # Examples
 /// ```
 /// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
@@ -154,13 +145,11 @@ pub fn cone_frustum_volume_batch<T: Float>(
     )
 }
 
-/// Batch form of [`crate::spherical_cap_volume`], in cubic length units.
 /// # Usage
-/// Supply parallel slices in the scalar units, ranges and type (f32/f64).
-/// Output holds scalar results or errors. All lengths must match; empty slices are valid.
+/// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
 /// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Each output lane retains the errors of [`crate::spherical_cap_volume`]; other lanes still run.
+/// Scalar errors affect only their output lane.
 /// # Examples
 /// ```
 /// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
