@@ -17,6 +17,8 @@ You choose the units and the limits for each check.
 
 A check compares with the limits that you give. Check every result that a design depends on.
 
+Perl users: run `cpanm Math::RiceMath::ArchGeom`. See [docs/perl.md](docs/perl.md).
+
 ## Install
 
 Run this command in your project:
