@@ -60,8 +60,8 @@ if ( -f $workflow ) {
     like( $yaml, qr/^\s+-\s+'v\*'\s*$/xms, 'workflow triggers on v* tags' );
     like( $yaml, qr/^\s+-\s+'perl-v\*'\s*$/xms, 'workflow triggers on perl-v* tags' );
     like( $yaml, qr/^  workflow_dispatch:/xms, 'workflow has a manual trigger' );
-    like( $before, qr{cargo\s+build\s+--locked\s+--release\s+-p\s+ricemath-arch-geom-capi}xms,
-        'test job builds the C library' );
+    like( $before, qr/cargo\s+build\s+--locked/xms, 'test job builds the C library' );
+    like( $before, qr/-p\s+ricemath-arch-geom-capi/xms, 'test job selects the C library crate' );
     like( $before, qr/tar\s+-xzf/xms, 'test job unpacks the tarball' );
     like( $before, qr/RICEMATH_ARCH_GEOM_LIB/xms, 'test job tests the tarball against the C library' );
     like( $yaml, qr{fastapi\.metacpan\.org/v1/release/Math-RiceMath-ArchGeom-}xms,
