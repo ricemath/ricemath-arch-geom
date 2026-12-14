@@ -1,9 +1,13 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin qw($RealBin);
+use Carp    qw(croak);
 use Test2::V0;
 use Math::RiceMath::ArchGeom ();
+
+plan( skip_all => 'repository Rust fixture results required' )
+    if !-e "$RealBin/../../.git" && !defined $ENV{RICEMATH_ARCH_GEOM_RESULTS};
 
 # Given native Rust results, when both precisions run, then every result preserves bits.
 my @names = qw(shadow_angles overhang_shade overhang_projection fin_shade finite_overhang_shade

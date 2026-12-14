@@ -7,6 +7,7 @@ use FindBin qw($RealBin);
 # Runtime loading keeps the gate's syntax check independent of optional test modules.
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout required' ) if !-e "$RealBin/../../.git";
 require Math::RiceMath::ArchGeom;
 
 sub read_text {

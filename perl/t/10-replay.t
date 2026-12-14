@@ -1,10 +1,14 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin qw($RealBin);
+use Carp    qw(croak);
 use Test2::V0;
-use lib 'perl/t/lib';
+use lib "$RealBin/lib";
 use Replay ();
+
+plan( skip_all => 'repository Rust fixture results required' )
+    if !-e "$RealBin/../../.git" && !defined $ENV{RICEMATH_ARCH_GEOM_RESULTS};
 
 my $path = $ENV{RICEMATH_ARCH_GEOM_RESULTS}
     // croak 'RICEMATH_ARCH_GEOM_RESULTS must name the Rust fixture results';
@@ -64,8 +68,9 @@ like(
 # Given no results variable, when this test runs, then it fails naming the variable.
 {
     local $ENV{RICEMATH_ARCH_GEOM_RESULTS} = undef;
-    open my $child, '-|', $^X, '-Iperl/lib', '-e',
-        'open STDERR, ">&STDOUT" or die $!; do "./perl/t/10-replay.t"; die $@ if $@;'
+    open my $child, '-|', $^X, '-e',
+        'open STDERR, ">&STDOUT" or die $!; exec @ARGV;',
+        $^X, "-I$RealBin/../lib", "$RealBin/10-replay.t"
         or croak "Cannot start missing-variable check: $!";
     my $output  = do { local $/ = undef; <$child> };
     my $success = close $child;

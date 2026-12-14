@@ -18,7 +18,7 @@ The module is in this repository. It is not on CPAN. Build it from a checkout:
 - Perl 5.20 or newer.
 - FFI::Platypus 2.00 or newer. This is the only module that you need besides Perl itself.
 - Cargo, to build the C library.
-- Platforms: Linux and macOS, where the C library builds as `.so` or `.dylib`.
+- Platforms: Linux (`.so`), macOS (`.dylib`) and Windows (`.dll`).
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
@@ -27,7 +27,12 @@ cargo build --release -p ricemath-arch-geom-capi
 perl -Iperl/lib perl/examples/example.pl
 ```
 
-The loader looks for `target/release/libricemath_arch_geom_capi.so` (or `.dylib`) in the checkout. To use another file, set `RICEMATH_ARCH_GEOM_LIB` to its absolute path before the first call. To install the Perl files, run `perl Makefile.PL`, `make` and `make install` from `perl/`. This does not install the C library.
+Set `RICEMATH_ARCH_GEOM_LIB` to the absolute native library path before the first call.
+A missing explicit path causes a `LibraryNotFound` error.
+Get prebuilt C archives from the [release page](https://github.com/ricemath/ricemath-arch-geom/releases).
+Without an explicit path, the loader checks optional `Alien::RiceMath`, installed distribution share directories, optional `FFI::CheckLib`, platform library paths and standard library directories, in that order.
+The checkout `target/release` directory is the last choice.
+The optional discovery modules are not required dependencies. To install the Perl files, run `perl Makefile.PL`, `make` and `make install` from `perl/`. This does not install the C library.
 
 Import only the functions that you use. There are no default exports:
 

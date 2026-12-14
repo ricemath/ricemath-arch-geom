@@ -428,6 +428,41 @@ cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fix
 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 
+step "Perl: standalone CPAN tarball outside the repository"
+python3 - <<'PY_PERL_STANDALONE'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+release = root / "target" / "release"
+names = ("libricemath_arch_geom_capi.so", "libricemath_arch_geom_capi.dylib",
+         "ricemath_arch_geom_capi.dll", "libricemath_arch_geom_capi.dll")
+library = next((release / name for name in names if (release / name).is_file()), None)
+if library is None:
+    raise SystemExit("standalone Perl check requires the native C library")
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_ARCH_GEOM_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="archgeom-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="archgeom-cpan-test-") as test_dir:
+    source = pathlib.Path(build_dir) / "perl"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True, timeout=60)
+    archive = source / "Math-RiceMath-ArchGeom-v0.1.1.tar.gz"
+    with tarfile.open(archive) as distribution:
+        distribution.extractall(test_dir, filter="data")
+    unpacked = pathlib.Path(test_dir) / "Math-RiceMath-ArchGeom-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=60)
+PY_PERL_STANDALONE
+
+
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check

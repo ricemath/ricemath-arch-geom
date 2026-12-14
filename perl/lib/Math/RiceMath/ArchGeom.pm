@@ -1,9 +1,96 @@
 package Math::RiceMath::ArchGeom;
 use strict;
 use warnings;
-use Exporter qw(import);
+use Exporter       qw(import);
+use Carp           qw(croak);
+use File::Basename qw(dirname);
+use File::Spec;
 use Math::RiceMath::ArchGeom::FFI;
-our $VERSION = '0.1.1';
+our $VERSION = 'v0.1.1';
+
+# Discovery is separate from loading so missing native libraries do not prevent imports.
+sub library_names {
+    my ($os) = @_;
+    return qw(ricemath_arch_geom_capi.dll libricemath_arch_geom_capi.dll) if $os eq 'MSWin32';
+    return 'libricemath_arch_geom_capi.dylib'                             if $os eq 'darwin';
+    return 'libricemath_arch_geom_capi.so';
+}
+
+sub first_library {
+    my ( $directories, $names ) = @_;
+    for my $directory ( @{$directories} ) {
+        next if !defined $directory || ref $directory || !length $directory;
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return File::Spec->rel2abs($path) if -f $path;
+        }
+    }
+    return;
+}
+
+sub alien_library {
+    my ($names) = @_;
+    my $path;
+    my $loaded = eval {
+        require Alien::RiceMath;
+        if ( Alien::RiceMath->can('dynamic_libs') ) {
+            ($path) = grep { defined $_ && -f $_ } Alien::RiceMath->dynamic_libs();
+        }
+        if ( !$path && Alien::RiceMath->can('dist_dir') ) {
+            my $directory = Alien::RiceMath->dist_dir();
+            $path
+                = first_library( [ $directory, File::Spec->catdir( $directory, 'lib' ) ], $names );
+        }
+        1;
+    };
+    return $loaded ? $path : undef;
+}
+
+sub system_library {
+    my ($names) = @_;
+    my $path;
+    my $loaded = eval {
+        require FFI::CheckLib;
+        $path = FFI::CheckLib::find_lib( lib => 'ricemath_arch_geom_capi' );
+        1;
+    };
+    return $path if $loaded && defined $path && -f $path;
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    my $separator   = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my @directories = split $separator, $ENV{$variable} // q{};
+    push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    return first_library( \@directories, $names );
+}
+
+sub library_path {
+    my @names    = library_names($^O);
+    my $override = $ENV{RICEMATH_ARCH_GEOM_LIB};
+    if ( defined $override && length $override ) {
+        return File::Spec->rel2abs($override) if -f $override;
+    }
+    else {
+        my $path = alien_library( \@names );
+        return $path if $path;
+        my @shares
+            = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ArchGeom' ) }
+            grep { !ref $_ } @INC;
+        $path = first_library( \@shares, \@names ) // system_library( \@names );
+        return $path if $path;
+        my $root
+            = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
+        $path = first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+        return $path if $path;
+    }
+    croak
+        bless { message => 'Library not found: RICEMATH_ARCH_GEOM_LIB='
+            . ( $override // '(unset)' )
+            . '; platform filenames='
+            . join( ', ', @names )
+            . '; get a native archive at https://github.com/ricemath/ricemath-arch-geom/releases' },
+        'Math::RiceMath::ArchGeom::Error::LibraryNotFound';
+}
+
 our @EXPORT_OK;
 my @functions
     = map { [ $_->[0], 'rm_archgeom_' . $_->[0], [ split /[ ]/xms, $_->[1] ], $_->[2] ] } (
@@ -63,7 +150,12 @@ Import names explicitly with C<use Math::RiceMath::ArchGeom qw(pitch_angle)>.
 Angles are radians; lengths share a unit. Each _f32 twin uses single precision.
 Results are scalars or hashes with C field names. Vertices contain [x, y]
 pairs; holes contains rings. Callers supply limits. RICEMATH_ARCH_GEOM_LIB
-selects the library, else target/release (.so, or .dylib on macOS).
+selects a native file. A missing explicit path throws LibraryNotFound.
+The loader then checks optional Alien::RiceMath, installed distribution share
+directories, optional FFI::CheckLib, platform library paths and standard library
+directories. The checkout target/release directory is the last choice.
+Linux uses .so, macOS uses .dylib and Windows uses .dll.
+Get native archives at L<https://github.com/ricemath/ricemath-arch-geom/releases>.
 
     pitch_angle(rise, run), pitch_angle_f32
     pitch_from_angle(angle), pitch_from_angle_f32
@@ -110,7 +202,7 @@ check and facing flags are 0 or 1. Shading results are fractions in [0, 1].
 =head1 ERRORS
 
 C failures throw Math::RiceMath::ArchGeom::Error subclasses InvalidInput,
-NotFinite, NullPointer, Panic or UnknownError; LibraryNotFound names both paths.
+NotFinite, NullPointer, Panic or UnknownError; LibraryNotFound names the override and platform filenames.
 Objects stringify to the message; status, kind, kind_name, field, reason and
 zero-based position (undefined for kind-only codes) expose C details.
 expected, found, index, expected_value and found_value exist only if set marks

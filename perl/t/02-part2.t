@@ -1,9 +1,13 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin qw($RealBin);
+use Carp    qw(croak);
 use Test2::V0;
 use Math::RiceMath::ArchGeom ();
+
+plan( skip_all => 'repository Rust fixture results required' )
+    if !-e "$RealBin/../../.git" && !defined $ENV{RICEMATH_ARCH_GEOM_RESULTS};
 my @names
     = qw(pitch_angle pitch_from_angle slope_factor rafter_length arc_from_chord_rise arc_from_radius_angle polygon_props polygon_volume_under_plane polygon_with_holes_props curved_ramp_slopes resultant_slope ramp_layout ramp_check hip_valley hip_valley_at_corner roof_surface_area gable_end_area);
 {
@@ -15,7 +19,7 @@ my @names
         $error = $@;
     }
     isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
-    like( "$error", qr{RICEMATH_ARCH_GEOM_LIB=.*repository[ ]default=}xms );
+    like( "$error", qr{RICEMATH_ARCH_GEOM_LIB=.*platform[ ]filenames=}xms );
 }
 
 # Expected values come from one native Rust fixture_results run, never from the binding.
@@ -104,7 +108,7 @@ sub replay {
     return;
 }
 replay();
-open my $pod_fh, '<', 'perl/lib/Math/RiceMath/ArchGeom.pm' or croak "Cannot read POD: $!";
+open my $pod_fh, '<', "$RealBin/../lib/Math/RiceMath/ArchGeom.pm" or croak "Cannot read POD: $!";
 my $pod = do { local $/ = undef; <$pod_fh> };
 close $pod_fh or croak "Cannot close POD: $!";
 ($pod) = $pod =~ /
