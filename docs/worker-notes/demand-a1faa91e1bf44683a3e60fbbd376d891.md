@@ -8,3 +8,4 @@ Full gate stopped at staticcheck: default cache is read-only. Retry with XDG_CAC
 Final reduction is 380 net added lines before remaining verification notes; license and notice words match all repository originals.
 Gate passed Go race tests but stopped at existing Go standalone step: git archive did not produce a tar stream. Investigate command environment; do not change unrelated gate checks.
 The model-worker Git shim alters archive output. Retry with /usr/bin first in inherited PATH, plus writable caches.
+Third gate run uses system Git and writable tool caches; no project gate steps were weakened or skipped.
