@@ -68,8 +68,9 @@ like(
 # Given no results variable, when this test runs, then it fails naming the variable.
 {
     local $ENV{RICEMATH_ARCH_GEOM_RESULTS} = undef;
-    open my $child, '-|', $^X, '-Iperl/lib', '-e',
-        'open STDERR, ">&STDOUT" or die $!; do "./perl/t/10-replay.t"; die $@ if $@;'
+    open my $child, '-|', $^X, '-e',
+        'open STDERR, ">&STDOUT" or die $!; exec @ARGV;',
+        $^X, "-I$RealBin/../lib", "$RealBin/10-replay.t"
         or croak "Cannot start missing-variable check: $!";
     my $output  = do { local $/ = undef; <$child> };
     my $success = close $child;

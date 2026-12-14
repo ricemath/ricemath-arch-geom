@@ -37,6 +37,56 @@ is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.1', 'release version' );
     );
 }
 
+# Given candidates at several locations, when searched, then the first file wins.
+{
+    my $directory = tempdir( CLEANUP => 1 );
+    my @names     = Math::RiceMath::ArchGeom::library_names('MSWin32');
+    my @files     = map { File::Spec->catfile( $directory, $_ ) } @names;
+    for my $file (@files) {
+        open my $handle, '>', $file or croak "Cannot create candidate: $!";
+        close $handle or croak "Cannot close candidate: $!";
+    }
+    is( Math::RiceMath::ArchGeom::first_library(
+            [ undef, sub { }, '/missing', $directory ], \@names
+        ),
+        $files[0],
+        'candidate order and non-directory INC entries'
+    );
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = $files[1];
+    is( Math::RiceMath::ArchGeom::library_path(), $files[1], 'explicit file takes precedence' );
+
+    # Optional providers are mocked so these checks need no extra CPAN modules.
+    my $providers = mock 'Math::RiceMath::ArchGeom' => (
+        override => [
+            alien_library  => sub { return $files[0]; },
+            system_library => sub { return $files[1]; }
+        ],
+    );
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = q{};
+    is( Math::RiceMath::ArchGeom::library_path(), $files[0], 'Alien precedes system search' );
+}
+
+# Given a share directory, when Alien is absent, then share precedes system search.
+{
+    require File::Path;
+    my $directory = tempdir( CLEANUP => 1 );
+    my $share = File::Spec->catdir( $directory, 'auto', 'share', 'dist', 'Math-RiceMath-ArchGeom' );
+    File::Path::make_path($share);
+    my ($name) = Math::RiceMath::ArchGeom::library_names($^O);
+    my $file = File::Spec->catfile( $share, $name );
+    open my $handle, '>', $file or croak "Cannot create share candidate: $!";
+    close $handle or croak "Cannot close share candidate: $!";
+    my $providers = mock 'Math::RiceMath::ArchGeom' => (
+        override => [
+            alien_library  => sub { return; },
+            system_library => sub { croak 'system search must follow share search'; }
+        ],
+    );
+    local @INC = ( $directory, @INC );
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = undef;
+    is( Math::RiceMath::ArchGeom::library_path(), $file, 'installed share directory' );
+}
+
 # Given an installed library, when public functions run, then geometry is returned.
 my $path;
 my $error = dies { $path = Math::RiceMath::ArchGeom::library_path() };
