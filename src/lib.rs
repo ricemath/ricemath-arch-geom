@@ -60,6 +60,10 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+/// Batch volume takeoffs. Units and range: as scalar functions. Example and citation: see
+/// [`batch::frustum_volume_batch`]. Evaluated in the caller's type, `f32` or `f64`.
+pub mod batch;
+
 mod error;
 mod float;
 
@@ -81,6 +85,10 @@ pub mod stair;
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod volume;
 
+pub use batch::{
+    BatchError, average_end_area_volume_batch, batch_kernel, cone_frustum_volume_batch,
+    frustum_volume_batch, prismoidal_volume_batch, spherical_cap_volume_batch,
+};
 pub use error::Error;
 pub use float::Float;
 
