@@ -22,3 +22,4 @@ The command shim truncates git archive output to 12,288 bytes; /usr/bin/git prod
 The final gate rerun uses only environment adjustments for writable caches and intact read-only archive output. Perl implementation and tests remain unchanged.
 Final gate rerun has again passed Rust/C validation and Go static analysis; continuing through the remaining bindings and standalone checks.
 Go standalone and WebAssembly checks passed. The gate is building the existing Python bindings before the Perl packaging steps.
+Python package tests passed (1,089 passed, 4 skipped). The gate is building and replaying the wheel before the Perl checks.
