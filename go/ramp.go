@@ -13,7 +13,7 @@ type RampCheck struct{ SlopeOk, RiseOk bool }
 // AllOk returns SlopeOk && RiseOk, with no units and no errors.
 func (r RampCheck) AllOk() bool { return r.SlopeOk && r.RiseOk }
 
-// CurvedRampSlopes holds dimensionless rise/(turn*radius) at three radii and CentreLength=hypot(centreRadius*turn,rise). CentreLength uses caller length units; NewCurvedRampSlopes reports errors.
+// CurvedRampSlopes holds dimensionless rise/(turn*radius) at three radii and CentreLength=hypot(centerRadius*turn,rise). CentreLength uses caller length units; NewCurvedRampSlopes reports errors.
 type CurvedRampSlopes[T Float] struct{ Inner, Centre, Outer, CentreLength T }
 
 func positiveInputs[T Float](names []string, values ...T) error {
@@ -25,17 +25,17 @@ func positiveInputs[T Float](names []string, values ...T) error {
 	return nil
 }
 
-// NewCurvedRampSlopes computes (rise/turn)/(centreRadius +/- width/2) and hypot(centreRadius*turn,rise). Lengths share units, turn is radians, slopes dimensionless. InvalidInputError checks positive finite
-// rise, turn, centre_radius, width in order, then width<2*centreRadius; NotFiniteError reports overflow.
-func NewCurvedRampSlopes[T Float](rise, turn, centreRadius, width T) (CurvedRampSlopes[T], error) {
-	if e := positiveInputs([]string{"rise", "turn", "centre_radius", "width"}, rise, turn, centreRadius, width); e != nil {
+// NewCurvedRampSlopes computes (rise/turn)/(centerRadius +/- width/2) and hypot(centerRadius*turn,rise). Lengths share units, turn is radians, slopes dimensionless. InvalidInputError checks positive finite
+// rise, turn, centre_radius, width in order, then width<2*centerRadius; NotFiniteError reports overflow.
+func NewCurvedRampSlopes[T Float](rise, turn, centerRadius, width T) (CurvedRampSlopes[T], error) {
+	if e := positiveInputs([]string{"rise", "turn", "centre_radius", "width"}, rise, turn, centerRadius, width); e != nil {
 		return CurvedRampSlopes[T]{}, e
 	}
-	if width >= 2*centreRadius {
+	if width >= 2*centerRadius {
 		return CurvedRampSlopes[T]{}, &InvalidInputError{Name: "width", Reason: "must be less than twice centre_radius"}
 	}
-	inner, outer, q := centreRadius-T(width*.5), centreRadius+T(width*.5), rise/turn
-	r := CurvedRampSlopes[T]{q / inner, q / centreRadius, q / outer, hypot(T(centreRadius*turn), rise)}
+	inner, outer, q := centerRadius-T(width*.5), centerRadius+T(width*.5), rise/turn
+	r := CurvedRampSlopes[T]{q / inner, q / centerRadius, q / outer, hypot(T(centerRadius*turn), rise)}
 	return r, finiteFields(r.Inner, r.Centre, r.Outer, r.CentreLength)
 }
 
