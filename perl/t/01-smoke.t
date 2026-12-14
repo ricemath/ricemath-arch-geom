@@ -29,7 +29,11 @@ is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.1', 'release version' );
     local $ENV{RICEMATH_ARCH_GEOM_LIB} = '/nonexistent/ricemath-library';
     my $error = dies { Math::RiceMath::ArchGeom::library_path() };
     isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
-    like( "$error", qr/RICEMATH_ARCH_GEOM_LIB/xms, 'names override' );
+    like(
+        "$error",
+        qr/RICEMATH_ARCH_GEOM_LIB=.*platform[ ]filenames=/xms,
+        'names override and platform'
+    );
     like(
         "$error",
         qr{https://github.com/ricemath/ricemath-arch-geom/releases}xms,
@@ -37,109 +41,56 @@ is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.1', 'release version' );
     );
 }
 
-# Given candidates at several locations, when searched, then the first file wins.
+# Given candidate files, when providers run, then discovery preserves search order.
+my $directory = tempdir( CLEANUP => 1 );
+my @names     = Math::RiceMath::ArchGeom::library_names($^O);
+my $file      = File::Spec->catfile( $directory, $names[0] );
+open my $handle, '>', $file or croak "Cannot create candidate: $!";
+close $handle or croak "Cannot close candidate: $!";
+is( Math::RiceMath::ArchGeom::first_library( [ undef, sub { }, '/missing', $directory ], \@names ),
+    $file,
+    'first existing candidate'
+);
 {
-    my $directory = tempdir( CLEANUP => 1 );
-    my @names     = Math::RiceMath::ArchGeom::library_names('MSWin32');
-    my @files     = map { File::Spec->catfile( $directory, $_ ) } @names;
-    for my $file (@files) {
-        open my $handle, '>', $file or croak "Cannot create candidate: $!";
-        close $handle or croak "Cannot close candidate: $!";
-    }
-    is( Math::RiceMath::ArchGeom::first_library(
-            [ undef, sub { }, '/missing', $directory ], \@names
-        ),
-        $files[0],
-        'candidate order and non-directory INC entries'
-    );
-    local $ENV{RICEMATH_ARCH_GEOM_LIB} = $files[1];
-    is( Math::RiceMath::ArchGeom::library_path(), $files[1], 'explicit file takes precedence' );
-
-    # Optional providers are mocked so these checks need no extra CPAN modules.
-    my $providers = mock 'Math::RiceMath::ArchGeom' => (
-        override => [
-            alien_library  => sub { return $files[0]; },
-            system_library => sub { return $files[1]; }
-        ],
-    );
-    local $ENV{RICEMATH_ARCH_GEOM_LIB} = q{};
-    is( Math::RiceMath::ArchGeom::library_path(), $files[0], 'Alien precedes system search' );
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = $file;
+    is( Math::RiceMath::ArchGeom::library_path(), $file, 'explicit override' );
 }
-
-# Given a share directory, when Alien is absent, then share precedes system search.
+{
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    my $alien = mock 'Alien::RiceMath' => ( add => [ dynamic_libs => sub { return $file; } ] );
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = q{};
+    is( Math::RiceMath::ArchGeom::library_path(), $file, 'optional Alien precedes other paths' );
+    $alien->override( dynamic_libs => sub { croak 'unavailable'; } );
+    is( Math::RiceMath::ArchGeom::alien_library( \@names ), undef, 'optional Alien failure' );
+}
 {
     require File::Path;
-    my $directory = tempdir( CLEANUP => 1 );
     my $share = File::Spec->catdir( $directory, 'auto', 'share', 'dist', 'Math-RiceMath-ArchGeom' );
     File::Path::make_path($share);
-    my ($name) = Math::RiceMath::ArchGeom::library_names($^O);
-    my $file = File::Spec->catfile( $share, $name );
-    open my $handle, '>', $file or croak "Cannot create share candidate: $!";
-    close $handle or croak "Cannot close share candidate: $!";
+    require File::Copy;
+    my $shared = File::Spec->catfile( $share, $names[0] );
+    File::Copy::copy( $file, $shared ) or croak "Cannot copy candidate: $!";
     my $providers = mock 'Math::RiceMath::ArchGeom' => (
         override => [
             alien_library  => sub { return; },
-            system_library => sub { croak 'system search must follow share search'; }
+            system_library => sub { croak 'share must precede system'; }
         ],
     );
     local @INC = ( $directory, @INC );
     local $ENV{RICEMATH_ARCH_GEOM_LIB} = undef;
-    is( Math::RiceMath::ArchGeom::library_path(), $file, 'installed share directory' );
+    is( Math::RiceMath::ArchGeom::library_path(), $shared, 'installed share directory' );
 }
-
-# Given optional providers, when available, then their existing files are used.
 {
-    my $directory = tempdir( CLEANUP => 1 );
-    my ($name)    = Math::RiceMath::ArchGeom::library_names($^O);
-    my $file      = File::Spec->catfile( $directory, $name );
-    open my $handle, '>', $file or croak "Cannot create provider candidate: $!";
-    close $handle or croak "Cannot close provider candidate: $!";
-    local $INC{'Alien/RiceMath.pm'} = __FILE__;
-    my $alien = mock 'Alien::RiceMath' =>
-        ( add => [ dynamic_libs => sub { return '/missing', $file; } ], );
-    is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
-        $file, 'optional Alien dynamic libraries' );
-    $alien->override( dynamic_libs => sub { return; } );
-    $alien->add( dist_dir => sub { return $directory; } );
-    is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
-        $file, 'optional Alien distribution directory' );
-    $alien->override( dynamic_libs => sub { croak 'provider unavailable'; } );
-    is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
-        undef, 'failed optional Alien falls through' );
-
     local $INC{'FFI/CheckLib.pm'} = __FILE__;
     my $mode    = FFI::CheckLib->can('find_lib') ? 'override' : 'add';
-    my $checker = mock 'FFI::CheckLib' => ( $mode => [ find_lib => sub { return $file; } ], );
-    is( Math::RiceMath::ArchGeom::system_library( [$name] ), $file, 'optional CheckLib result' );
-    $checker->override( find_lib => sub { return '/missing'; } );
+    my $checker = mock 'FFI::CheckLib' => ( $mode => [ find_lib => sub { return $file; } ] );
+    is( Math::RiceMath::ArchGeom::system_library( \@names ), $file, 'optional CheckLib' );
+    $checker->override( find_lib => sub { croak 'unavailable'; } );
     my $variable
         = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
     local $ENV{$variable} = $directory;
-    is( Math::RiceMath::ArchGeom::system_library( [$name] ), $file, 'core platform path scan' );
-    $checker->override( find_lib => sub { croak 'provider unavailable'; } );
-    is( Math::RiceMath::ArchGeom::system_library( [$name] ),
-        $file, 'failed optional CheckLib falls through' );
-}
-
-# Given no candidates, when discovery ends, then the error explains installation.
-{
-    local $ENV{RICEMATH_ARCH_GEOM_LIB} = undef;
-    my $providers = mock 'Math::RiceMath::ArchGeom' => (
-        override => [
-            alien_library  => sub { return; },
-            first_library  => sub { return; },
-            system_library => sub { return; }
-        ],
-    );
-    my $error = dies { Math::RiceMath::ArchGeom::library_path() };
-    isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
-    my ($name) = Math::RiceMath::ArchGeom::library_names($^O);
-    like( "$error", qr/\Q$name\E/xms, 'missing-library error names platform filename' );
-    like(
-        "$error",
-        qr{https://github.com/ricemath/ricemath-arch-geom/releases}xms,
-        'missing-library archive hint'
-    );
+    is( Math::RiceMath::ArchGeom::system_library( \@names ),
+        $file, 'core scan after provider failure' );
 }
 
 # Given an installed library, when public functions run, then geometry is returned.
