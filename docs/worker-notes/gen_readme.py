@@ -194,7 +194,7 @@ def main():
             outputs[key] = val
     items = parse_catalog()
     sigs, structs = signatures()
-    old = subprocess.run(["git", "show", "HEAD:README.md"], cwd=ROOT, capture_output=True, text=True).stdout
+    old = subprocess.run(["git", "show", "efb62560:README.md"], cwd=ROOT, capture_output=True, text=True).stdout
     old_rows = {}
     for m in re.finditer(r"^\| `(\w+)` \| (.*?) \| (.*?) \| (.*?) \|$", old, re.M):
         old_rows[m[1]] = (m[2], m[3], m[4])

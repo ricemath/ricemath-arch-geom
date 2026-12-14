@@ -167,8 +167,7 @@ fn readme_and_guide_links_resolve() {
         for suffix in source.split("](").skip(1) {
             let target = suffix.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
-            if target.starts_with('#')
-                || (file.starts_with("https://") && !file.starts_with(BASE))
+            if target.starts_with('#') || (file.starts_with("https://") && !file.starts_with(BASE))
             {
                 continue;
             }
@@ -276,11 +275,16 @@ fn readme_examples_give_the_printed_result() {
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     for (key, id, code, run) in README_EXAMPLES {
         let heading = format!("\n### {key}\n");
-        let at = readme.find(&heading).unwrap_or_else(|| panic!("no section {key}"));
+        let at = readme
+            .find(&heading)
+            .unwrap_or_else(|| panic!("no section {key}"));
         let start = readme[at..].find("**Example:**").map_or(at, |n| n + at);
         let start = if key.contains(' ') { at } else { start };
         let (shown, end) = block(&readme, start, "rust");
-        assert_eq!(&shown, code, "{id}: the README code differs from the tested copy");
+        assert_eq!(
+            &shown, code,
+            "{id}: the README code differs from the tested copy"
+        );
         let (printed, _) = block(&readme, end, "text");
         assert_eq!(printed, run(), "{id}: the printed result differs");
     }
@@ -295,10 +299,21 @@ fn readme_has_one_section_per_public_function() {
         let source = std::fs::read_to_string(entry.unwrap().path()).unwrap();
         for line in source.lines().filter(|l| l.starts_with("pub fn ")) {
             let name = line["pub fn ".len()..].split(['<', '(']).next().unwrap();
-            assert!(readme.contains(&format!("\n### `{name}`\n")), "no section {name}");
+            assert!(
+                readme.contains(&format!("\n### `{name}`\n")),
+                "no section {name}"
+            );
         }
     }
-    for label in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
+    for label in [
+        "In plain words",
+        "Call",
+        "Inputs",
+        "Result",
+        "Errors",
+        "Example",
+        "Method",
+    ] {
         let count = readme.matches(&format!("**{label}:**")).count();
         assert!(count >= README_EXAMPLES.len() - 2, "{label}: {count}");
     }
@@ -337,14 +352,25 @@ fn ex_stair_layout() -> String {
 
 fn ex_stair_check() -> String {
     use ricemath_arch_geom::stair::{StairLimits, stair_check};
-    let limits = StairLimits { riser_min: 100.0, riser_max: 180.0, tread_min: 250.0, tread_max: 350.0, step_sum_min: 600.0, step_sum_max: 650.0 };
+    let limits = StairLimits {
+        riser_min: 100.0,
+        riser_max: 180.0,
+        tread_min: 250.0,
+        tread_max: 350.0,
+        step_sum_min: 600.0,
+        step_sum_max: 650.0,
+    };
     let result = stair_check(175.0_f64, 280.0, &limits);
     format!("{result:?}")
 }
 
 fn ex_staircheck_all_ok() -> String {
     use ricemath_arch_geom::stair::StairCheck;
-    let check = StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: false };
+    let check = StairCheck {
+        riser_ok: true,
+        tread_ok: true,
+        step_sum_ok: false,
+    };
     let result = check.all_ok();
     format!("{result:?}")
 }
@@ -369,7 +395,10 @@ fn ex_ramp_check() -> String {
 
 fn ex_rampcheck_all_ok() -> String {
     use ricemath_arch_geom::ramp::RampCheck;
-    let check = RampCheck { slope_ok: true, rise_ok: false };
+    let check = RampCheck {
+        slope_ok: true,
+        rise_ok: false,
+    };
     let result = check.all_ok();
     format!("{result:?}")
 }
@@ -500,7 +529,12 @@ fn ex_fin_shade() -> String {
 
 fn ex_finite_overhang_shade() -> String {
     use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
-    let overhang = FiniteOverhang { projection: 1.0_f64, gap: 0.0, left: 0.5, right: 0.5 };
+    let overhang = FiniteOverhang {
+        projection: 1.0_f64,
+        gap: 0.0,
+        left: 0.5,
+        right: 0.5,
+    };
     let result = finite_overhang_shade(&overhang, 2.0, 2.0, core::f64::consts::FRAC_PI_4, 0.0);
     format!("{result:?}")
 }
@@ -640,183 +674,453 @@ fn ex_quick_error() -> String {
 }
 
 const README_EXAMPLES: &[(&str, &str, &str, fn() -> String)] = &[
-    ("`pitch_angle`", "pitch_angle", r####"use ricemath_arch_geom::pitch::pitch_angle;
+    (
+        "`pitch_angle`",
+        "pitch_angle",
+        r####"use ricemath_arch_geom::pitch::pitch_angle;
 let result = pitch_angle(6.0_f64, 12.0);
-println!("{result:?}");"####, ex_pitch_angle),
-    ("`pitch_from_angle`", "pitch_from_angle", r####"use ricemath_arch_geom::pitch::pitch_from_angle;
+println!("{result:?}");"####,
+        ex_pitch_angle,
+    ),
+    (
+        "`pitch_from_angle`",
+        "pitch_from_angle",
+        r####"use ricemath_arch_geom::pitch::pitch_from_angle;
 let result = pitch_from_angle(0.5_f64);
-println!("{result:?}");"####, ex_pitch_from_angle),
-    ("`slope_factor`", "slope_factor", r####"use ricemath_arch_geom::pitch::slope_factor;
+println!("{result:?}");"####,
+        ex_pitch_from_angle,
+    ),
+    (
+        "`slope_factor`",
+        "slope_factor",
+        r####"use ricemath_arch_geom::pitch::slope_factor;
 let result = slope_factor(0.75_f64);
-println!("{result:?}");"####, ex_slope_factor),
-    ("`rafter_length`", "rafter_length", r####"use ricemath_arch_geom::pitch::rafter_length;
+println!("{result:?}");"####,
+        ex_slope_factor,
+    ),
+    (
+        "`rafter_length`",
+        "rafter_length",
+        r####"use ricemath_arch_geom::pitch::rafter_length;
 let result = rafter_length(12.0_f64, 0.5);
-println!("{result:?}");"####, ex_rafter_length),
-    ("`stair_layout`", "stair_layout", r####"use ricemath_arch_geom::stair::stair_layout;
+println!("{result:?}");"####,
+        ex_rafter_length,
+    ),
+    (
+        "`stair_layout`",
+        "stair_layout",
+        r####"use ricemath_arch_geom::stair::stair_layout;
 let result = stair_layout(2800.0_f64, 175.0, 280.0);
-println!("{result:?}");"####, ex_stair_layout),
-    ("`stair_check`", "stair_check", r####"use ricemath_arch_geom::stair::{StairLimits, stair_check};
+println!("{result:?}");"####,
+        ex_stair_layout,
+    ),
+    (
+        "`stair_check`",
+        "stair_check",
+        r####"use ricemath_arch_geom::stair::{StairLimits, stair_check};
 let limits = StairLimits { riser_min: 100.0, riser_max: 180.0, tread_min: 250.0, tread_max: 350.0, step_sum_min: 600.0, step_sum_max: 650.0 };
 let result = stair_check(175.0_f64, 280.0, &limits);
-println!("{result:?}");"####, ex_stair_check),
-    ("`StairCheck::all_ok`", "staircheck_all_ok", r####"use ricemath_arch_geom::stair::StairCheck;
+println!("{result:?}");"####,
+        ex_stair_check,
+    ),
+    (
+        "`StairCheck::all_ok`",
+        "staircheck_all_ok",
+        r####"use ricemath_arch_geom::stair::StairCheck;
 let check = StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: false };
 let result = check.all_ok();
-println!("{result:?}");"####, ex_staircheck_all_ok),
-    ("`spiral_stair_layout`", "spiral_stair_layout", r####"use ricemath_arch_geom::stair::spiral_stair_layout;
+println!("{result:?}");"####,
+        ex_staircheck_all_ok,
+    ),
+    (
+        "`spiral_stair_layout`",
+        "spiral_stair_layout",
+        r####"use ricemath_arch_geom::stair::spiral_stair_layout;
 let result = spiral_stair_layout(2800.0_f64, 175.0, core::f64::consts::TAU, 1000.0);
-println!("{result:?}");"####, ex_spiral_stair_layout),
-    ("`ramp_layout`", "ramp_layout", r####"use ricemath_arch_geom::ramp::ramp_layout;
+println!("{result:?}");"####,
+        ex_spiral_stair_layout,
+    ),
+    (
+        "`ramp_layout`",
+        "ramp_layout",
+        r####"use ricemath_arch_geom::ramp::ramp_layout;
 let result = ramp_layout(900.0_f64, 0.08, 300.0, 1500.0);
-println!("{result:?}");"####, ex_ramp_layout),
-    ("`ramp_check`", "ramp_check", r####"use ricemath_arch_geom::ramp::ramp_check;
+println!("{result:?}");"####,
+        ex_ramp_layout,
+    ),
+    (
+        "`ramp_check`",
+        "ramp_check",
+        r####"use ricemath_arch_geom::ramp::ramp_check;
 let result = ramp_check(300.0_f64, 3000.0, 0.1, 400.0);
-println!("{result:?}");"####, ex_ramp_check),
-    ("`RampCheck::all_ok`", "rampcheck_all_ok", r####"use ricemath_arch_geom::ramp::RampCheck;
+println!("{result:?}");"####,
+        ex_ramp_check,
+    ),
+    (
+        "`RampCheck::all_ok`",
+        "rampcheck_all_ok",
+        r####"use ricemath_arch_geom::ramp::RampCheck;
 let check = RampCheck { slope_ok: true, rise_ok: false };
 let result = check.all_ok();
-println!("{result:?}");"####, ex_rampcheck_all_ok),
-    ("`curved_ramp_slopes`", "curved_ramp_slopes", r####"use ricemath_arch_geom::ramp::curved_ramp_slopes;
+println!("{result:?}");"####,
+        ex_rampcheck_all_ok,
+    ),
+    (
+        "`curved_ramp_slopes`",
+        "curved_ramp_slopes",
+        r####"use ricemath_arch_geom::ramp::curved_ramp_slopes;
 let result = curved_ramp_slopes(600.0_f64, core::f64::consts::FRAC_PI_2, 5000.0, 1200.0);
-println!("{result:?}");"####, ex_curved_ramp_slopes),
-    ("`resultant_slope`", "resultant_slope", r####"use ricemath_arch_geom::ramp::resultant_slope;
+println!("{result:?}");"####,
+        ex_curved_ramp_slopes,
+    ),
+    (
+        "`resultant_slope`",
+        "resultant_slope",
+        r####"use ricemath_arch_geom::ramp::resultant_slope;
 let result = resultant_slope(0.05_f64, 0.02);
-println!("{result:?}");"####, ex_resultant_slope),
-    ("`polygon_props`", "polygon_props", r####"use ricemath_arch_geom::polygon::polygon_props;
+println!("{result:?}");"####,
+        ex_resultant_slope,
+    ),
+    (
+        "`polygon_props`",
+        "polygon_props",
+        r####"use ricemath_arch_geom::polygon::polygon_props;
 let room = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
 let result = polygon_props(&room);
-println!("{result:?}");"####, ex_polygon_props),
-    ("`polygon_volume_under_plane`", "polygon_volume_under_plane", r####"use ricemath_arch_geom::polygon::polygon_volume_under_plane;
+println!("{result:?}");"####,
+        ex_polygon_props,
+    ),
+    (
+        "`polygon_volume_under_plane`",
+        "polygon_volume_under_plane",
+        r####"use ricemath_arch_geom::polygon::polygon_volume_under_plane;
 let room = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
 let result = polygon_volume_under_plane(&room, 1.0, 0.1, 0.0);
-println!("{result:?}");"####, ex_polygon_volume_under_plane),
-    ("`polygon_with_holes_props`", "polygon_with_holes_props", r####"use ricemath_arch_geom::polygon::polygon_with_holes_props;
+println!("{result:?}");"####,
+        ex_polygon_volume_under_plane,
+    ),
+    (
+        "`polygon_with_holes_props`",
+        "polygon_with_holes_props",
+        r####"use ricemath_arch_geom::polygon::polygon_with_holes_props;
 let outer = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
 let hole: &[[f64; 2]] = &[[1.0, 1.0], [2.0, 1.0], [2.0, 2.0], [1.0, 2.0]];
 let result = polygon_with_holes_props(&outer, &[hole]);
-println!("{result:?}");"####, ex_polygon_with_holes_props),
-    ("`grid_volume`", "grid_volume", r####"use ricemath_arch_geom::volume::grid_volume;
+println!("{result:?}");"####,
+        ex_polygon_with_holes_props,
+    ),
+    (
+        "`grid_volume`",
+        "grid_volume",
+        r####"use ricemath_arch_geom::volume::grid_volume;
 let result = grid_volume(&[1.0_f64, 2.0, 3.0, 4.0, 5.0, 6.0], 3, 1.0, 1.0, 0.0);
-println!("{result:?}");"####, ex_grid_volume),
-    ("`truncated_prism_volume`", "truncated_prism_volume", r####"use ricemath_arch_geom::volume::truncated_prism_volume;
+println!("{result:?}");"####,
+        ex_grid_volume,
+    ),
+    (
+        "`truncated_prism_volume`",
+        "truncated_prism_volume",
+        r####"use ricemath_arch_geom::volume::truncated_prism_volume;
 let result = truncated_prism_volume(&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]], [1.0, 2.0, 3.0]);
-println!("{result:?}");"####, ex_truncated_prism_volume),
-    ("`prismoidal_volume`", "prismoidal_volume", r####"use ricemath_arch_geom::volume::prismoidal_volume;
+println!("{result:?}");"####,
+        ex_truncated_prism_volume,
+    ),
+    (
+        "`prismoidal_volume`",
+        "prismoidal_volume",
+        r####"use ricemath_arch_geom::volume::prismoidal_volume;
 let result = prismoidal_volume(4.0_f64, 4.0, 4.0, 3.0);
-println!("{result:?}");"####, ex_prismoidal_volume),
-    ("`average_end_area_volume`", "average_end_area_volume", r####"use ricemath_arch_geom::volume::average_end_area_volume;
+println!("{result:?}");"####,
+        ex_prismoidal_volume,
+    ),
+    (
+        "`average_end_area_volume`",
+        "average_end_area_volume",
+        r####"use ricemath_arch_geom::volume::average_end_area_volume;
 let result = average_end_area_volume(10.0_f64, 16.0, 20.0);
-println!("{result:?}");"####, ex_average_end_area_volume),
-    ("`frustum_volume`", "frustum_volume", r####"use ricemath_arch_geom::volume::frustum_volume;
+println!("{result:?}");"####,
+        ex_average_end_area_volume,
+    ),
+    (
+        "`frustum_volume`",
+        "frustum_volume",
+        r####"use ricemath_arch_geom::volume::frustum_volume;
 let result = frustum_volume(16.0_f64, 4.0, 3.0);
-println!("{result:?}");"####, ex_frustum_volume),
-    ("`cone_frustum_volume`", "cone_frustum_volume", r####"use ricemath_arch_geom::volume::cone_frustum_volume;
+println!("{result:?}");"####,
+        ex_frustum_volume,
+    ),
+    (
+        "`cone_frustum_volume`",
+        "cone_frustum_volume",
+        r####"use ricemath_arch_geom::volume::cone_frustum_volume;
 let result = cone_frustum_volume(2.0_f64, 0.0, 6.0);
-println!("{result:?}");"####, ex_cone_frustum_volume),
-    ("`spherical_cap_volume`", "spherical_cap_volume", r####"use ricemath_arch_geom::volume::spherical_cap_volume;
+println!("{result:?}");"####,
+        ex_cone_frustum_volume,
+    ),
+    (
+        "`spherical_cap_volume`",
+        "spherical_cap_volume",
+        r####"use ricemath_arch_geom::volume::spherical_cap_volume;
 let result = spherical_cap_volume(1.0_f64, 1.0);
-println!("{result:?}");"####, ex_spherical_cap_volume),
-    ("`hip_valley`", "hip_valley", r####"use ricemath_arch_geom::roof::hip_valley;
+println!("{result:?}");"####,
+        ex_spherical_cap_volume,
+    ),
+    (
+        "`hip_valley`",
+        "hip_valley",
+        r####"use ricemath_arch_geom::roof::hip_valley;
 let result = hip_valley(3.0_f64, 0.5, 0.5);
-println!("{result:?}");"####, ex_hip_valley),
-    ("`hip_valley_at_corner`", "hip_valley_at_corner", r####"use ricemath_arch_geom::roof::hip_valley_at_corner;
+println!("{result:?}");"####,
+        ex_hip_valley,
+    ),
+    (
+        "`hip_valley_at_corner`",
+        "hip_valley_at_corner",
+        r####"use ricemath_arch_geom::roof::hip_valley_at_corner;
 let result = hip_valley_at_corner(3.0_f64, 0.5, 0.5, core::f64::consts::FRAC_PI_2);
-println!("{result:?}");"####, ex_hip_valley_at_corner),
-    ("`roof_surface_area`", "roof_surface_area", r####"use ricemath_arch_geom::roof::roof_surface_area;
+println!("{result:?}");"####,
+        ex_hip_valley_at_corner,
+    ),
+    (
+        "`roof_surface_area`",
+        "roof_surface_area",
+        r####"use ricemath_arch_geom::roof::roof_surface_area;
 let result = roof_surface_area(12.0_f64, 0.75);
-println!("{result:?}");"####, ex_roof_surface_area),
-    ("`gable_end_area`", "gable_end_area", r####"use ricemath_arch_geom::roof::gable_end_area;
+println!("{result:?}");"####,
+        ex_roof_surface_area,
+    ),
+    (
+        "`gable_end_area`",
+        "gable_end_area",
+        r####"use ricemath_arch_geom::roof::gable_end_area;
 let result = gable_end_area(8.0_f64, 0.5);
-println!("{result:?}");"####, ex_gable_end_area),
-    ("`shadow_angles`", "shadow_angles", r####"use ricemath_arch_geom::shade::shadow_angles;
+println!("{result:?}");"####,
+        ex_gable_end_area,
+    ),
+    (
+        "`shadow_angles`",
+        "shadow_angles",
+        r####"use ricemath_arch_geom::shade::shadow_angles;
 let result = shadow_angles(core::f64::consts::FRAC_PI_4, 0.0, 0.0);
-println!("{result:?}");"####, ex_shadow_angles),
-    ("`overhang_shade`", "overhang_shade", r####"use ricemath_arch_geom::shade::overhang_shade;
+println!("{result:?}");"####,
+        ex_shadow_angles,
+    ),
+    (
+        "`overhang_shade`",
+        "overhang_shade",
+        r####"use ricemath_arch_geom::shade::overhang_shade;
 let result = overhang_shade(1.0_f64, 0.0, 2.0, core::f64::consts::FRAC_PI_4);
-println!("{result:?}");"####, ex_overhang_shade),
-    ("`overhang_projection`", "overhang_projection", r####"use ricemath_arch_geom::shade::overhang_projection;
+println!("{result:?}");"####,
+        ex_overhang_shade,
+    ),
+    (
+        "`overhang_projection`",
+        "overhang_projection",
+        r####"use ricemath_arch_geom::shade::overhang_projection;
 let result = overhang_projection(0.0_f64, 2.0, core::f64::consts::FRAC_PI_4, 0.5);
-println!("{result:?}");"####, ex_overhang_projection),
-    ("`fin_shade`", "fin_shade", r####"use ricemath_arch_geom::shade::fin_shade;
+println!("{result:?}");"####,
+        ex_overhang_projection,
+    ),
+    (
+        "`fin_shade`",
+        "fin_shade",
+        r####"use ricemath_arch_geom::shade::fin_shade;
 let result = fin_shade(1.0_f64, 0.0, 2.0, -core::f64::consts::FRAC_PI_4);
-println!("{result:?}");"####, ex_fin_shade),
-    ("`finite_overhang_shade`", "finite_overhang_shade", r####"use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
+println!("{result:?}");"####,
+        ex_fin_shade,
+    ),
+    (
+        "`finite_overhang_shade`",
+        "finite_overhang_shade",
+        r####"use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
 let overhang = FiniteOverhang { projection: 1.0_f64, gap: 0.0, left: 0.5, right: 0.5 };
 let result = finite_overhang_shade(&overhang, 2.0, 2.0, core::f64::consts::FRAC_PI_4, 0.0);
-println!("{result:?}");"####, ex_finite_overhang_shade),
-    ("`arc_from_chord_rise`", "arc_from_chord_rise", r####"use ricemath_arch_geom::arc::arc_from_chord_rise;
+println!("{result:?}");"####,
+        ex_finite_overhang_shade,
+    ),
+    (
+        "`arc_from_chord_rise`",
+        "arc_from_chord_rise",
+        r####"use ricemath_arch_geom::arc::arc_from_chord_rise;
 let result = arc_from_chord_rise(2.0_f64, 1.0);
-println!("{result:?}");"####, ex_arc_from_chord_rise),
-    ("`arc_from_radius_angle`", "arc_from_radius_angle", r####"use ricemath_arch_geom::arc::arc_from_radius_angle;
+println!("{result:?}");"####,
+        ex_arc_from_chord_rise,
+    ),
+    (
+        "`arc_from_radius_angle`",
+        "arc_from_radius_angle",
+        r####"use ricemath_arch_geom::arc::arc_from_radius_angle;
 let result = arc_from_radius_angle(1.0_f64, core::f64::consts::PI);
-println!("{result:?}");"####, ex_arc_from_radius_angle),
-    ("`Float::from_f64`", "float_from_f64", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_arc_from_radius_angle,
+    ),
+    (
+        "`Float::from_f64`",
+        "float_from_f64",
+        r####"use ricemath_arch_geom::Float;
 let result = <f32 as Float>::from_f64(0.1);
-println!("{result:?}");"####, ex_float_from_f64),
-    ("`Float::from_u32`", "float_from_u32", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_from_f64,
+    ),
+    (
+        "`Float::from_u32`",
+        "float_from_u32",
+        r####"use ricemath_arch_geom::Float;
 let result = <f64 as Float>::from_u32(7);
-println!("{result:?}");"####, ex_float_from_u32),
-    ("`Float::to_f64`", "float_to_f64", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_from_u32,
+    ),
+    (
+        "`Float::to_f64`",
+        "float_to_f64",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::to_f64(0.5_f32);
-println!("{result:?}");"####, ex_float_to_f64),
-    ("`Float::abs`", "float_abs", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_to_f64,
+    ),
+    (
+        "`Float::abs`",
+        "float_abs",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::abs(-2.5_f64);
-println!("{result:?}");"####, ex_float_abs),
-    ("`Float::min`", "float_min", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_abs,
+    ),
+    (
+        "`Float::min`",
+        "float_min",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::min(2.0_f64, 3.0);
-println!("{result:?}");"####, ex_float_min),
-    ("`Float::max`", "float_max", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_min,
+    ),
+    (
+        "`Float::max`",
+        "float_max",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::max(2.0_f64, 3.0);
-println!("{result:?}");"####, ex_float_max),
-    ("`Float::sqrt`", "float_sqrt", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_max,
+    ),
+    (
+        "`Float::sqrt`",
+        "float_sqrt",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::sqrt(2.0_f64);
-println!("{result:?}");"####, ex_float_sqrt),
-    ("`Float::hypot`", "float_hypot", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_sqrt,
+    ),
+    (
+        "`Float::hypot`",
+        "float_hypot",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::hypot(3.0_f64, 4.0);
-println!("{result:?}");"####, ex_float_hypot),
-    ("`Float::sin`", "float_sin", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_hypot,
+    ),
+    (
+        "`Float::sin`",
+        "float_sin",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::sin(core::f64::consts::FRAC_PI_2);
-println!("{result:?}");"####, ex_float_sin),
-    ("`Float::cos`", "float_cos", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_sin,
+    ),
+    (
+        "`Float::cos`",
+        "float_cos",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::cos(0.0_f64);
-println!("{result:?}");"####, ex_float_cos),
-    ("`Float::tan`", "float_tan", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_cos,
+    ),
+    (
+        "`Float::tan`",
+        "float_tan",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::tan(core::f64::consts::FRAC_PI_4);
-println!("{result:?}");"####, ex_float_tan),
-    ("`Float::atan`", "float_atan", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_tan,
+    ),
+    (
+        "`Float::atan`",
+        "float_atan",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::atan(1.0_f64);
-println!("{result:?}");"####, ex_float_atan),
-    ("`Float::atan2`", "float_atan2", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_atan,
+    ),
+    (
+        "`Float::atan2`",
+        "float_atan2",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::atan2(1.0_f64, 1.0);
-println!("{result:?}");"####, ex_float_atan2),
-    ("`Float::floor`", "float_floor", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_atan2,
+    ),
+    (
+        "`Float::floor`",
+        "float_floor",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::floor(2.7_f64);
-println!("{result:?}");"####, ex_float_floor),
-    ("`Float::ceil`", "float_ceil", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_floor,
+    ),
+    (
+        "`Float::ceil`",
+        "float_ceil",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::ceil(2.1_f64);
-println!("{result:?}");"####, ex_float_ceil),
-    ("`Float::to_count`", "float_to_count", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_ceil,
+    ),
+    (
+        "`Float::to_count`",
+        "float_to_count",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::to_count(12.0_f64);
-println!("{result:?}");"####, ex_float_to_count),
-    ("`Float::is_nan`", "float_is_nan", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_to_count,
+    ),
+    (
+        "`Float::is_nan`",
+        "float_is_nan",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::is_nan(f64::NAN);
-println!("{result:?}");"####, ex_float_is_nan),
-    ("`Float::is_finite`", "float_is_finite", r####"use ricemath_arch_geom::Float;
+println!("{result:?}");"####,
+        ex_float_is_nan,
+    ),
+    (
+        "`Float::is_finite`",
+        "float_is_finite",
+        r####"use ricemath_arch_geom::Float;
 let result = Float::is_finite(f64::INFINITY);
-println!("{result:?}");"####, ex_float_is_finite),
-    ("Get a result", "quick_result", r####"use ricemath_arch_geom::pitch::{pitch_angle, rafter_length};
+println!("{result:?}");"####,
+        ex_float_is_finite,
+    ),
+    (
+        "Get a result",
+        "quick_result",
+        r####"use ricemath_arch_geom::pitch::{pitch_angle, rafter_length};
 
 fn main() {
     let angle = pitch_angle(6.0_f64, 12.0);
     let rafter = rafter_length(12.0_f64, 0.5);
     let result = (angle.map(f64::to_degrees), rafter);
     println!("{result:?}");
-}"####, ex_quick_result),
-    ("Show an error", "quick_error", r####"use ricemath_arch_geom::pitch::rafter_length;
+}"####,
+        ex_quick_result,
+    ),
+    (
+        "Show an error",
+        "quick_error",
+        r####"use ricemath_arch_geom::pitch::rafter_length;
 
 fn main() {
     let result = rafter_length(0.0_f64, 0.5);
     println!("{result:?}");
-}"####, ex_quick_error),
+}"####,
+        ex_quick_error,
+    ),
 ];
 // END GENERATED

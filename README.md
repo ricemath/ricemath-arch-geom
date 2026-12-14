@@ -87,14 +87,14 @@ Err(InvalidInput { name: "run", reason: "must be finite and greater than 0" })
 
 ## What you can calculate
 
-- [Roof pitch angle, slope factor and rafter length](docs/guide/roof-pitch-and-rafter-length.md)
-- [Stair rise, run and tread layout, with the 2R + T step sum (Blondel)](docs/guide/stair-rise-run-and-tread-layout.md)
-- [Ramp slope, run length and landings](docs/guide/ramp-slope-and-landing-layout.md)
-- [Polygon area, perimeter and centroid (shoelace formula), and volume under a sloped plane](docs/guide/polygon-area-perimeter-and-centroid.md)
-- [Volume of a prismoid, average end area, pyramid frustum, cone frustum and spherical cap](docs/guide/volume-of-prismoid-frustum-and-spherical-cap.md)
-- [Hip and valley length, roof surface area and gable end area](docs/guide/hip-and-valley-length-and-roof-area.md)
-- [Sun shadow angles, overhang shading and fin shading](docs/guide/sun-shadow-angles-overhang-and-fin-shading.md)
-- [Circular arc radius from chord and rise, arc length and segment area](docs/guide/circular-arc-radius-from-chord-and-rise.md)
+- [Roof pitch angle, slope factor and rafter length](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/roof-pitch-and-rafter-length.md)
+- [Stair rise, run and tread layout, with the 2R + T step sum (Blondel)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/stair-rise-run-and-tread-layout.md)
+- [Ramp slope, run length and landings](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/ramp-slope-and-landing-layout.md)
+- [Polygon area, perimeter and centroid (shoelace formula), and volume under a sloped plane](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/polygon-area-perimeter-and-centroid.md)
+- [Volume of a prismoid, average end area, pyramid frustum, cone frustum and spherical cap](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/volume-of-prismoid-frustum-and-spherical-cap.md)
+- [Hip and valley length, roof surface area and gable end area](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/hip-and-valley-length-and-roof-area.md)
+- [Sun shadow angles, overhang shading and fin shading](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/sun-shadow-angles-overhang-and-fin-shading.md)
+- [Circular arc radius from chord and rise, arc length and segment area](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/circular-arc-radius-from-chord-and-rise.md)
 
 ## Functions
 
