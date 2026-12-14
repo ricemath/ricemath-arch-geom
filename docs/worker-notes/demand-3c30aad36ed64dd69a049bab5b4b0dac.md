@@ -14,3 +14,4 @@ Waiting for the gate's Go build and vet checks. No additional source or document
 The gate stopped at Staticcheck because its shared cache is read-only and contains stale paths. Rerunning the unchanged gate with temporary cache directories to isolate this environment failure.
 The full gate rerun is in progress with writable temporary caches; the page-example tests and their lint checks remain green.
 The gate rerun passed Rust and C checks again and is proceeding toward Go with the isolated caches.
+Writable caches resolved the environment failure. Go build, vet, formatting, Staticcheck and golangci-lint all pass in the full gate; race tests are running.
