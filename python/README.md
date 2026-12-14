@@ -89,9 +89,15 @@ error: pitch: must be finite and not negative
 - Sun and window shade: [`shadow_angles`](#shadow_angles), [`overhang_shade`](#overhang_shade), [`overhang_projection`](#overhang_projection), [`fin_shade`](#fin_shade), [`finite_overhang_shade`](#finite_overhang_shade)
 - Circular arcs: [`arc_from_chord_rise`](#arc_from_chord_rise), [`arc_from_radius_angle`](#arc_from_radius_angle)
 
+The result classes `StairCheck` and `RampCheck` have the field `all_ok`. It is a field, not a function.
+The Rust number methods are inside the package and you do not call them.
+
+Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite
+
 ### `pitch_angle`
 
 - **In plain words:** Tells you how steep a roof is as an angle. Use it when you know the height gained over a horizontal distance.
+
 - **Call:** `def pitch_angle(rise: float, run: float) -> float`
 - **f32 form:** `pitch_angle_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -127,6 +133,7 @@ print(round(ag.pitch_angle(6.0, 12.0), 4))
 ### `pitch_from_angle`
 
 - **In plain words:** Converts a roof angle to the height gained for each unit of horizontal distance. Use it when another tool gives you an angle.
+
 - **Call:** `def pitch_from_angle(angle: float) -> float`
 - **f32 form:** `pitch_from_angle_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -161,6 +168,7 @@ print(round(ag.pitch_from_angle(0.4636), 4))
 ### `slope_factor`
 
 - **In plain words:** Tells you how much longer a sloping line is than its horizontal reach. Use it to convert a horizontal length or area to one along the slope.
+
 - **Call:** `def slope_factor(pitch: float) -> float`
 - **f32 form:** `slope_factor_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -195,6 +203,7 @@ print(round(ag.slope_factor(0.5), 4))
 ### `rafter_length`
 
 - **In plain words:** Tells you how long a rafter must be when you know its horizontal reach and the roof steepness. Add any overhang to the reach first. Make your own allowance for the ridge board.
+
 - **Call:** `def rafter_length(run: float, pitch: float) -> float`
 - **f32 form:** `rafter_length_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -230,6 +239,7 @@ print(round(ag.rafter_length(12.0, 0.5), 4))
 ### `stair_layout`
 
 - **In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
+
 - **Call:** `def stair_layout(total_rise: float, max_riser: float, tread: float) -> StairLayout`
 - **f32 form:** `stair_layout_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -276,6 +286,7 @@ StairLayout(risers=15, riser=7.2, treads=14, total_run=154.0, angle=0.5795639852
 ### `stair_check`
 
 - **In plain words:** Checks a stair step against the limits you supply. Use it to see which of the height, depth and step-sum checks pass.
+
 - **Call:** `def stair_check(riser: float, tread: float, limits: StairLimits) -> StairCheck`
 - **f32 form:** `stair_check_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -319,6 +330,7 @@ StairCheck(riser_ok=True, tread_ok=True, step_sum_ok=False, all_ok=False)
 ### `spiral_stair_layout`
 
 - **In plain words:** Splits a turning stair into equal steps. Use it to find tread sizes along the path where a person walks.
+
 - **Call:** `def spiral_stair_layout(total_rise: float, max_riser: float, turn: float, walkline_radius: float) -> SpiralStairLayout`
 - **f32 form:** `spiral_stair_layout_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -368,6 +380,7 @@ SpiralStairLayout(risers=15, riser=7.2, treads=14, tread_angle=0.448798950512827
 ### `ramp_layout`
 
 - **In plain words:** Splits a ramp into equal sloping runs with level landings between them. Use it to find how much horizontal space the ramp needs.
+
 - **Call:** `def ramp_layout(total_rise: float, max_slope: float, max_run_rise: float, landing: float) -> RampLayout`
 - **f32 form:** `ramp_layout_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -414,6 +427,7 @@ RampLayout(runs=2, run_rise=15.0, run_length=150.0, slope_length=150.74813431681
 ### `ramp_check`
 
 - **In plain words:** Checks a ramp run against the slope and height limits you supply. Use it to see which limit a proposed run meets.
+
 - **Call:** `def ramp_check(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck`
 - **f32 form:** `ramp_check_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -457,6 +471,7 @@ RampCheck(slope_ok=True, rise_ok=True, all_ok=True)
 ### `curved_ramp_slopes`
 
 - **In plain words:** Tells you how steep a curved ramp is at its inner edge, centre and outer edge. Use it because the shorter inner path is steeper than the outer path.
+
 - **Call:** `def curved_ramp_slopes(rise: float, turn: float, centre_radius: float, width: float) -> CurvedRampSlopes`
 - **f32 form:** `curved_ramp_slopes_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -503,6 +518,7 @@ CurvedRampSlopes(inner=0.033157279810811534, centre=0.026525823848649224, outer=
 ### `resultant_slope`
 
 - **In plain words:** Combines steepness along a path with steepness across it. Use it to find the greatest slope on that surface.
+
 - **Call:** `def resultant_slope(running: float, cross: float) -> float`
 - **f32 form:** `resultant_slope_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -538,6 +554,7 @@ print(round(ag.resultant_slope(0.05, 0.02), 4))
 ### `polygon_props`
 
 - **In plain words:** Finds the area, edge length and balance point of a flat shape with straight sides. Use it for a floor outline or a site boundary.
+
 - **Call:** `def polygon_props(vertices: Sequence[Sequence[float]]) -> PolygonProps`
 - **f32 form:** `polygon_props_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -580,6 +597,7 @@ PolygonProps(area=50.0, signed_area=50.0, perimeter=30.0, cx=5.0, cy=2.5)
 ### `polygon_volume_under_plane`
 
 - **In plain words:** Finds how much space lies between a flat base shape and a sloping surface. Use it for a height that changes steadily across a site. Parts below zero height subtract from the volume.
+
 - **Call:** `def polygon_volume_under_plane(vertices: Sequence[Sequence[float]], z0: float, gx: float, gy: float) -> float`
 - **f32 form:** `polygon_volume_under_plane_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -617,6 +635,7 @@ print(round(ag.polygon_volume_under_plane([(0.0, 0.0), (10.0, 0.0), (10.0, 5.0),
 ### `polygon_with_holes_props`
 
 - **In plain words:** Finds the usable area and balance point of a flat shape with openings. Use it for a floor with spaces to leave out. The edge length includes the edges of the openings.
+
 - **Call:** `def polygon_with_holes_props(outer: Sequence[Sequence[float]], holes: Sequence[Sequence[Sequence[float]]]) -> PolygonProps`
 - **f32 form:** `polygon_with_holes_props_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -652,6 +671,7 @@ PolygonProps(area=96.0, signed_area=96.0, perimeter=48.0, cx=5.0, cy=5.0)
 ### `grid_volume`
 
 - **In plain words:** Finds the volume above or below a chosen height from a grid of measured heights. Use it when site measurements are spaced equally in rows and columns. Heights below the chosen height subtract from the volume.
+
 - **Call:** `def grid_volume(heights: Sequence[float], columns: int, dx: float, dy: float, datum: float) -> float`
 - **f32 form:** `grid_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -690,6 +710,7 @@ print(round(ag.grid_volume([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 3, 2.0, 2.0, 0.0), 4)
 ### `truncated_prism_volume`
 
 - **In plain words:** Finds the volume over a triangular base with a height at each corner. Use it when a site surface is split into triangles. Negative heights subtract from the volume.
+
 - **Call:** `def truncated_prism_volume(vertices: Sequence[Sequence[float]], heights: Sequence[float]) -> float`
 - **f32 form:** `truncated_prism_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -725,6 +746,7 @@ print(round(ag.truncated_prism_volume([(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)], [1.0
 ### `prismoidal_volume`
 
 - **In plain words:** Finds a solid's volume from slices at its two ends and middle. Use it when the middle size helps describe a changing shape.
+
 - **Call:** `def prismoidal_volume(a1: float, am: float, a2: float, length: float) -> float`
 - **f32 form:** `prismoidal_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -762,6 +784,7 @@ print(round(ag.prismoidal_volume(10.0, 14.0, 20.0, 6.0), 4))
 ### `average_end_area_volume`
 
 - **In plain words:** Estimates volume from the areas at two ends. Use it when you have end measurements but no middle measurement.
+
 - **Call:** `def average_end_area_volume(a1: float, a2: float, length: float) -> float`
 - **f32 form:** `average_end_area_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -798,6 +821,7 @@ print(round(ag.average_end_area_volume(10.0, 20.0, 6.0), 4))
 ### `frustum_volume`
 
 - **In plain words:** Finds the volume of a pyramid with its tip cut off. Use it when the two parallel ends have the same shape at different sizes. One end may be a point.
+
 - **Call:** `def frustum_volume(a1: float, a2: float, height: float) -> float`
 - **f32 form:** `frustum_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -834,6 +858,7 @@ print(round(ag.frustum_volume(100.0, 400.0, 6.0), 4))
 ### `cone_frustum_volume`
 
 - **In plain words:** Finds the volume of a cone with its tip cut off. Use it for a solid with two circular parallel ends. One end may be a point.
+
 - **Call:** `def cone_frustum_volume(r1: float, r2: float, height: float) -> float`
 - **f32 form:** `cone_frustum_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -870,6 +895,7 @@ print(round(ag.cone_frustum_volume(2.0, 4.0, 6.0), 4))
 ### `spherical_cap_volume`
 
 - **In plain words:** Finds the volume of a rounded cap cut from a sphere. Use it when you know the sphere size and the cap height.
+
 - **Call:** `def spherical_cap_volume(radius: float, height: float) -> float`
 - **f32 form:** `spherical_cap_volume_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -905,6 +931,7 @@ print(round(ag.spherical_cap_volume(5.0, 2.0), 4))
 ### `hip_valley`
 
 - **In plain words:** Finds the length and direction of a roof join above a right-angle corner. Use it for a hip or valley where two roof slopes meet.
+
 - **Call:** `def hip_valley(rise: float, pitch_a: float, pitch_b: float) -> HipValley`
 - **f32 form:** `hip_valley_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -949,6 +976,7 @@ HipValley(plan_length=11.313708498984761, length=12.000000000000002, pitch=0.353
 ### `hip_valley_at_corner`
 
 - **In plain words:** Finds a roof join above a corner that need not be a right angle. Use it for a hip or valley above an angled building corner.
+
 - **Call:** `def hip_valley_at_corner(rise: float, pitch_a: float, pitch_b: float, corner: float) -> HipValley`
 - **f32 form:** `hip_valley_at_corner_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -988,6 +1016,7 @@ HipValley(plan_length=9.614803401237305, length=10.413666234542205, pitch=0.4160
 ### `roof_surface_area`
 
 - **In plain words:** Finds how much sloping roof surface covers a horizontal area. Use it to estimate the area of roofing material for one roof plane.
+
 - **Call:** `def roof_surface_area(plan_area: float, pitch: float) -> float`
 - **f32 form:** `roof_surface_area_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1023,6 +1052,7 @@ print(round(ag.roof_surface_area(1000.0, 0.5), 4))
 ### `gable_end_area`
 
 - **In plain words:** Finds the triangular wall area below a roof with two equal slopes. Use it when you know the full roof width and steepness.
+
 - **Call:** `def gable_end_area(span: float, pitch: float) -> float`
 - **f32 form:** `gable_end_area_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1058,6 +1088,7 @@ print(round(ag.gable_end_area(24.0, 0.5), 4))
 ### `shadow_angles`
 
 - **In plain words:** Tells you where the sun is relative to a wall. Use it before working out the shade from an overhang or fin. You supply the sun position.
+
 - **Call:** `def shadow_angles(altitude: float, azimuth: float, wall_azimuth: float) -> ShadowAngles`
 - **f32 form:** `shadow_angles_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1100,6 +1131,7 @@ ShadowAngles(horizontal=0.3, vertical=0.6214638863392152, facing=True)
 ### `overhang_shade`
 
 - **In plain words:** Finds the part of a window's height shaded by an overhang. Use it when the overhang extends far enough on both sides that its ends do not affect the shade.
+
 - **Call:** `def overhang_shade(projection: float, gap: float, height: float, vertical_angle: float) -> float`
 - **f32 form:** `overhang_shade_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1137,6 +1169,7 @@ print(round(ag.overhang_shade(2.0, 0.5, 4.0, 0.8), 4))
 ### `overhang_projection`
 
 - **In plain words:** Finds how far an overhang must reach to shade a chosen part of a window. Use it when you have a shade target for a given sun direction.
+
 - **Call:** `def overhang_projection(gap: float, height: float, vertical_angle: float, fraction: float) -> float`
 - **f32 form:** `overhang_projection_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1174,6 +1207,7 @@ print(round(ag.overhang_projection(0.5, 4.0, 0.8, 0.5), 4))
 ### `fin_shade`
 
 - **In plain words:** Finds the part of a window's width shaded by a side fin. Use it for a fin on the sun side that is tall enough for its top and bottom ends to have no effect.
+
 - **Call:** `def fin_shade(projection: float, gap: float, width: float, horizontal_angle: float) -> float`
 - **f32 form:** `fin_shade_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1211,6 +1245,7 @@ print(round(ag.fin_shade(1.0, 0.5, 3.0, 0.4), 4))
 ### `finite_overhang_shade`
 
 - **In plain words:** Finds the part of a window's area shaded by an overhang with a limited width. Use it when sunlight can pass around either end of the overhang.
+
 - **Call:** `def finite_overhang_shade(overhang: FiniteOverhang, width: float, height: float, vertical_angle: float, horizontal_angle: float) -> float`
 - **f32 form:** `finite_overhang_shade_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1249,6 +1284,7 @@ print(round(ag.finite_overhang_shade(ag.FiniteOverhang(2.0, 0.5, 1.0, 1.0), 3.0,
 ### `arc_from_chord_rise`
 
 - **In plain words:** Finds the circle size and curved length of an arch from its width and rise. Use it when you can measure the straight distance between the ends and the greatest height above that line.
+
 - **Call:** `def arc_from_chord_rise(chord: float, rise: float) -> ArcSegment`
 - **f32 form:** `arc_from_chord_rise_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
@@ -1293,6 +1329,7 @@ ArcSegment(radius=7.25, angle=1.5220255084494596, chord=10.0, rise=2.0, arc_leng
 ### `arc_from_radius_angle`
 
 - **In plain words:** Finds the size of a circular arc when you know its circle radius and angle. Use it to find the curved length or the area between the arc and its straight chord.
+
 - **Call:** `def arc_from_radius_angle(radius: float, angle: float) -> ArcSegment`
 - **f32 form:** `arc_from_radius_angle_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
 - **Inputs:**
