@@ -2,3 +2,4 @@ I will continue the existing Go and Perl documentation work.
 I will reproduce the retained Go test failure and fix its cause within the task paths.
 I will preserve the page acceptance criteria and verify the result with the project gate.
 The Go tests still require the previous README layout and reject its local links and checkout setup; both pages also need every function example exercised.
+Updated the obsolete Go layout, link and checkout checks; added extraction and output comparison for all Go and Perl page examples. Focused tests are running; Perl needs the native library built by the gate.

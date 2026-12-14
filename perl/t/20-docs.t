@@ -56,8 +56,10 @@ for my $index ( 0 .. $#wanted ) {
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/xms, "$name documented" );
 }
+
 # Given the page, execute every Perl block and compare its adjacent output.
-my @blocks = $doc =~ /^([ ]*)```perl\n(.*?)^\1```\n(?:\n|<!--[^\n]*-->\n)*[ ]*```text\n(.*?)^[ ]*```/xmsg;
+my @blocks
+    = $doc =~ /^([ ]*)```perl\n(.*?)^\1```\n(?:\n|<!--[^\n]*-->\n)*[ ]*```text\n(.*?)^[ ]*```/xmsg;
 my @code_blocks = $doc =~ /^[ ]*```perl$/xmsg;
 is( scalar @blocks / 3, scalar @code_blocks, 'every Perl example has expected output' );
 for ( my $index = 0; $index < @blocks; $index += 3 ) {
