@@ -15,3 +15,4 @@ Gate Perl syntax, POD, perlcritic and perltidy checks passed; in-repository Perl
 Standalone CPAN tarball passed outside the repository: 40 checks; repository-only tests skipped cleanly. Full gate continues through Excel/XLL/MATLAB.
 Standalone distribution passed. Gate then hit system Node without TypeScript support after PATH change; retry by selecting system Git alone while retaining provisioned Node.
 Final gate retry retains /usr/local/bin/node and selects /usr/bin/git through a temporary path entry; checks continue normally.
+Final run passed WebAssembly and is completing Python wheel checks before repeating the validated Perl tarball test.
