@@ -6,16 +6,30 @@ use ricemath_arch_geom::{
     prismoidal_volume, prismoidal_volume_batch, spherical_cap_volume, spherical_cap_volume_batch,
 };
 
-fn equal<T: Float>(got: Result<T, Error>, want: Result<T, Error>) {
+trait Bits: Float {
+    fn bits(self) -> u64;
+}
+impl Bits for f64 {
+    fn bits(self) -> u64 {
+        self.to_bits()
+    }
+}
+impl Bits for f32 {
+    fn bits(self) -> u64 {
+        u64::from(self.to_bits())
+    }
+}
+
+fn equal<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
     match (got, want) {
-        (Ok(a), Ok(b)) => assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits()),
+        (Ok(a), Ok(b)) => assert_eq!(a.bits(), b.bits()),
         (a, b) => assert_eq!(a, b),
     }
 }
 
 type Batch<T, const N: usize> = fn([&[T]; N], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
-fn check<T: Float, const N: usize>(
+fn check<T: Bits, const N: usize>(
     name: &str,
     names: [&'static str; N],
     scalar: fn([T; N]) -> Result<T, Error>,
@@ -63,7 +77,7 @@ fn check<T: Float, const N: usize>(
         for len in [0, 1, 3] {
             let mut inputs = [(); N].map(|()| vec![T::ONE; 2]);
             inputs[arg].resize(len, T::ONE);
-            let mut output = [Err(Error::NotFinite); 2];
+            let mut output = [Ok(T::from_u32(17)); 2];
             assert_eq!(
                 batch(inputs.each_ref().map(Vec::as_slice), &mut output),
                 Err(BatchError {
@@ -72,18 +86,25 @@ fn check<T: Float, const N: usize>(
                     actual: len
                 })
             );
-            assert_eq!(output, [Err(Error::NotFinite); 2]);
+            assert_eq!(output, [Ok(T::from_u32(17)); 2]);
         }
     }
     for len in [0, 1, 3] {
         let inputs = [(); N].map(|()| vec![T::ONE; 2]);
-        let mut output = vec![Err(Error::NotFinite); len];
-        assert!(batch(inputs.each_ref().map(Vec::as_slice), &mut output).is_err());
-        assert_eq!(output, vec![Err(Error::NotFinite); len]);
+        let mut output = vec![Ok(T::from_u32(17)); len];
+        assert_eq!(
+            batch(inputs.each_ref().map(Vec::as_slice), &mut output),
+            Err(BatchError {
+                name: names[0],
+                expected: len,
+                actual: 2
+            })
+        );
+        assert_eq!(output, vec![Ok(T::from_u32(17)); len]);
     }
 }
 
-fn all<T: Float>() {
+fn all<T: Bits>() {
     check::<T, 4>(
         "prismoidal_volume",
         ["a1", "am", "a2", "length"],
