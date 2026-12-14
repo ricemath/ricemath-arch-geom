@@ -47,3 +47,4 @@ Perl again passed all 4818 checks, including every page example. The gate is rep
 Excel validation continues without failures. Waiting for the remaining XLL and MATLAB/Octave stages of the full gate.
 Excel and XLL cross builds passed again. The gate is in XLL lint before retrying the Wine harness with a writable runtime directory.
 The XLL analyzer stage is still running. All completed stages remain green, including Go and Perl documentation validation.
+Wine still uses read-only /run/user/1000/wine despite XDG_RUNTIME_DIR, so the full gate cannot complete on this machine. All Go and Perl checks pass. Running the remaining MATLAB/Octave gate stages separately, then reporting the Wine limitation without changing unrelated code.
