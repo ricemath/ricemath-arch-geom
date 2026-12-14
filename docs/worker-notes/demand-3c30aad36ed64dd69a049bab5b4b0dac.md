@@ -38,3 +38,4 @@ The Windows XLL cross build passed. Its lint and replay checks are in progress; 
 The XLL lint stage is still running. There is ample session time remaining, and no additional implementation work is pending.
 XLL lint passed, but Wine could not create its server under the read-only /run/user/1000 directory. Rerunning the gate with XDG_RUNTIME_DIR under /tmp as well as the prior cache and read-only Git archive workarounds.
 The gate rerun is using writable cache and runtime locations. All task-specific tests passed in earlier full-gate stages; waiting for a full run to complete.
+The rerun is passing the same Rust, C and page checks with cached builds. No repository configuration has been altered for the environment workarounds.
