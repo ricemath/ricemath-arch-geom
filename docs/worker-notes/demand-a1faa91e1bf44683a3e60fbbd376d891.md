@@ -26,3 +26,5 @@ Python package tests passed (1,089 passed, 4 skipped). The gate is building and 
 The Python wheel was built successfully. Waiting for installed-wheel replay and the remaining gate stages; no source changes are pending.
 The complete gate passed every Perl lint/test stage and the new standalone CPAN tarball test (46 checks outside the repository). It has reached the Excel checks.
 Excel checks passed. The XLL Windows cross-build passed; the full gate is running its analyzers, then the final MATLAB checks.
+XLL analyzers are still running. Final review found no generated source changes or unapproved dependency changes.
+Gate passed Perl, Excel and XLL analyzers, then Wine failed creating its socket under read-only /run/user/1000. Checking a writable XDG_RUNTIME_DIR before the final rerun.
