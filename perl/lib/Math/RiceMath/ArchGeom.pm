@@ -1,17 +1,18 @@
 package Math::RiceMath::ArchGeom;
 use strict;
 use warnings;
-use Exporter qw(import);
-use Carp qw(croak);
+use Exporter       qw(import);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::ArchGeom::FFI;
 our $VERSION = 'v0.1.1';
+
 # Discovery is separate from loading so missing native libraries do not prevent imports.
 sub _library_names {
     my ($os) = @_;
     return qw(ricemath_arch_geom_capi.dll libricemath_arch_geom_capi.dll) if $os eq 'MSWin32';
-    return 'libricemath_arch_geom_capi.dylib' if $os eq 'darwin';
+    return 'libricemath_arch_geom_capi.dylib'                             if $os eq 'darwin';
     return 'libricemath_arch_geom_capi.so';
 }
 
@@ -37,7 +38,8 @@ sub _alien_library {
         }
         if ( !$path && Alien::RiceMath->can('dist_dir') ) {
             my $directory = Alien::RiceMath->dist_dir();
-            $path = _first_library( [ $directory, File::Spec->catdir( $directory, 'lib' ) ], $names );
+            $path
+                = _first_library( [ $directory, File::Spec->catdir( $directory, 'lib' ) ], $names );
         }
         1;
     };
@@ -53,15 +55,16 @@ sub _system_library {
         1;
     };
     return $path if $loaded && defined $path && -f $path;
-    my $variable = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
-    my $separator = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    my $separator   = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = split $separator, $ENV{$variable} // q{};
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
     return _first_library( \@directories, $names );
 }
 
 sub _library_path {
-    my @names = _library_names($^O);
+    my @names    = _library_names($^O);
     my $override = $ENV{RICEMATH_ARCH_GEOM_LIB};
     if ( defined $override && length $override ) {
         return File::Spec->rel2abs($override) if -f $override;
@@ -69,17 +72,22 @@ sub _library_path {
     else {
         my $path = _alien_library( \@names );
         return $path if $path;
-        my @shares = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ArchGeom' ) }
+        my @shares
+            = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ArchGeom' ) }
             grep { !ref $_ } @INC;
         $path = _first_library( \@shares, \@names ) // _system_library( \@names );
         return $path if $path;
-        my $root = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
+        my $root
+            = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
         $path = _first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
         return $path if $path;
     }
-    croak bless { message => 'Library not found: RICEMATH_ARCH_GEOM_LIB='
-        . ( $override // '(unset)' ) . '; platform filenames=' . join( ', ', @names )
-        . '; get a native archive at https://github.com/ricemath/ricemath-arch-geom/releases' },
+    croak
+        bless { message => 'Library not found: RICEMATH_ARCH_GEOM_LIB='
+            . ( $override // '(unset)' )
+            . '; platform filenames='
+            . join( ', ', @names )
+            . '; get a native archive at https://github.com/ricemath/ricemath-arch-geom/releases' },
         'Math::RiceMath::ArchGeom::Error::LibraryNotFound';
 }
 

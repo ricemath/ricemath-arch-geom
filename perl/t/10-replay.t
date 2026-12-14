@@ -1,10 +1,14 @@
 #!/usr/bin/env perl
 use strict;
 use warnings;
-use Carp qw(croak);
+use FindBin qw($RealBin);
+use Carp    qw(croak);
 use Test2::V0;
-use lib 'perl/t/lib';
+use lib "$RealBin/lib";
 use Replay ();
+
+plan( skip_all => 'repository Rust fixture results required' )
+    if !-e "$RealBin/../../.git" && !defined $ENV{RICEMATH_ARCH_GEOM_RESULTS};
 
 my $path = $ENV{RICEMATH_ARCH_GEOM_RESULTS}
     // croak 'RICEMATH_ARCH_GEOM_RESULTS must name the Rust fixture results';

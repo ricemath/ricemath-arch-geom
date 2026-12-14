@@ -1,7 +1,7 @@
 package Math::RiceMath::ArchGeom::FFI;
 use strict;
 use warnings;
-use Carp           qw(croak);
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::ArchGeom::Error;
