@@ -54,6 +54,9 @@ for my $command (
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields are present.
 require CPAN::Meta;
 my $metadata = CPAN::Meta->load_file('Math-RiceMath-ArchGeom-v0.1.1/META.json');
+require CPAN::Meta::Validator;
+my $validator = CPAN::Meta::Validator->new( $metadata->as_struct );
+ok( $validator->is_valid, 'generated metadata validates' ) or diag( $validator->errors );
 is( $metadata->meta_spec->{version}, 2,                            'metadata uses spec 2' );
 is( [ $metadata->authors ], ['Kevin J. Rice <info@ricemath.com>'], 'metadata author' );
 is( $metadata->licenses,    [qw(mit apache_2_0)],                  'dual license metadata' );
