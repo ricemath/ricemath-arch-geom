@@ -35,13 +35,23 @@ func TestUserPageExamples(t *testing.T) {
 		expected.WriteString(unindentBlock(block[2]))
 	}
 	source.WriteString("}\n")
-	path := filepath.Join(t.TempDir(), "main.go")
+	dir, err := os.MkdirTemp(".", ".page-example-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Error(err)
+		}
+	})
+	path := filepath.Join(dir, "main.go")
 	if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", path)
+	cmd := exec.CommandContext(ctx, "go", "run", "-p=2", "main.go")
+	cmd.Dir = dir
 	output, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("page examples: %v\n%s", err, output)
