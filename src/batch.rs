@@ -7,14 +7,18 @@ use core::fmt;
 mod kernel;
 
 /// A slice length differs from the output length. Counts have no unit.
+/// Range: slice lengths. Float policy: identical for f32 and f64.
 /// Citation: none cited. See the batch function examples.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BatchError {
     /// The first input slice with a wrong length, in scalar argument order.
+    /// Unitless name; range: scalar arguments. Example: `"a1"`. Citation: none. Same for f32/f64.
     pub name: &'static str,
     /// The required length, taken from the output slice.
+    /// Units: lanes; range: usize. Example: 2. Citation: none. Same for f32/f64.
     pub expected: usize,
     /// The input slice length.
+    /// Units: lanes; range: usize. Example: 1. Citation: none. Same for f32/f64.
     pub actual: usize,
 }
 impl fmt::Display for BatchError {
@@ -29,6 +33,7 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The active batch implementation, as a unitless name. Citation: none cited.
+/// Range: `"scalar"`. The name is the same for f32 and f64.
 /// # Usage
 /// Use this to identify the lane kernel.
 /// # Examples
@@ -43,6 +48,7 @@ pub const fn batch_kernel() -> &'static str {
 }
 
 /// Batch form of [`crate::prismoidal_volume`], in cubic length units.
+/// Evaluation stays in the caller's type, f32 or f64.
 /// # Usage
 /// Supply parallel input slices in the scalar units and ranges. Output stores each lane's
 /// scalar result or error. All lengths must equal the output length; empty slices are valid.
@@ -72,6 +78,7 @@ pub fn prismoidal_volume_batch<T: Float>(
 }
 
 /// Batch form of [`crate::average_end_area_volume`], in cubic length units.
+/// Evaluation stays in the caller's type, f32 or f64.
 /// # Usage
 /// Supply parallel input slices in the scalar units and ranges. Output stores each lane's
 /// scalar result or error. All lengths must equal the output length; empty slices are valid.
@@ -100,6 +107,7 @@ pub fn average_end_area_volume_batch<T: Float>(
 }
 
 /// Batch form of [`crate::frustum_volume`], in cubic length units.
+/// Evaluation stays in the caller's type, f32 or f64.
 /// # Usage
 /// Supply parallel input slices in the scalar units and ranges. Output stores each lane's
 /// scalar result or error. All lengths must equal the output length; empty slices are valid.
@@ -128,6 +136,7 @@ pub fn frustum_volume_batch<T: Float>(
 }
 
 /// Batch form of [`crate::cone_frustum_volume`], in cubic length units.
+/// Evaluation stays in the caller's type, f32 or f64.
 /// # Usage
 /// Supply parallel input slices in the scalar units and ranges. Output stores each lane's
 /// scalar result or error. All lengths must equal the output length; empty slices are valid.
@@ -156,6 +165,7 @@ pub fn cone_frustum_volume_batch<T: Float>(
 }
 
 /// Batch form of [`crate::spherical_cap_volume`], in cubic length units.
+/// Evaluation stays in the caller's type, f32 or f64.
 /// # Usage
 /// Supply parallel input slices in the scalar units and ranges. Output stores each lane's
 /// scalar result or error. All lengths must equal the output length; empty slices are valid.

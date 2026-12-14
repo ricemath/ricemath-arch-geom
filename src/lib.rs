@@ -60,7 +60,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
-/// Batch volume takeoffs with scalar lane results and typed length errors.
+/// Batch volume takeoffs. Units and range: as scalar functions. Example and citation: see
+/// [`batch::frustum_volume_batch`]. Evaluated in the caller's type, `f32` or `f64`.
 pub mod batch;
 
 mod error;
