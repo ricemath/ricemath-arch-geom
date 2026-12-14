@@ -16,15 +16,17 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Ok =>
+         when Ok            =>
             return "";
 
-         when Not_Finite =>
+         when Not_Finite    =>
             return "the result is not finite in the type";
 
          when Invalid_Input =>
             return
-              "invalid input " & E.Name_Text (1 .. E.Name_Last) & ": "
+              "invalid input "
+              & E.Name_Text (1 .. E.Name_Last)
+              & ": "
               & E.Reason_Text (1 .. E.Reason_Last);
       end case;
    end Message;
@@ -38,7 +40,10 @@ is
    function Batch_Message (E : Batch_Error) return String is
    begin
       return
-        E.Name_Text (1 .. E.Name_Last) & ": " & Image (E.Actual) & " != "
+        E.Name_Text (1 .. E.Name_Last)
+        & ": "
+        & Image (E.Actual)
+        & " != "
         & Image (E.Expected);
    end Batch_Message;
 

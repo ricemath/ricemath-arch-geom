@@ -16,6 +16,7 @@ is
       case Kind is
          when Ok | Not_Finite =>
             null;
+
          when Invalid_Input =>
             Name_Last   : Natural range 0 .. Max_Text := 0;
             Reason_Last : Natural range 0 .. Max_Text := 0;
@@ -47,14 +48,13 @@ is
 
    generic
       type Real is digits <>;
-   package Generic_Types
-     with SPARK_Mode => Off
-   is
+   package Generic_Types with SPARK_Mode => Off is
       --  SPARK_Mode is Off: the units that use Real do float arithmetic.
       type Result (Ok : Boolean := True) is record
          case Ok is
             when True =>
                Value : Real := 0.0;
+
             when False =>
                Failure : Error := Not_Finite_Error;
          end case;
