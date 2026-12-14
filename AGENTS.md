@@ -77,6 +77,13 @@
    (rule 3.4): write the code so that the lints pass (for example no slice indexing in `src/`: use
    iterators, `zip`, `get` and `get_mut`).
 
+5. Ada rows (`ada/`, crate `ricemath_arch_geom`) edit only files under `ada/`, their own spec and test
+   files, and no step of `tools/gate.sh` (the Ada steps are all in it already). To write a lint
+   exception, use `pragma Annotate (GNATcheck, Exempt_On, "rule", "reason")` and a matching
+   `Exempt_Off` around the smallest item, with a one-line reason. Never switch a warning off with
+   `pragma Warnings (Off)` and never lower a switch in the project files. A unit with float arithmetic
+   uses `SPARK_Mode => Off` with a one-line reason.
+
 ## 5. Citation rule
 
 1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`
