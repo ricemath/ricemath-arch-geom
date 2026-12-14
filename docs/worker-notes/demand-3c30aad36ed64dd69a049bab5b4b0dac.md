@@ -24,3 +24,4 @@ All Go cross builds passed. The gate stopped because git archive produced no val
 The worker Git shim returns a corrupt tar stream from git archive. Rerunning the unchanged gate with only its read-only archive command routed to /usr/bin/git, retaining writable temporary caches.
 The gate rerun is progressing through cached checks. Both workarounds affect only this shell's cache and read-only archive command; no gate file changed.
 The rerun has passed the page, provenance-related fixture/spec checks and lint stages again. Waiting for the remaining full-gate checks.
+The rerun reached Go again; all preceding stages remain green. Awaiting standalone-module extraction with the system Git archive implementation.
