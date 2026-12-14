@@ -6,3 +6,5 @@ Focused Perl suite passed: 4,852 checks; perlcritic passed. License wording comp
 Gate is running. Verified bundled license against repository originals; reduced changes total 393 net lines including notes.
 Full gate stopped at staticcheck: default cache is read-only. Retry with XDG_CACHE_HOME and runtime directory in /tmp.
 Final reduction is 380 net added lines before remaining verification notes; license and notice words match all repository originals.
+Gate passed Go race tests but stopped at existing Go standalone step: git archive did not produce a tar stream. Investigate command environment; do not change unrelated gate checks.
+The model-worker Git shim alters archive output. Retry with /usr/bin first in inherited PATH, plus writable caches.
