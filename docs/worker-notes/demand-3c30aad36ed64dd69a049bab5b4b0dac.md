@@ -32,3 +32,4 @@ Python package tests completed successfully so far. Waiting for wheel checks and
 Python reports 1089 passed and 4 skipped. The gate is building and checking its wheel before moving on to Perl.
 The Python wheel built successfully. The gate continues with its installed-wheel validation; no task-specific change is pending.
 Installed-wheel checks pass (12 tests). Perl syntax, POD, critic and formatting checks pass; the full Perl suite is running, including every documented example.
+The full Perl suite passes: 4818 checks across six files, including all extracted documentation examples. The full gate has moved to Excel checks.
