@@ -1,0 +1,191 @@
+"""Check user pages against the Rust API and shared plain-language paragraphs."""
+
+import re
+import sys
+from pathlib import Path
+
+BASE = "https://github.com/ricemath/ricemath-arch-geom/blob/main/"
+LANGUAGES = "**Languages:** " + " | ".join((
+    f"[Rust]({BASE}README.md)",
+    f"[Go]({BASE}go/README.md)",
+    f"[Python]({BASE}python/README.md)",
+    f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
+    f"[C]({BASE}docs/c-api.md)",
+    f"[R (under construction)]({BASE}docs/pages/under-construction.md#r)",
+    f"[Perl]({BASE}docs/perl.md)",
+    f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)",
+    f"[Ada (under construction)]({BASE}docs/pages/under-construction.md#ada)",
+    f"[Kotlin (under construction)]({BASE}docs/pages/under-construction.md#kotlin)",
+    f"[Fortran (under construction)]({BASE}docs/pages/under-construction.md#fortran)",
+    f"[MATLAB and Octave]({BASE}docs/matlab.md)",
+    f"[C# and .NET (under construction)]({BASE}docs/pages/under-construction.md#csharp)",
+    f"[Excel]({BASE}docs/excel.md)",
+    f"[PHP (under construction)]({BASE}docs/pages/under-construction.md#php)",
+    f"[Swift (under construction)]({BASE}docs/pages/under-construction.md#swift)",
+    f"[Visual Basic (under construction)]({BASE}docs/pages/under-construction.md#vb)",
+))
+FOOTER = ("---\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
+    "Copyright (c) 2026 Kevin J. Rice. Licensed under the "
+    f"[MIT licence]({BASE}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({BASE}LICENSE-APACHE), at your option.\n\n"
+    "<!-- user-page -->")
+BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
+          "route O", "route X", "not yet published", "names no overlap")
+HEADERS = re.compile(r"^### +`?([\w:]+)`?(?:\(\))? *$", re.MULTILINE)
+
+
+def normalize(name: str) -> str:
+    """Match snake case, camel case and Go constructors."""
+    return re.sub(r"^new", "", name.replace("_", "").lower())
+
+
+def sections(text: str) -> list[tuple[str, str]]:
+    """Read named function sections, ending at the next section heading."""
+    return [(m[1], re.split(r"^#{1,3} +", text[m.end():], maxsplit=1,
+                           flags=re.MULTILINE)[0]) for m in HEADERS.finditer(text)]
+
+
+def paragraphs(text: str) -> dict[str, str]:
+    """Read the exact first paragraph after each plain-words label."""
+    result = {}
+    for name, block in sections(text):
+        match = re.search(r"\*\*In plain words:\*\*[ \t]*(?:\n)?([^\n].*?)(?=\n\s*\n|$)",
+                          block, re.DOTALL)
+        paragraph = match[1].strip() if match else ""
+        result[normalize(name)] = "" if paragraph.startswith(("**", "#")) else paragraph
+    return result
+
+
+def public_functions(root: Path) -> set[str]:
+    """Read public modules and methods, including the root-exported Float trait."""
+    lib = (root / "src/lib.rs").read_text()
+    names = set(re.findall(r"^pub (?:const )?fn (\w+)", lib, re.MULTILINE))
+    for module in re.findall(r"pub mod (\w+);", lib):
+        source = (root / f"src/{module}.rs").read_text()
+        names.update(re.findall(r"^pub (?:const )?fn (\w+)", source, re.MULTILINE))
+        for owner, body in re.findall(r"impl (\w+) \{(.*?)^}", source, re.DOTALL | re.MULTILINE):
+            names.update(f"{owner}::{name}"
+                         for name in re.findall(r"pub (?:const )?fn (\w+)", body))
+    source = (root / "src/float.rs").read_text().split("fn f64_to_f32", 1)[0]
+    names.update("Float::" + name for name in re.findall(r"^    fn (\w+)", source, re.MULTILINE))
+    return names
+
+
+def check_catalog(path: str, text: str, names: set[str]) -> list[str]:
+    """Require one complete section for each public function or callable method."""
+    blocks = sections(text)
+    errors = []
+    for name in sorted(names):
+        found = [block for header, block in blocks if header == name]
+        if len(found) != 1:
+            errors.append(f"{path}: {name}: needs exactly one function section")
+        elif not paragraphs(f"### {name}\n{found[0]}").get(normalize(name)):
+            errors.append(f"{path}: {name}: missing plain words")
+        else:
+            errors.extend(f"{path}: {name}: missing {label}"
+                          for label in ("Inputs", "Result", "It fails when", "Method")
+                          if not re.search(rf"\*\*{label}:\*\*\s*\S", found[0]))
+    return errors
+
+
+def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
+    """Validate marked pages and name each broken contract."""
+    if "<!-- user-page -->" not in text.splitlines():
+        return []
+    errors = []
+    for value, fault in ((LANGUAGES, "Languages line"), (FOOTER, "footer")):
+        if value not in text:
+            errors.append(f"{path}: missing {fault}")
+    shared = Path(path).name in ("functions.md", "under-construction.md")
+    if not shared and "## Release notes" not in text.splitlines():
+        errors.append(f"{path}: missing Release notes")
+    body, separator, technical = text.partition("\n## Technical notes\n")
+    if separator and re.search(r"^#{1,2} +", technical, re.MULTILINE):
+        errors.append(f"{path}: Technical notes must be the last section")
+    errors.extend(f"{path}: banned text: {banned}" for banned in BANNED
+                  if banned.lower() in body.lower())
+    if Path(path).name == "under-construction.md":
+        return errors
+    return errors + check_functions(path, body, catalog)
+
+
+def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
+    """Check function coverage and exact wording, allowing explicit omissions."""
+    errors = []
+    lines = re.findall(r"^Not in this language: (.+)$", body, re.MULTILINE)
+    omitted = {normalize(name) for line in lines
+               for name in re.findall(r"[\w:]+", line)}
+    actual = paragraphs(body)
+    for header, block in sections(body):
+        name = normalize(header)
+        if name in catalog and paragraphs(f"### {header}\n{block}")[name] != catalog[name]:
+            errors.append(f"{path}: {name}: changed or missing plain words")
+    errors.extend(f"{path}: missing function {name}" for name in catalog
+                  if name not in actual and name not in omitted)
+    errors.extend(f"{path}: unknown omitted function {name}" for name in omitted - catalog.keys())
+    return errors
+
+
+def self_test() -> None:
+    """Given valid pages, when one rule breaks, then name the page and fault."""
+    reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
+                 "**Inputs:** run (L), positive.\n\n**Result:** length.\n\n"
+                 "**It fails when:** run is invalid.\n\n**Method:** geometry.\n")
+    catalog = paragraphs(reference)
+    page = LANGUAGES + "\n## Release notes\n" + reference + "\n" + FOOTER
+    assert not check_page("sample.md", page, catalog)
+    cases = [
+        (page.replace(reference, ""), "missing function"),
+        (page.replace("Finds the cut length.", "Changed words."), "plain words"),
+        (page.replace(FOOTER, "<!-- user-page -->"), "footer"),
+        (page.replace(LANGUAGES, ""), "Languages"),
+        (page.replace("## Release notes", "## History"), "Release notes"),
+        (page.replace(reference, "### rafter_length\n"), "plain words"),
+    ]
+    cases.extend((page + "\n" + text, "banned text") for text in BANNED)
+    for broken, fault in cases:
+        errors = check_page("sample.md", broken, catalog)
+        assert any("sample.md" in error and fault in error for error in errors), errors
+    assert check_page("sample.md", page + "\n" + reference.replace("Finds", "Changes"), catalog)
+    assert check_page("sample.md", page.replace("Finds", "Changes") + "\n" + reference, catalog)
+    assert not check_page("sample.md", page + "\n## Technical notes\nfixture", catalog)
+    assert check_page("sample.md", page + "\n## Technical notes\nfixture\n## More", catalog)
+    assert not check_page("sample.md", page.replace("rafter_length", "NewRafterLength"), catalog)
+    assert not check_page("sample.md", page.replace("rafter_length", "rafterLength"), catalog)
+    omitted = page.replace(reference, "Not in this language: rafter_length")
+    assert not check_page("sample.md", omitted, catalog)
+    assert check_page("sample.md", page.replace(reference, "Not in this language: other"), catalog)
+    assert not check_catalog("functions.md", reference, {"rafter_length"})
+    assert check_catalog("functions.md", reference, {"rafter_length", "pitch_angle"})
+    assert check_catalog("functions.md", reference * 2, {"rafter_length"})
+    for label in ("Inputs", "Result", "It fails when", "Method"):
+        assert check_catalog("functions.md", reference.replace(label, "Removed"), {"rafter_length"})
+    assert not check_page("sample.md", "unmarked page", catalog)
+    print("check_pages self-test: OK")
+
+
+def main() -> int:
+    """Run the self-test or check the repository pages."""
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        return 0
+    if sys.argv[1:]:
+        sys.exit("usage: check_pages.py [--self-test]")
+    root = Path(__file__).resolve().parent.parent
+    reference = root / "docs/pages/functions.md"
+    text = reference.read_text()
+    errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
+    paths = [root / name for name in
+             ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md")]
+    paths.extend(root.glob("docs/*.md"))
+    paths.extend(root.glob("docs/pages/*.md"))
+    for path in paths:
+        errors.extend(check_page(str(path.relative_to(root)), path.read_text(), paragraphs(text)))
+    print("\n".join(errors) if errors else "check_pages: OK")
+    return int(bool(errors))
+
+
+if __name__ == "__main__":
+    sys.exit(main())
