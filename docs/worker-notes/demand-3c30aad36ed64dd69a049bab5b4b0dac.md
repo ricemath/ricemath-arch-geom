@@ -12,3 +12,4 @@ The no_std test build is still running. Focused Go and Perl tests and lint are g
 The no_std tests, Rust documentation, microcontroller build and C smoke checks passed. The gate has reached Go checks.
 Waiting for the gate's Go build and vet checks. No additional source or documentation edits were needed after the focused tests passed.
 The gate stopped at Staticcheck because its shared cache is read-only and contains stale paths. Rerunning the unchanged gate with temporary cache directories to isolate this environment failure.
+The full gate rerun is in progress with writable temporary caches; the page-example tests and their lint checks remain green.
