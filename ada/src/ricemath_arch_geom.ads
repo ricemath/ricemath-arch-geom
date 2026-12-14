@@ -8,7 +8,6 @@ is
    Version : constant String := "0.1.1";
 
    Max_Text : constant := 64;
-   --  The longest name or reason text of an error.
 
    type Status_Kind is (Ok, Invalid_Input, Not_Finite);
    --  Ok means no error. The other kinds are the variants of the Rust Error.
@@ -30,7 +29,6 @@ is
 
    function Invalid (Name : String; Reason : String) return Error
    with Pre => Name'Length <= Max_Text and then Reason'Length <= Max_Text;
-   --  The error of an argument that is not valid.
 
    function Message (E : Error) return String;
    --  The Rust Display text of the error. It is empty for Ok.
@@ -41,10 +39,8 @@ is
       Expected  : Natural := 0;
       Actual    : Natural := 0;
    end record;
-   --  The Rust BatchError: a name and two lengths.
 
    function Image (N : Natural) return String;
-   --  The decimal text of N, with no leading space.
 
    function Batch_Message (E : Batch_Error) return String;
    --  The Rust Display text: "name: actual != expected".
@@ -63,7 +59,6 @@ is
                Failure : Error := Not_Finite_Error;
          end case;
       end record;
-      --  A value or an error. Ok = True means Value is valid.
 
       type Shadow_Angles is record
          Horizontal : Real := 0.0;
@@ -148,7 +143,6 @@ is
 
       function Success (V : Real) return Result
       is (Ok => True, Value => V);
-
       function Failed (E : Error) return Result
       is (Ok => False, Failure => E);
 
