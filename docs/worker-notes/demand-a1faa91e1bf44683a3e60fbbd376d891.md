@@ -28,3 +28,4 @@ The complete gate passed every Perl lint/test stage and the new standalone CPAN 
 Excel checks passed. The XLL Windows cross-build passed; the full gate is running its analyzers, then the final MATLAB checks.
 XLL analyzers are still running. Final review found no generated source changes or unapproved dependency changes.
 Gate passed Perl, Excel and XLL analyzers, then Wine failed creating its socket under read-only /run/user/1000. Checking a writable XDG_RUNTIME_DIR before the final rerun.
+Wine still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR and TMPDIR overrides. The full gate cannot finish in this sandbox; all checks through XLL analysis passed. Running its remaining MATLAB checks separately.
