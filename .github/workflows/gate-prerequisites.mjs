@@ -18,7 +18,7 @@ const tools = [
 // Given the setup script, when it is read, then it installs every tool that the gate needs and the runner lacks.
 const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
 const installed = {
-  "c++": "build-essential", cc: "build-essential", g++: "build-essential", gcc: "build-essential",
+  "c++": "build-essential", cc: "build-essential", "g++": "build-essential", gcc: "build-essential",
   "clang-tidy": "clang-tidy", cppcheck: "cppcheck", go: null, gofumpt: "gofumpt@v", goimports: "goimports@v",
   "golangci-lint": "golangci-lint@v", staticcheck: "staticcheck@v", mh_lint: "miss_hit==", mh_metric: "miss_hit==",
   mkoctfile: "octave-dev", nm: "binutils", node: null, octave: "octave", perl: null, perlcritic: "libperl-critic-perl",
