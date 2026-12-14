@@ -60,7 +60,8 @@ fn main() {
 Printed result:
 
 ```text
-OUTPUT
+pitch angle: 26.5651 degrees
+rafter length: 13.4164
 ```
 
 This program shows an error. The run is zero, so the function gives an error.
@@ -80,7 +81,7 @@ fn main() {
 Printed result:
 
 ```text
-OUTPUT
+bad input run: must be finite and greater than 0
 ```
 
 ## Functions
@@ -208,7 +209,7 @@ println!("{:.4} degrees", angle.to_degrees());
 Printed result:
 
 ```text
-OUTPUT
+26.5651 degrees
 ```
 
 - **Method:** Uses the two-input inverse tangent of rise and run.
@@ -248,7 +249,7 @@ println!("{pitch:.6}");
 Printed result:
 
 ```text
-OUTPUT
+0.500000
 ```
 
 - **Method:** Takes the tangent of the angle.
@@ -288,7 +289,7 @@ println!("{factor}");
 Printed result:
 
 ```text
-OUTPUT
+1.25
 ```
 
 - **Method:** Finds the length of a right triangle with sides one and pitch.
@@ -329,7 +330,7 @@ println!("{rafter:.4}");
 Printed result:
 
 ```text
-OUTPUT
+13.4164
 ```
 
 - **Method:** Multiplies the run by the slope factor.
@@ -383,7 +384,7 @@ println!("{flight:?}");
 Printed result:
 
 ```text
-OUTPUT
+StairLayout { risers: 16, riser: 175.0, treads: 15, total_run: 4200.0, angle: 0.5585993153435624, nosing_line: 4952.8400943297165, step_sum: 630.0 }
 ```
 
 - **Method:** Rounds the required riser count up, then divides the height equally.
@@ -452,7 +453,7 @@ println!("{check:?}");
 Printed result:
 
 ```text
-OUTPUT
+StairCheck { riser_ok: true, tread_ok: true, step_sum_ok: true }
 ```
 
 - **Method:** Compares the riser, tread and step sum with inclusive limits.
@@ -497,7 +498,7 @@ println!("{}", check.all_ok());
 Printed result:
 
 ```text
-OUTPUT
+true
 ```
 
 - **Method:** Joins the three flags with logical AND.
@@ -554,7 +555,7 @@ println!("{spiral:?}");
 Printed result:
 
 ```text
-OUTPUT
+SpiralStairLayout { risers: 15, riser: 200.0, treads: 14, tread_angle: 0.4487989505128276, walkline_tread: 269.2793703076966, walkline_angle: 0.6388275817777762, rise_per_turn: 2800.0 }
 ```
 
 - **Method:** Divides the height into equal risers and the turn among the treads.
@@ -608,7 +609,7 @@ println!("{ramp:?}");
 Printed result:
 
 ```text
-OUTPUT
+RampLayout { runs: 2, run_rise: 0.75, run_length: 9.375, slope_length: 9.40495215298834, total_length: 20.25, angle: 0.07982998571223732 }
 ```
 
 - **Method:** Rounds the run count up and divides the rise equally at the supplied slope.
@@ -658,7 +659,7 @@ println!("{check:?}");
 Printed result:
 
 ```text
-OUTPUT
+RampCheck { slope_ok: true, rise_ok: true }
 ```
 
 - **Method:** Compares rise divided by run and rise with the supplied upper limits.
@@ -695,7 +696,7 @@ println!("{}", check.all_ok());
 Printed result:
 
 ```text
-OUTPUT
+true
 ```
 
 - **Method:** Joins the two flags with logical AND.
@@ -749,7 +750,7 @@ println!("{slopes:?}");
 Printed result:
 
 ```text
-OUTPUT
+CurvedRampSlopes { inner: 0.08814735309704973, centre: 0.0716197243913529, outer: 0.06031134685587613, centre_length: 12.598558267414163 }
 ```
 
 - **Method:** Divides rise by each horizontal arc length and finds the sloping centre length.
@@ -792,7 +793,7 @@ println!("{slope:.6}");
 Printed result:
 
 ```text
-OUTPUT
+0.082462
 ```
 
 - **Method:** Finds the length of a right triangle whose sides are the two slopes.
@@ -843,7 +844,7 @@ println!("{props:?}");
 Printed result:
 
 ```text
-OUTPUT
+PolygonProps { area: 12.0, signed_area: 12.0, perimeter: 14.0, cx: 2.0, cy: 1.5 }
 ```
 
 - **Method:** Adds edge contributions relative to the first vertex using the shoelace method.
@@ -886,7 +887,7 @@ println!("{volume}");
 Printed result:
 
 ```text
-OUTPUT
+14.399999999999999
 ```
 
 - **Method:** Multiplies the polygon area by the plane height at its centroid.
@@ -931,7 +932,7 @@ println!("{props:?}");
 Printed result:
 
 ```text
-OUTPUT
+PolygonProps { area: 96.0, signed_area: 96.0, perimeter: 48.0, cx: 5.0, cy: 5.0 }
 ```
 
 - **Method:** Subtracts hole areas and their area-weighted centre positions from the outer shape.
@@ -977,7 +978,7 @@ println!("{volume}");
 Printed result:
 
 ```text
-OUTPUT
+18
 ```
 
 - **Method:** Adds each cell area times the mean of its four corner heights above the datum.
@@ -1021,7 +1022,7 @@ println!("{volume}");
 Printed result:
 
 ```text
-OUTPUT
+24
 ```
 
 - **Method:** Multiplies the triangle area by the mean of its three corner heights.
@@ -1062,7 +1063,7 @@ println!("{volume}");
 Printed result:
 
 ```text
-OUTPUT
+420
 ```
 
 - **Method:** Uses the prismoidal weighted average of the end and middle areas.
@@ -1103,7 +1104,7 @@ println!("{volume}");
 Printed result:
 
 ```text
-OUTPUT
+420
 ```
 
 - **Method:** Multiplies the mean of the end areas by the length.
@@ -1144,7 +1145,7 @@ println!("{volume}");
 Printed result:
 
 ```text
-OUTPUT
+28
 ```
 
 - **Method:** Uses the pyramid-frustum formula with the geometric mean of the end areas.
@@ -1185,7 +1186,7 @@ println!("{volume:.4}");
 Printed result:
 
 ```text
-OUTPUT
+21.9911
 ```
 
 - **Method:** Uses the circular cone-frustum formula.
@@ -1226,7 +1227,7 @@ println!("{volume:.4}");
 Printed result:
 
 ```text
-OUTPUT
+54.4543
 ```
 
 - **Method:** Uses the spherical-cap formula.
@@ -1277,7 +1278,7 @@ println!("{hip:?}");
 Printed result:
 
 ```text
-OUTPUT
+HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932738, plan_angle: 0.7853981633974483, dihedral: 0.6435011087932845 }
 ```
 
 - **Method:** Finds the intersection of two roof planes above a right-angle plan corner.
@@ -1321,7 +1322,7 @@ println!("{hip:?}");
 Printed result:
 
 ```text
-OUTPUT
+HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932738, plan_angle: 0.7853981633974483, dihedral: 0.6435011087932845 }
 ```
 
 - **Method:** Solves the roof-plane intersection at the supplied corner angle.
@@ -1362,7 +1363,7 @@ println!("{area}");
 Printed result:
 
 ```text
-OUTPUT
+125
 ```
 
 - **Method:** Multiplies plan area by the slope factor.
@@ -1403,7 +1404,7 @@ println!("{area}");
 Printed result:
 
 ```text
-OUTPUT
+8
 ```
 
 - **Method:** Uses the triangle area with the rise implied by half the span.
@@ -1453,7 +1454,7 @@ println!("{angles:?}");
 Printed result:
 
 ```text
-OUTPUT
+ShadowAngles { horizontal: 0.3, vertical: 0.6214638863392152, facing: true }
 ```
 
 - **Method:** Wraps the direction difference and projects the sun direction onto the wall's vertical plane.
@@ -1496,7 +1497,7 @@ println!("{shaded:.4}");
 Printed result:
 
 ```text
-OUTPUT
+0.4374
 ```
 
 - **Method:** Projects the overhang shadow down the wall and limits the covered height to the window.
@@ -1539,7 +1540,7 @@ println!("{projection:.4}");
 Printed result:
 
 ```text
-OUTPUT
+0.6745
 ```
 
 - **Method:** Divides the required shadow drop by the tangent of the vertical shadow angle.
@@ -1582,7 +1583,7 @@ println!("{shaded:.4}");
 Printed result:
 
 ```text
-OUTPUT
+0.0988
 ```
 
 - **Method:** Projects the fin shadow across the wall and limits the covered width to the window.
@@ -1643,7 +1644,7 @@ println!("{shaded:.4}");
 Printed result:
 
 ```text
-OUTPUT
+0.4374
 ```
 
 - **Method:** Integrates the clipped shadow height across the window width.
@@ -1695,7 +1696,7 @@ println!("{arc:?}");
 Printed result:
 
 ```text
-OUTPUT
+ArcSegment { radius: 5.0, angle: 1.8545904360032244, chord: 8.0, rise: 2.0, arc_length: 9.272952180016121, area: 11.182380450040304 }
 ```
 
 - **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
@@ -1736,7 +1737,7 @@ println!("{arc:?}");
 Printed result:
 
 ```text
-OUTPUT
+ArcSegment { radius: 5.0, angle: 1.5707963267948966, chord: 7.071067811865475, rise: 1.4644660940672625, arc_length: 7.853981633974483, area: 7.134954084936207 }
 ```
 
 - **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
@@ -1773,7 +1774,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+0.1
 ```
 
 - **Method:** Uses the conversion with rounding to the nearest value and ties to an even last bit.
@@ -1810,7 +1811,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+16.0
 ```
 
 - **Method:** Converts the unsigned integer to the chosen number type.
@@ -1847,7 +1848,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+1.5
 ```
 
 - **Method:** Widens f32 to f64 or keeps an f64 value.
@@ -1884,7 +1885,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+2.5
 ```
 
 - **Method:** Clears the sign bit.
@@ -1921,7 +1922,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+2.0
 ```
 
 - **Method:** Uses the number type’s minimum operation.
@@ -1958,7 +1959,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+3.0
 ```
 
 - **Method:** Uses the number type’s maximum operation.
@@ -1995,7 +1996,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+1.4142135623730951
 ```
 
 - **Method:** Calls the libm square-root function for the chosen type.
@@ -2032,7 +2033,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+5.0
 ```
 
 - **Method:** Calls libm to find the diagonal without directly squaring the inputs.
@@ -2069,7 +2070,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+0.479425538604203
 ```
 
 - **Method:** Calls the libm sine function for the chosen type.
@@ -2106,7 +2107,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+0.8775825618903728
 ```
 
 - **Method:** Calls the libm cosine function for the chosen type.
@@ -2143,7 +2144,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+0.5463024898437905
 ```
 
 - **Method:** Calls the libm tangent function for the chosen type.
@@ -2180,7 +2181,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+0.7853981633974483
 ```
 
 - **Method:** Calls the libm inverse-tangent function for the chosen type.
@@ -2217,7 +2218,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+0.4636476090008061
 ```
 
 - **Method:** Calls libm’s two-input inverse tangent with self as the vertical coordinate.
@@ -2254,7 +2255,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+2.0
 ```
 
 - **Method:** Calls the libm floor function for the chosen type.
@@ -2291,7 +2292,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+3.0
 ```
 
 - **Method:** Calls the libm ceiling function for the chosen type.
@@ -2328,7 +2329,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+Some(16)
 ```
 
 - **Method:** Checks the range and the absence of a fractional part before conversion.
@@ -2365,7 +2366,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+true
 ```
 
 - **Method:** Uses the number type’s NaN test.
@@ -2402,7 +2403,7 @@ println!("{value:?}");
 Printed result:
 
 ```text
-OUTPUT
+true
 ```
 
 - **Method:** Uses the number type’s finite-value test.
@@ -2445,7 +2446,9 @@ fn main() {
 Printed result:
 
 ```text
-OUTPUT
+f32 slope factor: 1.25
+f64 slope factor: 1.25
+true
 ```
 
 All transcendental math goes through `libm`, so results are bit-identical on every platform.
