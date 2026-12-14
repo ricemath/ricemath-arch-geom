@@ -11,3 +11,5 @@ Standalone make test passed outside the checkout. Discovery provider tests pass;
 All 4,852 Perl checks passed. Added coverage for Alien dist_dir, optional-provider failures, and no-candidate installation diagnostics.
 Added explicit CPAN::Meta::Validator validation and a bare-tester run without the native override; awaiting results while the full gate builds its no_std targets.
 Standalone tests passed both with the native override and without it. All Perl lint checks pass; the full gate has passed Rust host tests and is building cross-target artifacts.
+Final focused verification passed: 4,858 Perl checks, valid meta-spec 2 metadata, clean perlcritic/perltidy, and standalone tests with and without a native override. Full gate is in Go checks.
+Full gate stopped at staticcheck: its default cache is outside writable roots. Re-running the unchanged gate with XDG_CACHE_HOME under target/gate-cache.
