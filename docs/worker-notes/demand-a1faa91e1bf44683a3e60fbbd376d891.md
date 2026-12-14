@@ -5,3 +5,4 @@ Reflowed complete license paragraphs and shortened README; consolidated discover
 Focused Perl suite passed: 4,852 checks; perlcritic passed. License wording comparison passed; next run the full project gate.
 Gate is running. Verified bundled license against repository originals; reduced changes total 393 net lines including notes.
 Full gate stopped at staticcheck: default cache is read-only. Retry with XDG_CACHE_HOME and runtime directory in /tmp.
+Final reduction is 380 net added lines before remaining verification notes; license and notice words match all repository originals.
