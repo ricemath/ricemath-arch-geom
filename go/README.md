@@ -131,6 +131,10 @@ Every function is generic over `Float` (`~float32 | ~float64`). Lengths share on
 | [`ArcFromChordRise`](#arcfromchordrise) | Finds the circle size and curved length of an arch from its width and rise. |
 | [`ArcFromRadiusAngle`](#arcfromradiusangle) | Finds the size of a circular arc when you know its circle radius and angle. |
 
+The batch functions are in the Rust library only.
+
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
+
 Not in this language: Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite
 
 The Rust number methods are not functions in Go. The generic constraint `Float` and the Go conversion `T(x)` do their work.

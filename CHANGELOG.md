@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Add Rust batch volume functions with scalar lane results and typed length errors.
+
 ## Python 0.1.1 — 2026-12-13
 
 - Install `pyrmatharchgeom` from PyPI to use the building geometry calculations in Python.

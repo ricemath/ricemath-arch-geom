@@ -116,6 +116,10 @@ A *packed* argument is one array of numbers: flat coordinate pairs for vertices,
 | [`finShade`](#finshade) | Finds the part of a window's width shaded by a side fin. |
 | [`finiteOverhangShade`](#finiteoverhangshade) | Finds the part of a window's area shaded by an overhang with a limited width. |
 
+The batch functions are in the Rust library only.
+
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
+
 Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite
 These are Rust methods. JavaScript has numbers and booleans, so it needs no number methods. The check results have no `all_ok` member: combine the flags yourself.
 

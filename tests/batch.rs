@@ -37,7 +37,7 @@ fn check<T: Float, const N: usize>(
         let inputs = args.map(|v| [v]);
         let mut output = [Err(Error::NotFinite)];
         assert_eq!(
-            batch(inputs.each_ref().map(|a| a.as_slice()), &mut output),
+            batch(inputs.each_ref().map(<[T; 1]>::as_slice), &mut output),
             Ok(())
         );
         output.into_iter().collect()
