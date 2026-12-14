@@ -19,3 +19,4 @@ Go static analysis passed with zero issues; the full gate is running Go race tes
 Go race tests and benchmarks passed. The gate is cross-building Go targets before continuing with WebAssembly and package bindings.
 Cache-adjusted gate passed Go race tests and cross builds, then stopped in its existing standalone Go tar-copy step: tar reports an invalid archive. Investigating the command environment before retrying.
 The command shim truncates git archive output to 12,288 bytes; /usr/bin/git produces a valid 409,600-byte archive. Re-running with the installed Git used only for this read-only archive command.
+The final gate rerun uses only environment adjustments for writable caches and intact read-only archive output. Perl implementation and tests remain unchanged.
