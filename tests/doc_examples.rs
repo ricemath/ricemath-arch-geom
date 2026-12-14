@@ -141,7 +141,8 @@ fn guide_index_covers_readme_task_groups() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
-    for suffix in readme.split("](docs/guide/").skip(1) {
+    let prefix = "](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/";
+    for suffix in readme.split(prefix).skip(1) {
         let page = suffix.split(')').next().unwrap();
         assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         assert!(index.contains(page), "index omits {page}");
@@ -164,6 +165,9 @@ fn readme_and_guide_links_resolve() {
         let source = std::fs::read_to_string(&page).unwrap();
         for suffix in source.split("](").skip(1) {
             let target = suffix.split(')').next().unwrap();
+            if target.starts_with("https://") || target.starts_with('#') {
+                continue;
+            }
             let file = target.split('#').next().unwrap();
             assert!(
                 page.parent().unwrap().join(file).is_file(),
