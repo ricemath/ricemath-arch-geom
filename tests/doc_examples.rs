@@ -423,7 +423,7 @@ mod readme_examples {
                 use ricemath_arch_geom::stair::spiral_stair_layout;
 
                 let spiral =
-                    spiral_stair_layout(3000.0_f64, 200.0, std::f64::consts::TAU, 600.0).unwrap();
+                    spiral_stair_layout(3000.0_f64, 200.0, core::f64::consts::TAU, 600.0).unwrap();
                 println!("{spiral:?}");
             }),
             snippet!("ramp_layout", {
@@ -447,7 +447,7 @@ mod readme_examples {
             snippet!("curved_ramp_slopes", {
                 use ricemath_arch_geom::ramp::curved_ramp_slopes;
 
-                let slopes = curved_ramp_slopes(0.9_f64, std::f64::consts::PI, 4.0, 1.5).unwrap();
+                let slopes = curved_ramp_slopes(0.9_f64, core::f64::consts::PI, 4.0, 1.5).unwrap();
                 println!("{slopes:?}");
             }),
             snippet!("resultant_slope", {
@@ -542,7 +542,7 @@ mod readme_examples {
                 use ricemath_arch_geom::roof::hip_valley_at_corner;
 
                 let hip =
-                    hip_valley_at_corner(6.0_f64, 0.5, 0.5, std::f64::consts::FRAC_PI_2).unwrap();
+                    hip_valley_at_corner(6.0_f64, 0.5, 0.5, core::f64::consts::FRAC_PI_2).unwrap();
                 println!("{hip:?}");
             }),
             snippet!("roof_surface_area", {
@@ -607,7 +607,7 @@ mod readme_examples {
             snippet!("arc_from_radius_angle", {
                 use ricemath_arch_geom::arc_from_radius_angle;
 
-                let arc = arc_from_radius_angle(5.0_f64, std::f64::consts::FRAC_PI_2).unwrap();
+                let arc = arc_from_radius_angle(5.0_f64, core::f64::consts::FRAC_PI_2).unwrap();
                 println!("{arc:?}");
             }),
             snippet!("Float::from_f64", {
