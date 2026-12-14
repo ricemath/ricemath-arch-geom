@@ -323,7 +323,7 @@ The first program calculates a roof pitch angle and a rafter length. The second 
 {chr(10).join(quick)}
 ## What you can calculate
 
-{guide.strip()}
+{link_abs(guide.strip())}
 
 ## Functions
 
