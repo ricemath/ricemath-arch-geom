@@ -8,3 +8,4 @@ Lint found a long Perl expression and a variable subprocess argument in the new 
 Both focused suites pass: Go completes in about four seconds, and Perl passes 145 checks in five seconds. Perl lint passes. The full gate is still compiling the Rust workspace.
 Go lint now reports zero issues. The full gate has passed the page check, fixture and spec checks, lint checks and the first Rust test groups; waiting for the remaining language checks.
 The standard Rust tests and documentation examples passed. The full gate is compiling the no_std tests; no new failure has appeared.
+The no_std test build is still running. Focused Go and Perl tests and lint are green; I am waiting for the full gate before handing in the change.
