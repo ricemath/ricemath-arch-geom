@@ -44,3 +44,4 @@ Go race tests and lint passed again on the final rerun; the gate continues throu
 The final rerun passed standalone Go, WebAssembly and Python package checks. It is checking the Python wheel before repeating Perl, Excel and XLL validation.
 Installed-wheel tests passed again. The gate is repeating Perl lint, formatting and tests with the runtime workaround in place for later XLL checks.
 Perl again passed all 4818 checks, including every page example. The gate is repeating Excel and then XLL validation.
+Excel validation continues without failures. Waiting for the remaining XLL and MATLAB/Octave stages of the full gate.
