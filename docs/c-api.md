@@ -1899,6 +1899,28 @@ These values are maxima over the test rows, not bounds for every input.
 Counts and flags are exact.
 Check every result that a design depends on.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-arch-geom/releases).
+A tag that starts with `v` or `c-v` makes the workflow build and attach them.
+
+The archive name is `ricemath-arch-geom-capi-<version>-<target>.tar.gz`.
+On Windows, the name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each archive holds the C99 header, the shared library, the static library and the license files.
+
+Each release has a `SHA256SUMS.txt` file.
+Download it with the archives.
+Then run `sha256sum -c SHA256SUMS.txt`.
+
 ## Release notes
 
 ### Rust 0.1.1, 2026-12-08
