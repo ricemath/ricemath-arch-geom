@@ -41,3 +41,4 @@ The gate rerun is using writable cache and runtime locations. All task-specific 
 The rerun is passing the same Rust, C and page checks with cached builds. No repository configuration has been altered for the environment workarounds.
 The cached rerun continues without failures. The final checks will confirm that the private Wine runtime directory resolves the last environment obstacle.
 Go race tests and lint passed again on the final rerun; the gate continues through standalone Go and the remaining bindings.
+The final rerun passed standalone Go, WebAssembly and Python package checks. It is checking the Python wheel before repeating Perl, Excel and XLL validation.
