@@ -9,3 +9,4 @@ Final reduction is 380 net added lines before remaining verification notes; lice
 Gate passed Go race tests but stopped at existing Go standalone step: git archive did not produce a tar stream. Investigate command environment; do not change unrelated gate checks.
 The model-worker Git shim alters archive output. Retry with /usr/bin first in inherited PATH, plus writable caches.
 Third gate run uses system Git and writable tool caches; no project gate steps were weakened or skipped.
+System-Git gate run has passed Rust/std/no_std and C checks again; waiting for remaining language and standalone distribution checks.
