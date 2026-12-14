@@ -16,3 +16,4 @@ Standalone CPAN tarball passed outside the repository: 40 checks; repository-onl
 Standalone distribution passed. Gate then hit system Node without TypeScript support after PATH change; retry by selecting system Git alone while retaining provisioned Node.
 Final gate retry retains /usr/local/bin/node and selects /usr/bin/git through a temporary path entry; checks continue normally.
 Final run passed WebAssembly and is completing Python wheel checks before repeating the validated Perl tarball test.
+Final run passed Python, all Perl checks and the standalone tarball again; Excel now uses the provisioned TypeScript-capable Node.
