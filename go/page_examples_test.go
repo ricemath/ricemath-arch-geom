@@ -40,12 +40,12 @@ func TestUserPageExamples(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if err := os.RemoveAll(dir); err != nil {
-			t.Error(err)
+		if rmErr := os.RemoveAll(dir); rmErr != nil {
+			t.Error(rmErr)
 		}
 	})
 	path := filepath.Join(dir, "main.go")
-	if err := os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
+	if err = os.WriteFile(path, []byte(source.String()), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
