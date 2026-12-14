@@ -18,3 +18,4 @@ Final gate retry retains /usr/local/bin/node and selects /usr/bin/git through a 
 Final run passed WebAssembly and is completing Python wheel checks before repeating the validated Perl tarball test.
 Final run passed Python, all Perl checks and the standalone tarball again; Excel now uses the provisioned TypeScript-capable Node.
 Excel tests passed. Gate is running XLL static analysis; Wine harness and MATLAB checks remain.
+Gate reached XLL Wine harness, blocked by read-only /run/user/1000 despite writable XDG_RUNTIME_DIR. Run remaining MATLAB steps separately; keep this environment limitation explicit.
