@@ -261,10 +261,10 @@ mod readme_examples {
         };
     }
 
-    pub struct Example {
-        pub name: &'static str,
-        pub code: &'static str,
-        pub run: fn(),
+    pub(crate) struct Example {
+        pub(crate) name: &'static str,
+        pub(crate) code: &'static str,
+        pub(crate) run: fn(),
     }
 
     macro_rules! snippet {
@@ -287,13 +287,13 @@ mod readme_examples {
     }
 
     /// Run one example and give what it printed.
-    pub fn output(example: &Example) -> String {
+    pub(crate) fn output(example: &Example) -> String {
         OUT.with(|out| out.borrow_mut().clear());
         (example.run)();
         OUT.with(|out| out.borrow().clone())
     }
 
-    pub fn all() -> Vec<Example> {
+    pub(crate) fn all() -> Vec<Example> {
         vec![
             program!("quick_ok", use ricemath_arch_geom::{pitch_angle, rafter_length};
 
