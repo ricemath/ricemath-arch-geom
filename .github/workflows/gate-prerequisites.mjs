@@ -15,6 +15,38 @@ const tools = [
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
   "x86_64-w64-mingw32-gcc",
 ];
+// Given the setup script, when it is read, then it installs every tool that the gate needs and the runner lacks.
+const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+const installed = {
+  "c++": "build-essential", cc: "build-essential", "g++": "build-essential", gcc: "build-essential",
+  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", go: null, gofumpt: "gofumpt@v", goimports: "goimports@v",
+  "golangci-lint": "golangci-lint@v", staticcheck: "staticcheck@v", mh_lint: "miss_hit==", mh_metric: "miss_hit==",
+  mkoctfile: "octave-dev", nm: "binutils", node: null, octave: "octave", perl: null, perlcritic: "libperl-critic-perl",
+  perltidy: "perltidy", python3: null, ruff: "ruff==", rustup: null, cargo: null, tsc: "typescript@",
+  wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64", maturin: "maturin==",
+  eslint: "eslint@", prettier: "prettier@",
+};
+test("the setup installs every tool that the gate uses", () => {
+  for (const [tool, marker] of Object.entries(installed)) {
+    if (marker !== null) assert.ok(setup.includes(marker), `gate-setup.sh must install ${tool} (${marker})`);
+  }
+  for (const marker of ["libffi-platypus-perl", "libtest2-suite-perl", "pytest==", "python3-venv", "python3-setuptools", "python3-wheel"]) {
+    assert.ok(setup.includes(marker), `gate-setup.sh must install ${marker}`);
+  }
+});
+test("the setup fetches every Cargo.lock of the repository", () => {
+  const ls = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" });
+  assert.ok(ls.stdout.includes("python/pyo3/Cargo.lock"));
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path/);
+});
+test("every tool that the gate requires has a setup entry", () => {
+  const list = gate.match(/^for tool in ([^;]+); do$/m);
+  assert.ok(list);
+  for (const tool of list[1].replace(/\\\n/g, " ").trim().split(/\s+/)) {
+    assert.ok(tool in installed, `add ${tool} to the setup and to this test`);
+  }
+});
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
 test("the toolchain declares every target required by the gate", () => {
