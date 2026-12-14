@@ -2,3 +2,4 @@ Implement the CPAN loader and standalone distribution task within the assigned c
 Read repository rules and Perl packaging checks before changing the loader.
 Add focused discovery and metadata tests, then verify the unpacked tarball outside the repository.
 Run the declared project gate and record outcomes and any limitations.
+Read loader and packaging tests; added a failing platform/version/discovery smoke test before implementation.
