@@ -17,16 +17,12 @@ pub(super) fn run<T: Float, const N: usize>(
         }
     }
     let mut inputs = inputs.map(|(_, input)| input.iter());
-    let mut lanes = [Ok(T::ZERO); 64];
     for chunk in output.chunks_mut(64) {
-        for lane in lanes.iter_mut().take(chunk.len()) {
+        for out in chunk {
             let values = inputs
                 .each_mut()
                 .map(|input| input.next().copied().unwrap_or(T::ZERO));
-            *lane = scalar(values);
-        }
-        for (out, lane) in chunk.iter_mut().zip(lanes) {
-            *out = lane;
+            *out = scalar(values);
         }
     }
     Ok(())

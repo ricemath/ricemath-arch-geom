@@ -47,12 +47,10 @@ pub const fn batch_kernel() -> &'static str {
 /// # Usage
 /// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
-/// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Scalar errors affect only their output lane.
+/// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
 /// ```
-/// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
-/// assert!(ricemath_arch_geom::prismoidal_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut out).is_ok());
+/// assert!(ricemath_arch_geom::prismoidal_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// ```
 /// # See also
 /// [`crate::prismoidal_volume`]. Citation: none cited.
@@ -69,12 +67,10 @@ pub fn prismoidal_volume_batch<T: Float>(
 /// # Usage
 /// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
-/// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Scalar errors affect only their output lane.
+/// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
 /// ```
-/// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
-/// assert!(ricemath_arch_geom::average_end_area_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut out).is_ok());
+/// assert!(ricemath_arch_geom::average_end_area_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// ```
 /// # See also
 /// [`crate::average_end_area_volume`]. Citation: none cited.
@@ -90,12 +86,10 @@ pub fn average_end_area_volume_batch<T: Float>(
 /// # Usage
 /// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
-/// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Scalar errors affect only their output lane.
+/// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
 /// ```
-/// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
-/// assert!(ricemath_arch_geom::frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut out).is_ok());
+/// assert!(ricemath_arch_geom::frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// ```
 /// # See also
 /// [`crate::frustum_volume`]. Citation: none cited.
@@ -111,12 +105,10 @@ pub fn frustum_volume_batch<T: Float>(
 /// # Usage
 /// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
-/// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Scalar errors affect only their output lane.
+/// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
 /// ```
-/// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
-/// assert!(ricemath_arch_geom::cone_frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut out).is_ok());
+/// assert!(ricemath_arch_geom::cone_frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// ```
 /// # See also
 /// [`crate::cone_frustum_volume`]. Citation: none cited.
@@ -132,12 +124,10 @@ pub fn cone_frustum_volume_batch<T: Float>(
 /// # Usage
 /// Supply equal-length slices, with scalar units and ranges (f32/f64); empty is valid.
 /// # Errors
-/// Returns [`BatchError`] before any write if an input length differs from the output length.
-/// Scalar errors affect only their output lane.
+/// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
 /// ```
-/// let mut out = [Err(ricemath_arch_geom::Error::NotFinite)];
-/// assert!(ricemath_arch_geom::spherical_cap_volume_batch(&[1.0_f64], &[1.0_f64], &mut out).is_ok());
+/// assert!(ricemath_arch_geom::spherical_cap_volume_batch(&[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// ```
 /// # See also
 /// [`crate::spherical_cap_volume`]. Citation: none cited.
