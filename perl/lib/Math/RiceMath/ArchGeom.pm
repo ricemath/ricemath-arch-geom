@@ -9,14 +9,14 @@ use Math::RiceMath::ArchGeom::FFI;
 our $VERSION = 'v0.1.1';
 
 # Discovery is separate from loading so missing native libraries do not prevent imports.
-sub _library_names {
+sub library_names {
     my ($os) = @_;
     return qw(ricemath_arch_geom_capi.dll libricemath_arch_geom_capi.dll) if $os eq 'MSWin32';
     return 'libricemath_arch_geom_capi.dylib'                             if $os eq 'darwin';
     return 'libricemath_arch_geom_capi.so';
 }
 
-sub _first_library {
+sub first_library {
     my ( $directories, $names ) = @_;
     for my $directory ( @{$directories} ) {
         next if !defined $directory || ref $directory || !length $directory;
@@ -28,7 +28,7 @@ sub _first_library {
     return;
 }
 
-sub _alien_library {
+sub alien_library {
     my ($names) = @_;
     my $path;
     my $loaded = eval {
@@ -39,14 +39,14 @@ sub _alien_library {
         if ( !$path && Alien::RiceMath->can('dist_dir') ) {
             my $directory = Alien::RiceMath->dist_dir();
             $path
-                = _first_library( [ $directory, File::Spec->catdir( $directory, 'lib' ) ], $names );
+                = first_library( [ $directory, File::Spec->catdir( $directory, 'lib' ) ], $names );
         }
         1;
     };
     return $loaded ? $path : undef;
 }
 
-sub _system_library {
+sub system_library {
     my ($names) = @_;
     my $path;
     my $loaded = eval {
@@ -60,26 +60,26 @@ sub _system_library {
     my $separator   = $^O eq 'MSWin32' ? qr/;/xms : qr/:/xms;
     my @directories = split $separator, $ENV{$variable} // q{};
     push @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
-    return _first_library( \@directories, $names );
+    return first_library( \@directories, $names );
 }
 
-sub _library_path {
-    my @names    = _library_names($^O);
+sub library_path {
+    my @names    = library_names($^O);
     my $override = $ENV{RICEMATH_ARCH_GEOM_LIB};
     if ( defined $override && length $override ) {
         return File::Spec->rel2abs($override) if -f $override;
     }
     else {
-        my $path = _alien_library( \@names );
+        my $path = alien_library( \@names );
         return $path if $path;
         my @shares
             = map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-ArchGeom' ) }
             grep { !ref $_ } @INC;
-        $path = _first_library( \@shares, \@names ) // _system_library( \@names );
+        $path = first_library( \@shares, \@names ) // system_library( \@names );
         return $path if $path;
         my $root
             = dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) );
-        $path = _first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+        $path = first_library( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
         return $path if $path;
     }
     croak

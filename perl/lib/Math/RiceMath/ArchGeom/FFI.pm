@@ -11,7 +11,7 @@ our %FIELDS;
 
 sub library {
     return $ffi if $ffi;
-    my $path = Math::RiceMath::ArchGeom::_library_path();
+    my $path = Math::RiceMath::ArchGeom::library_path();
     $ffi = FFI::Platypus->new( api => 2, lib => [$path] );
     initialize_layouts();
     return $ffi;
