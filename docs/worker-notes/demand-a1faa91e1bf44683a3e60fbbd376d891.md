@@ -15,3 +15,4 @@ Final focused verification passed: 4,858 Perl checks, valid meta-spec 2 metadata
 Full gate stopped at staticcheck: its default cache is outside writable roots. Re-running the unchanged gate with XDG_CACHE_HOME under target/gate-cache.
 No implementation changes remain. Waiting for the complete gate with a writable cache; earlier Perl and standalone checks remain green.
 The cache-adjusted gate passed cached Rust/C checks and reached Go static analysis. Source files are complete and unchanged during this run.
+Go static analysis passed with zero issues; the full gate is running Go race tests and benchmarks.
