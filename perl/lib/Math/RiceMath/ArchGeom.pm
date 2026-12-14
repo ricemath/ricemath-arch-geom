@@ -180,7 +180,7 @@ Results are scalars or hashes with the C field names.
 Vertices are C<[x, y]> pairs. C<holes> is a list of rings.
 The caller supplies the limits.
 A missing explicit library path throws C<LibraryNotFound>.
-The loader then checks optional C<Alien::RiceMath>, installed distribution share
+Without an explicit path, the loader checks optional C<Alien::RiceMath>, installed distribution share
 directories, optional C<FFI::CheckLib>, platform library paths and standard library
 directories. The target/release directory of a checkout is the last choice.
 Linux uses .so, macOS uses .dylib and Windows uses .dll.
@@ -206,6 +206,9 @@ Every function in C<@EXPORT_OK> is available on request:
 Each function has a double precision form and a single precision form with the suffix C<_f32>.
 
 =head1 FUNCTIONS
+
+All floating inputs must be finite. Positive means greater than zero.
+Nonnegative means at least zero.
 
 Argument hashes: C<overhang> is a hash with projection, gap, left and right fields.
 C<limits> is a hash with riser_min, riser_max, tread_min, tread_max,
@@ -243,7 +246,23 @@ Output:
 
 =head2 pitch_angle_f32
 
-Single precision form of L</pitch_angle>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</pitch_angle>.
+
+    pitch_angle_f32($rise, $run)
+
+Inputs: use the domains and limits in L</pitch_angle>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</pitch_angle>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(pitch_angle_f32);
+    my $value = pitch_angle_f32( 3, 12 );
 
 =head2 pitch_from_angle
 
@@ -272,7 +291,23 @@ Output:
 
 =head2 pitch_from_angle_f32
 
-Single precision form of L</pitch_from_angle>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</pitch_from_angle>.
+
+    pitch_from_angle_f32($angle)
+
+Inputs: use the domains and limits in L</pitch_from_angle>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</pitch_from_angle>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(pitch_from_angle_f32);
+    my $value = pitch_from_angle_f32( 0.4 );
 
 =head2 slope_factor
 
@@ -301,7 +336,23 @@ Output:
 
 =head2 slope_factor_f32
 
-Single precision form of L</slope_factor>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</slope_factor>.
+
+    slope_factor_f32($pitch)
+
+Inputs: use the domains and limits in L</slope_factor>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</slope_factor>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(slope_factor_f32);
+    my $value = slope_factor_f32( 0.5 );
 
 =head2 rafter_length
 
@@ -331,7 +382,23 @@ Output:
 
 =head2 rafter_length_f32
 
-Single precision form of L</rafter_length>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</rafter_length>.
+
+    rafter_length_f32($run, $pitch)
+
+Inputs: use the domains and limits in L</rafter_length>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</rafter_length>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(rafter_length_f32);
+    my $value = rafter_length_f32( 4, 0.75 );
 
 =head2 arc_from_chord_rise
 
@@ -367,7 +434,23 @@ Output:
 
 =head2 arc_from_chord_rise_f32
 
-Single precision form of L</arc_from_chord_rise>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</arc_from_chord_rise>.
+
+    arc_from_chord_rise_f32($chord, $rise)
+
+Inputs: use the domains and limits in L</arc_from_chord_rise>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</arc_from_chord_rise>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(arc_from_chord_rise_f32);
+    my $result = arc_from_chord_rise_f32( 6, 1 );
 
 =head2 arc_from_radius_angle
 
@@ -403,7 +486,23 @@ Output:
 
 =head2 arc_from_radius_angle_f32
 
-Single precision form of L</arc_from_radius_angle>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</arc_from_radius_angle>.
+
+    arc_from_radius_angle_f32($radius, $angle)
+
+Inputs: use the domains and limits in L</arc_from_radius_angle>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</arc_from_radius_angle>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(arc_from_radius_angle_f32);
+    my $result = arc_from_radius_angle_f32( 5, 1 );
 
 =head2 polygon_props
 
@@ -437,7 +536,23 @@ Output:
 
 =head2 polygon_props_f32
 
-Single precision form of L</polygon_props>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</polygon_props>.
+
+    polygon_props_f32($vertices)
+
+Inputs: use the domains and limits in L</polygon_props>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</polygon_props>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_props_f32);
+    my $result = polygon_props_f32( [ [ 0, 0 ], [ 4, 0 ], [ 4, 3 ], [ 0, 3 ] ] );
 
 =head2 polygon_volume_under_plane
 
@@ -448,9 +563,10 @@ Finds how much space lies between a flat base shape and a sloping surface. Use i
 
 Inputs:
 
-    vertices: array ref of [x, y] pairs; unit coordinate pairs, L; the same range as polygon_props; limit: none stated.
-    z0: number; unit L; surface height at the coordinate origin; limit: none stated.
-    gx: number; unit none; gy (ratios; limit: no unit), height changes per unit x and y distance; these three values must be finite and may have either sign.
+    vertices: array ref of [x, y] pairs in L; use the limits of polygon_props.
+    z0: finite number in L; surface height at the coordinate origin, of either sign.
+    gx: finite ratio; height change per unit x distance, of either sign.
+    gy: finite ratio; height change per unit y distance, of either sign.
 
 Returns: a Perl number. Signed volume (L³).
 
@@ -468,7 +584,23 @@ Output:
 
 =head2 polygon_volume_under_plane_f32
 
-Single precision form of L</polygon_volume_under_plane>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</polygon_volume_under_plane>.
+
+    polygon_volume_under_plane_f32($vertices, $z0, $gx, $gy)
+
+Inputs: use the domains and limits in L</polygon_volume_under_plane>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</polygon_volume_under_plane>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_volume_under_plane_f32);
+    my $value = polygon_volume_under_plane_f32( [ [ 0, 0 ], [ 4, 0 ], [ 4, 3 ], [ 0, 3 ] ], 1, 0.1, 0 );
 
 =head2 polygon_with_holes_props
 
@@ -503,7 +635,23 @@ Output:
 
 =head2 polygon_with_holes_props_f32
 
-Single precision form of L</polygon_with_holes_props>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</polygon_with_holes_props>.
+
+    polygon_with_holes_props_f32($outer, $holes)
+
+Inputs: use the domains and limits in L</polygon_with_holes_props>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</polygon_with_holes_props>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_with_holes_props_f32);
+    my $result = polygon_with_holes_props_f32( [ [ 0, 0 ], [ 10, 0 ], [ 10, 10 ], [ 0, 10 ] ], [ [ [ 4, 4 ], [ 6, 4 ], [ 6, 6 ], [ 4, 6 ] ] ] );
 
 =head2 curved_ramp_slopes
 
@@ -539,7 +687,23 @@ Output:
 
 =head2 curved_ramp_slopes_f32
 
-Single precision form of L</curved_ramp_slopes>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</curved_ramp_slopes>.
+
+    curved_ramp_slopes_f32($rise, $turn, $centre_radius, $width)
+
+Inputs: use the domains and limits in L</curved_ramp_slopes>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</curved_ramp_slopes>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(curved_ramp_slopes_f32);
+    my $result = curved_ramp_slopes_f32( 0.6, 1.5708, 5, 1.5 );
 
 =head2 resultant_slope
 
@@ -569,7 +733,23 @@ Output:
 
 =head2 resultant_slope_f32
 
-Single precision form of L</resultant_slope>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</resultant_slope>.
+
+    resultant_slope_f32($running, $cross)
+
+Inputs: use the domains and limits in L</resultant_slope>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</resultant_slope>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(resultant_slope_f32);
+    my $value = resultant_slope_f32( 0.05, 0.02 );
 
 =head2 ramp_layout
 
@@ -607,7 +787,23 @@ Output:
 
 =head2 ramp_layout_f32
 
-Single precision form of L</ramp_layout>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</ramp_layout>.
+
+    ramp_layout_f32($total_rise, $max_slope, $max_run_rise, $landing)
+
+Inputs: use the domains and limits in L</ramp_layout>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</ramp_layout>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(ramp_layout_f32);
+    my $result = ramp_layout_f32( 1.2, 0.0833, 0.76, 1.5 );
 
 =head2 ramp_check
 
@@ -642,7 +838,23 @@ Output:
 
 =head2 ramp_check_f32
 
-Single precision form of L</ramp_check>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</ramp_check>.
+
+    ramp_check_f32($rise, $run, $max_slope, $max_run_rise)
+
+Inputs: use the domains and limits in L</ramp_check>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</ramp_check>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(ramp_check_f32);
+    my $result = ramp_check_f32( 0.5, 6, 0.0833, 0.76 );
 
 =head2 hip_valley
 
@@ -653,8 +865,9 @@ Finds the length and direction of a roof join above a right-angle corner. Use it
 
 Inputs:
 
-    rise: number; unit L; height of the join; limit: positive.
-    pitch_a: number; unit none; pitch_b (ratios; limit: no unit), the two roof pitches, positive.
+    rise: positive number in L; height of the join.
+    pitch_a: positive ratio; first roof pitch.
+    pitch_b: positive ratio; second roof pitch.
 
 Returns: an unblessed hash reference with these fields: C<plan_length>, C<length>, C<pitch>, C<plan_angle>, C<dihedral>. C<HipValley>: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
 
@@ -677,7 +890,23 @@ Output:
 
 =head2 hip_valley_f32
 
-Single precision form of L</hip_valley>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</hip_valley>.
+
+    hip_valley_f32($rise, $pitch_a, $pitch_b)
+
+Inputs: use the domains and limits in L</hip_valley>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</hip_valley>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(hip_valley_f32);
+    my $result = hip_valley_f32( 3, 0.5, 0.5 );
 
 =head2 hip_valley_at_corner
 
@@ -688,9 +917,10 @@ Finds a roof join above a corner that need not be a right angle. Use it for a hi
 
 Inputs:
 
-    rise: number; unit L; height of the join; limit: positive.
-    pitch_a: number; unit none; pitch_b (ratios; limit: no unit), roof pitches, positive.
-    corner: number; unit radians; interior plan corner angle; limit: greater than 0 and less than pi.
+    rise: positive number in L; height of the join.
+    pitch_a: positive ratio; first roof pitch.
+    pitch_b: positive ratio; second roof pitch.
+    corner: number in radians; greater than 0 and less than pi.
 
 Returns: an unblessed hash reference with these fields: C<plan_length>, C<length>, C<pitch>, C<plan_angle>, C<dihedral>. C<HipValley>: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
 
@@ -713,7 +943,23 @@ Output:
 
 =head2 hip_valley_at_corner_f32
 
-Single precision form of L</hip_valley_at_corner>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</hip_valley_at_corner>.
+
+    hip_valley_at_corner_f32($rise, $pitch_a, $pitch_b, $corner)
+
+Inputs: use the domains and limits in L</hip_valley_at_corner>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</hip_valley_at_corner>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(hip_valley_at_corner_f32);
+    my $result = hip_valley_at_corner_f32( 3, 0.5, 0.75, 1.5708 );
 
 =head2 roof_surface_area
 
@@ -743,7 +989,23 @@ Output:
 
 =head2 roof_surface_area_f32
 
-Single precision form of L</roof_surface_area>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</roof_surface_area>.
+
+    roof_surface_area_f32($plan_area, $pitch)
+
+Inputs: use the domains and limits in L</roof_surface_area>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</roof_surface_area>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(roof_surface_area_f32);
+    my $value = roof_surface_area_f32( 100, 0.5 );
 
 =head2 gable_end_area
 
@@ -773,7 +1035,23 @@ Output:
 
 =head2 gable_end_area_f32
 
-Single precision form of L</gable_end_area>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</gable_end_area>.
+
+    gable_end_area_f32($span, $pitch)
+
+Inputs: use the domains and limits in L</gable_end_area>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</gable_end_area>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(gable_end_area_f32);
+    my $value = gable_end_area_f32( 8, 0.5 );
 
 =head2 shadow_angles
 
@@ -807,7 +1085,23 @@ Output:
 
 =head2 shadow_angles_f32
 
-Single precision form of L</shadow_angles>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</shadow_angles>.
+
+    shadow_angles_f32($altitude, $azimuth, $wall_azimuth)
+
+Inputs: use the domains and limits in L</shadow_angles>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</shadow_angles>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(shadow_angles_f32);
+    my $result = shadow_angles_f32( 0.6, 0.5, 0 );
 
 =head2 overhang_shade
 
@@ -839,7 +1133,23 @@ Output:
 
 =head2 overhang_shade_f32
 
-Single precision form of L</overhang_shade>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</overhang_shade>.
+
+    overhang_shade_f32($projection, $gap, $height, $vertical_angle)
+
+Inputs: use the domains and limits in L</overhang_shade>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</overhang_shade>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(overhang_shade_f32);
+    my $value = overhang_shade_f32( 1, 0.2, 2, 0.8 );
 
 =head2 overhang_projection
 
@@ -871,7 +1181,23 @@ Output:
 
 =head2 overhang_projection_f32
 
-Single precision form of L</overhang_projection>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</overhang_projection>.
+
+    overhang_projection_f32($gap, $height, $vertical_angle, $fraction)
+
+Inputs: use the domains and limits in L</overhang_projection>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</overhang_projection>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(overhang_projection_f32);
+    my $value = overhang_projection_f32( 0.2, 2, 0.8, 0.5 );
 
 =head2 fin_shade
 
@@ -903,7 +1229,23 @@ Output:
 
 =head2 fin_shade_f32
 
-Single precision form of L</fin_shade>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</fin_shade>.
+
+    fin_shade_f32($projection, $gap, $width, $horizontal_angle)
+
+Inputs: use the domains and limits in L</fin_shade>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</fin_shade>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(fin_shade_f32);
+    my $value = fin_shade_f32( 0.5, 0.1, 1.5, 0.6 );
 
 =head2 finite_overhang_shade
 
@@ -914,11 +1256,18 @@ Finds the part of a window's area shaded by an overhang with a limited width. Us
 
 Inputs:
 
-    overhang: hash ref; unit FiniteOverhang; : projection (L); limit: positive reach from the wall.
-    gap: ?; unit L; nonnegative height above the window; limit: none stated.
-    left: ?; unit none; right (L); limit: nonnegative extensions past the window edges. width, height (L), window sizes, positive.
-    vertical_angle: number; unit radians; at least 0 and less than pi/2; limit: none stated.
-    horizontal_angle: number; unit radians; greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left; limit: none stated.
+    overhang: hash ref with projection, gap, left and right fields, all in L.
+        projection: positive number; reach from the wall.
+        gap: nonnegative number; height above the window.
+        left: nonnegative number; extension past the left window edge.
+        right: nonnegative number; extension past the right window edge.
+    width: positive number in L; window width.
+    height: positive number in L; window height.
+    vertical_angle: radians; at least 0 and less than pi/2.
+    horizontal_angle: radians; greater than -pi/2 and less than pi/2.
+
+Positive horizontal angles use the right extension.
+Negative horizontal angles use the left extension.
 
 Returns: a Perl number. Shaded window area fraction, from 0 through 1, with no unit.
 
@@ -936,7 +1285,23 @@ Output:
 
 =head2 finite_overhang_shade_f32
 
-Single precision form of L</finite_overhang_shade>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</finite_overhang_shade>.
+
+    finite_overhang_shade_f32($overhang, $width, $height, $vertical_angle, $horizontal_angle)
+
+Inputs: use the domains and limits in L</finite_overhang_shade>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</finite_overhang_shade>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(finite_overhang_shade_f32);
+    my $value = finite_overhang_shade_f32( { projection => 1, gap => 0.2, left => 0.3, right => 0.3 }, 2, 2, 0.8, 0.3 );
 
 =head2 stair_layout
 
@@ -974,7 +1339,23 @@ Output:
 
 =head2 stair_layout_f32
 
-Single precision form of L</stair_layout>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</stair_layout>.
+
+    stair_layout_f32($total_rise, $max_riser, $tread)
+
+Inputs: use the domains and limits in L</stair_layout>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</stair_layout>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(stair_layout_f32);
+    my $result = stair_layout_f32( 2.8, 0.18, 0.28 );
 
 =head2 stair_check
 
@@ -985,9 +1366,12 @@ Checks a stair step against the limits you supply. Use it to see which of the he
 
 Inputs:
 
-    riser: number; unit L; step height; limit: positive.
-    tread: number; unit L; step depth; limit: positive.
-    limits: hash ref; unit StairLimits; your riser_min; limit: riser_max, tread_min, tread_max, step_sum_min and step_sum_max (L), all nonnegative with each minimum at most its maximum.
+    riser: positive number in L; step height.
+    tread: positive number in L; step depth.
+    limits: hash ref with riser_min, riser_max, tread_min, tread_max,
+        step_sum_min and step_sum_max. All six fields are required.
+        Each value is nonnegative and in L.
+        Each minimum must be at most its corresponding maximum.
 
 Returns: an unblessed hash reference with these fields: C<riser_ok>, C<tread_ok>, C<step_sum_ok>, C<all_ok>. C<StairCheck> with C<riser_ok>, C<tread_ok> and C<step_sum_ok> flags. A value on a limit passes.
 
@@ -1009,7 +1393,23 @@ Output:
 
 =head2 stair_check_f32
 
-Single precision form of L</stair_check>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</stair_check>.
+
+    stair_check_f32($riser, $tread, $limits)
+
+Inputs: use the domains and limits in L</stair_check>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</stair_check>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(stair_check_f32);
+    my $result = stair_check_f32( 0.175, 0.28, { riser_min => 0.1, riser_max => 0.2, tread_min => 0.25, tread_max => 0.4, step_sum_min => 0.6, step_sum_max => 0.65 } );
 
 =head2 spiral_stair_layout
 
@@ -1048,7 +1448,23 @@ Output:
 
 =head2 spiral_stair_layout_f32
 
-Single precision form of L</spiral_stair_layout>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</spiral_stair_layout>.
+
+    spiral_stair_layout_f32($total_rise, $max_riser, $turn, $walkline_radius)
+
+Inputs: use the domains and limits in L</spiral_stair_layout>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</spiral_stair_layout>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(spiral_stair_layout_f32);
+    my $result = spiral_stair_layout_f32( 2.8, 0.2, 6.2832, 0.6 );
 
 =head2 prismoidal_volume
 
@@ -1059,8 +1475,10 @@ Finds a solid's volume from slices at its two ends and middle. Use it when the m
 
 Inputs:
 
-    a1: number; unit none; am; limit: a2 (L²), first-end, middle and second-end cross-section areas, nonnegative.
-    length: number; unit L; distance between ends; limit: positive.
+    a1: nonnegative number in L squared; first-end cross-section area.
+    am: nonnegative number in L squared; middle cross-section area.
+    a2: nonnegative number in L squared; second-end cross-section area.
+    length: positive number in L; distance between ends.
 
 Returns: a Perl number. Volume (L³), exact for a prismoid.
 
@@ -1078,7 +1496,23 @@ Output:
 
 =head2 prismoidal_volume_f32
 
-Single precision form of L</prismoidal_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</prismoidal_volume>.
+
+    prismoidal_volume_f32($a1, $am, $a2, $length)
+
+Inputs: use the domains and limits in L</prismoidal_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</prismoidal_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(prismoidal_volume_f32);
+    my $value = prismoidal_volume_f32( 10, 12, 14, 6 );
 
 =head2 average_end_area_volume
 
@@ -1089,8 +1523,9 @@ Estimates volume from the areas at two ends. Use it when you have end measuremen
 
 Inputs:
 
-    a1: number; unit none; a2 (L²); limit: end cross-section areas, nonnegative.
-    length: number; unit L; distance between ends; limit: positive.
+    a1: nonnegative number in L squared; first-end cross-section area.
+    a2: nonnegative number in L squared; second-end cross-section area.
+    length: positive number in L; distance between ends.
 
 Returns: a Perl number. Volume (L³), exact when cross-section area changes at a constant rate along the length.
 
@@ -1108,7 +1543,23 @@ Output:
 
 =head2 average_end_area_volume_f32
 
-Single precision form of L</average_end_area_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</average_end_area_volume>.
+
+    average_end_area_volume_f32($a1, $a2, $length)
+
+Inputs: use the domains and limits in L</average_end_area_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</average_end_area_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(average_end_area_volume_f32);
+    my $value = average_end_area_volume_f32( 10, 14, 6 );
 
 =head2 frustum_volume
 
@@ -1119,8 +1570,11 @@ Finds the volume of a pyramid with its tip cut off. Use it when the two parallel
 
 Inputs:
 
-    a1: number; unit none; a2 (L²); limit: areas of the similar parallel ends, nonnegative.
-    height: number; unit L; perpendicular distance between ends; limit: positive.
+    a1: nonnegative number in L squared; first parallel end area.
+    a2: nonnegative number in L squared; second parallel end area.
+    height: positive number in L; perpendicular distance between ends.
+
+The parallel ends must have similar shapes.
 
 Returns: a Perl number. Volume (L³).
 
@@ -1138,7 +1592,23 @@ Output:
 
 =head2 frustum_volume_f32
 
-Single precision form of L</frustum_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</frustum_volume>.
+
+    frustum_volume_f32($a1, $a2, $height)
+
+Inputs: use the domains and limits in L</frustum_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</frustum_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(frustum_volume_f32);
+    my $value = frustum_volume_f32( 4, 9, 3 );
 
 =head2 cone_frustum_volume
 
@@ -1149,8 +1619,9 @@ Finds the volume of a cone with its tip cut off. Use it for a solid with two cir
 
 Inputs:
 
-    r1: number; unit none; r2 (L); limit: end radii, nonnegative.
-    height: number; unit L; perpendicular distance between ends; limit: positive.
+    r1: nonnegative number in L; first-end radius.
+    r2: nonnegative number in L; second-end radius.
+    height: positive number in L; perpendicular distance between ends.
 
 Returns: a Perl number. Volume (L³).
 
@@ -1168,7 +1639,23 @@ Output:
 
 =head2 cone_frustum_volume_f32
 
-Single precision form of L</cone_frustum_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</cone_frustum_volume>.
+
+    cone_frustum_volume_f32($r1, $r2, $height)
+
+Inputs: use the domains and limits in L</cone_frustum_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</cone_frustum_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(cone_frustum_volume_f32);
+    my $value = cone_frustum_volume_f32( 1, 2, 3 );
 
 =head2 spherical_cap_volume
 
@@ -1198,7 +1685,23 @@ Output:
 
 =head2 spherical_cap_volume_f32
 
-Single precision form of L</spherical_cap_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</spherical_cap_volume>.
+
+    spherical_cap_volume_f32($radius, $height)
+
+Inputs: use the domains and limits in L</spherical_cap_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</spherical_cap_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(spherical_cap_volume_f32);
+    my $value = spherical_cap_volume_f32( 2, 1 );
 
 =head2 grid_volume
 
@@ -1209,10 +1712,12 @@ Finds the volume above or below a chosen height from a grid of measured heights.
 
 Inputs:
 
-    heights: array ref of numbers; unit L; finite grid heights listed row by row; limit: none stated.
-    columns: integer; unit count; at least 2; limit: with an exact number of complete rows and at least 2 rows.
-    dx: number; unit none; dy (L); limit: positive column and row spacing.
-    datum: number; unit L; finite reference height of either sign; limit: none stated.
+    heights: array ref of finite numbers in L, listed row by row.
+    columns: integer of at least 2; the array must contain complete rows.
+        At least 2 rows are required.
+    dx: positive number in L; column spacing.
+    dy: positive number in L; row spacing.
+    datum: finite number in L; reference height, of either sign.
 
 Returns: a Perl number. Signed volume (L³).
 
@@ -1230,7 +1735,23 @@ Output:
 
 =head2 grid_volume_f32
 
-Single precision form of L</grid_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</grid_volume>.
+
+    grid_volume_f32($heights, $columns, $dx, $dy, $datum)
+
+Inputs: use the domains and limits in L</grid_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</grid_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(grid_volume_f32);
+    my $value = grid_volume_f32( [ 1, 2, 3, 4 ], 2, 1, 1, 0 );
 
 =head2 truncated_prism_volume
 
@@ -1241,8 +1762,10 @@ Finds the volume over a triangular base with a height at each corner. Use it whe
 
 Inputs:
 
-    vertices: array ref of 3 [x, y] pairs; unit exactly three x and y pairs, L; finite points forming a nonzero-area triangle; limit: none stated.
-    heights: array ref of 3 numbers; unit exactly three values, L; finite heights at the corresponding corners; limit: with either sign allowed.
+    triangle: array ref of exactly three finite [x, y] pairs in L.
+        The triangle must have nonzero area.
+    elevations: array ref of exactly three finite heights in L.
+        Each height corresponds to a triangle corner and may have either sign.
 
 Returns: a Perl number. Signed volume (L³).
 
@@ -1260,7 +1783,23 @@ Output:
 
 =head2 truncated_prism_volume_f32
 
-Single precision form of L</truncated_prism_volume>. The arguments and result fields are the same. Inputs are rounded to single precision.
+Single precision form of L</truncated_prism_volume>.
+
+    truncated_prism_volume_f32($triangle, $elevations)
+
+Inputs: use the domains and limits in L</truncated_prism_volume>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type and fields as L</truncated_prism_volume>.
+Floating results have single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for result overflow.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(truncated_prism_volume_f32);
+    my $value = truncated_prism_volume_f32( [ [ 0, 0 ], [ 4, 0 ], [ 0, 3 ] ], [ 1, 2, 3 ] );
 
 =head1 ERRORS
 
@@ -1297,12 +1836,15 @@ and the platform file names. The call that needs the library throws it.
 
 =back
 
+Each object stores its details in hash fields of the same names as the methods.
+The C<message> method returns the text used for stringification.
+C<LibraryNotFound> holds only a C<message> field; its C detail methods return undef.
 An exception object stringifies to its message.
 The methods C<status>, C<kind>, C<kind_name>, C<field>, C<reason> and C<position>
 give the C details. C<position> is zero-based and is undefined for codes that carry only a kind.
 The methods C<expected>, C<found>, C<index>, C<expected_value> and C<found_value>
 give a value only when the C library sets it.
-C<throw(status, detail_hash)> raises an independently owned exception.
+C<< Math::RiceMath::ArchGeom::Error->throw(status, detail_hash) >> raises an independently owned exception.
 A wrong Perl call, such as a missing hash key, gives a plain C<croak> string.
 So test C<ref $error> before you call C<< $error->isa(...) >>.
 
@@ -1318,6 +1860,10 @@ Inputs are Perl numbers.
 A call without a suffix computes in double precision.
 A call with the suffix C<_f32> rounds the inputs to single precision.
 It returns single precision results as Perl numbers.
+The C<columns> input must contain only decimal digits.
+A negative value or a decimal point causes a plain C<croak> string.
+Other numeric inputs are passed to FFI::Platypus as C<double> or C<float>.
+The module adds no exact decimal or numeric-string accuracy guarantee.
 Counts, such as C<risers>, are integers. Layout counts are at most 2^24.
 Flags, such as C<all_ok>, are 0 or 1.
 
@@ -1343,7 +1889,7 @@ Kevin J. Rice <info@ricemath.com>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright Kevin J. Rice. See L<https://justanyone.com>.
+Copyright (c) 2026 Kevin J. Rice. See L<https://justanyone.com>.
 Licensed under MIT OR Apache-2.0, at your option.
 
 =cut

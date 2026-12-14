@@ -39,6 +39,8 @@ for my $module ( sort @modules ) {
 
 # The main module has all CPAN sections in order.
 my $text     = read_text($main);
+($text) = $text =~ /^__END__\s*\n(.*)\z/xms;
+$text //= q{};
 my @required = (
     'NAME',            'VERSION',      'SYNOPSIS',
     'DESCRIPTION',     'INSTALLATION', 'EXPORTS',
@@ -74,6 +76,9 @@ like( $code, qr/use[ ]Math::RiceMath::ArchGeom/xms, 'SYNOPSIS loads the module' 
 like( $code, qr/\bprintf?\b/xms,                    'SYNOPSIS prints' );
 unlike( $code, qr/print\w*[^;]*\$VERSION/xms, 'SYNOPSIS does not only print the version' );
 my $available = eval { Math::RiceMath::ArchGeom::library_path(); 1 };
+if ( !$available && defined $ENV{RICEMATH_ARCH_GEOM_LIB} && length $ENV{RICEMATH_ARCH_GEOM_LIB} ) {
+    croak $@;
+}
 SKIP: {
     skip( q{no native library on this machine}, 2 ) if !$available;
     my ( $fh, $file ) = tempfile( 'synopsis-XXXXXXXX', TMPDIR => 1, UNLINK => 1, SUFFIX => '.pl' );
