@@ -1,8 +1,6 @@
-//! Batch volume takeoffs. Inputs are parallel slices; output holds one scalar result per lane.
-//! All slice lengths must equal the output length. Length faults write nothing.
-//! Each lane calls the scalar function, with its exact operation order and errors.
-//! Empty slices are valid. Process at most 64 lanes per chunk, with scalar stack storage.
-//! Inputs use scalar units and ranges; volume results are in cubic length units.
+//! Parallel volume slices use scalar units, ranges and types (f32/f64), with cubic volume results.
+//! All lengths must equal the output length; empty slices are valid. Length faults write nothing.
+//! Each lane calls the scalar function unchanged, in chunks of at most 64 with scalar stack storage.
 use crate::{Error, Float};
 use core::fmt;
 mod kernel;
