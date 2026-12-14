@@ -99,18 +99,47 @@ is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.1', 'release version' );
         ( add => [ dynamic_libs => sub { return '/missing', $file; } ], );
     is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
         $file, 'optional Alien dynamic libraries' );
+    $alien->override( dynamic_libs => sub { return; } );
+    $alien->add( dist_dir => sub { return $directory; } );
+    is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
+        $file, 'optional Alien distribution directory' );
     $alien->override( dynamic_libs => sub { croak 'provider unavailable'; } );
     is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
         undef, 'failed optional Alien falls through' );
 
     local $INC{'FFI/CheckLib.pm'} = __FILE__;
-    my $checker = mock 'FFI::CheckLib' => ( add => [ find_lib => sub { return $file; } ], );
+    my $mode    = FFI::CheckLib->can('find_lib') ? 'override' : 'add';
+    my $checker = mock 'FFI::CheckLib' => ( $mode => [ find_lib => sub { return $file; } ], );
     is( Math::RiceMath::ArchGeom::system_library( [$name] ), $file, 'optional CheckLib result' );
     $checker->override( find_lib => sub { return '/missing'; } );
     my $variable
         = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
     local $ENV{$variable} = $directory;
     is( Math::RiceMath::ArchGeom::system_library( [$name] ), $file, 'core platform path scan' );
+    $checker->override( find_lib => sub { croak 'provider unavailable'; } );
+    is( Math::RiceMath::ArchGeom::system_library( [$name] ),
+        $file, 'failed optional CheckLib falls through' );
+}
+
+# Given no candidates, when discovery ends, then the error explains installation.
+{
+    local $ENV{RICEMATH_ARCH_GEOM_LIB} = undef;
+    my $providers = mock 'Math::RiceMath::ArchGeom' => (
+        override => [
+            alien_library  => sub { return; },
+            first_library  => sub { return; },
+            system_library => sub { return; }
+        ],
+    );
+    my $error = dies { Math::RiceMath::ArchGeom::library_path() };
+    isa_ok( $error, ['Math::RiceMath::ArchGeom::Error::LibraryNotFound'] );
+    my ($name) = Math::RiceMath::ArchGeom::library_names($^O);
+    like( "$error", qr/\Q$name\E/xms, 'missing-library error names platform filename' );
+    like(
+        "$error",
+        qr{https://github.com/ricemath/ricemath-arch-geom/releases}xms,
+        'missing-library archive hint'
+    );
 }
 
 # Given an installed library, when public functions run, then geometry is returned.
