@@ -10,3 +10,4 @@ Gate passed Go race tests but stopped at existing Go standalone step: git archiv
 The model-worker Git shim alters archive output. Retry with /usr/bin first in inherited PATH, plus writable caches.
 Third gate run uses system Git and writable tool caches; no project gate steps were weakened or skipped.
 System-Git gate run has passed Rust/std/no_std and C checks again; waiting for remaining language and standalone distribution checks.
+Gate passed Go standalone archive and WebAssembly checks with system Git; Python bindings are building before Perl distribution checks.
