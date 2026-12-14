@@ -17,3 +17,4 @@ The gate rerun passed Rust and C checks again and is proceeding toward Go with t
 Writable caches resolved the environment failure. Go build, vet, formatting, Staticcheck and golangci-lint all pass in the full gate; race tests are running.
 The Go race-test build is still running with the new cache location. No test failure has appeared.
 The full Go race suite passes (7.5 seconds for archgeom); cgo tests and benchmark smoke runs pass too. Cross-platform builds are running.
+Cross-platform Go builds are still running with cold caches. The focused documentation tests and the full Go race suite have already passed.
