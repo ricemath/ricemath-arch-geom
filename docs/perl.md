@@ -13,7 +13,17 @@ You choose the units and the limits for each check.
 
 ## Install
 
-The module is in this repository. It is not on CPAN. Build it from a checkout:
+Install the Perl module from CPAN:
+
+```sh
+cpanm Math::RiceMath::ArchGeom
+```
+
+The module page is on [MetaCPAN](https://metacpan.org/pod/Math::RiceMath::ArchGeom).
+The CPAN package does not contain the C library. Get a prebuilt C library from the [release page](https://github.com/ricemath/ricemath-arch-geom/releases).
+Set `RICEMATH_ARCH_GEOM_LIB` to its absolute path, or install it in a system library directory.
+
+To build the module and the C library from a checkout, follow these steps:
 
 - Perl 5.20 or newer.
 - FFI::Platypus 2.00 or newer. This is the only module that you need besides Perl itself.

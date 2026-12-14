@@ -1,0 +1,95 @@
+name: cpan
+
+on:
+  push:
+    tags:
+      - 'v*'
+      - 'perl-v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-arch-geom-capi
+      - name: Install Perl test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          sudo cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the CPAN tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Test the unpacked tarball against the C library
+        env:
+          RICEMATH_ARCH_GEOM_LIB: ${{ github.workspace }}/target/release/libricemath_arch_geom_capi.so
+        run: |
+          work="$(mktemp -d)"
+          tar -xzf perl/Math-RiceMath-ArchGeom-*.tar.gz -C "$work"
+          cd "$work"/Math-RiceMath-ArchGeom-*
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perl-tarball
+          path: perl/Math-RiceMath-ArchGeom-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - name: Download the tarball
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: perl-tarball
+      - name: Check the tag version against the tarball version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          ver="${TAG#perl-}"
+          ver="${ver#v}"
+          tarball="$(ls Math-RiceMath-ArchGeom-*.tar.gz)"
+          file_ver="${tarball#Math-RiceMath-ArchGeom-}"
+          file_ver="${file_ver%.tar.gz}"
+          if [ "$ver" != "$file_ver" ]; then
+            echo "tag version $ver does not match tarball version $file_ver" >&2
+            exit 1
+          fi
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+      - name: Skip a release that MetaCPAN already has
+        run: |
+          url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-ArchGeom-${VERSION}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$url")"
+          if [ "$code" = "200" ]; then
+            echo "release $VERSION is already on MetaCPAN; nothing to upload"
+            echo "SKIP_UPLOAD=1" >> "$GITHUB_ENV"
+          elif [ "$code" != "404" ]; then
+            echo "MetaCPAN answered HTTP $code" >&2
+            exit 1
+          fi
+      - name: Install CPAN::Uploader
+        if: env.SKIP_UPLOAD != '1'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cpanminus
+          sudo cpanm --notest CPAN::Uploader
+      - name: Upload to PAUSE
+        if: env.SKIP_UPLOAD != '1'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" Math-RiceMath-ArchGeom-*.tar.gz
