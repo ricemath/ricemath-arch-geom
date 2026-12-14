@@ -22,3 +22,4 @@ Still waiting for the full gate's cross-platform stage. No further changes are r
 The gate continues its cross-platform builds without new diagnostics. The cache override is process-local and changes no repository configuration.
 All Go cross builds passed. The gate stopped because git archive produced no valid tar stream for the standalone-module check; investigating the checkout environment without changing the gate.
 The worker Git shim returns a corrupt tar stream from git archive. Rerunning the unchanged gate with only its read-only archive command routed to /usr/bin/git, retaining writable temporary caches.
+The gate rerun is progressing through cached checks. Both workarounds affect only this shell's cache and read-only archive command; no gate file changed.
