@@ -7,3 +7,4 @@ The focused Go suite passes, including all extracted examples. The page checker 
 Lint found a long Perl expression and a variable subprocess argument in the new tests. Split the expression and made the Go subprocess arguments constant; the generated program stays in a temporary folder under the Go module.
 Both focused suites pass: Go completes in about four seconds, and Perl passes 145 checks in five seconds. Perl lint passes. The full gate is still compiling the Rust workspace.
 Go lint now reports zero issues. The full gate has passed the page check, fixture and spec checks, lint checks and the first Rust test groups; waiting for the remaining language checks.
+The standard Rust tests and documentation examples passed. The full gate is compiling the no_std tests; no new failure has appeared.
