@@ -6,20 +6,26 @@ build-backend = "maturin"
 [project]
 name = "pyrmatharchgeom"
 version = "0.1.1"
-description = "Calculate roof, stair, ramp, arc, area, volume and sun shading geometry of buildings."
+description = "Python functions for the geometry of buildings: roofs, stairs, ramps, arcs, areas, volumes and sun shade."
+keywords = ["geometry", "building", "architecture", "roof", "rafter", "stairs", "ramp", "polygon", "area", "volume", "sun shading", "construction"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]
@@ -27,7 +33,7 @@ classifiers = [
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-arch-geom"
 Documentation = "https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python.md"
-Repository = "https://github.com/ricemath/ricemath-arch-geom-rust"
+Repository = "https://github.com/ricemath/ricemath-arch-geom"
 Issues = "https://github.com/ricemath/ricemath-arch-geom/issues"
 Install = "https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python-wheels.md"
