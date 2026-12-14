@@ -24,3 +24,4 @@ Final gate rerun has again passed Rust/C validation and Go static analysis; cont
 Go standalone and WebAssembly checks passed. The gate is building the existing Python bindings before the Perl packaging steps.
 Python package tests passed (1,089 passed, 4 skipped). The gate is building and replaying the wheel before the Perl checks.
 The Python wheel was built successfully. Waiting for installed-wheel replay and the remaining gate stages; no source changes are pending.
+The complete gate passed every Perl lint/test stage and the new standalone CPAN tarball test (46 checks outside the repository). It has reached the Excel checks.
