@@ -214,7 +214,9 @@ The library supplies no building or design limits.
 ### `pitch_angle`
 
 - **In plain words:** Tells you how steep a roof is as an angle. Use it when you know the height gained over a horizontal distance.
+
 - **Call:** `Math::RiceMath::ArchGeom::pitch_angle(...)` after `use Math::RiceMath::ArchGeom qw(pitch_angle);`. Single precision: `pitch_angle_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -223,7 +225,9 @@ The library supplies no building or design limits.
   | `run` | number | L | horizontal reach | positive |
 
 - **Result:** a Perl number. Slope angle in radians.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -241,7 +245,9 @@ The library supplies no building or design limits.
 ### `pitch_from_angle`
 
 - **In plain words:** Converts a roof angle to the height gained for each unit of horizontal distance. Use it when another tool gives you an angle.
+
 - **Call:** `Math::RiceMath::ArchGeom::pitch_from_angle(...)` after `use Math::RiceMath::ArchGeom qw(pitch_from_angle);`. Single precision: `pitch_from_angle_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -249,7 +255,9 @@ The library supplies no building or design limits.
   | `angle` | number | radians | slope above horizontal | at least 0 and less than pi/2 |
 
 - **Result:** a Perl number. Pitch as a ratio with no unit.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: The angle is not finite or is outside its range, or the result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -267,7 +275,9 @@ The library supplies no building or design limits.
 ### `slope_factor`
 
 - **In plain words:** Tells you how much longer a sloping line is than its horizontal reach. Use it to convert a horizontal length or area to one along the slope.
+
 - **Call:** `Math::RiceMath::ArchGeom::slope_factor(...)` after `use Math::RiceMath::ArchGeom qw(slope_factor);`. Single precision: `slope_factor_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -275,7 +285,9 @@ The library supplies no building or design limits.
   | `pitch` | number | ratio, no unit | rise per unit run | nonnegative |
 
 - **Result:** a Perl number. Length multiplier with no unit.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: Pitch is not finite or is negative, or the result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -293,7 +305,9 @@ The library supplies no building or design limits.
 ### `rafter_length`
 
 - **In plain words:** Tells you how long a rafter must be when you know its horizontal reach and the roof steepness. Add any overhang to the reach first. Make your own allowance for the ridge board.
+
 - **Call:** `Math::RiceMath::ArchGeom::rafter_length(...)` after `use Math::RiceMath::ArchGeom qw(rafter_length);`. Single precision: `rafter_length_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -302,7 +316,9 @@ The library supplies no building or design limits.
   | `pitch` | number | ratio, no unit | roof steepness | nonnegative |
 
 - **Result:** a Perl number. Length along the rafter (L).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the length overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -320,7 +336,9 @@ The library supplies no building or design limits.
 ### `stair_layout`
 
 - **In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
+
 - **Call:** `Math::RiceMath::ArchGeom::stair_layout(...)` after `use Math::RiceMath::ArchGeom qw(stair_layout);`. Single precision: `stair_layout_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -330,7 +348,9 @@ The library supplies no building or design limits.
   | `tread` | number | L | depth of each tread | positive |
 
 - **Result:** an unblessed hash reference with these fields: `risers`, `riser`, `treads`, `total_run`, `angle`, `nosing_line`, `step_sum`. `StairLayout`: riser and tread counts; riser height, total horizontal run, nosing-line length and step sum (L); stair angle (radians). There is one fewer tread than risers. The upper floor is the last step.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, more than 16,777,216 risers are needed, or a result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -355,7 +375,9 @@ The library supplies no building or design limits.
 ### `stair_check`
 
 - **In plain words:** Checks a stair step against the limits you supply. Use it to see which of the height, depth and step-sum checks pass.
+
 - **Call:** `Math::RiceMath::ArchGeom::stair_check(...)` after `use Math::RiceMath::ArchGeom qw(stair_check);`. Single precision: `stair_check_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -365,7 +387,9 @@ The library supplies no building or design limits.
   | `limits` | hash ref | `StairLimits` | your `riser_min` | `riser_max`, `tread_min`, `tread_max`, `step_sum_min` and `step_sum_max` (L), all nonnegative with each minimum at most its maximum |
 
 - **Result:** an unblessed hash reference with these fields: `riser_ok`, `tread_ok`, `step_sum_ok`, `all_ok`. `StairCheck` with `riser_ok`, `tread_ok` and `step_sum_ok` flags. A value on a limit passes.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input or limit is not finite or is outside its range, or a minimum exceeds its maximum. A failed comparison returns a false flag, not an error. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -387,7 +411,9 @@ The library supplies no building or design limits.
 ### `spiral_stair_layout`
 
 - **In plain words:** Splits a turning stair into equal steps. Use it to find tread sizes along the path where a person walks.
+
 - **Call:** `Math::RiceMath::ArchGeom::spiral_stair_layout(...)` after `use Math::RiceMath::ArchGeom qw(spiral_stair_layout);`. Single precision: `spiral_stair_layout_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -398,7 +424,9 @@ The library supplies no building or design limits.
   | `walkline_radius` | number | L | distance from the centre to the walking path | positive |
 
 - **Result:** an unblessed hash reference with these fields: `risers`, `riser`, `treads`, `tread_angle`, `walkline_tread`, `walkline_angle`, `rise_per_turn`. `SpiralStairLayout`: riser and tread counts; riser height (L); tread angle (radians); tread length along the walkline (L); walkline slope angle (radians); height gained per full turn (L).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or positive, the count exceeds 16,777,216 risers, only one riser is needed, or a result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -423,7 +451,9 @@ The library supplies no building or design limits.
 ### `ramp_layout`
 
 - **In plain words:** Splits a ramp into equal sloping runs with level landings between them. Use it to find how much horizontal space the ramp needs.
+
 - **Call:** `Math::RiceMath::ArchGeom::ramp_layout(...)` after `use Math::RiceMath::ArchGeom qw(ramp_layout);`. Single precision: `ramp_layout_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -434,7 +464,9 @@ The library supplies no building or design limits.
   | `landing` | number | L | length of each intermediate landing | nonnegative |
 
 - **Result:** an unblessed hash reference with these fields: `runs`, `run_rise`, `run_length`, `slope_length`, `total_length`, `angle`. `RampLayout`: run count; rise, horizontal length and sloping length per run (L); total horizontal length including intermediate landings (L); slope angle (radians). End landings are not included.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, more than 16,777,216 runs are needed, or a result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -458,7 +490,9 @@ The library supplies no building or design limits.
 ### `ramp_check`
 
 - **In plain words:** Checks a ramp run against the slope and height limits you supply. Use it to see which limit a proposed run meets.
+
 - **Call:** `Math::RiceMath::ArchGeom::ramp_check(...)` after `use Math::RiceMath::ArchGeom qw(ramp_check);`. Single precision: `ramp_check_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -469,7 +503,9 @@ The library supplies no building or design limits.
   | `max_run_rise` | number | L | your largest run height gain | positive |
 
 - **Result:** an unblessed hash reference with these fields: `slope_ok`, `rise_ok`, `all_ok`. `RampCheck` with `slope_ok` and `rise_ok` flags. A value on a limit passes.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or positive. A failed comparison returns a false flag, not an error. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -490,7 +526,9 @@ The library supplies no building or design limits.
 ### `curved_ramp_slopes`
 
 - **In plain words:** Tells you how steep a curved ramp is at its inner edge, centre and outer edge. Use it because the shorter inner path is steeper than the outer path.
+
 - **Call:** `Math::RiceMath::ArchGeom::curved_ramp_slopes(...)` after `use Math::RiceMath::ArchGeom qw(curved_ramp_slopes);`. Single precision: `curved_ramp_slopes_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -501,7 +539,9 @@ The library supplies no building or design limits.
   | `width` | number | L | ramp width | positive and less than twice the centre radius |
 
 - **Result:** an unblessed hash reference with these fields: `inner`, `centre`, `outer`, `centre_length`. `CurvedRampSlopes`: `inner`, `centre` and `outer` slopes (ratios, no unit), and sloping `centre_length` (L).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or a result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -523,7 +563,9 @@ The library supplies no building or design limits.
 ### `resultant_slope`
 
 - **In plain words:** Combines steepness along a path with steepness across it. Use it to find the greatest slope on that surface.
+
 - **Call:** `Math::RiceMath::ArchGeom::resultant_slope(...)` after `use Math::RiceMath::ArchGeom qw(resultant_slope);`. Single precision: `resultant_slope_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -532,7 +574,9 @@ The library supplies no building or design limits.
   | `cross` | number | ratio, no unit | slope across it; both finite | with either sign allowed |
 
 - **Result:** a Perl number. Nonnegative combined slope (ratio, no unit).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or the result overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -550,7 +594,9 @@ The library supplies no building or design limits.
 ### `polygon_props`
 
 - **In plain words:** Finds the area, edge length and balance point of a flat shape with straight sides. Use it for a floor outline or a site boundary.
+
 - **Call:** `Math::RiceMath::ArchGeom::polygon_props(...)` after `use Math::RiceMath::ArchGeom qw(polygon_props);`. Single precision: `polygon_props_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -558,7 +604,9 @@ The library supplies no building or design limits.
   | `vertices` | array ref of [x, y] pairs | pairs of x and y coordinates, L | at least three finite points in boundary order | with nonzero area. Either direction is allowed. Edges must not cross; the function does not check crossings |
 
 - **Result:** an unblessed hash reference with these fields: `area`, `signed_area`, `perimeter`, `cx`, `cy`. `PolygonProps`: positive `area` and `signed_area` (L²), `perimeter` (L), and centroid coordinates `cx`, `cy` (L). Counterclockwise order gives positive signed area.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: There are fewer than three points, a coordinate is not finite, the calculated area is zero, or a result is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -581,7 +629,9 @@ The library supplies no building or design limits.
 ### `polygon_volume_under_plane`
 
 - **In plain words:** Finds how much space lies between a flat base shape and a sloping surface. Use it for a height that changes steadily across a site. Parts below zero height subtract from the volume.
+
 - **Call:** `Math::RiceMath::ArchGeom::polygon_volume_under_plane(...)` after `use Math::RiceMath::ArchGeom qw(polygon_volume_under_plane);`. Single precision: `polygon_volume_under_plane_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -591,7 +641,9 @@ The library supplies no building or design limits.
   | `gx` | number | none | `gy` (ratios | no unit), height changes per unit x and y distance; these three values must be finite and may have either sign |
 
 - **Result:** a Perl number. Signed volume (L³).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: The boundary has fewer than three points, nonfinite coordinates or zero calculated area, another input is not finite, or the volume is not finite. Crossings are not checked. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -609,7 +661,9 @@ The library supplies no building or design limits.
 ### `polygon_with_holes_props`
 
 - **In plain words:** Finds the usable area and balance point of a flat shape with openings. Use it for a floor with spaces to leave out. The edge length includes the edges of the openings.
+
 - **Call:** `Math::RiceMath::ArchGeom::polygon_with_holes_props(...)` after `use Math::RiceMath::ArchGeom qw(polygon_with_holes_props);`. Single precision: `polygon_with_holes_props_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -618,7 +672,9 @@ The library supplies no building or design limits.
   | `holes` | array ref of rings | list of boundaries, coordinate pairs, L | possibly empty. Each boundary needs at least three finite points and nonzero area | in either direction. The remaining area must be positive. Supply holes inside the outer boundary with no overlap or crossing; containment and intersections are not checked |
 
 - **Result:** an unblessed hash reference with these fields: `area`, `signed_area`, `perimeter`, `cx`, `cy`. `PolygonProps`: net area and signed area (L²), total boundary perimeter (L), and net centroid coordinates (L). Signed area follows the outer boundary direction.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: A boundary has too few points, a coordinate is not finite, a boundary has zero area, the net area is not positive, or a checked calculation is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -641,7 +697,9 @@ The library supplies no building or design limits.
 ### `grid_volume`
 
 - **In plain words:** Finds the volume above or below a chosen height from a grid of measured heights. Use it when site measurements are spaced equally in rows and columns. Heights below the chosen height subtract from the volume.
+
 - **Call:** `Math::RiceMath::ArchGeom::grid_volume(...)` after `use Math::RiceMath::ArchGeom qw(grid_volume);`. Single precision: `grid_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -652,7 +710,9 @@ The library supplies no building or design limits.
   | `datum` | number | L | finite reference height of either sign | none stated |
 
 - **Result:** a Perl number. Signed volume (L³).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: Heights or datum are not finite, the grid shape is invalid, spacing is not finite or positive, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -670,7 +730,9 @@ The library supplies no building or design limits.
 ### `truncated_prism_volume`
 
 - **In plain words:** Finds the volume over a triangular base with a height at each corner. Use it when a site surface is split into triangles. Negative heights subtract from the volume.
+
 - **Call:** `Math::RiceMath::ArchGeom::truncated_prism_volume(...)` after `use Math::RiceMath::ArchGeom qw(truncated_prism_volume);`. Single precision: `truncated_prism_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -679,7 +741,9 @@ The library supplies no building or design limits.
   | `heights` | array ref of 3 numbers | exactly three values, L | finite heights at the corresponding corners | with either sign allowed |
 
 - **Result:** a Perl number. Signed volume (L³).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: A coordinate or height is not finite, the calculated triangle area is zero or NaN, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -697,7 +761,9 @@ The library supplies no building or design limits.
 ### `prismoidal_volume`
 
 - **In plain words:** Finds a solid's volume from slices at its two ends and middle. Use it when the middle size helps describe a changing shape.
+
 - **Call:** `Math::RiceMath::ArchGeom::prismoidal_volume(...)` after `use Math::RiceMath::ArchGeom qw(prismoidal_volume);`. Single precision: `prismoidal_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -706,7 +772,9 @@ The library supplies no building or design limits.
   | `length` | number | L | distance between ends | positive |
 
 - **Result:** a Perl number. Volume (L³), exact for a prismoid.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -724,7 +792,9 @@ The library supplies no building or design limits.
 ### `average_end_area_volume`
 
 - **In plain words:** Estimates volume from the areas at two ends. Use it when you have end measurements but no middle measurement.
+
 - **Call:** `Math::RiceMath::ArchGeom::average_end_area_volume(...)` after `use Math::RiceMath::ArchGeom qw(average_end_area_volume);`. Single precision: `average_end_area_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -733,7 +803,9 @@ The library supplies no building or design limits.
   | `length` | number | L | distance between ends | positive |
 
 - **Result:** a Perl number. Volume (L³), exact when cross-section area changes at a constant rate along the length.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -751,7 +823,9 @@ The library supplies no building or design limits.
 ### `frustum_volume`
 
 - **In plain words:** Finds the volume of a pyramid with its tip cut off. Use it when the two parallel ends have the same shape at different sizes. One end may be a point.
+
 - **Call:** `Math::RiceMath::ArchGeom::frustum_volume(...)` after `use Math::RiceMath::ArchGeom qw(frustum_volume);`. Single precision: `frustum_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -760,7 +834,9 @@ The library supplies no building or design limits.
   | `height` | number | L | perpendicular distance between ends | positive |
 
 - **Result:** a Perl number. Volume (L³).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -778,7 +854,9 @@ The library supplies no building or design limits.
 ### `cone_frustum_volume`
 
 - **In plain words:** Finds the volume of a cone with its tip cut off. Use it for a solid with two circular parallel ends. One end may be a point.
+
 - **Call:** `Math::RiceMath::ArchGeom::cone_frustum_volume(...)` after `use Math::RiceMath::ArchGeom qw(cone_frustum_volume);`. Single precision: `cone_frustum_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -787,7 +865,9 @@ The library supplies no building or design limits.
   | `height` | number | L | perpendicular distance between ends | positive |
 
 - **Result:** a Perl number. Volume (L³).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -805,7 +885,9 @@ The library supplies no building or design limits.
 ### `spherical_cap_volume`
 
 - **In plain words:** Finds the volume of a rounded cap cut from a sphere. Use it when you know the sphere size and the cap height.
+
 - **Call:** `Math::RiceMath::ArchGeom::spherical_cap_volume(...)` after `use Math::RiceMath::ArchGeom qw(spherical_cap_volume);`. Single precision: `spherical_cap_volume_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -814,7 +896,9 @@ The library supplies no building or design limits.
   | `height` | number | L | distance from the cut plane to the cap top | from 0 through twice the radius, inclusive |
 
 - **Result:** a Perl number. Volume (L³); zero height gives zero volume.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the volume is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -832,7 +916,9 @@ The library supplies no building or design limits.
 ### `hip_valley`
 
 - **In plain words:** Finds the length and direction of a roof join above a right-angle corner. Use it for a hip or valley where two roof slopes meet.
+
 - **Call:** `Math::RiceMath::ArchGeom::hip_valley(...)` after `use Math::RiceMath::ArchGeom qw(hip_valley);`. Single precision: `hip_valley_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -841,7 +927,9 @@ The library supplies no building or design limits.
   | `pitch_a` | number | none | `pitch_b` (ratios | no unit), the two roof pitches, positive |
 
 - **Result:** an unblessed hash reference with these fields: `plan_length`, `length`, `pitch`, `plan_angle`, `dihedral`. `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or positive, or a result is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -864,7 +952,9 @@ The library supplies no building or design limits.
 ### `hip_valley_at_corner`
 
 - **In plain words:** Finds a roof join above a corner that need not be a right angle. Use it for a hip or valley above an angled building corner.
+
 - **Call:** `Math::RiceMath::ArchGeom::hip_valley_at_corner(...)` after `use Math::RiceMath::ArchGeom qw(hip_valley_at_corner);`. Single precision: `hip_valley_at_corner_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -874,7 +964,9 @@ The library supplies no building or design limits.
   | `corner` | number | radians | interior plan corner angle | greater than 0 and less than pi |
 
 - **Result:** an unblessed hash reference with these fields: `plan_length`, `length`, `pitch`, `plan_angle`, `dihedral`. `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or a checked calculation is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -897,7 +989,9 @@ The library supplies no building or design limits.
 ### `roof_surface_area`
 
 - **In plain words:** Finds how much sloping roof surface covers a horizontal area. Use it to estimate the area of roofing material for one roof plane.
+
 - **Call:** `Math::RiceMath::ArchGeom::roof_surface_area(...)` after `use Math::RiceMath::ArchGeom qw(roof_surface_area);`. Single precision: `roof_surface_area_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -906,7 +1000,9 @@ The library supplies no building or design limits.
   | `pitch` | number | ratio, no unit | roof steepness | nonnegative |
 
 - **Result:** a Perl number. Sloping surface area (L²).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the area is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -924,7 +1020,9 @@ The library supplies no building or design limits.
 ### `gable_end_area`
 
 - **In plain words:** Finds the triangular wall area below a roof with two equal slopes. Use it when you know the full roof width and steepness.
+
 - **Call:** `Math::RiceMath::ArchGeom::gable_end_area(...)` after `use Math::RiceMath::ArchGeom qw(gable_end_area);`. Single precision: `gable_end_area_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -933,7 +1031,9 @@ The library supplies no building or design limits.
   | `pitch` | number | ratio, no unit | roof steepness | nonnegative |
 
 - **Result:** a Perl number. Gable triangle area (L²).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the area is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -951,7 +1051,9 @@ The library supplies no building or design limits.
 ### `shadow_angles`
 
 - **In plain words:** Tells you where the sun is relative to a wall. Use it before working out the shade from an overhang or fin. You supply the sun position.
+
 - **Call:** `Math::RiceMath::ArchGeom::shadow_angles(...)` after `use Math::RiceMath::ArchGeom qw(shadow_angles);`. Single precision: `shadow_angles_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -961,7 +1063,9 @@ The library supplies no building or design limits.
   | `wall_azimuth` | number | radians | outward wall-normal direction in the same convention | from -TAU through TAU; all endpoints are included |
 
 - **Result:** an unblessed hash reference with these fields: `horizontal`, `vertical`, `facing`. `ShadowAngles`: horizontal angle in (-pi, pi] and vertical angle (radians), plus `facing`, true when the sun is above the horizon and in front of the wall. Check the flag before using shade functions.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or a result is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -982,7 +1086,9 @@ The library supplies no building or design limits.
 ### `overhang_shade`
 
 - **In plain words:** Finds the part of a window's height shaded by an overhang. Use it when the overhang extends far enough on both sides that its ends do not affect the shade.
+
 - **Call:** `Math::RiceMath::ArchGeom::overhang_shade(...)` after `use Math::RiceMath::ArchGeom qw(overhang_shade);`. Single precision: `overhang_shade_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -993,7 +1099,9 @@ The library supplies no building or design limits.
   | `vertical_angle` | number | radians | vertical shadow angle | at least 0 and less than pi/2 |
 
 - **Result:** a Perl number. Shaded height fraction, from 0 through 1, with no unit.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -1011,7 +1119,9 @@ The library supplies no building or design limits.
 ### `overhang_projection`
 
 - **In plain words:** Finds how far an overhang must reach to shade a chosen part of a window. Use it when you have a shade target for a given sun direction.
+
 - **Call:** `Math::RiceMath::ArchGeom::overhang_projection(...)` after `use Math::RiceMath::ArchGeom qw(overhang_projection);`. Single precision: `overhang_projection_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1022,7 +1132,9 @@ The library supplies no building or design limits.
   | `fraction` | number | no unit | wanted shaded height fraction | from 0 through 1, inclusive |
 
 - **Result:** a Perl number. Required projection (L) for an overhang whose side ends do not affect shade.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or the projection is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -1040,7 +1152,9 @@ The library supplies no building or design limits.
 ### `fin_shade`
 
 - **In plain words:** Finds the part of a window's width shaded by a side fin. Use it for a fin on the sun side that is tall enough for its top and bottom ends to have no effect.
+
 - **Call:** `Math::RiceMath::ArchGeom::fin_shade(...)` after `use Math::RiceMath::ArchGeom qw(fin_shade);`. Single precision: `fin_shade_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1051,7 +1165,9 @@ The library supplies no building or design limits.
   | `horizontal_angle` | number | radians | horizontal shadow angle | greater than -pi/2 and less than pi/2 |
 
 - **Result:** a Perl number. Shaded width fraction, from 0 through 1, with no unit.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -1069,7 +1185,9 @@ The library supplies no building or design limits.
 ### `finite_overhang_shade`
 
 - **In plain words:** Finds the part of a window's area shaded by an overhang with a limited width. Use it when sunlight can pass around either end of the overhang.
+
 - **Call:** `Math::RiceMath::ArchGeom::finite_overhang_shade(...)` after `use Math::RiceMath::ArchGeom qw(finite_overhang_shade);`. Single precision: `finite_overhang_shade_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1081,7 +1199,9 @@ The library supplies no building or design limits.
   | `horizontal_angle` | number | radians | greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left | none stated |
 
 - **Result:** a Perl number. Shaded window area fraction, from 0 through 1, with no unit.
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input or overhang field is not finite or is outside its range, or a checked calculation is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -1099,7 +1219,9 @@ The library supplies no building or design limits.
 ### `arc_from_chord_rise`
 
 - **In plain words:** Finds the circle size and curved length of an arch from its width and rise. Use it when you can measure the straight distance between the ends and the greatest height above that line.
+
 - **Call:** `Math::RiceMath::ArchGeom::arc_from_chord_rise(...)` after `use Math::RiceMath::ArchGeom qw(arc_from_chord_rise);`. Single precision: `arc_from_chord_rise_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1108,7 +1230,9 @@ The library supplies no building or design limits.
   | `rise` | number | L | greatest distance from chord to arc | positive. Rise may exceed half the chord for an arc larger than a semicircle |
 
 - **Result:** an unblessed hash reference with these fields: `radius`, `angle`, `chord`, `rise`, `arc_length`, `area`. `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or positive, or a result is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
@@ -1132,7 +1256,9 @@ The library supplies no building or design limits.
 ### `arc_from_radius_angle`
 
 - **In plain words:** Finds the size of a circular arc when you know its circle radius and angle. Use it to find the curved length or the area between the arc and its straight chord.
+
 - **Call:** `Math::RiceMath::ArchGeom::arc_from_radius_angle(...)` after `use Math::RiceMath::ArchGeom qw(arc_from_radius_angle);`. Single precision: `arc_from_radius_angle_f32(...)`, same arguments.
+
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
@@ -1141,7 +1267,9 @@ The library supplies no building or design limits.
   | `angle` | number | radians | central angle | greater than 0 and less than TAU |
 
 - **Result:** an unblessed hash reference with these fields: `radius`, `angle`, `chord`, `rise`, `arc_length`, `area`. `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
+
 - **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: An input is not finite or is outside its range, or a result is not finite. Correct: give finite values inside the limits of the Inputs table. `Math::RiceMath::ArchGeom::Error::NotFinite` means that the result is too large for the number type. Correct: use smaller values or the double precision call.
+
 - **Example:**
 
   ```perl
