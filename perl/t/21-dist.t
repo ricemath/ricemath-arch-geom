@@ -41,8 +41,8 @@ chdir $temporary or croak "Cannot enter temporary copy: $!";
 for my $command (
     [ $^X,   'Makefile.PL' ],
     [ $make, '-j', '2', 'distcheck' ],
-    [ $make, '-j', '2', 'distmeta' ],
-    [ $make, '-j', '2', 'dist' ]
+    [ $make, '-j', '2', 'dist' ],
+    [ $make, '-j', '2', 'distmeta' ]
     )
 {
     open my $pipe, '-|', @{$command} or croak "Cannot start @{$command}: $!";

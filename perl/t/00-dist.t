@@ -3,9 +3,10 @@
 use strict;
 use warnings;
 
-use Carp       qw(croak);
-use File::Find qw(find);
-use FindBin    qw($RealBin);
+use Carp               qw(croak);
+use File::Find         qw(find);
+use ExtUtils::Manifest qw(maniread);
+use FindBin            qw($RealBin);
 
 # Load at runtime so perl -c also works when the optional test dependency is absent.
 require Test2::V0;
@@ -14,11 +15,9 @@ Test2::V0->import();
 require Math::RiceMath::ArchGeom;
 pass('module loads');
 
-my $dist = "$RealBin/..";
-open my $manifest_fh, '<', "$dist/MANIFEST" or croak "Cannot read MANIFEST: $!";
-my @manifest = <$manifest_fh>;
-close $manifest_fh or croak "Cannot close MANIFEST: $!";
-chomp @manifest;
+my $dist     = "$RealBin/..";
+my $metadata = qr/(?:META\.(?:yml|json)|MYMETA\.[^\/]+)/xms;
+my @manifest = grep { !/\A$metadata\z/xms } keys %{ maniread("$dist/MANIFEST") };
 my @files;
 find(
     {   no_chdir => 1,
@@ -27,9 +26,8 @@ find(
             my $name = $File::Find::name;
             $name =~ s{\A\Q$dist/\E}{}xms;
             return if $name =~ m{\A(?:blib/|Math-RiceMath-ArchGeom-[^/]+/)}xms;
-            my $metadata = qr/(?:META\.(?:yml|json)|MYMETA\.[^\/]+)/xms;
-            my $build    = qr/(?:Makefile(?:\.old)?|pm_to_blib)/xms;
-            my $archive  = qr/Math-RiceMath-ArchGeom-[^\/]+\.tar\.gz/xms;
+            my $build   = qr/(?:Makefile(?:\.old)?|pm_to_blib)/xms;
+            my $archive = qr/Math-RiceMath-ArchGeom-[^\/]+\.tar\.gz/xms;
             return if $name =~ /\A(?:$metadata|$build|$archive)\z/xms;
             push @files, $name;
             return;
