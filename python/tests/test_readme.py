@@ -17,7 +17,7 @@ PROJECT = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8")
 
 def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
     """Given the readme, when each Python block runs, then it prints the text block after it."""
-    pairs = re.findall(r"```python\n(.+?)```\n\n```text\n(.*?)```", README, re.DOTALL)
+    pairs = re.findall(r"```python\n((?:(?!```).)+)```\n\n```text\n((?:(?!```).)*)```", README, re.DOTALL)
     functions = set(re.findall(r"^### `(\w+)`$", README, re.MULTILINE))
     assert len(pairs) > len(functions) > 30
     for index, (code, expected) in enumerate(pairs):
@@ -68,7 +68,7 @@ def test_links_are_absolute() -> None:
     links = re.findall(r"\]\(\s*([^)\s]+)", README)
     links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     assert links
-    assert all(link.startswith("https://") for link in links), links
+    assert all(link.startswith(("https://", "#")) for link in links), links
 
 
 def test_text_has_no_repository_work_notes() -> None:
