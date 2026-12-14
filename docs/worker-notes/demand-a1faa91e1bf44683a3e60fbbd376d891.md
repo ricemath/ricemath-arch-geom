@@ -4,3 +4,4 @@ Add focused discovery and metadata tests, then verify the unpacked tarball outsi
 Run the declared project gate and record outcomes and any limitations.
 Read loader and packaging tests; added a failing platform/version/discovery smoke test before implementation.
 Implemented discovery and strict version; adapting fixture and repository-only tests for standalone archives and adding CPAN metadata/license/readme.
+Focused smoke test now passes. Lint identified a long MANIFEST regex; split it into named expressions. Added the outside-repository tarball gate step.

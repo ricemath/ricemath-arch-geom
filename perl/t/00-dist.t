@@ -27,9 +27,10 @@ find(
             my $name = $File::Find::name;
             $name =~ s{\A\Q$dist/\E}{}xms;
             return if $name =~ m{\A(?:blib/|Math-RiceMath-ArchGeom-[^/]+/)}xms;
-            return
-                if $name
-                =~ /\A(?:META\.(?:yml|json)|MYMETA\.[^\/]+|Makefile(?:\.old)?|pm_to_blib|Math-RiceMath-ArchGeom-[^\/]+\.tar\.gz)\z/xms;
+            my $metadata = qr/(?:META\.(?:yml|json)|MYMETA\.[^\/]+)/xms;
+            my $build    = qr/(?:Makefile(?:\.old)?|pm_to_blib)/xms;
+            my $archive  = qr/Math-RiceMath-ArchGeom-[^\/]+\.tar\.gz/xms;
+            return if $name =~ /\A(?:$metadata|$build|$archive)\z/xms;
             push @files, $name;
             return;
         },
