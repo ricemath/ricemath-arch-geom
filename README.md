@@ -550,7 +550,7 @@ Fields of `SpiralStairLayout`:
 ```rust
 use ricemath_arch_geom::stair::spiral_stair_layout;
 
-let spiral = spiral_stair_layout(3000.0_f64, 200.0, 6.283_185_307_179_586, 600.0).unwrap();
+let spiral = spiral_stair_layout(3000.0_f64, 200.0, std::f64::consts::TAU, 600.0).unwrap();
 println!("{spiral:?}");
 ```
 
@@ -745,7 +745,7 @@ Fields of `CurvedRampSlopes`:
 ```rust
 use ricemath_arch_geom::ramp::curved_ramp_slopes;
 
-let slopes = curved_ramp_slopes(0.9_f64, 3.141_592_653_589_793, 4.0, 1.5).unwrap();
+let slopes = curved_ramp_slopes(0.9_f64, std::f64::consts::PI, 4.0, 1.5).unwrap();
 println!("{slopes:?}");
 ```
 
@@ -1317,7 +1317,7 @@ This function is in the module `ricemath_arch_geom::roof`.
 ```rust
 use ricemath_arch_geom::roof::hip_valley_at_corner;
 
-let hip = hip_valley_at_corner(6.0_f64, 0.5, 0.5, 1.570_796_326_794_896_6).unwrap();
+let hip = hip_valley_at_corner(6.0_f64, 0.5, 0.5, std::f64::consts::FRAC_PI_2).unwrap();
 println!("{hip:?}");
 ```
 
@@ -1732,7 +1732,7 @@ pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment
 ```rust
 use ricemath_arch_geom::arc_from_radius_angle;
 
-let arc = arc_from_radius_angle(5.0_f64, 1.570_796_326_794_896_6).unwrap();
+let arc = arc_from_radius_angle(5.0_f64, std::f64::consts::FRAC_PI_2).unwrap();
 println!("{arc:?}");
 ```
 

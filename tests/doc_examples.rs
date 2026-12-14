@@ -248,7 +248,7 @@ fn guide_circular_arc_radius_from_chord_and_rise_block_1() {
 
 // BEGIN README EXAMPLES (the code of each block is the code of its README example)
 mod readme_examples {
-    use std::cell::RefCell;
+    use core::cell::RefCell;
 
     thread_local! {
         static OUT: RefCell<String> = const { RefCell::new(String::new()) };
@@ -302,6 +302,19 @@ mod readme_examples {
     }
 
     pub(crate) fn all() -> Vec<Example> {
+        let mut all = Vec::new();
+        all.extend(group_0());
+        all.extend(group_1());
+        all.extend(group_2());
+        all.extend(group_3());
+        all.extend(group_4());
+        all.extend(group_5());
+        all.extend(group_6());
+        all.extend(group_7());
+        all
+    }
+
+    fn group_0() -> Vec<Example> {
         vec![
             program!("quick_ok", {
                 use ricemath_arch_geom::{pitch_angle, rafter_length};
@@ -350,6 +363,11 @@ mod readme_examples {
                 let pitch = pitch_from_angle(0.463_647_609_000_806_1_f64).unwrap();
                 println!("{pitch:.6}");
             }),
+        ]
+    }
+
+    fn group_1() -> Vec<Example> {
+        vec![
             snippet!("slope_factor", {
                 use ricemath_arch_geom::slope_factor;
 
@@ -396,11 +414,16 @@ mod readme_examples {
                 let check = stair_check(175.0_f64, 280.0, &limits).unwrap();
                 println!("{}", check.all_ok());
             }),
+        ]
+    }
+
+    fn group_2() -> Vec<Example> {
+        vec![
             snippet!("spiral_stair_layout", {
                 use ricemath_arch_geom::stair::spiral_stair_layout;
 
                 let spiral =
-                    spiral_stair_layout(3000.0_f64, 200.0, 6.283_185_307_179_586, 600.0).unwrap();
+                    spiral_stair_layout(3000.0_f64, 200.0, std::f64::consts::TAU, 600.0).unwrap();
                 println!("{spiral:?}");
             }),
             snippet!("ramp_layout", {
@@ -424,7 +447,7 @@ mod readme_examples {
             snippet!("curved_ramp_slopes", {
                 use ricemath_arch_geom::ramp::curved_ramp_slopes;
 
-                let slopes = curved_ramp_slopes(0.9_f64, 3.141_592_653_589_793, 4.0, 1.5).unwrap();
+                let slopes = curved_ramp_slopes(0.9_f64, std::f64::consts::PI, 4.0, 1.5).unwrap();
                 println!("{slopes:?}");
             }),
             snippet!("resultant_slope", {
@@ -447,6 +470,11 @@ mod readme_examples {
                 let volume = polygon_volume_under_plane(&corners, 1.0, 0.1, 0.0).unwrap();
                 println!("{volume}");
             }),
+        ]
+    }
+
+    fn group_3() -> Vec<Example> {
+        vec![
             snippet!("polygon_with_holes_props", {
                 use ricemath_arch_geom::polygon::polygon_with_holes_props;
 
@@ -493,6 +521,11 @@ mod readme_examples {
                 let volume = cone_frustum_volume(2.0_f64, 1.0, 3.0).unwrap();
                 println!("{volume:.4}");
             }),
+        ]
+    }
+
+    fn group_4() -> Vec<Example> {
+        vec![
             snippet!("spherical_cap_volume", {
                 use ricemath_arch_geom::spherical_cap_volume;
 
@@ -508,7 +541,8 @@ mod readme_examples {
             snippet!("hip_valley_at_corner", {
                 use ricemath_arch_geom::roof::hip_valley_at_corner;
 
-                let hip = hip_valley_at_corner(6.0_f64, 0.5, 0.5, 1.570_796_326_794_896_6).unwrap();
+                let hip =
+                    hip_valley_at_corner(6.0_f64, 0.5, 0.5, std::f64::consts::FRAC_PI_2).unwrap();
                 println!("{hip:?}");
             }),
             snippet!("roof_surface_area", {
@@ -541,6 +575,11 @@ mod readme_examples {
                 let projection = overhang_projection(0.1_f64, 1.5, 0.9, 0.5).unwrap();
                 println!("{projection:.4}");
             }),
+        ]
+    }
+
+    fn group_5() -> Vec<Example> {
+        vec![
             snippet!("fin_shade", {
                 use ricemath_arch_geom::fin_shade;
 
@@ -568,7 +607,7 @@ mod readme_examples {
             snippet!("arc_from_radius_angle", {
                 use ricemath_arch_geom::arc_from_radius_angle;
 
-                let arc = arc_from_radius_angle(5.0_f64, 1.570_796_326_794_896_6).unwrap();
+                let arc = arc_from_radius_angle(5.0_f64, std::f64::consts::FRAC_PI_2).unwrap();
                 println!("{arc:?}");
             }),
             snippet!("Float::from_f64", {
@@ -589,6 +628,11 @@ mod readme_examples {
                 let value = Float::to_f64(1.5_f32);
                 println!("{value:?}");
             }),
+        ]
+    }
+
+    fn group_6() -> Vec<Example> {
+        vec![
             snippet!("Float::abs", {
                 use ricemath_arch_geom::Float;
 
@@ -637,6 +681,11 @@ mod readme_examples {
                 let value = Float::tan(0.5_f64);
                 println!("{value:?}");
             }),
+        ]
+    }
+
+    fn group_7() -> Vec<Example> {
+        vec![
             snippet!("Float::atan", {
                 use ricemath_arch_geom::Float;
 
@@ -739,16 +788,19 @@ fn readme_examples_run_and_print_the_block_after_them() {
 #[test]
 fn readme_examples_write_their_printed_results() {
     // Given the tested copies, when they run, then their printed results are saved under target/.
+    use core::fmt::Write;
     let mut text = String::new();
     for example in readme_examples::all() {
-        text.push_str(&format!(
+        writeln!(
+            text,
             "=== {}\n{}",
             example.name,
             readme_examples::output(&example)
-        ));
+        )
+        .unwrap();
     }
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/target/readme_examples.txt");
-    assert!(!text.is_empty());
+    assert_ne!(text, "");
     // The file is a help for the person who writes README.md; a missing target folder is no error.
     let _ = std::fs::write(path, text);
 }
