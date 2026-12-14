@@ -6,12 +6,12 @@ use ricemath_arch_geom as ag;
 type Batch<T, const N: usize> = fn([&[T]; N], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
 fn run<T: Float, const N: usize>(
-    batch: Batch<T, N>,
-    inputs: &[Vec<T>; N],
+    f: Batch<T, N>,
+    args: &[Vec<T>; N],
     n: usize,
 ) -> Vec<Result<T, Error>> {
     let mut output = vec![Err(Error::NotFinite); n];
-    batch(inputs.each_ref().map(Vec::as_slice), &mut output).unwrap();
+    f(args.each_ref().map(Vec::as_slice), &mut output).unwrap();
     output
 }
 

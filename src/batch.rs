@@ -20,12 +20,8 @@ pub struct BatchError {
 }
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self {
-            name,
-            actual,
-            expected,
-        } = self;
-        write!(f, "{name}: length {actual} != {expected}")
+        write!(f, "{}: ", self.name)?;
+        write!(f, "{} != {}", self.actual, self.expected)
     }
 }
 impl core::error::Error for BatchError {}

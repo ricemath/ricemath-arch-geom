@@ -20,7 +20,7 @@ pub(super) fn run<T: Float, const N: usize>(
         for out in chunk {
             let values = inputs
                 .each_mut()
-                .map(|input| input.next().copied().unwrap_or(T::ZERO));
+                .map(|i| i.next().copied().unwrap_or(T::ZERO));
             *out = scalar(values);
         }
     }
