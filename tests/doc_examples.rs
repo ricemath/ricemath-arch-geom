@@ -275,11 +275,7 @@ fn readme_examples_give_the_printed_result() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let readme = std::fs::read_to_string(root.join("README.md")).unwrap();
     for (key, id, code, run) in README_EXAMPLES {
-        let heading = if key.contains("::") || key.chars().all(|c| c.is_alphanumeric() || c == '_') {
-            format!("\n### `{key}`\n")
-        } else {
-            format!("\n### {key}\n")
-        };
+        let heading = format!("\n### {key}\n");
         let at = readme.find(&heading).unwrap_or_else(|| panic!("no section {key}"));
         let start = readme[at..].find("**Example:**").map_or(at, |n| n + at);
         let start = if key.contains(' ') { at } else { start };
