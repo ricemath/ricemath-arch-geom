@@ -623,7 +623,14 @@ PolygonProps(area=50.0, signed_area=50.0, perimeter=30.0, cx=5.0, cy=2.5)
 ```python
 import pyrmatharchgeom as ag
 
-print(round(ag.polygon_volume_under_plane([(0.0, 0.0), (10.0, 0.0), (10.0, 5.0), (0.0, 5.0)], 2.0, 0.1, 0.0), 4))
+print(
+    round(
+        ag.polygon_volume_under_plane(
+            [(0.0, 0.0), (10.0, 0.0), (10.0, 5.0), (0.0, 5.0)], 2.0, 0.1, 0.0
+        ),
+        4,
+    )
+)
 ```
 
 ```text
@@ -659,7 +666,12 @@ print(round(ag.polygon_volume_under_plane([(0.0, 0.0), (10.0, 0.0), (10.0, 5.0),
 ```python
 import pyrmatharchgeom as ag
 
-print(ag.polygon_with_holes_props([(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)], [[(4.0, 4.0), (6.0, 4.0), (6.0, 6.0), (4.0, 6.0)]]))
+print(
+    ag.polygon_with_holes_props(
+        [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0)],
+        [[(4.0, 4.0), (6.0, 4.0), (6.0, 6.0), (4.0, 6.0)]],
+    )
+)
 ```
 
 ```text
