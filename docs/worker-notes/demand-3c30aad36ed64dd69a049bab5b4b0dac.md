@@ -34,3 +34,4 @@ The Python wheel built successfully. The gate continues with its installed-wheel
 Installed-wheel checks pass (12 tests). Perl syntax, POD, critic and formatting checks pass; the full Perl suite is running, including every documented example.
 The full Perl suite passes: 4818 checks across six files, including all extracted documentation examples. The full gate has moved to Excel checks.
 Excel checks passed, including its replay and documentation tests. The gate is building and testing the Windows XLL binding next.
+The Windows XLL cross build passed. Its lint and replay checks are in progress; task-specific Go and Perl checks are complete and passing.
