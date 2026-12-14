@@ -29,3 +29,4 @@ Excel checks passed. The XLL Windows cross-build passed; the full gate is runnin
 XLL analyzers are still running. Final review found no generated source changes or unapproved dependency changes.
 Gate passed Perl, Excel and XLL analyzers, then Wine failed creating its socket under read-only /run/user/1000. Checking a writable XDG_RUNTIME_DIR before the final rerun.
 Wine still uses read-only /run/user/1000 despite XDG_RUNTIME_DIR and TMPDIR overrides. The full gate cannot finish in this sandbox; all checks through XLL analysis passed. Running its remaining MATLAB checks separately.
+Final result: implementation complete; 4,858 Perl checks, standalone tarball tests with/without native override, metadata validation, perlcritic/perltidy/POD, and separate MATLAB replay passed. Full gate passed through XLL analysis but cannot reach GATE GREEN because the XLL UDF harness under Wine requires a writable /run/user/1000 socket directory outside this sandbox.
