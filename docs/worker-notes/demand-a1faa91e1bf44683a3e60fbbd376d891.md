@@ -21,3 +21,4 @@ Cache-adjusted gate passed Go race tests and cross builds, then stopped in its e
 The command shim truncates git archive output to 12,288 bytes; /usr/bin/git produces a valid 409,600-byte archive. Re-running with the installed Git used only for this read-only archive command.
 The final gate rerun uses only environment adjustments for writable caches and intact read-only archive output. Perl implementation and tests remain unchanged.
 Final gate rerun has again passed Rust/C validation and Go static analysis; continuing through the remaining bindings and standalone checks.
+Go standalone and WebAssembly checks passed. The gate is building the existing Python bindings before the Perl packaging steps.
