@@ -7,15 +7,15 @@ use crate::{Error, Float};
 use core::fmt;
 mod kernel;
 
-/// A slice length differs from the output length; counts are unitless.
+/// A slice length differs from the output length; unitless counts. Range: slice lengths.
 /// Same for f32/f64. Citation: none. See the batch function examples.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BatchError {
-    /// First mismatched scalar argument name (unitless). Example: `"a1"`.
+    /// Unitless name; range: scalar arguments. Example: `"a1"`. Citation: none. Same for f32/f64.
     pub name: &'static str,
-    /// Required output length, in lanes (usize). Example: 2.
+    /// Required output length. Units: lanes; range: usize. Example: 2. Citation: none. Same for f32/f64.
     pub expected: usize,
-    /// Actual input length, in lanes (usize). Example: 1.
+    /// Actual input length. Units: lanes; range: usize. Example: 1. Citation: none. Same for f32/f64.
     pub actual: usize,
 }
 impl fmt::Display for BatchError {
@@ -30,7 +30,7 @@ impl fmt::Display for BatchError {
 }
 impl core::error::Error for BatchError {}
 
-/// Active kernel: `"scalar"`, a unitless name, identical for f32/f64. Citation: none.
+/// Active kernel, unitless. Range: `"scalar"`, identical for f32/f64. Citation: none.
 /// # Usage
 /// Use this to identify the lane kernel.
 /// # Examples
