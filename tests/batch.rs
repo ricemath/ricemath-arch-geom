@@ -3,10 +3,6 @@ mod common;
 use ag::{BatchError, Error, Float};
 use ricemath_arch_geom as ag;
 
-fn equal<T: Float>(got: Result<T, Error>, want: Result<T, Error>, bits: fn(T) -> u64) {
-    assert_eq!(got.map(bits), want.map(bits));
-}
-
 type Batch<T, const N: usize> = fn([&[T]; N], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
 fn run<T: Float, const N: usize>(
@@ -31,7 +27,7 @@ fn check<T: Float, const N: usize>(
         for n in [0, 1, 63, 64, 65, 200] {
             let inputs: [Vec<T>; N] = args.map(|v| vec![v; n]);
             for result in run(batch, &inputs, n) {
-                equal(result, scalar(args), bits);
+                assert_eq!(result.map(bits), scalar(args).map(bits));
             }
         }
         run(batch, &args.map(|v| vec![v]), 1).into_iter().collect()
@@ -43,7 +39,8 @@ fn check<T: Float, const N: usize>(
                 let mut inputs = [(); N].map(|()| vec![T::ONE; 200]);
                 inputs[arg][lane] = T::from_f64(bad);
                 for (i, got) in run(batch, &inputs, 200).into_iter().enumerate() {
-                    equal(got, scalar(core::array::from_fn(|j| inputs[j][i])), bits);
+                    let want = scalar(core::array::from_fn(|j| inputs[j][i]));
+                    assert_eq!(got.map(bits), want.map(bits));
                 }
             }
         }

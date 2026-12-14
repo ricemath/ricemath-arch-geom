@@ -1,7 +1,7 @@
 //! Batch volume takeoffs. Inputs are parallel slices; output holds one scalar result per lane.
 //! All slice lengths must equal the output length. Length faults write nothing.
 //! Each lane calls the scalar function, with its exact operation order and errors.
-//! Empty slices are valid. Stack chunks hold at most 64 results. Types: f32 and f64.
+//! Empty slices are valid. Process at most 64 lanes per chunk, with scalar stack storage.
 //! Inputs use scalar units and ranges; volume results are in cubic length units.
 use crate::{Error, Float};
 use core::fmt;
@@ -20,11 +20,12 @@ pub struct BatchError {
 }
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "{}: length {} != {}",
-            self.name, self.actual, self.expected
-        )
+        let Self {
+            name,
+            actual,
+            expected,
+        } = self;
+        write!(f, "{name}: length {actual} != {expected}")
     }
 }
 impl core::error::Error for BatchError {}

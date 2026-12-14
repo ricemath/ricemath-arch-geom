@@ -7,13 +7,11 @@ pub(super) fn run<T: Float, const N: usize>(
     output: &mut [Result<T, Error>],
     scalar: impl Fn([T; N]) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
-    if let Some((name, input)) = inputs
-        .into_iter()
-        .find(|(_, input)| input.len() != output.len())
-    {
+    let expected = output.len();
+    if let Some((name, input)) = inputs.into_iter().find(|(_, v)| v.len() != expected) {
         return Err(BatchError {
             name,
-            expected: output.len(),
+            expected,
             actual: input.len(),
         });
     }
