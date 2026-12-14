@@ -29,6 +29,19 @@ fn equal<T: Bits>(got: Result<T, Error>, want: Result<T, Error>) {
 
 type Batch<T, const N: usize> = fn([&[T]; N], &mut [Result<T, Error>]) -> Result<(), BatchError>;
 
+fn run<T: Bits, const N: usize>(
+    batch: Batch<T, N>,
+    inputs: &[Vec<T>; N],
+    n: usize,
+) -> Vec<Result<T, Error>> {
+    let mut output = vec![Err(Error::NotFinite); n];
+    assert_eq!(
+        batch(inputs.each_ref().map(Vec::as_slice), &mut output),
+        Ok(())
+    );
+    output
+}
+
 fn check<T: Bits, const N: usize>(
     name: &str,
     names: [&'static str; N],
@@ -39,22 +52,11 @@ fn check<T: Bits, const N: usize>(
         let args = core::array::from_fn(|i| c.arg(i));
         for n in [0, 1, 63, 64, 65, 200] {
             let inputs: [Vec<T>; N] = args.map(|v| vec![v; n]);
-            let mut output = vec![Err(Error::NotFinite); n];
-            assert_eq!(
-                batch(inputs.each_ref().map(Vec::as_slice), &mut output),
-                Ok(())
-            );
-            for result in output {
+            for result in run(batch, &inputs, n) {
                 equal(result, scalar(args));
             }
         }
-        let inputs = args.map(|v| [v]);
-        let mut output = [Err(Error::NotFinite)];
-        assert_eq!(
-            batch(inputs.each_ref().map(<[T; 1]>::as_slice), &mut output),
-            Ok(())
-        );
-        output.into_iter().collect()
+        run(batch, &args.map(|v| vec![v]), 1).into_iter().collect()
     });
     // Each argument and each side of a chunk boundary can fail alone.
     for arg in 0..N {
@@ -62,45 +64,33 @@ fn check<T: Bits, const N: usize>(
             for lane in [0, 63, 64, 65, 199] {
                 let mut inputs = [(); N].map(|()| vec![T::ONE; 200]);
                 inputs[arg][lane] = T::from_f64(bad);
-                let mut output = vec![Err(Error::NotFinite); 200];
-                assert_eq!(
-                    batch(inputs.each_ref().map(Vec::as_slice), &mut output),
-                    Ok(())
-                );
-                for (i, got) in output.into_iter().enumerate() {
+                for (i, got) in run(batch, &inputs, 200).into_iter().enumerate() {
                     equal(got, scalar(core::array::from_fn(|j| inputs[j][i])));
                 }
             }
         }
     }
-    for arg in 0..N {
+    // Vary each input length and then the output length, on both sides of equality.
+    for arg in 0..=N {
         for len in [0, 1, 3] {
             let mut inputs = [(); N].map(|()| vec![T::ONE; 2]);
-            inputs[arg].resize(len, T::ONE);
-            let mut output = [Ok(T::from_u32(17)); 2];
+            let n = if arg == N {
+                len
+            } else {
+                inputs[arg].resize(len, T::ONE);
+                2
+            };
+            let mut output = vec![Ok(T::from_u32(17)); n];
             assert_eq!(
                 batch(inputs.each_ref().map(Vec::as_slice), &mut output),
                 Err(BatchError {
-                    name: names[arg],
-                    expected: 2,
-                    actual: len
+                    name: names[if arg == N { 0 } else { arg }],
+                    expected: n,
+                    actual: if arg == N { 2 } else { len },
                 })
             );
-            assert_eq!(output, [Ok(T::from_u32(17)); 2]);
+            assert_eq!(output, vec![Ok(T::from_u32(17)); n]);
         }
-    }
-    for len in [0, 1, 3] {
-        let inputs = [(); N].map(|()| vec![T::ONE; 2]);
-        let mut output = vec![Ok(T::from_u32(17)); len];
-        assert_eq!(
-            batch(inputs.each_ref().map(Vec::as_slice), &mut output),
-            Err(BatchError {
-                name: names[0],
-                expected: len,
-                actual: 2
-            })
-        );
-        assert_eq!(output, vec![Ok(T::from_u32(17)); len]);
     }
 }
 

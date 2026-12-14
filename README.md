@@ -2487,74 +2487,37 @@ design and check the crate.
 
 **In plain words:** Computes many prismoidal volume results in one call.
 
-**Inputs:** Parallel slices for `a1`, `am`, `a2`, `length`, in the units and ranges of `prismoidal_volume`; a mutable output slice of the same length. Empty slices are valid.
-
-**Result:** One scalar result or error per output lane, in cubic length units.
-
-**It fails when:** An input length differs from the output length. `BatchError` gives its name, the expected length and the actual length. No output is written on a length fault. A scalar input or arithmetic error affects only its lane.
-
-**Method:** Calls `prismoidal_volume` for each lane in stack chunks of at most 64 results. The result has the same bits and error as the scalar call.
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
 
 ### average_end_area_volume_batch
 
 **In plain words:** Computes many average end area volume results in one call.
 
-**Inputs:** Parallel slices for `a1`, `a2`, `length`, in the units and ranges of `average_end_area_volume`; a mutable output slice of the same length. Empty slices are valid.
-
-**Result:** One scalar result or error per output lane, in cubic length units.
-
-**It fails when:** An input length differs from the output length. `BatchError` gives its name, the expected length and the actual length. No output is written on a length fault. A scalar input or arithmetic error affects only its lane.
-
-**Method:** Calls `average_end_area_volume` for each lane in stack chunks of at most 64 results. The result has the same bits and error as the scalar call.
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
 
 ### frustum_volume_batch
 
 **In plain words:** Computes many frustum volume results in one call.
 
-**Inputs:** Parallel slices for `a1`, `a2`, `height`, in the units and ranges of `frustum_volume`; a mutable output slice of the same length. Empty slices are valid.
-
-**Result:** One scalar result or error per output lane, in cubic length units.
-
-**It fails when:** An input length differs from the output length. `BatchError` gives its name, the expected length and the actual length. No output is written on a length fault. A scalar input or arithmetic error affects only its lane.
-
-**Method:** Calls `frustum_volume` for each lane in stack chunks of at most 64 results. The result has the same bits and error as the scalar call.
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
 
 ### cone_frustum_volume_batch
 
 **In plain words:** Computes many cone frustum volume results in one call.
 
-**Inputs:** Parallel slices for `r1`, `r2`, `height`, in the units and ranges of `cone_frustum_volume`; a mutable output slice of the same length. Empty slices are valid.
-
-**Result:** One scalar result or error per output lane, in cubic length units.
-
-**It fails when:** An input length differs from the output length. `BatchError` gives its name, the expected length and the actual length. No output is written on a length fault. A scalar input or arithmetic error affects only its lane.
-
-**Method:** Calls `cone_frustum_volume` for each lane in stack chunks of at most 64 results. The result has the same bits and error as the scalar call.
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
 
 ### spherical_cap_volume_batch
 
 **In plain words:** Computes many spherical cap volume results in one call.
 
-**Inputs:** Parallel slices for `radius`, `height`, in the units and ranges of `spherical_cap_volume`; a mutable output slice of the same length. Empty slices are valid.
-
-**Result:** One scalar result or error per output lane, in cubic length units.
-
-**It fails when:** An input length differs from the output length. `BatchError` gives its name, the expected length and the actual length. No output is written on a length fault. A scalar input or arithmetic error affects only its lane.
-
-**Method:** Calls `spherical_cap_volume` for each lane in stack chunks of at most 64 results. The result has the same bits and error as the scalar call.
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
 
 ### batch_kernel
 
 **In plain words:** Names the active batch calculation method.
 
-**Inputs:** None.
-
-**Result:** The unitless string `"scalar"`.
-
-**It fails when:** It does not fail.
-
-**Method:** Returns a constant name.
-
+See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
