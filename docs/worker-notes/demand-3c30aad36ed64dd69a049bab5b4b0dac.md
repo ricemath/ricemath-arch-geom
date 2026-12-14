@@ -29,3 +29,4 @@ The system Git archive worked; the gate is now testing the standalone Go copy. G
 Standalone Go passed, including the extracted page examples. WebAssembly checks passed; the gate is building the Python native binding before Perl checks.
 The Python native-binding lint build passed. The full gate continues through that binding's builds and tests.
 Python package tests completed successfully so far. Waiting for wheel checks and the Perl/full binding stages; all task-specific tests remain green.
+Python reports 1089 passed and 4 skipped. The gate is building and checking its wheel before moving on to Perl.
