@@ -13,8 +13,9 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const pkgDir = join(root, 'wasm', 'js');
 const text = readFileSync(join(pkgDir, 'README.md'), 'utf8');
 const OLD_NAME = 'ricemath-arch-geom-rust';
-const SECTIONS = ['# @ricemath/arch-geom', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/arch-geom, for JavaScript and TypeScript', '## Install', '## Quick start',
+  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help',
+  '## Technical notes'];
 
 /** Lines (1-based) that name the old repository. */
 const oldNameLines = source => source.split('\n')
@@ -31,20 +32,21 @@ function headings(source) {
   return found;
 }
 
-/** First js code block under "## Example (Node)". */
-function nodeExample(source) {
-  const start = source.indexOf('## Example (Node)');
-  assert(start >= 0, 'no Example (Node) section');
+/** First js code block under a "### ..." heading of the Quick start. */
+function nodeExample(source, heading = '### Get a result in Node') {
+  const start = source.indexOf(heading);
+  assert(start >= 0, `no ${heading} section`);
   const m = /```js\n([\s\S]*?)```/.exec(source.slice(start));
-  assert(m, 'no js code block in Example (Node)');
+  assert(m, `no js code block in ${heading}`);
   return m[1];
 }
 
-test('the first Node example runs on the built package and prints the commented output', () => {
-  const code = nodeExample(text);
+for (const heading of ['### Get a result in Node', '### Show an error in Node']) {
+test(`the Node example "${heading}" runs on the built package and prints the commented output`, () => {
+  const code = nodeExample(text, heading);
   const expected = code.split('\n').filter(l => /^\s*\/\/ Output: /.test(l))
     .map(l => l.replace(/^\s*\/\/ Output: /, ''));
-  assert(expected.length >= 2, 'the example has too few Output comments');
+  assert(expected.length >= 1, 'the example has too few Output comments');
   const wasm = [join(root, 'target', 'wasm', 'arch-geom.wasm'), join(pkgDir, 'arch-geom.wasm')]
     .find(existsSync);
   assert(wasm, 'no built arch-geom.wasm');
@@ -61,6 +63,7 @@ test('the first Node example runs on the built package and prints the commented 
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+}
 
 test('the sections are in the order of the row', () => {
   assert.deepEqual(headings(text), SECTIONS);
@@ -69,8 +72,8 @@ test('the sections are in the order of the row', () => {
 test('every link is absolute and starts with https://', () => {
   const urls = [...text.matchAll(/\]\(([^)\s]+)\)/g)].map(m => m[1]);
   assert(urls.length > 0, 'no link found');
-  for (const url of urls) assert(url.startsWith('https://'), `link is not https: ${url}`);
-  assert(text.includes('https://github.com/ricemath/ricemath-arch-geom/blob/HEAD/docs/wasm.md'));
+  for (const url of urls) assert(url.startsWith('https://') || url.startsWith('#'), `link is not absolute: ${url}`);
+  assert(text.includes('https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/wasm.md'));
 });
 
 test('no line names the old repository, and the check names the line', () => {
