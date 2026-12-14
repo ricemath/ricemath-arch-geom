@@ -63,11 +63,7 @@ pub fn prismoidal_volume_batch<T: Float>(
     length: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [("a1", a1), ("am", am), ("a2", a2), ("length", length)],
-        output,
-        |[a1, am, a2, length]| crate::prismoidal_volume(a1, am, a2, length),
-    )
+    kernel::apply!(output, prismoidal_volume, [a1, am, a2, length])
 }
 
 /// # Usage
@@ -88,11 +84,7 @@ pub fn average_end_area_volume_batch<T: Float>(
     length: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [("a1", a1), ("a2", a2), ("length", length)],
-        output,
-        |[a1, a2, length]| crate::average_end_area_volume(a1, a2, length),
-    )
+    kernel::apply!(output, average_end_area_volume, [a1, a2, length])
 }
 
 /// # Usage
@@ -113,11 +105,7 @@ pub fn frustum_volume_batch<T: Float>(
     height: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [("a1", a1), ("a2", a2), ("height", height)],
-        output,
-        |[a1, a2, height]| crate::frustum_volume(a1, a2, height),
-    )
+    kernel::apply!(output, frustum_volume, [a1, a2, height])
 }
 
 /// # Usage
@@ -138,11 +126,7 @@ pub fn cone_frustum_volume_batch<T: Float>(
     height: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [("r1", r1), ("r2", r2), ("height", height)],
-        output,
-        |[r1, r2, height]| crate::cone_frustum_volume(r1, r2, height),
-    )
+    kernel::apply!(output, cone_frustum_volume, [r1, r2, height])
 }
 
 /// # Usage
@@ -162,9 +146,5 @@ pub fn spherical_cap_volume_batch<T: Float>(
     height: &[T],
     output: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
-    kernel::run(
-        [("radius", radius), ("height", height)],
-        output,
-        |[radius, height]| crate::spherical_cap_volume(radius, height),
-    )
+    kernel::apply!(output, spherical_cap_volume, [radius, height])
 }
