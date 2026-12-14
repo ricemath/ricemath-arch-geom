@@ -4,3 +4,4 @@ I will preserve the page acceptance criteria and verify the result with the proj
 The Go tests still require the previous README layout and reject its local links and checkout setup; both pages also need every function example exercised.
 Updated the obsolete Go layout, link and checkout checks; added extraction and output comparison for all Go and Perl page examples. Focused tests are running; Perl needs the native library built by the gate.
 The focused Go suite passes, including all extracted examples. The page checker passes for the existing pages. The full gate has reached Rust checks; I am checking the new test code against Go and Perl lint rules.
+Lint found a long Perl expression and a variable subprocess argument in the new tests. Split the expression and made the Go subprocess arguments constant; the generated program stays in a temporary folder under the Go module.
