@@ -87,6 +87,32 @@ is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.1', 'release version' );
     is( Math::RiceMath::ArchGeom::library_path(), $file, 'installed share directory' );
 }
 
+# Given optional providers, when available, then their existing files are used.
+{
+    my $directory = tempdir( CLEANUP => 1 );
+    my ($name)    = Math::RiceMath::ArchGeom::library_names($^O);
+    my $file      = File::Spec->catfile( $directory, $name );
+    open my $handle, '>', $file or croak "Cannot create provider candidate: $!";
+    close $handle or croak "Cannot close provider candidate: $!";
+    local $INC{'Alien/RiceMath.pm'} = __FILE__;
+    my $alien = mock 'Alien::RiceMath' =>
+        ( add => [ dynamic_libs => sub { return '/missing', $file; } ], );
+    is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
+        $file, 'optional Alien dynamic libraries' );
+    $alien->override( dynamic_libs => sub { croak 'provider unavailable'; } );
+    is( Math::RiceMath::ArchGeom::alien_library( [$name] ),
+        undef, 'failed optional Alien falls through' );
+
+    local $INC{'FFI/CheckLib.pm'} = __FILE__;
+    my $checker = mock 'FFI::CheckLib' => ( add => [ find_lib => sub { return $file; } ], );
+    is( Math::RiceMath::ArchGeom::system_library( [$name] ), $file, 'optional CheckLib result' );
+    $checker->override( find_lib => sub { return '/missing'; } );
+    my $variable
+        = $^O eq 'MSWin32' ? 'PATH' : $^O eq 'darwin' ? 'DYLD_LIBRARY_PATH' : 'LD_LIBRARY_PATH';
+    local $ENV{$variable} = $directory;
+    is( Math::RiceMath::ArchGeom::system_library( [$name] ), $file, 'core platform path scan' );
+}
+
 # Given an installed library, when public functions run, then geometry is returned.
 my $path;
 my $error = dies { $path = Math::RiceMath::ArchGeom::library_path() };
