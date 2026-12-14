@@ -18,3 +18,5 @@ Writable caches resolved the environment failure. Go build, vet, formatting, Sta
 The Go race-test build is still running with the new cache location. No test failure has appeared.
 The full Go race suite passes (7.5 seconds for archgeom); cgo tests and benchmark smoke runs pass too. Cross-platform builds are running.
 Cross-platform Go builds are still running with cold caches. The focused documentation tests and the full Go race suite have already passed.
+Still waiting for the full gate's cross-platform stage. No further changes are required by the checks completed so far.
+The gate continues its cross-platform builds without new diagnostics. The cache override is process-local and changes no repository configuration.
