@@ -56,7 +56,13 @@ my %body;
 while ( $text =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head|\z)/xmsg ) { $body{$1} = $2 }
 ok( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 'EXPORT_OK is not empty' );
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
-    ok( defined $body{$name} && $body{$name} =~ /\S/xms, "$name has POD text" );
+    my $section = $body{$name} // q{};
+    like( $section, qr/\S/xms, "$name has POD text" );
+    like( $section, qr/^ [ ]+ \Q$name\E \( /xms, "$name has a call form" );
+    like( $section, qr/^Inputs:/xms,  "$name has input limits" );
+    like( $section, qr/^Returns:/xms, "$name has return notes" );
+    like( $section, qr/^Errors:/xms,  "$name has error notes" );
+    like( $section, qr/^Example:/xms, "$name has an example" );
 }
 
 # The SYNOPSIS runs and prints a result.
