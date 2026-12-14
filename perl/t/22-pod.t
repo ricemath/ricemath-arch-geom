@@ -38,14 +38,13 @@ for my $module ( sort @modules ) {
 }
 
 # The main module has all CPAN sections in order.
-my $text     = read_text($main);
+my $text = read_text($main);
 ($text) = $text =~ /^__END__\s*\n(.*)\z/xms;
 $text //= q{};
 my @required = (
-    'NAME',            'VERSION',      'SYNOPSIS',
-    'DESCRIPTION',     'INSTALLATION', 'EXPORTS',
-    'FUNCTIONS',       'ERRORS',       'NUMBER TYPES AND ACCURACY',
-    'SEE ALSO',        'SUPPORT',      'AUTHOR',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
     'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ](.+?)\s*$/xmsg;
@@ -59,23 +58,24 @@ while ( $text =~ /^=head2[ ](\w+)\s*\n(.*?)(?=^=head|\z)/xmsg ) { $body{$1} = $2
 ok( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 'EXPORT_OK is not empty' );
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
     my $section = $body{$name} // q{};
-    like( $section, qr/\S/xms, "$name has POD text" );
+    like( $section, qr/\S/xms,                   "$name has POD text" );
     like( $section, qr/^ [ ]+ \Q$name\E \( /xms, "$name has a call form" );
-    like( $section, qr/^Inputs:/xms,  "$name has input limits" );
-    like( $section, qr/^Returns:/xms, "$name has return notes" );
-    like( $section, qr/^Errors:/xms,  "$name has error notes" );
-    like( $section, qr/^Example:/xms, "$name has an example" );
+    like( $section, qr/^Inputs:/xms,             "$name has input limits" );
+    like( $section, qr/^Returns:/xms,            "$name has return notes" );
+    like( $section, qr/^Errors:/xms,             "$name has error notes" );
+    like( $section, qr/^Example:/xms,            "$name has an example" );
 }
 
 # The SYNOPSIS runs and prints a result.
 my ($synopsis) = $text =~ /^=head1[ ]SYNOPSIS\s*\n(.*?)(?=^=head1)/xms;
 ok( defined $synopsis, 'SYNOPSIS found' );
-my $code = join "\n", map { s/\A[ ]{4}//xmsr } grep { /\A[ ]{4}|\A\s*\z/xms } split /\n/xms,
+my $code = join "\n", map {s/\A[ ]{4}//xmsr} grep {/\A[ ]{4}|\A\s*\z/xms} split /\n/xms,
     $synopsis // q{};
 like( $code, qr/use[ ]Math::RiceMath::ArchGeom/xms, 'SYNOPSIS loads the module' );
 like( $code, qr/\bprintf?\b/xms,                    'SYNOPSIS prints' );
 unlike( $code, qr/print\w*[^;]*\$VERSION/xms, 'SYNOPSIS does not only print the version' );
 my $available = eval { Math::RiceMath::ArchGeom::library_path(); 1 };
+
 if ( !$available && defined $ENV{RICEMATH_ARCH_GEOM_LIB} && length $ENV{RICEMATH_ARCH_GEOM_LIB} ) {
     croak $@;
 }
