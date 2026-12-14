@@ -141,7 +141,9 @@ Pointer rules for all functions: the caller owns every buffer. A pointer must be
 | [`fin_shade`](#fin_shade) | Finds the part of a window's width shaded by a side fin. |
 | [`finite_overhang_shade`](#finite_overhang_shade) | Finds the part of a window's area shaded by an overhang with a limited width. |
 
-Not in this language: Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, StairCheck::all_ok, RampCheck::all_ok. The `all_ok` field of the check results holds the answer of the Rust methods `StairCheck::all_ok` and `RampCheck::all_ok`.
+Not in this language: Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite, StairCheck::all_ok, RampCheck::all_ok
+
+The `all_ok` field of the check results holds the answer of the Rust methods `StairCheck::all_ok` and `RampCheck::all_ok`.
 
 ### `pitch_angle`
 
