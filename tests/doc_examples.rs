@@ -167,7 +167,9 @@ fn readme_and_guide_links_resolve() {
         for suffix in source.split("](").skip(1) {
             let target = suffix.split(')').next().unwrap();
             let file = target.split('#').next().unwrap();
-            if target.starts_with('#') || file.starts_with("https://justanyone.com") {
+            if target.starts_with('#')
+                || (file.starts_with("https://") && !file.starts_with(BASE))
+            {
                 continue;
             }
             if let Some(path) = file.strip_prefix(BASE) {
@@ -279,7 +281,9 @@ fn readme_examples_give_the_printed_result() {
             format!("\n### {key}\n")
         };
         let at = readme.find(&heading).unwrap_or_else(|| panic!("no section {key}"));
-        let (shown, end) = block(&readme, at, "rust");
+        let start = readme[at..].find("**Example:**").map_or(at, |n| n + at);
+        let start = if key.contains(' ') { at } else { start };
+        let (shown, end) = block(&readme, start, "rust");
         assert_eq!(&shown, code, "{id}: the README code differs from the tested copy");
         let (printed, _) = block(&readme, end, "text");
         assert_eq!(printed, run(), "{id}: the printed result differs");

@@ -17,30 +17,59 @@ fn readme_starts_with_the_crate_name() {
 }
 
 #[test]
-fn readme_has_an_introduction_before_install() {
-    // Given README.md, when reading after the title, then a paragraph comes before any heading.
-    let first = README
-        .lines()
-        .skip(1)
-        .find(|line| !line.trim().is_empty())
-        .unwrap();
-    assert!(!first.starts_with('#'), "no introduction: {first}");
-    assert!(first.contains("calculates"), "{first}");
+fn readme_has_languages_line_and_plain_description_before_install() {
+    // Given README.md, when reading after the title, then the Languages line and a description come before Install.
+    let languages = README.find("**Languages:**").expect("no Languages line");
+    let description = README.find("calculates").expect("no description");
+    let install = README.find("\n## Install\n").unwrap();
+    assert!(languages < description && description < install);
 }
 
 #[test]
 fn readme_headings_are_in_order() {
-    // Given README.md, when finding the main headings, then Install, Example and Citations are in order.
-    let install = position("## Install");
-    let example = position("## Example");
-    let citations = position("## Citations and licence");
-    assert!(install < example && example < citations);
+    // Given README.md, when finding the main headings, then they are in the planned order.
+    let order = [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ];
+    let mut last = 0;
+    for heading in order {
+        let at = position(heading);
+        assert!(at > last, "{heading} is out of order");
+        last = at;
+    }
     assert!(README.contains("cargo add ricemath-arch-geom"));
-    let cargo_line = README.find("cargo add ricemath-arch-geom").unwrap();
-    let example_text = README.find("\n## Example\n").unwrap();
-    assert!(cargo_line < example_text);
-    if README.lines().any(|line| line == "## Other languages") {
-        assert!(example < position("## Other languages"));
+    assert!(!README.lines().any(|line| line == "## Other languages"));
+}
+
+#[test]
+fn readme_has_release_notes_with_dates_and_the_footer() {
+    // Given README.md, when searching, then release notes have dates and the footer is at the end.
+    assert!(README.contains("Rust 0.1.1 — 2026-12-08"));
+    assert!(README.contains("Rust 0.1.0 — 2026-12-07"));
+    assert!(README.find("0.1.1 — ").unwrap() < README.find("0.1.0 — ").unwrap());
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026 Kevin J. Rice."));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(!README.contains("progress"));
+}
+
+#[test]
+fn readme_links_are_absolute_or_inside_the_page() {
+    // Given README.md, when reading each link, then it is absolute or a # link.
+    for suffix in README.split("](").skip(1) {
+        let target = suffix.split(')').next().unwrap();
+        assert!(
+            target.starts_with("https://") || target.starts_with('#'),
+            "relative link {target}"
+        );
     }
 }
 
@@ -57,52 +86,9 @@ fn readme_has_no_repository_work_text() {
         "publish = false",
         "path/to/",
         "ready for the",
+        "not yet published",
+        "Other languages",
     ] {
         assert!(!README.contains(text), "README contains {text:?}");
-    }
-}
-
-#[test]
-fn readme_has_one_header_per_language() {
-    // Given README.md, when reading Other languages, then each language has a header, status and link.
-    let start = README.find("\n## Other languages\n").unwrap();
-    let section = &README[start..];
-    let end = section[1..]
-        .find("\n## ")
-        .map_or(section.len(), |at| at + 1);
-    let section = &section[..end];
-    let languages = [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ];
-    let mut last = 0;
-    for (header, document) in languages {
-        let at = section
-            .lines()
-            .position(|line| line == header)
-            .unwrap_or_else(|| panic!("no header {header}"));
-        assert!(at > last, "{header} is out of order");
-        last = at;
-        let block: String = section
-            .lines()
-            .skip(at + 1)
-            .take_while(|line| !line.starts_with('#'))
-            .collect::<Vec<_>>()
-            .join("\n");
-        assert!(
-            block.contains("Status: complete, not yet published.")
-                || block.contains("Status: partial."),
-            "{header} has no status"
-        );
-        assert!(
-            block.contains(&format!("]({document})")),
-            "{header} has no link"
-        );
     }
 }
