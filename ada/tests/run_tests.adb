@@ -93,17 +93,19 @@ procedure Run_Tests is
    overriding procedure Register_Tests (T : in out Error_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
-      Register_Routine (T, Test_Texts'Access, "Error texts equal Rust");
-      Register_Routine (T, Test_Batch'Access, "Batch text equals Rust");
-      Register_Routine (T, Test_Results'Access, "Result, both float types");
+      Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
+      Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
+      Register_Routine (T, Test_Results'Unrestricted_Access, "Result, both float types");
    end Register_Tests;
+
+   Case_One : aliased Error_Test_Case;
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (new Error_Test_Case);
+      Result.Add_Test (Case_One'Unrestricted_Access);
       return Result;
    end Suite;
 
