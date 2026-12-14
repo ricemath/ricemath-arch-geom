@@ -72,7 +72,9 @@ use ricemath_arch_geom::{Error, rafter_length};
 fn main() {
     match rafter_length(0.0_f64, 0.5) {
         Ok(length) => println!("rafter length: {length}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("bad input {name}: {reason}");
+        }
         Err(other) => println!("error: {other}"),
     }
 }
@@ -242,7 +244,7 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error>
 ```rust
 use ricemath_arch_geom::pitch_from_angle;
 
-let pitch = pitch_from_angle(0.4636476090008061_f64).unwrap();
+let pitch = pitch_from_angle(0.463_647_609_000_806_1_f64).unwrap();
 println!("{pitch:.6}");
 ```
 

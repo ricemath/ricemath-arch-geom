@@ -282,7 +282,7 @@ mod readme_examples {
     }
 
     macro_rules! program {
-        ($name:literal, $($item:item)*) => {
+        ($name:literal, { $($item:item)* }) => {
             Example {
                 name: $name,
                 code: stringify!($($item)*),
@@ -303,32 +303,32 @@ mod readme_examples {
 
     pub(crate) fn all() -> Vec<Example> {
         vec![
-            program!(
-                "quick_ok",
-                use ricemath_arch_geom::{pitch_angle, rafter_length};,
+            program!("quick_ok", {
+                use ricemath_arch_geom::{pitch_angle, rafter_length};
+
                 fn main() {
                     let angle = pitch_angle(6.0_f64, 12.0).unwrap();
                     println!("pitch angle: {:.4} degrees", angle.to_degrees());
                     let rafter = rafter_length(12.0_f64, 0.5).unwrap();
                     println!("rafter length: {rafter:.4}");
                 }
-            ),
-            program!(
-                "quick_err",
-                use ricemath_arch_geom::{Error, rafter_length};,
+            }),
+            program!("quick_err", {
+                use ricemath_arch_geom::{Error, rafter_length};
+
                 fn main() {
                     match rafter_length(0.0_f64, 0.5) {
                         Ok(length) => println!("rafter length: {length}"),
                         Err(Error::InvalidInput { name, reason }) => {
-                            println!("bad input {name}: {reason}")
+                            println!("bad input {name}: {reason}");
                         }
                         Err(other) => println!("error: {other}"),
                     }
                 }
-            ),
-            program!(
-                "number_types",
-                use ricemath_arch_geom::{Error, rafter_length, slope_factor};,
+            }),
+            program!("number_types", {
+                use ricemath_arch_geom::{Error, rafter_length, slope_factor};
+
                 fn main() {
                     let narrow = slope_factor(0.75_f32).unwrap();
                     println!("f32 slope factor: {narrow}");
@@ -337,7 +337,7 @@ mod readme_examples {
                     let overflow = rafter_length(1e30_f32, 1e10);
                     println!("{}", overflow == Err(Error::NotFinite));
                 }
-            ),
+            }),
             snippet!("pitch_angle", {
                 use ricemath_arch_geom::pitch_angle;
 
@@ -347,7 +347,7 @@ mod readme_examples {
             snippet!("pitch_from_angle", {
                 use ricemath_arch_geom::pitch_from_angle;
 
-                let pitch = pitch_from_angle(0.4636476090008061_f64).unwrap();
+                let pitch = pitch_from_angle(0.463_647_609_000_806_1_f64).unwrap();
                 println!("{pitch:.6}");
             }),
             snippet!("slope_factor", {
