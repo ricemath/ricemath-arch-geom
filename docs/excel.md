@@ -49,7 +49,6 @@ This formula shows an error. The run is zero, so the cell shows `#NUM!`:
 ## Functions
 
 The cell formulas use these names. Angles are in radians. Lengths use one unit that you choose; areas and volumes use its square and cube. Pitch and slope are rise divided by run. The add-in checks no limit of a building code; a check function compares with the limits that you give. A function with several results fills one row of cells (a spill). A function that reads points takes a range with one point (x, y) in each row, or an array constant such as `{0,0;4,0;4,3}`. Excel uses double precision only.
-
 The batch functions are in the Rust library only.
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 

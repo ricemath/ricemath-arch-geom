@@ -4,10 +4,7 @@ use ag::{BatchError, Error, Float};
 use ricemath_arch_geom as ag;
 
 fn equal<T: Float>(got: Result<T, Error>, want: Result<T, Error>, bits: fn(T) -> u64) {
-    match (got, want) {
-        (Ok(a), Ok(b)) => assert_eq!(bits(a), bits(b)),
-        (a, b) => assert_eq!(a, b),
-    }
+    assert_eq!(got.map(bits), want.map(bits));
 }
 
 type Batch<T, const N: usize> = fn([&[T]; N], &mut [Result<T, Error>]) -> Result<(), BatchError>;
@@ -18,10 +15,7 @@ fn run<T: Float, const N: usize>(
     n: usize,
 ) -> Vec<Result<T, Error>> {
     let mut output = vec![Err(Error::NotFinite); n];
-    assert_eq!(
-        batch(inputs.each_ref().map(Vec::as_slice), &mut output),
-        Ok(())
-    );
+    batch(inputs.each_ref().map(Vec::as_slice), &mut output).unwrap();
     output
 }
 

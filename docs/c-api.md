@@ -140,7 +140,6 @@ Pointer rules for all functions: the caller owns every buffer. A pointer must be
 | [`overhang_projection`](#overhang_projection) | Finds how far an overhang must reach to shade a chosen part of a window. |
 | [`fin_shade`](#fin_shade) | Finds the part of a window's width shaded by a side fin. |
 | [`finite_overhang_shade`](#finite_overhang_shade) | Finds the part of a window's area shaded by an overhang with a limited width. |
-
 The batch functions are in the Rust library only.
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 

@@ -7,14 +7,15 @@ pub(super) fn run<T: Float, const N: usize>(
     output: &mut [Result<T, Error>],
     scalar: impl Fn([T; N]) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
-    for (name, input) in inputs {
-        if input.len() != output.len() {
-            return Err(BatchError {
-                name,
-                expected: output.len(),
-                actual: input.len(),
-            });
-        }
+    if let Some((name, input)) = inputs
+        .into_iter()
+        .find(|(_, input)| input.len() != output.len())
+    {
+        return Err(BatchError {
+            name,
+            expected: output.len(),
+            actual: input.len(),
+        });
     }
     let mut inputs = inputs.map(|(_, input)| input.iter());
     for chunk in output.chunks_mut(64) {

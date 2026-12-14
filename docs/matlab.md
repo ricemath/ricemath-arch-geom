@@ -46,7 +46,6 @@ invalid input pitch: must be finite and not negative
 ## Functions
 
 Inputs must be real, full arrays, all `double` or all `single`. Scalars broadcast. Arrays must have the same shape. The result keeps that shape. Lengths use one unit that you choose; areas and volumes use its square and cube. Angles are in radians. Pitch and slope are rise divided by run. All limits are inputs that you give.
-
 The batch functions are in the Rust library only.
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 

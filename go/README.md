@@ -130,7 +130,6 @@ Every function is generic over `Float` (`~float32 | ~float64`). Lengths share on
 | [`FiniteOverhangShade`](#finiteoverhangshade) | Finds the part of a window's area shaded by an overhang with a limited width. |
 | [`ArcFromChordRise`](#arcfromchordrise) | Finds the circle size and curved length of an arch from its width and rise. |
 | [`ArcFromRadiusAngle`](#arcfromradiusangle) | Finds the size of a circular arc when you know its circle radius and angle. |
-
 The batch functions are in the Rust library only.
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 

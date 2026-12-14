@@ -91,7 +91,6 @@ error: pitch: must be finite and not negative
 
 The result classes `StairCheck` and `RampCheck` have the field `all_ok`. It is a field, not a function.
 The Rust number methods are inside the package and you do not call them.
-
 The batch functions are in the Rust library only.
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 

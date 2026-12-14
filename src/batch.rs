@@ -11,8 +11,7 @@ mod kernel;
 /// Same for f32/f64. Citation: none. See the batch function examples.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct BatchError {
-    /// The first input slice with a wrong length, in scalar argument order.
-    /// Unitless name; range: scalar arguments. Example: `"a1"`. Citation: none. Same for f32/f64.
+    /// First mismatched scalar argument name (unitless). Example: `"a1"`.
     pub name: &'static str,
     /// Required output length, in lanes (usize). Example: 2.
     pub expected: usize,
@@ -23,7 +22,7 @@ impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
-            "length of {} is {}, expected {}",
+            "{}: length {} != {}",
             self.name, self.actual, self.expected
         )
     }
@@ -34,9 +33,7 @@ impl core::error::Error for BatchError {}
 /// # Usage
 /// Use this to identify the lane kernel.
 /// # Examples
-/// ```
-/// assert_eq!(ricemath_arch_geom::batch_kernel(), "scalar");
-/// ```
+///     assert_eq!(ricemath_arch_geom::batch_kernel(), "scalar");
 /// # See also
 /// [`frustum_volume_batch`].
 #[must_use]
@@ -49,9 +46,7 @@ pub const fn batch_kernel() -> &'static str {
 /// # Errors
 /// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
-/// ```
-/// assert!(ricemath_arch_geom::prismoidal_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
-/// ```
+///     assert!(ricemath_arch_geom::prismoidal_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// # See also
 /// [`crate::prismoidal_volume`]. Citation: none cited.
 pub fn prismoidal_volume_batch<T: Float>(
@@ -69,9 +64,7 @@ pub fn prismoidal_volume_batch<T: Float>(
 /// # Errors
 /// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
-/// ```
-/// assert!(ricemath_arch_geom::average_end_area_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
-/// ```
+///     assert!(ricemath_arch_geom::average_end_area_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// # See also
 /// [`crate::average_end_area_volume`]. Citation: none cited.
 pub fn average_end_area_volume_batch<T: Float>(
@@ -88,9 +81,7 @@ pub fn average_end_area_volume_batch<T: Float>(
 /// # Errors
 /// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
-/// ```
-/// assert!(ricemath_arch_geom::frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
-/// ```
+///     assert!(ricemath_arch_geom::frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// # See also
 /// [`crate::frustum_volume`]. Citation: none cited.
 pub fn frustum_volume_batch<T: Float>(
@@ -107,9 +98,7 @@ pub fn frustum_volume_batch<T: Float>(
 /// # Errors
 /// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
-/// ```
-/// assert!(ricemath_arch_geom::cone_frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
-/// ```
+///     assert!(ricemath_arch_geom::cone_frustum_volume_batch(&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// # See also
 /// [`crate::cone_frustum_volume`]. Citation: none cited.
 pub fn cone_frustum_volume_batch<T: Float>(
@@ -126,9 +115,7 @@ pub fn cone_frustum_volume_batch<T: Float>(
 /// # Errors
 /// Length faults return [`BatchError`] without writes; scalar errors affect only their lane.
 /// # Examples
-/// ```
-/// assert!(ricemath_arch_geom::spherical_cap_volume_batch(&[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
-/// ```
+///     assert!(ricemath_arch_geom::spherical_cap_volume_batch(&[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]).is_ok());
 /// # See also
 /// [`crate::spherical_cap_volume`]. Citation: none cited.
 pub fn spherical_cap_volume_batch<T: Float>(
