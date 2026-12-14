@@ -103,11 +103,35 @@ fn all<T: Bits>() {
                 |[$($arg),+], out| $batch($($arg),+, out));
         };
     }
-    case!(prismoidal_volume, prismoidal_volume_batch, a1, am, a2, length);
-    case!(average_end_area_volume, average_end_area_volume_batch, a1, a2, length);
+    case!(
+        prismoidal_volume,
+        prismoidal_volume_batch,
+        a1,
+        am,
+        a2,
+        length
+    );
+    case!(
+        average_end_area_volume,
+        average_end_area_volume_batch,
+        a1,
+        a2,
+        length
+    );
     case!(frustum_volume, frustum_volume_batch, a1, a2, height);
-    case!(cone_frustum_volume, cone_frustum_volume_batch, r1, r2, height);
-    case!(spherical_cap_volume, spherical_cap_volume_batch, radius, height);
+    case!(
+        cone_frustum_volume,
+        cone_frustum_volume_batch,
+        r1,
+        r2,
+        height
+    );
+    case!(
+        spherical_cap_volume,
+        spherical_cap_volume_batch,
+        radius,
+        height
+    );
 }
 
 #[test]

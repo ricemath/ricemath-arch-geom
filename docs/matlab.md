@@ -48,7 +48,6 @@ invalid input pitch: must be finite and not negative
 Inputs must be real, full arrays, all `double` or all `single`. Scalars broadcast. Arrays must have the same shape. The result keeps that shape. Lengths use one unit that you choose; areas and volumes use its square and cube. Angles are in radians. Pitch and slope are rise divided by run. All limits are inputs that you give.
 
 The batch functions are in the Rust library only.
-
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
 Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite.
