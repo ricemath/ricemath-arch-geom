@@ -20,7 +20,6 @@ procedure Run_Tests is
         (Actual = Expected, "got '" & Actual & "', want '" & Expected & "'");
    end Check;
 
-   --  The version line of Cargo.toml, read from the repository root.
    function Cargo_Version return String is
       File : Ada.Text_IO.File_Type;
       Key  : constant String := "version = """;
@@ -34,8 +33,7 @@ procedure Run_Tests is
               and then Line (Line'First .. Line'First + Key'Length - 1) = Key
             then
                Ada.Text_IO.Close (File);
-               return
-                 Line (Line'First + Key'Length .. Line'Last - 1);
+               return Line (Line'First + Key'Length .. Line'Last - 1);
             end if;
          end;
       end loop;
@@ -84,11 +82,7 @@ procedure Run_Tests is
    end Test_Results;
 
    overriding function Name (T : Error_Test_Case) return AUnit.Message_String
-   is
-      pragma Unreferenced (T);
-   begin
-      return AUnit.Format ("Error and version");
-   end Name;
+   is (AUnit.Format ("Error and version"));
 
    overriding procedure Register_Tests (T : in out Error_Test_Case) is
       use AUnit.Test_Cases.Registration;

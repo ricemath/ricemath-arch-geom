@@ -30,18 +30,9 @@ is
    end Message;
 
    function Image (N : Natural) return String is
-      Digits_Text : constant String := "0123456789";
-      Buffer      : String (1 .. 12);
-      Pos         : Natural := Buffer'Last;
-      Rest        : Natural := N;
+      S : constant String := Natural'Image (N);
    begin
-      loop
-         Buffer (Pos) := Digits_Text (Rest mod 10 + 1);
-         Rest := Rest / 10;
-         exit when Rest = 0;
-         Pos := Pos - 1;
-      end loop;
-      return Buffer (Pos .. Buffer'Last);
+      return S (S'First + 1 .. S'Last);
    end Image;
 
    function Batch_Message (E : Batch_Error) return String is
