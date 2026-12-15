@@ -31,3 +31,4 @@ The fourth unchanged gate run has writable cache and runtime directories and nat
 The final gate run continues without a new failure. The Ada source and tests remain fixed while the gate repeats its cross-language checks.
 The gate again passed Python and is progressing through Perl, Excel, and XLL. Writable runtime storage is set for Wine; no repository settings were changed.
 Perl and Excel passed again. Waiting for the XLL Wine harness and final gate steps with writable runtime storage.
+Wine still requires read-only /run/user/1000 even with writable XDG_RUNTIME_DIR, so this sandbox cannot finish the XLL runtime gate step. All Ada checks pass. I am running the remaining MATLAB/Octave gate checks separately to verify everything else.
