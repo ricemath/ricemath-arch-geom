@@ -1,6 +1,11 @@
 package body Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
    --  SPARK_Mode is Off: float arithmetic and math functions.
 
+   function Check_Finite (Name : String; V : Real) return Error;
+   function Check_Positive (Name : String; V : Real) return Error;
+   function Complete
+     (Radius, Angle, Chord, Rise : Real) return Segment_Result;
+
    function Check_Finite (Name : String; V : Real) return Error is
    begin
       if F.Is_Finite (V) then

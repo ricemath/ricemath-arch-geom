@@ -10,6 +10,8 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
       Origin     : Vertex;
    end record;
 
+   function Shoelace (Points : Vertices; Name : String) return Sums;
+
    function Failed (E : Error) return Props_Result
    is (Ok => False, Failure => E);
 
@@ -119,6 +121,9 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
       My        : Real := 0.0;
       Perimeter : Real := 0.0;
    end record;
+
+   function Subtract_Hole
+     (Ring : Vertices; Origin : Vertex; Total : in out Totals) return Error;
 
    function Subtract_Hole
      (Ring : Vertices; Origin : Vertex; Total : in out Totals) return Error
