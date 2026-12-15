@@ -9,3 +9,4 @@ All eight AUnit groups passed before extending coverage. Added holes replay test
 The new holes replay failed as expected before ring parsing existed. The parser now retains ring lengths; test-owned variable allocations provide safe constant ring views and are freed after replay.
 The gate passed the base Rust suite and is running the SIMD suite. Ada formatting is being checked while the extended AUnit suite builds.
 Added arc checks for simultaneous invalid inputs, the exact tau bound, and infinity. The Ada volume documentation now states vertex checks separately from result finiteness, matching Rust.
+Library formatting passed. gnatcheck is not installed here; the gate has a skip for it. The existing Rust and SIMD tests passed; the gate continues into cross-platform checks.
