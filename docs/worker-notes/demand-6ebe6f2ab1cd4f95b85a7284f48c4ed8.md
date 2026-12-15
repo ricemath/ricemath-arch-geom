@@ -10,3 +10,4 @@ The new holes replay failed as expected before ring parsing existed. The parser 
 The gate passed the base Rust suite and is running the SIMD suite. Ada formatting is being checked while the extended AUnit suite builds.
 Added arc checks for simultaneous invalid inputs, the exact tau bound, and infinity. The Ada volume documentation now states vertex checks separately from result finiteness, matching Rust.
 Library formatting passed. gnatcheck is not installed here; the gate has a skip for it. The existing Rust and SIMD tests passed; the gate continues into cross-platform checks.
+One build reached binding after a test file changed, so GNAT correctly requested recompilation. I started a fresh focused build and will leave its inputs unchanged until it finishes.
