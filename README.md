@@ -354,7 +354,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn stair_layout<T: Float>(total_rise: T, max_riser: T, tread: T) -> Result<StairLayout<T>, Error>
+pub fn stair_layout<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    tread: T,
+) -> Result<StairLayout<T>, Error>
 ```
 
 - **Inputs:**
@@ -406,7 +410,11 @@ StairLayout { risers: 16, riser: 175.0, treads: 15, total_run: 4200.0, angle: 0.
 - **Call:**
 
 ```rust,ignore
-pub fn stair_check<T: Float>(riser: T, tread: T, limits: &StairLimits<T>) -> Result<StairCheck, Error>
+pub fn stair_check<T: Float>(
+    riser: T,
+    tread: T,
+    limits: &StairLimits<T>,
+) -> Result<StairCheck, Error>
 ```
 
 - **Inputs:**
@@ -516,7 +524,12 @@ true
 - **Call:**
 
 ```rust,ignore
-pub fn spiral_stair_layout<T: Float>(total_rise: T, max_riser: T, turn: T, walkline_radius: T) -> Result<SpiralStairLayout<T>, Error>
+pub fn spiral_stair_layout<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    turn: T,
+    walkline_radius: T,
+) -> Result<SpiralStairLayout<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::stair`.
@@ -552,7 +565,12 @@ Fields of `SpiralStairLayout`:
 ```rust
 use ricemath_arch_geom::stair::spiral_stair_layout;
 
-let spiral = spiral_stair_layout(3000.0_f64, 200.0, core::f64::consts::TAU, 600.0).unwrap();
+let spiral = spiral_stair_layout(
+    3000.0_f64,
+    200.0,
+    core::f64::consts::TAU,
+    600.0,
+).unwrap();
 println!("{spiral:?}");
 ```
 
@@ -571,7 +589,12 @@ SpiralStairLayout { risers: 15, riser: 200.0, treads: 14, tread_angle: 0.4487989
 - **Call:**
 
 ```rust,ignore
-pub fn ramp_layout<T: Float>(total_rise: T, max_slope: T, max_run_rise: T, landing: T) -> Result<RampLayout<T>, Error>
+pub fn ramp_layout<T: Float>(
+    total_rise: T,
+    max_slope: T,
+    max_run_rise: T,
+    landing: T,
+) -> Result<RampLayout<T>, Error>
 ```
 
 - **Inputs:**
@@ -623,7 +646,12 @@ RampLayout { runs: 2, run_rise: 0.75, run_length: 9.375, slope_length: 9.4049521
 - **Call:**
 
 ```rust,ignore
-pub fn ramp_check<T: Float>(rise: T, run: T, max_slope: T, max_run_rise: T) -> Result<RampCheck, Error>
+pub fn ramp_check<T: Float>(
+    rise: T,
+    run: T,
+    max_slope: T,
+    max_run_rise: T,
+) -> Result<RampCheck, Error>
 ```
 
 - **Inputs:**
@@ -706,7 +734,12 @@ true
 - **Call:**
 
 ```rust,ignore
-pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T) -> Result<CurvedRampSlopes<T>, Error>
+pub fn curved_ramp_slopes<T: Float>(
+    rise: T,
+    turn: T,
+    centre_radius: T,
+    width: T,
+) -> Result<CurvedRampSlopes<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::ramp`.
@@ -739,7 +772,12 @@ Fields of `CurvedRampSlopes`:
 ```rust
 use ricemath_arch_geom::ramp::curved_ramp_slopes;
 
-let slopes = curved_ramp_slopes(0.9_f64, core::f64::consts::PI, 4.0, 1.5).unwrap();
+let slopes = curved_ramp_slopes(
+    0.9_f64,
+    core::f64::consts::PI,
+    4.0,
+    1.5,
+).unwrap();
 println!("{slopes:?}");
 ```
 
@@ -758,7 +796,10 @@ CurvedRampSlopes { inner: 0.08814735309704973, centre: 0.0716197243913529, outer
 - **Call:**
 
 ```rust,ignore
-pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error>
+pub fn resultant_slope<T: Float>(
+    running: T,
+    cross: T,
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::ramp`.
@@ -799,7 +840,9 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error>
+pub fn polygon_props<T: Float>(
+    vertices: &[[T; 2]],
+) -> Result<PolygonProps<T>, Error>
 ```
 
 - **Inputs:**
@@ -848,7 +891,12 @@ PolygonProps { area: 12.0, signed_area: 12.0, perimeter: 14.0, cx: 2.0, cy: 1.5 
 - **Call:**
 
 ```rust,ignore
-pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, gy: T) -> Result<T, Error>
+pub fn polygon_volume_under_plane<T: Float>(
+    vertices: &[[T; 2]],
+    z0: T,
+    gx: T,
+    gy: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -870,7 +918,12 @@ pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, g
 use ricemath_arch_geom::polygon_volume_under_plane;
 
 let corners = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
-let volume = polygon_volume_under_plane(&corners, 1.0, 0.1, 0.0).unwrap();
+let volume = polygon_volume_under_plane(
+    &corners,
+    1.0,
+    0.1,
+    0.0,
+).unwrap();
 println!("{volume}");
 ```
 
@@ -889,7 +942,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn polygon_with_holes_props<T: Float>(outer: &[[T; 2]], holes: &[&[[T; 2]]]) -> Result<PolygonProps<T>, Error>
+pub fn polygon_with_holes_props<T: Float>(
+    outer: &[[T; 2]],
+    holes: &[&[[T; 2]]],
+) -> Result<PolygonProps<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::polygon`.
@@ -932,7 +988,13 @@ PolygonProps { area: 96.0, signed_area: 96.0, perimeter: 48.0, cx: 5.0, cy: 5.0 
 - **Call:**
 
 ```rust,ignore
-pub fn grid_volume<T: Float>(heights: &[T], columns: usize, dx: T, dy: T, datum: T) -> Result<T, Error>
+pub fn grid_volume<T: Float>(
+    heights: &[T],
+    columns: usize,
+    dx: T,
+    dy: T,
+    datum: T,
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::volume`.
@@ -976,7 +1038,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn truncated_prism_volume<T: Float>(vertices: &[[T; 2]; 3], heights: [T; 3]) -> Result<T, Error>
+pub fn truncated_prism_volume<T: Float>(
+    vertices: &[[T; 2]; 3],
+    heights: [T; 3],
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::volume`.
@@ -999,7 +1064,10 @@ This function is in the module `ricemath_arch_geom::volume`.
 use ricemath_arch_geom::volume::truncated_prism_volume;
 
 let triangle = [[0.0_f64, 0.0], [6.0, 0.0], [0.0, 4.0]];
-let volume = truncated_prism_volume(&triangle, [1.0, 2.0, 3.0]).unwrap();
+let volume = truncated_prism_volume(
+    &triangle,
+    [1.0, 2.0, 3.0],
+).unwrap();
 println!("{volume}");
 ```
 
@@ -1018,7 +1086,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error>
+pub fn prismoidal_volume<T: Float>(
+    a1: T,
+    am: T,
+    a2: T,
+    length: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1057,7 +1130,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error>
+pub fn average_end_area_volume<T: Float>(
+    a1: T,
+    a2: T,
+    length: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1096,7 +1173,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error>
+pub fn frustum_volume<T: Float>(
+    a1: T,
+    a2: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1135,7 +1216,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error>
+pub fn cone_frustum_volume<T: Float>(
+    r1: T,
+    r2: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1174,7 +1259,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error>
+pub fn spherical_cap_volume<T: Float>(
+    radius: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1213,7 +1301,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error>
+pub fn hip_valley<T: Float>(
+    rise: T,
+    pitch_a: T,
+    pitch_b: T,
+) -> Result<HipValley<T>, Error>
 ```
 
 - **Inputs:**
@@ -1262,7 +1354,12 @@ HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932
 - **Call:**
 
 ```rust,ignore
-pub fn hip_valley_at_corner<T: Float>(rise: T, pitch_a: T, pitch_b: T, corner: T) -> Result<HipValley<T>, Error>
+pub fn hip_valley_at_corner<T: Float>(
+    rise: T,
+    pitch_a: T,
+    pitch_b: T,
+    corner: T,
+) -> Result<HipValley<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::roof`.
@@ -1285,7 +1382,12 @@ This function is in the module `ricemath_arch_geom::roof`.
 ```rust
 use ricemath_arch_geom::roof::hip_valley_at_corner;
 
-let hip = hip_valley_at_corner(6.0_f64, 0.5, 0.5, core::f64::consts::FRAC_PI_2).unwrap();
+let hip = hip_valley_at_corner(
+    6.0_f64,
+    0.5,
+    0.5,
+    core::f64::consts::FRAC_PI_2,
+).unwrap();
 println!("{hip:?}");
 ```
 
@@ -1304,7 +1406,10 @@ HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932
 - **Call:**
 
 ```rust,ignore
-pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error>
+pub fn roof_surface_area<T: Float>(
+    plan_area: T,
+    pitch: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1382,7 +1487,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn shadow_angles<T: Float>(altitude: T, azimuth: T, wall_azimuth: T) -> Result<ShadowAngles<T>, Error>
+pub fn shadow_angles<T: Float>(
+    altitude: T,
+    azimuth: T,
+    wall_azimuth: T,
+) -> Result<ShadowAngles<T>, Error>
 ```
 
 - **Inputs:**
@@ -1430,7 +1539,12 @@ ShadowAngles { horizontal: 0.3, vertical: 0.6214638863392152, facing: true }
 - **Call:**
 
 ```rust,ignore
-pub fn overhang_shade<T: Float>(projection: T, gap: T, height: T, vertical_angle: T) -> Result<T, Error>
+pub fn overhang_shade<T: Float>(
+    projection: T,
+    gap: T,
+    height: T,
+    vertical_angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1471,7 +1585,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn overhang_projection<T: Float>(gap: T, height: T, vertical_angle: T, fraction: T) -> Result<T, Error>
+pub fn overhang_projection<T: Float>(
+    gap: T,
+    height: T,
+    vertical_angle: T,
+    fraction: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1512,7 +1631,12 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn fin_shade<T: Float>(projection: T, gap: T, width: T, horizontal_angle: T) -> Result<T, Error>
+pub fn fin_shade<T: Float>(
+    projection: T,
+    gap: T,
+    width: T,
+    horizontal_angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1553,7 +1677,13 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn finite_overhang_shade<T: Float>(overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T) -> Result<T, Error>
+pub fn finite_overhang_shade<T: Float>(
+    overhang: &FiniteOverhang<T>,
+    width: T,
+    height: T,
+    vertical_angle: T,
+    horizontal_angle: T,
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::shade`.
@@ -1593,7 +1723,13 @@ let overhang = FiniteOverhang {
     left: 0.2,
     right: 0.2,
 };
-let shaded = finite_overhang_shade(&overhang, 1.2, 1.5, 0.9, 0.3).unwrap();
+let shaded = finite_overhang_shade(
+    &overhang,
+    1.2,
+    1.5,
+    0.9,
+    0.3,
+).unwrap();
 println!("{shaded:.4}");
 ```
 
@@ -1612,7 +1748,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
+pub fn arc_from_chord_rise<T: Float>(
+    chord: T,
+    rise: T,
+) -> Result<ArcSegment<T>, Error>
 ```
 
 - **Inputs:**
@@ -1662,7 +1801,10 @@ ArcSegment { radius: 5.0, angle: 1.8545904360032244, chord: 8.0, rise: 2.0, arc_
 - **Call:**
 
 ```rust,ignore
-pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
+pub fn arc_from_radius_angle<T: Float>(
+    radius: T,
+    angle: T,
+) -> Result<ArcSegment<T>, Error>
 ```
 
 - **Inputs:**
@@ -1682,7 +1824,10 @@ pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment
 ```rust
 use ricemath_arch_geom::arc_from_radius_angle;
 
-let arc = arc_from_radius_angle(5.0_f64, core::f64::consts::FRAC_PI_2).unwrap();
+let arc = arc_from_radius_angle(
+    5.0_f64,
+    core::f64::consts::FRAC_PI_2,
+).unwrap();
 println!("{arc:?}");
 ```
 
