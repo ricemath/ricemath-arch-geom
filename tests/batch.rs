@@ -85,7 +85,28 @@ fn all<T: Float>(bits: fn(T) -> u64) {
 
 #[test]
 fn scalar_bits_errors_and_lengths_f64_and_f32() {
+    #[cfg(not(feature = "simd"))]
     assert_eq!(ag::batch_kernel(), "scalar");
     all::<f64>(f64::to_bits);
     all::<f32>(|v| u64::from(v.to_bits()));
+}
+
+#[cfg(feature = "simd")]
+#[test]
+fn simd_kernel_has_scalar_bits_and_forced_scalar_passes() {
+    // Both kernels are compared with the scalar function inside `all`.
+    let want = if std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        "scalar"
+    };
+    ag::batch::force_scalar(false);
+    assert_eq!(ag::batch_kernel(), want);
+    all::<f64>(f64::to_bits);
+    all::<f32>(|v| u64::from(v.to_bits()));
+    ag::batch::force_scalar(true);
+    assert_eq!(ag::batch_kernel(), "scalar");
+    all::<f64>(f64::to_bits);
+    all::<f32>(|v| u64::from(v.to_bits()));
+    ag::batch::force_scalar(false);
 }
