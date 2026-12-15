@@ -70,6 +70,11 @@ is
          Valid : Boolean := False;
          Value : Natural := 0;
       end record;
+      procedure Check_Input
+        (E : in out Error; Name : String; V : Real;
+         Nonnegative : Boolean := False; Finite_Only : Boolean := False);
+      type Reals is array (Positive range <>) of Real;
+      function All_Finite (Values : Reals) return Boolean;
       function From_F64 (X : Long_Float) return Real
       is (Real (X));
       function From_U32 (X : Interfaces.Unsigned_32) return Real
@@ -143,6 +148,17 @@ is
 
    package Float_Helpers is new Generic_Floats (Float);
    package Long_Float_Helpers is new Generic_Floats (Long_Float);
+
+   generic
+      type Value_Type is private;
+   package Generic_Result is
+      type Result (Ok : Boolean := True) is record
+         case Ok is
+            when True => Value : Value_Type;
+            when False => Failure : Error := Not_Finite_Error;
+         end case;
+      end record;
+   end Generic_Result;
 
    generic
       type Real is digits <>;
