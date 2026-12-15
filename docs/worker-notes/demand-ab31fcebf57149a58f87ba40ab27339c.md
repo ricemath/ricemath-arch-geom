@@ -21,3 +21,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only. 
 The gate rerun uses a writable local cache. Waiting for the Ada rebuild; the only prior Ada failure was comment width and has been corrected.
 Focused AUnit passed: 12 tests, zero failures or errors, 0.668 seconds total. All 138 volume fixture rows and Rust property ports passed in Float and Long_Float.
 The writable-cache gate rerun passed staticcheck and golangci-lint (zero issues) and reached Go race tests. Ada fixture replay remains green.
+- 2026-12-15T10:22:56Z launcher: no commit for 61 s; 889 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
