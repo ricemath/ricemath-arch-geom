@@ -8,7 +8,12 @@ is
    function Check_Nonnegative (Name : String; V : Real) return Error;
 
    function Check_Finite (Name : String; V : Real) return Error is
-     (if F.Is_Finite (V) then No_Error else Invalid (Name, "must be finite"));
+   begin
+      if F.Is_Finite (V) then
+         return No_Error;
+      end if;
+      return Invalid (Name, "must be finite");
+   end Check_Finite;
 
    function Check_Positive (Name : String; V : Real) return Error is
       E : constant Error := Check_Finite (Name, V);
@@ -34,10 +39,15 @@ is
       end if;
    end Check_Nonnegative;
 
+   function Finite (V : Real) return T.Result;
+
    function Finite (V : Real) return T.Result is
-     (if F.Is_Finite (V)
-      then T.Success (V)
-      else T.Failed (Not_Finite_Error));
+   begin
+      if F.Is_Finite (V) then
+         return T.Success (V);
+      end if;
+      return T.Failed (Not_Finite_Error);
+   end Finite;
 
    function Pitch_Angle (Rise, Run : Real) return T.Result is
       E : Error := Check_Nonnegative ("rise", Rise);
