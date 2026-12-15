@@ -7,15 +7,13 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
    package Angles_Result_Type is new Generic_Result (T.Shadow_Angles);
    subtype Angles_Result is Angles_Result_Type.Result;
    --  Angles use radians; lengths share one unit; fractions are unitless.
-   --  All functions return Invalid_Input for the first bad argument,
-   --  or Not_Finite for a nonfinite result (also intermediate finite plate
-   --  values).
+   --  Invalid_Input names the first bad argument. Not_Finite means overflow,
+   --  including checked intermediate values in the finite plate function.
    function Shadow_Angles
      (Altitude, Azimuth, Wall_Azimuth : Real) return Angles_Result;
    --  horizontal=wrap(azimuth-wall);
    --  vertical=atan2(sin(alt),cos(alt)*cos(horizontal)).
-   --  Altitude in [-pi/2,pi/2]; azimuths in [-TAU,TAU]. Facing needs alt>0
-   --  and cos(h)>0.
+   --  Altitude in [-pi/2,pi/2]; azimuths in [-TAU,TAU]; facing: alt>0,cos(h)>0.
    function Overhang_Shade
      (Projection, Gap, Height, Vertical_Angle : Real) return T.Result;
    --  clamp((projection*tan(angle)-gap)/height,0,1). Projection,height>0;
@@ -31,9 +29,8 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
    function Finite_Overhang_Shade
      (Overhang                                        : T.Finite_Overhang;
       Width, Height, Vertical_Angle, Horizontal_Angle : Real) return T.Result;
-   --  Integrate the clipped linear shadow height by trapezoids; divide by
-   --  area.
+   --  Integrate clipped linear shadow height by trapezoids; divide by area.
    --  Plate depth,width,height>0; gap,left,right>=0; vertical in [0,pi/2),
-   --  abs(horizontal)<pi/2. Error order:
-   --  depth,width,height,gap,left,right,angles.
+   --  abs(horizontal)<pi/2. Error order: projection,width,height,gap,left,
+   --  right,vertical_angle,horizontal_angle.
 end Ricemath_Arch_Geom.Shade;
