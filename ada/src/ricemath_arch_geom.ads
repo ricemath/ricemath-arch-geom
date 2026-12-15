@@ -1,3 +1,5 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Unchecked_Conversion;
 with Interfaces;
 
 --  The error type and the version of the crate. The port of src/error.rs.
@@ -77,20 +79,42 @@ is
       is (if X > Y then X else Y);
       function Absolute (X : Real) return Real
       is (abs X);
-      function Sqrt (X : Real) return Real;
-      function Hypot (X, Y : Real) return Real;
-      function Sin (X : Real) return Real;
-      function Cos (X : Real) return Real;
-      function Tan (X : Real) return Real;
-      function Atan (X : Real) return Real;
-      function Atan2 (Y, X : Real) return Real;
-      function Floor (X : Real) return Real
-      is (Real'Floor (X));
-      function Ceil (X : Real) return Real
-      is (Real'Ceiling (X));
-      function To_Count (X : Real) return Count_Result;
-      function Nan return Real;
-      function Infinity return Real;
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      function Decode is new Ada.Unchecked_Conversion
+        (Interfaces.Unsigned_64, Long_Float);
+      function Nan return Real is
+        (Real (Decode (16#7FF8_0000_0000_0000#)));
+      function Infinity return Real is
+        (Real (Decode (16#7FF0_0000_0000_0000#)));
+      function Sqrt (X : Real) return Real is
+        (if X < 0.0 then Nan else Math.Sqrt (X));
+      function Sin (X : Real) return Real is
+        (if Is_Finite (X) then Math.Sin (X) else Nan);
+      function Cos (X : Real) return Real is
+        (if Is_Finite (X) then Math.Cos (X) else Nan);
+      function Tan (X : Real) return Real is
+        (if Is_Finite (X) then Math.Tan (X) else Nan);
+      function Atan (X : Real) return Real is
+        (if Is_Nan (X) then Nan else Math.Arctan (X));
+      function Atan2 (Y, X : Real) return Real is
+        (if Is_Nan (X) or else Is_Nan (Y) then Nan
+         elsif Y = 0.0 then
+           (if X < 0.0 or else Real'Copy_Sign (1.0, X) < 0.0
+            then Real'Copy_Sign (Pi, Y) else Y)
+         else Math.Arctan (Y, X));
+      function Hypot (X, Y : Real) return Real is
+        (if abs X = Infinity or else abs Y = Infinity then Infinity
+         elsif Is_Nan (X) or else Is_Nan (Y) then Nan
+         elsif X = 0.0 and then Y = 0.0 then 0.0
+         else Maximum (abs X, abs Y)
+           * Sqrt (1.0 + (Minimum (abs X, abs Y) / Maximum (abs X, abs Y))
+                        * (Minimum (abs X, abs Y) / Maximum (abs X, abs Y))));
+      function Floor (X : Real) return Real is (Real'Floor (X));
+      function Ceil (X : Real) return Real is (Real'Ceiling (X));
+      function To_Count (X : Real) return Count_Result is
+        (if X >= 0.0 and then X <= 16_777_216.0 and then Floor (X) = X
+         then (Valid => True, Value => Natural (X))
+         else (Valid => False, Value => 0));
    end Generic_Floats;
 
    package Float_Helpers is new Generic_Floats (Float);
