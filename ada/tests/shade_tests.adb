@@ -27,7 +27,7 @@ procedure Shade_Tests is
       elsif Name = "fin_shade" then
          V := S.Fin_Shade (A (0), A (1), A (2), A (3));
       else
-         V := S.Finite_Overhang_Shade ((A (0), A (3), A (4), A (5)),
+         V := S.Finite_Overhang_Shade (S.T.Finite_Overhang'(A (0), A (3), A (4), A (5)),
            A (1), A (2), A (6), A (7));
       end if;
       return (if V.Ok then (Output => [V.Value], others => <>)
