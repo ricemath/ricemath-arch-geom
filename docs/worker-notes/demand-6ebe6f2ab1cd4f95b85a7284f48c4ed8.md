@@ -21,3 +21,4 @@ All extended Ada tests pass in 0.16 s. The gate now fails at its git archive pip
 Diagnosed archive failure: the launcher git shim corrupts binary archive output, while /usr/bin/git produces a valid 52-member archive. The gate will select system git through a target-local symlink for read-only checks. Added hole order, area subtraction and shifted-centroid properties.
 The final property suite and the unchanged gate are running with writable caches and valid system-git archive output; no source files are changing during validation.
 The final property suite and the unchanged gate are running with writable caches and valid system-git archive output; no source files are changing during validation.
+The final property suite and the unchanged gate are running with writable caches and valid system-git archive output; no source files are changing during validation.
