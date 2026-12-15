@@ -13,3 +13,5 @@ Added the first excessive f64 count and spiral angle-underflow cases. The first 
 The library format check passed. The focused build rejected old array aggregate syntax in the new test; I changed it to Ada 2022 brackets and will rebuild and run AUnit.
 The full gate has passed its prerequisite, fixture, specification, formatting, Rust lint, and provenance checks so far. The expanded Ada tests are building. The stair spec now states that a step-sum overflow only fails its comparison flag.
 The implementation matches the Rust formulas on inspection, so no numerical algorithm change is needed. Validation continues with the expanded AUnit cases and the full gate.
+Rust standard tests and doctests passed in the gate. Ada AUnit runner compilation is still running; no additional edits are needed pending its result.
+The expanded Ada suite passed: 11 tests, no assertion failures or errors, both Float and Long_Float. The full gate is continuing through its remaining platform checks.
