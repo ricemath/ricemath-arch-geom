@@ -6,7 +6,9 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Arc_Tests;
 with Pitch_Tests;
+with Polygon_Tests;
 with Ricemath_Arch_Geom;
 
 procedure Run_Tests is
@@ -60,6 +62,24 @@ procedure Run_Tests is
       Double.Run;
    end Test_Pitch;
 
+   procedure Test_Arc (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Arc_Tests (Float);
+      package Double is new Arc_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Arc;
+
+   procedure Test_Polygon (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Polygon_Tests (Float);
+      package Double is new Polygon_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Polygon;
+
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -110,6 +130,8 @@ procedure Run_Tests is
    begin
       Register_Routine (T, Test_Fixtures'Unrestricted_Access, "Fixtures and float helpers");
       Register_Routine (T, Test_Pitch'Unrestricted_Access, "Pitch fixtures and Rust tests");
+      Register_Routine (T, Test_Arc'Unrestricted_Access, "Arc fixtures and Rust tests");
+      Register_Routine (T, Test_Polygon'Unrestricted_Access, "Polygon fixtures and Rust tests");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
