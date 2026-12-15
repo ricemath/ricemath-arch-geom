@@ -16,35 +16,25 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
    subtype Check_Result is Check_Result_Type.Result;
    package Curved_Result_Type is new Generic_Result (Curved_Slopes);
    subtype Curved_Result is Curved_Result_Type.Result;
-
    function Ramp_Layout
      (Total_Rise, Max_Slope, Max_Run_Rise, Landing : Real)
       return Layout_Result;
-   --  Formula: n=max(ceil(total_rise/max_run_rise),1), r=total_rise/n,
-   --  l=r/max_slope, slope=hypot(l,r), total=n*l+(n-1)*landing,
-   --  angle=atan(max_slope). Units: lengths in one unit, angle in radians.
-   --  Errors: Invalid_Input for positive finite total_rise, max_slope,
-   --  max_run_rise, then nonnegative finite landing, checked in that order;
-   --  max_run_rise for count > 2^24; Not_Finite for a nonfinite result.
-
+   --  n=max(ceil(total_rise/max_run_rise),1); r=total_rise/n; l=r/max_slope.
+   --  Lengths: r, l, hypot(l,r), n*l+(n-1)*landing; angle=atan(max_slope), radians.
+   --  Invalid_Input: positive finite inputs in order, except landing >= 0;
+   --  max_run_rise when n > 2^24. Not_Finite: result overflow.
    function Ramp_Check
      (Rise, Run, Max_Slope, Max_Run_Rise : Real) return Check_Result;
-   --  Formula: rise/run <= max_slope, rise <= max_run_rise.
-   --  Units: lengths in one unit; slopes and flags are unitless.
-   --  Errors: Invalid_Input for nonpositive or nonfinite rise, run,
-   --  max_slope, max_run_rise, checked in that order.
-
+   --  rise/run <= max_slope and rise <= max_run_rise; lengths in one unit.
+   --  Invalid_Input: nonpositive or nonfinite inputs, checked in order.
    function All_Ok (V : Check) return Boolean;
    --  Formula: slope_ok and rise_ok. Units: none. Errors: none.
-
    function Curved_Ramp_Slopes
      (Rise, Turn, Centre_Radius, Width : Real) return Curved_Result;
-   --  Formula: q=rise/turn; slopes=q/(radius-width/2), q/radius,
-   --  q/(radius+width/2); length=hypot(radius*turn,rise).
-   --  Units: lengths in one unit, turn in radians, slopes unitless.
-   --  Errors: Invalid_Input for positive finite rise, turn, centre_radius,
-   --  width in order, then width >= 2*centre_radius; Not_Finite on overflow.
-
+   --  q=rise/turn; slopes=q/(radius +/- width/2), q/radius, unitless;
+   --  length=hypot(radius*turn,rise). Lengths share units; turn is radians.
+   --  Invalid_Input: nonpositive/nonfinite inputs in order, then width >=
+   --  2*centre_radius. Not_Finite: overflow.
    function Resultant_Slope (Running, Cross : Real) return T.Result;
    --  Formula: hypot(running,cross). Units: slopes are unitless.
    --  Errors: Invalid_Input for nonfinite running, then cross;
