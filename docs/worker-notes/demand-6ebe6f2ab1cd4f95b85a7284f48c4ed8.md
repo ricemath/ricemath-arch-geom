@@ -14,3 +14,4 @@ One build reached binding after a test file changed, so GNAT correctly requested
 The gate passed ARM64 batch tests and moved to no_std tests. The final focused build is compiling both generic precisions with the new holes replay.
 Validation is still running: focused Ada compilation and the full project gate; no inputs changed during the build.
 Extended AUnit replay found the empty-outer-ring fixture: the parser had not recorded its zero-length ring. Fixed that case. The full gate stopped on a read-only staticcheck cache, so it will run with caches under target/.
+Revalidation continues with workspace caches; the focused Ada replay includes the empty outer ring and both IEEE precisions.
