@@ -1,0 +1,15 @@
+[
+{
+  "name": "Ricemath_Arch_Geom.Invalid.E",
+  "location": "ricemath_arch_geom.adb:7:7",
+  "Size": 1120,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Image.S",
+  "location": "ricemath_arch_geom.adb:35:7",
+  "Size": "??",
+  "Alignment": 1
+}
+]

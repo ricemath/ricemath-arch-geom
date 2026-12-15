@@ -1,0 +1,17 @@
+20261215002905
+-c
+-x
+ada
+-gnatA
+-gnat2022
+-gnatwa
+-gnatwe
+-gnata
+-gnatVa
+-gnatVF
+-gnaty
+-ffp-contract=off
+-O1
+-gnatc
+-gnates=/home/kevin/.cache/skybuild-keeper-runs/run-127686-0e3624078e6d4ef1820a59830adb9bd3/demand-6e71f66ffd854797be40e81acf2766aa-20261214-182109/work/ada/obj/gnatprove/4b9afcf3.tmp
+-gnatis

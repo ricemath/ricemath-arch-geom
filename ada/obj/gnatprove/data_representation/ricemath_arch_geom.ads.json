@@ -1,0 +1,970 @@
+[
+{
+  "name": "Ricemath_Arch_Geom.Version",
+  "location": "ricemath_arch_geom.ads:8:4",
+  "Size": 40,
+  "Alignment": 8
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Status_Kind",
+  "location": "ricemath_arch_geom.ads:12:9",
+  "Object_Size": 8,
+  "Value_Size": 2,
+  "Alignment": 1
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Error",
+  "location": "ricemath_arch_geom.ads:15:9",
+  "Object_Size": 1120,
+  "Value_Size": "??",
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Kind",
+      "discriminant": 1,
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ],
+  "variant" : [
+    {
+      "present": "??",
+      "record": [
+      ]
+    },
+    {
+      "present": 1,
+      "record": [
+        {
+          "name": "Name_Last",
+          "Position":  4,
+          "First_Bit": 0,
+          "Size": 32
+        },
+        {
+          "name": "Reason_Last",
+          "Position":  8,
+          "First_Bit": 0,
+          "Size": 32
+        },
+        {
+          "name": "Name_Text",
+          "Position": 12,
+          "First_Bit": 0,
+          "Size": 512
+        },
+        {
+          "name": "Reason_Text",
+          "Position": 76,
+          "First_Bit": 0,
+          "Size": 512
+        }
+      ]
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.No_Error",
+  "location": "ricemath_arch_geom.ads:28:4",
+  "Size": 32,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Not_Finite_Error",
+  "location": "ricemath_arch_geom.ads:29:4",
+  "Size": 32,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Batch_Error",
+  "location": "ricemath_arch_geom.ads:37:9",
+  "Size": 608,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Name_Last",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Name_Text",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 512
+    },
+    {
+      "name": "Expected",
+      "Position": 68,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Actual",
+      "Position": 72,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Real",
+  "location": "ricemath_arch_geom.ads:50:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 32,
+  "Alignment": 4
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Result",
+  "location": "ricemath_arch_geom.ads:53:12 [ricemath_arch_geom.ads:151:4]",
+  "Object_Size": 1152,
+  "Value_Size": "??",
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Ok",
+      "discriminant": 1,
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ],
+  "variant" : [
+    {
+      "present": "??",
+      "record": [
+        {
+          "name": "Value",
+          "Position": 4,
+          "First_Bit": 0,
+          "Size": 32
+        }
+      ]
+    },
+    {
+      "present": 1,
+      "record": [
+        {
+          "name": "Failure",
+          "Position": 4,
+          "First_Bit": 0,
+          "Size": 1120
+        }
+      ]
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Shadow_Angles",
+  "location": "ricemath_arch_geom.ads:63:12 [ricemath_arch_geom.ads:151:4]",
+  "Object_Size": 96,
+  "Value_Size": 72,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Horizontal",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Vertical",
+      "Position": 4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Facing",
+      "Position": 8,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Finite_Overhang",
+  "location": "ricemath_arch_geom.ads:69:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Projection",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Gap",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Left",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Right",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Polygon_Props",
+  "location": "ricemath_arch_geom.ads:76:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 160,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Area",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Signed_Area",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Perimeter",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Cx",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Cy",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Arc_Segment",
+  "location": "ricemath_arch_geom.ads:84:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Radius",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Angle",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Chord",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Rise",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Stair_Layout",
+  "location": "ricemath_arch_geom.ads:91:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Risers",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Riser",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Treads",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Total_Run",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Stair_Limits",
+  "location": "ricemath_arch_geom.ads:98:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Riser_Min",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Riser_Max",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Tread_Min",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Tread_Max",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Stair_Check",
+  "location": "ricemath_arch_geom.ads:105:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 24,
+  "Alignment": 1,
+  "record": [
+    {
+      "name": "Riser_Ok",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Tread_Ok",
+      "Position": 1,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Step_Sum_Ok",
+      "Position": 2,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Spiral_Stair_Layout",
+  "location": "ricemath_arch_geom.ads:111:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Risers",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Riser",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Treads",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Tread_Angle",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Hip_Valley",
+  "location": "ricemath_arch_geom.ads:118:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Plan_Length",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Length",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Pitch",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Plan_Angle",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Ramp_Layout",
+  "location": "ricemath_arch_geom.ads:125:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Runs",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Run_Rise",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Run_Length",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Slope_Length",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Ramp_Check",
+  "location": "ricemath_arch_geom.ads:132:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 16,
+  "Alignment": 1,
+  "record": [
+    {
+      "name": "Slope_Ok",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Rise_Ok",
+      "Position": 1,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Float_Types.Curved_Ramp_Slopes",
+  "location": "ricemath_arch_geom.ads:137:12 [ricemath_arch_geom.ads:151:4]",
+  "Size": 128,
+  "Alignment": 4,
+  "record": [
+    {
+      "name": "Inner",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Centre",
+      "Position":  4,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Outer",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Centre_Length",
+      "Position": 12,
+      "First_Bit": 0,
+      "Size": 32
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Real",
+  "location": "ricemath_arch_geom.ads:50:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 64,
+  "Alignment": 8
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Result",
+  "location": "ricemath_arch_geom.ads:53:12 [ricemath_arch_geom.ads:152:4]",
+  "Object_Size": 1216,
+  "Value_Size": "??",
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Ok",
+      "discriminant": 1,
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ],
+  "variant" : [
+    {
+      "present": "??",
+      "record": [
+        {
+          "name": "Value",
+          "Position": 8,
+          "First_Bit": 0,
+          "Size": 64
+        }
+      ]
+    },
+    {
+      "present": 1,
+      "record": [
+        {
+          "name": "Failure",
+          "Position": 8,
+          "First_Bit": 0,
+          "Size": 1120
+        }
+      ]
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Shadow_Angles",
+  "location": "ricemath_arch_geom.ads:63:12 [ricemath_arch_geom.ads:152:4]",
+  "Object_Size": 192,
+  "Value_Size": 136,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Horizontal",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Vertical",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Facing",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Finite_Overhang",
+  "location": "ricemath_arch_geom.ads:69:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Projection",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Gap",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Left",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Right",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Polygon_Props",
+  "location": "ricemath_arch_geom.ads:76:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 320,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Area",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Signed_Area",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Perimeter",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Cx",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Cy",
+      "Position": 32,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Arc_Segment",
+  "location": "ricemath_arch_geom.ads:84:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Radius",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Angle",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Chord",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Rise",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Stair_Layout",
+  "location": "ricemath_arch_geom.ads:91:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Risers",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Riser",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Treads",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Total_Run",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Stair_Limits",
+  "location": "ricemath_arch_geom.ads:98:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Riser_Min",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Riser_Max",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Tread_Min",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Tread_Max",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Stair_Check",
+  "location": "ricemath_arch_geom.ads:105:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 24,
+  "Alignment": 1,
+  "record": [
+    {
+      "name": "Riser_Ok",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Tread_Ok",
+      "Position": 1,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Step_Sum_Ok",
+      "Position": 2,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Spiral_Stair_Layout",
+  "location": "ricemath_arch_geom.ads:111:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Risers",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Riser",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Treads",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Tread_Angle",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Hip_Valley",
+  "location": "ricemath_arch_geom.ads:118:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Plan_Length",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Length",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Pitch",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Plan_Angle",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Ramp_Layout",
+  "location": "ricemath_arch_geom.ads:125:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Runs",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 32
+    },
+    {
+      "name": "Run_Rise",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Run_Length",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Slope_Length",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Ramp_Check",
+  "location": "ricemath_arch_geom.ads:132:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 16,
+  "Alignment": 1,
+  "record": [
+    {
+      "name": "Slope_Ok",
+      "Position": 0,
+      "First_Bit": 0,
+      "Size": 8
+    },
+    {
+      "name": "Rise_Ok",
+      "Position": 1,
+      "First_Bit": 0,
+      "Size": 8
+    }
+  ]
+}
+,
+{
+  "name": "Ricemath_Arch_Geom.Long_Float_Types.Curved_Ramp_Slopes",
+  "location": "ricemath_arch_geom.ads:137:12 [ricemath_arch_geom.ads:152:4]",
+  "Size": 256,
+  "Alignment": 8,
+  "record": [
+    {
+      "name": "Inner",
+      "Position":  0,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Centre",
+      "Position":  8,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Outer",
+      "Position": 16,
+      "First_Bit": 0,
+      "Size": 64
+    },
+    {
+      "name": "Centre_Length",
+      "Position": 24,
+      "First_Bit": 0,
+      "Size": 64
+    }
+  ]
+}
+]

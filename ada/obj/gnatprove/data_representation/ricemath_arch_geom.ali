@@ -1,0 +1,88 @@
+V "GNAT Lib v16"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -gnatR2js
+A -gnatws
+A -gnatx
+A -gnatis
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_arch_geom%b	ricemath_arch_geom.adb	9af47721 NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_arch_geom%s	ricemath_arch_geom.ads	4339cf2c NE OO PU PK
+
+D ada.ads		20261202175043 76789da1 ada%s
+D a-assert.ads		20261202175043 ba465f5c ada.assertions%s
+D a-unccon.ads		20261202175043 0e9b276f ada.unchecked_conversion%s
+D ricemath_arch_geom.ads  20261215002213 4339cf2c ricemath_arch_geom%s
+D ricemath_arch_geom.adb  20261215002213 d9cdb80d ricemath_arch_geom%b
+D system.ads		20261202175044 e2b7c99d system%s
+D s-assert.ads		20261202175043 9c4520c7 system.assertions%s
+D s-exctab.ads		20261202175043 91bef6ef system.exception_table%s
+D s-imagei.ads		20261202175043 11a376a2 system.image_i%s
+D s-imgint.ads		20261202175043 86836590 system.img_int%s
+D s-parame.ads		20261202175043 a1aeab5c system.parameters%s
+D s-secsta.ads		20261202175043 578279f5 system.secondary_stack%s
+D s-stalib.ads		20261202175043 1c9580f6 system.standard_library%s
+D s-stoele.ads		20261202175043 ccded4e8 system.storage_elements%s
+G a e
+G c Z s s [errorIP ricemath_arch_geom 15 9 none]
+G c Z s b [invalid ricemath_arch_geom 31 13 none]
+G c Z s b [message ricemath_arch_geom 34 13 none]
+G c Z s b [image ricemath_arch_geom 44 13 none]
+G c Z s b [batch_message ricemath_arch_geom 46 13 none]
+G c Z s s [success ricemath_arch_geom__float_types 144 16 151_4]
+G c Z s s [failed ricemath_arch_geom__float_types 146 16 151_4]
+G c Z s s [resultIP ricemath_arch_geom__float_types 53 12 151_4]
+G c Z s s [shadow_anglesIP ricemath_arch_geom__float_types 63 12 151_4]
+G c Z s s [finite_overhangIP ricemath_arch_geom__float_types 69 12 151_4]
+G c Z s s [polygon_propsIP ricemath_arch_geom__float_types 76 12 151_4]
+G c Z s s [arc_segmentIP ricemath_arch_geom__float_types 84 12 151_4]
+G c Z s s [stair_layoutIP ricemath_arch_geom__float_types 91 12 151_4]
+G c Z s s [stair_limitsIP ricemath_arch_geom__float_types 98 12 151_4]
+G c Z s s [stair_checkIP ricemath_arch_geom__float_types 105 12 151_4]
+G c Z s s [spiral_stair_layoutIP ricemath_arch_geom__float_types 111 12 151_4]
+G c Z s s [hip_valleyIP ricemath_arch_geom__float_types 118 12 151_4]
+G c Z s s [ramp_layoutIP ricemath_arch_geom__float_types 125 12 151_4]
+G c Z s s [ramp_checkIP ricemath_arch_geom__float_types 132 12 151_4]
+G c Z s s [curved_ramp_slopesIP ricemath_arch_geom__float_types 137 12 151_4]
+G c Z s s [success ricemath_arch_geom__long_float_types 144 16 152_4]
+G c Z s s [failed ricemath_arch_geom__long_float_types 146 16 152_4]
+G c Z s s [resultIP ricemath_arch_geom__long_float_types 53 12 152_4]
+G c Z s s [shadow_anglesIP ricemath_arch_geom__long_float_types 63 12 152_4]
+G c Z s s [finite_overhangIP ricemath_arch_geom__long_float_types 69 12 152_4]
+G c Z s s [polygon_propsIP ricemath_arch_geom__long_float_types 76 12 152_4]
+G c Z s s [arc_segmentIP ricemath_arch_geom__long_float_types 84 12 152_4]
+G c Z s s [stair_layoutIP ricemath_arch_geom__long_float_types 91 12 152_4]
+G c Z s s [stair_limitsIP ricemath_arch_geom__long_float_types 98 12 152_4]
+G c Z s s [stair_checkIP ricemath_arch_geom__long_float_types 105 12 152_4]
+G c Z s s [spiral_stair_layoutIP ricemath_arch_geom__long_float_types 111 12 152_4]
+G c Z s s [hip_valleyIP ricemath_arch_geom__long_float_types 118 12 152_4]
+G c Z s s [ramp_layoutIP ricemath_arch_geom__long_float_types 125 12 152_4]
+G c Z s s [ramp_checkIP ricemath_arch_geom__long_float_types 132 12 152_4]
+G c Z s s [curved_ramp_slopesIP ricemath_arch_geom__long_float_types 137 12 152_4]
+G c Z s s [batch_errorIP ricemath_arch_geom 37 9 none]
+

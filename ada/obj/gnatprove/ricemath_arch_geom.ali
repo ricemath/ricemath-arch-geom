@@ -1,0 +1,197 @@
+V "GNAT Lib v16"
+A -x
+A ada
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -O1
+A -gnatc
+A -gnatis
+P GP
+
+RN
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_ELABORATION_CODE
+
+U ricemath_arch_geom%b	ricemath_arch_geom.adb	9af47721 OO PK
+
+U ricemath_arch_geom%s	ricemath_arch_geom.ads	4339cf2c OO PU PK
+
+D ricemath_arch_geom.ads  20261215002213 4339cf2c ricemath_arch_geom%s
+D ricemath_arch_geom.adb  20261215002213 d9cdb80d ricemath_arch_geom%b
+D system.ads		20261202175044 e2b7c99d system%s
+G a Z
+X 1 ricemath_arch_geom.ads
+4K9*Ricemath_Arch_Geom 154l5 154e23 2|1b14 50l5 50t23
+8a4*Version{string}
+10N4*Max_Text 21r46 22r46 23r40 24r40 32r31 32r66 38r38 39r32
+12E9*Status_Kind 12e55 15r23
+12n25*Ok{12E9} 15r38 17r15 28r50 2|19r15
+12n29*Invalid_Input{12E9} 20r15 2|7r18 25r15
+12n44*Not_Finite{12E9} 17r20 29r50 2|22r15
+15R9*Error 15d16 26e14 28r32 29r32 31r61 34r26 59r26 146r28 2|6r61 7r11 16r26
+15e16*Kind{12E9} 16r12 28m42 29m42 2|18r14
+21i13*Name_Last{integer} 2|9m9 28r37
+22i13*Reason_Last{integer} 2|10m9 30r39
+23a13*Name_Text{string} 2|11m9 28r19
+24a13*Reason_Text{string} 2|12m9 30r19
+28r4*No_Error{15R9}
+29r4*Not_Finite_Error{15R9} 59r35
+31V13*Invalid{15R9} 31>22 31>37 2|6b13 14l8 14t15
+31a22 Name{string} 32r16 2|6b22 9r22 11r25 11r41
+31a37 Reason{string} 32r49 2|6b37 10r24 12r27 12r45
+34V13*Message{string} 34>22 2|16b13 32l8 32t15
+34r22 E{15R9} 2|16b22 18r12 28r17 28r35 30r17 30r37
+37R9*Batch_Error 42e14 46r32 2|40r32
+38i7*Name_Last{integer} 2|43r29
+39a7*Name_Text{string} 2|43r11
+40i7*Expected{natural} 2|47r20
+41i7*Actual{natural} 2|45r20
+44V13*Image{string} 44>20 2|34b13 38l8 38t13 45s11 47s11
+44i20 N{natural} 2|34b20 35r45
+46V13*Batch_Message{string} 46>28 2|40b13 48l8 48t21
+46r28 E{37R9} 2|40b28 43r9 43r27 45r18 47r18
+50F12 Real 56r24 64r23 65r23 70r23 71r23 72r23 73r23 77r24 78r24 79r24 80r24
+. 81r24 85r19 86r19 87r19 88r19 93r22 95r22 99r22 100r22 101r22 102r22 113r24
+. 115r24 119r24 120r24 121r24 122r24 127r25 128r25 129r25 138r26 139r26 140r26
+. 141r26 144r29 56r24[151] 64r23[151] 65r23[151] 70r23[151] 71r23[151] 72r23[151]
+. 73r23[151] 77r24[151] 78r24[151] 79r24[151] 80r24[151] 81r24[151] 85r19[151]
+. 86r19[151] 87r19[151] 88r19[151] 93r22[151] 95r22[151] 99r22[151] 100r22[151]
+. 101r22[151] 102r22[151] 113r24[151] 115r24[151] 119r24[151] 120r24[151]
+. 121r24[151] 122r24[151] 127r25[151] 128r25[151] 129r25[151] 138r26[151]
+. 139r26[151] 140r26[151] 141r26[151] 144r29[151] 56r24[152] 64r23[152] 65r23[152]
+. 70r23[152] 71r23[152] 72r23[152] 73r23[152] 77r24[152] 78r24[152] 79r24[152]
+. 80r24[152] 81r24[152] 85r19[152] 86r19[152] 87r19[152] 88r19[152] 93r22[152]
+. 95r22[152] 99r22[152] 100r22[152] 101r22[152] 102r22[152] 113r24[152] 115r24[152]
+. 119r24[152] 120r24[152] 121r24[152] 122r24[152] 127r25[152] 128r25[152]
+. 129r25[152] 138r26[152] 139r26[152] 140r26[152] 141r26[152] 144r29[152]
+51k12*Generic_Types 50z12 149l8 149e21 151r31 152r36
+53R12*Result 53d20 61e17 144r42 146r42 53d20[151] 61e17[151] 144r42[151]
+. 146r42[151] 53d20[152] 61e17[152] 144r42[152] 146r42[152]
+53b20 Ok{boolean} 54r15 145m11 147m11 54r15[151] 145m11[151] 147m11[151]
+. 54r15[152] 145m11[152] 147m11[152]
+56*16 Value{50F12} 145m23 145m23[151] 145m23[152]
+59r16 Failure{15R9} 147m24 147m24[151] 147m24[152]
+63R12*Shadow_Angles 67e17 67e17[151] 67e17[152]
+64*10 Horizontal{50F12}
+65*10 Vertical{50F12}
+66b10 Facing{boolean}
+69R12*Finite_Overhang 74e17 74e17[151] 74e17[152]
+70*10 Projection{50F12}
+71*10 Gap{50F12}
+72*10 Left{50F12}
+73*10 Right{50F12}
+76R12*Polygon_Props 82e17 82e17[151] 82e17[152]
+77*10 Area{50F12}
+78*10 Signed_Area{50F12}
+79*10 Perimeter{50F12}
+80*10 Cx{50F12}
+81*10 Cy{50F12}
+84R12*Arc_Segment 89e17 89e17[151] 89e17[152]
+85*10 Radius{50F12}
+86*10 Angle{50F12}
+87*10 Chord{50F12}
+88*10 Rise{50F12}
+91R12*Stair_Layout 96e17 96e17[151] 96e17[152]
+92i10 Risers{natural}
+93*10 Riser{50F12}
+94i10 Treads{natural}
+95*10 Total_Run{50F12}
+98R12*Stair_Limits 103e17 103e17[151] 103e17[152]
+99*10 Riser_Min{50F12}
+100*10 Riser_Max{50F12}
+101*10 Tread_Min{50F12}
+102*10 Tread_Max{50F12}
+105R12*Stair_Check 109e17 109e17[151] 109e17[152]
+106b10 Riser_Ok{boolean}
+107b10 Tread_Ok{boolean}
+108b10 Step_Sum_Ok{boolean}
+111R12*Spiral_Stair_Layout 116e17 116e17[151] 116e17[152]
+112i10 Risers{natural}
+113*10 Riser{50F12}
+114i10 Treads{natural}
+115*10 Tread_Angle{50F12}
+118R12*Hip_Valley 123e17 123e17[151] 123e17[152]
+119*10 Plan_Length{50F12}
+120*10 Length{50F12}
+121*10 Pitch{50F12}
+122*10 Plan_Angle{50F12}
+125R12*Ramp_Layout 130e17 130e17[151] 130e17[152]
+126i10 Runs{natural}
+127*10 Run_Rise{50F12}
+128*10 Run_Length{50F12}
+129*10 Slope_Length{50F12}
+132R12*Ramp_Check 135e17 135e17[151] 135e17[152]
+133b10 Slope_Ok{boolean}
+134b10 Rise_Ok{boolean}
+137R12*Curved_Ramp_Slopes 142e17 142e17[151] 142e17[152]
+138*10 Inner{50F12}
+139*10 Centre{50F12}
+140*10 Outer{50F12}
+141*10 Centre_Length{50F12}
+144V16*Success{53R12} 144b16 144>25 144>25[151] 144>25[152]
+144*25 V{50F12} 145r32 145r32[151] 145r32[152]
+146V16*Failed{53R12} 146b16 146>24 146>24[151] 146>24[152]
+146r24 E{15R9} 147r35 147r35[151] 147r35[152]
+151K12*Float_Types[51]
+152K12*Long_Float_Types[51]
+X 2 ricemath_arch_geom.adb
+7r7 E{1|15R9} 9m7 10m7 11m7 12m7 13r14
+35a7 S{string} 37r14 37r17 37r32
+
+QQ SPARKVERSION FSF 16.2.0
+GG EK_DIRECT_CALLS ricemath_arch_geom__invalid 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__invalid 0
+GG EK_GLOBALS ricemath_arch_geom__invalid local FALSE E_FUNCTION FALSE ORIGIN_FLOW 1 ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE TRUE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__message 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__message 0
+GG EK_GLOBALS ricemath_arch_geom__message local FALSE E_FUNCTION FALSE ORIGIN_FLOW 1 ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE TRUE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__image 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__image 0
+GG EK_GLOBALS ricemath_arch_geom__image local FALSE E_FUNCTION FALSE ORIGIN_FLOW 1 ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE TRUE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__batch_message 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__batch_message 0
+GG EK_GLOBALS ricemath_arch_geom__batch_message local FALSE E_FUNCTION FALSE ORIGIN_FLOW 1 ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE TRUE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__float_types__success 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__float_types__success 0
+GG EK_GLOBALS ricemath_arch_geom__float_types__success local FALSE E_FUNCTION FALSE ORIGIN_FLOW 2 ricemath_arch_geom__float_types ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__float_types__failed 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__float_types__failed 0
+GG EK_GLOBALS ricemath_arch_geom__float_types__failed local FALSE E_FUNCTION FALSE ORIGIN_FLOW 2 ricemath_arch_geom__float_types ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__float_types 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__float_types 0
+GG EK_GLOBALS ricemath_arch_geom__float_types local FALSE E_PACKAGE TRUE ORIGIN_FLOW 1 ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 initializes 0 refined_initializes 0 calls_proof 0 calls 0 calls_conditional 0 local_packages 0 local_var 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__long_float_types__success 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__long_float_types__success 0
+GG EK_GLOBALS ricemath_arch_geom__long_float_types__success local FALSE E_FUNCTION FALSE ORIGIN_FLOW 2 ricemath_arch_geom__long_float_types ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__long_float_types__failed 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__long_float_types__failed 0
+GG EK_GLOBALS ricemath_arch_geom__long_float_types__failed local FALSE E_FUNCTION FALSE ORIGIN_FLOW 2 ricemath_arch_geom__long_float_types ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 calls_proof 0 calls 0 calls_conditional 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom__long_float_types 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom__long_float_types 0
+GG EK_GLOBALS ricemath_arch_geom__long_float_types local FALSE E_PACKAGE TRUE ORIGIN_FLOW 1 ricemath_arch_geom proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 initializes 0 refined_initializes 0 calls_proof 0 calls 0 calls_conditional 0 local_packages 0 local_var 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_DIRECT_CALLS ricemath_arch_geom 0
+GG EK_PROOF_DEPENDENCIES ricemath_arch_geom 0
+GG EK_GLOBALS ricemath_arch_geom local FALSE E_PACKAGE TRUE ORIGIN_FLOW 0 proper_proof_in 0 proper_input 0 proper_output 0 refined_proof_in 0 refined_input 0 refined_output 0 initializes 0 refined_initializes 0 calls_proof 0 calls 0 calls_conditional 0 local_packages 0 local_var 0 TRUE FALSE FALSE FALSE FALSE FALSE ENTRY_CALLS 0 SUSPENDS_ON 0 UNSYNCH_ACCESSES 0
+GG EK_FLOW_SCOPE ricemath_arch_geom__long_float_types__success FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom__long_float_types VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__invalid FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom TRUE FALSE FALSE FALSE FALSE __standard
+GG EK_FLOW_SCOPE ricemath_arch_geom__float_types__success FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom__float_types VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__long_float_types__failed FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom__long_float_types VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__image FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__float_types__failed FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom__float_types VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__batch_message FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__message FALSE FALSE FALSE FALSE TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__long_float_types TRUE FALSE FALSE TRUE ricemath_arch_geom__generic_types TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__generic_types TRUE FALSE FALSE FALSE TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_FLOW_SCOPE ricemath_arch_geom__float_types TRUE FALSE FALSE TRUE ricemath_arch_geom__generic_types TRUE ricemath_arch_geom VISIBLE_PART
+GG EK_END_MARKER
