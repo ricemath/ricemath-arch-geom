@@ -17,3 +17,4 @@ Extended AUnit replay found the empty-outer-ring fixture: the parser had not rec
 Revalidation continues with workspace caches; the focused Ada replay includes the empty outer ring and both IEEE precisions.
 Revalidation continues with workspace caches; the focused Ada replay includes the empty outer ring and both IEEE precisions.
 Revalidation continues with workspace caches; the focused Ada replay includes the empty outer ring and both IEEE precisions.
+All extended Ada tests pass in 0.16 s. The gate now fails at its git archive pipe for the isolated Go-module check; I am checking whether archive output is restricted in this checkout.
