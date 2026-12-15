@@ -105,7 +105,7 @@ begin
    Rows ("fixtures/cases", "overhang_shade", 12, 5);
    Rows ("fixtures/cases", "overhang_projection", 9, 4);
    Rows ("fixtures/cases", "fin_shade", 10, 4);
-   Rows ("data/finite_overhang", "finite_overhang_shade", 32, 9);
+   Rows ("data/finite_overhang", "finite_overhang_shade", 40, 10);
    --  Given each public function, when exercised, then its Rust properties hold.
    Properties;
    Errors;

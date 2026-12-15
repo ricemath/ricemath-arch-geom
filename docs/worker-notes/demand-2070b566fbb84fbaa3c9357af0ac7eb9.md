@@ -4,3 +4,4 @@ Write failing Ada tests before the implementation and preserve Rust checks and o
 Run focused Ada validation and the configured full gate; keep changes within the row limit.
 Read the existing helpers and replay harness; shade also contains finite_overhang_shade, so include it and its Rust tests.
 The new AUnit registration failed to compile because the shade package was absent, as expected. Implemented all five functions with shared range checks and the existing result types; next compile and replay.
+Compiled the port after qualifying the finite-plate aggregate. Corrected the asserted finite fixture counts from the files (40 rows, 10 errors per type); formatting and replay are next.
