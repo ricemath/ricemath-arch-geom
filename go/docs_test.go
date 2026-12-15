@@ -110,9 +110,9 @@ func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readDocFile(t, "README.md")
 	pos := 0
 	for _, h := range []string{
-		"# archgeom\n", "[![Go Reference](https://pkg.go.dev/badge/ricemath.com/arch-geom.svg)](https://pkg.go.dev/ricemath.com/arch-geom)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"# archgeom, for Go\n", "**Languages:**",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Number types\n", "\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
 	} {
 		i := strings.Index(readme[pos:], h)
 		if i < 0 {
@@ -156,11 +156,12 @@ func TestReadmeHoldsTheFirstExample(t *testing.T) {
 }
 
 func TestDocLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	link := regexp.MustCompile(`\[[^\[\]\n]*\]\(([^)]*)\)`)
+	inline := regexp.MustCompile("`[^`]*`")
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readDocFile(t, name), -1) {
+		for _, m := range link.FindAllStringSubmatch(inline.ReplaceAllString(readDocFile(t, name), ""), -1) {
 			target := m[1]
-			if strings.HasPrefix(target, "https://") {
+			if strings.HasPrefix(target, "https://") || strings.HasPrefix(target, "#") {
 				continue
 			}
 			if _, err := os.Stat(filepath.Clean(target)); err != nil {
@@ -172,7 +173,7 @@ func TestDocLinks(t *testing.T) {
 
 func TestChangelogTopVersion(t *testing.T) {
 	m := regexp.MustCompile(`(?m)^## \[([^\]]+)\]`).FindStringSubmatch(readDocFile(t, "CHANGELOG.md"))
-	if m == nil || m[1] != Version {
+	if len(m) < 2 || m[1] != Version {
 		t.Fatalf("top version of CHANGELOG.md is %v, want %s", m, Version)
 	}
 	if !strings.Contains(readDocFile(t, "CHANGELOG.md"), "go/v"+Version) {
@@ -180,6 +181,8 @@ func TestChangelogTopVersion(t *testing.T) {
 	}
 }
 
+// The user page shows a local replacement until the module is released.
+// Other module files must keep their published module path.
 func TestNoReplaceLine(t *testing.T) {
 	module := "ricemath.com/arch-geom"
 	old := "github.com/ricemath/" + "ricemath-arch-geom-rust/go"
@@ -189,7 +192,7 @@ func TestNoReplaceLine(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, e := range entries {
-		if e.IsDir() || e.Name() == "docs_test.go" {
+		if e.IsDir() || e.Name() == "docs_test.go" || e.Name() == "README.md" {
 			continue
 		}
 		text := readDocFile(t, e.Name())

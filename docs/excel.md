@@ -1,68 +1,989 @@
-# Excel add-in
+# ARCHGEOM, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
 
-| Part | Status |
-|---|---|
-| 1 to 3: custom functions, `functions.json`, manifest, runtime page and build | done |
-| 4: this document and the example | done |
+This library is a set of calculations for computer programs that work with building shapes.
+It works out lengths, areas and volumes from numbers that you give.
+Builders, designers and people who write calculation tools can use it.
+For example, you can find the length of a sloping roof beam from its horizontal reach and roof steepness.
+You can also find how much a roof shade covers a window.
+You choose the units and the limits for each check.
 
-Nothing is published: no AppSource listing and no npm package. The XLL chain (a native add-in over the C library) follows in later rows.
+You use the library in Excel cells as `=ARCHGEOM.<FUNCTION>(...)`. Excel has two add-ins that give the same functions. See [Which add-in to choose](#which-add-in-to-choose).
+
+## Install
+
+- **Office add-in** (Excel on the web, Mac and Windows): build it from a checkout and sideload it. The steps are in [Build and sideload](#build-and-sideload). It needs Node and a local HTTPS server.
+- **XLL add-in** (64-bit Excel for Windows only): build one file, `ricemath_archgeom.xll`, and add it in Excel. See [the XLL page](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel-xll.md).
+- Neither add-in is in a store or a package registry. Build from a checkout of the repository.
+- There is no import line. After the add-in loads, type the formula in a cell.
+
+### Which add-in to choose
+
+- Choose the Office add-in if you use Excel on the web or on a Mac, or if you want an add-in that Office loads from a web address.
+- Choose the XLL for Windows desktop Excel when you want no web server.
+- Load only one of them in Excel. Both use the same names.
+
+## Quick start
+
+Type this formula in a cell. It gets a result:
+
+```excel
+=ARCHGEOM.RAFTER_LENGTH(12, 0.5)
+```
+
+```text
+13.416407865
+```
+
+This formula shows an error. The run is zero, so the cell shows `#NUM!`:
+
+```excel
+=ARCHGEOM.PITCH_ANGLE(1, 0)
+```
+
+```text
+#NUM! invalid input run: must be finite and greater than 0
+```
 
 ## Functions
 
-The add-in has one custom function for each function of the core crate. The namespace is `ARCHGEOM`, so a cell calls `=ARCHGEOM.<ID>(...)`. Excel uses double precision only: the add-in calls the `f64` interface of the WebAssembly wrapper. A function with several results returns one row (a spilled array); `POLYGON_PROPS` and the other functions that read points take a range with one vertex per row.
+The cell formulas use these names. Angles are in radians. Lengths use one unit that you choose; areas and volumes use its square and cube. Pitch and slope are rise divided by run. The add-in checks no limit of a building code; a check function compares with the limits that you give. A function with several results fills one row of cells (a spill). A function that reads points takes a range with one point (x, y) in each row, or an array constant such as `{0,0;4,0;4,3}`. Excel uses double precision only.
+The batch functions are in the Rust library only.
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
-Angles are in radians. Lengths are in the unit of the caller, areas in the square of it and volumes in the cube of it. The add-in checks no limit of a building code: a check function compares with the limits that the caller gives.
+Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite.
 
-| Excel name | Arguments (units and ranges) | What it returns | Rust function |
-|---|---|---|---|
-| `ARCHGEOM.PITCH_ANGLE` | `rise`: The rise, not negative, in the unit of the run.<br>`run`: The horizontal run, greater than 0, in the unit of the rise. | The angle of a slope from its rise and run. | `pitch_angle` |
-| `ARCHGEOM.PITCH_FROM_ANGLE` | `angle`: The slope angle in radians, in [0, pi/2). | The pitch (rise / run) of a slope at an angle. | `pitch_from_angle` |
-| `ARCHGEOM.SLOPE_FACTOR` | `pitch`: The pitch (rise / run), not negative, a ratio without unit. | The slope factor sqrt(1 + pitch^2): the length along the slope per unit of run. | `slope_factor` |
-| `ARCHGEOM.RAFTER_LENGTH` | `run`: The horizontal run, greater than 0, in a length unit.<br>`pitch`: The pitch (rise / run), not negative, a ratio without unit. | The length of a common rafter over a horizontal run. | `rafter_length` |
-| `ARCHGEOM.ARC_FROM_CHORD_RISE` | `chord`: Positive finite chord length.<br>`rise`: Positive finite rise length. | Circular arc from chord and rise. | `arc_from_chord_rise` |
-| `ARCHGEOM.ARC_FROM_RADIUS_ANGLE` | `radius`: Positive finite radius length.<br>`angle`: Finite angle in (0, 2*pi) radians. | Circular arc from radius and angle. | `arc_from_radius_angle` |
-| `ARCHGEOM.POLYGON_PROPS` | `vertices`: Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units. | Area, perimeter and centroid of a simple polygon. | `polygon_props` |
-| `ARCHGEOM.POLYGON_VOLUME_UNDER_PLANE` | `vertices`: Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units.<br>`z0`: Finite plane intercept length.<br>`gx`: Finite x gradient ratio.<br>`gy`: Finite y gradient ratio. | Volume under a plane over a polygon. | `polygon_volume_under_plane` |
-| `ARCHGEOM.CURVED_RAMP_SLOPES` | `rise`: Positive finite rise length.<br>`turn`: Positive finite turn in radians.<br>`centre_radius`: Positive finite centre radius length.<br>`width`: Positive finite width length, less than twice centre_radius. | Slopes of a curved ramp and its centreline length. | `curved_ramp_slopes` |
-| `ARCHGEOM.RESULTANT_SLOPE` | `running`: Finite running slope ratio.<br>`cross`: Finite cross slope ratio. | Resultant of perpendicular running and cross slopes. | `resultant_slope` |
-| `ARCHGEOM.RAMP_LAYOUT` | `total_rise`: Positive finite total rise length.<br>`max_slope`: Positive finite rise/run limit.<br>`max_run_rise`: Positive finite rise limit length; count at most 2^24.<br>`landing`: Finite nonnegative landing length. | Equal ramp runs with landings between them. | `ramp_layout` |
-| `ARCHGEOM.RAMP_CHECK` | `rise`: Positive finite rise length.<br>`run`: Positive finite horizontal run length.<br>`max_slope`: Positive finite rise/run limit.<br>`max_run_rise`: Positive finite rise limit length. | Compare a ramp with caller limits. | `ramp_check` |
-| `ARCHGEOM.HIP_VALLEY` | `rise`: Positive finite rise length.<br>`pitch_a`: Positive finite rise/run ratio.<br>`pitch_b`: Positive finite rise/run ratio. | Hip or valley at a right corner. | `hip_valley` |
-| `ARCHGEOM.HIP_VALLEY_AT_CORNER` | `rise`: Positive finite rise length.<br>`pitch_a`: Positive finite rise/run ratio.<br>`pitch_b`: Positive finite rise/run ratio.<br>`corner`: Finite interior angle in (0, pi) radians. | Hip or valley at an interior corner. | `hip_valley_at_corner` |
-| `ARCHGEOM.ROOF_SURFACE_AREA` | `plan_area`: Positive finite plan area in squared units.<br>`pitch`: Finite nonnegative rise/run ratio. | Sloped surface area from plan area. | `roof_surface_area` |
-| `ARCHGEOM.GABLE_END_AREA` | `span`: Positive finite span length.<br>`pitch`: Finite nonnegative rise/run ratio. | Triangular area of a symmetric gable end. | `gable_end_area` |
-| `ARCHGEOM.SHADOW_ANGLES` | `altitude`: Finite altitude in [-pi/2, pi/2] radians.<br>`azimuth`: Finite azimuth in [-2*pi, 2*pi] radians.<br>`wall_azimuth`: Finite outward normal azimuth in [-2*pi, 2*pi] radians. | Sun angles relative to the wall outward normal. | `shadow_angles` |
-| `ARCHGEOM.OVERHANG_SHADE` | `projection`: Positive finite projection length.<br>`gap`: Finite nonnegative gap length.<br>`height`: Positive finite height length.<br>`vertical_angle`: Finite profile angle in [0, pi/2) radians. | Window height fraction shaded by an infinite overhang. | `overhang_shade` |
-| `ARCHGEOM.OVERHANG_PROJECTION` | `gap`: Finite nonnegative gap length.<br>`height`: Positive finite height length.<br>`vertical_angle`: Finite profile angle in (0, pi/2) radians.<br>`fraction`: Finite unitless fraction in [0, 1]. | Projection needed for a shaded height fraction. | `overhang_projection` |
-| `ARCHGEOM.FIN_SHADE` | `projection`: Positive finite projection length.<br>`gap`: Finite nonnegative gap length.<br>`width`: Positive finite width length.<br>`horizontal_angle`: Finite angle in (-pi/2, pi/2) radians. | Window width fraction shaded by an infinite fin. | `fin_shade` |
-| `ARCHGEOM.STAIR_LAYOUT` | `total_rise`: Positive finite total rise length.<br>`max_riser`: Positive finite riser limit length; count at most 2^24.<br>`tread`: Positive finite tread length. | Straight flight with equal risers. | `stair_layout` |
-| `ARCHGEOM.SPIRAL_STAIR_LAYOUT` | `total_rise`: Positive finite total rise length.<br>`max_riser`: Positive finite riser limit length; count at most 2^24.<br>`turn`: Positive finite turn in radians.<br>`walkline_radius`: Positive finite walkline radius length. | Spiral flight with equal risers and walkline treads. | `spiral_stair_layout` |
-| `ARCHGEOM.PRISMOIDAL_VOLUME` | `a1`: Finite nonnegative end area in squared units.<br>`am`: Finite nonnegative middle area in squared units.<br>`a2`: Finite nonnegative end area in squared units.<br>`length`: Positive finite length. | Volume from end and middle cross sections. | `prismoidal_volume` |
-| `ARCHGEOM.AVERAGE_END_AREA_VOLUME` | `a1`: Finite nonnegative end area in squared units.<br>`a2`: Finite nonnegative end area in squared units.<br>`length`: Positive finite length. | Volume from average end area. | `average_end_area_volume` |
-| `ARCHGEOM.FRUSTUM_VOLUME` | `a1`: Finite nonnegative end area in squared units.<br>`a2`: Finite nonnegative end area in squared units.<br>`height`: Positive finite height length. | Volume between similar parallel end sections. | `frustum_volume` |
-| `ARCHGEOM.CONE_FRUSTUM_VOLUME` | `r1`: Finite nonnegative radius length.<br>`r2`: Finite nonnegative radius length.<br>`height`: Positive finite height length. | Volume between circular end sections. | `cone_frustum_volume` |
-| `ARCHGEOM.SPHERICAL_CAP_VOLUME` | `radius`: Positive finite radius length.<br>`height`: Finite cap height in [0, 2*radius], in length units. | Volume of a spherical cap. | `spherical_cap_volume` |
-| `ARCHGEOM.STAIR_CHECK` | `riser`: Positive finite riser length.<br>`tread`: Positive finite tread length.<br>`limits`: Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max. | Compare stair dimensions with caller limits. | `stair_check` |
-| `ARCHGEOM.POLYGON_WITH_HOLES_PROPS` | `outer`: Finite coordinate pairs in length units, one vertex per row; at least three, nonzero area.<br>`holes`: One hole per row of flat x,y pairs; each has at least three finite vertices and nonzero area; net area positive. | Polygon properties with disjoint holes; containment is not checked. | `polygon_with_holes_props` |
-| `ARCHGEOM.FINITE_OVERHANG_SHADE` | `overhang`: Four finite lengths: projection > 0, gap >= 0, left >= 0, right >= 0; row by row.<br>`width`: Positive finite window width length.<br>`height`: Positive finite window height length.<br>`vertical_angle`: Finite profile angle in [0, pi/2) radians.<br>`horizontal_angle`: Finite angle in (-pi/2, pi/2) radians. | Window area fraction shaded by a finite horizontal overhang. | `finite_overhang_shade` |
-| `ARCHGEOM.GRID_VOLUME` | `heights`: Finite heights in length units, row by row; at least two rows and columns.<br>`columns`: Finite whole column count in [2, 4294967295]; divides the height count.<br>`dx`: Positive finite spacing along rows, in length units.<br>`dy`: Positive finite spacing between rows, in length units.<br>`datum`: Finite datum height in length units. | Signed volume between a bilinear grid and a level datum. | `grid_volume` |
-| `ARCHGEOM.TRUNCATED_PRISM_VOLUME` | `vertices`: Three finite x,y coordinate pairs in length units; nonzero triangle area.<br>`heights`: Three finite vertex heights in length units, row by row. | Signed volume under a triangle with vertex heights. | `truncated_prism_volume` |
+- [`ARC_FROM_CHORD_RISE`](#arc_from_chord_rise)
+- [`ARC_FROM_RADIUS_ANGLE`](#arc_from_radius_angle)
+- [`AVERAGE_END_AREA_VOLUME`](#average_end_area_volume)
+- [`CONE_FRUSTUM_VOLUME`](#cone_frustum_volume)
+- [`CURVED_RAMP_SLOPES`](#curved_ramp_slopes)
+- [`FIN_SHADE`](#fin_shade)
+- [`FINITE_OVERHANG_SHADE`](#finite_overhang_shade)
+- [`FRUSTUM_VOLUME`](#frustum_volume)
+- [`GABLE_END_AREA`](#gable_end_area)
+- [`GRID_VOLUME`](#grid_volume)
+- [`HIP_VALLEY`](#hip_valley)
+- [`HIP_VALLEY_AT_CORNER`](#hip_valley_at_corner)
+- [`OVERHANG_PROJECTION`](#overhang_projection)
+- [`OVERHANG_SHADE`](#overhang_shade)
+- [`PITCH_ANGLE`](#pitch_angle)
+- [`PITCH_FROM_ANGLE`](#pitch_from_angle)
+- [`POLYGON_PROPS`](#polygon_props)
+- [`POLYGON_VOLUME_UNDER_PLANE`](#polygon_volume_under_plane)
+- [`POLYGON_WITH_HOLES_PROPS`](#polygon_with_holes_props)
+- [`PRISMOIDAL_VOLUME`](#prismoidal_volume)
+- [`RAFTER_LENGTH`](#rafter_length)
+- [`RAMP_CHECK`](#ramp_check)
+- [`RAMP_LAYOUT`](#ramp_layout)
+- [`RESULTANT_SLOPE`](#resultant_slope)
+- [`ROOF_SURFACE_AREA`](#roof_surface_area)
+- [`SHADOW_ANGLES`](#shadow_angles)
+- [`SLOPE_FACTOR`](#slope_factor)
+- [`SPHERICAL_CAP_VOLUME`](#spherical_cap_volume)
+- [`SPIRAL_STAIR_LAYOUT`](#spiral_stair_layout)
+- [`STAIR_CHECK`](#stair_check)
+- [`STAIR_LAYOUT`](#stair_layout)
+- [`TRUNCATED_PRISM_VOLUME`](#truncated_prism_volume)
+
+### `ARC_FROM_CHORD_RISE`
+
+**In plain words:** Finds the circle size and curved length of an arch from its width and rise. Use it when you can measure the straight distance between the ends and the greatest height above that line.
+
+- **Call:** `=ARCHGEOM.ARC_FROM_CHORD_RISE(chord, rise)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `chord` | number | L | Positive finite chord length | Positive finite chord length |
+  | `rise` | number | L | Positive finite rise length | Positive finite rise length |
+
+- **Result:** `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²). The result is one row that spills into 6 cells, in this order: `radius`, `angle`, `chord`, `rise`, `arc_length`, `area`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or positive, or a result is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
+
+**Example:**
+
+```excel
+=ARCHGEOM.ARC_FROM_CHORD_RISE(10, 2)
+```
+
+```text
+7.25 | 1.52202550845 | 10 | 2 | 11.0346849363 | 13.7507328939
+```
+
+### `ARC_FROM_RADIUS_ANGLE`
+
+**In plain words:** Finds the size of a circular arc when you know its circle radius and angle. Use it to find the curved length or the area between the arc and its straight chord.
+
+- **Call:** `=ARCHGEOM.ARC_FROM_RADIUS_ANGLE(radius, angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | number | L | Positive finite radius length | Positive finite radius length |
+  | `angle` | number | radians | Finite angle in (0 | Finite angle in (0, 2*pi) radians |
+
+- **Result:** `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²). The result is one row that spills into 6 cells, in this order: `radius`, `angle`, `chord`, `rise`, `arc_length`, `area`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or is outside its range, or a result is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
+
+**Example:**
+
+```excel
+=ARCHGEOM.ARC_FROM_RADIUS_ANGLE(5, 1.5707963268)
+```
+
+```text
+5 | 1.5707963268 | 7.07106781188 | 1.46446609408 | 7.853981634 | 7.134954085
+```
+
+### `AVERAGE_END_AREA_VOLUME`
+
+**In plain words:** Estimates volume from the areas at two ends. Use it when you have end measurements but no middle measurement.
+
+- **Call:** `=ARCHGEOM.AVERAGE_END_AREA_VOLUME(a1, a2, length)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a1` | number | see the limits | Finite nonnegative end area in squared units | Finite nonnegative end area in squared units |
+  | `a2` | number | see the limits | Finite nonnegative end area in squared units | Finite nonnegative end area in squared units |
+  | `length` | number | L | Positive finite length | Positive finite length |
+
+- **Result:** Volume (L³), exact when cross-section area changes at a constant rate along the length. One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Multiplies the mean of the end areas by the length.
+
+**Example:**
+
+```excel
+=ARCHGEOM.AVERAGE_END_AREA_VOLUME(2, 4, 6)
+```
+
+```text
+18
+```
+
+### `CONE_FRUSTUM_VOLUME`
+
+**In plain words:** Finds the volume of a cone with its tip cut off. Use it for a solid with two circular parallel ends. One end may be a point.
+
+- **Call:** `=ARCHGEOM.CONE_FRUSTUM_VOLUME(r1, r2, height)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r1` | number | see the limits | Finite nonnegative radius length | Finite nonnegative radius length |
+  | `r2` | number | see the limits | Finite nonnegative radius length | Finite nonnegative radius length |
+  | `height` | number | L | Positive finite height length | Positive finite height length |
+
+- **Result:** Volume (L³). One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses the circular cone-frustum formula.
+
+**Example:**
+
+```excel
+=ARCHGEOM.CONE_FRUSTUM_VOLUME(2, 1, 3)
+```
+
+```text
+21.9911485751
+```
+
+### `CURVED_RAMP_SLOPES`
+
+**In plain words:** Tells you how steep a curved ramp is at its inner edge, centre and outer edge. Use it because the shorter inner path is steeper than the outer path.
+
+- **Call:** `=ARCHGEOM.CURVED_RAMP_SLOPES(rise, turn, centre_radius, width)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rise` | number | L | Positive finite rise length | Positive finite rise length |
+  | `turn` | number | radians | Positive finite turn in radians | Positive finite turn in radians |
+  | `centre_radius` | number | L | Positive finite centre radius length | Positive finite centre radius length |
+  | `width` | number | L | Positive finite width length | Positive finite width length, less than twice centre_radius |
+
+- **Result:** `CurvedRampSlopes`: `inner`, `centre` and `outer` slopes (ratios, no unit), and sloping `centre_length` (L). The result is one row that spills into 4 cells, in this order: `inner`, `centre`, `outer`, `centre_length`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or is outside its range, or a result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Divides rise by each horizontal arc length and finds the sloping centre length.
+
+**Example:**
+
+```excel
+=ARCHGEOM.CURVED_RAMP_SLOPES(3, 1.5707963268, 10, 4)
+```
+
+```text
+0.238732414637 | 0.19098593171 | 0.159154943091 | 15.9918763761
+```
+
+### `FIN_SHADE`
+
+**In plain words:** Finds the part of a window's width shaded by a side fin. Use it for a fin on the sun side that is tall enough for its top and bottom ends to have no effect.
+
+- **Call:** `=ARCHGEOM.FIN_SHADE(projection, gap, width, horizontal_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `projection` | number | L | Positive finite projection length | Positive finite projection length |
+  | `gap` | number | L | Finite nonnegative gap length | Finite nonnegative gap length |
+  | `width` | number | L | Positive finite width length | Positive finite width length |
+  | `horizontal_angle` | number | radians | Finite angle in (-pi/2 | Finite angle in (-pi/2, pi/2) radians |
+
+- **Result:** Shaded width fraction, from 0 through 1, with no unit. One number in the cell.
+- **Errors:** An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Projects the fin shadow across the wall and limits the covered width to the window.
+
+**Example:**
+
+```excel
+=ARCHGEOM.FIN_SHADE(1, 0.5, 3, 0.5235987756)
+```
+
+```text
+0.025783423064
+```
+
+### `FINITE_OVERHANG_SHADE`
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with a limited width. Use it when sunlight can pass around either end of the overhang.
+
+- **Call:** `=ARCHGEOM.FINITE_OVERHANG_SHADE(overhang, width, height, vertical_angle, horizontal_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `overhang` | range (cells or array constant) | `FiniteOverhang` | Four finite lengths: projection > 0 | Four finite lengths: projection > 0, gap >= 0, left >= 0, right >= 0; row by row |
+  | `width` | number | see the limits | Positive finite window width length | Positive finite window width length |
+  | `height` | number | see the limits | Positive finite window height length | Positive finite window height length |
+  | `vertical_angle` | number | radians | Finite profile angle in [0 | Finite profile angle in [0, pi/2) radians |
+  | `horizontal_angle` | number | radians | Finite angle in (-pi/2 | Finite angle in (-pi/2, pi/2) radians |
+
+- **Result:** Shaded window area fraction, from 0 through 1, with no unit. One number in the cell.
+- **Errors:** An input or overhang field is not finite or is outside its range, or a checked calculation is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Integrates the clipped shadow height across the window width.
+
+**Example:**
+
+```excel
+=ARCHGEOM.FINITE_OVERHANG_SHADE({2,0.5,1,1}, 4, 4, 0.7853981634, 0.2617993878)
+```
+
+```text
+0.375000000003
+```
+
+### `FRUSTUM_VOLUME`
+
+**In plain words:** Finds the volume of a pyramid with its tip cut off. Use it when the two parallel ends have the same shape at different sizes. One end may be a point.
+
+- **Call:** `=ARCHGEOM.FRUSTUM_VOLUME(a1, a2, height)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a1` | number | see the limits | Finite nonnegative end area in squared units | Finite nonnegative end area in squared units |
+  | `a2` | number | see the limits | Finite nonnegative end area in squared units | Finite nonnegative end area in squared units |
+  | `height` | number | L | Positive finite height length | Positive finite height length |
+
+- **Result:** Volume (L³). One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses the pyramid-frustum formula with the geometric mean of the end areas.
+
+**Example:**
+
+```excel
+=ARCHGEOM.FRUSTUM_VOLUME(4, 9, 3)
+```
+
+```text
+19
+```
+
+### `GABLE_END_AREA`
+
+**In plain words:** Finds the triangular wall area below a roof with two equal slopes. Use it when you know the full roof width and steepness.
+
+- **Call:** `=ARCHGEOM.GABLE_END_AREA(span, pitch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `span` | number | L | Positive finite span length | Positive finite span length |
+  | `pitch` | number | ratio, no unit | Finite nonnegative rise/run ratio | Finite nonnegative rise/run ratio |
+
+- **Result:** Gable triangle area (L²). One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the area is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses the triangle area with the rise implied by half the span.
+
+**Example:**
+
+```excel
+=ARCHGEOM.GABLE_END_AREA(24, 0.5)
+```
+
+```text
+72
+```
+
+### `GRID_VOLUME`
+
+**In plain words:** Finds the volume above or below a chosen height from a grid of measured heights. Use it when site measurements are spaced equally in rows and columns. Heights below the chosen height subtract from the volume.
+
+- **Call:** `=ARCHGEOM.GRID_VOLUME(heights, columns, dx, dy, datum)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `heights` | range (cells or array constant) | L | Finite heights in length units | Finite heights in length units, row by row; at least two rows and columns |
+  | `columns` | number | count | Finite whole column count in [2 | Finite whole column count in [2, 4294967295]; divides the height count |
+  | `dx` | number | see the limits | Positive finite spacing along rows | Positive finite spacing along rows, in length units |
+  | `dy` | number | see the limits | Positive finite spacing between rows | Positive finite spacing between rows, in length units |
+  | `datum` | number | L | Finite datum height in length units | Finite datum height in length units |
+
+- **Result:** Signed volume (L³). One number in the cell.
+- **Errors:** Heights or datum are not finite, the grid shape is invalid, spacing is not finite or positive, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Adds each cell area times the mean of its four corner heights above the datum.
+
+**Example:**
+
+```excel
+=ARCHGEOM.GRID_VOLUME({1,2,3;2,3,4}, 3, 2, 2, 1)
+```
+
+```text
+12
+```
+
+### `HIP_VALLEY`
+
+**In plain words:** Finds the length and direction of a roof join above a right-angle corner. Use it for a hip or valley where two roof slopes meet.
+
+- **Call:** `=ARCHGEOM.HIP_VALLEY(rise, pitch_a, pitch_b)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rise` | number | L | Positive finite rise length | Positive finite rise length |
+  | `pitch_a` | number | see the limits | Positive finite rise/run ratio | Positive finite rise/run ratio |
+  | `pitch_b` | number | see the limits | Positive finite rise/run ratio | Positive finite rise/run ratio |
+
+- **Result:** `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians). The result is one row that spills into 5 cells, in this order: `plan_length`, `length`, `pitch`, `plan_angle`, `dihedral`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or positive, or a result is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Finds the intersection of two roof planes above a right-angle plan corner.
+
+**Example:**
+
+```excel
+=ARCHGEOM.HIP_VALLEY(5, 0.5, 0.75)
+```
+
+```text
+12.0185042515 | 13.0170827932 | 0.416025147169 | 0.982793723247 | 0.773397011099
+```
+
+### `HIP_VALLEY_AT_CORNER`
+
+**In plain words:** Finds a roof join above a corner that need not be a right angle. Use it for a hip or valley above an angled building corner.
+
+- **Call:** `=ARCHGEOM.HIP_VALLEY_AT_CORNER(rise, pitch_a, pitch_b, corner)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rise` | number | L | Positive finite rise length | Positive finite rise length |
+  | `pitch_a` | number | see the limits | Positive finite rise/run ratio | Positive finite rise/run ratio |
+  | `pitch_b` | number | see the limits | Positive finite rise/run ratio | Positive finite rise/run ratio |
+  | `corner` | number | radians | Finite interior angle in (0 | Finite interior angle in (0, pi) radians |
+
+- **Result:** `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians). The result is one row that spills into 5 cells, in this order: `plan_length`, `length`, `pitch`, `plan_angle`, `dihedral`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or is outside its range, or a checked calculation is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Solves the roof-plane intersection at the supplied corner angle.
+
+**Example:**
+
+```excel
+=ARCHGEOM.HIP_VALLEY_AT_CORNER(5, 0.5, 0.75, 1.0471975512)
+```
+
+```text
+16.7774098561 | 17.5066125073 | 0.29801978034 | 0.638559696101 | 0.950375422311
+```
+
+### `OVERHANG_PROJECTION`
+
+**In plain words:** Finds how far an overhang must reach to shade a chosen part of a window. Use it when you have a shade target for a given sun direction.
+
+- **Call:** `=ARCHGEOM.OVERHANG_PROJECTION(gap, height, vertical_angle, fraction)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `gap` | number | L | Finite nonnegative gap length | Finite nonnegative gap length |
+  | `height` | number | L | Positive finite height length | Positive finite height length |
+  | `vertical_angle` | number | radians | Finite profile angle in (0 | Finite profile angle in (0, pi/2) radians |
+  | `fraction` | number | no unit | Finite unitless fraction in [0 | Finite unitless fraction in [0, 1] |
+
+- **Result:** Required projection (L) for an overhang whose side ends do not affect shade. One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the projection is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Divides the required shadow drop by the tangent of the vertical shadow angle.
+
+**Example:**
+
+```excel
+=ARCHGEOM.OVERHANG_PROJECTION(0.5, 4, 0.7853981634, 0.5)
+```
+
+```text
+2.49999999999
+```
+
+### `OVERHANG_SHADE`
+
+**In plain words:** Finds the part of a window's height shaded by an overhang. Use it when the overhang extends far enough on both sides that its ends do not affect the shade.
+
+- **Call:** `=ARCHGEOM.OVERHANG_SHADE(projection, gap, height, vertical_angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `projection` | number | L | Positive finite projection length | Positive finite projection length |
+  | `gap` | number | L | Finite nonnegative gap length | Finite nonnegative gap length |
+  | `height` | number | L | Positive finite height length | Positive finite height length |
+  | `vertical_angle` | number | radians | Finite profile angle in [0 | Finite profile angle in [0, pi/2) radians |
+
+- **Result:** Shaded height fraction, from 0 through 1, with no unit. One number in the cell.
+- **Errors:** An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Projects the overhang shadow down the wall and limits the covered height to the window.
+
+**Example:**
+
+```excel
+=ARCHGEOM.OVERHANG_SHADE(2, 0.5, 4, 0.7853981634)
+```
+
+```text
+0.375000000003
+```
+
+### `PITCH_ANGLE`
+
+**In plain words:** Tells you how steep a roof is as an angle. Use it when you know the height gained over a horizontal distance.
+
+- **Call:** `=ARCHGEOM.PITCH_ANGLE(rise, run)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rise` | number | L | The rise | The rise, not negative, in the unit of the run |
+  | `run` | number | L | The horizontal run | The horizontal run, greater than 0, in the unit of the rise |
+
+- **Result:** Slope angle in radians. One number in the cell.
+- **Errors:** An input is not finite or is outside its range. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses the two-input inverse tangent of rise and run.
+
+**Example:**
+
+```excel
+=ARCHGEOM.PITCH_ANGLE(6, 12)
+```
+
+```text
+0.463647609001
+```
+
+### `PITCH_FROM_ANGLE`
+
+**In plain words:** Converts a roof angle to the height gained for each unit of horizontal distance. Use it when another tool gives you an angle.
+
+- **Call:** `=ARCHGEOM.PITCH_FROM_ANGLE(angle)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `angle` | number | radians | The slope angle in radians | The slope angle in radians, in [0, pi/2) |
+
+- **Result:** Pitch as a ratio with no unit. One number in the cell.
+- **Errors:** The angle is not finite or is outside its range, or the result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Takes the tangent of the angle.
+
+**Example:**
+
+```excel
+=ARCHGEOM.PITCH_FROM_ANGLE(0.5)
+```
+
+```text
+0.546302489844
+```
+
+### `POLYGON_PROPS`
+
+**In plain words:** Finds the area, edge length and balance point of a flat shape with straight sides. Use it for a floor outline or a site boundary.
+
+- **Call:** `=ARCHGEOM.POLYGON_PROPS(vertices)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | pairs of x and y coordinates, L | Finite coordinate pairs | Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units |
+
+- **Result:** `PolygonProps`: positive `area` and `signed_area` (L²), `perimeter` (L), and centroid coordinates `cx`, `cy` (L). Counterclockwise order gives positive signed area. The result is one row that spills into 5 cells, in this order: `area`, `signed_area`, `perimeter`, `cx`, `cy`. Flags show TRUE or FALSE.
+- **Errors:** There are fewer than three points, a coordinate is not finite, the calculated area is zero, or a result is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Adds edge contributions relative to the first vertex using the shoelace method.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_PROPS({0,0;4,0;4,3;0,3})
+```
+
+```text
+12 | 12 | 14 | 2 | 1.5
+```
+
+### `POLYGON_VOLUME_UNDER_PLANE`
+
+**In plain words:** Finds how much space lies between a flat base shape and a sloping surface. Use it for a height that changes steadily across a site. Parts below zero height subtract from the volume.
+
+- **Call:** `=ARCHGEOM.POLYGON_VOLUME_UNDER_PLANE(vertices, z0, gx, gy)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | coordinate pairs, L | Finite coordinate pairs | Finite coordinate pairs, one vertex per row, at least three and nonzero area; length units |
+  | `z0` | number | L | Finite plane intercept length | Finite plane intercept length |
+  | `gx` | number | see the limits | Finite x gradient ratio | Finite x gradient ratio |
+  | `gy` | number | see the limits | Finite y gradient ratio | Finite y gradient ratio |
+
+- **Result:** Signed volume (L³). One number in the cell.
+- **Errors:** The boundary has fewer than three points, nonfinite coordinates or zero calculated area, another input is not finite, or the volume is not finite. Crossings are not checked. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Multiplies the polygon area by the plane height at its centroid.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_VOLUME_UNDER_PLANE({0,0;4,0;4,3;0,3}, 2, 0.1, 0)
+```
+
+```text
+26.4
+```
+
+### `POLYGON_WITH_HOLES_PROPS`
+
+**In plain words:** Finds the usable area and balance point of a flat shape with openings. Use it for a floor with spaces to leave out. The edge length includes the edges of the openings.
+
+- **Call:** `=ARCHGEOM.POLYGON_WITH_HOLES_PROPS(outer, holes)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `outer` | range (cells or array constant) | coordinate pairs, L | Finite coordinate pairs in length units | Finite coordinate pairs in length units, one vertex per row; at least three, nonzero area |
+  | `holes` | range (cells or array constant) | list of boundaries, coordinate pairs, L | One hole per row of flat x | One hole per row of flat x,y pairs; each has at least three finite vertices and nonzero area; net area positive |
+
+- **Result:** `PolygonProps`: net area and signed area (L²), total boundary perimeter (L), and net centroid coordinates (L). Signed area follows the outer boundary direction. The result is one row that spills into 5 cells, in this order: `area`, `signed_area`, `perimeter`, `cx`, `cy`. Flags show TRUE or FALSE.
+- **Errors:** A boundary has too few points, a coordinate is not finite, a boundary has zero area, the net area is not positive, or a checked calculation is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Subtracts hole areas and their area-weighted centre positions from the outer shape.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_WITH_HOLES_PROPS({0,0;10,0;10,10;0,10}, {2,2,4,2,4,4,2,4})
+```
+
+```text
+96 | 96 | 48 | 5.08333333333 | 5.08333333333
+```
+
+### `PRISMOIDAL_VOLUME`
+
+**In plain words:** Finds a solid's volume from slices at its two ends and middle. Use it when the middle size helps describe a changing shape.
+
+- **Call:** `=ARCHGEOM.PRISMOIDAL_VOLUME(a1, am, a2, length)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `a1` | number | see the limits | Finite nonnegative end area in squared units | Finite nonnegative end area in squared units |
+  | `am` | number | see the limits | Finite nonnegative middle area in squared units | Finite nonnegative middle area in squared units |
+  | `a2` | number | see the limits | Finite nonnegative end area in squared units | Finite nonnegative end area in squared units |
+  | `length` | number | L | Positive finite length | Positive finite length |
+
+- **Result:** Volume (L³), exact for a prismoid. One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses the prismoidal weighted average of the end and middle areas.
+
+**Example:**
+
+```excel
+=ARCHGEOM.PRISMOIDAL_VOLUME(2, 3, 4, 6)
+```
+
+```text
+18
+```
+
+### `RAFTER_LENGTH`
+
+**In plain words:** Tells you how long a rafter must be when you know its horizontal reach and the roof steepness. Add any overhang to the reach first. Make your own allowance for the ridge board.
+
+- **Call:** `=ARCHGEOM.RAFTER_LENGTH(run, pitch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `run` | number | L | The horizontal run | The horizontal run, greater than 0, in a length unit |
+  | `pitch` | number | ratio, no unit | The pitch (rise / run) | The pitch (rise / run), not negative, a ratio without unit |
+
+- **Result:** Length along the rafter (L). One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the length overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Multiplies the run by the slope factor.
+
+**Example:**
+
+```excel
+=ARCHGEOM.RAFTER_LENGTH(12, 0.5)
+```
+
+```text
+13.416407865
+```
+
+### `RAMP_CHECK`
+
+**In plain words:** Checks a ramp run against the slope and height limits you supply. Use it to see which limit a proposed run meets.
+
+- **Call:** `=ARCHGEOM.RAMP_CHECK(rise, run, max_slope, max_run_rise)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rise` | number | L | Positive finite rise length | Positive finite rise length |
+  | `run` | number | L | Positive finite horizontal run length | Positive finite horizontal run length |
+  | `max_slope` | number | ratio, no unit | Positive finite rise/run limit | Positive finite rise/run limit |
+  | `max_run_rise` | number | L | Positive finite rise limit length | Positive finite rise limit length |
+
+- **Result:** `RampCheck` with `slope_ok` and `rise_ok` flags. A value on a limit passes. The result is one row that spills into 2 cells, in this order: `slope_ok`, `rise_ok`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or positive. A failed comparison returns a false flag, not an error. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Compares rise divided by run and rise with the supplied upper limits.
+
+**Example:**
+
+```excel
+=ARCHGEOM.RAMP_CHECK(10, 150, 0.0833, 30)
+```
+
+```text
+TRUE | TRUE
+```
+
+### `RAMP_LAYOUT`
+
+**In plain words:** Splits a ramp into equal sloping runs with level landings between them. Use it to find how much horizontal space the ramp needs.
+
+- **Call:** `=ARCHGEOM.RAMP_LAYOUT(total_rise, max_slope, max_run_rise, landing)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `total_rise` | number | L | Positive finite total rise length | Positive finite total rise length |
+  | `max_slope` | number | ratio, no unit | Positive finite rise/run limit | Positive finite rise/run limit |
+  | `max_run_rise` | number | L | Positive finite rise limit length; count at most 2^24 | Positive finite rise limit length; count at most 2^24 |
+  | `landing` | number | L | Finite nonnegative landing length | Finite nonnegative landing length |
+
+- **Result:** `RampLayout`: run count; rise, horizontal length and sloping length per run (L); total horizontal length including intermediate landings (L); slope angle (radians). End landings are not included. The result is one row that spills into 6 cells, in this order: `runs`, `run_rise`, `run_length`, `slope_length`, `total_length`, `angle`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or is outside its range, more than 16,777,216 runs are needed, or a result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Rounds the run count up and divides the rise equally at the supplied slope.
+
+**Example:**
+
+```excel
+=ARCHGEOM.RAMP_LAYOUT(30, 0.0833, 30, 60)
+```
+
+```text
+1 | 30 | 360.144057623 | 361.391397575 | 360.144057623 | 0.0831081283489
+```
+
+### `RESULTANT_SLOPE`
+
+**In plain words:** Combines steepness along a path with steepness across it. Use it to find the greatest slope on that surface.
+
+- **Call:** `=ARCHGEOM.RESULTANT_SLOPE(running, cross)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `running` | number | ratio, no unit | Finite running slope ratio | Finite running slope ratio |
+  | `cross` | number | ratio, no unit | Finite cross slope ratio | Finite cross slope ratio |
+
+- **Result:** Nonnegative combined slope (ratio, no unit). One number in the cell.
+- **Errors:** An input is not finite or the result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Finds the length of a right triangle whose sides are the two slopes.
+
+**Example:**
+
+```excel
+=ARCHGEOM.RESULTANT_SLOPE(0.05, 0.02)
+```
+
+```text
+0.0538516480713
+```
+
+### `ROOF_SURFACE_AREA`
+
+**In plain words:** Finds how much sloping roof surface covers a horizontal area. Use it to estimate the area of roofing material for one roof plane.
+
+- **Call:** `=ARCHGEOM.ROOF_SURFACE_AREA(plan_area, pitch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `plan_area` | number | L² | Positive finite plan area in squared units | Positive finite plan area in squared units |
+  | `pitch` | number | ratio, no unit | Finite nonnegative rise/run ratio | Finite nonnegative rise/run ratio |
+
+- **Result:** Sloping surface area (L²). One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the area is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Multiplies plan area by the slope factor.
+
+**Example:**
+
+```excel
+=ARCHGEOM.ROOF_SURFACE_AREA(80, 0.75)
+```
+
+```text
+100
+```
+
+### `SHADOW_ANGLES`
+
+**In plain words:** Tells you where the sun is relative to a wall. Use it before working out the shade from an overhang or fin. You supply the sun position.
+
+- **Call:** `=ARCHGEOM.SHADOW_ANGLES(altitude, azimuth, wall_azimuth)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `altitude` | number | radians | Finite altitude in [-pi/2 | Finite altitude in [-pi/2, pi/2] radians |
+  | `azimuth` | number | radians | Finite azimuth in [-2*pi | Finite azimuth in [-2*pi, 2*pi] radians |
+  | `wall_azimuth` | number | radians | Finite outward normal azimuth in [-2*pi | Finite outward normal azimuth in [-2*pi, 2*pi] radians |
+
+- **Result:** `ShadowAngles`: horizontal angle in (-pi, pi] and vertical angle (radians), plus `facing`, true when the sun is above the horizon and in front of the wall. Check the flag before using shade functions. The result is one row that spills into 3 cells, in this order: `horizontal`, `vertical`, `facing`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or is outside its range, or a result is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Wraps the direction difference and projects the sun direction onto the wall's vertical plane.
+
+**Example:**
+
+```excel
+=ARCHGEOM.SHADOW_ANGLES(0.7853981634, 0.5235987756, 0)
+```
+
+```text
+0.5235987756 | 0.857071947853 | TRUE
+```
+
+### `SLOPE_FACTOR`
+
+**In plain words:** Tells you how much longer a sloping line is than its horizontal reach. Use it to convert a horizontal length or area to one along the slope.
+
+- **Call:** `=ARCHGEOM.SLOPE_FACTOR(pitch)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `pitch` | number | ratio, no unit | The pitch (rise / run) | The pitch (rise / run), not negative, a ratio without unit |
+
+- **Result:** Length multiplier with no unit. One number in the cell.
+- **Errors:** Pitch is not finite or is negative, or the result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Finds the length of a right triangle with sides one and pitch.
+
+**Example:**
+
+```excel
+=ARCHGEOM.SLOPE_FACTOR(0.75)
+```
+
+```text
+1.25
+```
+
+### `SPHERICAL_CAP_VOLUME`
+
+**In plain words:** Finds the volume of a rounded cap cut from a sphere. Use it when you know the sphere size and the cap height.
+
+- **Call:** `=ARCHGEOM.SPHERICAL_CAP_VOLUME(radius, height)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `radius` | number | L | Positive finite radius length | Positive finite radius length |
+  | `height` | number | L | Finite cap height in [0 | Finite cap height in [0, 2*radius], in length units |
+
+- **Result:** Volume (L³); zero height gives zero volume. One number in the cell.
+- **Errors:** An input is not finite or is outside its range, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Uses the spherical-cap formula.
+
+**Example:**
+
+```excel
+=ARCHGEOM.SPHERICAL_CAP_VOLUME(3, 1)
+```
+
+```text
+8.37758040957
+```
+
+### `SPIRAL_STAIR_LAYOUT`
+
+**In plain words:** Splits a turning stair into equal steps. Use it to find tread sizes along the path where a person walks.
+
+- **Call:** `=ARCHGEOM.SPIRAL_STAIR_LAYOUT(total_rise, max_riser, turn, walkline_radius)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `total_rise` | number | L | Positive finite total rise length | Positive finite total rise length |
+  | `max_riser` | number | L | Positive finite riser limit length; count at most 2^24 | Positive finite riser limit length; count at most 2^24 |
+  | `turn` | number | radians | Positive finite turn in radians | Positive finite turn in radians |
+  | `walkline_radius` | number | L | Positive finite walkline radius length | Positive finite walkline radius length |
+
+- **Result:** `SpiralStairLayout`: riser and tread counts; riser height (L); tread angle (radians); tread length along the walkline (L); walkline slope angle (radians); height gained per full turn (L). The result is one row that spills into 7 cells, in this order: `risers`, `riser`, `treads`, `tread_angle`, `walkline_tread`, `walkline_angle`, `rise_per_turn`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or positive, the count exceeds 16,777,216 risers, only one riser is needed, or a result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Divides the height into equal risers and the turn among the treads.
+
+**Example:**
+
+```excel
+=ARCHGEOM.SPIRAL_STAIR_LAYOUT(100, 8, 3.14159265359, 24)
+```
+
+```text
+13 | 7.69230769231 | 12 | 0.261799387799 | 6.28318530718 | 0.885886648019 | 184.615384615
+```
+
+### `STAIR_CHECK`
+
+**In plain words:** Checks a stair step against the limits you supply. Use it to see which of the height, depth and step-sum checks pass.
+
+- **Call:** `=ARCHGEOM.STAIR_CHECK(riser, tread, limits)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `riser` | number | L | Positive finite riser length | Positive finite riser length |
+  | `tread` | number | L | Positive finite tread length | Positive finite tread length |
+  | `limits` | range (cells or array constant) | `StairLimits` | Six finite nonnegative lengths: riser_min | Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max |
+
+- **Result:** `StairCheck` with `riser_ok`, `tread_ok` and `step_sum_ok` flags. A value on a limit passes. The result is one row that spills into 3 cells, in this order: `riser_ok`, `tread_ok`, `step_sum_ok`. Flags show TRUE or FALSE.
+- **Errors:** An input or limit is not finite or is outside its range, or a minimum exceeds its maximum. A failed comparison returns a false flag, not an error. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Compares the riser, tread and step sum with inclusive limits.
+
+**Example:**
+
+```excel
+=ARCHGEOM.STAIR_CHECK(7, 11, {4,7,10,11,17,18})
+```
+
+```text
+TRUE | TRUE | FALSE
+```
+
+### `STAIR_LAYOUT`
+
+**In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
+
+- **Call:** `=ARCHGEOM.STAIR_LAYOUT(total_rise, max_riser, tread)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `total_rise` | number | L | Positive finite total rise length | Positive finite total rise length |
+  | `max_riser` | number | L | Positive finite riser limit length; count at most 2^24 | Positive finite riser limit length; count at most 2^24 |
+  | `tread` | number | L | Positive finite tread length | Positive finite tread length |
+
+- **Result:** `StairLayout`: riser and tread counts; riser height, total horizontal run, nosing-line length and step sum (L); stair angle (radians). There is one fewer tread than risers. The upper floor is the last step. The result is one row that spills into 7 cells, in this order: `risers`, `riser`, `treads`, `total_run`, `angle`, `nosing_line`, `step_sum`. Flags show TRUE or FALSE.
+- **Errors:** An input is not finite or is outside its range, more than 16,777,216 risers are needed, or a result overflows. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Rounds the required riser count up, then divides the height equally.
+
+**Example:**
+
+```excel
+=ARCHGEOM.STAIR_LAYOUT(10, 3, 4)
+```
+
+```text
+4 | 2.5 | 3 | 12 | 0.558599315344 | 14.1509716981 | 9
+```
+
+### `TRUNCATED_PRISM_VOLUME`
+
+**In plain words:** Finds the volume over a triangular base with a height at each corner. Use it when a site surface is split into triangles. Negative heights subtract from the volume.
+
+- **Call:** `=ARCHGEOM.TRUNCATED_PRISM_VOLUME(vertices, heights)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | exactly three x and y pairs, L | Three finite x | Three finite x,y coordinate pairs in length units; nonzero triangle area |
+  | `heights` | range (cells or array constant) | exactly three values, L | Three finite vertex heights in length units | Three finite vertex heights in length units, row by row |
+
+- **Result:** Signed volume (L³). One number in the cell.
+- **Errors:** A coordinate or height is not finite, the calculated triangle area is zero or NaN, or the volume is not finite. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Multiplies the triangle area by the mean of its three corner heights.
+
+**Example:**
+
+```excel
+=ARCHGEOM.TRUNCATED_PRISM_VOLUME({0,0;4,0;0,3}, {1,2,3})
+```
+
+```text
+12
+```
 
 ## Errors
 
-A function maps an error of the wrapper to an Excel error. The hover message of the cell holds the text.
+- `#NUM!`: an input is outside its limits or is not finite, or the result is not finite. The hover message of the cell has the text `invalid input <name>: <reason>` or `no value: <reason>`. Correct the input that is named.
+- `#VALUE!`: any other failure, for example a wrong number of values in a range. The message starts with a code, such as `bad_call`.
+- Excel shows `#VALUE!` itself for a text argument and `#N/A` for a missing argument, before the add-in runs.
 
-| Wrapper error | Excel error | Hover message |
-|---|---|---|
-| `invalid_input` | `#NUM!` | `invalid input <name>: <reason>` |
-| `not_finite` | `#NUM!` | `no value: <reason>` |
-| any other code (for example `bad_call`) | `#VALUE!` | `<code>: <reason>` |
+## Number types
 
-An exception that is not an error of the wrapper is not changed. Excel itself shows `#VALUE!` for a text argument and `#N/A` for a missing one before the function runs.
+- Excel uses double precision (64-bit) numbers only. There is no single-precision function in Excel.
+- Every input is a number or a range of numbers. Flags in a result show TRUE or FALSE.
 
-## How it works
+## Accuracy
+
+The add-in calls the Rust library and does not calculate again. The tests replay each function through the add-in code and compare the bits of each result with the native Rust result. The largest difference is zero bits. See [the validation report](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/validation-report.json) for the comparison with an exact reference.
+
+## Release notes
+
+- Not released yet. The Excel binding is in this repository only, not in a package registry. Build it from a checkout, as in [Install](#install).
+- The version in the checkout is 0.1.2.
+
+See the full list of changes in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem or ask a question on [the issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
+
+## Technical notes
+
+The Office add-in uses the TypeScript code in `excel/`. For the XLL, see [the XLL page](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel-xll.md).
+
+### Status
+
+Nothing is published: no AppSource listing and no npm package. The add-in has one custom function for each function of the core crate, with the namespace `ARCHGEOM`.
+
+### How it works
 
 - `excel/src/functions.ts` holds one TypeScript function for each id. The JSDoc tags (`@customfunction`, `@param`, `@returns`) are the source of the descriptions.
 - `excel/generated/functions.json` is generated from that JSDoc by `node excel/tools/addin.mjs functions-json`; the gate checks that the file is current (`--check`).
@@ -70,7 +991,7 @@ An exception that is not an error of the wrapper is not changed. Excel itself sh
 - `excel/src/engine.ts` holds the loaded module and maps errors.
 - The Rust bits are the core crate (`ricemath-arch-geom`), the C ABI crate `capi/` and the WebAssembly crate `wasm/`, with its JavaScript wrapper in `wasm/js/arch-geom.js`. The last column of the table names the Rust function of each id.
 
-## Build and sideload
+### Build and sideload
 
 These are owner steps. The gate does not run the sideload, and the URLs in the manifest are placeholders.
 
@@ -86,7 +1007,7 @@ These are owner steps. The gate does not run the sideload, and the URLs in the m
 
 The online check `office-addin-manifest validate` needs the network and is also an owner check.
 
-## Lint and tests
+### Lint and tests
 
 The gate runs these steps for `excel/`: `functions-json --check`, the type check (`tsc`), `eslint` with `--max-warnings 0`, `prettier --check`, `check-manifest`, the Node tests `excel/tests/*.test.ts` and the add-in build. A step that needs a missing tool is skipped with a message.
 
@@ -110,7 +1031,7 @@ An exception to a lint rule is a line comment with the rule name and a reason, o
 
 A disable comment without a reason fails the gate.
 
-## Example
+### Example
 
 `excel/examples/example.ts` loads the module that is its first argument, calls `setEngine` and prints what a cell shows for seven formulas: values with 12 significant digits, a `#NUM!` with its message and a `#VALUE!`. For a function with a row result the table shows the first value. `excel/tests/docs.test.ts` runs it and compares the output with the block below.
 
@@ -175,3 +1096,10 @@ for (const [formula, value] of cells) {
   console.log(`${formula.padEnd(40)}${show(value)}`);
 }
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

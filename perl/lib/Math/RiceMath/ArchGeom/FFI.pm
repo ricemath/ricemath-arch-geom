@@ -1,9 +1,7 @@
 package Math::RiceMath::ArchGeom::FFI;
 use strict;
 use warnings;
-use Carp           qw(croak);
-use File::Basename qw(dirname);
-use File::Spec;
+use Carp qw(croak);
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::ArchGeom::Error;
@@ -13,18 +11,7 @@ our %FIELDS;
 
 sub library {
     return $ffi if $ffi;
-    my $root = dirname(
-        dirname( dirname( dirname( dirname( dirname( File::Spec->rel2abs(__FILE__) ) ) ) ) ) );
-    my $default = File::Spec->catfile( $root, 'target', 'release',
-        'libricemath_arch_geom_capi' . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
-    my $path = $ENV{RICEMATH_ARCH_GEOM_LIB} // $default;
-    if ( !-f $path ) {
-        croak
-            bless { message => "Library not found: RICEMATH_ARCH_GEOM_LIB="
-                . ( $ENV{RICEMATH_ARCH_GEOM_LIB} // '(unset)' )
-                . "; repository default=$default" },
-            'Math::RiceMath::ArchGeom::Error::LibraryNotFound';
-    }
+    my $path = Math::RiceMath::ArchGeom::library_path();
     $ffi = FFI::Platypus->new( api => 2, lib => [$path] );
     initialize_layouts();
     return $ffi;

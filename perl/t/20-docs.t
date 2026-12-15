@@ -7,6 +7,7 @@ use FindBin qw($RealBin);
 # Runtime loading keeps the gate's syntax check independent of optional test modules.
 require Test2::V0;
 Test2::V0->import();
+plan( skip_all => 'repository checkout required' ) if !-e "$RealBin/../../.git";
 require Math::RiceMath::ArchGeom;
 
 sub read_text {
@@ -55,5 +56,22 @@ for my $index ( 0 .. $#wanted ) {
 }
 for my $name (@Math::RiceMath::ArchGeom::EXPORT_OK) {
     like( $doc, qr/`\Q$name\E`/xms, "$name documented" );
+}
+
+# Given the page, execute every Perl block and compare its adjacent output.
+my $code_block   = qr/^([ ]*)```perl\n(.*?)^\1```\n/xms;
+my $output_block = qr/(?:\n|<!--[^\n]*-->\n)*[ ]*```text\n(.*?)^[ ]*```/xms;
+my @blocks       = $doc =~ /$code_block$output_block/xmsg;
+my @code_blocks  = $doc =~ /^[ ]*```perl$/xmsg;
+is( scalar @blocks / 3, scalar @code_blocks, 'every Perl example has expected output' );
+for ( my $index = 0; $index < @blocks; $index += 3 ) {
+    my ( $indent, $program, $want ) = @blocks[ $index .. $index + 2 ];
+    $program =~ s/^\Q$indent\E//xmsg;
+    $want    =~ s/^\Q$indent\E//xmsg;
+    open my $example, '-|', $^X, "-I$root/perl/lib", '-e', $program
+        or croak "Cannot run page example: $!";
+    my $got = do { local $/ = undef; <$example> };
+    ok( close($example), 'page example exits successfully: ' . ( $index / 3 + 1 ) );
+    is( $got, $want, 'page example output: ' . ( $index / 3 + 1 ) );
 }
 done_testing();

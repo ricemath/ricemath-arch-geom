@@ -1,31 +1,55 @@
-# Changelog
+# Release notes
 
-## Unreleased
+## Python 0.1.2 — 2026-12-14
 
-- Python wheel built by maturin: the abi3 pyo3 module `pyrmatharchgeom._native_pyo3` is used first, with the ctypes layer as fallback; the gate installs the wheel in a fresh virtual environment and replays the fixtures (not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- Python ctypes package with f64/f32 calls, typed errors, equal-bit fixture and thread tests, and a checked example in `docs/python.md` (not published, no wheel).
+## Rust 0.1.2 — 2026-12-14
 
-- WebAssembly module and private JavaScript wrapper with f64/f32 calls, typed errors, fixture replay and a gate-checked example in `docs/wasm.md` (not published).
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions: `prismoidal_volume_batch`, `average_end_area_volume_batch`, `frustum_volume_batch`, `cone_frustum_volume_batch` and `spherical_cap_volume_batch` compute many volumes in one call. Each result is the same as one call of the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- The batch functions give each lane the result or error of the plain function.
+- No change to the other functions or their results.
 
-- C library `capi/` (24 functions in f64 and f32, with the bits of the Rust result, stateless error codes, caller-owned error details, generated header `capi/include/ricemath_archgeom.h`, `no_std` static library, not published).
+## Python 0.1.1 — 2026-12-13
 
-## 0.1.0 (not yet published)
+- Install `pyrmatharchgeom` from PyPI to use the building geometry calculations in Python.
+- Platform wheels use the native module first, with the ctypes interface as a fallback.
+- Choose `f64` or `f32` calculations and receive named results and typed errors.
+  See [the Python guide](docs/python.md).
 
-- Architectural geometry for `f32` and `f64`, without allocation or unsafe code;
-  `no_std` without default features, with `libm` as the only dependency.
-- Shared `Float` and `Error` API and crate-root re-exports of every geometry item.
-- Roof pitch angles, inverse pitch, slope factors and common rafter lengths.
-- Straight stair layouts and riser, tread and step-sum checks against caller limits.
-- Equal-run ramp layouts with landings and checks against caller limits.
-- Simple polygon area, signed area, perimeter, centroid and volume under a plane.
-- Prismoidal, average-end-area, pyramid-frustum, cone-frustum and spherical-cap volumes.
-- Hip and valley geometry over a square corner, roof plane and gable end areas.
-- Sun shadow angles, overhang shade and projection, and fin shade.
-- Circular arc geometry from chord and rise or radius and angle.
-- Specs and generated `f64`/`f32` fixtures checked against mpmath routes O and S,
-  numpy route X, and Rust property tests (route P).
-- Deterministic [validation report](docs/validation-report.json): per-function replay counts,
-  error rows, route X rows and largest route O error in units of `EPSILON * scale`.
-- Gate with lint standard v1, fixture integrity, spec coverage and Rust checks;
-  owner release checklist. Publication remains disabled until the owner releases it.
+## JavaScript 0.1.1 — 2026-12-10
+
+- Install `@ricemath/arch-geom` from npm for JavaScript and TypeScript.
+- Run the Rust calculations through WebAssembly in Node and browsers.
+- Choose `f64` or `f32` calls with typed errors.
+  See [the JavaScript guide](wasm/js/README.md).
+
+## Rust 0.1.1 — 2026-12-08
+
+- Release 0.1.1 provides the building geometry calculations for `f32` and `f64`.
+- The C interface provides calls in both number types and caller-owned error details.
+  Build from a checkout with the steps in [the C guide](docs/c-api.md).
+- Go, Perl, MATLAB and Octave, and Excel support is available in this repository.
+  Build from a checkout with the [Go](docs/go.md), [Perl](docs/perl.md),
+  [MATLAB and Octave](docs/matlab.md), or [Excel](docs/excel.md) guide.
+  Go has no released package yet, so `go get` is not available.
+
+## Rust 0.1.0 — 2026-12-07
+
+- First Rust release of `ricemath-arch-geom`.
+- Find roof pitch angles, slope factors and common rafter lengths.
+- Lay out straight stairs with equal step heights.
+  Check step height, tread depth and step sum against limits you supply.
+- Lay out equal ramp runs with level landings between them.
+  Check slope and rise against limits you supply.
+- Find polygon area, perimeter and balance point, or volume below a sloping plane.
+- Find volumes from end and middle areas, or from cone, pyramid and sphere dimensions.
+- Find hip and valley lengths above a right-angle corner, roof surface area and gable area.
+- Find sun shadow angles, window shade from overhangs and fins, and required overhang reach.
+- Find circular arc size from chord and rise, or from radius and angle.
+- Choose `f32` or `f64` numbers and your own length unit.
+  Angles use radians. The library supplies no building or design limits.
+- Use the library without memory allocation.
+  Disable default features for `no_std` use; `libm` is the only dependency.

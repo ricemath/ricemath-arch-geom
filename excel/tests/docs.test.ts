@@ -70,6 +70,9 @@ await test("the document names every id of functions.json and has no TODO", asyn
     "Lint and tests",
     "Example",
   ]) {
-    assert.ok(text.includes(`\n## ${heading}\n`), `missing section ${heading}`);
+    assert.ok(
+      text.includes(`\n## ${heading}\n`) || text.includes(`\n### ${heading}\n`),
+      `missing section ${heading}`,
+    );
   }
 });

@@ -1,0 +1,32 @@
+name: batch
+module: batch
+status: implemented
+row: ARCHGEOM-SIMD-1-BATCH-API-SCALAR-KERNELS
+items: [BatchError, prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel]
+signatures: |
+  pub struct BatchError { pub name: &'static str, pub expected: usize, pub actual: usize }
+  pub const fn batch_kernel() -> &'static str
+  pub fn prismoidal_volume_batch<T: Float>(a1: &[T], am: &[T], a2: &[T], length: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn average_end_area_volume_batch<T: Float>(a1: &[T], a2: &[T], length: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn frustum_volume_batch<T: Float>(a1: &[T], a2: &[T], height: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn cone_frustum_volume_batch<T: Float>(r1: &[T], r2: &[T], height: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+  pub fn spherical_cap_volume_batch<T: Float>(radius: &[T], height: &[T], output: &mut [Result<T, Error>]) -> Result<(), BatchError>
+summary: "Parallel volume inputs with scalar bits and errors, in chunks of at most 64 lanes"
+fixture: cases.tsv prismoidal_volume
+formula: "Each output lane is the matching scalar volume function, without arithmetic changes"
+range_note: "All input lengths equal output length; empty slices valid. Length faults write nothing. Each lane has the scalar units, range and error order. BatchError names the first mismatched input, expected output length and actual input length. batch_kernel returns scalar."
+citations:
+  - source: "Elementary solid geometry; same formulas as spec/volume.yaml"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Replay all five scalar volume fixture sets through batch lanes against mpmath values"
+    test: tests/batch.rs
+  - route: X
+    what: "Replay the same rows against the independent float64 x column"
+    test: tests/batch.rs
+  - route: P
+    what: "Scalar bit and error identity in f32 and f64; lengths 0, 1, 63, 64, 65, 200; isolated invalid lanes; every length fault preserves output"
+    test: tests/batch.rs
+types: [f32, f64]
