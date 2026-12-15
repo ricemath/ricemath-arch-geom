@@ -1,3 +1,4 @@
+with Ada.Unchecked_Deallocation;
 with AUnit.Assertions;
 with Fixture_Replay;
 with Ricemath_Arch_Geom.Polygon;
@@ -30,6 +31,41 @@ package body Polygon_Tests is
       end loop;
       return Result;
    end Points_Of;
+
+   function Holes_Props (C : R.Fixture_Case) return R.Evaluation is
+      procedure Free is new Ada.Unchecked_Deallocation
+        (P.Vertices, P.Ring_Access);
+      Holes : P.Ring_List (1 .. Natural (C.Ring_Lengths.Length) - 1);
+      Start : Natural := Natural (C.Ring_Lengths (0));
+      Outer : constant P.Vertices := Points_Of (C, 0) (1 .. Start / 2);
+      Result : R.Evaluation;
+   begin
+      for I in Holes'Range loop
+         declare
+            Count : constant Natural := Natural (C.Ring_Lengths (I));
+            Rest : constant P.Vertices := Points_Of (C, Start);
+         begin
+            Holes (I) := new P.Vertices'(Rest (1 .. Count / 2));
+            Start := Start + Count;
+         end;
+      end loop;
+      declare
+         Got : constant P.Props_Result :=
+           P.Polygon_With_Holes_Props (Outer, Holes);
+      begin
+         if Got.Ok then
+            Result.Output :=
+              [Got.Value.Area, Got.Value.Signed_Area, Got.Value.Perimeter,
+               Got.Value.Cx, Got.Value.Cy];
+         else
+            Result.Failure := Got.Failure;
+         end if;
+      end;
+      for H of Holes loop
+         Free (H);
+      end loop;
+      return Result;
+   end Holes_Props;
 
    function Props (C : R.Fixture_Case) return R.Evaluation is
       Got    : constant P.Props_Result := P.Polygon_Props (Points_Of (C, 0));
@@ -252,6 +288,17 @@ package body Polygon_Tests is
         ("polygon_props", Props'Access, (if Single then 67 else 75),
          (if Single then 7 else 5));
       Check_Rows ("polygon_volume_under_plane", Volume'Access, 12, 5);
+      declare
+         Rep : constant R.Report := R.Replay
+           ("tests/data/polygon_holes"
+            & (if Single then "_f32.tsv" else ".tsv"),
+            "polygon_with_holes_props", Holes_Props'Access);
+      begin
+         Assert
+           (Rep.Rows = 32 and then Rep.Error_Rows = 7
+            and then Rep.X_Rows = 25 and then Rep.Failures = 0,
+            "polygon holes fixture replay");
+      end;
       Shift_And_Reverse;
       Flat_Plane_And_Closed_Ring;
       Scale_By_Three;
