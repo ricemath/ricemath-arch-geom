@@ -25,3 +25,5 @@ The third gate run uses native Git and writable caches. Ada tests remain green; 
 The native-Git gate rerun has passed the Rust, SIMD, and ARM64 checks again. No further code changes were made during validation.
 The gate passed standalone Go, Ada build and formatting, both-precision AUnit, and WebAssembly replay. It is now validating the remaining bindings; the native-Git workaround resolved the archive failure.
 Python binding checks passed with 1089 tests and four expected skips; the wheel build also passed. No additional source changes were required while the full gate continues.
+Python wheel replay, Perl tests and standalone distribution, and Excel tests passed. The full gate is now on XLL checks; the Ada row is validated and unchanged.
+XLL compilation and analyzers passed. Wine then failed to create its server directory under read-only /run/user/1000. I will rerun with XDG_RUNTIME_DIR in target/gate-runtime, keeping all gate steps unchanged.
