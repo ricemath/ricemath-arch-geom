@@ -1,3 +1,5 @@
+with Interfaces;
+
 --  The error type and the version of the crate. The port of src/error.rs.
 --  An error is a value, not an exception.
 
@@ -45,6 +47,47 @@ is
 
    function Batch_Message (E : Batch_Error) return String;
    --  The Rust Display text: "name: actual != expected".
+
+   generic
+      type Real is digits <>;
+   package Generic_Floats with SPARK_Mode => Off is
+      --  Float arithmetic and elementary functions need SPARK_Mode Off.
+      Pi_64 : constant Long_Float := 3.141592653589793;
+      Pi : constant Real := Real (Pi_64);
+      Half_Pi : constant Real := Real (Pi_64 / 2.0);
+      Tau : constant Real := Real (2.0 * Pi_64);
+      Epsilon : constant Real := Real'Model_Epsilon;
+      type Count_Result is record
+         Valid : Boolean := False;
+         Value : Natural := 0;
+      end record;
+      function From_F64 (X : Long_Float) return Real is (Real (X));
+      function From_U32 (X : Interfaces.Unsigned_32) return Real is (Real (X));
+      function To_F64 (X : Real) return Long_Float is (Long_Float (X));
+      function Is_Nan (X : Real) return Boolean is (X /= X);
+      function Is_Finite (X : Real) return Boolean
+      is (X >= Real'First and then X <= Real'Last);
+      function Minimum (X, Y : Real) return Real
+      is (if X < Y then X else Y);
+      function Maximum (X, Y : Real) return Real
+      is (if X > Y then X else Y);
+      function Absolute (X : Real) return Real is (abs X);
+      function Sqrt (X : Real) return Real;
+      function Hypot (X, Y : Real) return Real;
+      function Sin (X : Real) return Real;
+      function Cos (X : Real) return Real;
+      function Tan (X : Real) return Real;
+      function Atan (X : Real) return Real;
+      function Atan2 (Y, X : Real) return Real;
+      function Floor (X : Real) return Real is (Real'Floor (X));
+      function Ceil (X : Real) return Real is (Real'Ceiling (X));
+      function To_Count (X : Real) return Count_Result;
+      function Nan return Real;
+      function Infinity return Real;
+   end Generic_Floats;
+
+   package Float_Helpers is new Generic_Floats (Float);
+   package Long_Float_Helpers is new Generic_Floats (Long_Float);
 
    generic
       type Real is digits <>;
