@@ -12,3 +12,4 @@ The gate passed Rust, C, JavaScript, Python and shell lint steps and entered car
 - 2026-12-15T10:14:46Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
 Ada source formatting and whitespace checks pass. Waiting for the first AUnit build and full gate compilation to finish.
 The default Rust tests and doctests passed. The gate now checks SIMD; Ada compilation continues without diagnostics.
+Ada compile found two comments beyond the compiler line limit; wrapped them. The generic test instantiations compiled; rebuilding the library now.

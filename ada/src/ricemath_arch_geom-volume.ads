@@ -29,12 +29,14 @@ package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
    --  Errors: finite radii >=0, then finite height >0; Not_Finite.
    function Spherical_Cap_Volume (Radius, Height : Real) return T.Result;
    --  pi * (height*height) * (radius - height/3), lengths in one unit.
-   --  Errors: finite radius >0, then finite height in [0,2*radius]; Not_Finite.
+   --  Errors: finite radius >0, then finite height in [0,2*radius];
+   --  Not_Finite.
    function Grid_Volume
      (Heights : F.Reals; Columns : Natural; Dx, Dy, Datum : Real)
       return T.Result;
    --  Sum rows with column weights 1,2,...,2,1, then row weights 1,2,...,2,1;
-   --  multiply by ((dx*dy)*0.25). Heights, spacings and datum use length units.
+   --  multiply by ((dx*dy)*0.25). Heights, spacings and datum use length
+   --  units.
    --  Errors: finite heights, columns >=2, at least two complete rows,
    --  finite dx >0, dy >0, finite datum, in that order; Not_Finite.
    function Truncated_Prism_Volume
