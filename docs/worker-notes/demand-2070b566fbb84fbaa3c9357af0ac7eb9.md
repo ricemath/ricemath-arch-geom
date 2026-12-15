@@ -22,3 +22,4 @@ Go cross builds passed. The git wrapper produced an invalid archive at the stand
 Reviewed the public formulas, units, and errors; shortened comments to keep the complete row within 400 added lines while the gate reruns.
 The gate reached Ada and caught one long comment introduced during cleanup. Wrapped it; restart the gate with both environment fixes.
 The Ada library build and formatting check pass after wrapping the comment; both new library files have maximum line length 78.
+The final gate rerun passed Rust, C, and Go checks, including the standalone module archive step. Ada is next.
