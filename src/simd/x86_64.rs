@@ -2,7 +2,13 @@
 //! scalar code in the same order, with no fused multiply-add. A lane with an invalid input or a
 //! non-finite value is not trusted: it is computed again with the scalar function.
 use crate::{Error, Float};
-use core::arch::x86_64::*;
+use core::arch::x86_64::{
+    __m256, __m256d, _CMP_GE_OQ, _CMP_GT_OQ, _CMP_LE_OQ, _CMP_LT_OQ, _mm256_add_pd, _mm256_add_ps,
+    _mm256_and_pd, _mm256_and_ps, _mm256_cmp_pd, _mm256_cmp_ps, _mm256_div_pd, _mm256_div_ps,
+    _mm256_loadu_pd, _mm256_loadu_ps, _mm256_movemask_pd, _mm256_movemask_ps, _mm256_mul_pd,
+    _mm256_mul_ps, _mm256_sqrt_pd, _mm256_sqrt_ps, _mm256_storeu_pd, _mm256_storeu_ps,
+    _mm256_sub_pd, _mm256_sub_ps,
+};
 
 /// Reads a lane array as the float type of the same size.
 /// # Safety
@@ -61,7 +67,13 @@ macro_rules! kernel {
                     $and($and(nonneg(p), nonneg(q)), pos(r)),
                 ),
                 "cone_frustum_volume" => (
-                    $mul($mul($add($add($mul(p, p), $mul(p, q)), $mul(q, q)), $div(r, three)), pi),
+                    $mul(
+                        $mul(
+                            $add($add($mul(p, p), $mul(p, q)), $mul(q, q)),
+                            $div(r, three),
+                        ),
+                        pi,
+                    ),
                     $and($and(nonneg(p), nonneg(q)), pos(r)),
                 ),
                 _ => (
@@ -80,12 +92,38 @@ macro_rules! kernel {
     };
 }
 
-kernel!(eval_f64, f64, 4, __m256d, _mm256_loadu_pd, _mm256_storeu_pd, _mm256_add_pd,
-    _mm256_sub_pd, _mm256_mul_pd, _mm256_div_pd, _mm256_sqrt_pd, _mm256_cmp_pd, _mm256_and_pd,
-    _mm256_movemask_pd);
-kernel!(eval_f32, f32, 8, __m256, _mm256_loadu_ps, _mm256_storeu_ps, _mm256_add_ps,
-    _mm256_sub_ps, _mm256_mul_ps, _mm256_div_ps, _mm256_sqrt_ps, _mm256_cmp_ps, _mm256_and_ps,
-    _mm256_movemask_ps);
+kernel!(
+    eval_f64,
+    f64,
+    4,
+    __m256d,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd,
+    _mm256_add_pd,
+    _mm256_sub_pd,
+    _mm256_mul_pd,
+    _mm256_div_pd,
+    _mm256_sqrt_pd,
+    _mm256_cmp_pd,
+    _mm256_and_pd,
+    _mm256_movemask_pd
+);
+kernel!(
+    eval_f32,
+    f32,
+    8,
+    __m256,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps,
+    _mm256_add_ps,
+    _mm256_sub_ps,
+    _mm256_mul_ps,
+    _mm256_div_ps,
+    _mm256_sqrt_ps,
+    _mm256_cmp_ps,
+    _mm256_and_ps,
+    _mm256_movemask_ps
+);
 
 fn drive<T: Float, const W: usize, const N: usize>(
     inputs: &[&[T]; N],
@@ -110,13 +148,20 @@ fn drive<T: Float, const W: usize, const N: usize>(
             core::array::from_fn(|j| from.get(j).copied().unwrap_or(T::ONE))
         });
         let mut values = [T::ZERO; W];
-        let ok = if chunk.len() == W { eval(&args, &k, &mut values) } else { 0 };
+        let ok = if chunk.len() == W {
+            eval(&args, &k, &mut values)
+        } else {
+            0
+        };
         for (j, (slot, value)) in chunk.iter_mut().zip(values).enumerate() {
             *slot = if (ok >> j) & 1 == 1 {
                 Ok(value)
             } else {
                 scalar(core::array::from_fn(|i| {
-                    args.get(i).and_then(|l| l.get(j)).copied().unwrap_or(T::ZERO)
+                    args.get(i)
+                        .and_then(|l| l.get(j))
+                        .copied()
+                        .unwrap_or(T::ZERO)
                 }))
             };
         }
@@ -132,7 +177,9 @@ pub(super) fn run<T: Float, const N: usize>(
     if size_of::<T>() == 8 {
         drive::<T, 4, N>(inputs, output, &scalar, |a, k, o| {
             // SAFETY: `T` has the size of `f64`, so it is `f64`.
-            let (a, k) = unsafe { (view(a), view(k)) };
+            let a = unsafe { view(a) };
+            // SAFETY: `T` is `f64`, as above.
+            let k = unsafe { view(k) };
             // SAFETY: `T` is `f64`, as above.
             let o = unsafe { view_mut(o) };
             // SAFETY: the caller found the AVX2 feature of this processor.
@@ -141,7 +188,9 @@ pub(super) fn run<T: Float, const N: usize>(
     } else {
         drive::<T, 8, N>(inputs, output, &scalar, |a, k, o| {
             // SAFETY: `T` has the size of `f32`, so it is `f32`.
-            let (a, k) = unsafe { (view(a), view(k)) };
+            let a = unsafe { view(a) };
+            // SAFETY: `T` is `f32`, as above.
+            let k = unsafe { view(k) };
             // SAFETY: `T` is `f32`, as above.
             let o = unsafe { view_mut(o) };
             // SAFETY: the caller found the AVX2 feature of this processor.
