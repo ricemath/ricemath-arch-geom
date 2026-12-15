@@ -51,7 +51,8 @@ package body Fixture_Replay is
             Oracle => Number (Parts (7)), Scale => Number (Parts (8)),
             K => Number (Parts (9)), X => Number (Parts (10)),
             Has_X => Parts (10) /= "-", Args => <>, Ring_Lengths => <>);
-      if Parts (4) /= "" then
+      declare
+      begin
          for Ring of Split (Parts (4), ';') loop
             declare
                Start : constant Natural := Natural (C.Args.Length);
@@ -65,7 +66,7 @@ package body Fixture_Replay is
                  (Long_Float (Natural (C.Args.Length) - Start));
             end;
          end loop;
-      end if;
+      end;
       if not (if C.Expected = "-"
               then C.K >= 16.0 and then C.Scale > 0.0 and then D.Is_Finite (C.Oracle)
               else D.Is_Nan (C.Oracle) and then D.Is_Nan (C.K) and then not C.Has_X)
