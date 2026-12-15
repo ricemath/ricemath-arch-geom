@@ -120,6 +120,13 @@ procedure Stair_Tests is
         "spiral count boundary");
       Assert (Bad_Name (A.Spiral_Stair_Layout (33_554_432.0, 1.0, 1.0, 1.0).Failure,
         "max_riser"), "spiral count limit");
+      if not Single then
+         Assert (Bad_Name (A.Stair_Layout (Real (Long_Float'(16_777_217.0)), 1.0, 1.0)
+           .Failure, "max_riser"), "first excessive count");
+      end if;
+      Assert (A.Spiral_Stair_Layout
+        (3.0, 1.0, Real'Succ (0.0), 1.0).Failure.Kind = Not_Finite,
+        "spiral angle underflow");
       Assert (A.Spiral_Stair_Layout (3.0, 1.0, Real'Last, Real'Last).Failure.Kind
         = Not_Finite, "spiral overflow");
       Assert (A.Stair_Layout (Real'Last, Real'Last, 1.0).Failure.Kind
