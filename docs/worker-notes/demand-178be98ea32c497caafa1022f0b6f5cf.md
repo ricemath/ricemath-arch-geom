@@ -32,3 +32,5 @@ The final gate run continues without a new failure. The Ada source and tests rem
 The gate again passed Python and is progressing through Perl, Excel, and XLL. Writable runtime storage is set for Wine; no repository settings were changed.
 Perl and Excel passed again. Waiting for the XLL Wine harness and final gate steps with writable runtime storage.
 Wine still requires read-only /run/user/1000 even with writable XDG_RUNTIME_DIR, so this sandbox cannot finish the XLL runtime gate step. All Ada checks pass. I am running the remaining MATLAB/Octave gate checks separately to verify everything else.
+Final: the Ada stair port is complete with 506 fixture rows and expanded Rust behavior tests passing in both types; the full AUnit suite took 0.41 seconds. Full-gate completion is blocked only by Wine writing to read-only /run/user/1000. No gate step, fixture, or numerical algorithm was changed.
+Final verification: the remaining MATLAB lint, metrics, native build, and Octave checks passed; Octave replayed 2034 rows with zero differences. Only the Wine runtime test remains blocked by the sandbox, so the gate did not print GATE GREEN.
