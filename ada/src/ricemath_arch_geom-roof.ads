@@ -9,8 +9,11 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    end record;
    type Hip_Result (Ok : Boolean := True) is record
       case Ok is
-         when True => Value : Hip;
-         when False => Failure : Error := Not_Finite_Error;
+         when True =>
+            Value : Hip;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
       end case;
    end record;
 

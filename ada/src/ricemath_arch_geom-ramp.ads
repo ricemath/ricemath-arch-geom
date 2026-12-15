@@ -5,32 +5,42 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
    type Layout is record
-      Runs : Natural := 0;
+      Runs                                                    : Natural := 0;
       Run_Rise, Run_Length, Slope_Length, Total_Length, Angle : Real := 0.0;
    end record;
    subtype Check is T.Ramp_Check;
    subtype Curved_Slopes is T.Curved_Ramp_Slopes;
    type Layout_Result (Ok : Boolean := True) is record
       case Ok is
-         when True => Value : Layout;
-         when False => Failure : Error := Not_Finite_Error;
+         when True =>
+            Value : Layout;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
       end case;
    end record;
    type Check_Result (Ok : Boolean := True) is record
       case Ok is
-         when True => Value : Check;
-         when False => Failure : Error := Not_Finite_Error;
+         when True =>
+            Value : Check;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
       end case;
    end record;
    type Curved_Result (Ok : Boolean := True) is record
       case Ok is
-         when True => Value : Curved_Slopes;
-         when False => Failure : Error := Not_Finite_Error;
+         when True =>
+            Value : Curved_Slopes;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
       end case;
    end record;
 
    function Ramp_Layout
-     (Total_Rise, Max_Slope, Max_Run_Rise, Landing : Real) return Layout_Result;
+     (Total_Rise, Max_Slope, Max_Run_Rise, Landing : Real)
+      return Layout_Result;
    --  Formula: n=max(ceil(total_rise/max_run_rise),1), r=total_rise/n,
    --  l=r/max_slope, slope=hypot(l,r), total=n*l+(n-1)*landing,
    --  angle=atan(max_slope). Units: lengths in one unit, angle in radians.
