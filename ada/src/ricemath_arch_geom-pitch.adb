@@ -1,7 +1,11 @@
 package body Ricemath_Arch_Geom.Pitch
   with SPARK_Mode => Off
 is
-   --  SPARK_Mode is Off: the bodies do float arithmetic and call math functions.
+   --  SPARK_Mode is Off: float arithmetic and math functions.
+
+   function Check_Finite (Name : String; V : Real) return Error;
+   function Check_Positive (Name : String; V : Real) return Error;
+   function Check_Nonnegative (Name : String; V : Real) return Error;
 
    function Check_Finite (Name : String; V : Real) return Error is
      (if F.Is_Finite (V) then No_Error else Invalid (Name, "must be finite"));
