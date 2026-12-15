@@ -40,8 +40,7 @@ package Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
    --  Errors: Invalid_Input "chord", then "rise", when not finite and > 0;
    --  Not_Finite when a result field is not finite.
 
-   function Arc_From_Radius_Angle
-     (Radius, Angle : Real) return Segment_Result;
+   function Arc_From_Radius_Angle (Radius, Angle : Real) return Segment_Result;
    --  Formula: chord = 2 * radius * sin (angle / 2);
    --  rise = 2 * radius * sin (angle / 4)^2; arc length and area as above.
    --  Units: radius in a length unit, angle in radians in (0, 2 pi).

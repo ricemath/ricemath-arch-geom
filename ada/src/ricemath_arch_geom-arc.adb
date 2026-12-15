@@ -1,10 +1,11 @@
-package body Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
+package body Ricemath_Arch_Geom.Arc
+  with SPARK_Mode => Off
+is
    --  SPARK_Mode is Off: float arithmetic and math functions.
 
    function Check_Finite (Name : String; V : Real) return Error;
    function Check_Positive (Name : String; V : Real) return Error;
-   function Complete
-     (Radius, Angle, Chord, Rise : Real) return Segment_Result;
+   function Complete (Radius, Angle, Chord, Rise : Real) return Segment_Result;
 
    function Check_Finite (Name : String; V : Real) return Error is
    begin
@@ -45,12 +46,10 @@ package body Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
    function Seg (A : Real) return Real
    is (if A < F.One then Segment_Series (A) else A - F.Sin (A));
 
-   function Complete
-     (Radius, Angle, Chord, Rise : Real) return Segment_Result
+   function Complete (Radius, Angle, Chord, Rise : Real) return Segment_Result
    is
       Arc_Length : constant Real := Radius * Angle;
-      Area       : constant Real :=
-        ((Radius * Seg (Angle)) * Radius) * F.Half;
+      Area       : constant Real := ((Radius * Seg (Angle)) * Radius) * F.Half;
       type Field_List is array (1 .. 6) of Real;
       Fields     : constant Field_List :=
         [Radius, Angle, Chord, Rise, Arc_Length, Area];
@@ -89,8 +88,7 @@ package body Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
       end;
    end Arc_From_Chord_Rise;
 
-   function Arc_From_Radius_Angle
-     (Radius, Angle : Real) return Segment_Result
+   function Arc_From_Radius_Angle (Radius, Angle : Real) return Segment_Result
    is
       E : Error := Check_Positive ("radius", Radius);
    begin

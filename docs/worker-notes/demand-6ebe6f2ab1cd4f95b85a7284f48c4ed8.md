@@ -6,3 +6,4 @@ The merged checkout already has arc and polygon packages and tests; I am checkin
 Focused build failed on missing operator visibility and local ring accessibility. I corrected the tests using package-level constant rings, with no unsafe access attribute.
 The Ada test build now compiles past the original visibility errors. The full gate has started; I am adding the omitted scale checks and replay for polygon-with-holes fixtures.
 All eight AUnit groups passed before extending coverage. Added holes replay tests first; they require ring boundaries from the fixture parser.
+The new holes replay failed as expected before ring parsing existed. The parser now retains ring lengths; test-owned variable allocations provide safe constant ring views and are freed after replay.

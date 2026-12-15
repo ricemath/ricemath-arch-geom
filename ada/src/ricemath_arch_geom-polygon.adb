@@ -1,13 +1,15 @@
-package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
+package body Ricemath_Arch_Geom.Polygon
+  with SPARK_Mode => Off
+is
    --  SPARK_Mode is Off: float arithmetic and math functions.
 
    type Sums is record
-      Failure    : Error := No_Error;
-      Cross      : Real := 0.0;
-      Moment_X   : Real := 0.0;
-      Moment_Y   : Real := 0.0;
-      Perimeter  : Real := 0.0;
-      Origin     : Vertex;
+      Failure   : Error := No_Error;
+      Cross     : Real := 0.0;
+      Moment_X  : Real := 0.0;
+      Moment_Y  : Real := 0.0;
+      Perimeter : Real := 0.0;
+      Origin    : Vertex;
    end record;
 
    function Shoelace (Points : Vertices; Name : String) return Sums;
@@ -36,7 +38,8 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
          declare
             P  : constant Vertex := Points (I);
             Q  : constant Vertex :=
-              (if I = Points'Last then Points (Points'First)
+              (if I = Points'Last
+               then Points (Points'First)
                else Points (I + 1));
             Ax : constant Real := P.X - Result.Origin.X;
             Ay : constant Real := P.Y - Result.Origin.Y;
@@ -69,8 +72,11 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
          Cx      : constant Real := S.Origin.X + S.Moment_X / Divisor;
          Cy      : constant Real := S.Origin.Y + S.Moment_Y / Divisor;
       begin
-         if Bad (abs Signed) or else Bad (Signed) or else Bad (S.Perimeter)
-           or else Bad (Cx) or else Bad (Cy)
+         if Bad (abs Signed)
+           or else Bad (Signed)
+           or else Bad (S.Perimeter)
+           or else Bad (Cx)
+           or else Bad (Cy)
          then
             return Failed (Not_Finite_Error);
          end if;
@@ -136,19 +142,25 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
       declare
          A  : constant Real := abs (R.Cross * F.Half);
          Tt : constant Real := 3.0 * R.Cross;
-         Dx : constant Real :=
-           (R.Origin.X - Origin.X) + R.Moment_X / Tt;
-         Dy : constant Real :=
-           (R.Origin.Y - Origin.Y) + R.Moment_Y / Tt;
+         Dx : constant Real := (R.Origin.X - Origin.X) + R.Moment_X / Tt;
+         Dy : constant Real := (R.Origin.Y - Origin.Y) + R.Moment_Y / Tt;
          Na : constant Real := Total.Area - A;
          Nx : constant Real := Total.Mx - A * Dx;
          Ny : constant Real := Total.My - A * Dy;
          Np : constant Real := Total.Perimeter + R.Perimeter;
       begin
-         if Bad (A) or else Bad (Tt) or else Bad (R.Moment_X)
-           or else Bad (R.Moment_Y) or else Bad (Dx) or else Bad (Dy)
-           or else Bad (Na) or else Bad (A * Dx) or else Bad (Nx)
-           or else Bad (A * Dy) or else Bad (Ny) or else Bad (R.Perimeter)
+         if Bad (A)
+           or else Bad (Tt)
+           or else Bad (R.Moment_X)
+           or else Bad (R.Moment_Y)
+           or else Bad (Dx)
+           or else Bad (Dy)
+           or else Bad (Na)
+           or else Bad (A * Dx)
+           or else Bad (Nx)
+           or else Bad (A * Dy)
+           or else Bad (Ny)
+           or else Bad (R.Perimeter)
            or else Bad (Np)
          then
             return Not_Finite_Error;
@@ -176,9 +188,13 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
             Perimeter => S.Perimeter);
          E       : Error := No_Error;
       begin
-         if Bad (Area) or else Bad (Divisor) or else Bad (S.Moment_X)
-           or else Bad (S.Moment_Y) or else Bad (Total.Mx)
-           or else Bad (Total.My) or else Bad (Total.Perimeter)
+         if Bad (Area)
+           or else Bad (Divisor)
+           or else Bad (S.Moment_X)
+           or else Bad (S.Moment_Y)
+           or else Bad (Total.Mx)
+           or else Bad (Total.My)
+           or else Bad (Total.Perimeter)
          then
             return Failed (Not_Finite_Error);
          end if;
@@ -190,8 +206,7 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
             return Failed (E);
          elsif Total.Area <= 0.0 then
             return
-              Failed
-                (Invalid ("holes", "net area must be greater than 0"));
+              Failed (Invalid ("holes", "net area must be greater than 0"));
          end if;
          declare
             Cx : constant Real := S.Origin.X + Total.Mx / Total.Area;
