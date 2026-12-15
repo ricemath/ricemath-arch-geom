@@ -2,7 +2,7 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-with AUnit.Assertions;
+with AUnit.Assertions; use AUnit.Assertions;
 
 package body Fixture_Replay is
    package F is new Generic_Floats (Real);
@@ -67,12 +67,8 @@ package body Fixture_Replay is
       return C;
    exception
       when E : Constraint_Error | Ada.Text_IO.Data_Error =>
-         raise Ada.Text_IO.Data_Error
-           with
-             "fixture line "
-             & Image (Line)
-             & ": "
-             & Ada.Exceptions.Exception_Message (E);
+         raise Ada.Text_IO.Data_Error with
+           "fixture line " & Image (Line) & ": " & Ada.Exceptions.Exception_Message (E);
    end Parse_Row;
 
    function Read (Path : String) return Cases.Vector is
@@ -112,9 +108,6 @@ package body Fixture_Replay is
          end if;
          raise;
    end Read;
-
-   function Row_Count (Path : String) return Natural
-   is (Natural (Read (Path).Length));
 
    function Discrete (C : Fixture_Case) return Boolean is
      ((C.Function_Name = "stair_layout" and then C.Index in 0 | 2)
@@ -177,18 +170,13 @@ package body Fixture_Replay is
       return R;
    end Replay;
 
-   procedure Check (Condition : Boolean; Message : String) is
-   begin
-      AUnit.Assertions.Assert (Condition, Message);
-   end Check;
-
    procedure Test_Math is
       N : constant Real := F.Nan;
       Z : constant Real := Real'Copy_Sign (0.0, -1.0);
       use type Values.Vector;
    begin
       --  Given the Go helper inputs, each helper returns its expected value.
-      Check (Values.Vector'
+      Assert (Values.Vector'
         ([F.From_U32 (3), F.Sqrt (4.0), F.Sin (0.0), F.Cos (0.0),
           F.Atan (0.0), F.Floor (2.5), F.Ceil (-0.5), F.Minimum (1.0, 2.0),
           F.Maximum (1.0, 2.0), F.Tan (0.0), F.Hypot (3.0, 4.0),
@@ -196,19 +184,19 @@ package body Fixture_Replay is
         Values.Vector'([3.0, 2.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 2.0,
                         0.0, 5.0, F.Pi, 1.25]), "Go helpers");
       for X of Values.Vector'([0.0, 16.0, 16_777_216.0, -1.0, 2.5, N, F.Infinity]) loop
-         Check (F.To_Count (X).Valid =
+         Assert (F.To_Count (X).Valid =
            (X >= 0.0 and then X <= 16_777_216.0 and then F.Floor (X) = X),
            "count range");
          if F.To_Count (X).Valid then
-            Check (Real (F.To_Count (X).Value) = X, "count value");
+            Assert (Real (F.To_Count (X).Value) = X, "count value");
          end if;
       end loop;
-      Check (F.Is_Nan (F.Minimum (2.0, N))
+      Assert (F.Is_Nan (F.Minimum (2.0, N))
         and then F.Is_Nan (F.Maximum (2.0, N)), "NaN selection");
-      Check (Real'Copy_Sign (1.0, F.Minimum (0.0, Z)) < 0.0
+      Assert (Real'Copy_Sign (1.0, F.Minimum (0.0, Z)) < 0.0
         and then Real'Copy_Sign (1.0, F.Maximum (0.0, Z)) < 0.0
         and then Real'Copy_Sign (1.0, F.Absolute (Z)) > 0.0, "signed zeros");
-      Check (F.Is_Nan (Real (Number ("nan")))
+      Assert (F.Is_Nan (Real (Number ("nan")))
         and then not F.Is_Finite (Real (Number ("inf")))
         and then Number ("-inf") < 0.0 and then D.Is_Nan (Number ("-")),
         "special values");
@@ -219,14 +207,14 @@ package body Fixture_Replay is
       Got : Evaluation;
       R : Report;
    begin
-      Check (Split ("a" & Tab, Tab) (2) = "", "empty final field");
+      Assert (Split ("a" & Tab, Tab) (2) = "", "empty final field");
       --  Given a malformed row, parsing reports its line number.
       begin
          C := Parse_Row ("bad", 37);
-         Check (False, "bad row accepted");
+         Assert (False, "bad row accepted");
       exception
          when E : Ada.Text_IO.Data_Error =>
-            Check (Ada.Strings.Fixed.Index
+            Assert (Ada.Strings.Fixed.Index
               (Ada.Exceptions.Exception_Message (E), "line 37") > 0,
               "bad row must name its line");
       end;
@@ -236,13 +224,13 @@ package body Fixture_Replay is
       C.K := 16.0;
       Got.Output.Append (1.0 + F.Epsilon);
       Compare (C, Got, R);
-      Check (R.Failures = 0, "continuous tolerance");
+      Assert (R.Failures = 0, "continuous tolerance");
       C.Function_Name := To_Unbounded_String ("stair_check");
       Compare (C, Got, R);
-      Check (R.Failures = 1, "flags must be exact");
+      Assert (R.Failures = 1, "flags must be exact");
       Got.Output.Replace_Element (0, F.Nan);
       Compare (C, Got, R);
-      Check (R.Failures = 2, "NaN rejected");
+      Assert (R.Failures = 2, "NaN rejected");
    end Test_Guards;
 
    function Slope (C : Fixture_Case) return Evaluation is
@@ -264,11 +252,13 @@ package body Fixture_Replay is
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
       R : Report := Replay (Path, "slope_factor", Slope'Access);
    begin
+      Assert (Natural (Read (Path).Length) =
+        (if Real'Machine_Mantissa = 24 then 703 else 731), "Go reader row count");
       Test_Math;
       Test_Guards;
-      Check (R.Rows = 13 and then R.Error_Rows = 3 and then R.Failures = 0,
+      Assert (R.Rows = 13 and then R.Error_Rows = 3 and then R.Failures = 0,
         "slope helper fixture replay");
       R := Replay (Path, "missing", Slope'Access);
-      Check (R.Failures = 1, "missing function rejected");
+      Assert (R.Failures = 1, "missing function rejected");
    end Self_Test;
 end Fixture_Replay;

@@ -48,13 +48,6 @@ procedure Run_Tests is
       package Single is new Fixture_Replay (Float);
       package Double is new Fixture_Replay (Long_Float);
    begin
-      --  Given both fixture types, reading preserves the Go reader row counts.
-      AUnit.Assertions.Assert
-        (Single.Row_Count ("tests/fixtures/cases_f32.tsv") = 703,
-         "Float fixture rows");
-      AUnit.Assertions.Assert
-        (Double.Row_Count ("tests/fixtures/cases.tsv") = 731,
-         "Long_Float fixture rows");
       Single.Self_Test;
       Double.Self_Test;
    end Test_Fixtures;

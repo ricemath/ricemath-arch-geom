@@ -29,7 +29,6 @@ package Fixture_Replay with SPARK_Mode => Off is
    function Arg (C : Fixture_Case; Index : Natural) return Real;
    function Parse_Row (Text : String; Line : Positive) return Fixture_Case;
    function Read (Path : String) return Cases.Vector;
-   function Row_Count (Path : String) return Natural;
    procedure Compare (C : Fixture_Case; Got : Evaluation; R : in out Report);
    function Replay
      (Path, Function_Name : String;
