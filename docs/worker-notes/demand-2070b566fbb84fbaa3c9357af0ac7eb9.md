@@ -7,3 +7,4 @@ The new AUnit registration failed to compile because the shade package was absen
 Compiled the port after qualifying the finite-plate aggregate. Corrected the asserted finite fixture counts from the files (40 rows, 10 errors per type); formatting and replay are next.
 Formatted only the new library files; the row currently adds fewer than 400 lines. Started the full project gate while the focused AUnit build completes.
 Library formatting passes. The full gate has reached Rust tests; the Ada generic test runner is still compiling without diagnostics.
+The focused build caught GNAT style errors in local bodies and long comments. Converted the helpers to expression functions and wrapped comments; rebuilding now.

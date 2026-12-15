@@ -3,11 +3,8 @@ package body Ricemath_Arch_Geom.Shade is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    function Finite (V : Real) return T.Result
    is (if Is_Finite (V) then T.Success (V) else T.Failed (Not_Finite_Error));
-   function Clamp (V : Real) return Real is
-      X : constant Real := (if V > 0.0 then V else 0.0);
-   begin
-      return (if X < 1.0 then X else 1.0);
-   end Clamp;
+   function Clamp (V : Real) return Real
+   is (if V > 0.0 then (if V < 1.0 then V else 1.0) else 0.0);
    function Angle_Check
      (E         : Error;
       Name      : String;
@@ -15,21 +12,16 @@ package body Ricemath_Arch_Geom.Shade is
       Reason    : String;
       Open_Lo   : Boolean := False;
       Open_Hi   : Boolean := False) return Error
-   is
-      Checked : constant Error :=
-        Check_Input (E, Name, V, Finite_Only => True);
-   begin
-      if Checked.Kind /= Ok then
-         return Checked;
-      end if;
-      return
-        (if V < Lo
-           or else V > Hi
-           or else (Open_Lo and V = Lo)
-           or else (Open_Hi and V = Hi)
-         then Invalid (Name, Reason)
-         else No_Error);
-   end Angle_Check;
+   is (if E.Kind /= Ok
+       then E
+       elsif not Is_Finite (V)
+       then Invalid (Name, "must be finite")
+       elsif V < Lo
+         or else V > Hi
+         or else (Open_Lo and V = Lo)
+         or else (Open_Hi and V = Hi)
+       then Invalid (Name, Reason)
+       else No_Error);
    function Vertical
      (E : Error; V : Real; Strict : Boolean := False) return Error
    is (Angle_Check
@@ -149,17 +141,9 @@ package body Ricemath_Arch_Geom.Shade is
      (Overhang                                        : T.Finite_Overhang;
       Width, Height, Vertical_Angle, Horizontal_Angle : Real) return T.Result
    is
-      E       : Error := No_Error;
-      V,
-      Reach,
-      Tangent,
-      Extension,
-      Span,
-      Bottom,
-      Plateau,
-      Full,
-      Last,
-      Product : Real;
+      E                                       : Error := No_Error;
+      V, Reach, Tangent, Span, Bottom         : Real;
+      Extension, Plateau, Full, Last, Product : Real;
       function Clip (X : Real) return Real
       is (Minimum (Maximum (X, 0.0), Width));
       function Shaded (X : Real) return Real
