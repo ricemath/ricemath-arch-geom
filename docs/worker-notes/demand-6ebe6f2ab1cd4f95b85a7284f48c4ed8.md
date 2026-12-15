@@ -27,3 +27,4 @@ Final Ada suite: eight AUnit groups passed in 0.20 s. Gate Ada build, formatting
 Final diff has no whitespace errors and stays under Ada plus this record. Gate Python tests passed (1089 tests); remaining package and binding checks continue.
 Final diff has no whitespace errors and stays under Ada plus this record. Gate Python tests passed (1089 tests); remaining package and binding checks continue.
 Final diff has no whitespace errors and stays under Ada plus this record. Gate Python tests passed (1089 tests); remaining package and binding checks continue.
+The gate reached the XLL harness but Wine tried to create its server directory in read-only /run/user/1000. I will set XDG_RUNTIME_DIR under target/ and repeat the declared gate; Ada remains fully passing.
