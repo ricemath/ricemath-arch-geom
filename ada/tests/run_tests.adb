@@ -9,7 +9,6 @@ with AUnit.Test_Suites;
 with Arc_Tests;
 with Pitch_Tests;
 with Ramp_Tests;
-with Roof_Tests;
 with Polygon_Tests;
 with Ricemath_Arch_Geom;
 
@@ -91,15 +90,6 @@ procedure Run_Tests is
       Double.Run;
    end Test_Ramp;
 
-   procedure Test_Roof (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      package Single is new Roof_Tests (Float);
-      package Double is new Roof_Tests (Long_Float);
-   begin
-      Single.Run;
-      Double.Run;
-   end Test_Roof;
-
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -152,8 +142,7 @@ procedure Run_Tests is
       Register_Routine (T, Test_Pitch'Unrestricted_Access, "Pitch fixtures and Rust tests");
       Register_Routine (T, Test_Arc'Unrestricted_Access, "Arc fixtures and Rust tests");
       Register_Routine (T, Test_Polygon'Unrestricted_Access, "Polygon fixtures and Rust tests");
-      Register_Routine (T, Test_Ramp'Unrestricted_Access, "Ramp fixtures and Rust tests");
-      Register_Routine (T, Test_Roof'Unrestricted_Access, "Roof fixtures and Rust tests");
+      Register_Routine (T, Test_Ramp'Unrestricted_Access, "Ramp and roof fixtures and Rust tests");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
