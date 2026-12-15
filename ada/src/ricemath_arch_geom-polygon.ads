@@ -41,8 +41,9 @@ package Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
      (Points : Vertices; Z0, Gx, Gy : Real) return T.Result;
    --  Formula: abs area * ((z0 + gx * o.x) + gy * o.y
    --  + (gx * (sx / t) + gy * (sy / t))), with t = 3 * s2.
-   --  Units: height unit times the length unit squared.
-   --  Errors: the errors of Polygon_Props first; then Invalid_Input "z0",
+   --  Units: z0 is a length; gx and gy are slopes. Volume uses cubic units.
+   --  Errors: Invalid_Input "vertices" for short, nonfinite or zero-area
+   --  outlines first; then Invalid_Input "z0",
    --  "gx", "gy" when not finite; Not_Finite when the volume is not finite.
 
    function Polygon_With_Holes_Props

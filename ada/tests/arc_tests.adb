@@ -102,6 +102,11 @@ package body Arc_Tests is
    procedure Inputs_Are_Checked is
    begin
       Check_Invalid (A.Arc_From_Chord_Rise (0.0, 1.0), "chord");
+      Check_Invalid (A.Arc_From_Chord_Rise (0.0, A.F.Nan), "chord");
+      Check_Invalid (A.Arc_From_Radius_Angle (0.0, A.F.Nan), "radius");
+      Check_Invalid (A.Arc_From_Radius_Angle (1.0, A.F.Tau), "angle");
+      Check_Invalid (A.Arc_From_Radius_Angle (1.0, A.F.Infinity), "angle");
+      Check_Invalid (A.Arc_From_Chord_Rise (A.F.Infinity, 1.0), "chord");
       Check_Invalid (A.Arc_From_Radius_Angle (1.0, 6.3), "angle");
       Check_Invalid (A.Arc_From_Chord_Rise (1.0, A.F.Nan), "rise");
       Check_Invalid (A.Arc_From_Radius_Angle (-1.0, 1.0), "radius");

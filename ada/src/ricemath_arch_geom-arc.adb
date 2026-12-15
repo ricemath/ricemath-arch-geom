@@ -102,7 +102,7 @@ is
          return Failed (E);
       end if;
       declare
-         S4    : constant Real := F.Sin (Angle * 0.25);
+         S4    : constant Real := F.Sin (Angle * F.From_F64 (0.25));
          Chord : constant Real := F.Two * Radius * F.Sin (Angle * F.Half);
          Rise  : constant Real := F.Two * Radius * S4 * S4;
       begin
