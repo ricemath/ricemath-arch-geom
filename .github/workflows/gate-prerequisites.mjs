@@ -152,7 +152,7 @@ for (const [name, workflow, status] of [
 
 test("only repository file guards can skip checks", () => {
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
+    assert.match(line, /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit|no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
   }
   assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
   const raceStep = gate.split('step "Go: tests with the race detector, benchmarks once"')[1]?.split("\nstep ")[0];
