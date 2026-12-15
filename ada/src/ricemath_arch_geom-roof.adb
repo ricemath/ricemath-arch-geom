@@ -71,10 +71,10 @@ is
    begin
       E := Check_Input (E, "plan_area", Plan_Area);
       E := Check_Input (E, "pitch", Pitch, Nonnegative => True);
-      if E.Kind /= Ok then
-         return T.Failed (E);
-      end if;
-      return Finite (Plan_Area * Hypot (1.0, Pitch));
+      return
+        (if E.Kind /= Ok
+         then T.Failed (E)
+         else Finite (Plan_Area * Hypot (1.0, Pitch)));
    end Roof_Surface_Area;
    function Gable_End_Area (Span, Pitch : Real) return T.Result is
       E : Error := No_Error;

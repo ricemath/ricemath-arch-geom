@@ -33,16 +33,15 @@ is
       V.Slope_Length := Hypot (V.Run_Length, V.Run_Rise);
       V.Total_Length := N * V.Run_Length + (N - 1.0) * Landing;
       V.Angle := Atan (Max_Slope);
-      if not All_Finite
-               ([V.Run_Rise,
-                 V.Run_Length,
-                 V.Slope_Length,
-                 V.Total_Length,
-                 V.Angle])
-      then
-         return (False, Not_Finite_Error);
-      end if;
-      return (True, V);
+      return
+        (if All_Finite
+              ([V.Run_Rise,
+                V.Run_Length,
+                V.Slope_Length,
+                V.Total_Length,
+                V.Angle])
+         then (True, V)
+         else (False, Not_Finite_Error));
    end Ramp_Layout;
    function Ramp_Check
      (Rise, Run, Max_Slope, Max_Run_Rise : Real) return Check_Result
@@ -86,19 +85,19 @@ is
          Q / Centre_Radius,
          Q / Outer_Radius,
          Hypot (Centre_Radius * Turn, Rise));
-      if not All_Finite ([V.Inner, V.Centre, V.Outer, V.Centre_Length]) then
-         return (False, Not_Finite_Error);
-      end if;
-      return (True, V);
+      return
+        (if All_Finite ([V.Inner, V.Centre, V.Outer, V.Centre_Length])
+         then (True, V)
+         else (False, Not_Finite_Error));
    end Curved_Ramp_Slopes;
    function Resultant_Slope (Running, Cross : Real) return T.Result is
       E : Error := No_Error;
    begin
       E := Check_Input (E, "running", Running, Finite_Only => True);
       E := Check_Input (E, "cross", Cross, Finite_Only => True);
-      if E.Kind /= Ok then
-         return T.Failed (E);
-      end if;
-      return Finite (Hypot (Running, Cross));
+      return
+        (if E.Kind /= Ok
+         then T.Failed (E)
+         else Finite (Hypot (Running, Cross)));
    end Resultant_Slope;
 end Ricemath_Arch_Geom.Ramp;
