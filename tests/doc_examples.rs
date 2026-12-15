@@ -750,7 +750,9 @@ fn readme_blocks(readme: &str) -> Vec<(String, String)> {
 }
 
 fn squash(text: &str) -> String {
-    text.chars().filter(|c| !c.is_whitespace()).collect()
+    // A call broken over lines in the README has a trailing comma before ")" (the rustfmt way).
+    let squashed: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    squashed.replace(",)", ")")
 }
 
 #[test]
