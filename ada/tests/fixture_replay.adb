@@ -296,8 +296,16 @@ package body Fixture_Replay is
          and then F.Is_Nan (F.Hypot (N, 1.0)),
          "hypot edges");
       Check (F.To_F64 (F.From_F64 (1.25)) = 1.25, "float conversions");
+      if Real'Machine_Mantissa = 24 then
+         Check
+           (not F.Is_Finite (F.From_F64 (Long_Float'Last)),
+            "narrowing overflow");
+      end if;
       Check
-        (not F.Is_Finite (F.From_F64 (Long_Float'Last)), "narrowing overflow");
+        (abs (F.Atan2 (F.Infinity, F.Infinity) - F.Pi / 4.0) <= F.Epsilon,
+         "atan2 infinite pair");
+      Check
+        (not F.Is_Finite (F.Hypot (Real'Last, Real'Last)), "hypot overflow");
    end Test_Edges;
 
    procedure Test_Guards is
