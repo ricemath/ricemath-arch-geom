@@ -6,11 +6,12 @@ procedure Volume_Tests is
    package A is new Ricemath_Arch_Geom.Volume (Real);
    package R is new Fixture_Replay (Real);
    Single : constant Boolean := Real'Machine_Mantissa = 24;
-   Eps : constant Real := Real'Model_Epsilon;
+   Eps    : constant Real := Real'Model_Epsilon;
    function Eval (C : R.Fixture_Case) return R.Evaluation is
-      function Arg (I : Natural) return Real is (R.Arg (C, I));
+      function Arg (I : Natural) return Real
+      is (R.Arg (C, I));
       Name : constant String := To_String (C.Function_Name);
-      V : A.T.Result;
+      V    : A.T.Result;
    begin
       if Name = "prismoidal_volume" then
          V := A.Prismoidal_Volume (Arg (0), Arg (1), Arg (2), Arg (3));
@@ -26,26 +27,34 @@ procedure Volume_Tests is
          declare
             H : A.F.Reals (1 .. Natural (C.Args.Length) - 4);
          begin
-            for I in H'Range loop H (I) := Arg (I + 3); end loop;
-            V := A.Grid_Volume (H, Natural (Arg (0)), Arg (1), Arg (2), Arg (3));
+            for I in H'Range loop
+               H (I) := Arg (I + 3);
+            end loop;
+            V :=
+              A.Grid_Volume (H, Natural (Arg (0)), Arg (1), Arg (2), Arg (3));
          end;
       else
          Assert (Name = "truncated_prism_volume", "known volume function");
-         V := A.Truncated_Prism_Volume
-           ([(Arg (0), Arg (1)), (Arg (2), Arg (3)), (Arg (4), Arg (5))],
-            [Arg (6), Arg (7), Arg (8)]);
+         V :=
+           A.Truncated_Prism_Volume
+             ([(Arg (0), Arg (1)), (Arg (2), Arg (3)), (Arg (4), Arg (5))],
+              [Arg (6), Arg (7), Arg (8)]);
       end if;
-      if V.Ok then return (Output => [V.Value], others => <>); end if;
+      if V.Ok then
+         return (Output => [V.Value], others => <>);
+      end if;
       return (Failure => V.Failure, others => <>);
    end Eval;
    procedure Rows (File, Name : String; Count, Errors : Natural) is
       Path : constant String :=
-        (if File = "cases" then "tests/fixtures/" else "tests/data/") & File
+        (if File = "cases" then "tests/fixtures/" else "tests/data/")
+        & File
         & (if Single then "_f32.tsv" else ".tsv");
-      Rep : constant R.Report := R.Replay (Path, Name, Eval'Access);
+      Rep  : constant R.Report := R.Replay (Path, Name, Eval'Access);
    begin
-      Assert (Rep.Failures = 0 and Rep.Rows = Count and Rep.Error_Rows = Errors,
-        Name & ": values, errors and row counts");
+      Assert
+        (Rep.Failures = 0 and Rep.Rows = Count and Rep.Error_Rows = Errors,
+         Name & ": values, errors and row counts");
    end Rows;
    procedure Near (V : A.T.Result; Want : Real; Label : String) is
    begin
@@ -58,11 +67,16 @@ procedure Volume_Tests is
       H, S : A.T.Result;
    begin
       --  Given equal sections, when volumes are computed, then they are prisms.
-      for P of Pairs'([[4.0, 3.0], [1.7, 2.3], [0.0, 5.0],
-                       [0.1, 0.2], [25.5, 100.0]]) loop
+      for P of
+        Pairs'([[4.0, 3.0], [1.7, 2.3], [0.0, 5.0], [0.1, 0.2], [25.5, 100.0]])
+      loop
          Want := P (1) * P (2);
-         Near (A.Prismoidal_Volume (P (1), P (1), P (1), P (2)), Want, "prismoid");
-         Near (A.Average_End_Area_Volume (P (1), P (1), P (2)), Want, "average");
+         Near
+           (A.Prismoidal_Volume (P (1), P (1), P (1), P (2)),
+            Want,
+            "prismoid");
+         Near
+           (A.Average_End_Area_Volume (P (1), P (1), P (2)), Want, "average");
          Near (A.Frustum_Volume (P (1), P (1), P (2)), Want, "frustum");
       end loop;
       for P of Pairs'([[2.0, 3.0], [0.3, 3.0], [1.0, 1.0], [0.0, 4.0]]) loop
@@ -70,8 +84,10 @@ procedure Volume_Tests is
          Near (A.Cone_Frustum_Volume (P (1), P (1), P (2)), Want, "cylinder");
       end loop;
       for P of Pairs'([[9.0, 6.0], [1.7, 2.3], [0.0, 4.0], [2.0, 3.0]]) loop
-         Near (A.Frustum_Volume (P (1), 0.0, P (2)),
-           P (1) * P (2) / 3.0, "pyramid");
+         Near
+           (A.Frustum_Volume (P (1), 0.0, P (2)),
+            P (1) * P (2) / 3.0,
+            "pyramid");
       end loop;
       --  Given sphere radii, when capped halfway, then the volume halves.
       for Radius of A.F.Reals'([1.0, 5.0, 0.5, 12.5, 7.0]) loop
@@ -83,9 +99,9 @@ procedure Volume_Tests is
       Near (A.Spherical_Cap_Volume (12.5, 0.0), 0.0, "zero cap");
    end Solid_Properties;
    procedure Grid_Properties is
-      H : A.F.Reals (1 .. 20);
+      H                : A.F.Reals (1 .. 20);
       V, P, Q, Shifted : A.T.Result;
-      Want : Real;
+      Want             : Real;
    begin
       --  Given a constant grid, when integrated, then it is a slab.
       Near (A.Grid_Volume ([1 .. 12 => 5.0], 4, 2.0, 0.5, 2.0), 18.0, "slab");
@@ -94,45 +110,70 @@ procedure Volume_Tests is
             H (I * 5 + J + 1) := 1.0 + 0.5 * Real (J) * 0.5 + 0.25 * Real (I);
          end loop;
       end loop;
-      Want := (1.0 + 0.5 * 0.5 * 2.0 + 0.25 * 1.5) * (4.0 * 0.5) * (3.0 * 0.25);
+      Want :=
+        (1.0 + 0.5 * 0.5 * 2.0 + 0.25 * 1.5) * (4.0 * 0.5) * (3.0 * 0.25);
       Near (A.Grid_Volume (H, 5, 0.5, 0.25, 0.0), Want, "plane exact");
       V := A.Grid_Volume ([1.0, 2.0, 4.0, 5.0], 2, 2.0, 3.0, 0.0);
-      P := A.Truncated_Prism_Volume
-        ([(0.0, 0.0), (2.0, 0.0), (0.0, 3.0)], [1.0, 2.0, 4.0]);
-      Q := A.Truncated_Prism_Volume
-        ([(2.0, 0.0), (2.0, 3.0), (0.0, 3.0)], [2.0, 5.0, 4.0]);
+      P :=
+        A.Truncated_Prism_Volume
+          ([(0.0, 0.0), (2.0, 0.0), (0.0, 3.0)], [1.0, 2.0, 4.0]);
+      Q :=
+        A.Truncated_Prism_Volume
+          ([(2.0, 0.0), (2.0, 3.0), (0.0, 3.0)], [2.0, 5.0, 4.0]);
       Near (V, P.Value + Q.Value, "planar cell is two prisms");
       V := A.Grid_Volume ([1.0, 2.0, 3.5, 4.0, 2.5, 6.0], 3, 1.5, 2.0, 0.0);
-      Shifted := A.Grid_Volume ([1.0, 2.0, 3.5, 4.0, 2.5, 6.0], 3, 1.5, 2.0, 0.75);
-      Near (A.T.Success (V.Value - Shifted.Value), 0.75 * 2.0 * 1.5 * 2.0, "datum shift");
+      Shifted :=
+        A.Grid_Volume ([1.0, 2.0, 3.5, 4.0, 2.5, 6.0], 3, 1.5, 2.0, 0.75);
+      Near
+        (A.T.Success (V.Value - Shifted.Value),
+         0.75 * 2.0 * 1.5 * 2.0,
+         "datum shift");
    end Grid_Properties;
    procedure Invalid_Result (V : A.T.Result; Name, Reason : String) is
    begin
-      Assert (not V.Ok and then Message (V.Failure) =
-        "invalid input " & Name & ": " & Reason, "error text and order: " & Name);
+      Assert
+        (not V.Ok
+         and then Message (V.Failure)
+                  = "invalid input " & Name & ": " & Reason,
+         "error text and order: " & Name);
    end Invalid_Result;
    procedure Input_Errors is
-      N : constant Real := A.F.Nan;
+      N           : constant Real := A.F.Nan;
       Nonnegative : constant String := "must be finite and not negative";
-      Positive : constant String := "must be finite and greater than 0";
+      Positive    : constant String := "must be finite and greater than 0";
    begin
       Invalid_Result (A.Prismoidal_Volume (-1.0, N, N, N), "a1", Nonnegative);
-      Invalid_Result (A.Prismoidal_Volume (1.0, -1.0, N, N), "am", Nonnegative);
-      Invalid_Result (A.Prismoidal_Volume (1.0, 1.0, -1.0, N), "a2", Nonnegative);
-      Invalid_Result (A.Prismoidal_Volume (1.0, 1.0, 1.0, 0.0), "length", Positive);
-      Invalid_Result (A.Average_End_Area_Volume (-1.0, N, N), "a1", Nonnegative);
-      Invalid_Result (A.Average_End_Area_Volume (1.0, 1.0, 0.0), "length", Positive);
+      Invalid_Result
+        (A.Prismoidal_Volume (1.0, -1.0, N, N), "am", Nonnegative);
+      Invalid_Result
+        (A.Prismoidal_Volume (1.0, 1.0, -1.0, N), "a2", Nonnegative);
+      Invalid_Result
+        (A.Prismoidal_Volume (1.0, 1.0, 1.0, 0.0), "length", Positive);
+      Invalid_Result
+        (A.Average_End_Area_Volume (-1.0, N, N), "a1", Nonnegative);
+      Invalid_Result
+        (A.Average_End_Area_Volume (1.0, 1.0, 0.0), "length", Positive);
       Invalid_Result (A.Frustum_Volume (-1.0, N, N), "a1", Nonnegative);
       Invalid_Result (A.Cone_Frustum_Volume (1.0, -1.0, N), "r2", Nonnegative);
       Invalid_Result (A.Spherical_Cap_Volume (0.0, N), "radius", Positive);
-      Invalid_Result (A.Spherical_Cap_Volume (1.0, 2.5), "height", "must be in [0, 2 radius]");
+      Invalid_Result
+        (A.Spherical_Cap_Volume (1.0, 2.5),
+         "height",
+         "must be in [0, 2 radius]");
       for Bad of A.F.Reals'([N, A.F.Infinity, -A.F.Infinity]) loop
-         Invalid_Result (A.Prismoidal_Volume (Bad, N, N, N), "a1", "must be finite");
-         Invalid_Result (A.Spherical_Cap_Volume (1.0, Bad), "height", "must be finite");
-         Invalid_Result (A.Grid_Volume ([Bad], 0, N, N, N), "heights", "must be finite");
+         Invalid_Result
+           (A.Prismoidal_Volume (Bad, N, N, N), "a1", "must be finite");
+         Invalid_Result
+           (A.Spherical_Cap_Volume (1.0, Bad), "height", "must be finite");
+         Invalid_Result
+           (A.Grid_Volume ([Bad], 0, N, N, N), "heights", "must be finite");
       end loop;
-      Assert (A.Prismoidal_Volume (Real'Last, Real'Last, Real'Last, 1.0).Failure.Kind
-        = Not_Finite, "overflow is an error value");
+      Assert
+        (A.Prismoidal_Volume (Real'Last, Real'Last, Real'Last, 1.0)
+           .Failure
+           .Kind
+         = Not_Finite,
+         "overflow is an error value");
    end Input_Errors;
 begin
    --  Given every volume row, when replayed in each type, then values and errors match.
@@ -142,16 +183,24 @@ begin
    Rows ("cases", "cone_frustum_volume", 9, (if Single then 4 else 3));
    Rows ("cases", "spherical_cap_volume", 11, (if Single then 5 else 4));
    declare
-      G : constant R.Report := R.Replay
-        ("tests/data/grid_volume" & (if Single then "_f32.tsv" else ".tsv"),
-         "grid_volume", Eval'Access);
-      P : constant R.Report := R.Replay
-        ("tests/data/grid_volume" & (if Single then "_f32.tsv" else ".tsv"),
-         "truncated_prism_volume", Eval'Access);
+      G : constant R.Report :=
+        R.Replay
+          ("tests/data/grid_volume" & (if Single then "_f32.tsv" else ".tsv"),
+           "grid_volume",
+           Eval'Access);
+      P : constant R.Report :=
+        R.Replay
+          ("tests/data/grid_volume" & (if Single then "_f32.tsv" else ".tsv"),
+           "truncated_prism_volume",
+           Eval'Access);
    begin
-      Assert (G.Rows > 0 and P.Rows > 0 and G.Rows + P.Rows = 22
-        and G.Error_Rows + P.Error_Rows = (if Single then 10 else 8)
-        and G.Failures + P.Failures = 0, "all grid and prism rows");
+      Assert
+        (G.Rows > 0
+         and P.Rows > 0
+         and G.Rows + P.Rows = 22
+         and G.Error_Rows + P.Error_Rows = (if Single then 10 else 8)
+         and G.Failures + P.Failures = 0,
+         "all grid and prism rows");
    end;
    Solid_Properties;
    Grid_Properties;
