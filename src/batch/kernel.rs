@@ -5,6 +5,7 @@ use crate::{Error, Float};
 pub(super) fn run<T: Float, const N: usize>(
     inputs: [(&'static str, &[T]); N],
     output: &mut [Result<T, Error>],
+    op: &str,
     scalar: impl Fn([T; N]) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
     let expected = output.len();
