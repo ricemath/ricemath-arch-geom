@@ -7,15 +7,8 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    type Hip is record
       Plan_Length, Length, Pitch, Plan_Angle, Dihedral : Real := 0.0;
    end record;
-   type Hip_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            Value : Hip;
-
-         when False =>
-            Failure : Error := Not_Finite_Error;
-      end case;
-   end record;
+   package Hip_Result_Type is new Generic_Result (Hip);
+   subtype Hip_Result is Hip_Result_Type.Result;
 
    function Hip_Valley (Rise, Pitch_A, Pitch_B : Real) return Hip_Result;
    --  Formula: ra=rise/pitch_a, rb=rise/pitch_b, plan=hypot(ra,rb),

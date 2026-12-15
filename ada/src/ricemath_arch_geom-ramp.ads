@@ -10,33 +10,12 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
    end record;
    subtype Check is T.Ramp_Check;
    subtype Curved_Slopes is T.Curved_Ramp_Slopes;
-   type Layout_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            Value : Layout;
-
-         when False =>
-            Failure : Error := Not_Finite_Error;
-      end case;
-   end record;
-   type Check_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            Value : Check;
-
-         when False =>
-            Failure : Error := Not_Finite_Error;
-      end case;
-   end record;
-   type Curved_Result (Ok : Boolean := True) is record
-      case Ok is
-         when True =>
-            Value : Curved_Slopes;
-
-         when False =>
-            Failure : Error := Not_Finite_Error;
-      end case;
-   end record;
+   package Layout_Result_Type is new Generic_Result (Layout);
+   subtype Layout_Result is Layout_Result_Type.Result;
+   package Check_Result_Type is new Generic_Result (Check);
+   subtype Check_Result is Check_Result_Type.Result;
+   package Curved_Result_Type is new Generic_Result (Curved_Slopes);
+   subtype Curved_Result is Curved_Result_Type.Result;
 
    function Ramp_Layout
      (Total_Rise, Max_Slope, Max_Run_Rise, Landing : Real)

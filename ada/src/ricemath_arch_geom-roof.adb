@@ -2,44 +2,14 @@ package body Ricemath_Arch_Geom.Roof
   with SPARK_Mode => Off
 is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
-   type Reals is array (Positive range <>) of Real;
-   procedure Check_Input
-     (E           : in out Error;
-      Name        : String;
-      V           : Real;
-      Nonnegative : Boolean := False;
-      Finite_Only : Boolean := False);
-   procedure Check_Input
-     (E           : in out Error;
-      Name        : String;
-      V           : Real;
-      Nonnegative : Boolean := False;
-      Finite_Only : Boolean := False) is
-   begin
-      if E.Kind /= Ok then
-         return;
-      elsif not F.Is_Finite (V) then
-         E := Invalid (Name, "must be finite");
-      elsif not Finite_Only then
-         if Nonnegative and then V < 0.0 then
-            E := Invalid (Name, "must be finite and not negative");
-         elsif not Nonnegative and then V <= 0.0 then
-            E := Invalid (Name, "must be finite and greater than 0");
-         end if;
-      end if;
-   end Check_Input;
    function Finite (V : Real) return T.Result
    is (if F.Is_Finite (V) then T.Success (V) else T.Failed (Not_Finite_Error));
    function Finish (V : Hip) return Hip_Result;
    function Finish (V : Hip) return Hip_Result is
    begin
-      for X of
-        Reals'([V.Plan_Length, V.Length, V.Pitch, V.Plan_Angle, V.Dihedral])
-      loop
-         if not F.Is_Finite (X) then
-            return (Ok => False, Failure => Not_Finite_Error);
-         end if;
-      end loop;
+      if not F.All_Finite ([V.Plan_Length, V.Length, V.Pitch, V.Plan_Angle, V.Dihedral]) then
+         return (Ok => False, Failure => Not_Finite_Error);
+      end if;
       return (Ok => True, Value => V);
    end Finish;
    function Hip_Valley (Rise, Pitch_A, Pitch_B : Real) return Hip_Result is
@@ -47,9 +17,9 @@ is
       Ra, Rb : Real;
       V      : Hip;
    begin
-      Check_Input (E, "rise", Rise);
-      Check_Input (E, "pitch_a", Pitch_A);
-      Check_Input (E, "pitch_b", Pitch_B);
+      F.Check_Input (E, "rise", Rise);
+      F.Check_Input (E, "pitch_a", Pitch_A);
+      F.Check_Input (E, "pitch_b", Pitch_B);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -70,9 +40,9 @@ is
       Ra, Rb, S, C, X, Product, Cross, Dot : Real;
       V                                    : Hip;
    begin
-      Check_Input (E, "rise", Rise);
-      Check_Input (E, "pitch_a", Pitch_A);
-      Check_Input (E, "pitch_b", Pitch_B);
+      F.Check_Input (E, "rise", Rise);
+      F.Check_Input (E, "pitch_a", Pitch_A);
+      F.Check_Input (E, "pitch_b", Pitch_B);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -93,11 +63,9 @@ is
       Cross := F.Hypot (Pitch_A + Pitch_B * C, Pitch_B * S);
       Cross := F.Hypot (Cross, Product * S);
       Dot := 1.0 - Product * C;
-      for Y of Reals'([Ra, Rb, X, V.Plan_Length, Product, Cross, Dot]) loop
-         if not F.Is_Finite (Y) then
-            return (Ok => False, Failure => Not_Finite_Error);
-         end if;
-      end loop;
+      if not F.All_Finite ([Ra, Rb, X, V.Plan_Length, Product, Cross, Dot]) then
+         return (Ok => False, Failure => Not_Finite_Error);
+      end if;
       V.Length := F.Hypot (V.Plan_Length, Rise);
       V.Pitch := Rise / V.Plan_Length;
       V.Plan_Angle := F.Atan2 (Ra, X);
@@ -107,8 +75,8 @@ is
    function Roof_Surface_Area (Plan_Area, Pitch : Real) return T.Result is
       E : Error := No_Error;
    begin
-      Check_Input (E, "plan_area", Plan_Area);
-      Check_Input (E, "pitch", Pitch, Nonnegative => True);
+      F.Check_Input (E, "plan_area", Plan_Area);
+      F.Check_Input (E, "pitch", Pitch, Nonnegative => True);
       if E.Kind /= Ok then
          return T.Failed (E);
       end if;
@@ -118,8 +86,8 @@ is
       E : Error := No_Error;
       A : Real;
    begin
-      Check_Input (E, "span", Span);
-      Check_Input (E, "pitch", Pitch, Nonnegative => True);
+      F.Check_Input (E, "span", Span);
+      F.Check_Input (E, "pitch", Pitch, Nonnegative => True);
       if E.Kind /= Ok then
          return T.Failed (E);
       end if;
