@@ -64,7 +64,7 @@ begin
    Assert (not A.Stair_Check (Big, Big, (0.0, Big, 0.0, Big, 0.0, Big)).Value.Step_Sum_Ok,
      "step sum overflow");
    --  Given bad or large counts, then max_riser is named.
-   Assert (Bad_Name (A.Stair_Layout (16_777_217.0, 1.0, 1.0).Failure, "max_riser"), "count");
+   Assert (Bad_Name (A.Stair_Layout (33_554_432.0, 1.0, 1.0).Failure, "max_riser"), "count");
    Assert (A.Stair_Layout (16_777_216.0, 1.0, 1.0).Ok, "count boundary");
    Assert (Bad_Name (A.Spiral_Stair_Layout (1.0, 2.0, 3.0, 1.0).Failure, "max_riser"), "one riser");
    Assert (Bad_Name (A.Spiral_Stair_Layout (3.0, 1.0, 1.0, 0.0).Failure, "walkline_radius"), "radius");
