@@ -56,8 +56,8 @@ procedure Stair_Tests is
       K : A.Check_Result;
    begin
       --  Given Rust inputs, when laid out, then total rise is preserved.
-      for Args of Inputs'([(2800.0, 175.0, 280.0), (3.1, 0.2, 0.3),
-                          (1.0E-30, 1.0, 2.0), (1.0E30, 1.0E29, 1.0E29)]) loop
+      for Args of Inputs'([[2800.0, 175.0, 280.0], [3.1, 0.2, 0.3],
+                          [1.0E-30, 1.0, 2.0], [1.0E30, 1.0E29, 1.0E29]]) loop
          V := A.Stair_Layout (Args (1), Args (2), Args (3));
          Assert (V.Ok and then V.Value.Treads = V.Value.Risers - 1
            and then abs (Real (V.Value.Risers) * V.Value.Riser - Args (1))

@@ -10,3 +10,4 @@ Added the first excessive f64 count and spiral angle-underflow cases. The first 
 - 2026-12-15T09:37:30Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
 - 2026-12-15T09:38:30Z launcher: no commit for 60 s; 423 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
 - 2026-12-15T09:39:30Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
+The library format check passed. The focused build rejected old array aggregate syntax in the new test; I changed it to Ada 2022 brackets and will rebuild and run AUnit.
