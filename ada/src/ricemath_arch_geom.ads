@@ -106,6 +106,12 @@ is
       function Atan2 (Y, X : Real) return Real
       is (if Is_Nan (X) or else Is_Nan (Y)
           then Nan
+          elsif not Is_Finite (X) and then not Is_Finite (Y)
+          then Math.Arctan (Real'Copy_Sign (1.0, Y), Real'Copy_Sign (1.0, X))
+          elsif not Is_Finite (Y)
+          then Real'Copy_Sign (Half_Pi, Y)
+          elsif not Is_Finite (X)
+          then Real'Copy_Sign ((if X < 0.0 then Pi else 0.0), Y)
           elsif Y = 0.0
           then
             (if X < 0.0 or else Real'Copy_Sign (1.0, X) < 0.0
