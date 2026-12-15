@@ -6,6 +6,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Pitch_Tests;
 with Ricemath_Arch_Geom;
 
 procedure Run_Tests is
@@ -49,6 +50,15 @@ procedure Run_Tests is
       Single.Self_Test;
       Double.Self_Test;
    end Test_Fixtures;
+
+   procedure Test_Pitch (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Pitch_Tests (Float);
+      package Double is new Pitch_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Pitch;
 
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -99,6 +109,7 @@ procedure Run_Tests is
       use AUnit.Test_Cases.Registration;
    begin
       Register_Routine (T, Test_Fixtures'Unrestricted_Access, "Fixtures and float helpers");
+      Register_Routine (T, Test_Pitch'Unrestricted_Access, "Pitch fixtures and Rust tests");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
