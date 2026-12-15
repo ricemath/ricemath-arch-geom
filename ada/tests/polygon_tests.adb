@@ -7,6 +7,8 @@ package body Polygon_Tests is
    use AUnit.Assertions;
    package P is new Ricemath_Arch_Geom.Polygon (Real);
    package R is new Fixture_Replay (Real);
+   use type P.Vertices;
+   use type P.T.Polygon_Props;
 
    Path : constant String :=
      "tests/fixtures/"
@@ -173,13 +175,17 @@ package body Polygon_Tests is
          "overflow returns an error value");
    end Inputs_Are_Checked;
 
+   Hole_Outer : aliased constant P.Vertices :=
+     [(0.0, 0.0), (8.0, 0.0), (8.0, 8.0), (0.0, 8.0)];
+   Hole_Ring : aliased constant P.Vertices :=
+     [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
+   Bad_Ring : aliased constant P.Vertices := [(0.0, 0.0), (1.0, 1.0)];
+
    procedure Holes is
-      Outer : aliased constant P.Vertices :=
-        [(0.0, 0.0), (8.0, 0.0), (8.0, 8.0), (0.0, 8.0)];
+      Outer : P.Vertices renames Hole_Outer;
       Two   : constant P.Vertices := [(0.0, 0.0), (1.0, 1.0)];
-      Hole  : aliased constant P.Vertices :=
-        [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
-      Bad   : aliased constant P.Vertices := [(0.0, 0.0), (1.0, 1.0)];
+      Hole  : P.Vertices renames Hole_Ring;
+      Bad   : P.Vertices renames Bad_Ring;
       None  : constant P.Ring_List (1 .. 0) := [];
       One   : constant P.Ring_List := [Hole'Access];
    begin
