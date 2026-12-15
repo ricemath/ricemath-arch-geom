@@ -19,6 +19,8 @@ A check compares with the limits that you give. Check every result that a design
 
 Perl users: run `cpanm Math::RiceMath::ArchGeom`. See [docs/perl.md](docs/perl.md).
 
+Ada users: run `alr with ricemath_arch_geom`. See [docs/ada.md](docs/ada.md).
+
 ## Install
 
 Run this command in your project:
