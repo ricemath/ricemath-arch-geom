@@ -24,3 +24,4 @@ The writable-cache gate rerun passed staticcheck and golangci-lint (zero issues)
 - 2026-12-15T10:22:56Z launcher: no commit for 61 s; 889 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
 Go race tests and one-iteration benchmarks passed. The gate is cross-building Go targets before its Ada checks.
 Gate rerun passed Go lint, race tests and cross-builds, then failed because git archive did not produce a valid tar stream. Checking the environment and running Ada gate steps directly.
+Ada formatting passes and GNATprove is running. gnatcheck is absent (the gate skips it). A redirected git archive is valid, but the gate pipe fails; investigating only the invocation, without editing the gate.
