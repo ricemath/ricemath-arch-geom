@@ -15,3 +15,5 @@ The default Rust tests and doctests passed. The gate now checks SIMD; Ada compil
 Ada compile found two comments beyond the compiler line limit; wrapped them. The generic test instantiations compiled; rebuilding the library now.
 - 2026-12-15T10:17:49Z launcher: no commit for 60 s; 582 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
 The comment fix is in place. The gate passed SIMD tests and is checking ARM64; waiting for Ada linking before fixture replay.
+Continued the focused build and gate checks. No further compiler diagnostic has appeared after the comment correction.
+The full gate stopped at Go staticcheck because its default cache is read-only. Restarted with XDG_CACHE_HOME under target; no project setting or gate file changed.
