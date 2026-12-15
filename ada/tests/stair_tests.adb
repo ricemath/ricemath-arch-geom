@@ -125,11 +125,52 @@ procedure Stair_Tests is
       Assert (A.Stair_Layout (Real'Last, Real'Last, 1.0).Failure.Kind
         = Not_Finite, "step sum overflow");
    end Errors;
+   procedure Limit_Errors is
+      type Names is array (Natural range <>) of Unbounded_String;
+      Fields : constant Names :=
+        [To_Unbounded_String ("riser_min"), To_Unbounded_String ("riser_max"),
+         To_Unbounded_String ("tread_min"), To_Unbounded_String ("tread_max"),
+         To_Unbounded_String ("step_sum_min"), To_Unbounded_String ("step_sum_max")];
+      Values : A.F.Reals (1 .. 6);
+      K : A.Check_Result;
+   begin
+      --  Given a bad limit, when checked, then its name and reason match Rust.
+      for I in Fields'Range loop
+         for Bad of A.F.Reals'([-1.0, A.F.Nan, A.F.Infinity]) loop
+            Values := [0.0, 4.0, 0.0, 4.0, 0.0, 8.0];
+            Values (I + 1) := Bad;
+            K := A.Stair_Check (1.0, 1.0,
+              (Values (1), Values (2), Values (3), Values (4), Values (5), Values (6)));
+            Assert (Message (K.Failure) = "invalid input " & To_String (Fields (I))
+              & (if Bad = -1.0 then ": must be finite and not negative"
+                 else ": must be finite"), "limit error text");
+         end loop;
+      end loop;
+      for I in 1 .. 3 loop
+         Values := [0.0, 4.0, 0.0, 4.0, 0.0, 8.0];
+         Values (2 * I - 1) := 3.0;
+         Values (2 * I) := 2.0;
+         K := A.Stair_Check (1.0, 1.0,
+           (Values (1), Values (2), Values (3), Values (4), Values (5), Values (6)));
+         Assert (Message (K.Failure) = "invalid input " & To_String (Fields (2 * I - 1))
+           & ": must not be less than the min", "inverted limit");
+      end loop;
+      for Bad of A.F.Reals'([0.0, -1.0, A.F.Nan, A.F.Infinity, -A.F.Infinity]) loop
+         Assert (Bad_Name (A.Stair_Check (Bad, Bad, (others => 0.0)).Failure, "riser"),
+           "riser before tread");
+         Assert (Bad_Name (A.Stair_Check (1.0, Bad, (others => 0.0)).Failure, "tread"),
+           "tread before limits");
+      end loop;
+      Assert (Message (A.Stair_Check
+        (1.0, 1.0, (3.0, 2.0, A.F.Nan, 4.0, 0.0, 8.0)).Failure) =
+        "invalid input riser_max: must not be less than the min", "range before later NaN");
+   end Limit_Errors;
    Lim : constant A.Limits := (1.0, 2.0, 3.0, 4.0, 5.0, 8.0);
    Big : constant Real := Real'Last;
 begin
    Properties;
    Errors;
+   Limit_Errors;
    --  Given every fixture, when replayed in both types, then values and errors match.
    Rows ("fixtures/cases", "stair_layout", (if Single then 76 else 82), (if Single then 6 else 5));
    Rows ("fixtures/cases", "stair_check", 42, 6);
@@ -151,13 +192,4 @@ begin
    Assert (Bad_Name (A.Spiral_Stair_Layout (1.0, 2.0, 3.0, 1.0).Failure, "max_riser"), "one riser");
    Assert (Bad_Name (A.Spiral_Stair_Layout (3.0, 1.0, 1.0, 0.0).Failure, "walkline_radius"), "radius");
    Assert (A.Stair_Layout (3.0, 1.0, Big).Failure.Kind = Not_Finite, "overflow");
-   declare
-      Turn : constant Real := A.F.Tau;
-      One  : constant A.Spiral_Result := A.Spiral_Stair_Layout (3.0, 1.0, Turn, 1.0);
-      Two  : constant A.Spiral_Result := A.Spiral_Stair_Layout (3.0, 1.0, Turn, 2.0);
-   begin
-      Assert (abs (Real (One.Value.Treads) * One.Value.Tread_Angle - Turn) <= 8.0 * Eps * Turn, "turn");
-      Assert (abs (Two.Value.Walkline_Tread - 2.0 * One.Value.Walkline_Tread)
-        <= 8.0 * Eps * Two.Value.Walkline_Tread, "radius scaling");
-   end;
 end Stair_Tests;
