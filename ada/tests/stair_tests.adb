@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Replay;
 with Ricemath_Arch_Geom.Stair;
 procedure Stair_Tests is
+   --  Float arithmetic and fixture containers need SPARK_Mode Off.
    use Ricemath_Arch_Geom;
    package A is new Ricemath_Arch_Geom.Stair (Real);
    package R is new Fixture_Replay (Real);
@@ -45,9 +46,90 @@ procedure Stair_Tests is
    end Rows;
    function Bad_Name (E : Error; Name : String) return Boolean is
      (E.Kind = Invalid_Input and then E.Name_Text (1 .. E.Name_Last) = Name);
+   procedure Properties is
+      type Triple is array (1 .. 3) of Real;
+      type Inputs is array (Positive range <>) of Triple;
+      V : A.Layout_Result;
+      S, Wide : A.Spiral_Result;
+      Flat : A.Layout_Result;
+      Scale : Real;
+      K : A.Check_Result;
+   begin
+      --  Given Rust inputs, when laid out, then total rise is preserved.
+      for Args of Inputs'([(2800.0, 175.0, 280.0), (3.1, 0.2, 0.3),
+                          (1.0E-30, 1.0, 2.0), (1.0E30, 1.0E29, 1.0E29)]) loop
+         V := A.Stair_Layout (Args (1), Args (2), Args (3));
+         Assert (V.Ok and then V.Value.Treads = V.Value.Risers - 1
+           and then abs (Real (V.Value.Risers) * V.Value.Riser - Args (1))
+           <= 4.0 * Eps * Args (1), "preserves total rise");
+      end loop;
+      for X in Boolean loop
+         for Y in Boolean loop
+            for Z in Boolean loop
+               Assert (A.All_Ok ((X, Y, Z)) = (X and Y and Z), "all flags");
+            end loop;
+         end loop;
+      end loop;
+      K := A.Stair_Check (2.0, 5.0, (1.0, 2.0, 3.0, 4.0, 5.0, 8.0));
+      Assert (K.Ok and then K.Value.Riser_Ok and then not K.Value.Tread_Ok
+        and then not K.Value.Step_Sum_Ok, "individual outside flags");
+      --  Given three turns, when radius doubles, then walkline tread doubles.
+      for Turn of A.F.Reals'([A.F.Half_Pi, A.F.Pi, A.F.Tau]) loop
+         S := A.Spiral_Stair_Layout (3.0, 1.0, Turn, 1.0);
+         Wide := A.Spiral_Stair_Layout (3.0, 1.0, Turn, 2.0);
+         Flat := A.Stair_Layout (3.0, 1.0, 1.0);
+         Assert (S.Ok and then Wide.Ok and then Flat.Ok
+           and then S.Value.Risers = Flat.Value.Risers, "spiral risers");
+         Assert (abs (Real (S.Value.Treads) * S.Value.Tread_Angle - Turn)
+           <= 8.0 * Eps * Turn, "total turn");
+         Assert (abs (Wide.Value.Walkline_Tread - 2.0 * S.Value.Walkline_Tread)
+           <= 8.0 * Eps * Wide.Value.Walkline_Tread, "radius scaling");
+      end loop;
+      Scale := S.Value.Riser * Real (S.Value.Treads);
+      Assert (abs (S.Value.Rise_Per_Turn - Scale) <= 8.0 * Eps * Scale,
+        "rise per turn");
+   end Properties;
+   procedure Errors is
+      C : R.Fixture_Case;
+      Got : R.Evaluation;
+      function Name (I : Natural) return String is
+        (case I is when 0 => "total_rise", when 1 => "max_riser",
+         when 2 => "turn", when others => "walkline_radius");
+   begin
+      --  Given multiple bad inputs, when checked, then the first argument wins.
+      for Spiral in Boolean loop
+         C.Function_Name := To_Unbounded_String
+           (if Spiral then "spiral_stair_layout" else "stair_layout");
+         for I in 0 .. (if Spiral then 3 else 2) loop
+            for Bad of A.F.Reals'([0.0, -1.0, A.F.Nan, A.F.Infinity, -A.F.Infinity]) loop
+               C.Args.Clear;
+               for J in 0 .. 3 loop
+                  C.Args.Append (Long_Float (if J >= I then Bad else 1.0));
+               end loop;
+               Got := Eval (C);
+               Assert (Bad_Name (Got.Failure,
+                 (if not Spiral and I = 2 then "tread" else Name (I))), "input order");
+            end loop;
+         end loop;
+      end loop;
+      Assert (Message (A.Stair_Layout (0.0, 0.0, 0.0).Failure) =
+        "invalid input total_rise: must be finite and greater than 0", "positive text");
+      Assert (Message (A.Spiral_Stair_Layout (1.0, 2.0, 1.0, 1.0).Failure) =
+        "invalid input max_riser: gives one riser with no tread", "single riser text");
+      Assert (A.Spiral_Stair_Layout (16_777_216.0, 1.0, 1.0, 1.0).Ok,
+        "spiral count boundary");
+      Assert (Bad_Name (A.Spiral_Stair_Layout (33_554_432.0, 1.0, 1.0, 1.0).Failure,
+        "max_riser"), "spiral count limit");
+      Assert (A.Spiral_Stair_Layout (3.0, 1.0, Real'Last, Real'Last).Failure.Kind
+        = Not_Finite, "spiral overflow");
+      Assert (A.Stair_Layout (Real'Last, Real'Last, 1.0).Failure.Kind
+        = Not_Finite, "step sum overflow");
+   end Errors;
    Lim : constant A.Limits := (1.0, 2.0, 3.0, 4.0, 5.0, 8.0);
    Big : constant Real := Real'Last;
 begin
+   Properties;
+   Errors;
    --  Given every fixture, when replayed in both types, then values and errors match.
    Rows ("fixtures/cases", "stair_layout", (if Single then 76 else 82), (if Single then 6 else 5));
    Rows ("fixtures/cases", "stair_check", 42, 6);
