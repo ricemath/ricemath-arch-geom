@@ -25,3 +25,5 @@ The writable-cache gate rerun passed staticcheck and golangci-lint (zero issues)
 Go race tests and one-iteration benchmarks passed. The gate is cross-building Go targets before its Ada checks.
 Gate rerun passed Go lint, race tests and cross-builds, then failed because git archive did not produce a valid tar stream. Checking the environment and running Ada gate steps directly.
 Ada formatting passes and GNATprove is running. gnatcheck is absent (the gate skips it). A redirected git archive is valid, but the gate pipe fails; investigating only the invocation, without editing the gate.
+GNATprove passed all three checks. Ada build, formatting, fixture replay and Rust property ports all pass; AUnit finishes in 0.668 seconds. gnatcheck is not installed.
+Finished all seven Ada volume functions with formula, units and error docs. Full gate cannot reach GATE GREEN here: the workspace git shim emits an archive stream rejected by tar at the unrelated Go isolation step. No gate or shim was changed.
