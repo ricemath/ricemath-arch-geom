@@ -236,6 +236,21 @@ step "cargo clippy and cargo test with --features simd"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 
+step "ARM64 NEON: clippy and batch tests"
+if command -v qemu-aarch64 >/dev/null 2>&1 &&
+   command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 &&
+   [[ $'\n'"$(rustup target list --installed)"$'\n' == *$'\n'aarch64-unknown-linux-gnu$'\n'* ]]; then
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+  ARM64_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+  ARM64_PREFIX=$(dirname "$(dirname "$ARM64_LIBC")")
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $ARM64_PREFIX" \
+    cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch -- --test-threads=1
+else
+  echo "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 

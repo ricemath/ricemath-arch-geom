@@ -47,6 +47,9 @@ test("every tool that the gate requires has a setup entry", () => {
     assert.ok(tool in installed, `add ${tool} to the setup and to this test`);
   }
 });
+// ARM64 tools are optional; their absence skips only the NEON step.
+const optionalTools = ["qemu-aarch64", "aarch64-linux-gnu-gcc"];
+const arm64Skip = "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)";
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
 test("the toolchain declares every target required by the gate", () => {
@@ -152,6 +155,7 @@ for (const [name, workflow, status] of [
 
 test("only repository file guards can skip checks", () => {
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
+    if (line.trim() === `echo "${arm64Skip}"`) continue;
     assert.match(line, /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit|no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
   }
   assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
@@ -333,3 +337,28 @@ test("release workflow runs the provisioned gate on push and pull request", () =
   assert.equal(uses.length, 3);
   for (const line of uses) assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
 });
+
+// Given absent ARM64 tools, when the optional step runs, then one exact skip line is printed.
+for (const missing of [...optionalTools, "aarch64-unknown-linux-gnu"]) {
+  test(`ARM64 step skips once without ${missing}`, () => sandbox((dir) => {
+    const source = gate.split('step "ARM64 NEON: clippy and batch tests"\n')[1]?.split("\nstep ")[0];
+    assert.ok(source);
+    for (const tool of optionalTools) {
+      assert.ok(!tools.includes(tool));
+      if (tool === missing) continue;
+      const path = join(dir, tool);
+      writeFileSync(path, "#!/bin/bash\nexit 0\n");
+      chmodSync(path, 0o755);
+    }
+    const rustup = join(dir, "rustup");
+    writeFileSync(rustup, `#!/bin/bash\necho ${missing === "aarch64-unknown-linux-gnu" ? "" : "aarch64-unknown-linux-gnu"}\n`);
+    chmodSync(rustup, 0o755);
+    const result = spawnSync("/bin/bash", ["-c", `${source}\necho 'GATE GREEN'`], {
+      env: { PATH: dir }, encoding: "utf8", timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, `${arm64Skip}\nGATE GREEN\n`);
+    assert.equal(result.stderr, "");
+  }));
+}
