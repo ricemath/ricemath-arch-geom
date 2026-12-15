@@ -14,3 +14,4 @@ The gate passed SIMD checks and reached ARM64 validation. Implementation is comp
 All 10 AUnit groups passed, including all 195 shade fixture rows per type and Rust properties. The full gate continues through no_std checks.
 The complete AUnit run took 0.29 seconds. The gate passed no_std and the C library checks and reached Go validation.
 The gate stopped because staticcheck tried to write a read-only home cache. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no repository settings change.
+The gate rerun is progressing through cached builds with writable temporary caches. Ada validation remains green.
