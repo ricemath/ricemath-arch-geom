@@ -24,3 +24,4 @@ The archive failure reproduces only when the launcher git shim pipes archive byt
 The third gate run uses native Git and writable caches. Ada tests remain green; waiting for the gate to reach Ada and the remaining bindings.
 The native-Git gate rerun has passed the Rust, SIMD, and ARM64 checks again. No further code changes were made during validation.
 The gate passed standalone Go, Ada build and formatting, both-precision AUnit, and WebAssembly replay. It is now validating the remaining bindings; the native-Git workaround resolved the archive failure.
+Python binding checks passed with 1089 tests and four expected skips; the wheel build also passed. No additional source changes were required while the full gate continues.
