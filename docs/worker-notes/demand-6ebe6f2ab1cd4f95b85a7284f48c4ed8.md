@@ -22,3 +22,4 @@ Diagnosed archive failure: the launcher git shim corrupts binary archive output,
 The final property suite and the unchanged gate are running with writable caches and valid system-git archive output; no source files are changing during validation.
 The final property suite and the unchanged gate are running with writable caches and valid system-git archive output; no source files are changing during validation.
 The final property suite and the unchanged gate are running with writable caches and valid system-git archive output; no source files are changing during validation.
+Final Ada suite: eight AUnit groups passed in 0.20 s. Gate Ada build, formatting and all three GNATprove checks passed; gnatcheck is unavailable and the gate skips AUnit discovery, so AUnit was verified directly.
