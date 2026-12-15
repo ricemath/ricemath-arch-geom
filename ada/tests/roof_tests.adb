@@ -53,8 +53,8 @@ package body Roof_Tests is
       type Triples is array (Positive range <>) of Triple;
       package P is new Ricemath_Arch_Geom.Pitch (Real);
    begin
-      for V of Triples'([(1.0, 1.0, 0.0), (1.0, 0.5, 0.0), (1.0, 2.0, 0.0),
-        (1.0, 0.75, 0.0), (3.0, 1.0, 0.0)]) loop
+      for V of Triples'([[1.0, 1.0, 0.0], [1.0, 0.5, 0.0], [1.0, 2.0, 0.0],
+        [1.0, 0.75, 0.0], [3.0, 1.0, 0.0]]) loop
          declare
             H : constant A.Hip_Result := A.Hip_Valley (V (1), V (2), V (2));
          begin
@@ -63,8 +63,8 @@ package body Roof_Tests is
               <= 8.0 * Eps, "equal pitch length");
          end;
       end loop;
-      for V of Triples'([(1.0, 0.5, 0.75), (2.4, 0.5, 1.0),
-        (1.0, 1.0 / 3.0, 1.5), (1.75, 0.5, 0.8)]) loop
+      for V of Triples'([[1.0, 0.5, 0.75], [2.4, 0.5, 1.0],
+        [1.0, 1.0 / 3.0, 1.5], [1.75, 0.5, 0.8]]) loop
          declare
             X : constant A.Hip_Result := A.Hip_Valley (V (1), V (2), V (3));
             Y : constant A.Hip_Result := A.Hip_Valley (V (1), V (3), V (2));
@@ -74,8 +74,8 @@ package body Roof_Tests is
               and then abs (X.Value.Length - Y.Value.Length) <= 8.0 * Eps, "mirror");
          end;
       end loop;
-      for V of Triples'([(120.0, 0.5, 0.0), (55.5, 0.0, 0.0), (1.0, 1.0E-8, 0.0),
-        (88.0, 1.25, 0.0), (4.0, 1.0, 0.0)]) loop
+      for V of Triples'([[120.0, 0.5, 0.0], [55.5, 0.0, 0.0], [1.0, 1.0E-8, 0.0],
+        [88.0, 1.25, 0.0], [4.0, 1.0, 0.0]]) loop
          Assert (A.Roof_Surface_Area (V (1), V (2)).Value
            = V (1) * P.Slope_Factor (V (2)).Value, "slope factor");
       end loop;

@@ -62,10 +62,10 @@ package body Ramp_Tests is
       type Quad is array (1 .. 4) of Real;
       type Quads is array (Positive range <>) of Quad;
    begin
-      for P of Quads'([(3.0, 0.75, 3.0, 0.0), (4.0, 0.5, 2.0, 1.0),
-        (2.25, 0.07, 0.4, 1.2), (5.0, 0.2, 1.5, 0.0),
-        (1.0E-6, 0.1, 1.0, 0.0), (9.0, 0.25, 2.0, 3.0),
-        (7.5, 0.4, 2.0, 1.5)]) loop
+      for P of Quads'([[3.0, 0.75, 3.0, 0.0], [4.0, 0.5, 2.0, 1.0],
+        [2.25, 0.07, 0.4, 1.2], [5.0, 0.2, 1.5, 0.0],
+        [1.0E-6, 0.1, 1.0, 0.0], [9.0, 0.25, 2.0, 3.0],
+        [7.5, 0.4, 2.0, 1.5]]) loop
          declare
             X : constant A.Layout_Result := A.Ramp_Layout (P (1), P (2), P (3), P (4));
             V : constant A.Layout := X.Value;
@@ -75,9 +75,9 @@ package body Ramp_Tests is
               <= 8.0 * Eps * V.Slope_Length ** 2, "hypotenuse");
          end;
       end loop;
-      for P of Quads'([(3.0, 0.75, 3.0, 0.0), (4.0, 0.5, 4.0, 0.0),
-        (8.0, 0.25, 2.0, 0.0), (1.0, 0.5, 1.0, 0.0),
-        (16.0, 0.5, 4.0, 0.0), (2.0, 0.125, 2.0, 0.0)]) loop
+      for P of Quads'([[3.0, 0.75, 3.0, 0.0], [4.0, 0.5, 4.0, 0.0],
+        [8.0, 0.25, 2.0, 0.0], [1.0, 0.5, 1.0, 0.0],
+        [16.0, 0.5, 4.0, 0.0], [2.0, 0.125, 2.0, 0.0]]) loop
          Assert (abs (A.Ramp_Layout (P (1), P (2), P (3), 0.0).Value.Total_Length
            - P (1) / P (2)) <= 8.0 * Eps, "no landing");
       end loop;
@@ -86,6 +86,9 @@ package body Ramp_Tests is
       Bad (A.Ramp_Layout (33_554_432.0, 0.1, 1.0, 0.0).Failure, "max_run_rise");
       Assert (A.Ramp_Layout (16_777_216.0, 1.0, 1.0, 0.0).Value.Runs
         = 16_777_216, "count boundary");
+      if not Single then
+         Bad (A.Ramp_Layout (16_777_217.0, 0.1, 1.0, 0.0).Failure, "max_run_rise");
+      end if;
       if Single then
          Assert (A.Ramp_Layout (1.0E30, 1.0E-10, 1.0E30, 0.0).Failure.Kind
            = Not_Finite, "overflow");
@@ -118,8 +121,8 @@ package body Ramp_Tests is
       type Quad is array (1 .. 4) of Real;
       type Quads is array (Positive range <>) of Quad;
    begin
-      for P of Quads'([(3.0, 1.2, 5.0, 2.0), (1.0, 0.5, 2.0, 0.5),
-        (8.0, 3.0, 10.0, 6.0)]) loop
+      for P of Quads'([[3.0, 1.2, 5.0, 2.0], [1.0, 0.5, 2.0, 0.5],
+        [8.0, 3.0, 10.0, 6.0]]) loop
          declare
             X : constant A.Curved_Result := A.Curved_Ramp_Slopes (P (1), P (2), P (3), P (4));
          begin
@@ -136,6 +139,12 @@ package body Ramp_Tests is
       Bad (A.Curved_Ramp_Slopes (1.0, 1.0, 0.0, 1.0).Failure, "centre_radius");
       Bad (A.Curved_Ramp_Slopes (1.0, 1.0, 1.0, 0.0).Failure, "width");
       Bad (A.Curved_Ramp_Slopes (1.0, 1.0, 1.0, 2.0).Failure, "width");
+      Bad (A.Resultant_Slope (1.0, A.F.Nan).Failure, "cross");
+      Assert (A.Resultant_Slope (Real'Last, Real'Last).Failure.Kind = Not_Finite, "resultant overflow");
+      Assert (Message (A.Curved_Ramp_Slopes (1.0, 1.0, 1.0, 2.0).Failure)
+        = "invalid input width: must be less than twice centre_radius", "width text");
+      Assert (Message (A.Ramp_Layout (33_554_432.0, 1.0, 1.0, 0.0).Failure)
+        = "invalid input max_run_rise: gives more than 16 777 216 runs", "count text");
       Assert (Message (A.Resultant_Slope (A.F.Infinity, 0.0).Failure)
         = "invalid input running: must be finite", "resultant text");
    end Curved_Properties;
