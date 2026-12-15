@@ -38,6 +38,7 @@ package Ricemath_Arch_Geom.Stair with SPARK_Mode => Off is
      (Riser, Tread : Real; Lim : Limits) return Check_Result;
    --  Unitless flags: min<=value<=max for riser, tread and 2*riser+tread.
    --  Errors: riser, tread >0; limits finite, >=0, max>=min (names the max).
+   --  An overflowing step sum fails its flag without a Not_Finite error.
    function All_Ok (V : Check) return Boolean
    is (V.Riser_Ok and then V.Tread_Ok and then V.Step_Sum_Ok);
    --  Unitless conjunction of the three flags; no errors.
