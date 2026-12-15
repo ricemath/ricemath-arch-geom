@@ -3,6 +3,8 @@
 use crate::{Error, Float};
 use core::sync::atomic::{AtomicBool, Ordering};
 
+#[cfg(target_arch = "aarch64")]
+mod aarch64;
 #[cfg(target_arch = "x86_64")]
 mod x86_64;
 
@@ -29,6 +31,10 @@ pub(crate) fn kernel() -> &'static str {
     if !FORCE_SCALAR.load(Ordering::Relaxed) && std::is_x86_feature_detected!("avx2") {
         return "avx2";
     }
+    #[cfg(target_arch = "aarch64")]
+    if !FORCE_SCALAR.load(Ordering::Relaxed) {
+        return "neon";
+    }
     "scalar"
 }
 
@@ -42,6 +48,10 @@ pub(crate) fn run<T: Float, const N: usize>(
     #[cfg(target_arch = "x86_64")]
     if kernel() == "avx2" {
         return x86_64::run(op, inputs, output, scalar);
+    }
+    #[cfg(target_arch = "aarch64")]
+    if kernel() == "neon" {
+        return aarch64::run(op, inputs, output, scalar);
     }
     let _ = (op, inputs, output, scalar);
     false

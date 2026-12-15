@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add ARM64 NEON batch kernels behind `simd`, with optional cross-target gate checks.
+
 - Add Rust batch volume functions with scalar lane results and typed length errors.
 
 ## Python 0.1.1 — 2026-12-13

@@ -27,7 +27,7 @@ impl fmt::Display for BatchError {
 }
 impl core::error::Error for BatchError {}
 
-/// Active kernel, unitless. Range: `"scalar"` or `"avx2"`, identical for f32/f64. Citation: none.
+/// Active kernel, unitless. Range: `"scalar"`, `"avx2"` or `"neon"`, identical for f32/f64. Citation: none.
 /// # Usage
 /// Use this to identify the lane kernel.
 /// # Examples
