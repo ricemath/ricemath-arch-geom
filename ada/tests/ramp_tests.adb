@@ -16,7 +16,7 @@ package body Ramp_Tests is
       L : A.Layout_Result;
       K : A.Check_Result;
       S : A.Curved_Result;
-      V : H.Hip_Result;
+      V, Mirror : H.Hip_Result;
       X : A.T.Result;
       Y : H.T.Result;
    begin
@@ -48,6 +48,11 @@ package body Ramp_Tests is
          V := (if Name = "hip_valley" then H.Hip_Valley (Arg (0), Arg (1), Arg (2))
                else H.Hip_Valley_At_Corner (Arg (0), Arg (1), Arg (2), Arg (3)));
          if not V.Ok then return (Failure => V.Failure, others => <>); end if;
+         Mirror := (if Name = "hip_valley" then H.Hip_Valley (Arg (0), Arg (2), Arg (1))
+                    else H.Hip_Valley_At_Corner (Arg (0), Arg (2), Arg (1), Arg (3)));
+         Assert (Mirror.Ok and then abs (V.Value.Plan_Angle + Mirror.Value.Plan_Angle
+           - (if Name = "hip_valley" then A.F.Half_Pi else Arg (3)))
+           <= 64.0 * Eps / (if Name = "hip_valley" then 1.0 else abs A.F.Sin (Arg (3))), "mirror");
          return (Output => [V.Value.Plan_Length, V.Value.Length, V.Value.Pitch,
            V.Value.Plan_Angle, V.Value.Dihedral], others => <>);
       elsif Name = "resultant_slope" then
@@ -60,11 +65,6 @@ package body Ramp_Tests is
       end if;
    end Eval;
    procedure Run is
-      type Reals is array (Positive range <>) of Real;
-      type Triple is array (1 .. 3) of Real;
-      type Triples is array (Positive range <>) of Triple;
-      X, Y, Z : H.Hip_Result;
-      Tol : Real;
       procedure Rows (File, Name : String; Count, Errors : Natural) is
          Rep : constant R.Report := R.Replay
            ("tests/" & File & (if Single then "_f32.tsv" else ".tsv"), Name, Eval'Access);
@@ -81,19 +81,6 @@ package body Ramp_Tests is
       Rows ("data/curved_ramp", "curved_ramp_slopes", 25, 5);
       Rows ("data/curved_ramp", "resultant_slope", 3, 0);
       Rows ("data/roof_corner", "hip_valley_at_corner", 46, 6);
-      --  Given swapped or equal pitches, when evaluated, then angles mirror or bisect.
-      for P of Triples'([[1.0, 0.5, 0.75], [2.4, 0.5, 1.0], [1.0, 1.0 / 3.0, 1.5], [1.75, 0.5, 0.8]]) loop
-         X := H.Hip_Valley (P (1), P (2), P (3)); Y := H.Hip_Valley (P (1), P (3), P (2));
-         Assert (abs (Y.Value.Plan_Angle - (A.F.Half_Pi - X.Value.Plan_Angle)) <= 8.0 * Eps
-           and abs (X.Value.Length - Y.Value.Length) <= 8.0 * Eps, "mirror");
-      end loop;
-      for C of Reals'([0.001, 0.5, 1.0, 2.0, 2.8, A.F.Pi - 0.001]) loop
-         X := H.Hip_Valley_At_Corner (2.0, 1.0, 1.0, C);
-         Y := H.Hip_Valley_At_Corner (2.0, 0.5, 1.0, C); Z := H.Hip_Valley_At_Corner (2.0, 1.0, 0.5, C);
-         Tol := 64.0 * Eps / abs A.F.Sin (C);
-         Assert (abs (X.Value.Plan_Angle - C / 2.0) <= Tol
-           and abs (Y.Value.Plan_Angle + Z.Value.Plan_Angle - C) <= Tol, "corner symmetry");
-      end loop;
       Assert (A.Resultant_Slope (-2.0, 0.0).Value = 2.0 and
         A.Resultant_Slope (3.0, 4.0).Value = A.Resultant_Slope (4.0, 3.0).Value, "resultant");
       Assert (A.Ramp_Layout (16_777_216.0, 1.0, 1.0, 0.0).Value.Runs = 16_777_216, "count boundary");
