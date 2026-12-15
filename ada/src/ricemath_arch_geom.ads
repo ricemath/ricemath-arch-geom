@@ -169,13 +169,11 @@ is
          case Ok is
             when True =>
                Value : Value_Type;
-
             when False =>
                Failure : Error := Not_Finite_Error;
          end case;
       end record;
    end Generic_Result;
-
    generic
       type Real is digits <>;
    package Generic_Types with SPARK_Mode => Off is

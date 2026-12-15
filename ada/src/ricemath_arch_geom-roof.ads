@@ -10,7 +10,7 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    package Hip_Result_Type is new Generic_Result (Hip);
    subtype Hip_Result is Hip_Result_Type.Result;
    --  Lengths share units; pitches are unitless; angles are radians.
-   --  Invalid_Input names the first nonfinite or bad input; Not_Finite is overflow.
+   --  Invalid_Input names the first bad input; Not_Finite means overflow.
    function Hip_Valley (Rise, Pitch_A, Pitch_B : Real) return Hip_Result;
    --  ra=rise/a; rb=rise/b; p=hypot(ra,rb); length=hypot(p,rise);
    --  pitch=rise/p; angle=atan2(b,a); dihedral=atan(hypot(hypot(a,b),a*b)).
@@ -22,7 +22,7 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    --  dihedral=atan2(hypot(hypot(a+b*c,b*s),a*b*s),1-a*b*c), c=cos, s=sin.
    --  Errors: rise, a, b >0, then corner in (0,pi); intermediate overflow.
    function Roof_Surface_Area (Plan_Area, Pitch : Real) return T.Result;
-   --  plan_area*hypot(1,pitch), squared units. Errors: plan_area >0, pitch >=0.
+   --  plan_area*hypot(1,pitch), area units. Errors: plan_area >0, pitch >=0.
    function Gable_End_Area (Span, Pitch : Real) return T.Result;
    --  a=span*0.5; a*a*pitch, squared units. Errors: span >0, pitch >=0.
 end Ricemath_Arch_Geom.Roof;
