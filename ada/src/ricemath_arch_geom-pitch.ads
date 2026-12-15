@@ -4,9 +4,7 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Arch_Geom.Pitch
-  with SPARK_Mode => Off
-is
+package Ricemath_Arch_Geom.Pitch with SPARK_Mode => Off is
    --  SPARK_Mode is Off: float arithmetic and math functions.
 
    package F is new Generic_Floats (Real);
