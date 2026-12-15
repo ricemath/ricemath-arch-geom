@@ -57,8 +57,6 @@ is
       end if;
       return (True, (Rise / Run <= Max_Slope, Rise <= Max_Run_Rise));
    end Ramp_Check;
-   function All_Ok (V : Check) return Boolean
-   is (V.Slope_Ok and then V.Rise_Ok);
    function Curved_Ramp_Slopes
      (Rise, Turn, Centre_Radius, Width : Real) return Curved_Result
    is

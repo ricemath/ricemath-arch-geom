@@ -17,7 +17,8 @@ package body Ramp_Tests is
       K : A.Check_Result;
       S : A.Curved_Result;
       V : H.Hip_Result;
-      X : Real;
+      X : A.T.Result;
+      Y : H.T.Result;
    begin
       if Name = "ramp_layout" then
          L := A.Ramp_Layout (Arg (0), Arg (1), Arg (2), Arg (3));
@@ -50,22 +51,13 @@ package body Ramp_Tests is
          return (Output => [V.Value.Plan_Length, V.Value.Length, V.Value.Pitch,
            V.Value.Plan_Angle, V.Value.Dihedral], others => <>);
       elsif Name = "resultant_slope" then
-         declare
-            Y : constant A.T.Result := A.Resultant_Slope (Arg (0), Arg (1));
-         begin
-            if not Y.Ok then return (Failure => Y.Failure, others => <>); end if;
-            X := Y.Value;
-         end;
+         X := A.Resultant_Slope (Arg (0), Arg (1));
+         return (if X.Ok then (Output => [X.Value], others => <>) else (Failure => X.Failure, others => <>));
       else
-         declare
-            Y : constant H.T.Result := (if Name = "roof_surface_area"
-              then H.Roof_Surface_Area (Arg (0), Arg (1)) else H.Gable_End_Area (Arg (0), Arg (1)));
-         begin
-            if not Y.Ok then return (Failure => Y.Failure, others => <>); end if;
-            X := Y.Value;
-         end;
+         Y := (if Name = "roof_surface_area" then H.Roof_Surface_Area (Arg (0), Arg (1))
+               else H.Gable_End_Area (Arg (0), Arg (1)));
+         return (if Y.Ok then (Output => [Y.Value], others => <>) else (Failure => Y.Failure, others => <>));
       end if;
-      return (Output => [X], others => <>);
    end Eval;
    procedure Run is
       type Reals is array (Positive range <>) of Real;
