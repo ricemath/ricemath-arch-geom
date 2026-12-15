@@ -3,10 +3,9 @@
 //! non-finite value is not trusted: it is computed again with the scalar function.
 use crate::{Error, Float};
 use core::arch::aarch64::{
-    float32x4_t, float64x2_t, vaddq_f32, vaddq_f64, vandq_u32, vandq_u64,
-    vcgeq_f32, vcgeq_f64, vcgtq_f32, vcgtq_f64, vcleq_f32, vcleq_f64,
-    vcltq_f32, vcltq_f64, vdivq_f32, vdivq_f64, vld1q_f32, vld1q_f64,
-    vmulq_f32, vmulq_f64, vsqrtq_f32, vsqrtq_f64, vst1q_f32, vst1q_f64,
+    float32x4_t, float64x2_t, vaddq_f32, vaddq_f64, vandq_u32, vandq_u64, vcgeq_f32, vcgeq_f64,
+    vcgtq_f32, vcgtq_f64, vcleq_f32, vcleq_f64, vcltq_f32, vcltq_f64, vdivq_f32, vdivq_f64,
+    vld1q_f32, vld1q_f64, vmulq_f32, vmulq_f64, vsqrtq_f32, vsqrtq_f64, vst1q_f32, vst1q_f64,
     vst1q_u32, vst1q_u64, vsubq_f32, vsubq_f64,
 };
 
@@ -79,10 +78,7 @@ macro_rules! kernel {
                 ),
                 _ => (
                     $mul($mul(pi, $mul(q, q)), $sub(p, $div(q, three))),
-                    $and(
-                        $and(pos(p), fin(q)),
-                        $and(ge0(q), $le(q, $mul(two, p))),
-                    ),
+                    $and($and(pos(p), fin(q)), $and(ge0(q), $le(q, $mul(two, p)))),
                 ),
             };
             let ok = $and(ok, fin(val));
@@ -91,22 +87,51 @@ macro_rules! kernel {
             let mut masks = [0; $w];
             // SAFETY: `masks` holds `$w` lanes of the comparison mask type.
             unsafe { $mask(masks.as_mut_ptr(), ok) };
-            masks.into_iter().enumerate().fold(0, |bits, (i, m)| {
-                bits | (u32::from(m != 0) << i)
-            })
+            masks
+                .into_iter()
+                .enumerate()
+                .fold(0, |bits, (i, m)| bits | (u32::from(m != 0) << i))
         }
     };
 }
 
 kernel!(
-    eval_f64, f64, 2, float64x2_t, vld1q_f64, vst1q_f64,
-    vaddq_f64, vsubq_f64, vmulq_f64, vdivq_f64, vsqrtq_f64,
-    vcgeq_f64, vcgtq_f64, vcltq_f64, vcleq_f64, vandq_u64, vst1q_u64
+    eval_f64,
+    f64,
+    2,
+    float64x2_t,
+    vld1q_f64,
+    vst1q_f64,
+    vaddq_f64,
+    vsubq_f64,
+    vmulq_f64,
+    vdivq_f64,
+    vsqrtq_f64,
+    vcgeq_f64,
+    vcgtq_f64,
+    vcltq_f64,
+    vcleq_f64,
+    vandq_u64,
+    vst1q_u64
 );
 kernel!(
-    eval_f32, f32, 4, float32x4_t, vld1q_f32, vst1q_f32,
-    vaddq_f32, vsubq_f32, vmulq_f32, vdivq_f32, vsqrtq_f32,
-    vcgeq_f32, vcgtq_f32, vcltq_f32, vcleq_f32, vandq_u32, vst1q_u32
+    eval_f32,
+    f32,
+    4,
+    float32x4_t,
+    vld1q_f32,
+    vst1q_f32,
+    vaddq_f32,
+    vsubq_f32,
+    vmulq_f32,
+    vdivq_f32,
+    vsqrtq_f32,
+    vcgeq_f32,
+    vcgtq_f32,
+    vcltq_f32,
+    vcleq_f32,
+    vandq_u32,
+    vst1q_u32
 );
 
 fn drive<T: Float, const W: usize, const N: usize>(

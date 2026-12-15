@@ -3,10 +3,10 @@
 use crate::{Error, Float};
 use core::sync::atomic::{AtomicBool, Ordering};
 
-#[cfg(target_arch = "x86_64")]
-mod x86_64;
 #[cfg(target_arch = "aarch64")]
 mod aarch64;
+#[cfg(target_arch = "x86_64")]
+mod x86_64;
 
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 

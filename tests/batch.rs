@@ -42,6 +42,31 @@ fn check<T: Float, const N: usize>(
             }
         }
     }
+    // Mixed lanes cover vector widths, tails, subnormals and separate rounding.
+    for n in [2, 3, 4, 5, 7, 8, 9, 67] {
+        let samples = [
+            0.0,
+            -0.0,
+            0.1,
+            1.0,
+            1.000_000_119_209_289_6,
+            f64::MIN_POSITIVE,
+            f64::from_bits(1),
+            f64::MAX,
+            f64::NAN,
+            f64::from(f32::from_bits(1)),
+            f64::from(f32::MIN_POSITIVE),
+        ];
+        let inputs = core::array::from_fn(|arg| {
+            (0..n)
+                .map(|lane| T::from_f64(samples[(lane + arg * 3) % samples.len()]))
+                .collect::<Vec<_>>()
+        });
+        for (lane, got) in run(batch, &inputs, n).into_iter().enumerate() {
+            let want = scalar(core::array::from_fn(|arg| inputs[arg][lane]));
+            assert_eq!(got.map(bits), want.map(bits));
+        }
+    }
     // Vary each input length and then the output length, on both sides of equality.
     for arg in 0..=N {
         for len in [0, 1, 3] {
