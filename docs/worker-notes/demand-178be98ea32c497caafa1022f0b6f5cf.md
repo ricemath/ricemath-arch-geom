@@ -6,3 +6,4 @@ Removed the redundant Range_Error declaration and compacted expressions; focused
 The port now adds 389 Ada lines versus the shade dependency; all tests remain, and the full gate is running.
 The gate hit a read-only Staticcheck cache; retry with XDG_CACHE_HOME in target. Restore formatter-approved layout before the retry.
 GNAT requires Range_Error's forward spec; retained it and removed duplicate assertions covered by Properties, Errors and Limit_Errors.
+- 2026-12-15T09:59:13Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/src/ricemath_arch_geom-stair.ads, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
