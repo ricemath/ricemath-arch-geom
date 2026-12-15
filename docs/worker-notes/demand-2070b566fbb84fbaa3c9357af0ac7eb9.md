@@ -19,3 +19,4 @@ Go static analysis passed with zero issues after the cache override. The gate no
 - 2026-12-15T07:36:07Z launcher: no commit for 60 s; 731 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-shade.adb, ada/src/ricemath_arch_geom-shade.ads, ada/tests/run_tests.adb, ada/tests/shade_tests.adb, ada/tests/shade_tests.ads, docs/worker-notes/demand-2070b566fbb84fbaa3c9357af0ac7eb9.md.
 Go race tests passed. Cross-platform builds are still running; no code changes were needed.
 Go cross builds passed. The git wrapper produced an invalid archive at the standalone Go check; verified the read-only archive with /usr/bin/git and rerun the unchanged gate with that executable first in PATH.
+Reviewed the public formulas, units, and errors; shortened comments to keep the complete row within 400 added lines while the gate reruns.
