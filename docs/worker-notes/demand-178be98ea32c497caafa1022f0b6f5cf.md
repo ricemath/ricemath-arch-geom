@@ -23,3 +23,4 @@ Go staticcheck and golangci-lint now pass with writable caches. The gate is runn
 The archive failure reproduces only when the launcher git shim pipes archive bytes to tar. Native /usr/bin/git produces a valid archive in the same pipeline. I will rerun the unchanged gate using native git for its read-only commands.
 The third gate run uses native Git and writable caches. Ada tests remain green; waiting for the gate to reach Ada and the remaining bindings.
 The native-Git gate rerun has passed the Rust, SIMD, and ARM64 checks again. No further code changes were made during validation.
+The gate passed standalone Go, Ada build and formatting, both-precision AUnit, and WebAssembly replay. It is now validating the remaining bindings; the native-Git workaround resolved the archive failure.
