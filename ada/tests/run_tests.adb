@@ -12,8 +12,10 @@ procedure Run_Tests is
    use Ricemath_Arch_Geom;
 
    type Error_Test_Case is new AUnit.Test_Cases.Test_Case with null record;
-   overriding function Name (T : Error_Test_Case) return AUnit.Message_String;
-   overriding procedure Register_Tests (T : in out Error_Test_Case);
+   overriding
+   function Name (T : Error_Test_Case) return AUnit.Message_String;
+   overriding
+   procedure Register_Tests (T : in out Error_Test_Case);
 
    procedure Check (Actual, Expected : String) is
    begin
@@ -65,12 +67,14 @@ procedure Run_Tests is
    procedure Test_Texts (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Check (Message (Invalid ("rise", "must be finite")),
-             "invalid input rise: must be finite");
-      Check (Message (Invalid ("vertices", "must be finite and greater than 0")),
-             "invalid input vertices: must be finite and greater than 0");
-      Check (Message (Not_Finite_Error),
-             "the result is not finite in the type");
+      Check
+        (Message (Invalid ("rise", "must be finite")),
+         "invalid input rise: must be finite");
+      Check
+        (Message (Invalid ("vertices", "must be finite and greater than 0")),
+         "invalid input vertices: must be finite and greater than 0");
+      Check
+        (Message (Not_Finite_Error), "the result is not finite in the type");
       Check (Message (No_Error), "");
    end Test_Texts;
 
@@ -98,17 +102,24 @@ procedure Run_Tests is
         (not FE.Ok and then FE.Failure.Kind = Not_Finite, "failed");
    end Test_Results;
 
-   overriding function Name (T : Error_Test_Case) return AUnit.Message_String
+   overriding
+   function Name (T : Error_Test_Case) return AUnit.Message_String
    is (AUnit.Format ("Error and version"));
 
-   overriding procedure Register_Tests (T : in out Error_Test_Case) is
+   overriding
+   procedure Register_Tests (T : in out Error_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
-      Register_Routine (T, Test_Fixtures'Unrestricted_Access, "Fixtures and float helpers");
-      Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
-      Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
-      Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
-      Register_Routine (T, Test_Results'Unrestricted_Access, "Result, both float types");
+      Register_Routine
+        (T, Test_Fixtures'Unrestricted_Access, "Fixtures and float helpers");
+      Register_Routine
+        (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
+      Register_Routine
+        (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
+      Register_Routine
+        (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
+      Register_Routine
+        (T, Test_Results'Unrestricted_Access, "Result, both float types");
    end Register_Tests;
 
    Case_One : aliased Error_Test_Case;

@@ -6,26 +6,28 @@ package body Ricemath_Arch_Geom
 is
    --  SPARK_Mode is Off on the String builders, which use concatenation.
 
-   package body Generic_Floats with SPARK_Mode => Off is
+   package body Generic_Floats
+     with SPARK_Mode => Off
+   is
       --  Float arithmetic and elementary functions need SPARK_Mode Off.
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-      function Decode is new Ada.Unchecked_Conversion
-        (Interfaces.Unsigned_64, Long_Float);
+      function Decode is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
 
-      function Nan return Real is
-        (Real (Decode (16#7FF8_0000_0000_0000#)));
-      function Infinity return Real is
-        (Real (Decode (16#7FF0_0000_0000_0000#)));
-      function Sqrt (X : Real) return Real is
-        (if X < 0.0 then Nan else Math.Sqrt (X));
-      function Sin (X : Real) return Real is
-        (if Is_Finite (X) then Math.Sin (X) else Nan);
-      function Cos (X : Real) return Real is
-        (if Is_Finite (X) then Math.Cos (X) else Nan);
-      function Tan (X : Real) return Real is
-        (if Is_Finite (X) then Math.Tan (X) else Nan);
-      function Atan (X : Real) return Real is
-        (if Is_Nan (X) then Nan else Math.Arctan (X));
+      function Nan return Real
+      is (Real (Decode (16#7FF8_0000_0000_0000#)));
+      function Infinity return Real
+      is (Real (Decode (16#7FF0_0000_0000_0000#)));
+      function Sqrt (X : Real) return Real
+      is (if X < 0.0 then Nan else Math.Sqrt (X));
+      function Sin (X : Real) return Real
+      is (if Is_Finite (X) then Math.Sin (X) else Nan);
+      function Cos (X : Real) return Real
+      is (if Is_Finite (X) then Math.Cos (X) else Nan);
+      function Tan (X : Real) return Real
+      is (if Is_Finite (X) then Math.Tan (X) else Nan);
+      function Atan (X : Real) return Real
+      is (if Is_Nan (X) then Nan else Math.Arctan (X));
 
       function Atan2 (Y, X : Real) return Real is
       begin
@@ -56,9 +58,7 @@ is
 
       function To_Count (X : Real) return Count_Result is
       begin
-         if X >= 0.0 and then X <= 16_777_216.0
-           and then Floor (X) = X
-         then
+         if X >= 0.0 and then X <= 16_777_216.0 and then Floor (X) = X then
             return (Valid => True, Value => Natural (X));
          end if;
          return (Valid => False, Value => 0);
