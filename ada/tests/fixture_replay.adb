@@ -50,10 +50,20 @@ package body Fixture_Replay is
             Index => Natural'Value (Parts (5)), Line => Line,
             Oracle => Number (Parts (7)), Scale => Number (Parts (8)),
             K => Number (Parts (9)), X => Number (Parts (10)),
-            Has_X => Parts (10) /= "-", Args => <>);
+            Has_X => Parts (10) /= "-", Args => <>, Ring_Lengths => <>);
       if Parts (4) /= "" then
-         for Part of Split (Parts (4), ',') loop
-            C.Args.Append (Number (Part));
+         for Ring of Split (Parts (4), ';') loop
+            declare
+               Start : constant Natural := Natural (C.Args.Length);
+            begin
+               if Ring /= "" then
+                  for Part of Split (Ring, ',') loop
+                     C.Args.Append (Number (Part));
+                  end loop;
+               end if;
+               C.Ring_Lengths.Append
+                 (Long_Float (Natural (C.Args.Length) - Start));
+            end;
          end loop;
       end if;
       if not (if C.Expected = "-"

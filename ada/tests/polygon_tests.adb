@@ -33,8 +33,10 @@ package body Polygon_Tests is
    end Points_Of;
 
    function Holes_Props (C : R.Fixture_Case) return R.Evaluation is
-      procedure Free is new Ada.Unchecked_Deallocation
-        (P.Vertices, P.Ring_Access);
+      type Owner is access P.Vertices;
+      procedure Free is new Ada.Unchecked_Deallocation (P.Vertices, Owner);
+      type Owners is array (Positive range <>) of Owner;
+      Storage : Owners (1 .. Natural (C.Ring_Lengths.Length) - 1);
       Holes : P.Ring_List (1 .. Natural (C.Ring_Lengths.Length) - 1);
       Start : Natural := Natural (C.Ring_Lengths (0));
       Outer : constant P.Vertices := Points_Of (C, 0) (1 .. Start / 2);
@@ -45,7 +47,8 @@ package body Polygon_Tests is
             Count : constant Natural := Natural (C.Ring_Lengths (I));
             Rest : constant P.Vertices := Points_Of (C, Start);
          begin
-            Holes (I) := new P.Vertices'(Rest (1 .. Count / 2));
+            Storage (I) := new P.Vertices'(Rest (1 .. Count / 2));
+            Holes (I) := P.Ring_Access (Storage (I));
             Start := Start + Count;
          end;
       end loop;
@@ -61,7 +64,7 @@ package body Polygon_Tests is
             Result.Failure := Got.Failure;
          end if;
       end;
-      for H of Holes loop
+      for H of Storage loop
          Free (H);
       end loop;
       return Result;

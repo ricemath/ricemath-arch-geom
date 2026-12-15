@@ -12,7 +12,7 @@ package Fixture_Replay with SPARK_Mode => Off is
    package Values is new Ada.Containers.Vectors (Natural, Real);
    type Fixture_Case is record
       Function_Name, Method, Label, Expected : Unbounded_String;
-      Args                                   : Numbers.Vector;
+      Args, Ring_Lengths                     : Numbers.Vector;
       Index, Line                            : Natural := 0;
       Oracle, Scale, K, X                    : Long_Float := 0.0;
       Has_X                                  : Boolean := False;
