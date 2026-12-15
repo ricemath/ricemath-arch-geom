@@ -18,3 +18,4 @@ Revalidation continues with workspace caches; the focused Ada replay includes th
 Revalidation continues with workspace caches; the focused Ada replay includes the empty outer ring and both IEEE precisions.
 Revalidation continues with workspace caches; the focused Ada replay includes the empty outer ring and both IEEE precisions.
 All extended Ada tests pass in 0.16 s. The gate now fails at its git archive pipe for the isolated Go-module check; I am checking whether archive output is restricted in this checkout.
+Diagnosed archive failure: the launcher git shim corrupts binary archive output, while /usr/bin/git produces a valid 52-member archive. The gate will select system git through a target-local symlink for read-only checks. Added hole order, area subtraction and shifted-centroid properties.

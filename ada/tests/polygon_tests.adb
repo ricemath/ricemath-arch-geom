@@ -255,6 +255,45 @@ package body Polygon_Tests is
      [(1.0, 1.0), (3.0, 1.0), (3.0, 3.0), (1.0, 3.0)];
    Bad_Ring : aliased constant P.Vertices := [(0.0, 0.0), (1.0, 1.0)];
 
+   function Shift (Ring : P.Vertices) return P.Vertices is
+      Result : P.Vertices := Ring;
+      Delta_X : constant Real :=
+        (if Real'Machine_Mantissa = 24 then 1_000.0 else 3.0E9);
+   begin
+      for V of Result loop
+         V := (V.X + Delta_X, V.Y - Delta_X);
+      end loop;
+      return Result;
+   end Shift;
+
+   Hole_Second : aliased constant P.Vertices :=
+     [(6.0, 6.0), (8.0, 6.0), (6.0, 8.0)];
+   Moved_Outer : constant P.Vertices := Shift (Hole_Outer);
+   Moved_First : aliased constant P.Vertices := Shift (Hole_Ring);
+   Moved_Second : aliased constant P.Vertices := Shift (Hole_Second);
+
+   procedure Hole_Properties is
+      A : constant P.T.Polygon_Props := P.Polygon_With_Holes_Props
+        (Hole_Outer, [Hole_Ring'Access, Hole_Second'Access]).Value;
+      B : constant P.T.Polygon_Props := P.Polygon_With_Holes_Props
+        (Hole_Outer, [Hole_Second'Access, Hole_Ring'Access]).Value;
+      C : constant P.T.Polygon_Props := P.Polygon_With_Holes_Props
+        (Moved_Outer, [Moved_First'Access, Moved_Second'Access]).Value;
+      Delta_X : constant Real := Moved_Outer (1).X - Hole_Outer (1).X;
+   begin
+      Close (A.Area, P.Polygon_Props (Hole_Outer).Value.Area
+        - P.Polygon_Props (Hole_Ring).Value.Area
+        - P.Polygon_Props (Hole_Second).Value.Area, "subtract hole areas");
+      Close (B.Area, A.Area, "hole order area");
+      Close (B.Perimeter, A.Perimeter, "hole order perimeter");
+      Close (B.Cx, A.Cx, "hole order cx");
+      Close (B.Cy, A.Cy, "hole order cy");
+      Close (C.Area, A.Area, "shift holes area");
+      Close (C.Perimeter, A.Perimeter, "shift holes perimeter");
+      Close (C.Cx, A.Cx + Delta_X, "shift holes cx");
+      Close (C.Cy, A.Cy - Delta_X, "shift holes cy");
+   end Hole_Properties;
+
    procedure Holes is
       Outer : P.Vertices renames Hole_Outer;
       Two   : constant P.Vertices := [(0.0, 0.0), (1.0, 1.0)];
@@ -308,5 +347,6 @@ package body Polygon_Tests is
       Scale_By_Three;
       Inputs_Are_Checked;
       Holes;
+      Hole_Properties;
    end Run;
 end Polygon_Tests;
