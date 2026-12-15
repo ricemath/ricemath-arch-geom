@@ -228,16 +228,14 @@ package body Fixture_Replay is
       return R;
    end Replay;
 
-   procedure Self_Test is
-      procedure Check (Condition : Boolean; Message : String) is
-      begin
-         AUnit.Assertions.Assert (Condition, Message);
-      end Check;
-      N   : constant Real := F.Nan;
-      Z   : constant Real := Real'Copy_Sign (0.0, -1.0);
-      C   : Fixture_Case;
-      Got : Evaluation;
-      R   : Report;
+   procedure Check (Condition : Boolean; Message : String) is
+   begin
+      AUnit.Assertions.Assert (Condition, Message);
+   end Check;
+
+   procedure Test_Math is
+      N : constant Real := F.Nan;
+      Z : constant Real := Real'Copy_Sign (0.0, -1.0);
    begin
       --  Given Go helper test inputs, the Ada wrappers give the same values.
       Check
@@ -262,9 +260,7 @@ package body Fixture_Replay is
          and then Real'Copy_Sign (1.0, F.Maximum (0.0, Z)) < 0.0
          and then Real'Copy_Sign (1.0, F.Absolute (Z)) > 0.0,
          "signed zeros");
-      for X of Values.Vector'(Values.To_Vector (0.0, 1)) loop
-         Check (F.To_Count (X).Valid, "zero count");
-      end loop;
+      Check (F.To_Count (0.0).Valid, "zero count");
       Check
         (F.To_Count (16.0).Value = 16
          and then F.To_Count (16_777_216.0).Valid
@@ -279,6 +275,13 @@ package body Fixture_Replay is
          and then Number ("-inf") < 0.0
          and then D.Is_Nan (Number ("-")),
          "special numbers");
+   end Test_Math;
+
+   procedure Test_Guards is
+      C   : Fixture_Case;
+      Got : Evaluation;
+      R   : Report;
+   begin
       Check (Split ("a" & Tab, Tab) (2) = "", "empty final field");
       begin
          C := Parse_Row ("bad", 37);
@@ -303,8 +306,80 @@ package body Fixture_Replay is
       R := (others => <>);
       Compare (C, Got, R);
       Check (R.Failures = 0, "continuous tolerance");
-      Got.Output.Replace_Element (0, N);
+      Got.Output.Replace_Element (0, F.Nan);
       Compare (C, Got, R);
       Check (R.Failures = 1, "NaN output rejected");
+      C.Has_X := True;
+      C.X := 0.5;
+      Got.Output.Replace_Element (0, 1.0);
+      R := (others => <>);
+      Compare (C, Got, R);
+      Check (R.Failures = 0 and then R.X_Rows = 1, "route X bound");
+      C.Has_X := False;
+      C.Expected := To_Unbounded_String ("InvalidInput:rise");
+      Got.Failure := Invalid ("rise", "must be finite");
+      R := (others => <>);
+      Compare (C, Got, R);
+      Check (R.Failures = 0 and then R.Error_Rows = 1, "error name");
+      Got.Failure := Invalid ("run", "must be finite");
+      Compare (C, Got, R);
+      Check (R.Failures = 1, "wrong error name rejected");
+      C.Expected := To_Unbounded_String ("NotFinite");
+      Got.Failure := Not_Finite_Error;
+      Compare (C, Got, R);
+      Check (R.Failures = 1, "nonfinite error accepted");
+   end Test_Guards;
+
+   function Slope (C : Fixture_Case) return Evaluation is
+      Got : Evaluation;
+      X   : constant Real := Arg (C, 0);
+   begin
+      if not F.Is_Finite (X) then
+         Got.Failure := Invalid ("pitch", "must be finite");
+      elsif X < 0.0 then
+         Got.Failure := Invalid ("pitch", "must be finite and not negative");
+      else
+         Got.Output.Append (F.Hypot (1.0, X));
+      end if;
+      return Got;
+   end Slope;
+
+   procedure Test_Fixture_Math is
+      Path : constant String :=
+        "tests/fixtures/"
+        & (if Real'Machine_Mantissa = 24
+           then "cases_f32.tsv"
+           else "cases.tsv");
+      R    : Report := Replay (Path, "slope_factor", Slope'Access);
+      Got  : Evaluation;
+   begin
+      Check
+        (R.Rows = 13 and then R.Error_Rows = 3 and then R.Failures = 0,
+         "slope helper fixture replay");
+      R := Replay (Path, "missing", Slope'Access);
+      Check (R.Failures = 1, "missing function rejected");
+      R := (others => <>);
+      for C of Read (Path) loop
+         if C.Expected = "-" then
+            Got.Output.Clear;
+            if C.Function_Name = "pitch_angle" then
+               Got.Output.Append (F.Atan2 (Arg (C, 0), Arg (C, 1)));
+            elsif C.Function_Name = "pitch_from_angle" then
+               Got.Output.Append (F.Tan (Arg (C, 0)));
+            end if;
+            if not Got.Output.Is_Empty then
+               Compare (C, Got, R);
+            end if;
+         end if;
+      end loop;
+      Check
+        (R.Rows > 0 and then R.Failures = 0, "atan2 and tan fixture bounds");
+   end Test_Fixture_Math;
+
+   procedure Self_Test is
+   begin
+      Test_Math;
+      Test_Guards;
+      Test_Fixture_Math;
    end Self_Test;
 end Fixture_Replay;
