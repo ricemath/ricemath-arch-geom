@@ -1,0 +1,5 @@
+I will port arc and polygon into the existing generic Ada API.
+I will first add fixture replay and matching Rust behavior tests, then implement the packages.
+I will preserve Rust checks and operation order and use the existing Ada error values.
+I will run focused Ada checks and the declared project gate, changing only Ada files and this required record.
+The merged checkout already has arc and polygon packages and tests; I am checking integration with the newer pitch foundation before changing them.
