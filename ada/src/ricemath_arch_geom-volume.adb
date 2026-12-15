@@ -12,7 +12,8 @@ package body Ricemath_Arch_Geom.Volume is
       E := Check_Input (E, "a2", A2, Nonnegative => True);
       E := Check_Input (E, "length", Length);
       return
-        (if E.Kind /= Ok then T.Failed (E)
+        (if E.Kind /= Ok
+         then T.Failed (E)
          else Finite ((A1 + 4.0 * Am + A2) * (Length / 6.0)));
    end Prismoidal_Volume;
 
@@ -23,7 +24,8 @@ package body Ricemath_Arch_Geom.Volume is
       E := Check_Input (E, "a2", A2, Nonnegative => True);
       E := Check_Input (E, "length", Length);
       return
-        (if E.Kind /= Ok then T.Failed (E)
+        (if E.Kind /= Ok
+         then T.Failed (E)
          else Finite ((A1 + A2) * 0.5 * Length));
    end Average_End_Area_Volume;
 
@@ -34,7 +36,8 @@ package body Ricemath_Arch_Geom.Volume is
       E := Check_Input (E, "a2", A2, Nonnegative => True);
       E := Check_Input (E, "height", Height);
       return
-        (if E.Kind /= Ok then T.Failed (E)
+        (if E.Kind /= Ok
+         then T.Failed (E)
          else Finite ((A1 + A2 + Sqrt (A1) * Sqrt (A2)) * (Height / 3.0)));
    end Frustum_Volume;
 
@@ -45,7 +48,8 @@ package body Ricemath_Arch_Geom.Volume is
       E := Check_Input (E, "r2", R2, Nonnegative => True);
       E := Check_Input (E, "height", Height);
       return
-        (if E.Kind /= Ok then T.Failed (E)
+        (if E.Kind /= Ok
+         then T.Failed (E)
          else Finite ((R1 * R1 + R1 * R2 + R2 * R2) * (Height / 3.0) * Pi));
    end Cone_Frustum_Volume;
 
@@ -67,7 +71,7 @@ package body Ricemath_Arch_Geom.Volume is
      (Heights : F.Reals; Columns : Natural; Dx, Dy, Datum : Real)
       return T.Result
    is
-      E : Error := No_Error;
+      E             : Error := No_Error;
       Total, Sum, W : Real;
    begin
       if not All_Finite (Heights) then
@@ -76,11 +80,12 @@ package body Ricemath_Arch_Geom.Volume is
       if Columns < 2 then
          return T.Failed (Invalid ("columns", "must be at least 2"));
       end if;
-      if Heights'Length mod Columns /= 0
-        or else Heights'Length / Columns < 2
+      if Heights'Length mod Columns /= 0 or else Heights'Length / Columns < 2
       then
-         return T.Failed
-           (Invalid ("heights", "must be at least 2 rows of `columns` values"));
+         return
+           T.Failed
+             (Invalid
+                ("heights", "must be at least 2 rows of `columns` values"));
       end if;
       E := Check_Input (E, "dx", Dx);
       E := Check_Input (E, "dy", Dy);
@@ -93,10 +98,13 @@ package body Ricemath_Arch_Geom.Volume is
          Sum := 0.0;
          for J in 0 .. Columns - 1 loop
             W := (if J = 0 or else J + 1 = Columns then 1.0 else 2.0);
-            Sum := Sum + W * (Heights (Heights'First + I * Columns + J) - Datum);
+            Sum :=
+              Sum + W * (Heights (Heights'First + I * Columns + J) - Datum);
          end loop;
-         W := (if I = 0 or else I = Heights'Length / Columns - 1
-               then 1.0 else 2.0);
+         W :=
+           (if I = 0 or else I = Heights'Length / Columns - 1
+            then 1.0
+            else 2.0);
          Total := Total + W * Sum;
       end loop;
       return Finite (Total * ((Dx * Dy) * 0.25));
@@ -117,10 +125,12 @@ package body Ricemath_Arch_Geom.Volume is
             return T.Failed (Invalid ("heights", "must be finite"));
          end if;
       end loop;
-      Area := abs ((Vertices (2).X - Vertices (1).X)
-                   * (Vertices (3).Y - Vertices (1).Y)
-                   - (Vertices (3).X - Vertices (1).X)
-                   * (Vertices (2).Y - Vertices (1).Y)) * 0.5;
+      Area :=
+        abs ((Vertices (2).X - Vertices (1).X)
+             * (Vertices (3).Y - Vertices (1).Y)
+             - (Vertices (3).X - Vertices (1).X)
+               * (Vertices (2).Y - Vertices (1).Y))
+        * 0.5;
       if Is_Nan (Area) or else Area <= 0.0 then
          return T.Failed (Invalid ("vertices", "must not have zero area"));
       end if;

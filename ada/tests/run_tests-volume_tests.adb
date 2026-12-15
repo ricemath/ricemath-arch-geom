@@ -1,5 +1,5 @@
 separate (Run_Tests)
-procedure Volume_Tests with SPARK_Mode => Off is
+procedure Volume_Tests is
    --  Float arithmetic and fixture containers need SPARK_Mode Off.
    use AUnit.Assertions;
    use Ada.Strings.Unbounded;

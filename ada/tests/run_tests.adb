@@ -114,7 +114,8 @@ procedure Run_Tests is
 
    generic
       type Real is digits <>;
-   procedure Volume_Tests;
+   --  Float arithmetic and fixture containers need SPARK_Mode Off.
+   procedure Volume_Tests with SPARK_Mode => Off;
    procedure Volume_Tests is separate;
 
    procedure Test_Volume (T : in out AUnit.Test_Cases.Test_Case'Class) is

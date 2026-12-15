@@ -4,3 +4,4 @@ Write fixture replay and Rust test ports before implementing the package.
 Keep changes in Ada plus this required work record, then run the project gate.
 Found seven volume exports; will replay the five solid functions and the grid/prism data with the existing Ada helper and port their properties.
 Added tests first; the focused build failed because the Volume package was absent. Implemented all seven functions with Rust operation and validation order; next compile and replay.
+The first implementation build found an Ada aspect placement error in the generic test subunit; moved SPARK_Mode to its declaration and rebuilt.
