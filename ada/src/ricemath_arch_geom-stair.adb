@@ -56,21 +56,26 @@ package body Ricemath_Arch_Geom.Stair is
       return R;
    end Range_Error;
 
-   function Stair_Check
-     (Riser, Tread : Real; Lim : Limits) return Check_Result
+   function Stair_Check (Riser, Tread : Real; Lim : Limits) return Check_Result
    is
       E : Error := No_Error;
       S : Real;
    begin
       E := Check_Input (E, "riser", Riser);
       E := Check_Input (E, "tread", Tread);
-      E := Range_Error
-        (E, "riser_min", "riser_max", Lim.Riser_Min, Lim.Riser_Max);
-      E := Range_Error
-        (E, "tread_min", "tread_max", Lim.Tread_Min, Lim.Tread_Max);
-      E := Range_Error
-        (E, "step_sum_min", "step_sum_max",
-         Lim.Step_Sum_Min, Lim.Step_Sum_Max);
+      E :=
+        Range_Error
+          (E, "riser_min", "riser_max", Lim.Riser_Min, Lim.Riser_Max);
+      E :=
+        Range_Error
+          (E, "tread_min", "tread_max", Lim.Tread_Min, Lim.Tread_Max);
+      E :=
+        Range_Error
+          (E,
+           "step_sum_min",
+           "step_sum_max",
+           Lim.Step_Sum_Min,
+           Lim.Step_Sum_Max);
       if E.Kind /= Ok then
          return (False, E);
       end if;
@@ -83,8 +88,7 @@ package body Ricemath_Arch_Geom.Stair is
    end Stair_Check;
 
    function Spiral_Stair_Layout
-     (Total_Rise, Max_Riser, Turn, Walkline_Radius : Real)
-      return Spiral_Result
+     (Total_Rise, Max_Riser, Turn, Walkline_Radius : Real) return Spiral_Result
    is
       E     : Error := No_Error;
       N, Tn : Real;
