@@ -189,7 +189,9 @@ package body Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
          if E.Kind /= Ok then
             return Failed (E);
          elsif Total.Area <= 0.0 then
-            return Failed (Invalid ("holes", "net area must be greater than 0"));
+            return
+              Failed
+                (Invalid ("holes", "net area must be greater than 0"));
          end if;
          declare
             Cx : constant Real := S.Origin.X + Total.Mx / Total.Area;
