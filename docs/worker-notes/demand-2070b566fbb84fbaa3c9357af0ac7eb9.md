@@ -29,3 +29,4 @@ Gate Ada build, format, and proof steps passed; AUnit detection skipped there, b
 Python binding checks passed. The gate is validating Perl; the Ada implementation needs no further changes.
 The gate reached Excel, where system Node lacks TypeScript support. Override only git through a temporary PATH directory and preserve the original tools for the final rerun.
 - 2026-12-15T07:47:25Z launcher: no commit for 61 s; 1409 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-shade.adb, ada/src/ricemath_arch_geom-shade.ads, ada/tests/run_tests.adb, ada/tests/shade_tests.adb, ada/tests/shade_tests.ads, docs/worker-notes/demand-2070b566fbb84fbaa3c9357af0ac7eb9.md.
+Confirmed the original Node has TypeScript support. Removed redundant comment lines to retain the 400-line row limit, including required notes.

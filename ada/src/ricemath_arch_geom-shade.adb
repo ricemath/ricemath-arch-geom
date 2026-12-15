@@ -1,6 +1,5 @@
 package body Ricemath_Arch_Geom.Shade is
    use F;
-   --  Float arithmetic and elementary functions need SPARK_Mode Off.
    function Finite (V : Real) return T.Result
    is (if Is_Finite (V) then T.Success (V) else T.Failed (Not_Finite_Error));
    function Clamp (V : Real) return Real
