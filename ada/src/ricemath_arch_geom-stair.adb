@@ -39,6 +39,8 @@ package body Ricemath_Arch_Geom.Stair is
          else (False, Not_Finite_Error));
    end Stair_Layout;
    function Range_Error
+     (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error;
+   function Range_Error
      (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error
    is
       R : Error := Check_Input (E, Min_Name, Min, Nonnegative => True);
