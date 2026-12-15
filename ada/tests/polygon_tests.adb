@@ -94,8 +94,8 @@ package body Polygon_Tests is
    end Check_Failure;
 
    procedure Shift_And_Reverse is
-      Dx    : constant Real := 1_000.0;
-      Dy    : constant Real := -2_000.0;
+      Dx    : constant Real := 1_000_003.0;
+      Dy    : constant Real := -2_000_009.0;
       Moved : P.Vertices := Ell;
       Rev   : P.Vertices (Ell'Range);
    begin
@@ -111,12 +111,16 @@ package body Polygon_Tests is
          C : constant P.T.Polygon_Props := P.Polygon_Props (Rev).Value;
       begin
          Close (B.Area, A.Area, "shift area");
+         Close (B.Signed_Area, A.Signed_Area, "shift signed area");
          Close (B.Perimeter, A.Perimeter, "shift perimeter");
          Close (B.Cx, A.Cx + Dx, "shift cx");
          Close (B.Cy, A.Cy + Dy, "shift cy");
          Assert (A.Signed_Area > 0.0, "counterclockwise is positive");
          Close (C.Signed_Area, -A.Signed_Area, "reverse signed area");
+         Close (C.Area, A.Area, "reverse area");
+         Close (C.Perimeter, A.Perimeter, "reverse perimeter");
          Close (C.Cx, A.Cx, "reverse cx");
+         Close (C.Cy, A.Cy, "reverse cy");
          Close
            (P.Polygon_Volume_Under_Plane (Rev, 1.25, 0.25, -0.5).Value,
             P.Polygon_Volume_Under_Plane (Ell, 1.25, 0.25, -0.5).Value,
@@ -137,9 +141,36 @@ package body Polygon_Tests is
         (P.Polygon_Volume_Under_Plane (Ell, 1.5, -0.125, 0.25).Value,
          A.Area * (1.5 - 0.125 * A.Cx + 0.25 * A.Cy),
          "sloped volume");
+      Close
+        (P.Polygon_Volume_Under_Plane (Ell, -2.0, 0.0, 0.0).Value,
+         A.Area * (-2.0), "negative volume");
+      Close
+        (P.Polygon_Volume_Under_Plane (Ell, 0.0, 0.0, 0.0).Value,
+         0.0, "zero volume");
       Close (C.Area, A.Area, "closed area");
+      Close (C.Signed_Area, A.Signed_Area, "closed signed area");
+      Close (C.Cx, A.Cx, "closed cx");
+      Close (C.Cy, A.Cy, "closed cy");
       Close (C.Perimeter, A.Perimeter, "closed perimeter");
    end Flat_Plane_And_Closed_Ring;
+
+   procedure Scale_By_Three is
+      Scaled : P.Vertices := Ell;
+      A : constant P.T.Polygon_Props := P.Polygon_Props (Ell).Value;
+   begin
+      for V of Scaled loop
+         V := (V.X * 3.0, V.Y * 3.0);
+      end loop;
+      declare
+         B : constant P.T.Polygon_Props := P.Polygon_Props (Scaled).Value;
+      begin
+         Close (B.Area, A.Area * 9.0, "scale area");
+         Close (B.Signed_Area, A.Signed_Area * 9.0, "scale signed area");
+         Close (B.Perimeter, A.Perimeter * 3.0, "scale perimeter");
+         Close (B.Cx, A.Cx * 3.0, "scale cx");
+         Close (B.Cy, A.Cy * 3.0, "scale cy");
+      end;
+   end Scale_By_Three;
 
    procedure Inputs_Are_Checked is
       Square : constant P.Vertices :=
@@ -151,6 +182,9 @@ package body Polygon_Tests is
       Few    : constant String := "needs at least 3 vertices";
       Huge   : constant Real := 2.0 ** (Real'Machine_Emax / 2 + 1);
    begin
+      Check_Failure (P.Polygon_Props ([]).Failure, "vertices", Few);
+      Check_Failure
+        (P.Polygon_Props ([(0.0, 0.0)]).Failure, "vertices", Few);
       Check_Failure (P.Polygon_Props (Two).Failure, "vertices", Few);
       Check_Failure
         (P.Polygon_Props (Nan_Pt).Failure, "vertices", "must be finite");
@@ -220,6 +254,7 @@ package body Polygon_Tests is
       Check_Rows ("polygon_volume_under_plane", Volume'Access, 12, 5);
       Shift_And_Reverse;
       Flat_Plane_And_Closed_Ring;
+      Scale_By_Three;
       Inputs_Are_Checked;
       Holes;
    end Run;
