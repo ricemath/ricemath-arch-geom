@@ -36,7 +36,8 @@ package body Pitch_Tests is
 
    procedure Check_Rows
      (Name         : String;
-      Compute      : not null access function (C : R.Fixture_Case) return R.Evaluation;
+      Compute      :
+        not null access function (C : R.Fixture_Case) return R.Evaluation;
       Rows, Errors : Natural)
    is
       Rep : constant R.Report := R.Replay (Path, Name, Compute);
@@ -57,12 +58,13 @@ package body Pitch_Tests is
    end Check_Invalid;
 
    procedure Inputs_Are_Checked is
-      Finite : constant String := "must be finite";
+      Finite          : constant String := "must be finite";
       Positive_Reason : constant String := "must be finite and greater than 0";
-      Nonnegative : constant String := "must be finite and not negative";
-      Domain : constant String := "must be in [0, pi/2)";
+      Nonnegative     : constant String := "must be finite and not negative";
+      Domain          : constant String := "must be in [0, pi/2)";
       type Inputs is array (Positive range <>) of Real;
-      Bad : constant Inputs := [P.F.Nan, P.F.Infinity, -P.F.Infinity];
+      Bad             : constant Inputs :=
+        [P.F.Nan, P.F.Infinity, -P.F.Infinity];
    begin
       --  Given invalid inputs, when checked, then Rust names and texts match.
       Check_Invalid (P.Pitch_Angle (-1.0, 0.0), "rise", Nonnegative);
@@ -84,10 +86,12 @@ package body Pitch_Tests is
       declare
          X : constant P.T.Result := P.Rafter_Length (Real'Last, 2.0);
       begin
-         Assert (not X.Ok and then X.Failure.Kind = Not_Finite,
-                 "overflow returns an error value");
-         Assert (Message (X.Failure) = "the result is not finite in the type",
-                 "overflow text");
+         Assert
+           (not X.Ok and then X.Failure.Kind = Not_Finite,
+            "overflow returns an error value");
+         Assert
+           (Message (X.Failure) = "the result is not finite in the type",
+            "overflow text");
       end;
    end Inputs_Are_Checked;
 
@@ -111,8 +115,9 @@ package body Pitch_Tests is
             A : constant P.T.Result := P.Pitch_Angle (Rise, 12.0);
             Q : constant P.T.Result := P.Pitch_From_Angle (A.Value);
          begin
-            Assert (abs (Q.Value - Rise / 12.0) <=
-                    8.0 * Eps * (Rise / 12.0), "round trip");
+            Assert
+              (abs (Q.Value - Rise / 12.0) <= 8.0 * Eps * (Rise / 12.0),
+               "round trip");
          end;
       end loop;
    end Angle_And_Pitch_Round_Trip;
@@ -129,8 +134,9 @@ package body Pitch_Tests is
             L : constant P.T.Result := P.Rafter_Length (C.Run, C.Pitch);
             S : constant P.T.Result := P.Slope_Factor (C.Pitch);
          begin
-            Assert (abs (L.Value - C.Run * S.Value) <=
-                    2.0 * Eps * L.Value, "rafter identity");
+            Assert
+              (abs (L.Value - C.Run * S.Value) <= 2.0 * Eps * L.Value,
+               "rafter identity");
          end;
       end loop;
    end Rafter_Is_Run_Times_Slope_Factor;
@@ -142,7 +148,8 @@ package body Pitch_Tests is
       Check_Rows ("pitch_angle", Angle'Access, 16, 4);
       Check_Rows ("pitch_from_angle", From_Angle'Access, 14, 4);
       Check_Rows ("slope_factor", Factor'Access, 13, 3);
-      Check_Rows ("rafter_length", Rafter'Access, 12, (if Single then 5 else 4));
+      Check_Rows
+        ("rafter_length", Rafter'Access, 12, (if Single then 5 else 4));
       Inputs_Are_Checked;
       Angle_And_Pitch_Are_Inverse;
       Angle_And_Pitch_Round_Trip;
