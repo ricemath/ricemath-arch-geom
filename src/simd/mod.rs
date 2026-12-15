@@ -9,6 +9,15 @@ mod x86_64;
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Forces the scalar lane kernel when `on` is true. Test hook; results do not change.
+/// # Usage
+/// Call with `true` to compare the kernels, and with `false` to restore the choice by processor.
+/// # Examples
+/// ```ignore
+/// ricemath_arch_geom::batch::force_scalar(true);
+/// assert_eq!(ricemath_arch_geom::batch_kernel(), "scalar");
+/// ```
+/// # See also
+/// [`crate::batch_kernel`].
 #[doc(hidden)]
 pub fn force_scalar(on: bool) {
     FORCE_SCALAR.store(on, Ordering::Relaxed);
