@@ -7,3 +7,4 @@ Added total-rise, all flag combinations, spiral scaling, input-order, limit-text
 Added the first excessive f64 count and spiral angle-underflow cases. The first build is compiling the shared AUnit runner; the library format check is also in progress.
 - 2026-12-15T09:35:29Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
 - 2026-12-15T09:36:29Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
+- 2026-12-15T09:37:30Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-stair.adb, ada/tests/stair_tests.adb, docs/worker-notes/demand-178be98ea32c497caafa1022f0b6f5cf.md.
