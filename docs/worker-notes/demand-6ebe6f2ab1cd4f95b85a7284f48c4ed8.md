@@ -12,3 +12,4 @@ Added arc checks for simultaneous invalid inputs, the exact tau bound, and infin
 Library formatting passed. gnatcheck is not installed here; the gate has a skip for it. The existing Rust and SIMD tests passed; the gate continues into cross-platform checks.
 One build reached binding after a test file changed, so GNAT correctly requested recompilation. I started a fresh focused build and will leave its inputs unchanged until it finishes.
 The gate passed ARM64 batch tests and moved to no_std tests. The final focused build is compiling both generic precisions with the new holes replay.
+Validation is still running: focused Ada compilation and the full project gate; no inputs changed during the build.
