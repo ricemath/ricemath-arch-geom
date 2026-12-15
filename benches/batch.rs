@@ -84,7 +84,7 @@ mod timing {
                     .collect()
             });
             let mut output = vec![Ok(T::ZERO); usize::try_from(count)?];
-            let repeats = (200_000 / count).max(2);
+            let repeats = (2_000_000 / count).max(2);
             let scalar_loop = elapsed(
                 || {
                     let mut lanes = black_box(&inputs).each_ref().map(|v| v.iter());
