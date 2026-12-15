@@ -107,6 +107,9 @@ begin
    Rows ("fixtures/cases", "fin_shade", 10, 4);
    Rows ("data/finite_overhang", "finite_overhang_shade", 40, 10);
    --  Given each public function, when exercised, then its Rust properties hold.
+   Assert (S.Shadow_Angles (0.5, -Pi, 0.0).Value.Horizontal = Pi and
+     S.Shadow_Angles (0.5, Pi, 0.0).Value.Horizontal = Pi, "half-turn boundary");
+   Assert (not S.Shadow_Angles (0.0, 0.0, 0.0).Value.Facing, "horizon");
    Properties;
    Errors;
 end Shade_Tests;
