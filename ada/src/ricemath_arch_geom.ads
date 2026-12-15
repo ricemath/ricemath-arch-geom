@@ -80,6 +80,24 @@ is
       is (X /= X);
       function Is_Finite (X : Real) return Boolean
       is (X >= Real'First and then X <= Real'Last);
+      function Check_Input
+        (E           : Error;
+         Name        : String;
+         V           : Real;
+         Nonnegative : Boolean := False;
+         Finite_Only : Boolean := False) return Error
+      is (if E.Kind /= Ok
+          then E
+          elsif not Is_Finite (V)
+          then Invalid (Name, "must be finite")
+          elsif not Finite_Only and then Nonnegative and then V < 0.0
+          then Invalid (Name, "must be finite and not negative")
+          elsif not Finite_Only and then not Nonnegative and then V <= 0.0
+          then Invalid (Name, "must be finite and greater than 0")
+          else No_Error);
+      type Reals is array (Positive range <>) of Real;
+      function All_Finite (Values : Reals) return Boolean
+      is (for all X of Values => Is_Finite (X));
       function Minimum (X, Y : Real) return Real
       is (if X < Y then X else Y);
       function Maximum (X, Y : Real) return Real
@@ -144,6 +162,19 @@ is
    package Float_Helpers is new Generic_Floats (Float);
    package Long_Float_Helpers is new Generic_Floats (Long_Float);
 
+   generic
+      type Value_Type is private;
+   package Generic_Result is
+      type Result (Ok : Boolean := True) is record
+         case Ok is
+            when True =>
+               Value : Value_Type;
+
+            when False =>
+               Failure : Error := Not_Finite_Error;
+         end case;
+      end record;
+   end Generic_Result;
    generic
       type Real is digits <>;
    package Generic_Types with SPARK_Mode => Off is
