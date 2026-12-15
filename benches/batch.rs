@@ -136,7 +136,7 @@ mod timing {
 
     macro_rules! measures {
         ($ty:ty; $($scalar:ident, $batch:ident, [$($arg:ident),+]);+ $(;)?) => {
-            $(measure::<$ty, _>(
+            $(measure::<$ty, { [$(stringify!($arg)),+].len() }>(
                 stringify!($scalar), stringify!($ty),
                 |[$($arg),+]| ricemath_arch_geom::$scalar($($arg),+),
                 |[$($arg),+], output| ricemath_arch_geom::$batch($($arg),+, output),
