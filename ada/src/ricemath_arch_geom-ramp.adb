@@ -8,6 +8,12 @@ is
       Name        : String;
       V           : Real;
       Nonnegative : Boolean := False;
+      Finite_Only : Boolean := False);
+   procedure Check_Input
+     (E           : in out Error;
+      Name        : String;
+      V           : Real;
+      Nonnegative : Boolean := False;
       Finite_Only : Boolean := False) is
    begin
       if E.Kind /= Ok then

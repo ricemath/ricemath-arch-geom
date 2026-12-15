@@ -8,6 +8,12 @@ is
       Name        : String;
       V           : Real;
       Nonnegative : Boolean := False;
+      Finite_Only : Boolean := False);
+   procedure Check_Input
+     (E           : in out Error;
+      Name        : String;
+      V           : Real;
+      Nonnegative : Boolean := False;
       Finite_Only : Boolean := False) is
    begin
       if E.Kind /= Ok then
@@ -24,6 +30,7 @@ is
    end Check_Input;
    function Finite (V : Real) return T.Result
    is (if F.Is_Finite (V) then T.Success (V) else T.Failed (Not_Finite_Error));
+   function Finish (V : Hip) return Hip_Result;
    function Finish (V : Hip) return Hip_Result is
    begin
       for X of
