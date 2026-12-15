@@ -1,0 +1,2 @@
+- Plan: port src/stair.rs to ada/src/ricemath_arch_geom-stair.ad[sb], modelled on the ramp package.
+- Tests: ada/tests/stair_tests.ad[sb] (fixture replay + Rust-test ports), registered in run_tests.adb.
