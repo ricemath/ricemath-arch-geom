@@ -1,3 +1,5 @@
+with Ada.Command_Line;
+with Fixture_Replay;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -38,6 +40,15 @@ procedure Run_Tests is
          end;
       end loop;
    end Cargo_Version;
+
+   procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Fixture_Replay (Float);
+      package Double is new Fixture_Replay (Long_Float);
+   begin
+      Single.Self_Test;
+      Double.Self_Test;
+   end Test_Fixtures;
 
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -87,6 +98,7 @@ procedure Run_Tests is
    overriding procedure Register_Tests (T : in out Error_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Fixtures'Unrestricted_Access, "Fixtures and float helpers");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
@@ -103,8 +115,11 @@ procedure Run_Tests is
       return Result;
    end Suite;
 
-   procedure Runner is new AUnit.Run.Test_Runner (Suite);
+   function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
+   use type AUnit.Status;
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Runner (Reporter);
+   if Runner (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Run_Tests;
