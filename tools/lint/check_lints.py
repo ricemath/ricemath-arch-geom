@@ -2,7 +2,8 @@
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml of
    the workspace has `[lints]` `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   the two `unsafe_code` lines of the `simd` feature and one `expect(unsafe_code, ..)` on
+   `mod simd;`.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    of the standard (blank and `#` lines ignored); the compilerOptions of tsconfig.lint.json
    equal the standard (json).
@@ -166,27 +167,23 @@ def check_r1(root: pathlib.Path) -> list[str]:
 
 UNSAFE_LINES = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
-SIMD_MOD = re.compile(r'^#\[cfg\(feature = "simd"\)\]\n#\[cfg_attr\(.*expect\(unsafe_code, '
-                      r'reason = "[^"]+"\)\)\]\nmod simd;$', re.MULTILINE)
+SIMD_MOD = re.compile(r'^#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\(.*?expect\(\s*unsafe_code,\s*'
+                      r'reason = "[^"]+"\s*\)\s*\)\]\s*mod simd;$', re.MULTILINE | re.DOTALL)
 
 
 def check_unsafe(root: pathlib.Path, lib_text: str) -> list[str]:
     """R1: the two unsafe_code lines and the one `expect(unsafe_code, ...)` on `mod simd;`."""
     faults = []
     lines = lib_text.splitlines()
-    for want in UNSAFE_LINES:
-        if want not in lines:
-            faults.append(f"src/lib.rs: missing {want}")
+    faults += [f"src/lib.rs: missing {want}" for want in UNSAFE_LINES if want not in lines]
     if "#![deny(unsafe_code)]" in lines or "#![forbid(unsafe_code)]" in lines:
         faults.append("src/lib.rs: a crate-level unsafe_code line without the simd feature switch")
     if not SIMD_MOD.search(lib_text):
-        faults.append("src/lib.rs: mod simd; needs #[cfg(feature = \"simd\")] and the one "
+        faults.append('src/lib.rs: mod simd; needs #[cfg(feature = "simd")] and the one '
                       "expect(unsafe_code, reason)")
-    total = 0
-    for path in files(root, (".rs",)):
-        rel = path.relative_to(root)
-        if rel.parts[:1] == ("src",):
-            total += len(re.findall(r"expect\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
+    pattern = re.compile(r"expect\(\s*unsafe_code\b")
+    total = sum(len(pattern.findall(path.read_text(encoding="utf-8")))
+                for path in files(root, (".rs",)) if path.relative_to(root).parts[:1] == ("src",))
     if total != 1:
         faults.append(f"src/: {total} expect(unsafe_code) attributes, exactly 1 is allowed")
     return faults
@@ -307,7 +304,8 @@ def self_test(root: pathlib.Path) -> list[str]:
             UNSAFE_LINES[0], UNSAFE_LINES[0] + "\n#[allow(dead_code)]\nfn x() {}")),
         ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nfn u() {}\n'),
         ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
-        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(any', "#[cfg_attr(any")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(\n    any',
+                                           "#[cfg_attr(\n    any")),
         ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1] + "\n", "")),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
