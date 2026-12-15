@@ -1750,15 +1750,15 @@ ricemath_arch_geom__batch_message:
 	ret
 .L201:
 	.cfi_restore_state
-	movl	$43, %esi
-	leaq	.LC5(%rip), %rdi
-	call	__gnat_rcheck_CE_Invalid_Data@PLT
-.L202:
 	movl	$45, %esi
 	leaq	.LC5(%rip), %rdi
 	call	__gnat_rcheck_CE_Invalid_Data@PLT
-.L203:
+.L202:
 	movl	$47, %esi
+	leaq	.LC5(%rip), %rdi
+	call	__gnat_rcheck_CE_Invalid_Data@PLT
+.L203:
+	movl	$49, %esi
 	leaq	.LC5(%rip), %rdi
 	call	__gnat_rcheck_CE_Invalid_Data@PLT
 .L204:

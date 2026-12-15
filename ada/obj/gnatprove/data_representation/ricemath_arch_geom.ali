@@ -27,7 +27,7 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
 RV NO_IMPLEMENTATION_PRAGMAS
 
-U ricemath_arch_geom%b	ricemath_arch_geom.adb	9af47721 NE OO PK
+U ricemath_arch_geom%b	ricemath_arch_geom.adb	f9398cb6 NE OO PK
 Z system.assertions%s	s-assert.adb		s-assert.ali
 Z system.img_int%s	s-imgint.ads		s-imgint.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -37,8 +37,8 @@ U ricemath_arch_geom%s	ricemath_arch_geom.ads	4339cf2c NE OO PU PK
 D ada.ads		20261202175043 76789da1 ada%s
 D a-assert.ads		20261202175043 ba465f5c ada.assertions%s
 D a-unccon.ads		20261202175043 0e9b276f ada.unchecked_conversion%s
-D ricemath_arch_geom.ads  20261215002213 4339cf2c ricemath_arch_geom%s
-D ricemath_arch_geom.adb  20261215002213 d9cdb80d ricemath_arch_geom%b
+D ricemath_arch_geom.ads  20261215002922 4339cf2c ricemath_arch_geom%s
+D ricemath_arch_geom.adb  20261215002922 ba00439a ricemath_arch_geom%b
 D system.ads		20261202175044 e2b7c99d system%s
 D s-assert.ads		20261202175043 9c4520c7 system.assertions%s
 D s-exctab.ads		20261202175043 91bef6ef system.exception_table%s

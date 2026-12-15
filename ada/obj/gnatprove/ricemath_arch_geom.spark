@@ -74,25 +74,25 @@
   "stop_reason": "STOP_REASON_NONE",
   "timings": {
     " 2": {
-      "gnat2why.vc_generation": 7.47600011527538E-03
+      "gnat2why.vc_generation": 9.76500008255243E-03
     },
     " 3": {
-      "gnat2why.vc_generation": 2.54999991739169E-04
+      "gnat2why.vc_generation": 3.87999985832721E-04
     },
     " 4": {
-      "gnat2why.vc_generation": 9.50000030570664E-05
+      "gnat2why.vc_generation": 1.18000003567431E-04
     },
     " 5": {
-      "gnat2why.vc_generation": 1.92999999853782E-04
+      "gnat2why.vc_generation": 2.68000003416091E-04
     },
     "global": {
-      "flow analysis": 2.00399989262223E-03,
-      "globals (advanced)": 9.33000002987683E-04,
-      "globals (basic)": 8.13000020571053E-04,
-      "init_why_sections": 9.43000020924956E-04,
-      "marking": 1.89700000919402E-03,
-      "properties (advanced)": 4.80000016978011E-05,
-      "translation of standard": 3.19899991154671E-03
+      "flow analysis": 2.62599997222424E-03,
+      "globals (advanced)": 8.27000010758638E-04,
+      "globals (basic)": 6.86999992467463E-04,
+      "init_why_sections": 1.32499996107072E-03,
+      "marking": 1.83099997229874E-03,
+      "properties (advanced)": 5.40000000910368E-05,
+      "translation of standard": 4.67200018465519E-03
     }
   },
   "warn_error": [
