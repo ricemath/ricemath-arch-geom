@@ -144,8 +144,8 @@ package body Ramp_Tests is
       --  Given all ramp fixtures, when replayed, then values and errors match.
       Rows (Path, "ramp_layout", Layout'Access, (if Single then 54 else 59), (if Single then 6 else 5));
       Rows (Path, "ramp_check", Check'Access, 22, 4);
-      Rows (Data, "curved_ramp_slopes", Curved'Access, 0, 0);
-      Rows (Data, "resultant_slope", Resultant'Access, 0, 0);
+      Rows (Data, "curved_ramp_slopes", Curved'Access, 25, 5);
+      Rows (Data, "resultant_slope", Resultant'Access, 3, 0);
       Layout_Properties;
       Check_Properties;
       Curved_Properties;
