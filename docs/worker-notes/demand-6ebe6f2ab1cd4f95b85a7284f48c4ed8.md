@@ -28,3 +28,5 @@ Final diff has no whitespace errors and stays under Ada plus this record. Gate P
 Final diff has no whitespace errors and stays under Ada plus this record. Gate Python tests passed (1089 tests); remaining package and binding checks continue.
 Final diff has no whitespace errors and stays under Ada plus this record. Gate Python tests passed (1089 tests); remaining package and binding checks continue.
 The gate reached the XLL harness but Wine tried to create its server directory in read-only /run/user/1000. I will set XDG_RUNTIME_DIR under target/ and repeat the declared gate; Ada remains fully passing.
+Wine still selects read-only /run/user/1000 despite a workspace XDG_RUNTIME_DIR. I am trying its temporary-directory setting and will run the remaining declared MATLAB/Octave checks independently if the harness is blocked by this sandbox.
+No code remains to write. The sole full-gate blocker is Wine server-directory creation outside writable roots; no gate step or sandbox rule has been weakened. Remaining MATLAB/Octave gate checks are running directly.
