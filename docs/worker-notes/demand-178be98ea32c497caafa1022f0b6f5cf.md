@@ -19,3 +19,4 @@ Measured the entire AUnit suite at 0.41 seconds. The gate has passed standard, S
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
 The gate rerun uses only writable build caches. The final whitespace check passed; the numerical implementation is unchanged and all added Ada behavior tests have passed.
 Confirmed 506 stair fixture rows across both precisions, with named error comparisons. The unchanged gate rerun is passing its cached Rust and platform checks.
+Go staticcheck and golangci-lint now pass with writable caches. The gate is running Go race tests next; no source or gate configuration changes were needed for the sandbox cache issue.
