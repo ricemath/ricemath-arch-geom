@@ -12,6 +12,8 @@ with Ramp_Tests;
 with Shade_Tests;
 with Stair_Tests;
 with Polygon_Tests;
+with Ricemath_Arch_Geom.Volume;
+with Ada.Strings.Unbounded;
 with Ricemath_Arch_Geom;
 
 procedure Run_Tests is
@@ -110,6 +112,20 @@ procedure Run_Tests is
       Double;
    end Test_Stair;
 
+   generic
+      type Real is digits <>;
+   procedure Volume_Tests;
+   procedure Volume_Tests is separate;
+
+   procedure Test_Volume (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Volume_Tests (Float);
+      procedure Double is new Volume_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Test_Volume;
+
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -165,6 +181,7 @@ procedure Run_Tests is
       Register_Routine (T, Test_Ramp'Unrestricted_Access, "Ramp and roof fixtures and Rust tests");
       Register_Routine (T, Test_Shade'Unrestricted_Access, "Shade fixtures and Rust tests");
       Register_Routine (T, Test_Stair'Unrestricted_Access, "Stair fixtures and Rust tests");
+      Register_Routine (T, Test_Volume'Unrestricted_Access, "Volume fixtures and Rust tests");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
