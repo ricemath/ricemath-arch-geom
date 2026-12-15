@@ -56,14 +56,19 @@ package body Ricemath_Arch_Geom.Stair is
    begin
       E := Check_Input (E, "riser", Riser);
       E := Check_Input (E, "tread", Tread);
-      E := Range_Error
-        (E, "riser_min", "riser_max", Lim.Riser_Min, Lim.Riser_Max);
-      E := Range_Error
-        (E, "tread_min", "tread_max", Lim.Tread_Min, Lim.Tread_Max);
       E :=
         Range_Error
-          (E, "step_sum_min", "step_sum_max",
-           Lim.Step_Sum_Min, Lim.Step_Sum_Max);
+          (E, "riser_min", "riser_max", Lim.Riser_Min, Lim.Riser_Max);
+      E :=
+        Range_Error
+          (E, "tread_min", "tread_max", Lim.Tread_Min, Lim.Tread_Max);
+      E :=
+        Range_Error
+          (E,
+           "step_sum_min",
+           "step_sum_max",
+           Lim.Step_Sum_Min,
+           Lim.Step_Sum_Max);
       if E.Kind /= Ok then
          return (False, E);
       end if;
@@ -112,8 +117,11 @@ package body Ricemath_Arch_Geom.Stair is
       V.Rise_Per_Turn := V.Riser * (Tau / V.Tread_Angle);
       return
         (if All_Finite
-              ([V.Riser, V.Tread_Angle, V.Walkline_Tread,
-                V.Walkline_Angle, V.Rise_Per_Turn])
+              ([V.Riser,
+                V.Tread_Angle,
+                V.Walkline_Tread,
+                V.Walkline_Angle,
+                V.Rise_Per_Turn])
          then (True, V)
          else (False, Not_Finite_Error));
    end Spiral_Stair_Layout;

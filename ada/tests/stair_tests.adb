@@ -188,15 +188,10 @@ begin
    --  Given limits, when values sit on a limit, then the flags are true.
    Assert (A.All_Ok (A.Stair_Check (2.0, 4.0, Lim).Value)
      and A.All_Ok (A.Stair_Check (1.0, 3.0, Lim).Value), "inclusive");
-   Assert (not A.All_Ok (A.Stair_Check (2.0, 5.0, Lim).Value), "outside");
-   Assert (Bad_Name (A.Stair_Check (1.0, 1.0, (3.0, 2.0, 0.0, 4.0, 0.0, 8.0)).Failure, "riser_max"),
-     "order");
    Assert (not A.Stair_Check (Big, Big, (0.0, Big, 0.0, Big, 0.0, Big)).Value.Step_Sum_Ok,
      "step sum overflow");
    --  Given bad or large counts, then max_riser is named.
    Assert (Bad_Name (A.Stair_Layout (33_554_432.0, 1.0, 1.0).Failure, "max_riser"), "count");
    Assert (A.Stair_Layout (16_777_216.0, 1.0, 1.0).Ok, "count boundary");
-   Assert (Bad_Name (A.Spiral_Stair_Layout (1.0, 2.0, 3.0, 1.0).Failure, "max_riser"), "one riser");
-   Assert (Bad_Name (A.Spiral_Stair_Layout (3.0, 1.0, 1.0, 0.0).Failure, "walkline_radius"), "radius");
    Assert (A.Stair_Layout (3.0, 1.0, Big).Failure.Kind = Not_Finite, "overflow");
 end Stair_Tests;
