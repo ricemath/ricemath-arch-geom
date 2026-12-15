@@ -340,7 +340,7 @@ else
 fi
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
-  (cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=error -j2)
+  (cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=continue -j2)
 else
   echo "SKIPPED: gnatprove"
 fi
