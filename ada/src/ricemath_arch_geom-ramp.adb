@@ -60,7 +60,7 @@ package body Ricemath_Arch_Geom.Ramp is
    is
       E                             : Error := No_Error;
       Inner_Radius, Outer_Radius, Q : Real;
-      V                             : Curved_Slopes;
+      V                             : T.Curved_Ramp_Slopes;
    begin
       E := Check_Input (E, "rise", Rise);
       E := Check_Input (E, "turn", Turn);

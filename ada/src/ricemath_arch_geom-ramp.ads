@@ -8,13 +8,11 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
       Runs                                                    : Natural := 0;
       Run_Rise, Run_Length, Slope_Length, Total_Length, Angle : Real := 0.0;
    end record;
-   subtype Check is T.Ramp_Check;
-   subtype Curved_Slopes is T.Curved_Ramp_Slopes;
    package Layout_Result_Type is new Generic_Result (Layout);
    subtype Layout_Result is Layout_Result_Type.Result;
-   package Check_Result_Type is new Generic_Result (Check);
+   package Check_Result_Type is new Generic_Result (T.Ramp_Check);
    subtype Check_Result is Check_Result_Type.Result;
-   package Curved_Result_Type is new Generic_Result (Curved_Slopes);
+   package Curved_Result_Type is new Generic_Result (T.Curved_Ramp_Slopes);
    subtype Curved_Result is Curved_Result_Type.Result;
    --  Inputs must be finite. Invalid_Input names the first bad argument.
    --  Not_Finite means result overflow. Lengths share caller units.
@@ -28,7 +26,7 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
      (Rise, Run, Max_Slope, Max_Run_Rise : Real) return Check_Result;
    --  Unitless flags: rise/run<=max_slope, rise<=max_run_rise.
    --  Errors: inputs must be >0.
-   function All_Ok (V : Check) return Boolean
+   function All_Ok (V : T.Ramp_Check) return Boolean
    is (V.Slope_Ok and then V.Rise_Ok);
    --  Unitless conjunction; no errors.
    function Curved_Ramp_Slopes

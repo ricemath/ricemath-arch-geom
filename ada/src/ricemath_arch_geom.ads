@@ -169,6 +169,7 @@ is
          case Ok is
             when True =>
                Value : Value_Type;
+
             when False =>
                Failure : Error := Not_Finite_Error;
          end case;
