@@ -15,3 +15,4 @@ The full gate has passed its prerequisite, fixture, specification, formatting, R
 The implementation matches the Rust formulas on inspection, so no numerical algorithm change is needed. Validation continues with the expanded AUnit cases and the full gate.
 Rust standard tests and doctests passed in the gate. Ada AUnit runner compilation is still running; no additional edits are needed pending its result.
 The expanded Ada suite passed: 11 tests, no assertion failures or errors, both Float and Long_Float. The full gate is continuing through its remaining platform checks.
+Measured the entire AUnit suite at 0.41 seconds. The gate has passed standard, SIMD, ARM64, no_std, documentation, and initial C checks; no failures reported.
