@@ -14,3 +14,4 @@ Ada source formatting and whitespace checks pass. Waiting for the first AUnit bu
 The default Rust tests and doctests passed. The gate now checks SIMD; Ada compilation continues without diagnostics.
 Ada compile found two comments beyond the compiler line limit; wrapped them. The generic test instantiations compiled; rebuilding the library now.
 - 2026-12-15T10:17:49Z launcher: no commit for 60 s; 582 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
+The comment fix is in place. The gate passed SIMD tests and is checking ARM64; waiting for Ada linking before fixture replay.
