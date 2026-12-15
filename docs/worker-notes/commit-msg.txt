@@ -1,6 +1,0 @@
-Ada gate: gnatprove warning no longer fails the gate
-
-Part 1 has no SPARK body, so gnatprove warns "no checks generated".
---warnings=error turned that into exit 1. Use --warnings=continue.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
