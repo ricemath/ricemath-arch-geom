@@ -361,6 +361,45 @@ package body Fixture_Replay is
       Check (R.Failures = 1, "nonfinite error accepted");
    end Test_Guards;
 
+   procedure Test_Rejections is
+      C   : Fixture_Case;
+      Got : Evaluation;
+      R   : Report;
+   begin
+      --  Given an invalid numeric field, parsing reports its source line.
+      begin
+         C := Parse_Row (Header, 41);
+         Check (False, "bad number accepted");
+      exception
+         when E : Ada.Text_IO.Data_Error =>
+            Check
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 41")
+               > 0,
+               "bad number must name its line");
+      end;
+      C.Function_Name := To_Unbounded_String ("continuous");
+      C.Expected := To_Unbounded_String ("-");
+      C.Oracle := 1.0;
+      C.Scale := 1.0;
+      C.K := 16.0;
+      Compare (C, Got, R);
+      Check (R.Failures = 1, "missing component rejected");
+      Got.Output.Append (1.0 + 32.0 * F.Epsilon);
+      Compare (C, Got, R);
+      Check (R.Failures = 2, "route O perturbation rejected");
+      Got.Output.Replace_Element (0, 1.0);
+      Got.Failure := Not_Finite_Error;
+      Compare (C, Got, R);
+      Check (R.Failures = 3, "unexpected error rejected");
+      Got.Failure := No_Error;
+      C.Function_Name := To_Unbounded_String ("stair_check");
+      C.Has_X := True;
+      C.X := 1.0 + Long_Float (F.Epsilon);
+      Compare (C, Got, R);
+      Check (R.Failures = 4, "discrete X must be exact");
+   end Test_Rejections;
+
    function Slope (C : Fixture_Case) return Evaluation is
       Got : Evaluation;
       X   : constant Real := Arg (C, 0);
@@ -412,6 +451,7 @@ package body Fixture_Replay is
       Test_Math;
       Test_Edges;
       Test_Guards;
+      Test_Rejections;
       Test_Fixture_Math;
    end Self_Test;
 end Fixture_Replay;
