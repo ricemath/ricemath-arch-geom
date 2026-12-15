@@ -28,3 +28,4 @@ Python binding checks passed with 1089 tests and four expected skips; the wheel 
 Python wheel replay, Perl tests and standalone distribution, and Excel tests passed. The full gate is now on XLL checks; the Ada row is validated and unchanged.
 XLL compilation and analyzers passed. Wine then failed to create its server directory under read-only /run/user/1000. I will rerun with XDG_RUNTIME_DIR in target/gate-runtime, keeping all gate steps unchanged.
 The fourth unchanged gate run has writable cache and runtime directories and native Git. Previous failures were environment write restrictions and the launcher archive pipe, not numerical test failures.
+The final gate run continues without a new failure. The Ada source and tests remain fixed while the gate repeats its cross-language checks.
