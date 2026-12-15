@@ -15,3 +15,4 @@ All 10 AUnit groups passed, including all 195 shade fixture rows per type and Ru
 The complete AUnit run took 0.29 seconds. The gate passed no_std and the C library checks and reached Go validation.
 The gate stopped because staticcheck tried to write a read-only home cache. Rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no repository settings change.
 The gate rerun is progressing through cached builds with writable temporary caches. Ada validation remains green.
+Go static analysis passed with zero issues after the cache override. The gate now runs race tests and the remaining language bindings.
