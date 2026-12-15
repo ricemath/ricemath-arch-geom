@@ -13,7 +13,8 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
      (Altitude, Azimuth, Wall_Azimuth : Real) return Angles_Result;
    --  horizontal=wrap(azimuth-wall);
    --  vertical=atan2(sin(alt),cos(alt)*cos(horizontal)).
-   --  Altitude in [-pi/2,pi/2]; azimuths in [-TAU,TAU]; facing: alt>0,cos(h)>0.
+   --  Altitude in [-pi/2,pi/2]; azimuths in [-TAU,TAU].
+   --  Facing needs alt>0 and cos(h)>0.
    function Overhang_Shade
      (Projection, Gap, Height, Vertical_Angle : Real) return T.Result;
    --  clamp((projection*tan(angle)-gap)/height,0,1). Projection,height>0;

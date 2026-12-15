@@ -20,3 +20,4 @@ Go static analysis passed with zero issues after the cache override. The gate no
 Go race tests passed. Cross-platform builds are still running; no code changes were needed.
 Go cross builds passed. The git wrapper produced an invalid archive at the standalone Go check; verified the read-only archive with /usr/bin/git and rerun the unchanged gate with that executable first in PATH.
 Reviewed the public formulas, units, and errors; shortened comments to keep the complete row within 400 added lines while the gate reruns.
+The gate reached Ada and caught one long comment introduced during cleanup. Wrapped it; restart the gate with both environment fixes.
