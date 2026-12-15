@@ -27,7 +27,6 @@ package Fixture_Replay with SPARK_Mode => Off is
       Worst                              : Long_Float := 0.0;
    end record;
    function Arg (C : Fixture_Case; Index : Natural) return Real;
-   function Parse_Row (Text : String; Line : Positive) return Fixture_Case;
    function Read (Path : String) return Cases.Vector;
    procedure Compare (C : Fixture_Case; Got : Evaluation; R : in out Report);
    function Replay

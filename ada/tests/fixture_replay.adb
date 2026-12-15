@@ -2,11 +2,12 @@ with Ada.Containers.Indefinite_Vectors;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;
+use AUnit.Assertions;
 
 package body Fixture_Replay is
    package F is new Generic_Floats (Real);
-   package D is new Generic_Floats (Long_Float);
+   package D renames Long_Float_Helpers;
    package Fields is new Ada.Containers.Indefinite_Vectors (Positive, String);
    use type Ada.Containers.Count_Type;
    use type Fields.Vector;
@@ -14,8 +15,7 @@ package body Fixture_Replay is
    Header : constant Fields.Vector :=
      ["function", "method", "case", "args", "index", "error", "o", "scale", "k", "x"];
 
-   function Split (Text : String; Separator : Character) return Fields.Vector
-   is
+   function Split (Text : String; Separator : Character) return Fields.Vector is
       Result : Fields.Vector;
       Start  : Positive := Text'First;
    begin
@@ -28,7 +28,6 @@ package body Fixture_Replay is
       Result.Append (Text (Start .. Text'Last));
       return Result;
    end Split;
-
    function Number (Text : String) return Long_Float is
      (if Text in "-" | "nan" then D.Nan
       elsif Text = "inf" then D.Infinity
@@ -37,7 +36,6 @@ package body Fixture_Replay is
    function Arg (C : Fixture_Case; Index : Natural) return Real is
      (if Index >= Natural (C.Args.Length) then F.Nan
       else F.From_F64 (C.Args (Index)));
-
    function Parse_Row (Text : String; Line : Positive) return Fixture_Case is
       Parts : constant Fields.Vector := Split (Text, Tab);
       C     : Fixture_Case;
@@ -108,7 +106,6 @@ package body Fixture_Replay is
          end if;
          raise;
    end Read;
-
    function Discrete (C : Fixture_Case) return Boolean is
      ((C.Function_Name = "stair_layout" and then C.Index in 0 | 2)
       or else (C.Function_Name = "ramp_layout" and then C.Index = 0)
@@ -118,7 +115,6 @@ package body Fixture_Replay is
      (if Got.Kind = Invalid_Input
       then Want = "InvalidInput:" & Got.Name_Text (1 .. Got.Name_Last)
       else Want = "NotFinite" and then Got.Kind = Not_Finite);
-
    procedure Compare (C : Fixture_Case; Got : Evaluation; R : in out Report) is
       Eps        : constant Long_Float := Long_Float (F.Epsilon);
       Bound      : constant Long_Float :=
@@ -138,8 +134,7 @@ package body Fixture_Replay is
          return;
       end if;
       Y := Long_Float (Got.Output.Element (C.Index));
-      R.Worst :=
-        Long_Float'Max (R.Worst, abs (Y - C.Oracle) / (Eps * C.Scale));
+      R.Worst := Long_Float'Max (R.Worst, abs (Y - C.Oracle) / (Eps * C.Scale));
       R.Failures := R.Failures + Boolean'Pos
         (D.Is_Nan (Y) or else abs (Y - C.Oracle) > Bound);
       if C.Has_X then
@@ -149,7 +144,6 @@ package body Fixture_Replay is
            (D.Is_Nan (Y) or else abs (Y - C.X) > X_Bound);
       end if;
    end Compare;
-
    function Replay
      (Path, Function_Name : String;
       Compute             :
@@ -166,7 +160,6 @@ package body Fixture_Replay is
       R.Failures := Boolean'Pos (R.Rows = 0) + R.Failures;
       return R;
    end Replay;
-
    procedure Test_Math is
       N : constant Real := F.Nan;
       Z : constant Real := Real'Copy_Sign (0.0, -1.0);
@@ -198,7 +191,6 @@ package body Fixture_Replay is
         and then Number ("-inf") < 0.0 and then D.Is_Nan (Number ("-")),
         "special values");
    end Test_Math;
-
    function Slope (C : Fixture_Case) return Evaluation is
       Got : Evaluation;
       X   : constant Real := Arg (C, 0);
@@ -212,12 +204,10 @@ package body Fixture_Replay is
       end if;
       return Got;
    end Slope;
-
    procedure Self_Test is
       Path : constant String := "tests/fixtures/" &
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
       R : Report := Replay (Path, "slope_factor", Slope'Access);
-
       C : Fixture_Case;
       Got : Evaluation;
    begin
@@ -254,5 +244,4 @@ package body Fixture_Replay is
       Compare (C, Got, R);
       Assert (R.Failures = 2, "NaN rejected");
    end Self_Test;
-
 end Fixture_Replay;
