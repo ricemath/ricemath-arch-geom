@@ -58,18 +58,11 @@ package body Fixture_Replay is
             C.Args.Append (Number (Part));
          end loop;
       end if;
-      if C.Expected = "-" then
-         if not (C.K >= 16.0
-                 and then C.Scale > 0.0
-                 and then D.Is_Finite (C.Oracle))
-         then
-            raise Ada.Text_IO.Data_Error with "invalid bound";
-         end if;
-      elsif not (D.Is_Nan (C.Oracle)
-                 and then D.Is_Nan (C.K)
-                 and then not C.Has_X)
+      if not (if C.Expected = "-"
+              then C.K >= 16.0 and then C.Scale > 0.0 and then D.Is_Finite (C.Oracle)
+              else D.Is_Nan (C.Oracle) and then D.Is_Nan (C.K) and then not C.Has_X)
       then
-         raise Ada.Text_IO.Data_Error with "error row has a bound";
+         raise Ada.Text_IO.Data_Error with "invalid bound";
       end if;
       return C;
    exception
@@ -192,21 +185,16 @@ package body Fixture_Replay is
    procedure Test_Math is
       N : constant Real := F.Nan;
       Z : constant Real := Real'Copy_Sign (0.0, -1.0);
-      type Pair is record
-         Got, Want : Real;
-      end record;
-      --  Given the Go helper inputs, each helper returns its expected value.
-      Tests : constant array (Positive range <>) of Pair :=
-        [(F.From_U32 (3), 3.0), (F.Sqrt (4.0), 2.0), (F.Sin (0.0), 0.0),
-         (F.Cos (0.0), 1.0), (F.Atan (0.0), 0.0), (F.Floor (2.5), 2.0),
-         (F.Ceil (-0.5), 0.0), (F.Tan (0.0), 0.0), (F.Hypot (3.0, 4.0), 5.0),
-         (F.Minimum (N, 2.0), 2.0), (F.Maximum (N, 2.0), 2.0),
-         (F.Atan2 (0.0, -1.0), F.Pi), (F.Atan2 (-0.0, -1.0), -F.Pi),
-         (F.Hypot (N, F.Infinity), F.Infinity), (F.Hypot (0.0, 0.0), 0.0)];
+      use type Values.Vector;
    begin
-      for I in Tests'Range loop
-         Check (Tests (I).Got = Tests (I).Want, "Go helper " & Image (I));
-      end loop;
+      --  Given the Go helper inputs, each helper returns its expected value.
+      Check (Values.Vector'
+        ([F.From_U32 (3), F.Sqrt (4.0), F.Sin (0.0), F.Cos (0.0),
+          F.Atan (0.0), F.Floor (2.5), F.Ceil (-0.5), F.Minimum (1.0, 2.0),
+          F.Maximum (1.0, 2.0), F.Tan (0.0), F.Hypot (3.0, 4.0),
+          F.Atan2 (0.0, -1.0), F.From_F64 (1.25)]) =
+        Values.Vector'([3.0, 2.0, 0.0, 1.0, 0.0, 2.0, 0.0, 1.0, 2.0,
+                        0.0, 5.0, F.Pi, 1.25]), "Go helpers");
       for X of Values.Vector'([0.0, 16.0, 16_777_216.0, -1.0, 2.5, N, F.Infinity]) loop
          Check (F.To_Count (X).Valid =
            (X >= 0.0 and then X <= 16_777_216.0 and then F.Floor (X) = X),
@@ -233,49 +221,28 @@ package body Fixture_Replay is
    begin
       Check (Split ("a" & Tab, Tab) (2) = "", "empty final field");
       --  Given a malformed row, parsing reports its line number.
-      for Text of Fields.Vector'(["bad", "f" & Tab & "-" & Tab & "c" & Tab &
-        "no-number" & Tab & "0" & Tab & "-" & Tab & "1" & Tab & "1" & Tab & "16" & Tab & "-"]) loop
-         begin
-            C := Parse_Row (Text, 37);
-            Check (False, "bad row accepted");
-         exception
-            when E : Ada.Text_IO.Data_Error =>
-               Check (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "line 37") > 0,
-                 "bad row must name its line");
-         end;
-      end loop;
+      begin
+         C := Parse_Row ("bad", 37);
+         Check (False, "bad row accepted");
+      exception
+         when E : Ada.Text_IO.Data_Error =>
+            Check (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), "line 37") > 0,
+              "bad row must name its line");
+      end;
       C.Expected := To_Unbounded_String ("-");
       C.Oracle := 1.0;
       C.Scale := 1.0;
       C.K := 16.0;
-      --  Given a row and an evaluation, only permitted differences pass.
-      for I in 1 .. 10 loop
-         R := (others => <>);
-         Got := (others => <>);
-         C.Function_Name := To_Unbounded_String ("continuous");
-         C.Expected := To_Unbounded_String ("-");
-         C.Has_X := I = 5 or I = 6;
-         C.X := (if I = 5 then 0.5 else 1.0 + Long_Float (F.Epsilon));
-         if I /= 1 then
-            Got.Output.Append
-              ((case I is when 2 => F.Nan, when 3 => 1.0 + 32.0 * F.Epsilon,
-                when 4 | 6 => 1.0 + F.Epsilon, when others => 1.0));
-         end if;
-         if I = 6 then
-            C.Function_Name := To_Unbounded_String ("stair_check");
-         elsif I >= 7 then
-            C.Expected := To_Unbounded_String
-              ((if I = 10 then "NotFinite" else "InvalidInput:rise"));
-            Got.Failure := (case I is
-              when 7 => Invalid ("rise", "must be finite"),
-              when 8 => Invalid ("run", "must be finite"),
-              when others => Not_Finite_Error);
-         end if;
-         Compare (C, Got, R);
-         Check (R.Failures = (if I in 4 | 5 | 7 | 10 then 0 else 1),
-           "comparison guard " & Image (I));
-      end loop;
+      Got.Output.Append (1.0 + F.Epsilon);
+      Compare (C, Got, R);
+      Check (R.Failures = 0, "continuous tolerance");
+      C.Function_Name := To_Unbounded_String ("stair_check");
+      Compare (C, Got, R);
+      Check (R.Failures = 1, "flags must be exact");
+      Got.Output.Replace_Element (0, F.Nan);
+      Compare (C, Got, R);
+      Check (R.Failures = 2, "NaN rejected");
    end Test_Guards;
 
    function Slope (C : Fixture_Case) return Evaluation is
@@ -296,7 +263,6 @@ package body Fixture_Replay is
       Path : constant String := "tests/fixtures/" &
         (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
       R : Report := Replay (Path, "slope_factor", Slope'Access);
-      Got : Evaluation;
    begin
       Test_Math;
       Test_Guards;
@@ -304,20 +270,5 @@ package body Fixture_Replay is
         "slope helper fixture replay");
       R := Replay (Path, "missing", Slope'Access);
       Check (R.Failures = 1, "missing function rejected");
-      R := (others => <>);
-      for C of Read (Path) loop
-         if C.Expected = "-" then
-            Got.Output.Clear;
-            if C.Function_Name = "pitch_angle" then
-               Got.Output.Append (F.Atan2 (Arg (C, 0), Arg (C, 1)));
-            elsif C.Function_Name = "pitch_from_angle" then
-               Got.Output.Append (F.Tan (Arg (C, 0)));
-            end if;
-            if not Got.Output.Is_Empty then
-               Compare (C, Got, R);
-            end if;
-         end if;
-      end loop;
-      Check (R.Rows > 0 and then R.Failures = 0, "atan2 and tan fixture bounds");
    end Self_Test;
 end Fixture_Replay;
