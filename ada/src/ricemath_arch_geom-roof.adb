@@ -4,22 +4,19 @@ is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    function Finite (V : Real) return T.Result
    is (if F.Is_Finite (V) then T.Success (V) else T.Failed (Not_Finite_Error));
-   function Finish (V : Hip) return Hip_Result;
-   function Finish (V : Hip) return Hip_Result is
-   begin
-      if not F.All_Finite ([V.Plan_Length, V.Length, V.Pitch, V.Plan_Angle, V.Dihedral]) then
-         return (Ok => False, Failure => Not_Finite_Error);
-      end if;
-      return (Ok => True, Value => V);
-   end Finish;
+   function Finish (V : Hip) return Hip_Result
+   is (if F.All_Finite
+            ([V.Plan_Length, V.Length, V.Pitch, V.Plan_Angle, V.Dihedral])
+       then (Ok => True, Value => V)
+       else (Ok => False, Failure => Not_Finite_Error));
    function Hip_Valley (Rise, Pitch_A, Pitch_B : Real) return Hip_Result is
       E      : Error := No_Error;
       Ra, Rb : Real;
       V      : Hip;
    begin
-      F.Check_Input (E, "rise", Rise);
-      F.Check_Input (E, "pitch_a", Pitch_A);
-      F.Check_Input (E, "pitch_b", Pitch_B);
+      E := F.Check_Input (E, "rise", Rise);
+      E := F.Check_Input (E, "pitch_a", Pitch_A);
+      E := F.Check_Input (E, "pitch_b", Pitch_B);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -40,9 +37,9 @@ is
       Ra, Rb, S, C, X, Product, Cross, Dot : Real;
       V                                    : Hip;
    begin
-      F.Check_Input (E, "rise", Rise);
-      F.Check_Input (E, "pitch_a", Pitch_A);
-      F.Check_Input (E, "pitch_b", Pitch_B);
+      E := F.Check_Input (E, "rise", Rise);
+      E := F.Check_Input (E, "pitch_a", Pitch_A);
+      E := F.Check_Input (E, "pitch_b", Pitch_B);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -63,7 +60,8 @@ is
       Cross := F.Hypot (Pitch_A + Pitch_B * C, Pitch_B * S);
       Cross := F.Hypot (Cross, Product * S);
       Dot := 1.0 - Product * C;
-      if not F.All_Finite ([Ra, Rb, X, V.Plan_Length, Product, Cross, Dot]) then
+      if not F.All_Finite ([Ra, Rb, X, V.Plan_Length, Product, Cross, Dot])
+      then
          return (Ok => False, Failure => Not_Finite_Error);
       end if;
       V.Length := F.Hypot (V.Plan_Length, Rise);
@@ -75,8 +73,8 @@ is
    function Roof_Surface_Area (Plan_Area, Pitch : Real) return T.Result is
       E : Error := No_Error;
    begin
-      F.Check_Input (E, "plan_area", Plan_Area);
-      F.Check_Input (E, "pitch", Pitch, Nonnegative => True);
+      E := F.Check_Input (E, "plan_area", Plan_Area);
+      E := F.Check_Input (E, "pitch", Pitch, Nonnegative => True);
       if E.Kind /= Ok then
          return T.Failed (E);
       end if;
@@ -86,8 +84,8 @@ is
       E : Error := No_Error;
       A : Real;
    begin
-      F.Check_Input (E, "span", Span);
-      F.Check_Input (E, "pitch", Pitch, Nonnegative => True);
+      E := F.Check_Input (E, "span", Span);
+      E := F.Check_Input (E, "pitch", Pitch, Nonnegative => True);
       if E.Kind /= Ok then
          return T.Failed (E);
       end if;

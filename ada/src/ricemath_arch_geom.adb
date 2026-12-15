@@ -3,28 +3,6 @@ package body Ricemath_Arch_Geom
 is
    --  SPARK_Mode is Off on the String builders, which use concatenation.
 
-   package body Generic_Floats with SPARK_Mode => Off is
-      --  Float checks need SPARK_Mode Off.
-      procedure Check_Input
-        (E : in out Error; Name : String; V : Real;
-         Nonnegative : Boolean := False; Finite_Only : Boolean := False) is
-      begin
-         if E.Kind /= Ok then
-            return;
-         elsif not Is_Finite (V) then
-            E := Invalid (Name, "must be finite");
-         elsif not Finite_Only then
-            if Nonnegative and then V < 0.0 then
-               E := Invalid (Name, "must be finite and not negative");
-            elsif not Nonnegative and then V <= 0.0 then
-               E := Invalid (Name, "must be finite and greater than 0");
-            end if;
-         end if;
-      end Check_Input;
-      function All_Finite (Values : Reals) return Boolean
-      is (for all X of Values => Is_Finite (X));
-   end Generic_Floats;
-
    function Invalid (Name : String; Reason : String) return Error
    with SPARK_Mode => Off
    is

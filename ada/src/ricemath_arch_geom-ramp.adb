@@ -12,10 +12,10 @@ is
       Count : F.Count_Result;
       V     : Layout;
    begin
-      F.Check_Input (E, "total_rise", Total_Rise);
-      F.Check_Input (E, "max_slope", Max_Slope);
-      F.Check_Input (E, "max_run_rise", Max_Run_Rise);
-      F.Check_Input (E, "landing", Landing, Nonnegative => True);
+      E := F.Check_Input (E, "total_rise", Total_Rise);
+      E := F.Check_Input (E, "max_slope", Max_Slope);
+      E := F.Check_Input (E, "max_run_rise", Max_Run_Rise);
+      E := F.Check_Input (E, "landing", Landing, Nonnegative => True);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -33,7 +33,13 @@ is
       V.Slope_Length := F.Hypot (V.Run_Length, V.Run_Rise);
       V.Total_Length := N * V.Run_Length + (N - 1.0) * Landing;
       V.Angle := F.Atan (Max_Slope);
-      if not F.All_Finite ([V.Run_Rise, V.Run_Length, V.Slope_Length, V.Total_Length, V.Angle]) then
+      if not F.All_Finite
+               ([V.Run_Rise,
+                 V.Run_Length,
+                 V.Slope_Length,
+                 V.Total_Length,
+                 V.Angle])
+      then
          return (Ok => False, Failure => Not_Finite_Error);
       end if;
       return (Ok => True, Value => V);
@@ -43,10 +49,10 @@ is
    is
       E : Error := No_Error;
    begin
-      F.Check_Input (E, "rise", Rise);
-      F.Check_Input (E, "run", Run);
-      F.Check_Input (E, "max_slope", Max_Slope);
-      F.Check_Input (E, "max_run_rise", Max_Run_Rise);
+      E := F.Check_Input (E, "rise", Rise);
+      E := F.Check_Input (E, "run", Run);
+      E := F.Check_Input (E, "max_slope", Max_Slope);
+      E := F.Check_Input (E, "max_run_rise", Max_Run_Rise);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -62,10 +68,10 @@ is
       Inner_Radius, Outer_Radius, Q : Real;
       V                             : Curved_Slopes;
    begin
-      F.Check_Input (E, "rise", Rise);
-      F.Check_Input (E, "turn", Turn);
-      F.Check_Input (E, "centre_radius", Centre_Radius);
-      F.Check_Input (E, "width", Width);
+      E := F.Check_Input (E, "rise", Rise);
+      E := F.Check_Input (E, "turn", Turn);
+      E := F.Check_Input (E, "centre_radius", Centre_Radius);
+      E := F.Check_Input (E, "width", Width);
       if E.Kind /= Ok then
          return (Ok => False, Failure => E);
       end if;
@@ -91,8 +97,8 @@ is
    function Resultant_Slope (Running, Cross : Real) return T.Result is
       E : Error := No_Error;
    begin
-      F.Check_Input (E, "running", Running, Finite_Only => True);
-      F.Check_Input (E, "cross", Cross, Finite_Only => True);
+      E := F.Check_Input (E, "running", Running, Finite_Only => True);
+      E := F.Check_Input (E, "cross", Cross, Finite_Only => True);
       if E.Kind /= Ok then
          return T.Failed (E);
       end if;
