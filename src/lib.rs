@@ -58,10 +58,24 @@
 //! assert!(arc_from_chord_rise(2.0_f64, 0.5).is_ok());
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
+
+/// Batch volume takeoffs. Units and range: as scalar functions. Example and citation: see
+/// [`batch::frustum_volume_batch`]. Evaluated in the caller's type, `f32` or `f64`.
+pub mod batch;
 
 mod error;
 mod float;
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod pitch;
@@ -81,6 +95,10 @@ pub mod stair;
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod volume;
 
+pub use batch::{
+    BatchError, average_end_area_volume_batch, batch_kernel, cone_frustum_volume_batch,
+    frustum_volume_batch, prismoidal_volume_batch, spherical_cap_volume_batch,
+};
 pub use error::Error;
 pub use float::Float;
 

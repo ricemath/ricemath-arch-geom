@@ -15,6 +15,41 @@ const tools = [
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
   "x86_64-w64-mingw32-gcc",
 ];
+// Given the setup script, when it is read, then it installs every tool that the gate needs and the runner lacks.
+const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
+const installed = {
+  "c++": "build-essential", cc: "build-essential", "g++": "build-essential", gcc: "build-essential",
+  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", go: null, gofumpt: "gofumpt@v", goimports: "goimports@v",
+  "golangci-lint": "golangci-lint@v", staticcheck: "staticcheck@v", mh_lint: "miss_hit==", mh_metric: "miss_hit==",
+  mkoctfile: "octave-dev", nm: "binutils", node: null, octave: "octave", perl: null, perlcritic: "libperl-critic-perl",
+  perltidy: "perltidy", python3: null, ruff: "ruff==", rustup: null, cargo: null, tsc: "typescript@",
+  wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64", maturin: "maturin==",
+  eslint: "eslint@", prettier: "prettier@",
+};
+test("the setup installs every tool that the gate uses", () => {
+  for (const [tool, marker] of Object.entries(installed)) {
+    if (marker !== null) assert.ok(setup.includes(marker), `gate-setup.sh must install ${tool} (${marker})`);
+  }
+  for (const marker of ["libffi-platypus-perl", "libtest2-suite-perl", "pytest==", "python3-venv", "python3-setuptools", "python3-wheel"]) {
+    assert.ok(setup.includes(marker), `gate-setup.sh must install ${marker}`);
+  }
+});
+test("the setup fetches every Cargo.lock of the repository", () => {
+  const ls = spawnSync("git", ["ls-files", "*Cargo.lock"], { cwd: root, encoding: "utf8" });
+  assert.ok(ls.stdout.includes("python/pyo3/Cargo.lock"));
+  assert.match(setup, /git ls-files '\*Cargo\.lock'/);
+  assert.match(setup, /cargo fetch --locked --manifest-path/);
+});
+test("every tool that the gate requires has a setup entry", () => {
+  const list = gate.match(/^for tool in ([^;]+); do$/m);
+  assert.ok(list);
+  for (const tool of list[1].replace(/\\\n/g, " ").trim().split(/\s+/)) {
+    assert.ok(tool in installed, `add ${tool} to the setup and to this test`);
+  }
+});
+// ARM64 tools are optional; their absence skips only the NEON step.
+const optionalTools = ["qemu-aarch64", "aarch64-linux-gnu-gcc"];
+const arm64Skip = "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)";
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
 test("the toolchain declares every target required by the gate", () => {
@@ -120,7 +155,8 @@ for (const [name, workflow, status] of [
 
 test("only repository file guards can skip checks", () => {
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
+    if (line.trim() === `echo "${arm64Skip}"`) continue;
+    assert.match(line, /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit|no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
   }
   assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
   const raceStep = gate.split('step "Go: tests with the race detector, benchmarks once"')[1]?.split("\nstep ")[0];
@@ -252,26 +288,39 @@ for (const [name, list, exit, message] of [
   }));
 }
 
-// Given the release workflow, when inspected, then only a tag publishes, through trusted publishing.
-test("release workflow publishes on a v tag through trusted publishing only", () => {
-  const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+function checkReleaseWorkflow(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:$/m);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g)?.length, 1);
   const [top, publish] = workflow.split(/^  publish-crate:$/m);
   assert.ok(publish, "workflow has the job publish-crate");
-  assert.doesNotMatch(top, /id-token/);
-  assert.equal(workflow.match(/id-token: write/g)?.length, 1);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n    env:/m);
   assert.match(top, /run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
   assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-arch-geom/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n\s+if: steps\.exists\.outputs\.found == 'false'\n\s+id: auth/);
-  assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(publish, /- if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
   for (const line of workflow.split("\n").filter((line) => /uses:/.test(line))) {
     assert.match(line, /uses: [\w./-]+@[a-f0-9]{40} # v[\d.]+$/);
   }
+}
+
+// Given the release workflow, when inspected, then only a tag publishes, with the organisation token only.
+test("release workflow publishes on a v tag with the organisation token only", () => {
+  checkReleaseWorkflow(readFileSync(join(root, ".github/workflows/release.yml"), "utf8"));
+});
+
+// Given a workflow with the token at job level or in a second step, when checked, then the check fails.
+test("release workflow check rejects the token at job level or in a second step", () => {
+  const workflow = readFileSync(join(root, ".github/workflows/release.yml"), "utf8");
+  const line = "CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}";
+  const jobLevel = workflow.replace("    environment: crates-io\n", `    environment: crates-io\n    env:\n      ${line}\n`);
+  assert.notEqual(jobLevel, workflow);
+  assert.throws(() => checkReleaseWorkflow(jobLevel));
+  const secondStep = workflow.trimEnd() + `\n      - run: echo again\n        env:\n          ${line}\n`;
+  assert.throws(() => checkReleaseWorkflow(secondStep));
 });
 
 // Given the CI workflow, when inspected, then both events run setup, tests and the gate.
@@ -288,3 +337,28 @@ test("release workflow runs the provisioned gate on push and pull request", () =
   assert.equal(uses.length, 3);
   for (const line of uses) assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
 });
+
+// Given absent ARM64 tools, when the optional step runs, then one exact skip line is printed.
+for (const missing of [...optionalTools, "aarch64-unknown-linux-gnu"]) {
+  test(`ARM64 step skips once without ${missing}`, () => sandbox((dir) => {
+    const source = gate.split('step "ARM64 NEON: clippy and batch tests"\n')[1]?.split("\nstep ")[0];
+    assert.ok(source);
+    for (const tool of optionalTools) {
+      assert.ok(!tools.includes(tool));
+      if (tool === missing) continue;
+      const path = join(dir, tool);
+      writeFileSync(path, "#!/bin/bash\nexit 0\n");
+      chmodSync(path, 0o755);
+    }
+    const rustup = join(dir, "rustup");
+    writeFileSync(rustup, `#!/bin/bash\necho ${missing === "aarch64-unknown-linux-gnu" ? "" : "aarch64-unknown-linux-gnu"}\n`);
+    chmodSync(rustup, 0o755);
+    const result = spawnSync("/bin/bash", ["-c", `${source}\necho 'GATE GREEN'`], {
+      env: { PATH: dir }, encoding: "utf8", timeout: 5000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, `${arm64Skip}\nGATE GREEN\n`);
+    assert.equal(result.stderr, "");
+  }));
+}

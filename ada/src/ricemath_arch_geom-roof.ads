@@ -1,0 +1,28 @@
+generic
+   type Real is digits <>;
+package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
+   --  Float arithmetic and elementary functions need SPARK_Mode Off.
+   package F is new Generic_Floats (Real);
+   package T is new Generic_Types (Real);
+   type Hip is record
+      Plan_Length, Length, Pitch, Plan_Angle, Dihedral : Real := 0.0;
+   end record;
+   package Hip_Result_Type is new Generic_Result (Hip);
+   subtype Hip_Result is Hip_Result_Type.Result;
+   --  Lengths share units; pitches are unitless; angles are radians.
+   --  Invalid_Input names the first bad input; Not_Finite means overflow.
+   function Hip_Valley (Rise, Pitch_A, Pitch_B : Real) return Hip_Result;
+   --  ra=rise/a; rb=rise/b; p=hypot(ra,rb); length=hypot(p,rise);
+   --  pitch=rise/p; angle=atan2(b,a); dihedral=atan(hypot(hypot(a,b),a*b)).
+   --  Errors: rise, a, b must be >0.
+   function Hip_Valley_At_Corner
+     (Rise, Pitch_A, Pitch_B, Corner : Real) return Hip_Result;
+   --  ra=rise/a; x=(rise/b+ra*cos(corner))/sin(corner); plan=hypot(x,ra).
+   --  Length=hypot(plan,rise); pitch=rise/plan; angle=atan2(ra,x);
+   --  dihedral=atan2(hypot(hypot(a+b*c,b*s),a*b*s),1-a*b*c), c=cos, s=sin.
+   --  Errors: rise, a, b >0, then corner in (0,pi); intermediate overflow.
+   function Roof_Surface_Area (Plan_Area, Pitch : Real) return T.Result;
+   --  plan_area*hypot(1,pitch), area units. Errors: plan_area >0, pitch >=0.
+   function Gable_End_Area (Span, Pitch : Real) return T.Result;
+   --  a=span*0.5; a*a*pitch, squared units. Errors: span >0, pitch >=0.
+end Ricemath_Arch_Geom.Roof;

@@ -32,3 +32,20 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library, of
 Numerical Recipes or of a CAD or takeoff program while writing this repository. Nothing was downloaded.
+
+## Citations
+
+The table gives the sources that `spec/*.yaml` cites. No source text was read, so the read state of
+each source is `none`.
+
+| Subject or source | Used for | Locator | Read |
+|---|---|---|---|
+| Roof framing geometry (pitch, slope factor, common rafter), as in carpentry and building construction texts | pitch and rafter | missing | none |
+| Roof framing geometry of hips and valleys, as in carpentry texts | roof functions, written from the plane equations | missing | none |
+| Stair geometry (riser and tread, the 2R + T step rule attributed to Blondel), as in architectural texts | stairs | missing | none |
+| Ramp geometry (slope, runs and landings), as in architectural texts | ramps | missing | none |
+| Green's theorem and the shoelace (surveyor's) formula | polygons | missing | none |
+| Elementary plane and solid geometry and trigonometry (textbook relations) | volumes and arcs | missing | none |
+| Shadow angle geometry of overhangs and fins (horizontal and vertical shadow angles), as in building physics and architectural texts | shading | missing | none |
+| mpmath 1.4.1 (BSD-3-Clause) | route O and S values only | called, source not read | none |
+| numpy 2.5.5 (BSD-3-Clause) | route X values and the float mirror only | called, source not read | none |

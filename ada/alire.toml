@@ -1,0 +1,5 @@
+name = "ricemath_arch_geom"
+description = "Architectural geometry in Ada 2022: stairs, ramps, roofs, arcs, polygons and shade"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_arch_geom.gpr"]

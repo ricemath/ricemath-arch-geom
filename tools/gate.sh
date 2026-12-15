@@ -72,6 +72,10 @@ step "every workflow action is pinned to a 40-character sha, no retired publish 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "user pages and shared plain-language text"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "Python package version equals the crate version"
 python3 -I tools/check_version.py --self-test
 python3 -I tools/check_version.py
@@ -228,6 +232,29 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo clippy and cargo test with --features simd"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+cargo test --offline --locked $J --bench batch --features simd
+
+step "ARM64 NEON: clippy and batch tests"
+if command -v qemu-aarch64 >/dev/null 2>&1 &&
+   command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 &&
+   [[ $'\n'"$(rustup target list --installed)"$'\n' == *$'\n'aarch64-unknown-linux-gnu$'\n'* ]]; then
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+  ARM64_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+  ARM64_PREFIX=$(dirname "$(dirname "$ARM64_LIBC")")
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $ARM64_PREFIX" \
+    cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch -- --test-threads=1
+else
+  echo "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -312,6 +339,43 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   go mod tidy -diff
 )
 rm -rf "$tmp"
+
+ADA_OBJ="$PWD/target/ada"
+export RICEMATH_ADA_OBJ="$ADA_OBJ"
+ada_before=$(git status --porcelain --ignored=no -- ada)
+step "Ada: build with warnings as errors (ada/)"
+if command -v gprbuild >/dev/null 2>&1; then
+  (cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
+else
+  echo "SKIPPED: gprbuild"
+fi
+step "Ada: gnatformat --check"
+if command -v gnatformat >/dev/null 2>&1; then
+  (cd ada && gnatformat --check -P ricemath_arch_geom.gpr)
+else
+  echo "SKIPPED: gnatformat"
+fi
+step "Ada: gnatcheck"
+if command -v gnatcheck >/dev/null 2>&1; then
+  (cd ada && gnatcheck -q -P ricemath_arch_geom.gpr -rules -from=gnatcheck.rules)
+else
+  echo "SKIPPED: gnatcheck"
+fi
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+if command -v gnatprove >/dev/null 2>&1; then
+  (cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=continue -j2)
+else
+  echo "SKIPPED: gnatprove"
+fi
+step "Ada: AUnit tests, Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -q -P aunit >/dev/null 2>&1; then
+  gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p
+  "$ADA_OBJ/tests/run_tests"
+else
+  echo "SKIPPED: AUnit"
+fi
+step "Ada: the build left no file under ada/"
+test "$(git status --porcelain --ignored=no -- ada)" = "$ada_before" || fail "the Ada steps changed files under ada/"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-arch-geom-wasm --target wasm32-unknown-unknown
@@ -422,6 +486,41 @@ cargo build --offline --locked $J --release -p ricemath-arch-geom-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+
+step "Perl: standalone CPAN tarball outside the repository"
+python3 - <<'PY_PERL_STANDALONE'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+release = root / "target" / "release"
+names = ("libricemath_arch_geom_capi.so", "libricemath_arch_geom_capi.dylib",
+         "ricemath_arch_geom_capi.dll", "libricemath_arch_geom_capi.dll")
+library = next((release / name for name in names if (release / name).is_file()), None)
+if library is None:
+    raise SystemExit("standalone Perl check requires the native C library")
+env = {key: value for key, value in os.environ.items()
+       if not (key.startswith("RICEMATH_") and key.endswith("_RESULTS"))}
+env["RICEMATH_ARCH_GEOM_LIB"] = str(library)
+with tempfile.TemporaryDirectory(prefix="archgeom-cpan-build-") as build_dir, \
+     tempfile.TemporaryDirectory(prefix="archgeom-cpan-test-") as test_dir:
+    source = pathlib.Path(build_dir) / "perl"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
+                    ["make", "-j", "2", "dist"]):
+        subprocess.run(command, cwd=source, env=env, check=True, timeout=60)
+    archive = source / "Math-RiceMath-ArchGeom-v0.1.1.tar.gz"
+    with tarfile.open(archive) as distribution:
+        distribution.extractall(test_dir, filter="data")
+    unpacked = pathlib.Path(test_dir) / "Math-RiceMath-ArchGeom-v0.1.1"
+    for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
+        subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=60)
+PY_PERL_STANDALONE
 
 
 step "Excel: functions.json matches the JSDoc"
