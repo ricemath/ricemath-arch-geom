@@ -128,9 +128,8 @@ package body Fixture_Replay is
       R.Rows := R.Rows + 1;
       if C.Expected /= "-" then
          R.Error_Rows := R.Error_Rows + 1;
-         if not Error_Matches (To_String (C.Expected), Got.Failure) then
-            R.Failures := R.Failures + 1;
-         end if;
+         R.Failures := R.Failures + Boolean'Pos
+           (not Error_Matches (To_String (C.Expected), Got.Failure));
          return;
       elsif Got.Failure.Kind /= Ok
         or else C.Index >= Natural (Got.Output.Length)
@@ -164,9 +163,7 @@ package body Fixture_Replay is
             Compare (C, Compute (C), R);
          end if;
       end loop;
-      if R.Rows = 0 then
-         R.Failures := R.Failures + 1;
-      end if;
+      R.Failures := Boolean'Pos (R.Rows = 0) + R.Failures;
       return R;
    end Replay;
 
@@ -202,11 +199,36 @@ package body Fixture_Replay is
         "special values");
    end Test_Math;
 
-   procedure Test_Guards is
+   function Slope (C : Fixture_Case) return Evaluation is
+      Got : Evaluation;
+      X   : constant Real := Arg (C, 0);
+   begin
+      if not F.Is_Finite (X) then
+         Got.Failure := Invalid ("pitch", "must be finite");
+      elsif X < 0.0 then
+         Got.Failure := Invalid ("pitch", "must be finite and not negative");
+      else
+         Got.Output.Append (F.Hypot (1.0, X));
+      end if;
+      return Got;
+   end Slope;
+
+   procedure Self_Test is
+      Path : constant String := "tests/fixtures/" &
+        (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
+      R : Report := Replay (Path, "slope_factor", Slope'Access);
+
       C : Fixture_Case;
       Got : Evaluation;
-      R : Report;
    begin
+      Assert (Natural (Read (Path).Length) =
+        (if Real'Machine_Mantissa = 24 then 703 else 731), "Go reader row count");
+      Test_Math;
+      Assert (R.Rows = 13 and then R.Error_Rows = 3 and then R.Failures = 0,
+        "slope helper fixture replay");
+      R := Replay (Path, "missing", Slope'Access);
+      Assert (R.Failures = 1, "missing function rejected");
+      R := (others => <>);
       Assert (Split ("a" & Tab, Tab) (2) = "", "empty final field");
       --  Given a malformed row, parsing reports its line number.
       begin
@@ -231,34 +253,6 @@ package body Fixture_Replay is
       Got.Output.Replace_Element (0, F.Nan);
       Compare (C, Got, R);
       Assert (R.Failures = 2, "NaN rejected");
-   end Test_Guards;
-
-   function Slope (C : Fixture_Case) return Evaluation is
-      Got : Evaluation;
-      X   : constant Real := Arg (C, 0);
-   begin
-      if not F.Is_Finite (X) then
-         Got.Failure := Invalid ("pitch", "must be finite");
-      elsif X < 0.0 then
-         Got.Failure := Invalid ("pitch", "must be finite and not negative");
-      else
-         Got.Output.Append (F.Hypot (1.0, X));
-      end if;
-      return Got;
-   end Slope;
-
-   procedure Self_Test is
-      Path : constant String := "tests/fixtures/" &
-        (if Real'Machine_Mantissa = 24 then "cases_f32.tsv" else "cases.tsv");
-      R : Report := Replay (Path, "slope_factor", Slope'Access);
-   begin
-      Assert (Natural (Read (Path).Length) =
-        (if Real'Machine_Mantissa = 24 then 703 else 731), "Go reader row count");
-      Test_Math;
-      Test_Guards;
-      Assert (R.Rows = 13 and then R.Error_Rows = 3 and then R.Failures = 0,
-        "slope helper fixture replay");
-      R := Replay (Path, "missing", Slope'Access);
-      Assert (R.Failures = 1, "missing function rejected");
    end Self_Test;
+
 end Fixture_Replay;
