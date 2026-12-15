@@ -9,3 +9,4 @@ Formatted only the new library files; the row currently adds fewer than 400 line
 Library formatting passes. The full gate has reached Rust tests; the Ada generic test runner is still compiling without diagnostics.
 The focused build caught GNAT style errors in local bodies and long comments. Converted the helpers to expression functions and wrapped comments; rebuilding now.
 Reviewed finite-overhang operation order against Rust and Go. No fixture or shared-helper changes are needed; both validation builds remain in progress.
+The gate passed SIMD checks and reached ARM64 validation. Implementation is complete; waiting for compiled AUnit results before final review.
