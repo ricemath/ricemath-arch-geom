@@ -7,6 +7,7 @@ with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
 with Arc_Tests;
+with Doc_Tests;
 with Pitch_Tests;
 with Ramp_Tests;
 with Shade_Tests;
@@ -127,6 +128,24 @@ procedure Run_Tests is
       Double;
    end Test_Volume;
 
+   procedure Test_Doc_Example (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Run_Example;
+   end Test_Doc_Example;
+
+   procedure Test_Doc_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Run_Functions;
+   end Test_Doc_Functions;
+
+   procedure Test_Doc_Changed (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Run_Changed_Line;
+   end Test_Doc_Changed;
+
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -183,6 +202,9 @@ procedure Run_Tests is
       Register_Routine (T, Test_Shade'Unrestricted_Access, "Shade fixtures and Rust tests");
       Register_Routine (T, Test_Stair'Unrestricted_Access, "Stair fixtures and Rust tests");
       Register_Routine (T, Test_Volume'Unrestricted_Access, "Volume fixtures and Rust tests");
+      Register_Routine (T, Test_Doc_Example'Unrestricted_Access, "Page example equals program");
+      Register_Routine (T, Test_Doc_Functions'Unrestricted_Access, "Page has every function");
+      Register_Routine (T, Test_Doc_Changed'Unrestricted_Access, "Changed page line is named");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
