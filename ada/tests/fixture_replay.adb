@@ -277,6 +277,29 @@ package body Fixture_Replay is
          "special numbers");
    end Test_Math;
 
+   procedure Test_Edges is
+      N : constant Real := F.Nan;
+   begin
+      Check
+        (F.Is_Nan (F.Sqrt (-1.0))
+         and then F.Is_Nan (F.Sin (N))
+         and then F.Is_Nan (F.Cos (F.Infinity))
+         and then F.Is_Nan (F.Tan (N))
+         and then F.Is_Nan (F.Atan (N)),
+         "math domains");
+      Check
+        (F.Atan2 (0.0, -1.0) = F.Pi and then F.Atan2 (-0.0, -1.0) = -F.Pi,
+         "atan2 signed zero");
+      Check
+        (F.Hypot (N, F.Infinity) = F.Infinity
+         and then F.Hypot (0.0, 0.0) = 0.0
+         and then F.Is_Nan (F.Hypot (N, 1.0)),
+         "hypot edges");
+      Check (F.To_F64 (F.From_F64 (1.25)) = 1.25, "float conversions");
+      Check
+        (not F.Is_Finite (F.From_F64 (Long_Float'Last)), "narrowing overflow");
+   end Test_Edges;
+
    procedure Test_Guards is
       C   : Fixture_Case;
       Got : Evaluation;
@@ -379,6 +402,7 @@ package body Fixture_Replay is
    procedure Self_Test is
    begin
       Test_Math;
+      Test_Edges;
       Test_Guards;
       Test_Fixture_Math;
    end Self_Test;

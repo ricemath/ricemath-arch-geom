@@ -54,11 +54,18 @@ is
       type Real is digits <>;
    package Generic_Floats with SPARK_Mode => Off is
       --  Float arithmetic and elementary functions need SPARK_Mode Off.
-      Pi_64   : constant Long_Float := 3.141592653589793;
-      Pi      : constant Real := Real (Pi_64);
-      Half_Pi : constant Real := Real (Pi_64 / 2.0);
-      Tau     : constant Real := Real (2.0 * Pi_64);
-      Epsilon : constant Real := Real'Model_Epsilon;
+      Zero            : constant Real := 0.0;
+      One             : constant Real := 1.0;
+      Two             : constant Real := 2.0;
+      Half            : constant Real := 0.5;
+      Max_Value       : constant Real := Real'Last;
+      Min_Positive    : constant Real := Real'Model_Small;
+      Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
+      Pi_64           : constant Long_Float := 3.141592653589793;
+      Pi              : constant Real := Real (Pi_64);
+      Half_Pi         : constant Real := Real (Pi_64 / 2.0);
+      Tau             : constant Real := Real (2.0 * Pi_64);
+      Epsilon         : constant Real := Real'Model_Epsilon;
       type Count_Result is record
          Valid : Boolean := False;
          Value : Natural := 0;
