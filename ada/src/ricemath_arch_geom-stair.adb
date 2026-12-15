@@ -2,7 +2,6 @@ package body Ricemath_Arch_Geom.Stair is
    use F;
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    Too_Many : constant String := "gives more than 16 777 216 risers";
-
    function Stair_Layout
      (Total_Rise, Max_Riser, Tread : Real) return Layout_Result
    is
@@ -39,11 +38,6 @@ package body Ricemath_Arch_Geom.Stair is
          then (True, V)
          else (False, Not_Finite_Error));
    end Stair_Layout;
-
-   function Range_Error
-     (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error;
-   --  First limit error of one min/max pair, after the error E.
-
    function Range_Error
      (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error
    is
@@ -55,7 +49,6 @@ package body Ricemath_Arch_Geom.Stair is
       end if;
       return R;
    end Range_Error;
-
    function Stair_Check (Riser, Tread : Real; Lim : Limits) return Check_Result
    is
       E : Error := No_Error;
@@ -71,11 +64,8 @@ package body Ricemath_Arch_Geom.Stair is
           (E, "tread_min", "tread_max", Lim.Tread_Min, Lim.Tread_Max);
       E :=
         Range_Error
-          (E,
-           "step_sum_min",
-           "step_sum_max",
-           Lim.Step_Sum_Min,
-           Lim.Step_Sum_Max);
+          (E, "step_sum_min", "step_sum_max",
+           Lim.Step_Sum_Min, Lim.Step_Sum_Max);
       if E.Kind /= Ok then
          return (False, E);
       end if;
@@ -86,7 +76,6 @@ package body Ricemath_Arch_Geom.Stair is
           Lim.Tread_Min <= Tread and then Tread <= Lim.Tread_Max,
           Lim.Step_Sum_Min <= S and then S <= Lim.Step_Sum_Max));
    end Stair_Check;
-
    function Spiral_Stair_Layout
      (Total_Rise, Max_Riser, Turn, Walkline_Radius : Real) return Spiral_Result
    is
@@ -125,11 +114,8 @@ package body Ricemath_Arch_Geom.Stair is
       V.Rise_Per_Turn := V.Riser * (Tau / V.Tread_Angle);
       return
         (if All_Finite
-              ([V.Riser,
-                V.Tread_Angle,
-                V.Walkline_Tread,
-                V.Walkline_Angle,
-                V.Rise_Per_Turn])
+              ([V.Riser, V.Tread_Angle, V.Walkline_Tread,
+                V.Walkline_Angle, V.Rise_Per_Turn])
          then (True, V)
          else (False, Not_Finite_Error));
    end Spiral_Stair_Layout;
