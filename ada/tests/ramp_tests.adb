@@ -3,7 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Replay;
 with Ricemath_Arch_Geom.Ramp;
 with Ricemath_Arch_Geom.Roof;
-package body Ramp_Tests is
+procedure Ramp_Tests is
    use Ricemath_Arch_Geom;
    package A is new Ricemath_Arch_Geom.Ramp (Real);
    package H is new Ricemath_Arch_Geom.Roof (Real);
@@ -64,7 +64,6 @@ package body Ramp_Tests is
          return (if Y.Ok then (Output => [Y.Value], others => <>) else (Failure => Y.Failure, others => <>));
       end if;
    end Eval;
-   procedure Run is
       procedure Rows (File, Name : String; Count, Errors : Natural) is
          Rep : constant R.Report := R.Replay
            ("tests/" & File & (if Single then "_f32.tsv" else ".tsv"), Name, Eval'Access);
@@ -85,5 +84,4 @@ package body Ramp_Tests is
         A.Resultant_Slope (3.0, 4.0).Value = A.Resultant_Slope (4.0, 3.0).Value, "resultant");
       Assert (A.Ramp_Layout (16_777_216.0, 1.0, 1.0, 0.0).Value.Runs = 16_777_216, "count boundary");
       Assert (A.Resultant_Slope (Real'Last, Real'Last).Failure.Kind = Not_Finite, "overflow");
-   end Run;
 end Ramp_Tests;

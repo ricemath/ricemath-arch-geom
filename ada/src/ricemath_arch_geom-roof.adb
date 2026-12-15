@@ -1,6 +1,4 @@
-package body Ricemath_Arch_Geom.Roof
-  with SPARK_Mode => Off
-is
+package body Ricemath_Arch_Geom.Roof is
    use F;
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    function Finite (V : Real) return T.Result

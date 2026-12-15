@@ -1,6 +1,4 @@
-package body Ricemath_Arch_Geom.Ramp
-  with SPARK_Mode => Off
-is
+package body Ricemath_Arch_Geom.Ramp is
    use F;
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    function Finite (V : Real) return T.Result

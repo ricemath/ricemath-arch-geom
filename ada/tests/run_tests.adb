@@ -83,11 +83,11 @@ procedure Run_Tests is
 
    procedure Test_Ramp (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      package Single is new Ramp_Tests (Float);
-      package Double is new Ramp_Tests (Long_Float);
+      procedure Single is new Ramp_Tests (Float);
+      procedure Double is new Ramp_Tests (Long_Float);
    begin
-      Single.Run;
-      Double.Run;
+      Single;
+      Double;
    end Test_Ramp;
 
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
