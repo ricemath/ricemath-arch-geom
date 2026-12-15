@@ -30,8 +30,9 @@ package Ricemath_Arch_Geom.Stair with SPARK_Mode => Off is
    --  the first bad argument; Not_Finite means result overflow.
    function Stair_Layout
      (Total_Rise, Max_Riser, Tread : Real) return Layout_Result;
-   --  n=max(ceil(total_rise/max_riser),1), riser=total_rise/n, run=(n-1)*tread,
-   --  angle=atan2(riser,tread), nosing=(n-1)*hypot(riser,tread), 2*riser+tread.
+   --  n=max(ceil(total_rise/max_riser),1), riser=total_rise/n,
+   --  run=(n-1)*tread, angle=atan2(riser,tread),
+   --  nosing=(n-1)*hypot(riser,tread), step sum=2*riser+tread.
    --  Errors: inputs >0 in order; n>2^24 names max_riser.
    function Stair_Check
      (Riser, Tread : Real; Lim : Limits) return Check_Result;

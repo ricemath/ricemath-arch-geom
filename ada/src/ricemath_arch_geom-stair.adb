@@ -41,7 +41,12 @@ package body Ricemath_Arch_Geom.Stair is
    end Stair_Layout;
 
    function Range_Error
-     (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error is
+     (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error;
+   --  First limit error of one min/max pair, after the error E.
+
+   function Range_Error
+     (E : Error; Min_Name, Max_Name : String; Min, Max : Real) return Error
+   is
       R : Error := Check_Input (E, Min_Name, Min, Nonnegative => True);
    begin
       R := Check_Input (R, Max_Name, Max, Nonnegative => True);
