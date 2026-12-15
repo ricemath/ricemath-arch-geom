@@ -21,3 +21,4 @@ The gate rerun uses only writable build caches. The final whitespace check passe
 Confirmed 506 stair fixture rows across both precisions, with named error comparisons. The unchanged gate rerun is passing its cached Rust and platform checks.
 Go staticcheck and golangci-lint now pass with writable caches. The gate is running Go race tests next; no source or gate configuration changes were needed for the sandbox cache issue.
 The archive failure reproduces only when the launcher git shim pipes archive bytes to tar. Native /usr/bin/git produces a valid archive in the same pipeline. I will rerun the unchanged gate using native git for its read-only commands.
+The third gate run uses native Git and writable caches. Ada tests remain green; waiting for the gate to reach Ada and the remaining bindings.
