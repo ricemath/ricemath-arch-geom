@@ -9,3 +9,4 @@ Formatted the Volume package and test subunit. The focused AUnit build is still 
 Started the full declared gate while the focused Ada build compiles. Tests cover all fixture rows, prism/cylinder/pyramid/cap identities, grid properties, and input error order and texts.
 The gate passed its prerequisite, workflow, fixture-integrity, spec and documentation checks and reached Rust compilation. The focused Ada build has no further diagnostics so far.
 The gate passed Rust, C, JavaScript, Python and shell lint steps and entered cargo tests. No fixture or shared source file was edited.
+- 2026-12-15T10:14:46Z launcher: no commit for 60 s; 398 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
