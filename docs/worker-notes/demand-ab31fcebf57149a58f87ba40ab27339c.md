@@ -18,3 +18,5 @@ The comment fix is in place. The gate passed SIMD tests and is checking ARM64; w
 Continued the focused build and gate checks. No further compiler diagnostic has appeared after the comment correction.
 The full gate stopped at Go staticcheck because its default cache is read-only. Restarted with XDG_CACHE_HOME under target; no project setting or gate file changed.
 - 2026-12-15T10:20:23Z launcher: no commit for 61 s; 736 s elapsed. Files changed so far: ada/src/ricemath_arch_geom-volume.adb, ada/src/ricemath_arch_geom-volume.ads, ada/tests/run_tests-volume_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-ab31fcebf57149a58f87ba40ab27339c.md.
+The gate rerun uses a writable local cache. Waiting for the Ada rebuild; the only prior Ada failure was comment width and has been corrected.
+Focused AUnit passed: 12 tests, zero failures or errors, 0.668 seconds total. All 138 volume fixture rows and Rust property ports passed in Float and Long_Float.
