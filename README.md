@@ -11,7 +11,7 @@ You choose the units and the limits for each check.
 
 - Works with `f32` and `f64`.
 - `no_std`: the `std` feature is optional.
-- No allocation and no unsafe code.
+- No allocation. The default build forbids unsafe code.
 - One dependency (`libm`), so results have the same bits on every platform.
 - No fixed unit: give all lengths in one unit.
 
@@ -35,7 +35,7 @@ ricemath-arch-geom = "0.1"
 ```
 
 - Supported Rust versions: 1.85 and newer.
-- Supported platforms: every platform that Rust supports. The crate has no code that depends on a platform.
+- Supported platforms: every platform that Rust supports. The scalar path is portable.
 - For `no_std`, turn off the default feature `std`:
   `ricemath-arch-geom = { version = "0.1", default-features = false }`.
 - The import name is `ricemath_arch_geom`. Import a function like this:
@@ -43,6 +43,22 @@ ricemath-arch-geom = "0.1"
 ```rust,ignore
 use ricemath_arch_geom::pitch_angle;
 ```
+
+## SIMD batch volumes
+
+The optional `simd` feature is off by default. Enable it in `Cargo.toml`:
+
+```toml
+ricemath-arch-geom = { version = "0.1", features = ["simd"] }
+```
+
+It selects AVX2 on x86-64 with `std` when the processor supports it.
+It selects NEON on AArch64. Other targets use the scalar kernel.
+The five volume batch functions process input slices and write a result for each element.
+Each result has the same bits as the scalar function, including when SIMD is on.
+The SIMD kernels use unsafe intrinsics inside the library.
+See [docs/benchmarks.md](docs/benchmarks.md) for measured times and the repeat command.
+A batch call can be slower than a scalar loop.
 
 ## Quick start
 

@@ -236,6 +236,10 @@ step "cargo clippy and cargo test with --features simd"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+cargo test --offline --locked $J --bench batch --features simd
+
 step "ARM64 NEON: clippy and batch tests"
 if command -v qemu-aarch64 >/dev/null 2>&1 &&
    command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 &&
