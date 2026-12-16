@@ -29,3 +29,5 @@ Reasons:
 
 Next step: an owner-approved row that adds oracle definitions in `tools/oracle/formulas.py`, then
 a stub in `spec/` and `src/stair.rs`. No signature is proposed here, because none is agreed.
+
+C and wasm/TypeScript part: the Rust row built no new public function, so nothing was added to `capi/` or `wasm/` for X49.
