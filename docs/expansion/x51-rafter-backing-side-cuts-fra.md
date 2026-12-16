@@ -1,15 +1,15 @@
 # X51: rafter backing/side cuts, framing lists, combined overhang+fin, window-grid shaded area
 
-<<<<<<< HEAD
-Nothing was built for this part. The repository has no such part: a search of `src/` finds no rafter backing or side cut, no framing list and no combined overhang+fin function (`src/shade.rs` has no window-grid area for them). So no C ABI (`capi/`) or wasm export is added, and source and test files are unchanged.
-=======
-Status on the head of this branch. Nothing was built. Source and test files are unchanged.
+Status on the head of this branch. Nothing was built. The repository has no such part.
+Source and test files are unchanged.
 
 ## Search result
 
 A search of `src/` for rafter, backing, side cut, framing, fin and shaded finds only:
 `rafter_length` (`src/pitch.rs`, seed), the hip/valley and corner functions in `src/roof.rs`, and the
 infinite overhang, infinite fin and finite overhang functions in `src/shade.rs`.
+There is no rafter backing or side cut, no framing list and no combined overhang+fin function
+(`src/shade.rs` has no window-grid area for them).
 
 ## Already present
 
@@ -35,4 +35,5 @@ Reasons:
 
 Next step: an owner-approved row that adds oracle definitions in `tools/oracle/formulas.py`, then stubs in
 `spec/` and signatures. No signature is proposed here.
->>>>>>> 18da356465da3d05d3a992d096d6bf87b58187ea
+
+C and wasm/TypeScript (row X51-C): the Rust part lists nothing built, so no C ABI or wasm export was added for this part.
