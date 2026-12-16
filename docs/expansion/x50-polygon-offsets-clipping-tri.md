@@ -35,3 +35,5 @@ Reasons:
 
 Next step: an owner-approved row that adds oracle definitions in `tools/oracle/formulas.py`, then a stub in
 `spec/` and a module in `src/` with output-buffer signatures. No signature is proposed here.
+
+C and wasm/TypeScript (row X50-C): the Rust part lists nothing built, so no C ABI or wasm export was added for this part.
