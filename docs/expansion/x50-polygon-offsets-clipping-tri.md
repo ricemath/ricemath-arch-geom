@@ -37,3 +37,5 @@ Next step: an owner-approved row that adds oracle definitions in `tools/oracle/f
 `spec/` and a module in `src/` with output-buffer signatures. No signature is proposed here.
 
 C and wasm/TypeScript (row X50-C): the Rust part lists nothing built, so no C ABI or wasm export was added for this part.
+
+Python (row X50-PY): the Rust part lists nothing built, so no ctypes or pyo3 binding was added for this part.
