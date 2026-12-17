@@ -1,6 +1,8 @@
 //! Gate regression checks for public function documentation.
 
 mod common;
+#[path = "common/python.rs"]
+mod python;
 
 use std::process::Command;
 
@@ -24,8 +26,11 @@ fn documented_ramp_check_method_matches_fixture_rows() {
 
 #[test]
 fn public_function_docs_and_rejection_cases_pass() {
+    let Some(python) = python::python() else {
+        return;
+    };
     for args in [Vec::<&str>::new(), vec!["--self-test"]] {
-        let output = Command::new("python3")
+        let output = Command::new(python)
             .arg("-I")
             .arg("tools/lint/check_fn_docs.py")
             .args(args)

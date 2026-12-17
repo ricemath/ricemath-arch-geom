@@ -1,6 +1,8 @@
 //! Gate regression checks for lint standard v1 and its rejection cases.
 
 mod common;
+#[path = "common/python.rs"]
+mod python;
 
 #[test]
 fn float_conversions_need_no_lint_exceptions() {
@@ -30,8 +32,11 @@ fn lint_changes_preserve_fixture_replay() {
 
 #[test]
 fn lint_standard_and_direct_and_conditional_rejection_cases_pass() {
+    let Some(python) = python::python() else {
+        return;
+    };
     for args in [Vec::<&str>::new(), vec!["--self-test"]] {
-        let output = Command::new("python3")
+        let output = Command::new(python)
             .arg("-I")
             .arg("tools/lint/check_lints.py")
             .args(args)
