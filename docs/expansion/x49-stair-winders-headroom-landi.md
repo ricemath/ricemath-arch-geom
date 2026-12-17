@@ -34,3 +34,4 @@ C and wasm/TypeScript part: the Rust row built no new public function, so nothin
 
 Go part: the Rust row built no new public function, so nothing was added to `go/` for X49.
 Python part: the Rust row built no new public function, so nothing was added to `python/` (ctypes or pyo3) for X49.
+MATLAB/Octave and Excel (Office.js and XLL) part: the Rust row built no new public function, so nothing was added to `matlab/`, `excel/` or `excel-xll/` for X49.
