@@ -43,3 +43,5 @@ Go (row X50-GO): the Rust part lists nothing built, so no Go function or test wa
 Python (row X50-PY): the Rust part lists nothing built, so no ctypes or pyo3 binding was added for this part.
 
 Ada and Perl (row X50-ADAPL): the Rust part lists nothing built, so no Ada port, Perl binding or test was added for this part.
+
+MATLAB/Octave and Excel (row X50-MLXL): the Rust part lists nothing built, so no MATLAB, Octave, Office.js or XLL function was added for this part.

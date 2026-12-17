@@ -1,0 +1,6 @@
+# The header and the library of capi/. In the repository the defaults point at the
+# repository; set RICEMATH_CAPI_INCLUDE and RICEMATH_CAPI_LIB to build elsewhere.
+RICEMATH_CAPI_INCLUDE ?= $(CURDIR)/../../capi/include
+RICEMATH_CAPI_LIB ?= $(CURDIR)/../../target/release
+PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
+PKG_LIBS = -L$(RICEMATH_CAPI_LIB) -Wl,-rpath,$(RICEMATH_CAPI_LIB) -lricemath_arch_geom_capi
