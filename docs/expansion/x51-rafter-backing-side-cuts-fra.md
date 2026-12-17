@@ -41,3 +41,5 @@ C and wasm/TypeScript (row X51-C): the Rust part lists nothing built, so no C AB
 Go (go/, row X51-GO): the Rust part lists nothing built, so no Go function was added for this part.
 
 Python (row X51-PY): the Rust part lists nothing built, so no ctypes or pyo3 support was added for this part.
+
+MATLAB/Octave and Excel (Office.js and XLL) (row X51-MLXL): the Rust part lists nothing built, so no MATLAB, Octave or Excel function was added for this part.
