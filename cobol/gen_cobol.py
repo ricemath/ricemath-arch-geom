@@ -171,14 +171,14 @@ def case(name, params, structs, f32):
             args.append(f"BY REFERENCE {out_kind}")
             puts += ["               ADD 1 TO GCOUNT", f"               MOVE {out_kind} TO G-VAL(GCOUNT)"]
     if holes:
-        lines += ["           MOVE " + f"{TABLE}(1) TO SZ-1", "           COMPUTE AT = 2 + 2 * SZ-1",
+        lines += ["           MOVE " + f"{TABLE}(1) TO SZ-1", "           COMPUTE NEXT-AT = 2 + 2 * SZ-1",
                   "           MOVE 0 TO RING",
-                  "           PERFORM UNTIL AT > N",
-                  f"               MOVE {TABLE}(AT) TO CORNERS",
+                  "           PERFORM UNTIL NEXT-AT > N",
+                  f"               MOVE {TABLE}(NEXT-AT) TO CORNERS",
                   "               ADD 1 TO RING",
                   "               MOVE CORNERS TO HOLE-LEN(RING)",
-                  f"               SET HOLE-PTR(RING) TO ADDRESS OF {table}(AT + 1)",
-                  "               COMPUTE AT = AT + 1 + 2 * CORNERS",
+                  f"               SET HOLE-PTR(RING) TO ADDRESS OF {table}(NEXT-AT + 1)",
+                  "               COMPUTE NEXT-AT = NEXT-AT + 1 + 2 * CORNERS",
                   "           END-PERFORM",
                   "           MOVE RING TO SZ-2"]
     head = [f"       CASE-{{id}}{'-F32' if f32 else '-F64'}."]

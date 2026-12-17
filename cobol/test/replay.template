@@ -1,0 +1,282 @@
+      *> Replays every native result of the repository fixtures through CALL.
+      *> RICEMATH_ARCH_GEOM_RESULTS names the file that the example
+      *> fixture_results writes. Words are hexadecimal bit patterns of
+      *> little-endian 64-bit floating point numbers.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. REPLAY.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RESULTS ASSIGN TO DYNAMIC RESULTS-PATH
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD RESULTS.
+       01 RESULT-LINE PIC X(16384).
+       WORKING-STORAGE SECTION.
+@COPIES@
+       01 RESULTS-PATH PIC X(4096).
+       01 F-KIND PIC X(8).
+       01 F-PREC PIC X(8).
+       01 F-ID PIC X(8).
+       01 F-NAME PIC X(64).
+       01 F-ARGS PIC X(16384).
+       01 F-EXPECTED PIC X(1024).
+       01 F-STATUS PIC X(16).
+       01 F-FIELD PIC X(32).
+       01 L-ARGS PIC 9(9) COMP-5.
+       01 L-EXP PIC 9(9) COMP-5.
+       01 A-TAB.
+           05 A-ENT OCCURS 1100.
+               10 A-RAW PIC X(8).
+               10 A-VAL REDEFINES A-RAW COMP-2.
+       01 E-TAB.
+           05 E-ENT OCCURS 16.
+               10 E-RAW PIC X(8).
+       01 G-TAB.
+           05 G-ENT OCCURS 16.
+               10 G-RAW PIC X(8).
+               10 G-VAL REDEFINES G-RAW COMP-2.
+       01 F-TAB.
+           05 FARR COMP-1 OCCURS 1100.
+       01 HOLE-PTRS.
+           05 HOLE-PTR USAGE POINTER OCCURS 1000.
+       01 HOLE-LENS.
+           05 HOLE-LEN PIC 9(18) COMP-5 OCCURS 1000.
+       01 SEEN-TAB.
+           05 SEEN-ID OCCURS @COUNT@.
+               10 SEEN-P PIC 9 OCCURS 2.
+       01 OUT-D COMP-2.
+       01 OUT-F COMP-1.
+       01 SZ-1 PIC 9(18) COMP-5.
+       01 SZ-2 PIC 9(18) COMP-5.
+       01 CODE-V PIC S9(9) COMP-5.
+       01 ALLOK-V PIC S9(9) COMP-5.
+       01 ID-V PIC 9(4) COMP-5.
+       01 N PIC 9(9) COMP-5.
+       01 WANTED PIC 9(9) COMP-5.
+       01 GCOUNT PIC 9(9) COMP-5.
+       01 K PIC 9(9) COMP-5.
+       01 B PIC 9(9) COMP-5.
+       01 NEXT-AT PIC 9(9) COMP-5.
+       01 RING PIC 9(9) COMP-5.
+       01 CORNERS PIC 9(9) COMP-5.
+       01 ROWS PIC 9(9) COMP-5 VALUE 0.
+       01 FAILURES PIC 9(9) COMP-5 VALUE 0.
+       01 TOTAL PIC S9(9) COMP-5 VALUE -1.
+       01 DONE-V PIC 9 VALUE 0.
+       01 SAME-V PIC 9.
+       01 ES PIC 9(9) COMP-5.
+       01 EXPECTED-C PIC 9(9) COMP-5.
+       01 POS PIC S9(9) COMP-5.
+       01 HEX-IN PIC X(16).
+       01 WORD-RAW PIC X(8).
+       01 HI PIC 9(4) COMP-5.
+       01 LO PIC 9(4) COMP-5.
+       01 DIGIT PIC 9(4) COMP-5.
+       01 GOT-NAME PIC X(32).
+       01 SHOW-ID PIC Z(8)9.
+       01 SHOW-A PIC Z(8)9.
+       01 SHOW-B PIC Z(8)9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           ACCEPT RESULTS-PATH FROM ENVIRONMENT
+               "RICEMATH_ARCH_GEOM_RESULTS"
+           IF RESULTS-PATH = SPACES
+               DISPLAY "RICEMATH_ARCH_GEOM_RESULTS must name the "
+                   "native fixture results" UPON SYSERR
+               MOVE 2 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           INITIALIZE SEEN-TAB
+           OPEN INPUT RESULTS
+           PERFORM UNTIL DONE-V = 1
+               READ RESULTS
+                   AT END MOVE 1 TO DONE-V
+                   NOT AT END PERFORM ONE-LINE
+               END-READ
+           END-PERFORM
+           CLOSE RESULTS
+           IF ROWS NOT = TOTAL
+               DISPLAY "END count differs" UPON SYSERR
+               MOVE 2 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > @COUNT@
+               IF SEEN-P(K, 1) = 0 OR SEEN-P(K, 2) = 0
+                   DISPLAY "a function or precision has no row"
+                       UPON SYSERR
+                   MOVE 2 TO RETURN-CODE
+                   STOP RUN
+               END-IF
+           END-PERFORM
+           IF FAILURES NOT = 0
+               DISPLAY "fixture differences" UPON SYSERR
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           MOVE ROWS TO SHOW-A
+           DISPLAY "replay: " FUNCTION TRIM(SHOW-A) " rows agree"
+           STOP RUN.
+
+       ONE-LINE.
+           IF RESULT-LINE(1:4) = "END "
+               COMPUTE TOTAL = FUNCTION NUMVAL(RESULT-LINE(5:20))
+           ELSE
+               PERFORM ONE-ROW
+           END-IF
+           .
+
+       ONE-ROW.
+           MOVE SPACES TO F-FIELD
+           UNSTRING RESULT-LINE DELIMITED BY X"09" INTO
+               F-KIND F-PREC F-ID F-NAME
+               F-ARGS COUNT IN L-ARGS
+               F-EXPECTED COUNT IN L-EXP
+               F-STATUS F-FIELD
+           COMPUTE ID-V = FUNCTION NUMVAL(F-ID)
+           MOVE 0 TO N
+           IF F-ARGS(1:1) NOT = "-"
+               COMPUTE N = (L-ARGS + 1) / 17
+           END-IF
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 32
+               MOVE LOW-VALUES TO A-RAW(K)
+           END-PERFORM
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > N
+               MOVE F-ARGS(17 * K - 16:16) TO HEX-IN
+               PERFORM DECODE-WORD
+               MOVE WORD-RAW TO A-RAW(K)
+           END-PERFORM
+           MOVE 0 TO WANTED
+           IF F-EXPECTED(1:1) NOT = "-"
+               COMPUTE WANTED = (L-EXP + 1) / 17
+           END-IF
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > WANTED
+               MOVE F-EXPECTED(17 * K - 16:16) TO HEX-IN
+               PERFORM DECODE-WORD
+               MOVE WORD-RAW TO E-RAW(K)
+           END-PERFORM
+           MOVE 0 TO GCOUNT
+           MOVE -1 TO CODE-V
+           INITIALIZE DETAIL-REC
+           PERFORM RUN-CASE
+           PERFORM COMPARE-ROW
+           ADD 1 TO ROWS
+           IF F-PREC = "f64"
+               MOVE 1 TO SEEN-P(ID-V + 1, 1)
+           ELSE
+               MOVE 1 TO SEEN-P(ID-V + 1, 2)
+           END-IF
+           .
+
+      *> Sixteen hexadecimal digits, most significant first, become the
+      *> eight bytes of a little-endian number.
+       DECODE-WORD.
+           PERFORM VARYING B FROM 1 BY 1 UNTIL B > 8
+               MOVE HEX-IN(2 * (8 - B) + 1:1) TO GOT-NAME(1:1)
+               PERFORM HEX-DIGIT
+               MOVE DIGIT TO HI
+               MOVE HEX-IN(2 * (8 - B) + 2:1) TO GOT-NAME(1:1)
+               PERFORM HEX-DIGIT
+               MOVE DIGIT TO LO
+               MOVE FUNCTION CHAR(HI * 16 + LO + 1) TO WORD-RAW(B:1)
+           END-PERFORM
+           .
+
+       HEX-DIGIT.
+           COMPUTE DIGIT = FUNCTION ORD(GOT-NAME(1:1)) - 1
+           IF DIGIT >= 97
+               SUBTRACT 87 FROM DIGIT
+           ELSE
+               SUBTRACT 48 FROM DIGIT
+           END-IF
+           .
+
+       COPY-TO-F32.
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 1100
+               MOVE A-VAL(K) TO FARR(K)
+           END-PERFORM
+           .
+
+       CHECK-ALL-OK.
+           MOVE 1 TO SAME-V
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > GCOUNT
+               IF G-VAL(K) NOT > 0.5
+                   MOVE 0 TO SAME-V
+               END-IF
+           END-PERFORM
+           IF ALLOK-V NOT = SAME-V
+               DISPLAY "all_ok differs from the flags" UPON SYSERR
+               ADD 1 TO FAILURES
+           END-IF
+           .
+
+      *> The numbered Rust call has no length parameters: move the
+      *> position of the status to the C place.
+       MAP-STATUS.
+           COMPUTE ES = FUNCTION NUMVAL(F-STATUS)
+           MOVE ES TO EXPECTED-C
+           IF ES >= 256
+               COMPUTE POS = ES / 256 - 1
+               IF ID-V = 24
+                   IF POS NOT = 0
+                       MOVE 2 TO POS
+                   END-IF
+               END-IF
+               IF ID-V = 30
+                   IF POS > 0
+                       ADD 1 TO POS
+                   END-IF
+               END-IF
+               COMPUTE EXPECTED-C = FUNCTION MOD(ES, 256)
+                   + 256 * (POS + 1)
+           END-IF
+           .
+
+       COMPARE-ROW.
+           PERFORM MAP-STATUS
+           MOVE SPACES TO GOT-NAME
+           UNSTRING DETAIL-REC-FIELD DELIMITED BY X"00"
+               INTO GOT-NAME
+           IF GOT-NAME = SPACES
+               MOVE "-" TO GOT-NAME
+           END-IF
+           MOVE 1 TO SAME-V
+           IF CODE-V NOT = EXPECTED-C OR GOT-NAME NOT = F-FIELD
+               OR GCOUNT NOT = WANTED
+               MOVE 0 TO SAME-V
+           END-IF
+           IF SAME-V = 1
+               PERFORM VARYING K FROM 1 BY 1 UNTIL K > GCOUNT
+                   IF E-RAW(K) NOT = G-RAW(K)
+                       MOVE 0 TO SAME-V
+                   END-IF
+               END-PERFORM
+           END-IF
+           IF SAME-V = 0
+               ADD 1 TO FAILURES
+               IF FAILURES <= 10
+                   MOVE ID-V TO SHOW-ID
+                   MOVE EXPECTED-C TO SHOW-A
+                   MOVE CODE-V TO SHOW-B
+                   DISPLAY "differs: function " FUNCTION TRIM(SHOW-ID)
+                       " " FUNCTION TRIM(F-PREC) " " FUNCTION TRIM(F-NAME)
+                       " expected status " FUNCTION TRIM(SHOW-A)
+                       " got " FUNCTION TRIM(SHOW-B) " " GOT-NAME
+                       UPON SYSERR
+               END-IF
+           END-IF
+           .
+
+       RUN-CASE.
+           EVALUATE ID-V
+@DISPATCH@
+               WHEN OTHER
+                   DISPLAY "unknown function number" UPON SYSERR
+                   MOVE 2 TO RETURN-CODE
+                   STOP RUN
+           END-EVALUATE
+           .
+
+@CASES@
+       END PROGRAM REPLAY.
