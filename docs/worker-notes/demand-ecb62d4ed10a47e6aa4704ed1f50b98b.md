@@ -15,3 +15,4 @@
 - 2026-12-17T06:43:47Z launcher: no commit for 60 s; 763 s elapsed. Files changed so far: docs/worker-notes/demand-ecb62d4ed10a47e6aa4704ed1f50b98b.md, tools/gate.sh.
 - 2026-12-17T06:44:48Z launcher: no commit for 60 s; 824 s elapsed. Files changed so far: docs/worker-notes/demand-ecb62d4ed10a47e6aa4704ed1f50b98b.md, tools/gate.sh.
 - 2026-12-17T06:45:49Z launcher: no commit for 60 s; 886 s elapsed. Files changed so far: docs/worker-notes/demand-ecb62d4ed10a47e6aa4704ed1f50b98b.md, tools/gate.sh.
+- Done: gate.sh now defaults GOLANGCI_LINT_CACHE to target/golangci-lint; full gate run ended GATE GREEN.
