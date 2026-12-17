@@ -1,9 +1,20 @@
+with Ada.Command_Line;
+with Fixture_Replay;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Arc_Tests;
+with Doc_Tests;
+with Pitch_Tests;
+with Ramp_Tests;
+with Shade_Tests;
+with Stair_Tests;
+with Polygon_Tests;
+with Ricemath_Arch_Geom.Volume;
+with Ada.Strings.Unbounded;
 with Ricemath_Arch_Geom;
 
 procedure Run_Tests is
@@ -38,6 +49,102 @@ procedure Run_Tests is
          end;
       end loop;
    end Cargo_Version;
+
+   procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Fixture_Replay (Float);
+      package Double is new Fixture_Replay (Long_Float);
+   begin
+      Single.Self_Test;
+      Double.Self_Test;
+   end Test_Fixtures;
+
+   procedure Test_Pitch (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Pitch_Tests (Float);
+      package Double is new Pitch_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Pitch;
+
+   procedure Test_Arc (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Arc_Tests (Float);
+      package Double is new Arc_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Arc;
+
+   procedure Test_Polygon (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Polygon_Tests (Float);
+      package Double is new Polygon_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Polygon;
+
+   procedure Test_Ramp (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Ramp_Tests (Float);
+      procedure Double is new Ramp_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Test_Ramp;
+
+   procedure Test_Shade (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Shade_Tests (Float);
+      procedure Double is new Shade_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Test_Shade;
+
+   procedure Test_Stair (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Stair_Tests (Float);
+      procedure Double is new Stair_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Test_Stair;
+
+   generic
+      type Real is digits <>;
+   --  Float arithmetic and fixture containers need SPARK_Mode Off.
+   procedure Volume_Tests with SPARK_Mode => Off;
+   procedure Volume_Tests is separate;
+
+   procedure Test_Volume (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      procedure Single is new Volume_Tests (Float);
+      procedure Double is new Volume_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Test_Volume;
+
+   procedure Test_Doc_Example (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Run_Example;
+   end Test_Doc_Example;
+
+   procedure Test_Doc_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Run_Functions;
+   end Test_Doc_Functions;
+
+   procedure Test_Doc_Changed (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Run_Changed_Line;
+   end Test_Doc_Changed;
 
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -87,6 +194,17 @@ procedure Run_Tests is
    overriding procedure Register_Tests (T : in out Error_Test_Case) is
       use AUnit.Test_Cases.Registration;
    begin
+      Register_Routine (T, Test_Fixtures'Unrestricted_Access, "Fixtures and float helpers");
+      Register_Routine (T, Test_Pitch'Unrestricted_Access, "Pitch fixtures and Rust tests");
+      Register_Routine (T, Test_Arc'Unrestricted_Access, "Arc fixtures and Rust tests");
+      Register_Routine (T, Test_Polygon'Unrestricted_Access, "Polygon fixtures and Rust tests");
+      Register_Routine (T, Test_Ramp'Unrestricted_Access, "Ramp and roof fixtures and Rust tests");
+      Register_Routine (T, Test_Shade'Unrestricted_Access, "Shade fixtures and Rust tests");
+      Register_Routine (T, Test_Stair'Unrestricted_Access, "Stair fixtures and Rust tests");
+      Register_Routine (T, Test_Volume'Unrestricted_Access, "Volume fixtures and Rust tests");
+      Register_Routine (T, Test_Doc_Example'Unrestricted_Access, "Page example equals program");
+      Register_Routine (T, Test_Doc_Functions'Unrestricted_Access, "Page has every function");
+      Register_Routine (T, Test_Doc_Changed'Unrestricted_Access, "Changed page line is named");
       Register_Routine (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Register_Routine (T, Test_Texts'Unrestricted_Access, "Error texts equal Rust");
       Register_Routine (T, Test_Batch'Unrestricted_Access, "Batch text equals Rust");
@@ -103,8 +221,11 @@ procedure Run_Tests is
       return Result;
    end Suite;
 
-   procedure Runner is new AUnit.Run.Test_Runner (Suite);
+   function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
+   use type AUnit.Status;
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Runner (Reporter);
+   if Runner (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Run_Tests;
