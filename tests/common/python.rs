@@ -3,7 +3,7 @@
 use std::process::Command;
 
 /// Return the command of a Python 3 that runs, or print why the test skips.
-pub fn python() -> Option<&'static str> {
+pub(crate) fn python() -> Option<&'static str> {
     let found = ["python3", "python"].into_iter().find(|name| {
         Command::new(name)
             .args(["-c", "import sys; sys.exit(sys.version_info[0] != 3)"])
