@@ -41,3 +41,5 @@ C and wasm/TypeScript (row X51-C): the Rust part lists nothing built, so no C AB
 Go (go/, row X51-GO): the Rust part lists nothing built, so no Go function was added for this part.
 
 Python (row X51-PY): the Rust part lists nothing built, so no ctypes or pyo3 support was added for this part.
+
+Ada and Perl (row X51-ADAPL): the Rust part lists nothing built, so no Ada function (ada/) or Perl binding (perl/) was added for this part.
