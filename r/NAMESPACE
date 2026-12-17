@@ -1,0 +1,9 @@
+useDynLib(archgeom, .registration = TRUE)
+export(archgeom_version, pitch_angle, pitch_from_angle, slope_factor, rafter_length,
+       hip_valley, hip_valley_at_corner, roof_surface_area, gable_end_area,
+       prismoidal_volume, average_end_area_volume, frustum_volume, cone_frustum_volume,
+       spherical_cap_volume, arc_from_chord_rise, arc_from_radius_angle, stair_layout,
+       stair_check, ramp_layout, ramp_check, polygon_props, polygon_volume_under_plane,
+       polygon_with_holes_props, shadow_angles, overhang_shade, overhang_projection,
+       fin_shade, curved_ramp_slopes, resultant_slope, finite_overhang_shade,
+       spiral_stair_layout, grid_volume, truncated_prism_volume)
