@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -36,6 +36,8 @@ python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytes
 python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+require_tool gfortran
+require_tool fpm
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -300,6 +302,29 @@ target/capi/example > target/capi/example.actual
 diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
+
+step "Fortran: the binding is generated from the C header (fortran/)"
+python3 -I fortran/gen_fortran.py --check
+step "Fortran: fpm tests with warnings as errors, fixture replay"
+mkdir -p target/fortran
+cp -R fortran/. target/fortran/
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/fortran/fixture_results.tsv
+FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror"
+(
+  root="$PWD"
+  cd target/fortran
+  LD_LIBRARY_PATH="$root/target/release" RICEMATH_ARCH_GEOM_RESULTS="$PWD/fixture_results.tsv" \
+    fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$root/target/release"
+)
+step "Fortran: example of fortran/README.md, output as in the document"
+gfortran $FORTRAN_FLAGS -J target/fortran fortran/src/ricemath_archgeom.f90 fortran/example/rafter.f90 -L target/release -lricemath_arch_geom_capi -o target/fortran/rafter
+awk '/^<!-- expected output of fortran\/example\/rafter.f90 -->$/ { marker = 1; next }
+     marker && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' fortran/README.md > target/fortran/rafter.expected
+test -s target/fortran/rafter.expected
+LD_LIBRARY_PATH="$PWD/target/release" target/fortran/rafter > target/fortran/rafter.actual
+diff -u target/fortran/rafter.expected target/fortran/rafter.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
