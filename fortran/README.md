@@ -62,7 +62,8 @@ The output is:
 
 <!-- expected output of fortran/example/rafter.f90 -->
 ```text
-@OUTPUT@
+rafter length: 5.000
+invalid_input in run: must be finite and greater than 0
 ```
 
 ## How to read an error
