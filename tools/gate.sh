@@ -303,6 +303,9 @@ diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
+# A sandboxed runner can have a home cache that golangci-lint cannot create; keep its cache in target/.
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint}"
+
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
 ! grep -q '^require' go/go.mod || exit 1
