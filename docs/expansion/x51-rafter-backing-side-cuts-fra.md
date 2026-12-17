@@ -38,4 +38,6 @@ Next step: an owner-approved row that adds oracle definitions in `tools/oracle/f
 
 C and wasm/TypeScript (row X51-C): the Rust part lists nothing built, so no C ABI or wasm export was added for this part.
 
+Go (go/, row X51-GO): the Rust part lists nothing built, so no Go function was added for this part.
+
 Python (row X51-PY): the Rust part lists nothing built, so no ctypes or pyo3 support was added for this part.
