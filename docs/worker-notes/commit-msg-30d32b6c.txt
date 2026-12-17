@@ -1,3 +1,0 @@
-ARCHGEOM-X50-ADAPL: record that no Ada or Perl work is needed (nothing built in Rust)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
