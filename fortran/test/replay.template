@@ -1,0 +1,146 @@
+! Replays every native result of the repository fixtures through the Fortran binding.
+! RICEMATH_ARCH_GEOM_RESULTS names the file that the example fixture_results writes.
+program replay
+  use, intrinsic :: iso_c_binding
+  use, intrinsic :: iso_fortran_env, only: error_unit
+  use ricemath_archgeom
+  implicit none
+
+  integer, parameter :: functions = @COUNT@
+  character(len=262144) :: line
+  character(len=4096) :: path
+  character(len=:), allocatable :: precision, field, expected
+  character(len=1), parameter :: tab = achar(9)
+  real(c_double), allocatable :: a(:)
+  real(c_double) :: got(16)
+  type(rm_archgeom_error_detail) :: detail
+  integer(c_int32_t) :: code, status
+  integer :: unit, io, id, n, count, rows, failures, total, columns(9), i
+  logical :: seen(0:functions - 1, 2)
+
+  call get_environment_variable('RICEMATH_ARCH_GEOM_RESULTS', path, status=io)
+  if (io /= 0) error stop 'RICEMATH_ARCH_GEOM_RESULTS must name the native fixture results'
+  open(newunit=unit, file=trim(path), status='old', action='read')
+  rows = 0
+  failures = 0
+  total = -1
+  seen = .false.
+  do
+    read(unit, '(a)', iostat=io) line
+    if (io /= 0) exit
+    if (line(1:4) == 'END ') then
+      read(line(5:), *) total
+      exit
+    end if
+    columns(1) = 0
+    do i = 2, 8
+      columns(i) = columns(i - 1) + index(line(columns(i - 1) + 1:), tab)
+    end do
+    columns(9) = len_trim(line) + 1
+    precision = column(2)
+    read(line(columns(3) + 1:columns(4) - 1), *) id
+    call decode(column(5))
+    expected = column(6)
+    read(line(columns(7) + 1:columns(8) - 1), *) status
+    field = column(8)
+    call run()
+    call compare()
+    rows = rows + 1
+    seen(id, merge(1, 2, precision == 'f64')) = .true.
+  end do
+  close(unit)
+  if (rows /= total) error stop 'END count differs'
+  if (.not. all(seen)) error stop 'a function or precision has no row'
+  if (failures /= 0) error stop 'fixture differences'
+  print '(a, i0, a)', 'replay: ', rows, ' rows agree'
+
+contains
+
+  function column(k) result(text)
+    integer, intent(in) :: k
+    character(len=:), allocatable :: text
+    text = line(columns(k) + 1:columns(k + 1) - 1)
+  end function column
+
+  ! Turn comma separated hexadecimal words into numbers, with one spare element.
+  subroutine decode(text)
+    character(len=*), intent(in) :: text
+    integer(c_int64_t) :: word
+    integer :: k
+    n = 0
+    if (text /= '-') n = (len(text) + 1) / 17
+    if (allocated(a)) deallocate(a)
+    allocate(a(max(n + 1, 16)))
+    a = 0
+    do k = 1, n
+      read(text(17 * k - 16:17 * k - 1), '(z16)') word
+      a(k) = transfer(word, a(k))
+    end do
+  end subroutine decode
+
+  subroutine put(value)
+    real(c_double), intent(in) :: value
+    count = count + 1
+    got(count) = value
+  end subroutine put
+
+  subroutine check_all_ok(all_ok, flags)
+    integer(c_int32_t), intent(in) :: all_ok
+    real(c_double), intent(in) :: flags(:)
+    if ((all_ok == 1) .neqv. all(flags > 0.5_c_double)) then
+      write(error_unit, '(a)') 'all_ok differs from the flags'
+      failures = failures + 1
+    end if
+  end subroutine check_all_ok
+
+  subroutine run()
+    count = 0
+    code = -1
+    select case (id)
+@CASES@
+    case default
+      error stop 'unknown function number'
+    end select
+  end subroutine run
+
+  ! The numbered Rust call has no length parameters; move the position to the C place.
+  function c_status() result(value)
+    integer(c_int32_t) :: value
+    integer :: position
+    value = status
+    if (status < 256) return
+    position = status / 256 - 1
+    if (id == 24) then
+      position = merge(0, 2, position == 0)
+    else if (id == 30) then
+      if (position > 0) position = position + 1
+    else
+      return
+    end if
+    value = mod(status, 256) + 256 * (position + 1)
+  end function c_status
+
+  subroutine compare()
+    character(len=:), allocatable :: name
+    integer(c_int64_t) :: word
+    integer :: k, wanted
+    logical :: same
+    name = rm_archgeom_text(detail%field)
+    if (name == '') name = '-'
+    wanted = 0
+    if (expected /= '-') wanted = (len(expected) + 1) / 17
+    same = code == c_status() .and. name == field .and. count == wanted
+    if (same) then
+      do k = 1, count
+        read(expected(17 * k - 16:17 * k - 1), '(z16)') word
+        same = same .and. word == transfer(got(k), word)
+      end do
+    end if
+    if (.not. same) then
+      failures = failures + 1
+      if (failures <= 10) write(error_unit, '(a, i0, 1x, a, a, i0, a, i0, 1x, a)') &
+          'differs: function ', id, precision, ' expected status ', c_status(), &
+          ' got ', code, name
+    end if
+  end subroutine compare
+end program replay
