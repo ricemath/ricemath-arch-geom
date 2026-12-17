@@ -92,24 +92,14 @@ func TestNewRampCheckFlagsAndDocs(t *testing.T) {
 
 func TestFunctionDocsTool(t *testing.T) {
 	repoFile(t, "tools/lint/check_fn_docs.py")
-	python := pythonOrSkip(t)
-	for _, cmd := range []*exec.Cmd{exec.Command(python, "-I", "tools/lint/check_fn_docs.py"), exec.Command(python, "-I", "tools/lint/check_fn_docs.py", "--self-test")} {
+	if exec.Command("python3", "-c", "").Run() != nil {
+		t.Skip("python3 is missing, and this test checks a repository tool")
+	}
+	for _, cmd := range []*exec.Cmd{exec.Command("python3", "-I", "tools/lint/check_fn_docs.py"), exec.Command("python3", "-I", "tools/lint/check_fn_docs.py", "--self-test")} {
 		cmd.Dir = ".."
 		out, e := cmd.CombinedOutput()
 		replayAssert(t, e == nil, string(out))
 	}
-}
-
-// pythonOrSkip returns a Python 3 that runs. It skips the test when there is none.
-func pythonOrSkip(t *testing.T) string {
-	t.Helper()
-	for _, name := range []string{"python3", "python"} {
-		if exec.Command(name, "-c", "import sys; sys.exit(sys.version_info[0] != 3)").Run() == nil {
-			return name
-		}
-	}
-	t.Skip("Python 3 is missing, and this test checks a repository tool")
-	return ""
 }
 
 func TestNewCurvedRampSlopesPropertiesAndErrors(t *testing.T) {
