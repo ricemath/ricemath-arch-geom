@@ -13,7 +13,7 @@ type RampCheck struct{ SlopeOk, RiseOk bool }
 // AllOk returns SlopeOk && RiseOk, with no units and no errors.
 func (r RampCheck) AllOk() bool { return r.SlopeOk && r.RiseOk }
 
-// CurvedRampSlopes holds dimensionless rise/(turn*radius) at three radii and CentreLength=hypot(centerRadius*turn,rise). CentreLength uses caller length units; NewCurvedRampSlopes reports errors.
+// CurvedRampSlopes holds dimensionless rise/(turn*radius) at three radii and CenterLength=hypot(centerRadius*turn,rise). CenterLength uses caller length units; NewCurvedRampSlopes reports errors.
 type CurvedRampSlopes[T Float] struct{ Inner, Centre, Outer, CentreLength T }
 
 func positiveInputs[T Float](names []string, values ...T) error {
@@ -26,7 +26,7 @@ func positiveInputs[T Float](names []string, values ...T) error {
 }
 
 // NewCurvedRampSlopes computes (rise/turn)/(centerRadius +/- width/2) and hypot(centerRadius*turn,rise). Lengths share units, turn is radians, slopes dimensionless. InvalidInputError checks positive finite
-// rise, turn, centre_radius, width in order, then width<2*centerRadius; NotFiniteError reports overflow.
+// rise, turn, center_radius, width in order, then width<2*centerRadius; NotFiniteError reports overflow.
 func NewCurvedRampSlopes[T Float](rise, turn, centerRadius, width T) (CurvedRampSlopes[T], error) {
 	if e := positiveInputs([]string{"rise", "turn", "centre_radius", "width"}, rise, turn, centerRadius, width); e != nil {
 		return CurvedRampSlopes[T]{}, e
