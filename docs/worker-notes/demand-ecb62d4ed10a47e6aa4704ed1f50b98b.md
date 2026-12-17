@@ -2,3 +2,4 @@
 
 - Gate failure is golangci-lint failing to create its cache under ~/.cache; the branch diff is one doc line.
 - Plan: confirm the cause, check the Go steps with a writable cache, fix only if the repo is at fault.
+- 2026-12-17T06:33:35Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-ecb62d4ed10a47e6aa4704ed1f50b98b.md, tools/gate.sh.
