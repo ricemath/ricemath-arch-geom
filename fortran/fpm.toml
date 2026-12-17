@@ -1,0 +1,15 @@
+name = "ricemath-archgeom"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Building geometry calculations from Fortran, through the C library"
+
+[build]
+link = "ricemath_arch_geom_capi"
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
