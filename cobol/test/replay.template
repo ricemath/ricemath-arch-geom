@@ -1,6 +1,6 @@
       *> Replays every native result of the repository fixtures through CALL.
-      *> RICEMATH_ARCH_GEOM_RESULTS names the file that the example
-      *> fixture_results writes. Words are hexadecimal bit patterns of
+      *> The first argument, or RICEMATH_ARCH_GEOM_RESULTS, names the file
+      *> that the example fixture_results writes. Words are hexadecimal bit patterns of
       *> little-endian 64-bit floating point numbers.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPLAY.
@@ -80,8 +80,11 @@
        01 SHOW-B PIC Z(8)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           ACCEPT RESULTS-PATH FROM ENVIRONMENT
-               "RICEMATH_ARCH_GEOM_RESULTS"
+           ACCEPT RESULTS-PATH FROM COMMAND-LINE
+           IF RESULTS-PATH = SPACES
+               ACCEPT RESULTS-PATH FROM ENVIRONMENT
+                   "RICEMATH_ARCH_GEOM_RESULTS"
+           END-IF
            IF RESULTS-PATH = SPACES
                DISPLAY "RICEMATH_ARCH_GEOM_RESULTS must name the "
                    "native fixture results" UPON SYSERR
