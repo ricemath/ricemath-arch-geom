@@ -162,7 +162,8 @@ def case(name, params, structs, f32):
             args.append(f"BY REFERENCE {prefix}")
             for _, field in structs[kind]:
                 if field == "all_ok":
-                    puts.append("               PERFORM CHECK-ALL-OK")
+                    puts += [f"               MOVE {prefix}-ALL-OK TO ALLOK-V",
+                             "               PERFORM CHECK-ALL-OK"]
                 else:
                     puts += ["               ADD 1 TO GCOUNT",
                              f"               MOVE {prefix}-{dash(field)} TO G-VAL(GCOUNT)"]
