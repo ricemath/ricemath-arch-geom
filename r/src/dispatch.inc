@@ -1,0 +1,195 @@
+/* One call table for one precision. Included twice by archgeom.c with T, F, SR and DISPATCH
+ * set for double and for float. The numbers are the call numbers of the replay records. */
+static int DISPATCH(int id, const double *in, size_t n, double *out, size_t *nout,
+                    rm_archgeom_error_detail *d)
+{
+    T *a = (T *)R_alloc(n + 1U, sizeof(T));
+    T s = 0;
+    int st = 0;
+    size_t i;
+    for (i = 0; i < n; i++) {
+        a[i] = (T)in[i];
+    }
+    *nout = 0;
+    switch (id) {
+    case 0: NEED(2); st = F(pitch_angle)(a[0], a[1], &s, d); ONE(s); break;
+    case 1: NEED(1); st = F(pitch_from_angle)(a[0], &s, d); ONE(s); break;
+    case 2: NEED(1); st = F(slope_factor)(a[0], &s, d); ONE(s); break;
+    case 3: NEED(2); st = F(rafter_length)(a[0], a[1], &s, d); ONE(s); break;
+    case 4: {
+        SR(hip_valley_result) r;
+        NEED(3);
+        st = F(hip_valley)(a[0], a[1], a[2], &r, d);
+        if (st == 0) { HIPV(r); }
+        break;
+    }
+    case 5: NEED(2); st = F(roof_surface_area)(a[0], a[1], &s, d); ONE(s); break;
+    case 6: NEED(2); st = F(gable_end_area)(a[0], a[1], &s, d); ONE(s); break;
+    case 7: NEED(4); st = F(prismoidal_volume)(a[0], a[1], a[2], a[3], &s, d); ONE(s); break;
+    case 8: NEED(3); st = F(average_end_area_volume)(a[0], a[1], a[2], &s, d); ONE(s); break;
+    case 9: NEED(3); st = F(frustum_volume)(a[0], a[1], a[2], &s, d); ONE(s); break;
+    case 10: NEED(3); st = F(cone_frustum_volume)(a[0], a[1], a[2], &s, d); ONE(s); break;
+    case 11: NEED(2); st = F(spherical_cap_volume)(a[0], a[1], &s, d); ONE(s); break;
+    case 12:
+    case 13: {
+        SR(arc_segment) r;
+        NEED(2);
+        st = id == 12 ? F(arc_from_chord_rise)(a[0], a[1], &r, d)
+                      : F(arc_from_radius_angle)(a[0], a[1], &r, d);
+        if (st == 0) {
+            out[0] = r.radius; out[1] = r.angle; out[2] = r.chord;
+            out[3] = r.rise; out[4] = r.arc_length; out[5] = r.area;
+            *nout = 6;
+        }
+        break;
+    }
+    case 14: {
+        SR(stair_layout_result) r;
+        NEED(3);
+        st = F(stair_layout)(a[0], a[1], a[2], &r, d);
+        if (st == 0) {
+            out[0] = (double)r.risers; out[1] = r.riser; out[2] = (double)r.treads;
+            out[3] = r.total_run; out[4] = r.angle; out[5] = r.nosing_line;
+            out[6] = r.step_sum;
+            *nout = 7;
+        }
+        break;
+    }
+    case 15: {
+        SR(stair_limits) lim;
+        rm_archgeom_stair_check_result r;
+        NEED(8);
+        lim.riser_min = a[2]; lim.riser_max = a[3]; lim.tread_min = a[4];
+        lim.tread_max = a[5]; lim.step_sum_min = a[6]; lim.step_sum_max = a[7];
+        st = F(stair_check)(a[0], a[1], &lim, &r, d);
+        if (st == 0) {
+            out[0] = r.riser_ok; out[1] = r.tread_ok; out[2] = r.step_sum_ok;
+            out[3] = r.all_ok;
+            *nout = 4;
+        }
+        break;
+    }
+    case 16: {
+        SR(ramp_layout_result) r;
+        NEED(4);
+        st = F(ramp_layout)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) {
+            out[0] = (double)r.runs; out[1] = r.run_rise; out[2] = r.run_length;
+            out[3] = r.slope_length; out[4] = r.total_length; out[5] = r.angle;
+            *nout = 6;
+        }
+        break;
+    }
+    case 17: {
+        rm_archgeom_ramp_check_result r;
+        NEED(4);
+        st = F(ramp_check)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) {
+            out[0] = r.slope_ok; out[1] = r.rise_ok; out[2] = r.all_ok;
+            *nout = 3;
+        }
+        break;
+    }
+    case 18: {
+        SR(polygon_props_result) r;
+        if (n % 2U != 0U) { return -1; }
+        st = F(polygon_props)(a, n / 2U, &r, d);
+        if (st == 0) { POLY(r); }
+        break;
+    }
+    case 19:
+        if (n < 3U || (n - 3U) % 2U != 0U) { return -1; }
+        st = F(polygon_volume_under_plane)(a + 3, (n - 3U) / 2U, a[0], a[1], a[2], &s, d);
+        ONE(s);
+        break;
+    case 20: {
+        SR(shadow_angles_result) r;
+        NEED(3);
+        st = F(shadow_angles)(a[0], a[1], a[2], &r, d);
+        if (st == 0) {
+            out[0] = r.horizontal; out[1] = r.vertical; out[2] = r.facing;
+            *nout = 3;
+        }
+        break;
+    }
+    case 21: NEED(4); st = F(overhang_shade)(a[0], a[1], a[2], a[3], &s, d); ONE(s); break;
+    case 22: NEED(4); st = F(overhang_projection)(a[0], a[1], a[2], a[3], &s, d); ONE(s); break;
+    case 23: NEED(4); st = F(fin_shade)(a[0], a[1], a[2], a[3], &s, d); ONE(s); break;
+    case 24: {
+        /* Flat input: a ring count, then that many x,y pairs; first ring outer, rest holes. */
+        SR(polygon_props_result) r;
+        const T **rings = (const T **)R_alloc(n + 1U, sizeof(const T *));
+        size_t *lens = (size_t *)R_alloc(n + 1U, sizeof(size_t));
+        size_t pos = 0, count = 0;
+        while (pos < n) {
+            double c = in[pos];
+            if (c < 0.0 || c != floor(c) || 2.0 * c > (double)(n - pos - 1U)) { return -1; }
+            rings[count] = a + pos + 1U;
+            lens[count] = (size_t)c;
+            pos += 1U + 2U * (size_t)c;
+            count++;
+        }
+        if (count == 0U) { return -1; }
+        st = F(polygon_with_holes_props)(rings[0], lens[0], rings + 1, lens + 1, count - 1U,
+                                         &r, d);
+        if (st == 0) { POLY(r); }
+        break;
+    }
+    case 25: {
+        SR(curved_ramp_slopes_result) r;
+        NEED(4);
+        st = F(curved_ramp_slopes)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) {
+            out[0] = r.inner; out[1] = r.centre; out[2] = r.outer;
+            out[3] = r.centre_length;
+            *nout = 4;
+        }
+        break;
+    }
+    case 26: NEED(2); st = F(resultant_slope)(a[0], a[1], &s, d); ONE(s); break;
+    case 27: {
+        SR(hip_valley_result) r;
+        NEED(4);
+        st = F(hip_valley_at_corner)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) { HIPV(r); }
+        break;
+    }
+    case 28: {
+        SR(finite_overhang) ov;
+        NEED(8);
+        ov.projection = a[0]; ov.gap = a[1]; ov.left = a[2]; ov.right = a[3];
+        st = F(finite_overhang_shade)(&ov, a[4], a[5], a[6], a[7], &s, d);
+        ONE(s);
+        break;
+    }
+    case 29: {
+        SR(spiral_stair_layout_result) r;
+        NEED(4);
+        st = F(spiral_stair_layout)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) {
+            out[0] = (double)r.risers; out[1] = r.riser; out[2] = (double)r.treads;
+            out[3] = r.tread_angle; out[4] = r.walkline_tread; out[5] = r.walkline_angle;
+            out[6] = r.rise_per_turn;
+            *nout = 7;
+        }
+        break;
+    }
+    case 30: {
+        /* Flat input: columns, dx, dy, datum, then the heights. */
+        if (n < 4U || in[0] < 0.0 || in[0] != floor(in[0]) || in[0] > 4294967295.0) {
+            return -1;
+        }
+        st = F(grid_volume)(a + 4, n - 4U, (size_t)in[0], a[1], a[2], a[3], &s, d);
+        ONE(s);
+        break;
+    }
+    case 31:
+        NEED(9);
+        st = F(truncated_prism_volume)(a, a + 6, &s, d);
+        ONE(s);
+        break;
+    default:
+        return -1;
+    }
+    return st;
+}

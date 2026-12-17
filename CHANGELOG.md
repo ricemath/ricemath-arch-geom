@@ -11,6 +11,9 @@
 - New batch functions: `prismoidal_volume_batch`, `average_end_area_volume_batch`, `frustum_volume_batch`, `cone_frustum_volume_batch` and `spherical_cap_volume_batch` compute many volumes in one call. Each result is the same as one call of the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
 - The batch functions give each lane the result or error of the plain function.
 - No change to the other functions or their results.
+- Add ARM64 NEON batch kernels behind `simd`, with optional cross-target gate checks.
+
+- Add Rust batch volume functions with scalar lane results and typed length errors.
 
 ## Python 0.1.1 — 2026-12-13
 

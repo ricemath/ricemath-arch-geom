@@ -11,6 +11,7 @@ import inspect
 import math
 import re
 import struct
+import sys
 import threading
 import time
 from pathlib import Path
@@ -94,26 +95,33 @@ def test_no_unsafe_and_no_numpy_crate() -> None:
 
 
 def test_gil_is_released_around_pure_math() -> None:
-    """A second Python thread counts while the first thread runs only pyo3 calls."""
+    """A second Python thread counts while the first thread runs only pyo3 calls.
+
+    The long switch interval stops the interpreter from taking the GIL away from a thread, so
+    the second thread counts only when a pyo3 call releases the GIL.
+    """
     module = native()
-    calls = 20000
     counter = [0]
     done = threading.Event()
 
     def count() -> None:
         while not done.is_set():
             counter[0] += 1
+            time.sleep(0.0001)
 
+    interval = sys.getswitchinterval()
+    sys.setswitchinterval(1000)
     worker = threading.Thread(target=count)
-    worker.start()
     try:
-        start = time.monotonic()
-        for _ in range(calls):
+        worker.start()
+        before = counter[0]
+        deadline = time.monotonic() + 30
+        while counter[0] == before and time.monotonic() < deadline:
             module.pitch_angle(1.0, 2.0)
-        assert time.monotonic() - start < 30
-        seen = counter[0]
+        seen = counter[0] - before
     finally:
         done.set()
+        sys.setswitchinterval(interval)
         worker.join(timeout=10)
     assert seen > 0
 

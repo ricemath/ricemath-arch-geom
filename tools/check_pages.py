@@ -14,7 +14,7 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[R (under construction)]({BASE}docs/pages/under-construction.md#r)",
     f"[Perl]({BASE}docs/perl.md)",
     f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)",
-    f"[Ada (under construction)]({BASE}docs/pages/under-construction.md#ada)",
+    f"[Ada]({BASE}docs/ada.md)",
     f"[Kotlin (under construction)]({BASE}docs/pages/under-construction.md#kotlin)",
     f"[Fortran (under construction)]({BASE}docs/pages/under-construction.md#fortran)",
     f"[MATLAB and Octave]({BASE}docs/matlab.md)",

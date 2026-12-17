@@ -1,6 +1,6 @@
 # ricemath-arch-geom
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
 
 This library is a set of calculations for computer programs that work with building shapes.
 It works out lengths, areas and volumes from numbers that you give.
@@ -11,13 +11,15 @@ You choose the units and the limits for each check.
 
 - Works with `f32` and `f64`.
 - `no_std`: the `std` feature is optional.
-- No allocation and no unsafe code.
+- No allocation. The default build forbids unsafe code.
 - One dependency (`libm`), so results have the same bits on every platform.
 - No fixed unit: give all lengths in one unit.
 
 A check compares with the limits that you give. Check every result that a design depends on.
 
 Perl users: run `cpanm Math::RiceMath::ArchGeom`. See [docs/perl.md](docs/perl.md).
+
+Ada users: run `alr with ricemath_arch_geom`. See [docs/ada.md](docs/ada.md).
 
 ## Install
 
@@ -35,7 +37,7 @@ ricemath-arch-geom = "0.1"
 ```
 
 - Supported Rust versions: 1.85 and newer.
-- Supported platforms: every platform that Rust supports. The crate has no code that depends on a platform.
+- Supported platforms: every platform that Rust supports. The scalar path is portable.
 - For `no_std`, turn off the default feature `std`:
   `ricemath-arch-geom = { version = "0.1", default-features = false }`.
 - The import name is `ricemath_arch_geom`. Import a function like this:
@@ -43,6 +45,22 @@ ricemath-arch-geom = "0.1"
 ```rust,ignore
 use ricemath_arch_geom::pitch_angle;
 ```
+
+## SIMD batch volumes
+
+The optional `simd` feature is off by default. Enable it in `Cargo.toml`:
+
+```toml
+ricemath-arch-geom = { version = "0.1", features = ["simd"] }
+```
+
+It selects AVX2 on x86-64 with `std` when the processor supports it.
+It selects NEON on AArch64. Other targets use the scalar kernel.
+The five volume batch functions process input slices and write a result for each element.
+Each result has the same bits as the scalar function, including when SIMD is on.
+The SIMD kernels use unsafe intrinsics inside the library.
+See [docs/benchmarks.md](docs/benchmarks.md) for measured times and the repeat command.
+A batch call can be slower than a scalar loop.
 
 ## Quick start
 
@@ -106,32 +124,30 @@ Guides with more detail:
 - [Sun shadow angles, overhang shading and fin shading](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/sun-shadow-angles-overhang-and-fin-shading.md)
 - [Circular arc radius from chord and rise, arc length and segment area](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/circular-arc-radius-from-chord-and-rise.md)
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`pitch_angle`](#pitch_angle) | roof slope angle (rad) | rise (L), run (L) | `atan2(rise, run)`; rise >= 0, run > 0 |
-| [`pitch_from_angle`](#pitch_from_angle) | pitch (ratio) | angle (rad) | `tan(angle)`; angle in [0, pi/2) |
-| [`slope_factor`](#slope_factor) | slope factor (ratio) | pitch (ratio) | `sqrt(1 + p^2)`; pitch >= 0 |
-| [`rafter_length`](#rafter_length) | common rafter length (L) | run (L), pitch (ratio) | overhang and ridge board are not included |
-| [`stair_layout`](#stair_layout) | `StairLayout`: risers, treads (counts), riser, total run, nosing line, 2R + T (L), angle (rad) | total rise, largest riser, tread (L) | straight flight with equal risers; at most 2^24 risers |
-| [`stair_check`](#stair_check) | `StairCheck`: riser, tread and 2R + T flags | riser, tread (L), `StairLimits` (L) | inclusive limits that you give |
-| [`ramp_layout`](#ramp_layout) | `RampLayout`: runs (count), run rise, run length, slope length, total length (L), angle (rad) | total rise (L), largest slope (ratio), largest run rise (L), landing (L) | equal runs, level landings between runs; at most 2^24 runs |
-| [`ramp_check`](#ramp_check) | `RampCheck`: slope and rise flags | rise, run (L), largest slope (ratio), largest run rise (L) | a limit met exactly passes |
-| [`polygon_props`](#polygon_props) | `PolygonProps`: area, signed area (L^2), perimeter, centroid x and y (L) | vertices `[x, y]` (L) | shoelace formula; simple polygon, either direction |
-| [`polygon_volume_under_plane`](#polygon_volume_under_plane) | volume (L^3) | vertices (L), `z0` (L), `gx`, `gy` (ratio) | plane `z = z0 + gx x + gy y`; negative where the plane is below 0 |
-| [`prismoidal_volume`](#prismoidal_volume) | volume (L^3) | end, mid and end areas (L^2), length (L) | prismoidal formula |
-| [`average_end_area_volume`](#average_end_area_volume) | volume (L^3) | two end areas (L^2), length (L) | average end area method for earthwork |
-| [`frustum_volume`](#frustum_volume) | volume (L^3) | two parallel areas (L^2), height (L) | pyramid frustum; one area 0 gives a pyramid |
-| [`cone_frustum_volume`](#cone_frustum_volume) | volume (L^3) | two radii (L), height (L) | truncated cone; one radius 0 gives a cone |
-| [`spherical_cap_volume`](#spherical_cap_volume) | volume (L^3) | sphere radius (L), cap height (L) | height in [0, 2 radius] |
-| [`hip_valley`](#hip_valley) | `HipValley`: plan length, true length (L), pitch (ratio), plan angle, dihedral (rad) | rise (L), two pitches (ratio) | two roof planes over a square corner; dihedral is the angle between the plane normals |
-| [`roof_surface_area`](#roof_surface_area) | sloped roof area (L^2) | plan area (L^2), pitch (ratio) | plan area times the slope factor |
-| [`gable_end_area`](#gable_end_area) | gable triangle area (L^2) | span (L), pitch (ratio) | symmetric roof |
-| [`shadow_angles`](#shadow_angles) | `ShadowAngles`: horizontal and vertical shadow angle (rad), facing flag | sun altitude, sun azimuth, wall azimuth (rad) | you supply the sun position; the wall azimuth is of the outward normal |
-| [`overhang_shade`](#overhang_shade) | shaded fraction of window height (0 to 1) | projection, gap, height (L), vertical shadow angle (rad) | infinitely long overhang |
-| [`overhang_projection`](#overhang_projection) | overhang projection (L) | gap, height (L), vertical shadow angle (rad), fraction (0 to 1) | projection for a wanted shaded fraction |
-| [`fin_shade`](#fin_shade) | shaded fraction of window width (0 to 1) | projection, gap, width (L), horizontal shadow angle (rad) | infinitely tall fin on the sun side |
-| [`arc_from_chord_rise`](#arc_from_chord_rise) | `ArcSegment`: radius, chord, rise, arc length (L), central angle (rad), segment area (L^2) | chord, rise (L) | minor and major arcs |
-| [`arc_from_radius_angle`](#arc_from_radius_angle) | `ArcSegment`: the same six fields | radius (L), central angle (rad) | angle in (0, 2 pi) |
+- [`pitch_angle`](#pitch_angle): returns roof slope angle (rad); inputs rise (L), run (L). `atan2(rise, run)`; rise >= 0, run > 0.
+- [`pitch_from_angle`](#pitch_from_angle): returns pitch (ratio); inputs angle (rad). `tan(angle)`; angle in [0, pi/2).
+- [`slope_factor`](#slope_factor): returns slope factor (ratio); inputs pitch (ratio). `sqrt(1 + p^2)`; pitch >= 0.
+- [`rafter_length`](#rafter_length): returns common rafter length (L); inputs run (L), pitch (ratio). Overhang and ridge board are not included.
+- [`stair_layout`](#stair_layout): returns `StairLayout`: risers, treads (counts), riser, total run, nosing line, 2R + T (L), angle (rad); inputs total rise, largest riser, tread (L). Straight flight with equal risers; at most 2^24 risers.
+- [`stair_check`](#stair_check): returns `StairCheck`: riser, tread and 2R + T flags; inputs riser, tread (L), `StairLimits` (L). Inclusive limits that you give.
+- [`ramp_layout`](#ramp_layout): returns `RampLayout`: runs (count), run rise, run length, slope length, total length (L), angle (rad); inputs total rise (L), largest slope (ratio), largest run rise (L), landing (L). Equal runs, level landings between runs; at most 2^24 runs.
+- [`ramp_check`](#ramp_check): returns `RampCheck`: slope and rise flags; inputs rise, run (L), largest slope (ratio), largest run rise (L). A limit met exactly passes.
+- [`polygon_props`](#polygon_props): returns `PolygonProps`: area, signed area (L^2), perimeter, centroid x and y (L); inputs vertices `[x, y]` (L). Shoelace formula; simple polygon, either direction.
+- [`polygon_volume_under_plane`](#polygon_volume_under_plane): returns volume (L^3); inputs vertices (L), `z0` (L), `gx`, `gy` (ratio). Plane `z = z0 + gx x + gy y`; negative where the plane is below 0.
+- [`prismoidal_volume`](#prismoidal_volume): returns volume (L^3); inputs end, mid and end areas (L^2), length (L). Prismoidal formula.
+- [`average_end_area_volume`](#average_end_area_volume): returns volume (L^3); inputs two end areas (L^2), length (L). Average end area method for earthwork.
+- [`frustum_volume`](#frustum_volume): returns volume (L^3); inputs two parallel areas (L^2), height (L). Pyramid frustum; one area 0 gives a pyramid.
+- [`cone_frustum_volume`](#cone_frustum_volume): returns volume (L^3); inputs two radii (L), height (L). Truncated cone; one radius 0 gives a cone.
+- [`spherical_cap_volume`](#spherical_cap_volume): returns volume (L^3); inputs sphere radius (L), cap height (L). Height in [0, 2 radius].
+- [`hip_valley`](#hip_valley): returns `HipValley`: plan length, true length (L), pitch (ratio), plan angle, dihedral (rad); inputs rise (L), two pitches (ratio). Two roof planes over a square corner; dihedral is the angle between the plane normals.
+- [`roof_surface_area`](#roof_surface_area): returns sloped roof area (L^2); inputs plan area (L^2), pitch (ratio). Plan area times the slope factor.
+- [`gable_end_area`](#gable_end_area): returns gable triangle area (L^2); inputs span (L), pitch (ratio). Symmetric roof.
+- [`shadow_angles`](#shadow_angles): returns `ShadowAngles`: horizontal and vertical shadow angle (rad), facing flag; inputs sun altitude, sun azimuth, wall azimuth (rad). You supply the sun position; the wall azimuth is of the outward normal.
+- [`overhang_shade`](#overhang_shade): returns shaded fraction of window height (0 to 1); inputs projection, gap, height (L), vertical shadow angle (rad). Infinitely long overhang.
+- [`overhang_projection`](#overhang_projection): returns overhang projection (L); inputs gap, height (L), vertical shadow angle (rad), fraction (0 to 1). Projection for a wanted shaded fraction.
+- [`fin_shade`](#fin_shade): returns shaded fraction of window width (0 to 1); inputs projection, gap, width (L), horizontal shadow angle (rad). Infinitely tall fin on the sun side.
+- [`arc_from_chord_rise`](#arc_from_chord_rise): returns `ArcSegment`: radius, chord, rise, arc length (L), central angle (rad), segment area (L^2); inputs chord, rise (L). Minor and major arcs.
+- [`arc_from_radius_angle`](#arc_from_radius_angle): returns `ArcSegment`: the same six fields; inputs radius (L), central angle (rad). Angle in (0, 2 pi).
 
 These functions are in modules, not at the crate root:
 
@@ -189,10 +205,8 @@ pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rise` | `f32` or `f64` | L | height gained | nonnegative |
-| `run` | `f32` or `f64` | L | horizontal reach | positive |
+- `rise` (`f32` or `f64`, unit L): height gained. Limits: nonnegative.
+- `run` (`f32` or `f64`, unit L): horizontal reach. Limits: positive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Slope angle in radians.
 
@@ -230,9 +244,7 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `angle` | `f32` or `f64` | radians | slope above horizontal | at least 0 and less than pi/2 |
+- `angle` (`f32` or `f64`, unit radians): slope above horizontal. Limits: at least 0 and less than pi/2.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Pitch as a ratio with no unit.
 
@@ -270,9 +282,7 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `pitch` | `f32` or `f64` | ratio, no unit | rise per unit run | nonnegative |
+- `pitch` (`f32` or `f64`, unit ratio, no unit): rise per unit run. Limits: nonnegative.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Length multiplier with no unit.
 
@@ -310,10 +320,8 @@ pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `run` | `f32` or `f64` | L | horizontal reach | positive |
-| `pitch` | `f32` or `f64` | ratio, no unit | roof steepness | nonnegative |
+- `run` (`f32` or `f64`, unit L): horizontal reach. Limits: positive.
+- `pitch` (`f32` or `f64`, unit ratio, no unit): roof steepness. Limits: nonnegative.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Length along the rafter (L).
 
@@ -346,16 +354,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn stair_layout<T: Float>(total_rise: T, max_riser: T, tread: T) -> Result<StairLayout<T>, Error>
+pub fn stair_layout<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    tread: T,
+) -> Result<StairLayout<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `total_rise` | `f32` or `f64` | L | floor-to-floor height | positive |
-| `max_riser` | `f32` or `f64` | L | your largest permitted step height | positive |
-| `tread` | `f32` or `f64` | L | depth of each tread | positive |
+- `total_rise` (`f32` or `f64`, unit L): floor-to-floor height. Limits: positive.
+- `max_riser` (`f32` or `f64`, unit L): your largest permitted step height. Limits: positive.
+- `tread` (`f32` or `f64`, unit L): depth of each tread. Limits: positive.
 
 - **Result:** `Result<StairLayout<T>, Error>` (T is `f32` or `f64`). `StairLayout`: riser and tread counts; riser height, total horizontal run, nosing-line length and step sum (L); stair angle (radians). There is one fewer tread than risers. The upper floor is the last step.
 
@@ -400,16 +410,18 @@ StairLayout { risers: 16, riser: 175.0, treads: 15, total_run: 4200.0, angle: 0.
 - **Call:**
 
 ```rust,ignore
-pub fn stair_check<T: Float>(riser: T, tread: T, limits: &StairLimits<T>) -> Result<StairCheck, Error>
+pub fn stair_check<T: Float>(
+    riser: T,
+    tread: T,
+    limits: &StairLimits<T>,
+) -> Result<StairCheck, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `riser` | `f32` or `f64` | L | step height | positive |
-| `tread` | `f32` or `f64` | L | step depth | positive |
-| `limits` | `&StairLimits<f64>` | `StairLimits` | your `riser_min` | `riser_max`, `tread_min`, `tread_max`, `step_sum_min` and `step_sum_max` (L), all nonnegative with each minimum at most its maximum |
+- `riser` (`f32` or `f64`, unit L): step height. Limits: positive.
+- `tread` (`f32` or `f64`, unit L): step depth. Limits: positive.
+- `limits` (`&StairLimits<f64>`, unit `StairLimits`): your `riser_min`. Limits: `riser_max`, `tread_min`, `tread_max`, `step_sum_min` and `step_sum_max` (L), all nonnegative with each minimum at most its maximum.
 
 - **Result:** `Result<StairCheck, Error>` (T is `f32` or `f64`). `StairCheck` with `riser_ok`, `tread_ok` and `step_sum_ok` flags. A value on a limit passes.
 
@@ -474,9 +486,7 @@ pub fn all_ok(&self) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | `StairCheck` | the three flags to combine; no unit or numeric range | no limit stated |
+- `self` (`Self`, unit `StairCheck`): the three flags to combine; no unit or numeric range. Limits: no limit stated.
 
 - **Result:** `bool`. True if all three flags are true; otherwise false.
 
@@ -514,19 +524,22 @@ true
 - **Call:**
 
 ```rust,ignore
-pub fn spiral_stair_layout<T: Float>(total_rise: T, max_riser: T, turn: T, walkline_radius: T) -> Result<SpiralStairLayout<T>, Error>
+pub fn spiral_stair_layout<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    turn: T,
+    walkline_radius: T,
+) -> Result<SpiralStairLayout<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::stair`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `total_rise` | `f32` or `f64` | L | total height | positive |
-| `max_riser` | `f32` or `f64` | L | largest step height | positive |
-| `turn` | `f32` or `f64` | radians | total rotation | positive with no upper bound |
-| `walkline_radius` | `f32` or `f64` | L | distance from the centre to the walking path | positive |
+- `total_rise` (`f32` or `f64`, unit L): total height. Limits: positive.
+- `max_riser` (`f32` or `f64`, unit L): largest step height. Limits: positive.
+- `turn` (`f32` or `f64`, unit radians): total rotation. Limits: positive with no upper bound.
+- `walkline_radius` (`f32` or `f64`, unit L): distance from the centre to the walking path. Limits: positive.
 
 - **Result:** `Result<SpiralStairLayout<T>, Error>` (T is `f32` or `f64`). `SpiralStairLayout`: riser and tread counts; riser height (L); tread angle (radians); tread length along the walkline (L); walkline slope angle (radians); height gained per full turn (L).
 
@@ -552,7 +565,12 @@ Fields of `SpiralStairLayout`:
 ```rust
 use ricemath_arch_geom::stair::spiral_stair_layout;
 
-let spiral = spiral_stair_layout(3000.0_f64, 200.0, core::f64::consts::TAU, 600.0).unwrap();
+let spiral = spiral_stair_layout(
+    3000.0_f64,
+    200.0,
+    core::f64::consts::TAU,
+    600.0,
+).unwrap();
 println!("{spiral:?}");
 ```
 
@@ -571,17 +589,20 @@ SpiralStairLayout { risers: 15, riser: 200.0, treads: 14, tread_angle: 0.4487989
 - **Call:**
 
 ```rust,ignore
-pub fn ramp_layout<T: Float>(total_rise: T, max_slope: T, max_run_rise: T, landing: T) -> Result<RampLayout<T>, Error>
+pub fn ramp_layout<T: Float>(
+    total_rise: T,
+    max_slope: T,
+    max_run_rise: T,
+    landing: T,
+) -> Result<RampLayout<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `total_rise` | `f32` or `f64` | L | total height | positive |
-| `max_slope` | `f32` or `f64` | ratio, no unit | your largest slope | positive |
-| `max_run_rise` | `f32` or `f64` | L | your largest height gain per run | positive |
-| `landing` | `f32` or `f64` | L | length of each intermediate landing | nonnegative |
+- `total_rise` (`f32` or `f64`, unit L): total height. Limits: positive.
+- `max_slope` (`f32` or `f64`, unit ratio, no unit): your largest slope. Limits: positive.
+- `max_run_rise` (`f32` or `f64`, unit L): your largest height gain per run. Limits: positive.
+- `landing` (`f32` or `f64`, unit L): length of each intermediate landing. Limits: nonnegative.
 
 - **Result:** `Result<RampLayout<T>, Error>` (T is `f32` or `f64`). `RampLayout`: run count; rise, horizontal length and sloping length per run (L); total horizontal length including intermediate landings (L); slope angle (radians). End landings are not included.
 
@@ -625,17 +646,20 @@ RampLayout { runs: 2, run_rise: 0.75, run_length: 9.375, slope_length: 9.4049521
 - **Call:**
 
 ```rust,ignore
-pub fn ramp_check<T: Float>(rise: T, run: T, max_slope: T, max_run_rise: T) -> Result<RampCheck, Error>
+pub fn ramp_check<T: Float>(
+    rise: T,
+    run: T,
+    max_slope: T,
+    max_run_rise: T,
+) -> Result<RampCheck, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rise` | `f32` or `f64` | L | run height gain | positive |
-| `run` | `f32` or `f64` | L | horizontal distance | positive |
-| `max_slope` | `f32` or `f64` | ratio, no unit | your largest slope | positive |
-| `max_run_rise` | `f32` or `f64` | L | your largest run height gain | positive |
+- `rise` (`f32` or `f64`, unit L): run height gain. Limits: positive.
+- `run` (`f32` or `f64`, unit L): horizontal distance. Limits: positive.
+- `max_slope` (`f32` or `f64`, unit ratio, no unit): your largest slope. Limits: positive.
+- `max_run_rise` (`f32` or `f64`, unit L): your largest run height gain. Limits: positive.
 
 - **Result:** `Result<RampCheck, Error>` (T is `f32` or `f64`). `RampCheck` with `slope_ok` and `rise_ok` flags. A value on a limit passes.
 
@@ -680,9 +704,7 @@ pub fn all_ok(&self) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | `RampCheck` | the two flags to combine; no unit or numeric range | no limit stated |
+- `self` (`Self`, unit `RampCheck`): the two flags to combine; no unit or numeric range. Limits: no limit stated.
 
 - **Result:** `bool`. True if both flags are true; otherwise false.
 
@@ -712,19 +734,22 @@ true
 - **Call:**
 
 ```rust,ignore
-pub fn curved_ramp_slopes<T: Float>(rise: T, turn: T, centre_radius: T, width: T) -> Result<CurvedRampSlopes<T>, Error>
+pub fn curved_ramp_slopes<T: Float>(
+    rise: T,
+    turn: T,
+    centre_radius: T,
+    width: T,
+) -> Result<CurvedRampSlopes<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::ramp`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rise` | `f32` or `f64` | L | height gain | positive |
-| `turn` | `f32` or `f64` | radians | rotation along the ramp | positive with no upper bound |
-| `centre_radius` | `f32` or `f64` | L | radius of the centre path | positive |
-| `width` | `f32` or `f64` | L | ramp width | positive and less than twice the centre radius |
+- `rise` (`f32` or `f64`, unit L): height gain. Limits: positive.
+- `turn` (`f32` or `f64`, unit radians): rotation along the ramp. Limits: positive with no upper bound.
+- `centre_radius` (`f32` or `f64`, unit L): radius of the centre path. Limits: positive.
+- `width` (`f32` or `f64`, unit L): ramp width. Limits: positive and less than twice the centre radius.
 
 - **Result:** `Result<CurvedRampSlopes<T>, Error>` (T is `f32` or `f64`). `CurvedRampSlopes`: `inner`, `centre` and `outer` slopes (ratios, no unit), and sloping `centre_length` (L).
 
@@ -747,7 +772,12 @@ Fields of `CurvedRampSlopes`:
 ```rust
 use ricemath_arch_geom::ramp::curved_ramp_slopes;
 
-let slopes = curved_ramp_slopes(0.9_f64, core::f64::consts::PI, 4.0, 1.5).unwrap();
+let slopes = curved_ramp_slopes(
+    0.9_f64,
+    core::f64::consts::PI,
+    4.0,
+    1.5,
+).unwrap();
 println!("{slopes:?}");
 ```
 
@@ -766,17 +796,18 @@ CurvedRampSlopes { inner: 0.08814735309704973, centre: 0.0716197243913529, outer
 - **Call:**
 
 ```rust,ignore
-pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error>
+pub fn resultant_slope<T: Float>(
+    running: T,
+    cross: T,
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::ramp`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `running` | `f32` or `f64` | ratio, no unit | slope along the path | no limit stated |
-| `cross` | `f32` or `f64` | ratio, no unit | slope across it; both finite | with either sign allowed |
+- `running` (`f32` or `f64`, unit ratio, no unit): slope along the path. Limits: no limit stated.
+- `cross` (`f32` or `f64`, unit ratio, no unit): slope across it; both finite. Limits: with either sign allowed.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Nonnegative combined slope (ratio, no unit).
 
@@ -809,14 +840,14 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error>
+pub fn polygon_props<T: Float>(
+    vertices: &[[T; 2]],
+) -> Result<PolygonProps<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vertices` | `&[[f64; 2]]` | pairs of x and y coordinates, L | at least three finite points in boundary order | with nonzero area. Either direction is allowed. Edges must not cross; the function does not check crossings |
+- `vertices` (`&[[f64; 2]]`, unit pairs of x and y coordinates, L): at least three finite points in boundary order. Limits: with nonzero area. Either direction is allowed. Edges must not cross; the function does not check crossings.
 
 - **Result:** `Result<PolygonProps<T>, Error>` (T is `f32` or `f64`). `PolygonProps`: positive `area` and `signed_area` (L²), `perimeter` (L), and centroid coordinates `cx`, `cy` (L). Counterclockwise order gives positive signed area.
 
@@ -860,16 +891,19 @@ PolygonProps { area: 12.0, signed_area: 12.0, perimeter: 14.0, cx: 2.0, cy: 1.5 
 - **Call:**
 
 ```rust,ignore
-pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, gy: T) -> Result<T, Error>
+pub fn polygon_volume_under_plane<T: Float>(
+    vertices: &[[T; 2]],
+    z0: T,
+    gx: T,
+    gy: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vertices` | `&[[f64; 2]]` | coordinate pairs, L | the same range as `polygon_props` | no limit stated |
-| `z0` | `f32` or `f64` | L | surface height at the coordinate origin | no limit stated |
-| `gx`, `gy` | `f32` or `f64` | ratios, no unit | height changes per unit x and y distance; these three values must be finite and may have either sign | no limit stated |
+- `vertices` (`&[[f64; 2]]`, unit coordinate pairs, L): the same range as `polygon_props`. Limits: no limit stated.
+- `z0` (`f32` or `f64`, unit L): surface height at the coordinate origin. Limits: no limit stated.
+- `gx`, `gy` (`f32` or `f64`, unit ratios, no unit): height changes per unit x and y distance; these three values must be finite and may have either sign. Limits: no limit stated.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Signed volume (L³).
 
@@ -884,7 +918,12 @@ pub fn polygon_volume_under_plane<T: Float>(vertices: &[[T; 2]], z0: T, gx: T, g
 use ricemath_arch_geom::polygon_volume_under_plane;
 
 let corners = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
-let volume = polygon_volume_under_plane(&corners, 1.0, 0.1, 0.0).unwrap();
+let volume = polygon_volume_under_plane(
+    &corners,
+    1.0,
+    0.1,
+    0.0,
+).unwrap();
 println!("{volume}");
 ```
 
@@ -903,17 +942,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn polygon_with_holes_props<T: Float>(outer: &[[T; 2]], holes: &[&[[T; 2]]]) -> Result<PolygonProps<T>, Error>
+pub fn polygon_with_holes_props<T: Float>(
+    outer: &[[T; 2]],
+    holes: &[&[[T; 2]]],
+) -> Result<PolygonProps<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::polygon`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `outer` | `&[[f64; 2]]` | coordinate pairs, L | the outer boundary | no limit stated |
-| `holes` | `&[&[[f64; 2]]]` | list of boundaries, coordinate pairs, L | possibly empty. Each boundary needs at least three finite points and nonzero area | in either direction. The remaining area must be positive. Supply holes inside the outer boundary with no overlap or crossing; containment and intersections are not checked |
+- `outer` (`&[[f64; 2]]`, unit coordinate pairs, L): the outer boundary. Limits: no limit stated.
+- `holes` (`&[&[[f64; 2]]]`, unit list of boundaries, coordinate pairs, L): possibly empty. Each boundary needs at least three finite points and nonzero area. Limits: in either direction. The remaining area must be positive. Supply holes inside the outer boundary with no overlap or crossing; containment and intersections are not checked.
 
 - **Result:** `Result<PolygonProps<T>, Error>` (T is `f32` or `f64`). `PolygonProps`: net area and signed area (L²), total boundary perimeter (L), and net centroid coordinates (L). Signed area follows the outer boundary direction.
 
@@ -948,19 +988,23 @@ PolygonProps { area: 96.0, signed_area: 96.0, perimeter: 48.0, cx: 5.0, cy: 5.0 
 - **Call:**
 
 ```rust,ignore
-pub fn grid_volume<T: Float>(heights: &[T], columns: usize, dx: T, dy: T, datum: T) -> Result<T, Error>
+pub fn grid_volume<T: Float>(
+    heights: &[T],
+    columns: usize,
+    dx: T,
+    dy: T,
+    datum: T,
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::volume`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `heights` | `&[f64]` | L | finite grid heights listed row by row | no limit stated |
-| `columns` | `usize` | count | at least 2 | with an exact number of complete rows and at least 2 rows |
-| `dx`, `dy` | `f32` or `f64` | L | positive column and row spacing | no limit stated |
-| `datum` | `f32` or `f64` | L | finite reference height of either sign | no limit stated |
+- `heights` (`&[f64]`, unit L): finite grid heights listed row by row. Limits: no limit stated.
+- `columns` (`usize`, unit count): at least 2. Limits: with an exact number of complete rows and at least 2 rows.
+- `dx`, `dy` (`f32` or `f64`, unit L): positive column and row spacing. Limits: no limit stated.
+- `datum` (`f32` or `f64`, unit L): finite reference height of either sign. Limits: no limit stated.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Signed volume (L³).
 
@@ -994,17 +1038,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn truncated_prism_volume<T: Float>(vertices: &[[T; 2]; 3], heights: [T; 3]) -> Result<T, Error>
+pub fn truncated_prism_volume<T: Float>(
+    vertices: &[[T; 2]; 3],
+    heights: [T; 3],
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::volume`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vertices` | `&[[f64; 2]; 3]` | exactly three x and y pairs, L | finite points forming a nonzero-area triangle | no limit stated |
-| `heights` | `[f64; 3]` | exactly three values, L | finite heights at the corresponding corners | with either sign allowed |
+- `vertices` (`&[[f64; 2]; 3]`, unit exactly three x and y pairs, L): finite points forming a nonzero-area triangle. Limits: no limit stated.
+- `heights` (`[f64; 3]`, unit exactly three values, L): finite heights at the corresponding corners. Limits: with either sign allowed.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Signed volume (L³).
 
@@ -1019,7 +1064,10 @@ This function is in the module `ricemath_arch_geom::volume`.
 use ricemath_arch_geom::volume::truncated_prism_volume;
 
 let triangle = [[0.0_f64, 0.0], [6.0, 0.0], [0.0, 4.0]];
-let volume = truncated_prism_volume(&triangle, [1.0, 2.0, 3.0]).unwrap();
+let volume = truncated_prism_volume(
+    &triangle,
+    [1.0, 2.0, 3.0],
+).unwrap();
 println!("{volume}");
 ```
 
@@ -1038,15 +1086,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error>
+pub fn prismoidal_volume<T: Float>(
+    a1: T,
+    am: T,
+    a2: T,
+    length: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a1`, `am`, `a2` | `f32` or `f64` | L² | first-end | middle and second-end cross-section areas, nonnegative |
-| `length` | `f32` or `f64` | L | distance between ends | positive |
+- `a1`, `am`, `a2` (`f32` or `f64`, unit L²): first-end. Limits: middle and second-end cross-section areas, nonnegative.
+- `length` (`f32` or `f64`, unit L): distance between ends. Limits: positive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Volume (L³), exact for a prismoid.
 
@@ -1079,15 +1130,17 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error>
+pub fn average_end_area_volume<T: Float>(
+    a1: T,
+    a2: T,
+    length: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a1`, `a2` | `f32` or `f64` | L² | end cross-section areas | nonnegative |
-| `length` | `f32` or `f64` | L | distance between ends | positive |
+- `a1`, `a2` (`f32` or `f64`, unit L²): end cross-section areas. Limits: nonnegative.
+- `length` (`f32` or `f64`, unit L): distance between ends. Limits: positive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Volume (L³), exact when cross-section area changes at a constant rate along the length.
 
@@ -1120,15 +1173,17 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error>
+pub fn frustum_volume<T: Float>(
+    a1: T,
+    a2: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `a1`, `a2` | `f32` or `f64` | L² | areas of the similar parallel ends | nonnegative |
-| `height` | `f32` or `f64` | L | perpendicular distance between ends | positive |
+- `a1`, `a2` (`f32` or `f64`, unit L²): areas of the similar parallel ends. Limits: nonnegative.
+- `height` (`f32` or `f64`, unit L): perpendicular distance between ends. Limits: positive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Volume (L³).
 
@@ -1161,15 +1216,17 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error>
+pub fn cone_frustum_volume<T: Float>(
+    r1: T,
+    r2: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r1`, `r2` | `f32` or `f64` | L | end radii | nonnegative |
-| `height` | `f32` or `f64` | L | perpendicular distance between ends | positive |
+- `r1`, `r2` (`f32` or `f64`, unit L): end radii. Limits: nonnegative.
+- `height` (`f32` or `f64`, unit L): perpendicular distance between ends. Limits: positive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Volume (L³).
 
@@ -1202,15 +1259,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error>
+pub fn spherical_cap_volume<T: Float>(
+    radius: T,
+    height: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `radius` | `f32` or `f64` | L | sphere radius | positive |
-| `height` | `f32` or `f64` | L | distance from the cut plane to the cap top | from 0 through twice the radius, inclusive |
+- `radius` (`f32` or `f64`, unit L): sphere radius. Limits: positive.
+- `height` (`f32` or `f64`, unit L): distance from the cut plane to the cap top. Limits: from 0 through twice the radius, inclusive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Volume (L³); zero height gives zero volume.
 
@@ -1243,15 +1301,17 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error>
+pub fn hip_valley<T: Float>(
+    rise: T,
+    pitch_a: T,
+    pitch_b: T,
+) -> Result<HipValley<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rise` | `f32` or `f64` | L | height of the join | positive |
-| `pitch_a`, `pitch_b` | `f32` or `f64` | ratios, no unit | the two roof pitches | positive |
+- `rise` (`f32` or `f64`, unit L): height of the join. Limits: positive.
+- `pitch_a`, `pitch_b` (`f32` or `f64`, unit ratios, no unit): the two roof pitches. Limits: positive.
 
 - **Result:** `Result<HipValley<T>, Error>` (T is `f32` or `f64`). `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
 
@@ -1294,18 +1354,21 @@ HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932
 - **Call:**
 
 ```rust,ignore
-pub fn hip_valley_at_corner<T: Float>(rise: T, pitch_a: T, pitch_b: T, corner: T) -> Result<HipValley<T>, Error>
+pub fn hip_valley_at_corner<T: Float>(
+    rise: T,
+    pitch_a: T,
+    pitch_b: T,
+    corner: T,
+) -> Result<HipValley<T>, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::roof`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rise` | `f32` or `f64` | L | height of the join | positive |
-| `pitch_a`, `pitch_b` | `f32` or `f64` | ratios, no unit | roof pitches | positive |
-| `corner` | `f32` or `f64` | radians | interior plan corner angle | greater than 0 and less than pi |
+- `rise` (`f32` or `f64`, unit L): height of the join. Limits: positive.
+- `pitch_a`, `pitch_b` (`f32` or `f64`, unit ratios, no unit): roof pitches. Limits: positive.
+- `corner` (`f32` or `f64`, unit radians): interior plan corner angle. Limits: greater than 0 and less than pi.
 
 - **Result:** `Result<HipValley<T>, Error>` (T is `f32` or `f64`). `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
 
@@ -1319,7 +1382,12 @@ This function is in the module `ricemath_arch_geom::roof`.
 ```rust
 use ricemath_arch_geom::roof::hip_valley_at_corner;
 
-let hip = hip_valley_at_corner(6.0_f64, 0.5, 0.5, core::f64::consts::FRAC_PI_2).unwrap();
+let hip = hip_valley_at_corner(
+    6.0_f64,
+    0.5,
+    0.5,
+    core::f64::consts::FRAC_PI_2,
+).unwrap();
 println!("{hip:?}");
 ```
 
@@ -1338,15 +1406,16 @@ HipValley { plan_length: 16.97056274847714, length: 18.0, pitch: 0.3535533905932
 - **Call:**
 
 ```rust,ignore
-pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error>
+pub fn roof_surface_area<T: Float>(
+    plan_area: T,
+    pitch: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `plan_area` | `f32` or `f64` | L² | area seen from above | positive |
-| `pitch` | `f32` or `f64` | ratio, no unit | roof steepness | nonnegative |
+- `plan_area` (`f32` or `f64`, unit L²): area seen from above. Limits: positive.
+- `pitch` (`f32` or `f64`, unit ratio, no unit): roof steepness. Limits: nonnegative.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Sloping surface area (L²).
 
@@ -1384,10 +1453,8 @@ pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `f32` or `f64` | L | full width between the roof supports | positive |
-| `pitch` | `f32` or `f64` | ratio, no unit | roof steepness | nonnegative |
+- `span` (`f32` or `f64`, unit L): full width between the roof supports. Limits: positive.
+- `pitch` (`f32` or `f64`, unit ratio, no unit): roof steepness. Limits: nonnegative.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Gable triangle area (L²).
 
@@ -1420,16 +1487,18 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn shadow_angles<T: Float>(altitude: T, azimuth: T, wall_azimuth: T) -> Result<ShadowAngles<T>, Error>
+pub fn shadow_angles<T: Float>(
+    altitude: T,
+    azimuth: T,
+    wall_azimuth: T,
+) -> Result<ShadowAngles<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `altitude` | `f32` or `f64` | radians | sun angle above the horizon | from -pi/2 through pi/2 |
-| `azimuth` | `f32` or `f64` | radians | sun direction | from -TAU through TAU |
-| `wall_azimuth` | `f32` or `f64` | radians | outward wall-normal direction in the same convention | from -TAU through TAU; all endpoints are included |
+- `altitude` (`f32` or `f64`, unit radians): sun angle above the horizon. Limits: from -pi/2 through pi/2.
+- `azimuth` (`f32` or `f64`, unit radians): sun direction. Limits: from -TAU through TAU.
+- `wall_azimuth` (`f32` or `f64`, unit radians): outward wall-normal direction in the same convention. Limits: from -TAU through TAU; all endpoints are included.
 
 - **Result:** `Result<ShadowAngles<T>, Error>` (T is `f32` or `f64`). `ShadowAngles`: horizontal angle in (-pi, pi] and vertical angle (radians), plus `facing`, true when the sun is above the horizon and in front of the wall. Check the flag before using shade functions.
 
@@ -1470,17 +1539,20 @@ ShadowAngles { horizontal: 0.3, vertical: 0.6214638863392152, facing: true }
 - **Call:**
 
 ```rust,ignore
-pub fn overhang_shade<T: Float>(projection: T, gap: T, height: T, vertical_angle: T) -> Result<T, Error>
+pub fn overhang_shade<T: Float>(
+    projection: T,
+    gap: T,
+    height: T,
+    vertical_angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `projection` | `f32` or `f64` | L | reach out from the wall | positive |
-| `gap` | `f32` or `f64` | L | vertical distance above the window | nonnegative |
-| `height` | `f32` or `f64` | L | window height | positive |
-| `vertical_angle` | `f32` or `f64` | radians | vertical shadow angle | at least 0 and less than pi/2 |
+- `projection` (`f32` or `f64`, unit L): reach out from the wall. Limits: positive.
+- `gap` (`f32` or `f64`, unit L): vertical distance above the window. Limits: nonnegative.
+- `height` (`f32` or `f64`, unit L): window height. Limits: positive.
+- `vertical_angle` (`f32` or `f64`, unit radians): vertical shadow angle. Limits: at least 0 and less than pi/2.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Shaded height fraction, from 0 through 1, with no unit.
 
@@ -1513,17 +1585,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn overhang_projection<T: Float>(gap: T, height: T, vertical_angle: T, fraction: T) -> Result<T, Error>
+pub fn overhang_projection<T: Float>(
+    gap: T,
+    height: T,
+    vertical_angle: T,
+    fraction: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `gap` | `f32` or `f64` | L | vertical distance above the window | nonnegative |
-| `height` | `f32` or `f64` | L | window height | positive |
-| `vertical_angle` | `f32` or `f64` | radians | vertical shadow angle | greater than 0 and less than pi/2 |
-| `fraction` | `f32` or `f64` | no unit | wanted shaded height fraction | from 0 through 1, inclusive |
+- `gap` (`f32` or `f64`, unit L): vertical distance above the window. Limits: nonnegative.
+- `height` (`f32` or `f64`, unit L): window height. Limits: positive.
+- `vertical_angle` (`f32` or `f64`, unit radians): vertical shadow angle. Limits: greater than 0 and less than pi/2.
+- `fraction` (`f32` or `f64`, unit no unit): wanted shaded height fraction. Limits: from 0 through 1, inclusive.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Required projection (L) for an overhang whose side ends do not affect shade.
 
@@ -1556,17 +1631,20 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn fin_shade<T: Float>(projection: T, gap: T, width: T, horizontal_angle: T) -> Result<T, Error>
+pub fn fin_shade<T: Float>(
+    projection: T,
+    gap: T,
+    width: T,
+    horizontal_angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `projection` | `f32` or `f64` | L | reach out from the wall | positive |
-| `gap` | `f32` or `f64` | L | horizontal distance beside the window | nonnegative |
-| `width` | `f32` or `f64` | L | window width | positive |
-| `horizontal_angle` | `f32` or `f64` | radians | horizontal shadow angle | greater than -pi/2 and less than pi/2 |
+- `projection` (`f32` or `f64`, unit L): reach out from the wall. Limits: positive.
+- `gap` (`f32` or `f64`, unit L): horizontal distance beside the window. Limits: nonnegative.
+- `width` (`f32` or `f64`, unit L): window width. Limits: positive.
+- `horizontal_angle` (`f32` or `f64`, unit radians): horizontal shadow angle. Limits: greater than -pi/2 and less than pi/2.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Shaded width fraction, from 0 through 1, with no unit.
 
@@ -1599,20 +1677,24 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn finite_overhang_shade<T: Float>(overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T) -> Result<T, Error>
+pub fn finite_overhang_shade<T: Float>(
+    overhang: &FiniteOverhang<T>,
+    width: T,
+    height: T,
+    vertical_angle: T,
+    horizontal_angle: T,
+) -> Result<T, Error>
 ```
 
 This function is in the module `ricemath_arch_geom::shade`.
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `overhang` | `&FiniteOverhang<f64>` | `FiniteOverhang` | : `projection` (L) | positive reach from the wall |
-| `gap` | see Call | L | nonnegative height above the window | no limit stated |
-| `left`, `right` | see Call | L | nonnegative extensions past the window edges. `width` | `height` (L), window sizes, positive |
-| `vertical_angle` | `f32` or `f64` | radians | at least 0 and less than pi/2 | no limit stated |
-| `horizontal_angle` | `f32` or `f64` | radians | greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left | no limit stated |
+- `overhang` (`&FiniteOverhang<f64>`, unit `FiniteOverhang`): : `projection` (L). Limits: positive reach from the wall.
+- `gap` (see Call, unit L): nonnegative height above the window. Limits: no limit stated.
+- `left`, `right` (see Call, unit L): nonnegative extensions past the window edges. `width`. Limits: `height` (L), window sizes, positive.
+- `vertical_angle` (`f32` or `f64`, unit radians): at least 0 and less than pi/2. Limits: no limit stated.
+- `horizontal_angle` (`f32` or `f64`, unit radians): greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left. Limits: no limit stated.
 
 - **Result:** `Result<T, Error>` (T is `f32` or `f64`). Shaded window area fraction, from 0 through 1, with no unit.
 
@@ -1641,7 +1723,13 @@ let overhang = FiniteOverhang {
     left: 0.2,
     right: 0.2,
 };
-let shaded = finite_overhang_shade(&overhang, 1.2, 1.5, 0.9, 0.3).unwrap();
+let shaded = finite_overhang_shade(
+    &overhang,
+    1.2,
+    1.5,
+    0.9,
+    0.3,
+).unwrap();
 println!("{shaded:.4}");
 ```
 
@@ -1660,15 +1748,16 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
+pub fn arc_from_chord_rise<T: Float>(
+    chord: T,
+    rise: T,
+) -> Result<ArcSegment<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `chord` | `f32` or `f64` | L | straight distance between arc ends | positive |
-| `rise` | `f32` or `f64` | L | greatest distance from chord to arc | positive. Rise may exceed half the chord for an arc larger than a semicircle |
+- `chord` (`f32` or `f64`, unit L): straight distance between arc ends. Limits: positive.
+- `rise` (`f32` or `f64`, unit L): greatest distance from chord to arc. Limits: positive. Rise may exceed half the chord for an arc larger than a semicircle.
 
 - **Result:** `Result<ArcSegment<T>, Error>` (T is `f32` or `f64`). `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
 
@@ -1712,15 +1801,16 @@ ArcSegment { radius: 5.0, angle: 1.8545904360032244, chord: 8.0, rise: 2.0, arc_
 - **Call:**
 
 ```rust,ignore
-pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
+pub fn arc_from_radius_angle<T: Float>(
+    radius: T,
+    angle: T,
+) -> Result<ArcSegment<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `radius` | `f32` or `f64` | L | circle radius | positive |
-| `angle` | `f32` or `f64` | radians | central angle | greater than 0 and less than TAU |
+- `radius` (`f32` or `f64`, unit L): circle radius. Limits: positive.
+- `angle` (`f32` or `f64`, unit radians): central angle. Limits: greater than 0 and less than TAU.
 
 - **Result:** `Result<ArcSegment<T>, Error>` (T is `f32` or `f64`). `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
 
@@ -1734,7 +1824,10 @@ pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment
 ```rust
 use ricemath_arch_geom::arc_from_radius_angle;
 
-let arc = arc_from_radius_angle(5.0_f64, core::f64::consts::FRAC_PI_2).unwrap();
+let arc = arc_from_radius_angle(
+    5.0_f64,
+    core::f64::consts::FRAC_PI_2,
+).unwrap();
 println!("{arc:?}");
 ```
 
@@ -1758,9 +1851,7 @@ pub fn from_f64(v: f64) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `f64` | same unit as the result | any f64 value | including infinity and NaN |
+- `v` (`f64`, unit same unit as the result): any f64 value. Limits: including infinity and NaN.
 
 - **Result:** `Self`. Nearest value in the chosen type; narrowing to f32 can round or overflow.
 
@@ -1795,9 +1886,7 @@ pub fn from_u32(v: u32) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `v` | `u32` | count, no unit | any u32 from 0 through 4,294,967,295 | no limit stated |
+- `v` (`u32`, unit count, no unit): any u32 from 0 through 4,294,967,295. Limits: no limit stated.
 
 - **Result:** `Self`. Count as the chosen floating-point type; large counts can round in f32.
 
@@ -1832,9 +1921,7 @@ pub fn to_f64(self) -> f64
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | same unit as the result | any f32 or f64 value | including infinity and NaN |
+- `self` (`Self`, unit same unit as the result): any f32 or f64 value. Limits: including infinity and NaN.
 
 - **Result:** `f64`. The value as f64, exact for finite inputs.
 
@@ -1869,9 +1956,7 @@ pub fn abs(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | any unit | any value | including infinity and NaN |
+- `self` (`Self`, unit any unit): any value. Limits: including infinity and NaN.
 
 - **Result:** `Self`. Magnitude in the same unit; NaN stays NaN.
 
@@ -1906,9 +1991,7 @@ pub fn min(self, other: Self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self`, `other` | `Self` | matching units | any values | including infinity and NaN |
+- `self`, `other` (`Self`, unit matching units): any values. Limits: including infinity and NaN.
 
 - **Result:** `Self`. The smaller value in the same unit; returns `other` when `self` is NaN, and `self` when only `other` is NaN.
 
@@ -1943,9 +2026,7 @@ pub fn max(self, other: Self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self`, `other` | `Self` | matching units | any values | including infinity and NaN |
+- `self`, `other` (`Self`, unit matching units): any values. Limits: including infinity and NaN.
 
 - **Result:** `Self`. The larger value in the same unit; returns `other` when `self` is NaN, and `self` when only `other` is NaN.
 
@@ -1980,9 +2061,7 @@ pub fn sqrt(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | for example L² | any value; nonnegative values give real roots | no limit stated |
+- `self` (`Self`, unit for example L²): any value; nonnegative values give real roots. Limits: no limit stated.
 
 - **Result:** `Self`. Square root (for example L); negative inputs give NaN, while positive infinity stays infinity.
 
@@ -2017,9 +2096,7 @@ pub fn hypot(self, y: Self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self`, `y` | `Self` | matching units | any values; signs do not change the distance | no limit stated |
+- `self`, `y` (`Self`, unit matching units): any values; signs do not change the distance. Limits: no limit stated.
 
 - **Result:** `Self`. Nonnegative diagonal length in the input unit; it can be infinite or NaN.
 
@@ -2054,9 +2131,7 @@ pub fn sin(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | radians | any value; finite angles give values from -1 through 1 | no limit stated |
+- `self` (`Self`, unit radians): any value; finite angles give values from -1 through 1. Limits: no limit stated.
 
 - **Result:** `Self`. Sine (ratio, no unit); infinity or NaN gives NaN.
 
@@ -2091,9 +2166,7 @@ pub fn cos(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | radians | any value; finite angles give values from -1 through 1 | no limit stated |
+- `self` (`Self`, unit radians): any value; finite angles give values from -1 through 1. Limits: no limit stated.
 
 - **Result:** `Self`. Cosine (ratio, no unit); infinity or NaN gives NaN.
 
@@ -2128,9 +2201,7 @@ pub fn tan(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | radians | any value; the method does not restrict the angle | no limit stated |
+- `self` (`Self`, unit radians): any value; the method does not restrict the angle. Limits: no limit stated.
 
 - **Result:** `Self`. Tangent (ratio, no unit); it can be very large near odd quarter turns, and nonfinite inputs give NaN.
 
@@ -2165,9 +2236,7 @@ pub fn atan(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | ratio, no unit | any value | including infinity and NaN |
+- `self` (`Self`, unit ratio, no unit): any value. Limits: including infinity and NaN.
 
 - **Result:** `Self`. Angle in radians from -pi/2 through pi/2; infinite slopes reach the endpoints, and NaN stays NaN.
 
@@ -2202,9 +2271,7 @@ pub fn atan2(self, x: Self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | vertical coordinate | `x` (horizontal coordinate) | matching units; any values are accepted |
+- `self` (`Self`, unit vertical coordinate): `x` (horizontal coordinate). Limits: matching units; any values are accepted.
 
 - **Result:** `Self`. Direction in radians from -pi through pi; NaN coordinates give NaN.
 
@@ -2239,9 +2306,7 @@ pub fn floor(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | any unit | any value | including infinity and NaN |
+- `self` (`Self`, unit any unit): any value. Limits: including infinity and NaN.
 
 - **Result:** `Self`. Largest whole value no greater than the input, in the same type and unit; infinity and NaN pass through.
 
@@ -2276,9 +2341,7 @@ pub fn ceil(self) -> Self
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | any unit | any value | including infinity and NaN |
+- `self` (`Self`, unit any unit): any value. Limits: including infinity and NaN.
 
 - **Result:** `Self`. Smallest whole value no less than the input, in the same type and unit; infinity and NaN pass through.
 
@@ -2313,9 +2376,7 @@ pub fn to_count(self) -> Option<u32>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | count, no unit | any value; conversion succeeds only for whole numbers from 0 through 16,777,216 | no limit stated |
+- `self` (`Self`, unit count, no unit): any value; conversion succeeds only for whole numbers from 0 through 16,777,216. Limits: no limit stated.
 
 - **Result:** `Option<u32>`. `Some(u32)` for a valid count, otherwise `None`.
 
@@ -2350,9 +2411,7 @@ pub fn is_nan(self) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | any unit | any value | including infinity and NaN |
+- `self` (`Self`, unit any unit): any value. Limits: including infinity and NaN.
 
 - **Result:** `bool`. True for NaN; false for every other value.
 
@@ -2387,9 +2446,7 @@ pub fn is_finite(self) -> bool
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `self` | `Self` | any unit | any value | including infinity and NaN |
+- `self` (`Self`, unit any unit): any value. Limits: including infinity and NaN.
 
 - **Result:** `bool`. True for finite values; false for infinity and NaN.
 

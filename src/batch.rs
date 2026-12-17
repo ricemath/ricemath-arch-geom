@@ -4,6 +4,9 @@
 use crate::{Error, Float};
 use core::fmt;
 mod kernel;
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub use crate::simd::force_scalar;
 
 /// A slice length differs from the output length; unitless counts. Range: slice lengths.
 /// Same for f32/f64. Citation: none. See the batch function examples.
@@ -24,15 +27,18 @@ impl fmt::Display for BatchError {
 }
 impl core::error::Error for BatchError {}
 
-/// Active kernel, unitless. Range: `"scalar"`, identical for f32/f64. Citation: none.
+/// Active kernel, unitless. Range: `"scalar"`, `"avx2"` or `"neon"`, identical for f32/f64. Citation: none.
 /// # Usage
 /// Use this to identify the lane kernel.
 /// # Examples
-///     assert_eq!(ricemath_arch_geom::batch_kernel(), "scalar");
+///     assert!(!ricemath_arch_geom::batch_kernel().is_empty());
 /// # See also
 /// [`frustum_volume_batch`].
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    return crate::simd::kernel();
+    #[cfg(not(feature = "simd"))]
     "scalar"
 }
 

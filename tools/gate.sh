@@ -232,6 +232,29 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "cargo clippy and cargo test with --features simd"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+
+step "batch benchmark document and README checks"
+cargo test --offline --locked $J --bench batch
+cargo test --offline --locked $J --bench batch --features simd
+
+step "ARM64 NEON: clippy and batch tests"
+if command -v qemu-aarch64 >/dev/null 2>&1 &&
+   command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 &&
+   [[ $'\n'"$(rustup target list --installed)"$'\n' == *$'\n'aarch64-unknown-linux-gnu$'\n'* ]]; then
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+  ARM64_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+  ARM64_PREFIX=$(dirname "$(dirname "$ARM64_LIBC")")
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $ARM64_PREFIX" \
+    cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch -- --test-threads=1
+else
+  echo "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)"
+fi
+
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
 
@@ -279,6 +302,9 @@ LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
+
+# A sandboxed runner can have a home cache that golangci-lint cannot create; keep its cache in target/.
+export GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$PWD/target/golangci-lint}"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum

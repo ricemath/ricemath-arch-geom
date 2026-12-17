@@ -1,0 +1,1012 @@
+# ricemath_arch_geom, for Ada
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
+
+This library is a set of calculations for computer programs that work with building shapes.
+It works out lengths, areas and volumes from numbers that you give.
+Builders, designers and people who write calculation tools can use it.
+For example, you can find the length of a sloping roof beam from its horizontal reach and roof steepness.
+You can also find how much a roof shade covers a window.
+You choose the units and the limits for each check.
+
+`ricemath_arch_geom` is the Ada library of this work. It is written in Ada 2022. It has the same functions as the Rust crate. A function gives a result value, not an exception.
+
+## Install
+
+- Ada 2022 compiler (GNAT) and the Alire tool.
+- Add the library to your Alire crate:
+
+```sh
+alr with ricemath_arch_geom
+```
+
+- Or build it from a clone. Use the project file `ada/ricemath_arch_geom.gpr`:
+
+```sh
+git clone https://github.com/ricemath/ricemath-arch-geom
+cd ricemath-arch-geom/ada
+gprbuild -P ricemath_arch_geom.gpr -p
+```
+
+## Quick start
+
+Each package is generic over a floating-point type. Make one instance for the type that you want, `Float` or `Long_Float`. This program runs as it is. It uses the main functions and one error case. The tests check that the code and the output below are equal to the files in `ada/examples/`.
+
+<!-- code of ada/examples/doc_example.adb -->
+```ada
+with Ada.Long_Float_Text_IO;
+with Ricemath_Arch_Geom.Pitch;
+with Ricemath_Arch_Geom.Stair;
+
+package body Doc_Example is
+
+   package Pitch is new Ricemath_Arch_Geom.Pitch (Long_Float);
+   package Stair is new Ricemath_Arch_Geom.Stair (Long_Float);
+
+   LF : constant Character := Character'Val (10);
+
+   function Fixed (X : Long_Float) return String is
+      Text : String (1 .. 24);
+   begin
+      Ada.Long_Float_Text_IO.Put (Text, X, Aft => 4, Exp => 0);
+      for I in Text'Range loop
+         if Text (I) /= ' ' then
+            return Text (I .. Text'Last);
+         end if;
+      end loop;
+      return Text;
+   end Fixed;
+
+   function Output return String is
+      Rafter : constant Pitch.T.Result := Pitch.Rafter_Length (4.0, 0.75);
+      Layout : constant Stair.Layout_Result :=
+        Stair.Stair_Layout (2.8, 0.18, 0.28);
+      Bad    : constant Pitch.T.Result := Pitch.Pitch_Angle (-1.0, 1.0);
+   begin
+      return
+        "rafter_length(4, 0.75) = " & Fixed (Rafter.Value) & LF
+        & "stair_layout: risers = "
+        & Ricemath_Arch_Geom.Image (Layout.Value.Risers)
+        & ", riser = " & Fixed (Layout.Value.Riser) & LF
+        & "error: " & Ricemath_Arch_Geom.Message (Bad.Failure) & LF;
+   end Output;
+
+end Doc_Example;
+```
+
+<!-- expected output of ada/examples/doc_example.adb -->
+```text
+rafter_length(4, 0.75) = 5.0000
+stair_layout: risers = 16, riser = 0.1750
+error: invalid input rise: must be finite and not negative
+```
+
+## Errors
+
+An error is a value. Every function returns a record with the flag `Ok`. When `Ok` is True, read `Value`. When `Ok` is False, read `Failure`. `Failure.Kind` is `Invalid_Input` (a bad input, with a name and a reason) or `Not_Finite` (the result does not fit in the type). `Message (Failure)` gives the text:
+
+- `invalid input <name>: <reason>`
+- `the result is not finite in the type`
+
+## Units
+
+Lengths share one unit that you choose. Areas are the square and volumes the cube of it. Angles are in radians. A pitch or slope is a ratio with no unit.
+
+## Functions
+
+Each section gives the Ada call, the inputs with their units, the result, the errors and a short example. In the examples `R` holds the result, and `Pitch`, `Stair`, `Ramp`, `Roof`, `Shade`, `Arc`, `Polygon` and `Volume` are instances of the generic packages `Ricemath_Arch_Geom.<Name>`.
+
+| Ada function | What it does |
+|---|---|
+| [`Pitch_Angle`](#pitch_angle) | Tells you how steep a roof is as an angle. |
+| [`Pitch_From_Angle`](#pitch_from_angle) | Converts a roof angle to the height gained for each unit of horizontal distance. |
+| [`Slope_Factor`](#slope_factor) | Tells you how much longer a sloping line is than its horizontal reach. |
+| [`Rafter_Length`](#rafter_length) | Tells you how long a rafter must be when you know its horizontal reach and the roof steepness. |
+| [`Stair_Layout`](#stair_layout) | Splits a stair height into equal steps. |
+| [`Stair_Check`](#stair_check) | Checks a stair step against the limits you supply. |
+| [`StairCheck::All_Ok`](#staircheckall_ok) | Tells you whether all three stair checks pass. |
+| [`Spiral_Stair_Layout`](#spiral_stair_layout) | Splits a turning stair into equal steps. |
+| [`Ramp_Layout`](#ramp_layout) | Splits a ramp into equal sloping runs with level landings between them. |
+| [`Ramp_Check`](#ramp_check) | Checks a ramp run against the slope and height limits you supply. |
+| [`RampCheck::All_Ok`](#rampcheckall_ok) | Tells you whether both ramp checks pass. |
+| [`Curved_Ramp_Slopes`](#curved_ramp_slopes) | Tells you how steep a curved ramp is at its inner edge, centre and outer edge. |
+| [`Resultant_Slope`](#resultant_slope) | Combines steepness along a path with steepness across it. |
+| [`Polygon_Props`](#polygon_props) | Finds the area, edge length and balance point of a flat shape with straight sides. |
+| [`Polygon_Volume_Under_Plane`](#polygon_volume_under_plane) | Finds how much space lies between a flat base shape and a sloping surface. |
+| [`Polygon_With_Holes_Props`](#polygon_with_holes_props) | Finds the usable area and balance point of a flat shape with openings. |
+| [`Grid_Volume`](#grid_volume) | Finds the volume above or below a chosen height from a grid of measured heights. |
+| [`Truncated_Prism_Volume`](#truncated_prism_volume) | Finds the volume over a triangular base with a height at each corner. |
+| [`Prismoidal_Volume`](#prismoidal_volume) | Finds a solid's volume from slices at its two ends and middle. |
+| [`Average_End_Area_Volume`](#average_end_area_volume) | Estimates volume from the areas at two ends. |
+| [`Frustum_Volume`](#frustum_volume) | Finds the volume of a pyramid with its tip cut off. |
+| [`Cone_Frustum_Volume`](#cone_frustum_volume) | Finds the volume of a cone with its tip cut off. |
+| [`Spherical_Cap_Volume`](#spherical_cap_volume) | Finds the volume of a rounded cap cut from a sphere. |
+| [`Hip_Valley`](#hip_valley) | Finds the length and direction of a roof join above a right-angle corner. |
+| [`Hip_Valley_At_Corner`](#hip_valley_at_corner) | Finds a roof join above a corner that need not be a right angle. |
+| [`Roof_Surface_Area`](#roof_surface_area) | Finds how much sloping roof surface covers a horizontal area. |
+| [`Gable_End_Area`](#gable_end_area) | Finds the triangular wall area below a roof with two equal slopes. |
+| [`Shadow_Angles`](#shadow_angles) | Tells you where the sun is relative to a wall. |
+| [`Overhang_Shade`](#overhang_shade) | Finds the part of a window's height shaded by an overhang. |
+| [`Overhang_Projection`](#overhang_projection) | Finds how far an overhang must reach to shade a chosen part of a window. |
+| [`Fin_Shade`](#fin_shade) | Finds the part of a window's width shaded by a side fin. |
+| [`Finite_Overhang_Shade`](#finite_overhang_shade) | Finds the part of a window's area shaded by an overhang with a limited width. |
+| [`Arc_From_Chord_Rise`](#arc_from_chord_rise) | Finds the circle size and curved length of an arch from its width and rise. |
+| [`Arc_From_Radius_Angle`](#arc_from_radius_angle) | Finds the size of a circular arc when you know its circle radius and angle. |
+
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
+
+The batch functions are in the Rust library only.
+
+Not in this language: Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite
+
+The Rust number methods are not public functions in Ada. The generic type `Real` does their work.
+
+### Pitch_Angle
+
+**In plain words:** Tells you how steep a roof is as an angle. Use it when you know the height gained over a horizontal distance.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Pitch`:
+
+```ada
+function Pitch_Angle (Rise, Run : Real) return T.Result;
+```
+
+**Inputs:** `rise` (L), height gained, nonnegative; `run` (L), horizontal reach, positive.
+
+**Result:** Slope angle in radians.
+
+**It fails when:** An input is not finite or is outside its range. The `Failure` value holds the error.
+
+**Method:** Uses the two-input inverse tangent of rise and run.
+
+**Example:**
+
+```ada
+R := Pitch.Pitch_Angle (0.0, 1.0);
+```
+
+### Pitch_From_Angle
+
+**In plain words:** Converts a roof angle to the height gained for each unit of horizontal distance. Use it when another tool gives you an angle.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Pitch`:
+
+```ada
+function Pitch_From_Angle (Angle : Real) return T.Result;
+```
+
+**Inputs:** `angle` (radians), slope above horizontal, at least 0 and less than pi/2.
+
+**Result:** Pitch as a ratio with no unit.
+
+**It fails when:** The angle is not finite or is outside its range, or the result overflows. The `Failure` value holds the error.
+
+**Method:** Takes the tangent of the angle.
+
+**Example:**
+
+```ada
+R := Pitch.Pitch_From_Angle (0.5);
+```
+
+### Slope_Factor
+
+**In plain words:** Tells you how much longer a sloping line is than its horizontal reach. Use it to convert a horizontal length or area to one along the slope.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Pitch`:
+
+```ada
+function Slope_Factor (Pitch : Real) return T.Result;
+```
+
+**Inputs:** `pitch` (ratio, no unit), rise per unit run, nonnegative.
+
+**Result:** Length multiplier with no unit.
+
+**It fails when:** Pitch is not finite or is negative, or the result overflows. The `Failure` value holds the error.
+
+**Method:** Finds the length of a right triangle with sides one and pitch.
+
+**Example:**
+
+```ada
+R := Pitch.Slope_Factor (0.75);
+```
+
+### Rafter_Length
+
+**In plain words:** Tells you how long a rafter must be when you know its horizontal reach and the roof steepness. Add any overhang to the reach first. Make your own allowance for the ridge board.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Pitch`:
+
+```ada
+function Rafter_Length (Run, Pitch : Real) return T.Result;
+```
+
+**Inputs:** `run` (L), horizontal reach, positive; `pitch` (ratio, no unit), roof steepness, nonnegative.
+
+**Result:** Length along the rafter (L).
+
+**It fails when:** An input is not finite or is outside its range, or the length overflows. The `Failure` value holds the error.
+
+**Method:** Multiplies the run by the slope factor.
+
+**Example:**
+
+```ada
+R := Pitch.Rafter_Length (4.0, 0.75);
+```
+
+### Stair_Layout
+
+**In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Stair`:
+
+```ada
+function Stair_Layout (Total_Rise, Max_Riser, Tread : Real) return Layout_Result;
+```
+
+**Inputs:** `total_rise` (L), floor-to-floor height, positive; `max_riser` (L), your largest permitted step height, positive; `tread` (L), depth of each tread, positive.
+
+**Result:** `StairLayout`: riser and tread counts; riser height, total horizontal run, nosing-line length and step sum (L); stair angle (radians). There is one fewer tread than risers. The upper floor is the last step.
+
+**It fails when:** An input is not finite or is outside its range, more than 16,777,216 risers are needed, or a result overflows. The `Failure` value holds the error.
+
+**Method:** Rounds the required riser count up, then divides the height equally.
+
+**Example:**
+
+```ada
+R := Stair.Stair_Layout (2.8, 0.18, 0.28);
+```
+
+### Stair_Check
+
+**In plain words:** Checks a stair step against the limits you supply. Use it to see which of the height, depth and step-sum checks pass.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Stair`:
+
+```ada
+function Stair_Check (Riser, Tread : Real; Lim : Limits) return Check_Result;
+```
+
+**Inputs:** `riser` (L), step height, positive; `tread` (L), step depth, positive; `limits` (`StairLimits`), your `riser_min`, `riser_max`, `tread_min`, `tread_max`, `step_sum_min` and `step_sum_max` (L), all nonnegative with each minimum at most its maximum.
+
+**Result:** `StairCheck` with `riser_ok`, `tread_ok` and `step_sum_ok` flags. A value on a limit passes.
+
+**It fails when:** An input or limit is not finite or is outside its range, or a minimum exceeds its maximum. A failed comparison returns a false flag, not an error. The `Failure` value holds the error.
+
+**Method:** Compares the riser, tread and step sum with inclusive limits.
+
+**Example:**
+
+```ada
+R := Stair.Stair_Check
+  (0.17, 0.28,
+   (Riser_Min => 0.1, Riser_Max => 0.2, Tread_Min => 0.25,
+    Tread_Max => 0.35, Step_Sum_Min => 0.5, Step_Sum_Max => 0.7));
+```
+
+### StairCheck::All_Ok
+
+**In plain words:** Tells you whether all three stair checks pass. Use it when you need one answer for the whole step.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Stair`:
+
+```ada
+function All_Ok (V : Check) return Boolean;
+```
+
+**Inputs:** `self` (`StairCheck`), the three flags to combine; no unit or numeric range.
+
+**Result:** True if all three flags are true; otherwise false.
+
+**It fails when:** Never; every combination of flags is valid. The `Failure` value holds the error.
+
+**Method:** Joins the three flags with logical AND.
+
+**Example:**
+
+```ada
+Good := Stair.All_Ok (R.Value);
+```
+
+### Spiral_Stair_Layout
+
+**In plain words:** Splits a turning stair into equal steps. Use it to find tread sizes along the path where a person walks.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Stair`:
+
+```ada
+function Spiral_Stair_Layout (Total_Rise, Max_Riser, Turn, Walkline_Radius : Real) return Spiral_Result;
+```
+
+**Inputs:** `total_rise` (L), total height, positive; `max_riser` (L), largest step height, positive; `turn` (radians), total rotation, positive with no upper bound; `walkline_radius` (L), distance from the centre to the walking path, positive.
+
+**Result:** `SpiralStairLayout`: riser and tread counts; riser height (L); tread angle (radians); tread length along the walkline (L); walkline slope angle (radians); height gained per full turn (L).
+
+**It fails when:** An input is not finite or positive, the count exceeds 16,777,216 risers, only one riser is needed, or a result overflows. The `Failure` value holds the error.
+
+**Method:** Divides the height into equal risers and the turn among the treads.
+
+**Example:**
+
+```ada
+R := Stair.Spiral_Stair_Layout (2.8, 0.18, 6.0, 0.6);
+```
+
+### Ramp_Layout
+
+**In plain words:** Splits a ramp into equal sloping runs with level landings between them. Use it to find how much horizontal space the ramp needs.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Ramp`:
+
+```ada
+function Ramp_Layout (Total_Rise, Max_Slope, Max_Run_Rise, Landing : Real) return Layout_Result;
+```
+
+**Inputs:** `total_rise` (L), total height, positive; `max_slope` (ratio, no unit), your largest slope, positive; `max_run_rise` (L), your largest height gain per run, positive; `landing` (L), length of each intermediate landing, nonnegative.
+
+**Result:** `RampLayout`: run count; rise, horizontal length and sloping length per run (L); total horizontal length including intermediate landings (L); slope angle (radians). End landings are not included.
+
+**It fails when:** An input is not finite or is outside its range, more than 16,777,216 runs are needed, or a result overflows. The `Failure` value holds the error.
+
+**Method:** Rounds the run count up and divides the rise equally at the supplied slope.
+
+**Example:**
+
+```ada
+R := Ramp.Ramp_Layout (0.6, 0.1, 0.3, 1.5);
+```
+
+### Ramp_Check
+
+**In plain words:** Checks a ramp run against the slope and height limits you supply. Use it to see which limit a proposed run meets.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Ramp`:
+
+```ada
+function Ramp_Check (Rise, Run, Max_Slope, Max_Run_Rise : Real) return Check_Result;
+```
+
+**Inputs:** `rise` (L), run height gain, positive; `run` (L), horizontal distance, positive; `max_slope` (ratio, no unit), your largest slope, positive; `max_run_rise` (L), your largest run height gain, positive.
+
+**Result:** `RampCheck` with `slope_ok` and `rise_ok` flags. A value on a limit passes.
+
+**It fails when:** An input is not finite or positive. A failed comparison returns a false flag, not an error. The `Failure` value holds the error.
+
+**Method:** Compares rise divided by run and rise with the supplied upper limits.
+
+**Example:**
+
+```ada
+R := Ramp.Ramp_Check (0.1, 1.0, 0.1, 0.3);
+```
+
+### RampCheck::All_Ok
+
+**In plain words:** Tells you whether both ramp checks pass. Use it when you need one answer for a ramp run.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Ramp`:
+
+```ada
+function All_Ok (V : T.Ramp_Check) return Boolean;
+```
+
+**Inputs:** `self` (`RampCheck`), the two flags to combine; no unit or numeric range.
+
+**Result:** True if both flags are true; otherwise false.
+
+**It fails when:** Never; every combination of flags is valid. The `Failure` value holds the error.
+
+**Method:** Joins the two flags with logical AND.
+
+**Example:**
+
+```ada
+Good := Ramp.All_Ok (R.Value);
+```
+
+### Curved_Ramp_Slopes
+
+**In plain words:** Tells you how steep a curved ramp is at its inner edge, centre and outer edge. Use it because the shorter inner path is steeper than the outer path.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Ramp`:
+
+```ada
+function Curved_Ramp_Slopes (Rise, Turn, Centre_Radius, Width : Real) return Curved_Result;
+```
+
+**Inputs:** `rise` (L), height gain, positive; `turn` (radians), rotation along the ramp, positive with no upper bound; `centre_radius` (L), radius of the centre path, positive; `width` (L), ramp width, positive and less than twice the centre radius.
+
+**Result:** `CurvedRampSlopes`: `inner`, `centre` and `outer` slopes (ratios, no unit), and sloping `centre_length` (L).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The `Failure` value holds the error.
+
+**Method:** Divides rise by each horizontal arc length and finds the sloping centre length.
+
+**Example:**
+
+```ada
+R := Ramp.Curved_Ramp_Slopes (0.3, 3.0, 2.0, 1.0);
+```
+
+### Resultant_Slope
+
+**In plain words:** Combines steepness along a path with steepness across it. Use it to find the greatest slope on that surface.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Ramp`:
+
+```ada
+function Resultant_Slope (Running, Cross : Real) return T.Result;
+```
+
+**Inputs:** `running` (ratio, no unit), slope along the path; `cross` (ratio, no unit), slope across it; both finite, with either sign allowed.
+
+**Result:** Nonnegative combined slope (ratio, no unit).
+
+**It fails when:** An input is not finite or the result overflows. The `Failure` value holds the error.
+
+**Method:** Finds the length of a right triangle whose sides are the two slopes.
+
+**Example:**
+
+```ada
+R := Ramp.Resultant_Slope (0.05, 0.02);
+```
+
+### Polygon_Props
+
+**In plain words:** Finds the area, edge length and balance point of a flat shape with straight sides. Use it for a floor outline or a site boundary.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon`:
+
+```ada
+function Polygon_Props (Points : Vertices) return Props_Result;
+```
+
+**Inputs:** `vertices` (pairs of x and y coordinates, L), at least three finite points in boundary order, with nonzero area. Either direction is allowed. Edges must not cross; the function does not check crossings.
+
+**Result:** `PolygonProps`: positive `area` and `signed_area` (L²), `perimeter` (L), and centroid coordinates `cx`, `cy` (L). Counterclockwise order gives positive signed area.
+
+**It fails when:** There are fewer than three points, a coordinate is not finite, the calculated area is zero, or a result is not finite. The `Failure` value holds the error.
+
+**Method:** Adds edge contributions relative to the first vertex using the shoelace method.
+
+**Example:**
+
+```ada
+Square : constant Polygon.Vertices :=
+  [(0.0, 0.0), (4.0, 0.0), (4.0, 3.0), (0.0, 3.0)];
+R := Polygon.Polygon_Props (Square);
+```
+
+### Polygon_Volume_Under_Plane
+
+**In plain words:** Finds how much space lies between a flat base shape and a sloping surface. Use it for a height that changes steadily across a site. Parts below zero height subtract from the volume.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon`:
+
+```ada
+function Polygon_Volume_Under_Plane (Points : Vertices; Z0, Gx, Gy : Real) return T.Result;
+```
+
+**Inputs:** `vertices` (coordinate pairs, L), the same range as `polygon_props`; `z0` (L), surface height at the coordinate origin; `gx`, `gy` (ratios, no unit), height changes per unit x and y distance; these three values must be finite and may have either sign.
+
+**Result:** Signed volume (L³).
+
+**It fails when:** The boundary has fewer than three points, nonfinite coordinates or zero calculated area, another input is not finite, or the volume is not finite. Crossings are not checked. The `Failure` value holds the error.
+
+**Method:** Multiplies the polygon area by the plane height at its centroid.
+
+**Example:**
+
+```ada
+R := Polygon.Polygon_Volume_Under_Plane (Square, 1.0, 0.0, 0.0);
+```
+
+### Polygon_With_Holes_Props
+
+**In plain words:** Finds the usable area and balance point of a flat shape with openings. Use it for a floor with spaces to leave out. The edge length includes the edges of the openings.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon`:
+
+```ada
+function Polygon_With_Holes_Props (Outer : Vertices; Holes : Ring_List) return Props_Result;
+```
+
+**Inputs:** `outer` (coordinate pairs, L), the outer boundary; `holes` (list of boundaries, coordinate pairs, L), possibly empty. Each boundary needs at least three finite points and nonzero area, in either direction. The remaining area must be positive. Supply holes inside the outer boundary with no overlap or crossing; containment and intersections are not checked.
+
+**Result:** `PolygonProps`: net area and signed area (L²), total boundary perimeter (L), and net centroid coordinates (L). Signed area follows the outer boundary direction.
+
+**It fails when:** A boundary has too few points, a coordinate is not finite, a boundary has zero area, the net area is not positive, or a checked calculation is not finite. The `Failure` value holds the error.
+
+**Method:** Subtracts hole areas and their area-weighted centre positions from the outer shape.
+
+**Example:**
+
+```ada
+Hole : aliased constant Polygon.Vertices :=
+  [(1.0, 1.0), (2.0, 1.0), (2.0, 2.0), (1.0, 2.0)];
+R := Polygon.Polygon_With_Holes_Props (Square, [Hole'Access]);
+```
+
+### Grid_Volume
+
+**In plain words:** Finds the volume above or below a chosen height from a grid of measured heights. Use it when site measurements are spaced equally in rows and columns. Heights below the chosen height subtract from the volume.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Grid_Volume (Heights : F.Reals; Columns : Natural; Dx, Dy, Datum : Real) return T.Result;
+```
+
+**Inputs:** `heights` (L), finite grid heights listed row by row; `columns` (count), at least 2, with an exact number of complete rows and at least 2 rows; `dx`, `dy` (L), positive column and row spacing; `datum` (L), finite reference height of either sign.
+
+**Result:** Signed volume (L³).
+
+**It fails when:** Heights or datum are not finite, the grid shape is invalid, spacing is not finite or positive, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Adds each cell area times the mean of its four corner heights above the datum.
+
+**Example:**
+
+```ada
+R := Volume.Grid_Volume
+  ([1.0, 1.0, 1.0, 2.0, 2.0, 2.0], 3, 1.0, 1.0, 0.0);
+```
+
+### Truncated_Prism_Volume
+
+**In plain words:** Finds the volume over a triangular base with a height at each corner. Use it when a site surface is split into triangles. Negative heights subtract from the volume.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Truncated_Prism_Volume (Vertices : Triangle; Heights : Vertex_Heights) return T.Result;
+```
+
+**Inputs:** `vertices` (exactly three x and y pairs, L), finite points forming a nonzero-area triangle; `heights` (exactly three values, L), finite heights at the corresponding corners, with either sign allowed.
+
+**Result:** Signed volume (L³).
+
+**It fails when:** A coordinate or height is not finite, the calculated triangle area is zero or NaN, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Multiplies the triangle area by the mean of its three corner heights.
+
+**Example:**
+
+```ada
+R := Volume.Truncated_Prism_Volume
+  (((0.0, 0.0), (1.0, 0.0), (0.0, 1.0)), (1.0, 2.0, 3.0));
+```
+
+### Prismoidal_Volume
+
+**In plain words:** Finds a solid's volume from slices at its two ends and middle. Use it when the middle size helps describe a changing shape.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Prismoidal_Volume (A1, Am, A2, Length : Real) return T.Result;
+```
+
+**Inputs:** `a1`, `am`, `a2` (L²), first-end, middle and second-end cross-section areas, nonnegative; `length` (L), distance between ends, positive.
+
+**Result:** Volume (L³), exact for a prismoid.
+
+**It fails when:** An input is not finite or is outside its range, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Uses the prismoidal weighted average of the end and middle areas.
+
+**Example:**
+
+```ada
+R := Volume.Prismoidal_Volume (10.0, 12.0, 14.0, 6.0);
+```
+
+### Average_End_Area_Volume
+
+**In plain words:** Estimates volume from the areas at two ends. Use it when you have end measurements but no middle measurement.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Average_End_Area_Volume (A1, A2, Length : Real) return T.Result;
+```
+
+**Inputs:** `a1`, `a2` (L²), end cross-section areas, nonnegative; `length` (L), distance between ends, positive.
+
+**Result:** Volume (L³), exact when cross-section area changes at a constant rate along the length.
+
+**It fails when:** An input is not finite or is outside its range, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Multiplies the mean of the end areas by the length.
+
+**Example:**
+
+```ada
+R := Volume.Average_End_Area_Volume (10.0, 14.0, 6.0);
+```
+
+### Frustum_Volume
+
+**In plain words:** Finds the volume of a pyramid with its tip cut off. Use it when the two parallel ends have the same shape at different sizes. One end may be a point.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Frustum_Volume (A1, A2, Height : Real) return T.Result;
+```
+
+**Inputs:** `a1`, `a2` (L²), areas of the similar parallel ends, nonnegative; `height` (L), perpendicular distance between ends, positive.
+
+**Result:** Volume (L³).
+
+**It fails when:** An input is not finite or is outside its range, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Uses the pyramid-frustum formula with the geometric mean of the end areas.
+
+**Example:**
+
+```ada
+R := Volume.Frustum_Volume (4.0, 9.0, 3.0);
+```
+
+### Cone_Frustum_Volume
+
+**In plain words:** Finds the volume of a cone with its tip cut off. Use it for a solid with two circular parallel ends. One end may be a point.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Cone_Frustum_Volume (R1, R2, Height : Real) return T.Result;
+```
+
+**Inputs:** `r1`, `r2` (L), end radii, nonnegative; `height` (L), perpendicular distance between ends, positive.
+
+**Result:** Volume (L³).
+
+**It fails when:** An input is not finite or is outside its range, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Uses the circular cone-frustum formula.
+
+**Example:**
+
+```ada
+R := Volume.Cone_Frustum_Volume (1.0, 2.0, 3.0);
+```
+
+### Spherical_Cap_Volume
+
+**In plain words:** Finds the volume of a rounded cap cut from a sphere. Use it when you know the sphere size and the cap height.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Volume`:
+
+```ada
+function Spherical_Cap_Volume (Radius, Height : Real) return T.Result;
+```
+
+**Inputs:** `radius` (L), sphere radius, positive; `height` (L), distance from the cut plane to the cap top, from 0 through twice the radius, inclusive.
+
+**Result:** Volume (L³); zero height gives zero volume.
+
+**It fails when:** An input is not finite or is outside its range, or the volume is not finite. The `Failure` value holds the error.
+
+**Method:** Uses the spherical-cap formula.
+
+**Example:**
+
+```ada
+R := Volume.Spherical_Cap_Volume (2.0, 1.0);
+```
+
+### Hip_Valley
+
+**In plain words:** Finds the length and direction of a roof join above a right-angle corner. Use it for a hip or valley where two roof slopes meet.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Roof`:
+
+```ada
+function Hip_Valley (Rise, Pitch_A, Pitch_B : Real) return Hip_Result;
+```
+
+**Inputs:** `rise` (L), height of the join, positive; `pitch_a`, `pitch_b` (ratios, no unit), the two roof pitches, positive.
+
+**Result:** `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
+
+**It fails when:** An input is not finite or positive, or a result is not finite. The `Failure` value holds the error.
+
+**Method:** Finds the intersection of two roof planes above a right-angle plan corner.
+
+**Example:**
+
+```ada
+R := Roof.Hip_Valley (3.0, 1.0, 1.0);
+```
+
+### Hip_Valley_At_Corner
+
+**In plain words:** Finds a roof join above a corner that need not be a right angle. Use it for a hip or valley above an angled building corner.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Roof`:
+
+```ada
+function Hip_Valley_At_Corner (Rise, Pitch_A, Pitch_B, Corner : Real) return Hip_Result;
+```
+
+**Inputs:** `rise` (L), height of the join, positive; `pitch_a`, `pitch_b` (ratios, no unit), roof pitches, positive; `corner` (radians), interior plan corner angle, greater than 0 and less than pi.
+
+**Result:** `HipValley`: plan length and true length (L), join pitch (ratio, no unit), plan angle from wall A and dihedral (radians).
+
+**It fails when:** An input is not finite or is outside its range, or a checked calculation is not finite. The `Failure` value holds the error.
+
+**Method:** Solves the roof-plane intersection at the supplied corner angle.
+
+**Example:**
+
+```ada
+R := Roof.Hip_Valley_At_Corner (3.0, 1.0, 1.0, 1.5);
+```
+
+### Roof_Surface_Area
+
+**In plain words:** Finds how much sloping roof surface covers a horizontal area. Use it to estimate the area of roofing material for one roof plane.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Roof`:
+
+```ada
+function Roof_Surface_Area (Plan_Area, Pitch : Real) return T.Result;
+```
+
+**Inputs:** `plan_area` (L²), area seen from above, positive; `pitch` (ratio, no unit), roof steepness, nonnegative.
+
+**Result:** Sloping surface area (L²).
+
+**It fails when:** An input is not finite or is outside its range, or the area is not finite. The `Failure` value holds the error.
+
+**Method:** Multiplies plan area by the slope factor.
+
+**Example:**
+
+```ada
+R := Roof.Roof_Surface_Area (40.0, 0.75);
+```
+
+### Gable_End_Area
+
+**In plain words:** Finds the triangular wall area below a roof with two equal slopes. Use it when you know the full roof width and steepness.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Roof`:
+
+```ada
+function Gable_End_Area (Span, Pitch : Real) return T.Result;
+```
+
+**Inputs:** `span` (L), full width between the roof supports, positive; `pitch` (ratio, no unit), roof steepness, nonnegative.
+
+**Result:** Gable triangle area (L²).
+
+**It fails when:** An input is not finite or is outside its range, or the area is not finite. The `Failure` value holds the error.
+
+**Method:** Uses the triangle area with the rise implied by half the span.
+
+**Example:**
+
+```ada
+R := Roof.Gable_End_Area (8.0, 0.5);
+```
+
+### Shadow_Angles
+
+**In plain words:** Tells you where the sun is relative to a wall. Use it before working out the shade from an overhang or fin. You supply the sun position.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Shade`:
+
+```ada
+function Shadow_Angles (Altitude, Azimuth, Wall_Azimuth : Real) return Angles_Result;
+```
+
+**Inputs:** `altitude` (radians), sun angle above the horizon, from -pi/2 through pi/2; `azimuth` (radians), sun direction, from -TAU through TAU; `wall_azimuth` (radians), outward wall-normal direction in the same convention, from -TAU through TAU; all endpoints are included.
+
+**Result:** `ShadowAngles`: horizontal angle in (-pi, pi] and vertical angle (radians), plus `facing`, true when the sun is above the horizon and in front of the wall. Check the flag before using shade functions.
+
+**It fails when:** An input is not finite or is outside its range, or a result is not finite. The `Failure` value holds the error.
+
+**Method:** Wraps the direction difference and projects the sun direction onto the wall's vertical plane.
+
+**Example:**
+
+```ada
+R := Shade.Shadow_Angles (0.7, 0.3, 0.0);
+```
+
+### Overhang_Shade
+
+**In plain words:** Finds the part of a window's height shaded by an overhang. Use it when the overhang extends far enough on both sides that its ends do not affect the shade.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Shade`:
+
+```ada
+function Overhang_Shade (Projection, Gap, Height, Vertical_Angle : Real) return T.Result;
+```
+
+**Inputs:** `projection` (L), reach out from the wall, positive; `gap` (L), vertical distance above the window, nonnegative; `height` (L), window height, positive; `vertical_angle` (radians), vertical shadow angle, at least 0 and less than pi/2.
+
+**Result:** Shaded height fraction, from 0 through 1, with no unit.
+
+**It fails when:** An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows. The `Failure` value holds the error.
+
+**Method:** Projects the overhang shadow down the wall and limits the covered height to the window.
+
+**Example:**
+
+```ada
+R := Shade.Overhang_Shade (0.5, 0.1, 1.2, 0.8);
+```
+
+### Overhang_Projection
+
+**In plain words:** Finds how far an overhang must reach to shade a chosen part of a window. Use it when you have a shade target for a given sun direction.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Shade`:
+
+```ada
+function Overhang_Projection (Gap, Height, Vertical_Angle, Fraction : Real) return T.Result;
+```
+
+**Inputs:** `gap` (L), vertical distance above the window, nonnegative; `height` (L), window height, positive; `vertical_angle` (radians), vertical shadow angle, greater than 0 and less than pi/2; `fraction` (no unit), wanted shaded height fraction, from 0 through 1, inclusive.
+
+**Result:** Required projection (L) for an overhang whose side ends do not affect shade.
+
+**It fails when:** An input is not finite or is outside its range, or the projection is not finite. The `Failure` value holds the error.
+
+**Method:** Divides the required shadow drop by the tangent of the vertical shadow angle.
+
+**Example:**
+
+```ada
+R := Shade.Overhang_Projection (0.1, 1.2, 0.8, 0.5);
+```
+
+### Fin_Shade
+
+**In plain words:** Finds the part of a window's width shaded by a side fin. Use it for a fin on the sun side that is tall enough for its top and bottom ends to have no effect.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Shade`:
+
+```ada
+function Fin_Shade (Projection, Gap, Width, Horizontal_Angle : Real) return T.Result;
+```
+
+**Inputs:** `projection` (L), reach out from the wall, positive; `gap` (L), horizontal distance beside the window, nonnegative; `width` (L), window width, positive; `horizontal_angle` (radians), horizontal shadow angle, greater than -pi/2 and less than pi/2.
+
+**Result:** Shaded width fraction, from 0 through 1, with no unit.
+
+**It fails when:** An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows. The `Failure` value holds the error.
+
+**Method:** Projects the fin shadow across the wall and limits the covered width to the window.
+
+**Example:**
+
+```ada
+R := Shade.Fin_Shade (0.4, 0.0, 1.0, 0.5);
+```
+
+### Finite_Overhang_Shade
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with a limited width. Use it when sunlight can pass around either end of the overhang.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Shade`:
+
+```ada
+function Finite_Overhang_Shade (Overhang : T.Finite_Overhang; Width, Height, Vertical_Angle, Horizontal_Angle : Real) return T.Result;
+```
+
+**Inputs:** `overhang` (`FiniteOverhang`): `projection` (L), positive reach from the wall; `gap` (L), nonnegative height above the window; `left`, `right` (L), nonnegative extensions past the window edges. `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2. Positive horizontal angles use the right extension; negative angles use the left.
+
+**Result:** Shaded window area fraction, from 0 through 1, with no unit.
+
+**It fails when:** An input or overhang field is not finite or is outside its range, or a checked calculation is not finite. The `Failure` value holds the error.
+
+**Method:** Integrates the clipped shadow height across the window width.
+
+**Example:**
+
+```ada
+R := Shade.Finite_Overhang_Shade
+  ((Projection => 0.5, Gap => 0.1, Left => 0.2, Right => 0.2),
+   1.0, 1.2, 0.8, 0.2);
+```
+
+### Arc_From_Chord_Rise
+
+**In plain words:** Finds the circle size and curved length of an arch from its width and rise. Use it when you can measure the straight distance between the ends and the greatest height above that line.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Arc`:
+
+```ada
+function Arc_From_Chord_Rise (Chord, Rise : Real) return Segment_Result;
+```
+
+**Inputs:** `chord` (L), straight distance between arc ends, positive; `rise` (L), greatest distance from chord to arc, positive. Rise may exceed half the chord for an arc larger than a semicircle.
+
+**Result:** `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
+
+**It fails when:** An input is not finite or positive, or a result is not finite. The `Failure` value holds the error.
+
+**Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
+
+**Example:**
+
+```ada
+R := Arc.Arc_From_Chord_Rise (6.0, 1.0);
+```
+
+### Arc_From_Radius_Angle
+
+**In plain words:** Finds the size of a circular arc when you know its circle radius and angle. Use it to find the curved length or the area between the arc and its straight chord.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Arc`:
+
+```ada
+function Arc_From_Radius_Angle (Radius, Angle : Real) return Segment_Result;
+```
+
+**Inputs:** `radius` (L), circle radius, positive; `angle` (radians), central angle, greater than 0 and less than TAU.
+
+**Result:** `ArcSegment`: radius, chord, rise and arc length (L), central angle (radians), and circular segment area (L²).
+
+**It fails when:** An input is not finite or is outside its range, or a result is not finite. The `Failure` value holds the error.
+
+**Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
+
+**Example:**
+
+```ada
+R := Arc.Arc_From_Radius_Angle (5.0, 1.0);
+```
+
+### Segment_Series
+
+**In plain words:** A helper of the arc functions. It finds the small difference between an angle and its sine.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Arc`:
+
+```ada
+function Segment_Series (A : Real) return Real;
+```
+
+**Inputs:** `A` in radians.
+
+**Result:** The value of a minus the sine of a, by a short power series.
+
+**It fails when:** It never fails.
+
+**Example:**
+
+```ada
+X := Arc.Segment_Series (0.1);
+```
+
+## Release notes
+
+Newest first. These are the notes that an Ada user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
+
+### Ada 0.1.1
+
+- First Ada release in this repository. It has the pitch, polygon, ramp, roof, shade, stair, volume and arc functions of this page.
+- It is generic over `Float` and `Long_Float`. It needs no other library.
+- The Alire index shows the text of `ada/alire.toml`.
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
