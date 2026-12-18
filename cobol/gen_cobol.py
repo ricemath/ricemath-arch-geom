@@ -34,7 +34,7 @@ CONSTANT_TEXT = {
 }
 
 
-def parse():
+def parse() -> tuple[list, dict, list]:
     """Read constants, structs and functions from the header."""
     text = HEADER.read_text(encoding="utf-8")
     constants = re.findall(r"^#define (RM_ARCHGEOM_\w+) (\d+)$", text, re.MULTILINE)
@@ -51,13 +51,13 @@ def parse():
     return constants, structs, functions
 
 
-def dash(name):
+def dash(name: str) -> str:
     """Turn a C name into a COBOL name."""
     return name.replace("_", "-").upper()
 
 
-def constants_copybook(constants):
-    """The status codes and detail flags as level 78 constants."""
+def constants_copybook(constants: list) -> str:
+    """Give the status codes and detail flags as level 78 constants."""
     out = [NOTE.rstrip("\n"), "      *> Status kinds and detail bits of ricemath_archgeom.h."]
     for name, value in constants:
         out.append(f"      *> {CONSTANT_TEXT[name]}")
@@ -65,11 +65,11 @@ def constants_copybook(constants):
     return "\n".join(out) + "\n"
 
 
-def struct_copybook(name, fields):
+def struct_copybook(name: str, fields: list) -> str:
     """One struct as a group with the layout of the C struct."""
     out = [NOTE.rstrip("\n"),
            f"      *> {name}; copy with REPLACING ==:P:== BY ==your-prefix==.",
-           f"       01 :P:."]
+           "       01 :P:."]
     offset, widest = 0, 1
     for kind, field in fields:
         chars = re.fullmatch(r"(\w+)\[(\d+)\]", field)
@@ -90,7 +90,7 @@ def struct_copybook(name, fields):
     return "\n".join(out) + "\n"
 
 
-def copybooks():
+def copybooks() -> dict:
     """All copybook files as a dictionary of name to text."""
     constants, structs, _ = parse()
     files = {"rm-archgeom-constants.cpy": constants_copybook(constants)}
@@ -99,13 +99,13 @@ def copybooks():
     return files
 
 
-def short_struct(name):
-    """A short COBOL prefix of a struct."""
+def short_struct(name: str) -> str:
+    """Give a short COBOL prefix of a struct."""
     return "S-" + dash(name.removeprefix("rm_archgeom_"))
 
 
-def call_lines(name, args, tail):
-    """The CALL statement of one function."""
+def call_lines(name: str, args: list, tail: list) -> list:
+    """Give the CALL statement of one function."""
     out = [f'           CALL STATIC "{name}" USING']
     out += [f"               {arg}" for arg in args]
     out.append("               RETURNING CODE-V")
@@ -113,41 +113,83 @@ def call_lines(name, args, tail):
     return out
 
 
-def case(name, params, structs, f32):
+HOLE_ARGS = {"outer": "BY REFERENCE {t}(2)", "outer_len": "BY VALUE SZ-1",
+             "holes": "BY REFERENCE HOLE-PTRS", "hole_lens": "BY REFERENCE HOLE-LENS",
+             "hole_count": "BY VALUE SZ-2"}
+GRID_VALUES = {"dx": 2, "dy": 3, "datum": 4}
+
+
+def special_arg(short: str, param: str, table: str, lines: list) -> str | None:
+    """Give the argument of a parameter that has its own rule, or None."""
+    if short == "polygon_with_holes_props" and param != "out":
+        return HOLE_ARGS[param].format(t=table)
+    if param == "vertices" and short.startswith("polygon_"):
+        first = 4 if short == "polygon_volume_under_plane" else 1
+        return f"BY REFERENCE {table}({first})"
+    if param == "vertices_len":
+        drop = 3 if short == "polygon_volume_under_plane" else 0
+        lines.append(f"           COMPUTE SZ-1 = (N - {drop}) / 2")
+        return "BY VALUE SZ-1"
+    if short == "grid_volume" and param != "out":
+        return grid_arg(param, table, lines)
+    if short == "truncated_prism_volume" and param != "out":
+        return f"BY REFERENCE {table}({1 if param == 'vertices' else 7})"
+    return None
+
+
+def grid_arg(param: str, table: str, lines: list) -> str:
+    """Give the argument of one grid_volume parameter."""
+    if param == "heights":
+        return f"BY REFERENCE {table}(5)"
+    if param == "heights_len":
+        lines.append("           COMPUTE SZ-1 = N - 4")
+        return "BY VALUE SZ-1"
+    if param == "columns":
+        lines.append(f"           MOVE {TABLE}(1) TO SZ-2")
+        return "BY VALUE SZ-2"
+    return f"BY VALUE {table}({GRID_VALUES[param]})"
+
+
+def struct_out(kind: str, structs: dict, puts: list) -> str:
+    """Add the result lines of an output struct and give its argument."""
+    prefix = short_struct(kind)
+    for _, field in structs[kind]:
+        if field == "all_ok":
+            puts += [f"               MOVE {prefix}-ALL-OK TO ALLOK-V",
+                     "               PERFORM CHECK-ALL-OK"]
+        else:
+            puts += ["               ADD 1 TO GCOUNT",
+                     f"               MOVE {prefix}-{dash(field)} TO G-VAL(GCOUNT)"]
+    return f"BY REFERENCE {prefix}"
+
+
+def holes_lines(table: str) -> list:
+    """Give the lines that set up the hole table."""
+    return ["           MOVE " + f"{TABLE}(1) TO SZ-1", "           COMPUTE NEXT-AT = 2 + 2 * SZ-1",
+            "           MOVE 0 TO RING",
+            "           PERFORM UNTIL NEXT-AT > N",
+            f"               MOVE {TABLE}(NEXT-AT) TO CORNERS",
+            "               ADD 1 TO RING",
+            "               MOVE CORNERS TO HOLE-LEN(RING)",
+            f"               SET HOLE-PTR(RING) TO ADDRESS OF {table}(NEXT-AT + 1)",
+            "               COMPUTE NEXT-AT = NEXT-AT + 1 + 2 * CORNERS",
+            "           END-PERFORM",
+            "           MOVE RING TO SZ-2"]
+
+
+def case(name: str, params: list, structs: dict, *, f32: bool) -> list:
     """Write the replay paragraph of one function at one precision."""
     short = name.removeprefix("rm_archgeom_")
     table = "FARR" if f32 else TABLE
     out_kind = "OUT-F" if f32 else "OUT-D"
-    suffix = "_f32" if f32 else ""
     lines, args, taken, puts = [], [], 0, []
-    holes = short == "polygon_with_holes_props"
     for const, kind, stars, param in params:
         if kind == DETAIL:
             args.append("BY REFERENCE DETAIL-REC")
-        elif holes and param != "out":
-            args.append({"outer": f"BY REFERENCE {table}(2)", "outer_len": "BY VALUE SZ-1",
-                         "holes": "BY REFERENCE HOLE-PTRS", "hole_lens": "BY REFERENCE HOLE-LENS",
-                         "hole_count": "BY VALUE SZ-2"}[param])
-        elif param == "vertices" and short.startswith("polygon_"):
-            first = 4 if short == "polygon_volume_under_plane" else 1
-            args.append(f"BY REFERENCE {table}({first})")
-        elif param == "vertices_len":
-            drop = 3 if short == "polygon_volume_under_plane" else 0
-            lines.append(f"           COMPUTE SZ-1 = (N - {drop}) / 2")
-            args.append("BY VALUE SZ-1")
-        elif short == "grid_volume" and param != "out":
-            if param == "heights":
-                args.append(f"BY REFERENCE {table}(5)")
-            elif param == "heights_len":
-                lines.append("           COMPUTE SZ-1 = N - 4")
-                args.append("BY VALUE SZ-1")
-            elif param == "columns":
-                lines.append(f"           MOVE {TABLE}(1) TO SZ-2")
-                args.append("BY VALUE SZ-2")
-            else:
-                args.append(f"BY VALUE {table}({ {'dx': 2, 'dy': 3, 'datum': 4}[param] })")
-        elif short == "truncated_prism_volume" and param != "out":
-            args.append(f"BY REFERENCE {table}({1 if param == 'vertices' else 7})")
+            continue
+        special = special_arg(short, param, table, lines)
+        if special is not None:
+            args.append(special)
         elif not stars:
             taken += 1
             args.append(f"BY VALUE {table}({taken})")
@@ -158,61 +200,46 @@ def case(name, params, structs, f32):
                 lines.append(f"           MOVE {TABLE}({taken}) TO {prefix}-{dash(field)}")
             args.append(f"BY REFERENCE {prefix}")
         elif kind in structs:
-            prefix = short_struct(kind)
-            args.append(f"BY REFERENCE {prefix}")
-            for _, field in structs[kind]:
-                if field == "all_ok":
-                    puts += [f"               MOVE {prefix}-ALL-OK TO ALLOK-V",
-                             "               PERFORM CHECK-ALL-OK"]
-                else:
-                    puts += ["               ADD 1 TO GCOUNT",
-                             f"               MOVE {prefix}-{dash(field)} TO G-VAL(GCOUNT)"]
+            args.append(struct_out(kind, structs, puts))
         else:
             args.append(f"BY REFERENCE {out_kind}")
-            puts += ["               ADD 1 TO GCOUNT", f"               MOVE {out_kind} TO G-VAL(GCOUNT)"]
-    if holes:
-        lines += ["           MOVE " + f"{TABLE}(1) TO SZ-1", "           COMPUTE NEXT-AT = 2 + 2 * SZ-1",
-                  "           MOVE 0 TO RING",
-                  "           PERFORM UNTIL NEXT-AT > N",
-                  f"               MOVE {TABLE}(NEXT-AT) TO CORNERS",
-                  "               ADD 1 TO RING",
-                  "               MOVE CORNERS TO HOLE-LEN(RING)",
-                  f"               SET HOLE-PTR(RING) TO ADDRESS OF {table}(NEXT-AT + 1)",
-                  "               COMPUTE NEXT-AT = NEXT-AT + 1 + 2 * CORNERS",
-                  "           END-PERFORM",
-                  "           MOVE RING TO SZ-2"]
+            puts += ["               ADD 1 TO GCOUNT",
+                     f"               MOVE {out_kind} TO G-VAL(GCOUNT)"]
+    if short == "polygon_with_holes_props":
+        lines += holes_lines(table)
     head = [f"       CASE-{{id}}{'-F32' if f32 else '-F64'}."]
     if f32:
         head.append("           PERFORM COPY-TO-F32")
-    body = call_lines(name + suffix, args, [])
-    tail = ["           IF CODE-V = 0"] + puts + ["           END-IF"] if puts else []
-    return head + lines + body + tail + ["           ."]
+    body = call_lines(name + ("_f32" if f32 else ""), args, [])
+    tail = ["           IF CODE-V = 0", *puts, "           END-IF"] if puts else []
+    return [*head, *lines, *body, *tail, "           ."]
 
 
-def replay():
+def replay() -> str:
     """Write the test that replays the native results of the fixtures."""
     _, structs, functions = parse()
     by_name = dict(functions)
-    functions = [(n, p) for n, p in functions if not n.endswith("_f32") and n != "rm_archgeom_error_kind"
-                 and n not in ("rm_archgeom_error_kind_name", "rm_archgeom_version")]
-    functions = [(n, p) for n, p in functions]
+    skipped = ("rm_archgeom_error_kind", "rm_archgeom_error_kind_name", "rm_archgeom_version")
+    functions = [(n, p) for n, p in functions if not n.endswith("_f32") and n not in skipped]
     paragraphs, dispatch = [], []
     for index, (name, params) in enumerate(functions):
         for f32 in (False, True):
             use = by_name[name + "_f32"] if f32 else params
-            for line in case(name, use, structs, f32):
-                paragraphs.append(line.replace("{id}", str(index)))
+            paragraphs.extend(line.replace("{id}", str(index))
+                              for line in case(name, use, structs, f32=f32))
         dispatch += [f"               WHEN {index}",
-                     "                   IF F-PREC = \"f32\"",
+                     '                   IF F-PREC = "f32"',
                      f"                       PERFORM CASE-{index}-F32",
                      "                   ELSE",
                      f"                       PERFORM CASE-{index}-F64",
                      "                   END-IF"]
-    copies = ["       COPY \"rm-archgeom-constants.cpy\".",
-              f"       COPY \"rm-archgeom-error-detail.cpy\" REPLACING ==:P:== BY ==DETAIL-REC==."]
+    copies = ['       COPY "rm-archgeom-constants.cpy".',
+              ('       COPY "rm-archgeom-error-detail.cpy"'
+               " REPLACING ==:P:== BY ==DETAIL-REC==.")]
     for name in structs:
         if name != DETAIL:
-            copies.append(f"       COPY \"{name.replace('_', '-')}.cpy\" "
+            file = name.replace("_", "-")
+            copies.append(f'       COPY "{file}.cpy" '
                           f"REPLACING ==:P:== BY =={short_struct(name)}==.")
     text = TEMPLATE.read_text(encoding="utf-8")
     text = text.replace("@COUNT@", str(len(functions)))
@@ -222,7 +249,7 @@ def replay():
     return NOTE + text
 
 
-def main():
+def main() -> None:
     """Write the generated files, or compare them with --check."""
     check = sys.argv[1:] == ["--check"]
     files = {COPY / name: text for name, text in copybooks().items()}
