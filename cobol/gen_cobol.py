@@ -60,8 +60,8 @@ def constants_copybook(constants: list) -> str:
     """Give the status codes and detail flags as level 78 constants."""
     out = [NOTE.rstrip("\n"), "      *> Status kinds and detail bits of ricemath_archgeom.h."]
     for name, value in constants:
-        out.append(f"      *> {CONSTANT_TEXT[name]}")
-        out.append(f"       78 {dash(name)} VALUE {value}.")
+        out.extend((f"      *> {CONSTANT_TEXT[name]}",
+                    f"       78 {dash(name)} VALUE {value}."))
     return "\n".join(out) + "\n"
 
 

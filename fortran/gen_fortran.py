@@ -241,8 +241,8 @@ def replay() -> str:
     cases = []
     for index, (name, params) in enumerate(functions):
         by_name = dict(parse()[2])
-        cases.append(f"    case ({index})")
-        cases.append("      if (precision == 'f64') then")
+        cases.extend((f"    case ({index})",
+                      "      if (precision == 'f64') then"))
         cases += ["        " + line for line in
                   "\n".join(case(name, params, structs, "")).split("\n")]
         cases.append("      else")
