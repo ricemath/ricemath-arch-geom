@@ -18,7 +18,7 @@ SCALARS = {"double": "real(c_double)", "float": "real(c_float)", "int32_t": "int
 DETAIL = "rm_archgeom_error_detail"
 
 
-def parse():
+def parse() -> tuple[list, dict, list]:
     """Read constants, structs and error-returning functions from the header."""
     text = HEADER.read_text(encoding="utf-8")
     constants = re.findall(r"^#define (RM_ARCHGEOM_\w+) (\d+)$", text, re.MULTILINE)
@@ -36,7 +36,7 @@ def parse():
     return constants, structs, functions
 
 
-def declare(param):
+def declare(param: tuple) -> str:
     """Give the Fortran declaration of one C parameter."""
     const, kind, stars, name = param
     if not stars:
@@ -51,7 +51,7 @@ def declare(param):
     return f"{base}, intent({intent}) :: {name}{array}"
 
 
-def wrap(line):
+def wrap(line: str) -> str:
     """Break a long free-form line after commas."""
     indent = " " * (len(line) - len(line.lstrip()))
     out = []
@@ -65,7 +65,7 @@ def wrap(line):
     return "\n".join(out)
 
 
-def module():
+def module() -> str:
     """Write the iso_c_binding module."""
     constants, structs, functions = parse()
     out = ["module ricemath_archgeom",
@@ -100,7 +100,7 @@ def module():
         "      integer(c_int32_t), value :: code",
         "      integer(c_int32_t) :: kind",
         "    end function rm_archgeom_error_kind", "",
-        '    function rm_archgeom_error_kind_name_ptr(code) &',
+        "    function rm_archgeom_error_kind_name_ptr(code) &",
         '        bind(c, name="rm_archgeom_error_kind_name") result(text)',
         "      import :: c_int32_t, c_ptr",
         "      integer(c_int32_t), value :: code",
@@ -145,7 +145,53 @@ def module():
     return NOTE + "\n".join(wrap(line) for line in out) + "\n"
 
 
-def case(name, params, structs, suffix):
+def special_arg(short: str, param: str, real: str) -> str | None:
+    """Give the argument of a parameter that has its own rule, or None."""
+    if short == "polygon_with_holes_props" and param != "out":
+        return {"outer": "flat(1)", "outer_len": "outer_len", "holes": "holes",
+                "hole_lens": "hole_lens", "hole_count": "hole_count"}[param]
+    if param == "vertices" and short.startswith("polygon_"):
+        first = 4 if short == "polygon_volume_under_plane" else 1
+        return f"real(a({first}:n + 1), {real})"
+    if param == "vertices_len":
+        drop = 3 if short == "polygon_volume_under_plane" else 0
+        return f"int((n - {drop}) / 2, c_size_t)"
+    if short == "grid_volume" and param != "out":
+        return {"heights": f"real(a(5:n + 1), {real})",
+                "heights_len": "int(n - 4, c_size_t)",
+                "columns": "int(a(1), c_size_t)", "dx": f"real(a(2), {real})",
+                "dy": f"real(a(3), {real})", "datum": f"real(a(4), {real})"}[param]
+    if short == "truncated_prism_volume" and param != "out":
+        return f"real(a({'1:6' if param == 'vertices' else '7:9'}), {real})"
+    return None
+
+
+def struct_out(kind: str, structs: dict, output: list) -> None:
+    """Add the output lines of an output struct."""
+    for field_kind, field in structs[kind]:
+        if field == "all_ok":
+            output.append("if (code == 0) call check_all_ok(out%all_ok, got(1:count))")
+        else:
+            assert field_kind in SCALARS
+            output.append(f"call put(real(out%{field}, c_double))")
+
+
+HOLES_DECLS = ["type(c_ptr) :: holes(1000)",
+               "integer(c_size_t) :: hole_lens(1000), outer_len, hole_count",
+               "integer :: at, ring, corners"]
+
+
+def holes_lines(real: str) -> list:
+    """Give the lines that set up the hole table."""
+    return ["allocate(flat(n + 1))", "flat = 0", f"flat(1:n) = real(a(1:n), {real})",
+            "outer_len = int(a(1), c_size_t)", "at = 2 + 2 * int(a(1))", "ring = 0",
+            "do while (at <= n)", "  corners = int(a(at))", "  ring = ring + 1",
+            "  hole_lens(ring) = int(corners, c_size_t)",
+            "  holes(ring) = c_loc(flat(at + 1))", "  at = at + 1 + 2 * corners", "end do",
+            "hole_count = int(ring, c_size_t)"]
+
+
+def case(name: str, params: list, structs: dict, suffix: str) -> list:
     """Write the replay of one function at one precision."""
     short = name.removeprefix("rm_archgeom_")
     real = "c_float" if suffix else "c_double"
@@ -154,22 +200,10 @@ def case(name, params, structs, suffix):
     for const, kind, stars, param in params:
         if kind == DETAIL:
             args.append("detail")
-        elif short == "polygon_with_holes_props" and param != "out":
-            args.append({"outer": "flat(1)", "outer_len": "outer_len", "holes": "holes",
-                         "hole_lens": "hole_lens", "hole_count": "hole_count"}[param])
-        elif param == "vertices" and short.startswith("polygon_"):
-            first = 4 if short == "polygon_volume_under_plane" else 1
-            args.append(f"real(a({first}:n + 1), {real})")
-        elif param == "vertices_len":
-            drop = 3 if short == "polygon_volume_under_plane" else 0
-            args.append(f"int((n - {drop}) / 2, c_size_t)")
-        elif short == "grid_volume" and param != "out":
-            args.append({"heights": f"real(a(5:n + 1), {real})",
-                         "heights_len": "int(n - 4, c_size_t)",
-                         "columns": "int(a(1), c_size_t)", "dx": f"real(a(2), {real})",
-                         "dy": f"real(a(3), {real})", "datum": f"real(a(4), {real})"}[param])
-        elif short == "truncated_prism_volume" and param != "out":
-            args.append(f"real(a({'1:6' if param == 'vertices' else '7:9'}), {real})")
+            continue
+        special = special_arg(short, param, real)
+        if special is not None:
+            args.append(special)
         elif not stars:
             taken += 1
             args.append(f"real(a({taken}), {real})")
@@ -182,27 +216,14 @@ def case(name, params, structs, suffix):
         elif kind in structs:
             decls.append(f"type({kind}) :: out")
             args.append("out")
-            for field_kind, field in structs[kind]:
-                value = f"real(out%{field}, c_double)"
-                if field == "all_ok":
-                    output.append("if (code == 0) call check_all_ok(out%all_ok, got(1:count))")
-                else:
-                    assert field_kind in SCALARS
-                    output.append(f"call put({value})")
+            struct_out(kind, structs, output)
         else:
             decls.append(f"{SCALARS[kind]} :: out")
             args.append("out")
             output.append("call put(real(out, c_double))")
     if short == "polygon_with_holes_props":
-        decls += [f"real({real}), allocatable, target :: flat(:)", "type(c_ptr) :: holes(1000)",
-                  "integer(c_size_t) :: hole_lens(1000), outer_len, hole_count",
-                  "integer :: at, ring, corners"]
-        lines += ["allocate(flat(n + 1))", "flat = 0", f"flat(1:n) = real(a(1:n), {real})",
-                  "outer_len = int(a(1), c_size_t)", "at = 2 + 2 * int(a(1))", "ring = 0",
-                  "do while (at <= n)", "  corners = int(a(at))", "  ring = ring + 1",
-                  "  hole_lens(ring) = int(corners, c_size_t)",
-                  "  holes(ring) = c_loc(flat(at + 1))", "  at = at + 1 + 2 * corners", "end do",
-                  "hole_count = int(ring, c_size_t)"]
+        decls += [f"real({real}), allocatable, target :: flat(:)", *HOLES_DECLS]
+        lines += holes_lines(real)
         args[0] = "flat(2:n + 1)"
     body = ["block", *["  " + line for line in decls + lines]]
     body.append(wrap(f"  code = {name}{suffix}({', '.join(args)})"))
@@ -212,7 +233,7 @@ def case(name, params, structs, suffix):
     return body
 
 
-def replay():
+def replay() -> str:
     """Write the test that replays the native results of the fixtures."""
     _, structs, functions = parse()
     functions = [(name, params) for name, params in functions
@@ -220,8 +241,8 @@ def replay():
     cases = []
     for index, (name, params) in enumerate(functions):
         by_name = dict(parse()[2])
-        cases.append(f"    case ({index})")
-        cases.append("      if (precision == 'f64') then")
+        cases.extend((f"    case ({index})",
+                      "      if (precision == 'f64') then"))
         cases += ["        " + line for line in
                   "\n".join(case(name, params, structs, "")).split("\n")]
         cases.append("      else")
@@ -233,7 +254,7 @@ def replay():
     return NOTE + text
 
 
-def main():
+def main() -> None:
     """Write the generated files, or compare them with --check."""
     check = sys.argv[1:] == ["--check"]
     stale = []
