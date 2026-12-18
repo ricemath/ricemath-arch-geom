@@ -15,7 +15,7 @@ import (
 // Given the user page, run every Go example and compare its printed output.
 func TestUserPageExamples(t *testing.T) {
 	page := strings.Split(readDocFile(t, "README.md"), "\n## Technical notes\n")[0]
-	blocks := regexp.MustCompile("(?ms)^ *```go\\n(.*?)^ *```\\n\\s*```text\\n(.*?)^ *```").FindAllStringSubmatch(page, -1)
+	blocks := regexp.MustCompile("(?ms)^ *```go\\n(.*?\\n) *```\\n\\s*```text\\n(.*?\\n) *```").FindAllStringSubmatch(page, -1)
 	allCode := regexp.MustCompile("(?m)^ *```go$").FindAllString(page, -1)
 	if len(blocks) == 0 || len(blocks) != len(allCode) {
 		t.Fatalf("%d runnable examples, %d Go blocks", len(blocks), len(allCode))
