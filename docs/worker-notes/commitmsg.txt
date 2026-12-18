@@ -1,8 +1,0 @@
-ARCHGEOM-REFACTORY-12: fix badRegexp in page examples test
-
-Left (public name or behaviour): misspell Centre/CentreLength fields in
-go/ramp.go:17 and uses in ramp_test.go:26,102,103 and example_test.go:31
-(public API); "centre_radius" strings in ramp.go:31,35 and ramp_test.go:116
-(input name in error output).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
