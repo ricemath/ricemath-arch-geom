@@ -1260,7 +1260,7 @@ What was compared: the Go tests replay the shared case files of this library, `f
 
 Newest first. These are the notes that a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
 
-### Go 0.1.1
+### Go 0.1.2
 
 - First Go release in this repository. It is not in a package registry yet, so `go get` does not work. Build it from a checkout, as in Install.
 - It has the pitch, polygon, ramp, roof, shade, stair, volume and arc functions of this page.

@@ -6,7 +6,7 @@ use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::ArchGeom::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 
 # Discovery is separate from loading so missing native libraries do not prevent imports.
 sub library_names {
@@ -148,7 +148,7 @@ Math::RiceMath::ArchGeom - Architectural geometry for roofs, stairs, ramps, shad
 
 =head1 VERSION
 
-This document describes version v0.1.1.
+This document describes version v0.1.2.
 
 =head1 SYNOPSIS
 

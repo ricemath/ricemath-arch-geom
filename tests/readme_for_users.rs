@@ -48,6 +48,7 @@ fn readme_headings_are_in_order() {
 #[test]
 fn readme_has_release_notes_with_dates_and_the_footer() {
     // Given README.md, when searching, then it has dated release notes, the footer and the licence.
+    assert!(README.contains("**0.1.2 (2026-12-14)**"));
     assert!(README.contains("**0.1.1 (2026-12-08)**"));
     assert!(README.contains("**0.1.0 (2026-12-07)**"));
     assert!(README.contains("justanyone.com"));

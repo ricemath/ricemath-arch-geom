@@ -2572,6 +2572,12 @@ See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
 
+**0.1.2 (2026-12-14)**
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions: `prismoidal_volume_batch`, `average_end_area_volume_batch`, `frustum_volume_batch`, `cone_frustum_volume_batch` and `spherical_cap_volume_batch` compute many volumes in one call. Each result is the same as one call of the plain function. `batch_kernel` gives the name of the kernel. Slices of different lengths give the error `BatchError`.
+- No change to the other functions or their results.
+
 **0.1.1 (2026-12-08)**
 
 - Release 0.1.1 provides the building geometry calculations for `f32` and `f64`.

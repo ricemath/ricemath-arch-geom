@@ -7,7 +7,7 @@ hip and valley lengths, roof and gable areas, polygon area and centroid, \
 volumes (prismoid, frustum, spherical cap, grid), arcs and window shade. \
 You choose the units and the limits. A function gives a result value, not an exception. \
 More at https://ricemath.com/archgeom"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/archgeom"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
