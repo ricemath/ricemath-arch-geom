@@ -967,7 +967,7 @@ The add-in calls the Rust library and does not calculate again. The tests replay
 ## Release notes
 
 - Not released yet. The Excel binding is in this repository only, not in a package registry. Build it from a checkout, as in [Install](#install).
-- The version in the checkout is 0.1.1.
+- The version in the checkout is 0.1.2.
 
 See the full list of changes in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
 

@@ -453,8 +453,8 @@ mkdir -p "$WHEEL_DIR" python/pyrmatharchgeom/_lib
 find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' -delete
 cp target/release/libricemath_arch_geom_capi.so python/pyrmatharchgeom/_lib/
 (cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin build --quiet --release --locked --offline --out "$WHEEL_DIR")
-mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-0.1.1-cp311-abi3-*.whl')
-test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one abi3 wheel pyrmatharchgeom-0.1.1-cp311-abi3-<platform>.whl"
+mapfile -t WHEELS < <(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-0.1.2-cp311-abi3-*.whl')
+test "${#WHEELS[@]}" -eq 1 || fail "expected exactly one abi3 wheel pyrmatharchgeom-0.1.2-cp311-abi3-<platform>.whl"
 test "$(find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' | wc -l)" -eq 1 || fail "unexpected extra pyrmatharchgeom wheel"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-reinstall "${WHEELS[0]}"
@@ -542,10 +542,10 @@ with tempfile.TemporaryDirectory(prefix="archgeom-cpan-build-") as build_dir, \
     for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "distcheck"],
                     ["make", "-j", "2", "dist"]):
         subprocess.run(command, cwd=source, env=env, check=True, timeout=60)
-    archive = source / "Math-RiceMath-ArchGeom-v0.1.1.tar.gz"
+    archive = source / "Math-RiceMath-ArchGeom-v0.1.2.tar.gz"
     with tarfile.open(archive) as distribution:
         distribution.extractall(test_dir, filter="data")
-    unpacked = pathlib.Path(test_dir) / "Math-RiceMath-ArchGeom-v0.1.1"
+    unpacked = pathlib.Path(test_dir) / "Math-RiceMath-ArchGeom-v0.1.2"
     for command in (["perl", "Makefile.PL"], ["make", "-j", "2", "test"]):
         subprocess.run(command, cwd=unpacked, env=env, check=True, timeout=60)
 PY_PERL_STANDALONE

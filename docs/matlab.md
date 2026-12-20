@@ -991,7 +991,7 @@ The binding copies the results of the Rust library and does not calculate again.
 ## Release notes
 
 - Not released yet. The MATLAB and Octave binding is in this repository only, not in a package registry. Build it from a checkout, as in [Install](#install).
-- The version in the checkout is 0.1.1.
+- The version in the checkout is 0.1.2.
 
 See the full list of changes in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
 
@@ -1033,7 +1033,7 @@ pkg('load', 'ricemath-archgeom');
 assert(ricemath.archgeom.rafter_length(3, 0) == 3);
 ```
 
-`build_pkg(out_dir, mex_file)` writes `ricemath-archgeom-0.1.1.tar.gz` outside the repository and cleans its temporary staging folder. The archive contains `DESCRIPTION`, an `INDEX` from the gateway function list, `gateway-source/`, both
+`build_pkg(out_dir, mex_file)` writes `ricemath-archgeom-0.1.2.tar.gz` outside the repository and cleans its temporary staging folder. The archive contains `DESCRIPTION`, an `INDEX` from the gateway function list, `gateway-source/`, both
 licences and MIT `COPYING`. Its `inst/` contains the generated namespace, call helper and prebuilt MEX binary; installation does not compile the included source. Rebuild for each target host. Remove with `pkg unload ricemath-archgeom` and
 `pkg uninstall -local ricemath-archgeom`. The package test uses a temporary prefix and list file.
 

@@ -53,7 +53,7 @@ for my $command (
 
 # Given generated metadata, when validated, then CPAN meta-spec 2 fields are present.
 require CPAN::Meta;
-my $metadata = CPAN::Meta->load_file('Math-RiceMath-ArchGeom-v0.1.1/META.json');
+my $metadata = CPAN::Meta->load_file('Math-RiceMath-ArchGeom-v0.1.2/META.json');
 require CPAN::Meta::Validator;
 my $validator = CPAN::Meta::Validator->new( $metadata->as_struct );
 ok( $validator->is_valid, 'generated metadata validates' ) or diag( $validator->errors );
@@ -75,7 +75,7 @@ is( $resources->{bugtracker}{web},
     'bug tracker'
 );
 require Archive::Tar;
-my @tarballs = glob 'Math-RiceMath-ArchGeom-v0.1.1.tar.gz';
+my @tarballs = glob 'Math-RiceMath-ArchGeom-v0.1.2.tar.gz';
 is( scalar @tarballs, 1, 'one distribution tarball created' );
 
 if (@tarballs) {

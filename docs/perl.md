@@ -9,7 +9,7 @@ For example, you can find the length of a sloping roof beam from its horizontal 
 You can also find how much a roof shade covers a window.
 You choose the units and the limits for each check.
 
-`Math::RiceMath::ArchGeom` is the Perl module of this library, version 0.1.1. It calls the shared C library of this repository through FFI::Platypus. The Perl code has no geometry formulas of its own. Each function has a double precision form and a single precision twin that ends in `_f32`.
+`Math::RiceMath::ArchGeom` is the Perl module of this library, version 0.1.2. It calls the shared C library of this repository through FFI::Platypus. The Perl code has no geometry formulas of its own. Each function has a double precision form and a single precision twin that ends in `_f32`.
 
 ## Install
 

@@ -22,7 +22,7 @@ is( [ Math::RiceMath::ArchGeom::library_names('linux') ],
     'Linux name'
 );
 ok( version::is_strict($Math::RiceMath::ArchGeom::VERSION), 'strict CPAN version' );
-is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.1', 'release version' );
+is( $Math::RiceMath::ArchGeom::VERSION, 'v0.1.2', 'release version' );
 
 # Given an explicit missing path, when discovery runs, then it fails before fallback.
 {
