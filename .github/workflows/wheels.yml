@@ -22,6 +22,12 @@ jobs:
           - { os: macos-15-intel, arch: x86_64, lib: libricemath_arch_geom_capi.dylib }
           - { os: macos-15, arch: arm64, lib: libricemath_arch_geom_capi.dylib }
           - { os: windows-2022, arch: AMD64, lib: ricemath_arch_geom_capi.dll }
+          - { os: ubuntu-24.04, arch: x86_64-musl, target: x86_64-unknown-linux-musl, manylinux: musllinux_1_2, lib: libricemath_arch_geom_capi.so }
+          - { os: ubuntu-24.04, arch: aarch64-musl, target: aarch64-unknown-linux-musl, manylinux: musllinux_1_2, lib: libricemath_arch_geom_capi.so }
+          - { os: ubuntu-24.04, arch: i686, target: i686-unknown-linux-gnu, manylinux: auto, lib: libricemath_arch_geom_capi.so }
+          - { os: ubuntu-24.04, arch: armv7, target: armv7-unknown-linux-gnueabihf, manylinux: auto, lib: libricemath_arch_geom_capi.so }
+          - { os: ubuntu-24.04, arch: ppc64le, target: powerpc64le-unknown-linux-gnu, manylinux: auto, lib: libricemath_arch_geom_capi.so }
+          - { os: ubuntu-24.04, arch: riscv64, target: riscv64gc-unknown-linux-gnu, manylinux: auto, lib: libricemath_arch_geom_capi.so }
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
@@ -51,12 +57,19 @@ jobs:
           working-directory: python
           command: build
           args: --release --locked --out ../wheelhouse
-          manylinux: auto
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux || 'auto' }}
           before-script-linux: |
-            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/capi -p ricemath-arch-geom-capi
+            T="${{ matrix.target }}"
+            case "$T" in
+              *musl*) export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static" ;;
+            esac
+            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/capi ${T:+--target $T} -p ricemath-arch-geom-capi
             mkdir -p pyrmatharchgeom/_lib
-            cp "../target/capi/release/${{ matrix.lib }}" pyrmatharchgeom/_lib/
+            cp "../target/capi/${T:+$T/}release/${{ matrix.lib }}" pyrmatharchgeom/_lib/
+      # A cross-built wheel cannot run on the x86_64 runner.
       - name: Install the wheel in a fresh environment and replay the fixtures
+        if: matrix.target == ''
         shell: bash
         run: |
           python -m venv wheel-venv

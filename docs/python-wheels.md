@@ -3,8 +3,8 @@
 ## Wheels that the workflow builds
 
 The workflow `.github/workflows/wheels.yml` builds one wheel on each platform below.
-It uses `PyO3/maturin-action` with `manylinux: auto`.
-The Linux wheels and their C library are built inside a manylinux container.
+It uses `PyO3/maturin-action` with `manylinux: auto` or `musllinux_1_2`.
+The Linux wheels and their C library are built inside manylinux or musllinux containers.
 Each wheel is an abi3 wheel for Python 3.11 and later.
 The Python tag is `cp311` and the ABI tag is `abi3`.
 
@@ -15,8 +15,14 @@ The Python tag is `cp311` and the ABI tag is `abi3`.
 | macOS | x86_64 | `macos-15-intel` | `macosx_*_x86_64` |
 | macOS | arm64 | `macos-15` | `macosx_*_arm64` |
 | Windows | AMD64 | `windows-2022` | `win_amd64` |
+| Linux | x86_64 (musl) | `ubuntu-24.04` (cross build) | `musllinux_1_2_x86_64` |
+| Linux | aarch64 (musl) | `ubuntu-24.04` (cross build) | `musllinux_1_2_aarch64` |
+| Linux | i686 | `ubuntu-24.04` (cross build) | `manylinux_2_5_i686` |
+| Linux | armv7 | `ubuntu-24.04` (cross build) | `manylinux_2_17_armv7l` |
+| Linux | ppc64le | `ubuntu-24.04` (cross build) | `manylinux_2_17_ppc64le` |
+| Linux | riscv64 | `ubuntu-24.04` (cross build) | `manylinux_2_31_riscv64` |
 
-The workflow builds no musllinux wheel.
+Cross-built wheels are not run on the runner, and the lab replays no fixtures for them.
 The workflow sets `MACOSX_DEPLOYMENT_TARGET` to `11.0`: the minimum macOS version is 11.0.
 The tag `manylinux_2_17` (also named `manylinux2014`) means that the minimum glibc version is 2.17.
 maturin selects the Linux tag during the build; the file name of the wheel shows it.
@@ -56,7 +62,7 @@ Each job builds the C library and the reference results of the fixtures.
 On Linux the `before-script-linux` script of the maturin step builds the C library.
 On macOS and Windows a step on the runner builds it.
 Each job builds the wheel with maturin.
-Each job installs the wheel in a new virtual environment.
+Each native job installs the wheel in a new virtual environment.
 It runs `python/tests/test_replay.py` and `python/tests/test_pyo3_wheel.py` against the installed wheel.
 The workflow keeps the wheels as workflow artifacts.
 It has no upload step to a package index and uses no secret.
