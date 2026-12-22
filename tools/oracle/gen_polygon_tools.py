@@ -108,7 +108,9 @@ def write(name: str, cases: list, date: str, target: pathlib.Path) -> None:
                 [len(coarse_result), *chain.from_iterable(coarse_result)],
                 dtype=np.float64,
             )
-        args = ";".join(",".join(map(str, chain.from_iterable(r))) for r in (raw, raw_clip))
+        args = ";".join(
+            ",".join(map(str, chain.from_iterable(r))) for r in (raw, raw_clip)
+        )
         for i, (value, coarse) in enumerate(zip(values, xs, strict=True)):
             rows.append(
                 "\t".join(
