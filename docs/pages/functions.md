@@ -795,6 +795,18 @@ All three calls accept `f32` or `f64`. They allocate no memory.
 
 ### `polygon_triangulate`
 
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+**Availability:** Rust only.
+
+**Inputs:** vertices in one length unit; output triangle slots and scratch indices.
+
+**Result:** The triangle count; triangle corners are original vertex indices.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a buffer is too small.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
 Split a simple polygon into triangles whose corners are indices of the original vertices.
 
 ```rust
@@ -810,6 +822,18 @@ The triangles follow the input's clockwise or counterclockwise order.
 
 ### `polygon_clip_half_plane`
 
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+**Availability:** Rust only.
+
+**Inputs:** vertices and two different line points in one length unit; output vertex slots.
+
+**Result:** The retained vertex count, or zero for an empty or boundary-only contact.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, the result is disconnected or degenerate, or output is too small.
+
+**Method:** Intersect edges using their signed distances from the line.
+
 Keep the part to the left of a directed line, including its boundary.
 
 ```rust
@@ -824,6 +848,18 @@ The two line points must be finite and different. A point or line contact return
 A buffer error gives the exact number of vertex slots needed and leaves output unchanged.
 
 ### `polygon_clip_convex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+**Availability:** Rust only.
+
+**Inputs:** vertices and a strictly convex clip in one length unit; output and two scratch buffers.
+
+**Result:** The retained vertex count, or zero for an empty or boundary-only contact.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, a cut is disconnected or degenerate, or a buffer is too small.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
 
 Keep the part inside a strictly convex polygon. Either input orientation is accepted.
 

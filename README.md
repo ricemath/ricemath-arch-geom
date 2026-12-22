@@ -2610,3 +2610,24 @@ For a question, a bug or a missing function, open an issue on the [issues page](
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Polygon construction (Rust)
+
+### `polygon_triangulate`
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `polygon_clip_half_plane`
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `polygon_clip_convex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
