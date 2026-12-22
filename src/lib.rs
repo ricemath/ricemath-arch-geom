@@ -10,7 +10,7 @@
 //! - Roof planes: [`hip_valley`], [`roof_surface_area`], [`gable_end_area`], [`HipValley`].
 //! - Shading: [`shadow_angles`], [`overhang_shade`], [`overhang_projection`], [`fin_shade`],
 //!   [`ShadowAngles`].
-//! - Framing: [`rafter_cuts`], [`hip_roof_framing`], [`RafterCuts`], [`RafterGroup`], [`RafterKind`].
+//! - Framing: [`rafter_cuts()`], [`hip_roof_framing`], [`RafterCuts`], [`RafterGroup`], [`RafterKind`].
 //! - Window shade: [`overhang_fins_shade`], [`window_grid_shade`], [`WindowGrid`].
 //! - Circular arcs: [`arc_from_chord_rise`], [`arc_from_radius_angle`], [`ArcSegment`].
 //!
