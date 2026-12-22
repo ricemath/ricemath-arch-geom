@@ -307,3 +307,31 @@ export const truncatedPrismVolume = (vertices: Range, heights: Range): N =>
       ...([...packed(vertices, 6, "vertices"), ...packed(heights, 3, "heights")] as Nine),
     ),
   );
+
+/** Split a strict simple polygon into triangles.
+ * @customfunction POLYGON_TRIANGULATE
+ * @param vertices Finite coordinate pairs in one length unit, one vertex per row.
+ * @returns Matrix of zero-based original vertex indices, three per triangle. */
+export const polygonTriangulate = (vertices: Range): Range =>
+  call(() => engine().f64.polygonTriangulate(vertices.flat()).triangles.map((t) => [...t]));
+/** Keep the part to the left of a directed line, including its boundary.
+ * @customfunction POLYGON_CLIP_HALF_PLANE
+ * @param vertices Finite simple polygon coordinate pairs in one length unit.
+ * @param line_start Two finite line-start coordinates in the same length unit.
+ * @param line_end Two finite distinct line-end coordinates in the same length unit.
+ * @returns Matrix of retained coordinate pairs; a single empty string cell for an empty cut. */
+export const polygonClipHalfPlane = (vertices: Range, line_start: Range, line_end: Range): (N | string)[][] =>
+  call(() => {
+    const r = engine().f64.polygonClipHalfPlane(vertices.flat(), line_start.flat(), line_end.flat());
+    return r.count ? r.vertices.map((p) => [...p]) : [[""]];
+  });
+/** Keep the part inside a strictly convex polygon.
+ * @customfunction POLYGON_CLIP_CONVEX
+ * @param vertices Finite simple polygon coordinate pairs in one length unit.
+ * @param clip Finite strictly convex coordinate pairs in the same length unit, either orientation.
+ * @returns Matrix of retained coordinate pairs; a single empty string cell for an empty cut. */
+export const polygonClipConvex = (vertices: Range, clip: Range): (N | string)[][] =>
+  call(() => {
+    const r = engine().f64.polygonClipConvex(vertices.flat(), clip.flat());
+    return r.count ? r.vertices.map((p) => [...p]) : [[""]];
+  });

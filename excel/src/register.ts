@@ -8,6 +8,9 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations = {
+  POLYGON_TRIANGULATE: functions.polygonTriangulate,
+  POLYGON_CLIP_HALF_PLANE: functions.polygonClipHalfPlane,
+  POLYGON_CLIP_CONVEX: functions.polygonClipConvex,
   PITCH_ANGLE: functions.pitchAngle,
   PITCH_FROM_ANGLE: functions.pitchFromAngle,
   SLOPE_FACTOR: functions.slopeFactor,
