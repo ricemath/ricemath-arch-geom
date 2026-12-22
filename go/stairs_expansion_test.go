@@ -45,7 +45,7 @@ func expansionValues[T Float](name string, a []T) ([]T, error) {
 			return []T{v * a[5] * a[6]}, e
 		}
 		g := &WindowGrid[T]{a[5], a[6], a[7], a[8], uint32(a[9]), uint32(a[10])}
-		out := make([]T, int(g.Columns)*int(g.Rows))
+		out := make([]T, int(g.Columns)*int(g.Rows), int(g.Columns)*int(g.Rows)+1)
 		total, e := WindowGridShade(p, a[4], g, a[11], a[12], out)
 		return append(out, total), e
 	}

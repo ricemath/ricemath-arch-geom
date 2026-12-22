@@ -1,5 +1,9 @@
 # Release notes
 
+## Go (unreleased)
+
+- Add native winder, headroom, landing, rafter-cut, framing-list and window-shading functions, with checked examples and reference replays.
+
 ## Rust (unreleased)
 
 - New functions `winder_tread`, `flight_clear_height`, `winder_clear_height`, `headroom_opening_start` and `stair_landings` for winders, stair headroom and landings. No present result changes.

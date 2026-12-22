@@ -135,6 +135,17 @@ func checkWindowGrid[T Float](g *WindowGrid[T]) error {
 // are checked first, then plate, fin and angles. InvalidInputError names a bad
 // input; NotFiniteError reports overflow. BufferTooSmallError gives rows*columns
 // and leaves out unchanged. Other errors can leave a partially written slice.
+func gridShadeSize[T Float](g *WindowGrid[T], out []T) error {
+	required := uint64(g.Columns) * uint64(g.Rows)
+	if required > uint64(^uint(0)>>1) {
+		return &NotFiniteError{}
+	}
+	if len(out) < int(required) {
+		return &BufferTooSmallError{int(required)}
+	}
+	return nil
+}
+
 func WindowGridShade[T Float](p *FiniteOverhang[T], finProjection T, g *WindowGrid[T], verticalAngle, horizontalAngle T, out []T) (T, error) {
 	if e := checkWindowGrid(g); e != nil {
 		return 0, e
@@ -142,13 +153,8 @@ func WindowGridShade[T Float](p *FiniteOverhang[T], finProjection T, g *WindowGr
 	if e := checkShadeCommon(p, finProjection, verticalAngle, horizontalAngle); e != nil {
 		return 0, e
 	}
-	required := uint64(g.Columns) * uint64(g.Rows)
-	if required > uint64(^uint(0)>>1) {
-		return 0, &NotFiniteError{}
-	}
-	needed := int(required)
-	if len(out) < needed {
-		return 0, &BufferTooSmallError{needed}
+	if e := gridShadeSize(g, out); e != nil {
+		return 0, e
 	}
 	t := abs(tan(horizontalAngle))
 	fw, e := finite(finProjection * t)

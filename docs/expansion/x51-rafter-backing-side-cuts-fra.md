@@ -45,3 +45,9 @@ Python (row X51-PY): the Rust part lists nothing built, so no ctypes or pyo3 sup
 Ada and Perl (row X51-ADAPL): the Rust part lists nothing built, so no Ada function (ada/) or Perl binding (perl/) was added for this part.
 
 MATLAB/Octave and Excel (Office.js and XLL) (row X51-MLXL): the Rust part lists nothing built, so no MATLAB, Octave or Excel function was added for this part.
+
+## Native ports update
+
+Go now provides the Rust stair winders, headroom and landings functions and the rafter cuts,
+hip roof framing, overhang with fins and window grid shading functions. Tests read the
+reference tables in place for both float types. Ada, WebAssembly and Excel ports remain.

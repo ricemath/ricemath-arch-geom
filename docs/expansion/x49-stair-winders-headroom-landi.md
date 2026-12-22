@@ -56,3 +56,9 @@ Left out, with the reason: a winder layout that divides a turn into several trea
 shape (needs a shape rule that the caller must choose, not a derived constant); a landing with a turn
 (quarter or half landing) in plan, which needs a plan layout, not a count. No building-code value is used.
 Other languages (`capi/`, `wasm/`, `go/`, `python/` and the rest) are not changed by this task.
+
+## Native ports update
+
+Go now provides the Rust stair winders, headroom and landings functions and the rafter cuts,
+hip roof framing, overhang with fins and window grid shading functions. Tests read the
+reference tables in place for both float types. Ada, WebAssembly and Excel ports remain.
