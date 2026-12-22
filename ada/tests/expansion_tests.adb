@@ -81,11 +81,6 @@ procedure Expansion_Tests is
          return V;
       end if;
       if not S.Ok then
-         if S.Failure.Kind = Invalid_Input and then Name = "overhang_fins_shade"
-         then
-            --  Single window uses width/height instead of the grid names.
-            return (Failure => S.Failure, others => <>);
-         end if;
          return (Failure => S.Failure, others => <>);
       end if;
       return (Output => [S.Value], others => <>);

@@ -10,3 +10,4 @@ Go full tests pass, including all nine page examples. Fixed two lint findings wi
 Ada implementation and reference replay are written; compiling with warnings as errors now. Go examples agree with their documented outputs.
 Full gate reached Go but its staticcheck cache is read-only; rerun will set cache environment variables to writable /tmp paths. Go lint independently reports 0 issues.
 Page checks pass with explicit Rust/Go/Ada availability; Ada documentation now covers all nine functions. Waiting for Ada formatter/build before running its reference replays.
+The project-wide Ada formatter has not returned; running the Ada build separately with a bounded timeout to expose compiler diagnostics. Remaining language phases are not started yet.
