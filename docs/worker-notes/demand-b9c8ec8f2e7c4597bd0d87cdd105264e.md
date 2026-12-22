@@ -1,4 +1,0 @@
-Fix gate: functions.md needs one section per function (hip_roof_framing, overhang_fins_shade, rafter_cuts, window_grid_shade).
-- 2026-12-22T20:41:21Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/expansion/x50-polygon-offsets-clipping-tri.md, docs/pages/functions.md, docs/worker-notes/demand-b9c8ec8f2e7c4597bd0d87cdd105264e.md, spec/polygon_clip.yaml, spec/polygon_triangulate.yaml, src/framing.rs, src/lib.rs, src/polygon_clip.rs, src/polygon_tools.rs.
-- 2026-12-22T20:42:22Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: CHANGELOG.md, PLAN.md, README.md, docs/expansion/x50-polygon-offsets-clipping-tri.md, docs/pages/functions.md, docs/worker-notes/demand-b9c8ec8f2e7c4597bd0d87cdd105264e.md, spec/polygon_clip.yaml, spec/polygon_triangulate.yaml, src/framing.rs, src/lib.rs, src/polygon_clip.rs, src/polygon_tools.rs.
-Fixed docs pages, README, lint, sverif contract; awaiting final gate run.
