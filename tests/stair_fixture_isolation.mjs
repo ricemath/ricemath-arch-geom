@@ -38,6 +38,8 @@ await test("an unnamed fixture without a binding fails replay coverage", async (
         ? ${JSON.stringify(pathToFileURL(`${folder}/excel/tests/lib/fixtures.mts`).href)}
         : specifier, context);
     }});`;
+  const replayEnv = { ...process.env };
+  delete replayEnv.NODE_TEST_CONTEXT;
   const replay = () =>
     spawnSync(
       process.execPath,
@@ -48,7 +50,7 @@ await test("an unnamed fixture without a binding fails replay coverage", async (
         "--test",
         new URL("excel/tests/replay.test.ts", root).pathname,
       ],
-      { encoding: "utf8", timeout: 10000, maxBuffer: 4 * 1024 * 1024 },
+      { encoding: "utf8", env: replayEnv, timeout: 10000, maxBuffer: 4 * 1024 * 1024 },
     );
   // The gate supplies the compiled wasm and native reference results for the real replay.
   if (process.env.RICEMATH_ARCH_GEOM_RESULTS) {
