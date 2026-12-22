@@ -38,6 +38,7 @@ public final class ThreadTest {
                     }
                 }
             });
+            thread.setUncaughtExceptionHandler((worker, failure) -> bad.incrementAndGet());
             threads.add(thread);
             thread.start();
         }
