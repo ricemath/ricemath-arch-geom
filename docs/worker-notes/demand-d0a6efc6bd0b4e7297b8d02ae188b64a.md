@@ -2,3 +2,4 @@ Read PLAN.md and repository rules, then inspect the expansion note and existing 
 Cover the specified stairs, framing and shading functions in language order.
 Preserve Rust and reference data; verify with focused language tests and the project gate.
 Record completed scope and any remaining work before stopping.
+Added reference replay tests first; translating all nine Rust functions into native Go, preserving operation order and buffer semantics.
