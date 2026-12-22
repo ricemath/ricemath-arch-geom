@@ -54,30 +54,36 @@ package Ricemath_Arch_Geom.Polygon with SPARK_Mode => Off is
    --  Errors: Invalid_Input "outer" or "holes" for a bad ring; "holes"
    --  when the net area is not > 0; Not_Finite for overflow.
 
-   type Tool_Status is (Success, Geometry_Error, Buffer_Too_Small, Disconnected);
+   type Tool_Status is
+     (Success, Geometry_Error, Buffer_Too_Small, Disconnected);
    type Tool_Result is record
-      Status : Tool_Status := Success;
-      Count : Natural := 0;
-      Needed : Natural := 0;
+      Status      : Tool_Status := Success;
+      Count       : Natural := 0;
+      Needed      : Natural := 0;
       Buffer_Name : String (1 .. 9) := [others => ' '];
-      Failure : Error := No_Error;
+      Failure     : Error := No_Error;
    end record;
    type Triangle is array (Positive range 1 .. 3) of Natural;
    type Triangles is array (Positive range <>) of Triangle;
    type Indices is array (Positive range <>) of Natural;
 
    procedure Polygon_Triangulate
-     (Points : Vertices; Output : in out Triangles;
-      Scratch : in out Indices; Result : out Tool_Result);
+     (Points  : Vertices;
+      Output  : in out Triangles;
+      Scratch : in out Indices;
+      Result  : out Tool_Result);
    --  Strict simple rings in one length unit; n-2 triples and n scratch slots.
    --  Triangle indices are zero-based positions in Points, either orientation.
    procedure Polygon_Clip_Half_Plane
-     (Points : Vertices; Line_Start, Line_End : Vertex;
-      Output : in out Vertices; Result : out Tool_Result);
+     (Points               : Vertices;
+      Line_Start, Line_End : Vertex;
+      Output               : in out Vertices;
+      Result               : out Tool_Result);
    --  Retain the left closed half-plane. Empty contacts give Count = 0.
    procedure Polygon_Clip_Convex
-     (Points, Clip : Vertices; Output, Scratch_A, Scratch_B : in out Vertices;
-      Result : out Tool_Result);
+     (Points, Clip                 : Vertices;
+      Output, Scratch_A, Scratch_B : in out Vertices;
+      Result                       : out Tool_Result);
    --  Clip must be strictly convex. Output changes only on success.
    --  Geometry_Error carries invalid inputs or overflow. Buffer_Too_Small
    --  names the short buffer and Needed elements; Disconnected rejects splits.
