@@ -27,7 +27,7 @@ use crate::{Float, PolygonToolsError};
 /// exact needed vertex count and write nothing. A disconnected cut returns `Disconnected`;
 /// other errors may leave partial output. Only the returned prefix is a result.
 /// # See also
-/// [`polygon_clip_convex`], [`crate::polygon_triangulate`].
+/// [`polygon_clip_convex`], [`crate::polygon_triangulate()`].
 pub fn polygon_clip_half_plane<T: Float>(
     vertices: &[[T; 2]],
     line_start: [T; 2],
