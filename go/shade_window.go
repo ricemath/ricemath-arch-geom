@@ -129,12 +129,6 @@ func checkWindowGrid[T Float](g *WindowGrid[T]) error {
 	return nil
 }
 
-// WindowGridShade writes shaded areas by row from the top, left to right, and
-// returns their sum in squared caller units. It uses one overhang and fins at
-// the grid edges. Angles and plate fields follow OverhangFinsShade. Grid fields
-// are checked first, then plate, fin and angles. InvalidInputError names a bad
-// input; NotFiniteError reports overflow. BufferTooSmallError gives rows*columns
-// and leaves out unchanged. Other errors can leave a partially written slice.
 func gridShadeSize[T Float](g *WindowGrid[T], out []T) error {
 	required := uint64(g.Columns) * uint64(g.Rows)
 	if required > uint64(^uint(0)>>1) {
@@ -146,6 +140,12 @@ func gridShadeSize[T Float](g *WindowGrid[T], out []T) error {
 	return nil
 }
 
+// WindowGridShade writes shaded areas by row from the top, left to right, and
+// returns their sum in squared caller units. It uses one overhang and fins at
+// the grid edges. Angles and plate fields follow OverhangFinsShade. Grid fields
+// are checked first, then plate, fin and angles. InvalidInputError names a bad
+// input; NotFiniteError reports overflow. BufferTooSmallError gives rows*columns
+// and leaves out unchanged. Other errors can leave a partially written slice.
 func WindowGridShade[T Float](p *FiniteOverhang[T], finProjection T, g *WindowGrid[T], verticalAngle, horizontalAngle T, out []T) (T, error) {
 	if e := checkWindowGrid(g); e != nil {
 		return 0, e

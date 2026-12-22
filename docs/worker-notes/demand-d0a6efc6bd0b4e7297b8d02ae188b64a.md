@@ -6,3 +6,4 @@ Added reference replay tests first; translating all nine Rust functions into nat
 Go reference replay and buffer/property tests pass in 0.033s; completing Go lint and user examples before starting the next language.
 Added one runnable Go example per new function and documented typed short-buffer errors; full Go lint/tests are running.
 - 2026-12-22T23:34:33Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/x49-stair-winders-headroom-landi.md, docs/expansion/x51-rafter-backing-side-cuts-fra.md, docs/go.md, docs/worker-notes/demand-d0a6efc6bd0b4e7297b8d02ae188b64a.md, go/README.md, go/framing.go, go/shade_window.go, go/stairs_expansion.go, go/stairs_expansion_test.go.
+Go full tests pass, including all nine page examples. Fixed two lint findings without exceptions. Starting the Ada native port next.
