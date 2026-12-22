@@ -2,7 +2,7 @@
 use ricemath_arch_geom::{
     Float, polygon_clip_convex, polygon_clip_half_plane, polygon_props, polygon_triangulate,
 };
-pub fn replay<T: Float>(text: &str) {
+pub(crate) fn replay<T: Float>(text: &str) {
     let mut checked = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
