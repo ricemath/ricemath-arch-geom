@@ -34,6 +34,8 @@ def window_area(a: list, r: int, c: int) -> object:
     strips = [sorted([edge, edge - q * t]) for edge in (mp.mpf(0), grid_w)]
 
     def depth_range(x: object) -> tuple:
+        if not v:
+            return mp.mpf(0), mp.mpf(0)
         lo, hi = (gap - top) / v, (gap - bottom) / v
         lo, hi = max(lo, 0), min(hi, p)
         if t:
@@ -54,7 +56,7 @@ def window_area(a: list, r: int, c: int) -> object:
         for d in (0, p, (gap - top) / v, (gap - bottom) / v):
             points.update([-left - d * t, grid_w + right - d * t])
     points = sorted(min(max(x, x0), x0 + ww) for x in points)
-    return mp.quad(column, points) if v else mp.mpf(0)
+    return mp.quad(column, points)
 
 
 def clip(subject: list, clipper: list) -> list:
