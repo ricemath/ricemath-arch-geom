@@ -162,6 +162,7 @@ pub fn winder_clear_height<T: Float>(
 /// Give the rise and run of the flight, the height of the opening edge above the lower floor
 /// and the vertical clear height that you need. The result may be larger than `total_run`:
 /// then no opening edge on the flight is low enough to fail.
+/// Units: caller's units for all lengths.
 ///
 /// # Errors
 ///
