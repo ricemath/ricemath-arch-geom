@@ -80,7 +80,14 @@ fn headroom_properties() {
     // the clear height at the first riser is the opening height; at the top it is reduced by the rise
     let c = flight_clear_height(3.0_f64, 4.0, 0.0, 5.0).unwrap();
     assert_eq!((c.vertical, c.normal), (5.0, 4.0));
-    assert!((flight_clear_height(3.0_f64, 4.0, 4.0, 5.0).unwrap().vertical - 2.0).abs() < 1e-12);
+    assert!(
+        (flight_clear_height(3.0_f64, 4.0, 4.0, 5.0)
+            .unwrap()
+            .vertical
+            - 2.0)
+            .abs()
+            < 1e-12
+    );
     // the opening start that keeps a clear height gives back that clear height
     let x = headroom_opening_start(3.0_f64, 4.0, 5.0, 3.5).unwrap();
     assert!((flight_clear_height(3.0_f64, 4.0, x, 5.0).unwrap().vertical - 3.5).abs() < 1e-12);
@@ -92,9 +99,20 @@ fn headroom_properties() {
     assert_eq!((s.risers_longest, s.risers_shortest), (8, 8));
     assert!((s.total_run - (14.0 * 0.25 + 1.0)).abs() < 1e-12);
     let odd = stair_landings(2.9_f64, 0.2, 1.1, 0.25, 0.0).unwrap();
-    assert_eq!((odd.risers, odd.flights, odd.risers_longest, odd.risers_shortest), (15, 3, 5, 5));
+    assert_eq!(
+        (
+            odd.risers,
+            odd.flights,
+            odd.risers_longest,
+            odd.risers_shortest
+        ),
+        (15, 3, 5, 5)
+    );
     let uneven = stair_landings(3.0_f64, 0.25, 1.5, 0.25, 1.0).unwrap();
     assert_eq!(uneven.risers_longest + uneven.risers_shortest, 12);
     let single = stair_landings(1.0_f64, 0.25, 5.0, 0.25, 1.0).unwrap();
-    assert_eq!((single.flights, single.landings, single.landing_height), (1, 0, 1.0));
+    assert_eq!(
+        (single.flights, single.landings, single.landing_height),
+        (1, 0, 1.0)
+    );
 }

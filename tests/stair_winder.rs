@@ -63,5 +63,8 @@ fn winder_properties() {
     let mean = 0.5 * (mid.narrow_width + mid.wide_width);
     assert!((mid.area - mean * 1.0).abs() < 1e-12);
     // a zero inner distance is a point at the pivot
-    assert_eq!(winder_tread(1.0_f64, 0.0, 1.0, 0.5).unwrap().narrow_width, 0.0);
+    assert_eq!(
+        winder_tread(1.0_f64, 0.0, 1.0, 0.5).unwrap().narrow_width,
+        0.0
+    );
 }
