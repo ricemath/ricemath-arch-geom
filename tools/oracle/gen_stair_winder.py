@@ -35,7 +35,7 @@ def mirror(args: list[float], dtype: type) -> list:
 
 
 def route_x(args: list[float]) -> list[float]:
-    """Cut the wedge by coordinates: edge points at the half angle, shoelace area of the trapezoid."""
+    """Cut the wedge by coordinates at the half angle; shoelace area of the trapezoid."""
     angle, inner, width, walk = args
     ex, ey = math.cos(angle / 2), math.sin(angle / 2)
 
