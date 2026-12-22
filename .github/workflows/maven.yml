@@ -215,5 +215,5 @@ jobs:
           } > "$RUNNER_TEMP/m2/settings.xml"
           # Rebuild from the same libraries: the jars of the bundle are signed and uploaded by the plugin.
           mkdir -p java/native-resources
-          unzip -q -o bundle/java/target/ricemath-arch-geom-*[0-9].jar 'native/*' -d java/native-resources
+          unzip -q -o bundle/ricemath-arch-geom-*[0-9].jar 'native/*' -d java/native-resources
           mvn -B -s "$RUNNER_TEMP/m2/settings.xml" -f java/pom.xml -P release -Dgpg.passphrase="$GPG_PASSPHRASE" deploy
