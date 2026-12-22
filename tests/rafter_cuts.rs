@@ -59,7 +59,7 @@ fn properties<T: Float>() {
         for v in [c.backing_a, c.backing_b, c.side_cut_a, c.side_cut_b] {
             assert!(v.to_f64() > 0.0 && v.to_f64() < core::f64::consts::FRAC_PI_2);
         }
-        if pa == pb {
+        if (pa - pb).abs() < 1e-12 {
             assert!((c.backing_a - c.backing_b).abs().to_f64() <= tol);
         }
     }
