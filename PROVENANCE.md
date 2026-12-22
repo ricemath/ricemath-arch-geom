@@ -49,4 +49,3 @@ each source is `none`.
 | Shadow angle geometry of overhangs and fins (horizontal and vertical shadow angles), as in building physics and architectural texts | shading | missing | none |
 | mpmath 1.4.1 (BSD-3-Clause) | route O and S values only | called, source not read | none |
 | numpy 2.5.5 (BSD-3-Clause) | route X values and the float mirror only | called, source not read | none |
-| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
