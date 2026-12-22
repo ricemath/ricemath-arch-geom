@@ -94,7 +94,8 @@ def generate(dtype: type, date: str) -> None:
     lines = ["\t".join(map(str, ["hip_roof_framing", "-", c, ",".join(map(repr, a)), i, *r]))
              for c, a, i, *r in rows]
     name = "framing_f32.tsv" if dtype is np.float32 else "framing.tsv"
-    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/rust" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 

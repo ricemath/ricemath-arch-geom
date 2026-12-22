@@ -7,7 +7,7 @@ signatures: |
   pub struct RafterCuts<T> { pub backing_a: T, pub backing_b: T, pub side_cut_a: T, pub side_cut_b: T }
   pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error>
 summary: "backing and side-cut angles of a hip or valley rafter over a right-angle corner"
-fixture: ../data/rafter_cuts.tsv rafter_cuts
+fixture: ../data/rust/rafter_cuts.tsv rafter_cuts
 formula: "d=(pa,pb,pa*pb); n0=(-pa^2*pb,-pa*pb^2,pa^2+pb^2); backing=angle(n0,plane normal); side cut=pi/2-angle(jack direction,d)"
 range_note: "pitch_a and pitch_b finite and greater than 0; angles in radians; NotFinite when a result overflows"
 citations:

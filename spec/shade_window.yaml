@@ -8,7 +8,7 @@ signatures: |
   pub fn overhang_fins_shade<T: Float>(overhang: &FiniteOverhang<T>, fin_projection: T, width: T, height: T, vertical_angle: T, horizontal_angle: T) -> Result<T, Error>
   pub fn window_grid_shade<T: Float>(overhang: &FiniteOverhang<T>, fin_projection: T, grid: &WindowGrid<T>, vertical_angle: T, horizontal_angle: T, out: &mut [T]) -> Result<T, Error>
 summary: "window area fraction shaded by an overhang with side fins, and shaded area of a window grid"
-fixture: ../data/shade_window.tsv overhang_fins_shade
+fixture: ../data/rust/shade_window.tsv overhang_fins_shade
 formula: "shaded fraction = (integral of the overhang fraction over [0, w+D-fw] + the fin strip inside the window) / w, fw=fin_projection*abs(tan(horizontal))"
 range_note: "as finite_overhang_shade; fin_projection >= 0; spacings >= 0; columns and rows in 1..=16777216; BufferTooSmall gives rows*columns"
 citations:

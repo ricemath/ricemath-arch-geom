@@ -158,7 +158,8 @@ def generate(dtype: type, date: str) -> None:
               "function\tmethod\tcase\targs\tindex\terror\to\tscale\tk\tx\n")
     lines = ["\t".join(map(str, [f, "-", c, ",".join(map(repr, a)), *r])) for f, c, a, *r in rows]
     name = "shade_window_f32.tsv" if dtype is np.float32 else "shade_window.tsv"
-    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data" / name
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests/data/rust" / name
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 

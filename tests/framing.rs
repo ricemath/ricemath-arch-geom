@@ -113,8 +113,8 @@ impl MapAll for (f64, f64, f64, f64) {
 
 #[test]
 fn framing_rows_and_properties() {
-    replay::<f64>(include_str!("data/framing.tsv"));
-    replay::<f32>(include_str!("data/framing_f32.tsv"));
+    replay::<f64>(include_str!("data/rust/framing.tsv"));
+    replay::<f32>(include_str!("data/rust/framing_f32.tsv"));
     properties::<f64>();
     properties::<f32>();
 }

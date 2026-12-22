@@ -142,8 +142,8 @@ fn properties<T: Float>() {
 
 #[test]
 fn shade_window_rows_and_properties() {
-    replay::<f64>(include_str!("data/shade_window.tsv"));
-    replay::<f32>(include_str!("data/shade_window_f32.tsv"));
+    replay::<f64>(include_str!("data/rust/shade_window.tsv"));
+    replay::<f32>(include_str!("data/rust/shade_window_f32.tsv"));
     properties::<f64>();
     properties::<f32>();
 }

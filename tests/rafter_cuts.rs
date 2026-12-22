@@ -93,8 +93,8 @@ fn properties<T: Float>() {
 
 #[test]
 fn rafter_cuts_rows_and_properties() {
-    replay::<f64>(include_str!("data/rafter_cuts.tsv"));
-    replay::<f32>(include_str!("data/rafter_cuts_f32.tsv"));
+    replay::<f64>(include_str!("data/rust/rafter_cuts.tsv"));
+    replay::<f32>(include_str!("data/rust/rafter_cuts_f32.tsv"));
     properties::<f64>();
     properties::<f32>();
 }
