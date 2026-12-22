@@ -47,6 +47,13 @@ public final class ReplayTest {
         return out;
     }
 
+    // Match the shared Rust replay: a last unpaired coordinate is not a vertex.
+    private static double[] vertices(double[] a, int from) {
+        double[] out = new double[(a.length - from) / 2 * 2];
+        System.arraycopy(a, from, out, 0, out.length);
+        return out;
+    }
+
     private static ArchGeom.StairLimits limits(double[] a) {
         return new ArchGeom.StairLimits(a[2], a[3], a[4], a[5], a[6], a[7]);
     }
@@ -102,10 +109,11 @@ public final class ReplayTest {
                 return f32 ? ArchGeom.rampCheck(f(a, 0), f(a, 1), f(a, 2), f(a, 3)).toArray()
                         : ArchGeom.rampCheck(a[0], a[1], a[2], a[3]).toArray();
             case "polygon_props":
-                return f32 ? ArchGeom.polygonProps(floats(a)).toArray() : ArchGeom.polygonProps(a).toArray();
+                return f32 ? ArchGeom.polygonProps(floats(vertices(a, 0))).toArray()
+                        : ArchGeom.polygonProps(vertices(a, 0)).toArray();
             case "polygon_volume_under_plane":
-                return f32 ? d(ArchGeom.polygonVolumeUnderPlane(floats(rest(a, 3)), f(a, 0), f(a, 1), f(a, 2)))
-                        : d(ArchGeom.polygonVolumeUnderPlane(rest(a, 3), a[0], a[1], a[2]));
+                return f32 ? d(ArchGeom.polygonVolumeUnderPlane(floats(vertices(a, 3)), f(a, 0), f(a, 1), f(a, 2)))
+                        : d(ArchGeom.polygonVolumeUnderPlane(vertices(a, 3), a[0], a[1], a[2]));
             case "shadow_angles":
                 return f32 ? ArchGeom.shadowAngles(f(a, 0), f(a, 1), f(a, 2)).toArray()
                         : ArchGeom.shadowAngles(a[0], a[1], a[2]).toArray();
