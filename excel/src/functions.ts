@@ -49,6 +49,7 @@ type Range = N[][];
 type Six = [N, N, N, N, N, N];
 type Nine = [...Six, N, N, N];
 type Row = (N | boolean)[][];
+type PolygonCells = (N | string)[][];
 const row = (fn: () => Record<string, N | boolean>): Row => call(() => [Object.values(fn())]);
 const ring = (points: N[]): N[] => [points.length / 2, ...points];
 function packed(values: Range, count: N, name: string): N[] {
@@ -320,7 +321,7 @@ export const polygonTriangulate = (vertices: Range): Range =>
  * @param line_start Two finite line-start coordinates in the same length unit.
  * @param line_end Two finite distinct line-end coordinates in the same length unit.
  * @returns Matrix of retained coordinate pairs; a single empty string cell for an empty cut. */
-export const polygonClipHalfPlane = (vertices: Range, line_start: Range, line_end: Range): (N | string)[][] =>
+export const polygonClipHalfPlane = (vertices: Range, line_start: Range, line_end: Range): PolygonCells =>
   call(() => {
     const r = engine().f64.polygonClipHalfPlane(vertices.flat(), line_start.flat(), line_end.flat());
     return r.count ? r.vertices.map((p) => [...p]) : [[""]];
@@ -330,7 +331,7 @@ export const polygonClipHalfPlane = (vertices: Range, line_start: Range, line_en
  * @param vertices Finite simple polygon coordinate pairs in one length unit.
  * @param clip Finite strictly convex coordinate pairs in the same length unit, either orientation.
  * @returns Matrix of retained coordinate pairs; a single empty string cell for an empty cut. */
-export const polygonClipConvex = (vertices: Range, clip: Range): (N | string)[][] =>
+export const polygonClipConvex = (vertices: Range, clip: Range): PolygonCells =>
   call(() => {
     const r = engine().f64.polygonClipConvex(vertices.flat(), clip.flat());
     return r.count ? r.vertices.map((p) => [...p]) : [[""]];

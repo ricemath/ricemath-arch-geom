@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -17,12 +16,8 @@ func TestPolygonToolsReferences(t *testing.T) {
 }
 func polygonToolsReferences[T Float](t *testing.T) {
 	t.Helper()
-	if os.Getenv("RICEMATH_REPO_TESTS") == "" { t.Skip("references are read in place from the repository") }
 	for _, name := range []string{"polygon_triangulate", "polygon_clip_half_plane", "polygon_clip_convex"} {
-		data, err := os.ReadFile("../tests/data/polygon_tools/" + name + ".tsv")
-		if err != nil {
-			t.Fatal(err)
-		}
+		data := repoFile(t, "tests/data/polygon_tools/" + name + ".tsv")
 		checked := 0
 		for _, line := range strings.Split(string(data), "\n") {
 			if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function") {
