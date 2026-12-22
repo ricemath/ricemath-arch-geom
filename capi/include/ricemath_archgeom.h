@@ -68,6 +68,18 @@ typedef struct { uint32_t risers; double riser; uint32_t treads; double tread_an
 typedef struct { uint32_t risers; float riser; uint32_t treads; float tread_angle; float walkline_tread; float walkline_angle; float rise_per_turn; } rm_archgeom_spiral_stair_layout_result_f32;
 typedef struct { double projection; double gap; double left; double right; } rm_archgeom_finite_overhang;
 typedef struct { float projection; float gap; float left; float right; } rm_archgeom_finite_overhang_f32;
+typedef struct { double narrow_width; double walkline_width; double wide_width; double area; } rm_archgeom_winder_tread_result;
+typedef struct { float narrow_width; float walkline_width; float wide_width; float area; } rm_archgeom_winder_tread_result_f32;
+typedef struct { double vertical; double normal; } rm_archgeom_flight_clearance_result;
+typedef struct { float vertical; float normal; } rm_archgeom_flight_clearance_result_f32;
+typedef struct { uint32_t risers; uint32_t flights; uint32_t landings; uint32_t risers_longest; uint32_t risers_shortest; double riser; double landing_height; double total_run; } rm_archgeom_landing_layout_result;
+typedef struct { uint32_t risers; uint32_t flights; uint32_t landings; uint32_t risers_longest; uint32_t risers_shortest; float riser; float landing_height; float total_run; } rm_archgeom_landing_layout_result_f32;
+typedef struct { double backing_a; double backing_b; double side_cut_a; double side_cut_b; } rm_archgeom_rafter_cuts_result;
+typedef struct { float backing_a; float backing_b; float side_cut_a; float side_cut_b; } rm_archgeom_rafter_cuts_result_f32;
+typedef struct { double window_width; double window_height; double spacing_x; double spacing_y; uint32_t columns; uint32_t rows; } rm_archgeom_window_grid;
+typedef struct { float window_width; float window_height; float spacing_x; float spacing_y; uint32_t columns; uint32_t rows; } rm_archgeom_window_grid_f32;
+typedef struct { uint32_t kind; uint32_t count; double length; } rm_archgeom_rafter_group;
+typedef struct { uint32_t kind; uint32_t count; float length; } rm_archgeom_rafter_group_f32;
 int32_t rm_archgeom_error_kind(int32_t code);
 const char *rm_archgeom_error_kind_name(int32_t code);
 const char *rm_archgeom_version(void);
@@ -167,6 +179,33 @@ int32_t rm_archgeom_grid_volume_f32(const float *heights, size_t heights_len, si
 /* Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers. */
 int32_t rm_archgeom_truncated_prism_volume(const double *vertices, const double *heights, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_truncated_prism_volume_f32(const float *vertices, const float *heights, float *out, rm_archgeom_error_detail *detail);
+/* A winder tread: widths at three lines and the plan area, in length units. */
+int32_t rm_archgeom_winder_tread(double angle, double inner_distance, double stair_width, double walkline_distance, rm_archgeom_winder_tread_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_winder_tread_f32(float angle, float inner_distance, float stair_width, float walkline_distance, rm_archgeom_winder_tread_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Clear heights over a straight flight, in length units. */
+int32_t rm_archgeom_flight_clear_height(double total_rise, double total_run, double opening_start, double opening_height, rm_archgeom_flight_clearance_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_flight_clear_height_f32(float total_rise, float total_run, float opening_start, float opening_height, rm_archgeom_flight_clearance_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Clear height over a winder, in length units. */
+int32_t rm_archgeom_winder_clear_height(double turn, double winder_rise, double opening_angle, double opening_height, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_winder_clear_height_f32(float turn, float winder_rise, float opening_angle, float opening_height, float *out, rm_archgeom_error_detail *detail);
+/* Start of a floor opening that keeps a minimum clear height, in length units. */
+int32_t rm_archgeom_headroom_opening_start(double total_rise, double total_run, double opening_height, double min_clear, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_headroom_opening_start_f32(float total_rise, float total_run, float opening_height, float min_clear, float *out, rm_archgeom_error_detail *detail);
+/* A stair layout with landings, in length units. */
+int32_t rm_archgeom_stair_landings(double total_rise, double max_riser, double max_flight_rise, double tread_depth, double landing_depth, rm_archgeom_landing_layout_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_stair_landings_f32(float total_rise, float max_riser, float max_flight_rise, float tread_depth, float landing_depth, rm_archgeom_landing_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Backing and side cut angles of a hip or valley rafter, in radians. */
+int32_t rm_archgeom_rafter_cuts(double pitch_a, double pitch_b, rm_archgeom_rafter_cuts_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_rafter_cuts_f32(float pitch_a, float pitch_b, rm_archgeom_rafter_cuts_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Rafter groups of a hip roof over a rectangle; groups holds out_len groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at out_len with the needed count in expected. */
+int32_t rm_archgeom_hip_roof_framing(double length, double width, double pitch, double spacing, rm_archgeom_rafter_group *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_hip_roof_framing_f32(float length, float width, float pitch, float spacing, rm_archgeom_rafter_group_f32 *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
+/* Fraction of a window shaded by an overhang and a fin on each side. */
+int32_t rm_archgeom_overhang_fins_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_overhang_fins_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, float width, float height, float vertical_angle, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
+/* Shaded areas of a window grid, in squared length units; cells holds out_len numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at out_len with the needed count in expected. */
+int32_t rm_archgeom_window_grid_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, const rm_archgeom_window_grid *grid, double vertical_angle, double horizontal_angle, double *cells, size_t out_len, double *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_window_grid_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, const rm_archgeom_window_grid_f32 *grid, float vertical_angle, float horizontal_angle, float *cells, size_t out_len, float *out, rm_archgeom_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

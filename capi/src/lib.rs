@@ -1,7 +1,10 @@
 //! Stateless C interface for architectural geometry; lengths use one caller-selected unit.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_arch_geom::{Error, arc, pitch, polygon, ramp, roof, shade, stair, volume};
+use ricemath_arch_geom::{
+    Error, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
+    stair_headroom, stair_winder, volume,
+};
 // Core functions return errors. A static library is the last Rust artifact of a firmware
 // image and must hold the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -721,6 +724,15 @@ export!("Shaded window fraction for a finite overhang.", rm_archgeom_finite_over
 export!("A spiral stair layout in length units and radians.", rm_archgeom_spiral_stair_layout, rm_archgeom_spiral_stair_layout_f32, (total_rise: val, max_riser: val, turn: val, walkline_radius: val, out: out_spiral), put(out, stair::spiral_stair_layout(total_rise, max_riser, turn, walkline_radius)));
 export!("Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row.", rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, (heights: arr, heights_len: len, columns: len, dx: val, dy: val, datum: val, out: out), put(out, volume::grid_volume(slice(heights, heights_len), columns, dx, dy, datum)));
 export!("Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers.", rm_archgeom_truncated_prism_volume, rm_archgeom_truncated_prism_volume_f32, (vertices: arr, heights: arr, out: out), put(out, prism(vertices, heights)));
+export!("A winder tread: widths at three lines and the plan area, in length units.", rm_archgeom_winder_tread, rm_archgeom_winder_tread_f32, (angle: val, inner_distance: val, stair_width: val, walkline_distance: val, out: out_winder), put(out, stair_winder::winder_tread(angle, inner_distance, stair_width, walkline_distance)));
+export!("Clear heights over a straight flight, in length units.", rm_archgeom_flight_clear_height, rm_archgeom_flight_clear_height_f32, (total_rise: val, total_run: val, opening_start: val, opening_height: val, out: out_clearance), put(out, stair_headroom::flight_clear_height(total_rise, total_run, opening_start, opening_height)));
+export!("Clear height over a winder, in length units.", rm_archgeom_winder_clear_height, rm_archgeom_winder_clear_height_f32, (turn: val, winder_rise: val, opening_angle: val, opening_height: val, out: out), put(out, stair_headroom::winder_clear_height(turn, winder_rise, opening_angle, opening_height)));
+export!("Start of a floor opening that keeps a minimum clear height, in length units.", rm_archgeom_headroom_opening_start, rm_archgeom_headroom_opening_start_f32, (total_rise: val, total_run: val, opening_height: val, min_clear: val, out: out), put(out, stair_headroom::headroom_opening_start(total_rise, total_run, opening_height, min_clear)));
+export!("A stair layout with landings, in length units.", rm_archgeom_stair_landings, rm_archgeom_stair_landings_f32, (total_rise: val, max_riser: val, max_flight_rise: val, tread_depth: val, landing_depth: val, out: out_landing), put(out, stair_headroom::stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)));
+export!("Backing and side cut angles of a hip or valley rafter, in radians.", rm_archgeom_rafter_cuts, rm_archgeom_rafter_cuts_f32, (pitch_a: val, pitch_b: val, out: out_cuts), put(out, rafter_cuts(pitch_a, pitch_b)));
+export!("Rafter groups of a hip roof over a rectangle; groups holds out_len groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at out_len with the needed count in expected.", rm_archgeom_hip_roof_framing, rm_archgeom_hip_roof_framing_f32, (length: val, width: val, pitch: val, spacing: val, groups: groups, out_len: len, written: out_count), put(written, framing_list(length, width, pitch, spacing, groups, out_len)));
+export!("Fraction of a window shaded by an overhang and a fin on each side.", rm_archgeom_overhang_fins_shade, rm_archgeom_overhang_fins_shade_f32, (overhang: overhang, fin_projection: val, width: val, height: val, vertical_angle: val, horizontal_angle: val, out: out), put(out, shade_window::overhang_fins_shade(&shade::FiniteOverhang::from(overhang.read()), fin_projection, width, height, vertical_angle, horizontal_angle)));
+export!("Shaded areas of a window grid, in squared length units; cells holds out_len numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at out_len with the needed count in expected.", rm_archgeom_window_grid_shade, rm_archgeom_window_grid_shade_f32, (overhang: overhang, fin_projection: val, grid: grid, vertical_angle: val, horizontal_angle: val, cells: out, out_len: len, out: out), put(out, grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len)));
 
 #[cfg(test)]
 mod tests {
