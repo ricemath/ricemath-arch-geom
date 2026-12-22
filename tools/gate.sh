@@ -400,6 +400,7 @@ step "Ada: AUnit tests, Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && gprls -q -P aunit >/dev/null 2>&1; then
   gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p
   "$ADA_OBJ/tests/run_tests"
+  "$ADA_OBJ/tests/polygon_tools_test"
 else
   echo "SKIPPED: AUnit"
 fi
