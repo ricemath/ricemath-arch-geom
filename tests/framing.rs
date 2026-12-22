@@ -51,10 +51,10 @@ fn properties<T: Float>() {
     let hip = hip_valley(p * w * T::HALF, p, p).unwrap().length;
     assert!((v[6] - hip).abs().to_f64() <= tol * 8.0, "hip {} vs {}", v[6].to_f64(), hip.to_f64());
     // Square plan: no commons. Jacks: 8 per step.
-    let square = run(&[w, w, p, T::ONE]).unwrap();
+    let square = run(&[w, w, p, T::from_f64(1.7)]).unwrap();
     assert_eq!(square[2].to_f64(), 0.0);
-    assert_eq!(square[0].to_f64(), 4.0);
-    assert_eq!((square[8].to_f64(), square[9].to_f64()), (2.0, 8.0));
+    assert_eq!(square[0].to_f64(), 3.0);
+    assert_eq!((square[7].to_f64(), square[8].to_f64()), (2.0, 8.0));
     // Small buffer: the error holds the needed length and nothing is written.
     let blank = RafterGroup { kind: RafterKind::Hip, count: 7, length: T::ONE };
     let mut out = [blank; 2];

@@ -144,7 +144,7 @@ pub fn overhang_fins_shade<T: Float>(
     check_positive("height", height)?;
     check_common(overhang, fin_projection, vertical_angle, horizontal_angle)?;
     let t = horizontal_angle.tan().abs();
-    let fw = finite(fin_projection * t)?.min(width);
+    let fw = finite(fin_projection * t)?;
     let far = if horizontal_angle > T::ZERO {
         overhang.right
     } else {
@@ -252,7 +252,7 @@ pub fn window_grid_shade<T: Float>(
     }
     let (w, h) = (grid.window_width, grid.window_height);
     let t = horizontal_angle.tan().abs();
-    let fw = finite(fin_projection * t)?.min(w);
+    let fw = finite(fin_projection * t)?;
     let right = horizontal_angle > T::ZERO;
     let base = if right { overhang.right } else { overhang.left };
     let (step_x, step_y) = (w + grid.spacing_x, h + grid.spacing_y);
