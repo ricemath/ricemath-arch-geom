@@ -79,6 +79,10 @@ impl Fault {
             field: [0; 32],
             reason: [0; 128],
         };
+        if self.needed > 0 {
+            d.set = RM_ARCHGEOM_DETAIL_EXPECTED;
+            d.expected = self.needed as u64;
+        }
         copy_text(self.field, &mut d.field);
         copy_text(self.reason, &mut d.reason);
         d
@@ -96,6 +100,18 @@ fn copy_text(text: &str, dst: &mut [c_char]) {
 /// Gives a compact fault, retaining the core field name and reason when available.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
+    if let Error::BufferTooSmall { needed } = e {
+        // The caller's output length is too short: invalid input at the `out_len` parameter.
+        return Fault {
+            code: at(
+                RM_ARCHGEOM_INVALID_INPUT,
+                params.iter().position(|names| names.contains(&"out_len")),
+            ),
+            field: "out_len",
+            reason: "output buffer too small",
+            needed: *needed,
+        };
+    }
     let (field, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
         _ => ("", ""),
@@ -104,6 +120,7 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         code: error_code(e, params),
         field,
         reason,
+        needed: 0,
     }
 }
 /// Returns the low-byte error kind of a full code.
@@ -203,6 +220,7 @@ fn finish(result: Result<(), Fault>, detail: *mut RmArchgeomErrorDetail) -> i32 
         code: 0,
         field: "",
         reason: "",
+        needed: 0,
     });
     if !detail.is_null() {
         // SAFETY: the C caller guarantees aligned, exclusive writable detail storage.
@@ -397,6 +415,137 @@ impl<T> From<RmArchgeomFiniteOverhang<T>> for shade::FiniteOverhang<T> {
         }
     }
 }
+c_result!(RmArchgeomWinderTreadResult<T>, stair_winder::WinderTread<T>, v, "C winder tread widths and area, in the caller's unit.", {
+    narrow_width: T => v.narrow_width, "Width at the inner end.";
+    walkline_width: T => v.walkline_width, "Width at the walkline.";
+    wide_width: T => v.wide_width, "Width at the outer end.";
+    area: T => v.area, "Plan area of the tread.";
+});
+c_result!(RmArchgeomFlightClearanceResult<T>, stair_headroom::FlightClearance<T>, v, "C clear heights over a flight, in the caller's unit.", {
+    vertical: T => v.vertical, "Clear height measured vertically.";
+    normal: T => v.normal, "Clear height measured normal to the flight.";
+});
+c_result!(RmArchgeomLandingLayoutResult<T>, stair_headroom::LandingLayout<T>, v, "C stair layout with landings.", {
+    risers: u32 => v.risers, "Number of risers.";
+    flights: u32 => v.flights, "Number of flights.";
+    landings: u32 => v.landings, "Number of landings.";
+    risers_longest: u32 => v.risers_longest, "Risers of the longest flight.";
+    risers_shortest: u32 => v.risers_shortest, "Risers of the shortest flight.";
+    riser: T => v.riser, "Height of each riser.";
+    landing_height: T => v.landing_height, "Height of one landing step.";
+    total_run: T => v.total_run, "Horizontal length of treads and landings.";
+});
+c_result!(RmArchgeomRafterCutsResult<T>, rafter_cuts::RafterCuts<T>, v, "C rafter cut angles, in radians.", {
+    backing_a: T => v.backing_a, "Backing angle against the plane of pitch a.";
+    backing_b: T => v.backing_b, "Backing angle against the plane of pitch b.";
+    side_cut_a: T => v.side_cut_a, "Side cut of a jack rafter in the plane of pitch a.";
+    side_cut_b: T => v.side_cut_b, "Side cut of a jack rafter in the plane of pitch b.";
+});
+/// C layout of a grid of identical windows, in the caller's length unit.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomWindowGrid<T> {
+    /// Window width.
+    pub window_width: T,
+    /// Window height.
+    pub window_height: T,
+    /// Clear width between windows of a row.
+    pub spacing_x: T,
+    /// Clear height between rows.
+    pub spacing_y: T,
+    /// Windows in a row.
+    pub columns: u32,
+    /// Number of rows.
+    pub rows: u32,
+}
+/// One group of rafters of the same length; kind is 0 common, 1 hip, 2 jack.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomRafterGroup<T> {
+    /// Kind of the rafters: 0 common, 1 hip, 2 jack.
+    pub kind: u32,
+    /// Number of rafters.
+    pub count: u32,
+    /// True length of each rafter.
+    pub length: T,
+}
+/// Most groups that the C function lists; a longer list is an invalid `spacing`.
+const MAX_GROUPS: usize = 1024;
+unsafe fn framing_list<T: ricemath_arch_geom::Float>(
+    length: T,
+    width: T,
+    pitch: T,
+    spacing: T,
+    out: *mut RmArchgeomRafterGroup<T>,
+    out_len: usize,
+) -> Result<usize, Error> {
+    let blank = framing::RafterGroup {
+        kind: framing::RafterKind::Common,
+        count: 0,
+        length: T::ZERO,
+    };
+    let mut buffer = [blank; MAX_GROUPS];
+    let n = match framing::hip_roof_framing(length, width, pitch, spacing, &mut buffer) {
+        Err(Error::BufferTooSmall { .. }) => {
+            return Err(Error::InvalidInput {
+                name: "spacing",
+                reason: "too small: over 1024 groups are needed",
+            });
+        }
+        other => other?,
+    };
+    if n > out_len {
+        return Err(Error::BufferTooSmall { needed: n });
+    }
+    // SAFETY: the caller supplies out_len writable, aligned groups; n <= out_len.
+    let dst = unsafe { core::slice::from_raw_parts_mut(out, n) };
+    for (d, s) in dst.iter_mut().zip(buffer.iter()) {
+        *d = RmArchgeomRafterGroup {
+            kind: match s.kind {
+                framing::RafterKind::Common => 0,
+                framing::RafterKind::Hip => 1,
+                _ => 2,
+            },
+            count: s.count,
+            length: s.length,
+        };
+    }
+    Ok(n)
+}
+unsafe fn grid_shade<T: ricemath_arch_geom::Float>(
+    overhang: *const RmArchgeomFiniteOverhang<T>,
+    fin_projection: T,
+    grid: *const RmArchgeomWindowGrid<T>,
+    vertical_angle: T,
+    horizontal_angle: T,
+    out: *mut T,
+    out_len: usize,
+) -> Result<T, Error> {
+    // SAFETY: the caller supplies readable overhang and grid structs; run rejected nulls.
+    let (overhang, grid) = unsafe { (overhang.read(), grid.read()) };
+    let grid = shade_window::WindowGrid {
+        window_width: grid.window_width,
+        window_height: grid.window_height,
+        spacing_x: grid.spacing_x,
+        spacing_y: grid.spacing_y,
+        columns: grid.columns,
+        rows: grid.rows,
+    };
+    let cells: &mut [T] = if out_len == 0 {
+        &mut []
+    } else {
+        // SAFETY: the caller supplies out_len writable, aligned numbers; run rejected a null.
+        unsafe { core::slice::from_raw_parts_mut(out, out_len) }
+    };
+    shade_window::window_grid_shade(
+        &shade::FiniteOverhang::from(overhang),
+        fin_projection,
+        &grid,
+        vertical_angle,
+        horizontal_angle,
+        cells,
+    )
+}
 const MAX_HOLES: usize = 64;
 unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
     if n == 0 {
@@ -469,6 +618,13 @@ macro_rules! abi {
     (out, $t:ty) => { *mut $t };
     (out_hip, $t:ty) => { *mut RmArchgeomHipValleyResult<$t> };
     (out_arc, $t:ty) => { *mut RmArchgeomArcSegment<$t> };
+    (grid, $t:ty) => { *const RmArchgeomWindowGrid<$t> };
+    (groups, $t:ty) => { *mut RmArchgeomRafterGroup<$t> };
+    (out_winder, $t:ty) => { *mut RmArchgeomWinderTreadResult<$t> };
+    (out_clearance, $t:ty) => { *mut RmArchgeomFlightClearanceResult<$t> };
+    (out_landing, $t:ty) => { *mut RmArchgeomLandingLayoutResult<$t> };
+    (out_cuts, $t:ty) => { *mut RmArchgeomRafterCutsResult<$t> };
+    (out_count, $t:ty) => { *mut usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -479,6 +635,8 @@ macro_rules! null {
 #[rustfmt::skip]
 macro_rules! names {
     (overhang, $a:ident) => { &[stringify!($a), "projection", "gap", "left", "right"] };
+    (grid, $a:ident) => { &[stringify!($a), "window_width", "window_height", "spacing_x", "spacing_y", "columns", "rows"] };
+    (len, out_len) => { &["out_len"] };
     (limits, $a:ident) => { &[stringify!($a), "riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"] };
     ($kind:ident, $a:ident) => { &[stringify!($a)] };
 }
