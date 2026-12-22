@@ -17,6 +17,21 @@ Each file has one `env` block at the top. Change only these values for another l
 | `LIB_PYTHON_PACKAGE` | Name of the Python package | `release-ci.yml`, `wheels.yml` |
 | `LIB_REPLAY_EXAMPLE` | Example that writes the fixture replay | `release-ci.yml`, `wheels.yml` |
 
+## Values of this library
+
+| Name | Value |
+| --- | --- |
+| `LIB_CRATE` | `ricemath-arch-geom` |
+| `LIB_CAPI_PACKAGE` | `ricemath-arch-geom-capi` |
+| `LIB_CAPI_FILE` | `ricemath_arch_geom_capi` |
+| `LIB_HEADER` | `ricemath_archgeom.h` |
+| `LIB_WASM_PACKAGE` | `ricemath-arch-geom-wasm` |
+| `LIB_PYTHON_PACKAGE` | `pyrmatharchgeom` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` |
+
+The wheel replay of this library runs `python/tests/test_replay.py` and `python/tests/test_pyo3_wheel.py`.
+The C library goes into the wheel before the build, for the ctypes layer.
+
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
 

@@ -134,7 +134,7 @@ jobs:
     runs-on: ubuntu-24.04
     environment:
       name: pypi
-      url: https://pypi.org/p/pyrmathroots
+      url: https://pypi.org/p/pyrmatharchgeom
     permissions:
       id-token: write
       contents: read
@@ -145,26 +145,23 @@ jobs:
           pattern: wheels-*
           merge-multiple: true
           path: dist
-      - name: Check the version against the tag
+      - name: The tag version must equal the version of python/pyproject.toml
         shell: bash
         run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')
-          tag="${GITHUB_REF_NAME#py-v}"
-          if [ "$version" != "$tag" ]; then
-            echo "ERROR: python/pyproject.toml version $version does not match tag py-v$tag" >&2
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -1)
+          TAG="${GITHUB_REF_NAME#py-v}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "tag $GITHUB_REF_NAME does not match python/pyproject.toml version $VERSION" >&2
             exit 1
           fi
-      - name: Check the file names
+      - name: Every file in dist is a pyrmatharchgeom distribution
         shell: bash
         run: |
-          count=0
+          test -n "$(ls dist)" || { echo "dist is empty" >&2; exit 1; }
           for f in dist/*; do
-            case "$(basename "$f")" in
-              pyrmathroots-*) count=$((count + 1)) ;;
-              *) echo "ERROR: unexpected file in dist: $f" >&2; exit 1 ;;
-            esac
+            case "$(basename "$f")" in pyrmatharchgeom-*) ;; *) echo "unexpected file $f" >&2; exit 1 ;; esac
           done
-          [ "$count" -gt 0 ] || { echo "ERROR: no wheels in dist" >&2; exit 1; }
-      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+      - name: Publish with PyPI trusted publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
