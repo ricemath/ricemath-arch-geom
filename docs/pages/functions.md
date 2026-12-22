@@ -786,3 +786,64 @@ Each volume call takes equal-length slices, including empty slices. Length error
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Polygon triangulation and clipping (Rust)
+
+These calls use caller-owned buffers. They return the number of output elements written.
+Coordinates use one length unit of your choice; indices and buffer sizes have no unit.
+All three calls accept `f32` or `f64`. They allocate no memory.
+
+### `polygon_triangulate`
+
+Split a simple polygon into triangles whose corners are indices of the original vertices.
+
+```rust
+use ricemath_arch_geom::polygon_triangulate;
+let vertices = [[0.0_f64, 0.0], [2.0, 0.0], [0.0, 2.0]];
+let mut triangles = [[0; 3]; 1];
+let count = polygon_triangulate(&vertices, &mut triangles, &mut [0; 3]).unwrap();
+assert_eq!(count, 1);
+```
+
+Provide `n-2` triangle slots and `n` scratch indices for `n` vertices.
+The triangles follow the input's clockwise or counterclockwise order.
+
+### `polygon_clip_half_plane`
+
+Keep the part to the left of a directed line, including its boundary.
+
+```rust
+use ricemath_arch_geom::polygon_clip_half_plane;
+let vertices = [[0.0_f64, 0.0], [2.0, 0.0], [0.0, 2.0]];
+let mut output = [[0.0; 2]; 4];
+let count = polygon_clip_half_plane(&vertices, [3.0, 0.0], [3.0, 1.0], &mut output).unwrap();
+assert_eq!(count, 3);
+```
+
+The two line points must be finite and different. A point or line contact returns zero vertices.
+A buffer error gives the exact number of vertex slots needed and leaves output unchanged.
+
+### `polygon_clip_convex`
+
+Keep the part inside a strictly convex polygon. Either input orientation is accepted.
+
+```rust
+use ricemath_arch_geom::polygon_clip_convex;
+let vertices = [[0.0_f64, 0.0], [2.0, 0.0], [0.0, 2.0]];
+let mut output = [[0.0; 2]; 4];
+let count = polygon_clip_convex(&vertices, &vertices, &mut output,
+    &mut [[0.0; 2]; 4], &mut [[0.0; 2]; 4]).unwrap();
+assert_eq!(count, 3);
+```
+
+The two scratch buffers hold intermediate polygons. A buffer error names the buffer and its
+needed element count. The final output is written only on success.
+
+For all calls, a ring has at least three finite vertices and nonzero area. Remove any repeated
+closing vertex and consecutive collinear vertices first. Crossing or touching edges are errors.
+`PolygonToolsError::Geometry` holds an input or arithmetic error. `BufferTooSmall` names the buffer
+and needed count. Clipping returns `Disconnected` when a cut cannot form one strict simple ring;
+this includes a split at an intermediate convex cut or a degenerate output boundary.
+Predicates use the computed float values without a fitted tolerance. Nearly degenerate inputs
+can behave differently in `f32` and `f64`. See the module docs for the determinant derivations
+(no source text read). Polygon offsets remain deferred; see the X50 expansion note.

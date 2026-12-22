@@ -17,7 +17,7 @@ validation:
     what: "independent exact Fraction arithmetic generator; generated rows replayed in f32 and f64; k=16 epsilon times max(1,abs(value))"
     test: tests/polygon_triangulate.rs
   - route: X
-    what: "numpy float64 reference conversions; shoelace area for triangulation"
+    what: "numpy float64 shoelace area, independent of ear clipping"
     test: tests/polygon_triangulate.rs
   - route: P
     what: "area conservation, reverse orientation, invalid rings and buffer errors"

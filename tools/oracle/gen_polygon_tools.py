@@ -28,6 +28,21 @@ def cut(vertices: list, a: tuple, b: tuple) -> list:
     return result if len(result) >= 3 else []
 
 
+def float_cut(vertices: list, a: tuple, b: tuple) -> list:
+    """Independent float64 line-equation evaluation for route X."""
+    result = []
+    start, end = np.array(a, dtype=np.float64), np.array(b, dtype=np.float64)
+    normal = np.array([start[1]-end[1], end[0]-start[0]])
+    for p, q in zip(vertices, vertices[1:]+vertices[:1], strict=True):
+        p, q = np.array(p, dtype=np.float64), np.array(q, dtype=np.float64)
+        d, e = np.dot(normal, p-start), np.dot(normal, q-start)
+        if d >= 0:
+            result.append(p)
+        if d*e < 0:
+            result.append((e*p-d*q)/(e-d))
+    return result if len(result) >= 3 else []
+
+
 def area(vertices: list) -> Q:
     """Exact shoelace area, independent of the triangulation algorithm."""
     return abs(sum(p[0]*q[1]-p[1]*q[0]
@@ -54,11 +69,13 @@ def write(name: str, cases: list, date: str, target: pathlib.Path) -> None:
             xs = [len(ring)-2, abs(np.sum(points[:, 0]*following[:, 1]-points[:, 1]*following[:, 0]))/2]
         else:
             result = ring
+            coarse_result = raw
             edges = [(clip[0], clip[1])] if name.endswith("half_plane") else list(zip(clip, clip[1:]+clip[:1], strict=True))
             for a, b in edges:
                 result = cut(result, a, b)
+                coarse_result = float_cut(coarse_result, a, b)
             values = [Q(len(result)), *(x for p in result for x in p)]
-            xs = np.array(values, dtype=np.float64)
+            xs = np.array([len(coarse_result), *(x for p in coarse_result for x in p)], dtype=np.float64)
         args = ";".join(",".join(str(x) for p in r for x in p) for r in (raw, raw_clip))
         for i, (value, coarse) in enumerate(zip(values, xs, strict=True)):
             rows.append("\t".join([name, "-", label, args, str(i), "-", repr(float(value)),

@@ -17,9 +17,10 @@ validation:
     what: "independent exact Fraction arithmetic generator; generated rows replayed in f32 and f64; k=16 epsilon times max(1,abs(value))"
     test: tests/polygon_clip.rs
   - route: X
-    what: "numpy float64 reference conversions; shoelace area for triangulation"
+    what: "independent numpy float64 line equations and weighted intersections"
     test: tests/polygon_clip.rs
   - route: P
     what: "area conservation, reverse orientation, invalid rings and buffer errors"
     test: tests/polygon_clip.rs
 types: [f32, f64]
+error_type: "PolygonToolsError: Geometry(Error), BufferTooSmall { name, needed }, Disconnected; unitless element counts; core Error unchanged"

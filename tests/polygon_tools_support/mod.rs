@@ -24,9 +24,10 @@ pub fn replay<T: Float>(text: &str) {
                 let n = polygon_triangulate(&rings[0], &mut triangles, &mut [0; 32]).unwrap();
                 let mut total = T::ZERO;
                 for &[a, b, c] in &triangles[..n] {
-                    total += polygon_props(&[rings[0][a], rings[0][b], rings[0][c]])
-                        .unwrap()
-                        .area;
+                    total = total
+                        + polygon_props(&[rings[0][a], rings[0][b], rings[0][c]])
+                            .unwrap()
+                            .area;
                 }
                 vec![T::from_f64(f64::from(u32::try_from(n).unwrap())), total]
             }
