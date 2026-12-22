@@ -58,9 +58,9 @@ fn winder_properties() {
     assert!((t.wide_width - 8.0).abs() < 1e-12);
     // widths are linear in the distance from the pivot, so the walking line is a mean
     let mid = winder_tread(0.7_f64, 0.4, 1.0, 0.5).unwrap();
-    assert!((mid.walkline_width - 0.5 * (mid.narrow_width + mid.wide_width)).abs() < 1e-12);
+    assert!((mid.walkline_width - mid.narrow_width.midpoint(mid.wide_width)).abs() < 1e-12);
     // trapezoid area: mean width times the width of the stair
-    let mean = 0.5 * (mid.narrow_width + mid.wide_width);
+    let mean = mid.narrow_width.midpoint(mid.wide_width);
     assert!((mid.area - mean * 1.0).abs() < 1e-12);
     // a zero inner distance is a point at the pivot
     assert_eq!(
