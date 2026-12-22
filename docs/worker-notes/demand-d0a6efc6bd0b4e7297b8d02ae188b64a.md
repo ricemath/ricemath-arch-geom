@@ -21,3 +21,5 @@ Go gate race tests passed (5.774s); cross-platform builds are in progress. Ada i
 Gate Ada build, formatter and SPARK proof passed; its AUnit discovery skipped tests. Added a focused Ada main so the new reference/example tests can run independently of the full AUnit runner.
 Gate passed the existing WebAssembly bit replay (2034 rows) and Node documentation tests. Focused Ada runner is building; investigating silent gprbuild/AUnit discovery behavior.
 Focused Ada runner compiled and linked successfully. Running its float32/float64 reference replays and example assertions now.
+Ada focused runner passes all nine reference replays for both float types and all documented examples. Added it to the gate's Ada build block so AUnit discovery cannot silently omit these tests.
+Final native review: Go has zero lint issues and race tests pass; Ada focused replay/example runner passes. The remaining scope is all nine functions in WebAssembly/JavaScript and Excel, including binding lists, examples and reference replay.

@@ -375,6 +375,8 @@ ada_before=$(git status --porcelain --ignored=no -- ada)
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   (cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
+  gprbuild -q -j2 -P ada/ricemath_arch_geom_tests.gpr -p run_expansion_tests.adb
+  "$ADA_OBJ/tests/run_expansion_tests"
 else
   echo "SKIPPED: gprbuild"
 fi
