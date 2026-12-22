@@ -33,3 +33,5 @@ Final gate passed the new Ada runner, native checks and the existing wasm bit re
 Python source and built-wheel checks passed in the stable gate. Waiting for Perl and later binding checks; whitespace validation remains clean.
 Perl source/distribution checks and existing Excel metadata/type/lint checks pass. Waiting for the final native binding and lint steps.
 Existing Excel tests passed: 14 tests and 1031 f64 replay rows. Gate is checking XLL native analysis; this does not imply the new Excel functions are implemented.
+XLL, Java and Octave checks passed. Final native handoff includes all nine functions in Go/Ada, typed results and errors, buffer invariants, both-type reference replays and checked examples. WebAssembly/JavaScript and Excel implementations, lists, docs and tests remain for continuation.
+STOP: Final tools/gate.sh exited 0 with last line GATE GREEN. Go and Ada native phases are complete and validated. Criteria 1 and 3 remain partial until WebAssembly/JavaScript and Excel ports, reference tests and checked user examples are added; criterion 2 passes the full gate.
