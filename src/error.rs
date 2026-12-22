@@ -22,6 +22,11 @@ pub enum Error {
     },
     /// The inputs are valid, but a result overflows the type or is not finite in it.
     NotFinite,
+    /// The caller's output buffer is too short; `needed` is the length that is needed.
+    BufferTooSmall {
+        /// The number of elements the output buffer must hold.
+        needed: usize,
+    },
 }
 
 impl fmt::Display for Error {
@@ -29,6 +34,9 @@ impl fmt::Display for Error {
         match self {
             Self::InvalidInput { name, reason } => write!(f, "invalid input {name}: {reason}"),
             Self::NotFinite => write!(f, "the result is not finite in the type"),
+            Self::BufferTooSmall { needed } => {
+                write!(f, "output buffer too small: {needed} elements are needed")
+            }
         }
     }
 }

@@ -49,7 +49,7 @@ Adjustments to the plan row STRUCT-9 (2026-12-01). The owner can change each one
 3. Ramps: equal runs at the largest slope with level landings between them. Curved ramps are implemented (`spec/curved_ramp.yaml`); cross slopes are later.
 4. Polygon takeoffs: simple polygons (no self-crossing; not checked), either orientation; area, perimeter,
    centroid and the volume between the polygon and a sloped plane. Polygons with holes and grid volumes are implemented (`spec/polygon_holes.yaml`,
-   `spec/grid_volume.yaml`); offsets (wall thickness), clipping and triangulation are later.
+   `spec/grid_volume.yaml`); clipping and triangulation are implemented (`spec/polygon_clip.yaml`, `spec/polygon_triangulate.yaml`); offsets (wall thickness) remain later (see `docs/expansion/x50-polygon-offsets-clipping-tri.md`).
 5. Roofs: the hip or valley of two planes over a right-angle corner, the area of a roof plane, the gable
    end area. Corners at other plan angles are implemented (`spec/roof_corner.yaml`); the backing and side cuts of rafters and roof framing lists are
    later.
@@ -124,8 +124,7 @@ rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-Cross slopes, wall offsets, clipping and
-triangulation, rafter cuts, combined shading
+Cross slopes, wall offsets (see the X50 expansion note), rafter cuts, combined shading
 devices, shaded areas of windows, units, the Python package, calculator pages,
 WebAssembly, the platform matrix. Building-code limits stay out (owner decision D13): a later, separate
 crate may hold them after the legal check R4-7.

@@ -1,0 +1,28 @@
+name: shade_window
+module: shade_window
+status: implemented
+row: ARCHGEOM-FRAMING-SHADING-RS
+items: [overhang_fins_shade, window_grid_shade, WindowGrid]
+signatures: |
+  pub struct WindowGrid<T> { pub window_width: T, pub window_height: T, pub spacing_x: T, pub spacing_y: T, pub columns: u32, pub rows: u32 }
+  pub fn overhang_fins_shade<T: Float>(overhang: &FiniteOverhang<T>, fin_projection: T, width: T, height: T, vertical_angle: T, horizontal_angle: T) -> Result<T, Error>
+  pub fn window_grid_shade<T: Float>(overhang: &FiniteOverhang<T>, fin_projection: T, grid: &WindowGrid<T>, vertical_angle: T, horizontal_angle: T, out: &mut [T]) -> Result<T, Error>
+summary: "window area fraction shaded by an overhang with side fins, and shaded area of a window grid"
+fixture: ../data/rust/shade_window.tsv overhang_fins_shade
+formula: "shaded fraction = (integral of the overhang fraction over [0, w+D-fw] + the fin strip inside the window) / w, fw=fin_projection*abs(tan(horizontal))"
+range_note: "as finite_overhang_shade; fin_projection >= 0; spacings >= 0; columns and rows in 1..=16777216; BufferTooSmall gives rows*columns"
+citations:
+  - source: "Method derived from plane and line geometry in the module doc: shade_window; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit quadrature of the shaded height over wall columns, from plane geometry; inputs rounded to the target type"
+    test: tests/shade_window.rs
+  - route: X
+    what: "independent float64 polygon clipping and inclusion-exclusion area"
+    test: tests/shade_window.rs
+  - route: P
+    what: "no fins equals finite_overhang_shade; fins only add shade; fin-only strip; one-window grid equals single window; buffer error; errors per argument"
+    test: tests/shade_window.rs
+types: [f32, f64]

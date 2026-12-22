@@ -10,6 +10,8 @@
 //! - Roof planes: [`hip_valley`], [`roof_surface_area`], [`gable_end_area`], [`HipValley`].
 //! - Shading: [`shadow_angles`], [`overhang_shade`], [`overhang_projection`], [`fin_shade`],
 //!   [`ShadowAngles`].
+//! - Framing: [`rafter_cuts()`], [`hip_roof_framing`], [`RafterCuts`], [`RafterGroup`], [`RafterKind`].
+//! - Window shade: [`overhang_fins_shade`], [`window_grid_shade`], [`WindowGrid`].
 //! - Circular arcs: [`arc_from_chord_rise`], [`arc_from_radius_angle`], [`ArcSegment`].
 //!
 //! The crate is unit-neutral: the caller gives every length in one unit; areas and volumes
@@ -78,7 +80,13 @@ mod float;
 mod simd;
 
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod framing;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod pitch;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod rafter_cuts;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod shade_window;
 
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod arc;
@@ -107,11 +115,14 @@ pub use error::Error;
 pub use float::Float;
 
 pub use arc::{ArcSegment, arc_from_chord_rise, arc_from_radius_angle};
+pub use framing::{RafterGroup, RafterKind, hip_roof_framing};
 pub use pitch::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};
 pub use polygon::{PolygonProps, polygon_props, polygon_volume_under_plane};
+pub use rafter_cuts::{RafterCuts, rafter_cuts};
 pub use ramp::{RampCheck, RampLayout, ramp_check, ramp_layout};
 pub use roof::{HipValley, gable_end_area, hip_valley, roof_surface_area};
 pub use shade::{ShadowAngles, fin_shade, overhang_projection, overhang_shade, shadow_angles};
+pub use shade_window::{WindowGrid, overhang_fins_shade, window_grid_shade};
 pub use stair::{StairCheck, StairLayout, StairLimits, stair_check, stair_layout};
 pub use volume::{
     average_end_area_volume, cone_frustum_volume, frustum_volume, prismoidal_volume,
@@ -129,3 +140,12 @@ mod tests {
         assert!(super::VERSION.starts_with("0."));
     }
 }
+
+mod polygon_tools;
+/// Polygon triangulation with caller buffers; see its function for units and examples.
+pub mod polygon_triangulate;
+pub use polygon_tools::PolygonToolsError;
+pub use polygon_triangulate::polygon_triangulate;
+/// Polygon clipping in caller length units; see the functions for ranges and examples.
+pub mod polygon_clip;
+pub use polygon_clip::{polygon_clip_convex, polygon_clip_half_plane};
