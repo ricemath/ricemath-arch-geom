@@ -20,7 +20,12 @@ export type SpiralStairLayout = Readonly<{ risers: number; riser: number; treads
 /** Packed coordinates, ring records, or row-major heights, as documented by the ABI. */
 export type NumericArray = readonly number[] | Float32Array | Float64Array;
 /** Identical members for f64 and f32; named results own their copied values. */
+export type PolygonTriangles = Readonly<{ count: number; triangles: readonly (readonly number[])[] }>;
+export type PolygonRing = Readonly<{ count: number; vertices: readonly (readonly number[])[] }>;
 export interface Functions {
+  polygonTriangulate(vertices: NumericArray): PolygonTriangles;
+  polygonClipHalfPlane(vertices: NumericArray, lineStart: NumericArray, lineEnd: NumericArray): PolygonRing;
+  polygonClipConvex(vertices: NumericArray, clip: NumericArray): PolygonRing;
   call(name: string, args: readonly number[]): number[];
   pitchAngle(rise: number, run: number): number;
   pitchFromAngle(angle: number): number;

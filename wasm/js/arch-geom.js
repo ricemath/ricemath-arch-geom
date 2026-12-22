@@ -54,6 +54,9 @@ const MEMBERS = [
   ["spiralStairLayout", "spiral_stair_layout", "total_rise max_riser turn walkline_radius"],
   ["gridVolume", "grid_volume", "columns dx dy datum ..heights"],
   ["truncatedPrismVolume", "truncated_prism_volume", "x1 y1 x2 y2 x3 y3 h1 h2 h3"],
+  ["polygonTriangulate", "polygon_triangulate", "..vertices"],
+  ["polygonClipHalfPlane", "polygon_clip_half_plane", "..vertices ..lineStart ..lineEnd"],
+  ["polygonClipConvex", "polygon_clip_convex", "..vertices ..clip"],
 ];
 /** @type {Record<string, string>} */
 const FIELDS = {
@@ -152,12 +155,21 @@ export async function load(source) {
         const packed = args.flatMap((value, i) => {
           if (names[i]?.startsWith("..")) {
             if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
-            return Array.from(/** @type {ArrayLike<number>} */ (value));
+            const numbers = Array.from(/** @type {ArrayLike<number>} */ (value));
+            if (name === "polygon_clip_half_plane" && i > 0 && numbers.length !== 2) badCall("line points need two coordinates");
+            if (name === "polygon_clip_convex") return [numbers.length / 2, ...numbers];
+            return numbers;
           }
           if (typeof value !== "number") badCall("expected a number");
           return [value];
         });
         const values = call(name, packed);
+        if (name === "polygon_triangulate" || name === "polygon_clip_half_plane" || name === "polygon_clip_convex") {
+          const count = values[0] ?? 0;
+          const width = name === "polygon_triangulate" ? 3 : 2;
+          const rows = Array.from({ length: count }, (_, i) => Object.freeze(values.slice(1 + width * i, 1 + width * (i + 1))));
+          return Object.freeze(name === "polygon_triangulate" ? { count, triangles: Object.freeze(rows) } : { count, vertices: Object.freeze(rows) });
+        }
         const fields = FIELDS[name];
         if (!fields) return values[0];
         return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>

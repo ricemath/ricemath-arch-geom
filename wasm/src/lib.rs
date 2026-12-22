@@ -1,4 +1,5 @@
 //! Numbered architectural geometry calls for WebAssembly.
+mod polygon_tools;
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_arch_geom::{Float, arc, pitch, polygon, ramp, roof, shade, stair, volume};
@@ -32,14 +33,14 @@ fn flag(v: bool) -> f64 {
 macro_rules! functions {
     ($( $id:literal, $name:ident, $pattern:pat, $body:expr; )*) => {
         /// Function numbers follow C computing export order, then core module order.
-        pub const FUNCTION_NAMES: [&CStr; 32] = [$(functions!(@name $name)),*];
+        pub const FUNCTION_NAMES: [&CStr; 35] = [$(functions!(@name $name)),*];
         /// Calls the core, rounding floating arguments to T and widening results to f64.
         /// # Errors
         /// Returns `BadCall` for malformed lists and `Core` for rejected geometry.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             out.clear();
             if args.len() > MAX_VALUES { return Err(Fault::BadCall("too many arguments")); }
-            if function == 24 { validate_rings(args)?; }
+            if function == 24 || function == 34 { validate_rings(args)?; }
             if function == 30 { if let Some(n) = args.first() { count(*n)?; } }
             let values: Vec<T> = args.iter().copied().map(T::from_f64).collect();
             let result: Result<Vec<f64>, Fault> = match (function, values.as_slice()) {
@@ -85,6 +86,9 @@ functions! {
     29, spiral_stair_layout, [total_rise, max_riser, turn, walkline_radius], { let r = stair::spiral_stair_layout(*total_rise, *max_riser, *turn, *walkline_radius).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["total_rise"], &["max_riser"], &["turn"], &["walkline_radius"]])))?; Ok(vec![f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.tread_angle.to_f64(), r.walkline_tread.to_f64(), r.walkline_angle.to_f64(), r.rise_per_turn.to_f64()]) };
     30, grid_volume, [columns, dx, dy, datum, h @ ..], { let r = volume::grid_volume(h, count(columns.to_f64())?, *dx, *dy, *datum).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["heights"], &["columns"], &["dx"], &["dy"], &["datum"]])))?; Ok(vec![r.to_f64()]) };
     31, truncated_prism_volume, [x1, y1, x2, y2, x3, y3, h1, h2, h3], { let r = volume::truncated_prism_volume(&[[*x1, *y1], [*x2, *y2], [*x3, *y3]], [*h1, *h2, *h3]).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["vertices"], &["heights"]])))?; Ok(vec![r.to_f64()]) };
+    32, polygon_triangulate, v, { polygon_tools::triangulate(v) };
+    33, polygon_clip_half_plane, v, { polygon_tools::half_plane(v) };
+    34, polygon_clip_convex, v, { polygon_tools::convex(v) };
 }
 #[cfg(test)]
 #[rustfmt::skip]
