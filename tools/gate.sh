@@ -23,7 +23,7 @@ require_target() {
 
 # Check prerequisites before any build or validation command.
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff \
+  java javac javadoc mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff \
   rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
@@ -645,6 +645,21 @@ writeFileSync(path, result);
 JS_XLL_RESULTS
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_archgeom.xll target/xll/fixture_results.tsv tests/fixtures
 echo "XLL harness: $((SECONDS - xll_start)) seconds"
+
+step "Java: release 22, all compiler warnings are errors"
+mkdir -p target/java/classes target/java/javadoc
+javac --release 22 -Xlint:all -Werror -d target/java/classes \
+  java/src/main/java/com/ricemath/archgeom/*.java \
+  java/src/test/java/com/ricemath/archgeom/*.java
+step "Java: header coverage, fixture replay, errors and four threads"
+for test in CoverageTest ReplayTest ErrorTest ThreadTest; do
+  java --enable-native-access=ALL-UNNAMED \
+    -Dricemath.arch-geom.lib="$PWD/target/release/libricemath_arch_geom_capi.so" \
+    -cp target/java/classes "com.ricemath.archgeom.$test"
+done
+step "Java: documentation with no warnings"
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
+  java/src/main/java/com/ricemath/archgeom/*.java
 
 step "MATLAB: generated wrappers and table"
 python3 -I tools/matlab/gen_mex.py --check
