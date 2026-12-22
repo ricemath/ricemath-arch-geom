@@ -2604,6 +2604,26 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 For a question, a bug or a missing function, open an issue on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
 
+## Polygon construction (Rust)
+
+### `polygon_triangulate`
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `polygon_clip_half_plane`
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `polygon_clip_convex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

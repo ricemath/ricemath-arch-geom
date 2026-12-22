@@ -1,5 +1,7 @@
 # Release notes
 
+- Add Rust polygon ear-clipping triangulation and half-plane/convex clipping with caller buffers; offsets remain deferred in the X50 expansion note.
+
 ## Python 0.1.2 — 2026-12-14
 
 - New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.

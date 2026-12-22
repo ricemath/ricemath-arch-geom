@@ -128,6 +128,16 @@ def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
     return errors
 
 
+def catalog_for_page(reference: str, path: str) -> dict[str, str]:
+    """Keep Rust-only APIs in Rust pages without claiming other language bindings exist."""
+    catalog = paragraphs(reference)
+    if path in ("README.md", "docs/pages/functions.md"):
+        return catalog
+    rust_only = {normalize(name) for name, block in sections(reference)
+                 if "**Availability:** Rust only." in block}
+    return {name: paragraph for name, paragraph in catalog.items() if name not in rust_only}
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -162,6 +172,12 @@ def self_test() -> None:
     assert check_catalog("functions.md", reference * 2, {"rafter_length"})
     for label in ("Inputs", "Result", "It fails when", "Method"):
         assert check_catalog("functions.md", reference.replace(label, "Removed"), {"rafter_length"})
+    rust_reference = reference + "\n**Availability:** Rust only.\n"
+    assert catalog_for_page(rust_reference, "README.md") == catalog
+    assert catalog_for_page(rust_reference, "docs/pages/functions.md") == catalog
+    assert not catalog_for_page(rust_reference, "go/README.md")
+    assert catalog_for_page(reference, "go/README.md") == catalog
+    assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
     print("check_pages self-test: OK")
 
@@ -183,7 +199,8 @@ def main() -> int:
     paths.extend(root.glob("docs/*.md"))
     paths.extend(root.glob("docs/pages/*.md"))
     for path in paths:
-        errors.extend(check_page(str(path.relative_to(root)), path.read_text(), paragraphs(text)))
+        relative = str(path.relative_to(root))
+        errors.extend(check_page(relative, path.read_text(), catalog_for_page(text, relative)))
     print("\n".join(errors) if errors else "check_pages: OK")
     return int(bool(errors))
 
