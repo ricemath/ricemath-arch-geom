@@ -9,6 +9,8 @@ use core::fmt;
 
 /// Polygon construction failure; lengths are counts of buffer elements (unitless).
 /// Same variants for f32/f64. Citation: derived geometry, no source read.
+/// Range: finite simple rings and buffer element counts. Example: a zero-length output
+/// for a valid triangle gives `BufferTooSmall { name: "output", needed: 1 }`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum PolygonToolsError {

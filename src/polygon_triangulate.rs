@@ -9,6 +9,7 @@ use crate::polygon_tools::{capacity, cross, point, validate};
 use crate::{Float, PolygonToolsError};
 
 /// Triangulate a simple polygon into triples of original vertex indices.
+/// Citation: derived ear clipping, read: none, locator: missing.
 /// # Usage
 /// `output` holds n-2 triples; `scratch` holds n indices. Returns the written triangle count.
 /// Coordinates must be finite in one length unit. Either orientation is accepted.

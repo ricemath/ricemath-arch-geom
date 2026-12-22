@@ -10,6 +10,7 @@ use crate::polygon_tools::{capacity, cross, validate};
 use crate::{Float, PolygonToolsError};
 
 /// Clip a simple polygon to the left of a directed line, returning the vertex count.
+/// Evaluated in f32 or f64, without widening f32 arithmetic.
 /// # Usage
 /// All coordinates are finite lengths in one unit. `line_start != line_end`.
 /// Input must have at least three vertices, no collinear consecutive vertices, no closing
