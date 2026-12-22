@@ -18,14 +18,18 @@ fn single<T: Float>(a: &[T]) -> Result<Vec<T>, Error> {
     ])
 }
 
+fn count<T: Float>(x: T) -> u32 {
+    format!("{}", x.to_f64()).parse().unwrap()
+}
+
 fn grid_of<T: Float>(a: &[T]) -> WindowGrid<T> {
     WindowGrid {
         window_width: a[5],
         window_height: a[6],
         spacing_x: a[7],
         spacing_y: a[8],
-        columns: a[9].to_f64() as u32,
-        rows: a[10].to_f64() as u32,
+        columns: count(a[9]),
+        rows: count(a[10]),
     }
 }
 
