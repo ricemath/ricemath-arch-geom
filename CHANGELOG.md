@@ -1,8 +1,8 @@
 # Release notes
 
-## Go (unreleased)
+## Go and Ada (unreleased)
 
-- Add native winder, headroom, landing, rafter-cut, framing-list and window-shading functions, with checked examples and reference replays.
+- Add native Go and Ada winder, headroom, landing, rafter-cut, framing-list and window-shading functions, with checked examples and reference replays.
 
 ## Rust (unreleased)
 

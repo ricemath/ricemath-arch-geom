@@ -50,4 +50,6 @@ MATLAB/Octave and Excel (Office.js and XLL) (row X51-MLXL): the Rust part lists 
 
 Go now provides the Rust stair winders, headroom and landings functions and the rafter cuts,
 hip roof framing, overhang with fins and window grid shading functions. Tests read the
-reference tables in place for both float types. Ada, WebAssembly and Excel ports remain.
+reference tables in place for both float types. Ada has the same nine native functions in
+`Ricemath_Arch_Geom.Expansion`, with reference replay and checked examples. WebAssembly
+and Excel ports remain for the continuation.

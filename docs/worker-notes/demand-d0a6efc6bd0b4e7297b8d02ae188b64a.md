@@ -15,3 +15,4 @@ Ada build is still silent after qualification fixes. Checking the formatter sepa
 Added Ada assertions for all nine documented examples and short-buffer invariants, including arrays with nonzero lower bounds. Gate rerun uses writable caches.
 Ada compiler reported missing helper declarations and one long comment; added the declarations and shortened the comment. Reference tolerances and input validation remain unchanged.
 Ada helper declarations now satisfy the style rules; builds are progressing through generic instantiations. Finishing native ports as a reviewable boundary before the remaining wrapper phases.
+Gate has passed Rust, C, Fortran, Go lint and is running Go race tests. Finalizing Ada tests/docs as this run's native-language boundary; WebAssembly/Excel remain for a continuation.
