@@ -4,11 +4,18 @@ use ricemath_arch_geom::shade_window::{WindowGrid, overhang_fins_shade, window_g
 use ricemath_arch_geom::{Error, Float};
 
 fn plate<T: Float>(a: &[T]) -> FiniteOverhang<T> {
-    FiniteOverhang { projection: a[0], gap: a[1], left: a[2], right: a[3] }
+    FiniteOverhang {
+        projection: a[0],
+        gap: a[1],
+        left: a[2],
+        right: a[3],
+    }
 }
 
 fn single<T: Float>(a: &[T]) -> Result<Vec<T>, Error> {
-    Ok(vec![overhang_fins_shade(&plate(a), a[4], a[5], a[6], a[11], a[12])? * a[5] * a[6]])
+    Ok(vec![
+        overhang_fins_shade(&plate(a), a[4], a[5], a[6], a[11], a[12])? * a[5] * a[6],
+    ])
 }
 
 fn grid_of<T: Float>(a: &[T]) -> WindowGrid<T> {
@@ -45,7 +52,10 @@ fn replay<T: Float>(text: &str) {
     for line in rows {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f.len(), 10, "{line}");
-        let a: Vec<T> = f[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let a: Vec<T> = f[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let is_single = f[0] == "overhang_fins_shade";
         let got = if is_single { single(&a) } else { grid(&a) };
         if f[5] == "-" {
@@ -57,7 +67,10 @@ fn replay<T: Float>(text: &str) {
             geometric += 1;
         } else {
             let want = rename(f[5].strip_prefix("InvalidInput:").unwrap(), is_single);
-            assert!(matches!(got, Err(Error::InvalidInput { name, .. }) if name == want), "{line}");
+            assert!(
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                "{line}"
+            );
         }
     }
     assert!(geometric >= 80);
@@ -65,7 +78,10 @@ fn replay<T: Float>(text: &str) {
 
 fn properties<T: Float>() {
     let tol = 64.0 * T::EPSILON.to_f64();
-    let a = [1.0, 0.2, 0.3, 0.6, 0.0, 2.0, 3.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.4].map(T::from_f64);
+    let a = [
+        1.0, 0.2, 0.3, 0.6, 0.0, 2.0, 3.0, 0.0, 0.0, 1.0, 1.0, 1.0, 0.4,
+    ]
+    .map(T::from_f64);
     // No fins: the result equals the finite overhang function.
     for ha in [-1.2, -0.3, 0.0, 0.5, 1.3] {
         let mut b = a;
@@ -106,12 +122,18 @@ fn properties<T: Float>() {
         for bad in bads {
             let mut c = a;
             c[i] = bad;
-            assert!(matches!(grid(&c), Err(Error::InvalidInput { .. })), "arg {i}");
+            assert!(
+                matches!(grid(&c), Err(Error::InvalidInput { .. })),
+                "arg {i}"
+            );
         }
     }
     let mut zero_rows = a;
     zero_rows[10] = T::ZERO;
-    assert!(matches!(grid(&zero_rows), Err(Error::InvalidInput { name: "rows", .. })));
+    assert!(matches!(
+        grid(&zero_rows),
+        Err(Error::InvalidInput { name: "rows", .. })
+    ));
 }
 
 #[test]

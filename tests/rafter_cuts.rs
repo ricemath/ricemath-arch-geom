@@ -8,15 +8,26 @@ fn replay<T: Float>(text: &str) {
     for line in rows {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!((f.len(), f[0], f[1]), (10, "rafter_cuts", "-"), "{line}");
-        let a: Vec<T> = f[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let a: Vec<T> = f[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let got = rafter_cuts(a[0], a[1]);
         if f[5] == "-" {
             let n: Vec<f64> = f[6..].iter().map(|v| v.parse().unwrap()).collect();
             let c = got.unwrap();
-            let y = [c.backing_a, c.backing_b, c.side_cut_a, c.side_cut_b][f[4].parse::<usize>().unwrap()];
+            let y = [c.backing_a, c.backing_b, c.side_cut_a, c.side_cut_b]
+                [f[4].parse::<usize>().unwrap()];
             let bound = n[2] * T::EPSILON.to_f64() * n[1];
-            assert!((y.to_f64() - n[0]).abs() <= bound, "O: {line}; got {}", y.to_f64());
-            assert!((y.to_f64() - n[3]).abs() <= bound + (n[3] - n[0]).abs(), "X: {line}");
+            assert!(
+                (y.to_f64() - n[0]).abs() <= bound,
+                "O: {line}; got {}",
+                y.to_f64()
+            );
+            assert!(
+                (y.to_f64() - n[3]).abs() <= bound + (n[3] - n[0]).abs(),
+                "X: {line}"
+            );
             checked += 1;
         } else {
             assert!(
@@ -33,8 +44,16 @@ fn properties<T: Float>() {
     for (pa, pb) in [(0.5, 0.5), (0.3, 1.7), (4.0, 0.05), (1.0, 1.0)] {
         let c = rafter_cuts(T::from_f64(pa), T::from_f64(pb)).unwrap();
         let s = rafter_cuts(T::from_f64(pb), T::from_f64(pa)).unwrap();
-        let swap = RafterCuts { backing_a: s.backing_b, backing_b: s.backing_a, side_cut_a: s.side_cut_b, side_cut_b: s.side_cut_a };
-        for (x, y) in [(c.backing_a, swap.backing_a), (c.side_cut_b, swap.side_cut_b)] {
+        let swap = RafterCuts {
+            backing_a: s.backing_b,
+            backing_b: s.backing_a,
+            side_cut_a: s.side_cut_b,
+            side_cut_b: s.side_cut_a,
+        };
+        for (x, y) in [
+            (c.backing_a, swap.backing_a),
+            (c.side_cut_b, swap.side_cut_b),
+        ] {
             assert!((x - y).abs().to_f64() <= tol);
         }
         for v in [c.backing_a, c.backing_b, c.side_cut_a, c.side_cut_b] {
@@ -48,9 +67,27 @@ fn properties<T: Float>() {
     let c = rafter_cuts(T::ONE, T::ONE).unwrap();
     assert!((c.backing_a.to_f64() - (3.0 / 12.0_f64.sqrt()).acos()).abs() <= tol);
     for bad in [T::NAN, T::INFINITY, T::ZERO, -T::ONE] {
-        assert!(matches!(rafter_cuts(bad, T::ONE), Err(Error::InvalidInput { name: "pitch_a", .. })));
-        assert!(matches!(rafter_cuts(bad, bad), Err(Error::InvalidInput { name: "pitch_a", .. })));
-        assert!(matches!(rafter_cuts(T::ONE, bad), Err(Error::InvalidInput { name: "pitch_b", .. })));
+        assert!(matches!(
+            rafter_cuts(bad, T::ONE),
+            Err(Error::InvalidInput {
+                name: "pitch_a",
+                ..
+            })
+        ));
+        assert!(matches!(
+            rafter_cuts(bad, bad),
+            Err(Error::InvalidInput {
+                name: "pitch_a",
+                ..
+            })
+        ));
+        assert!(matches!(
+            rafter_cuts(T::ONE, bad),
+            Err(Error::InvalidInput {
+                name: "pitch_b",
+                ..
+            })
+        ));
     }
 }
 

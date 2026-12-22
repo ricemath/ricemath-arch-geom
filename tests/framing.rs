@@ -3,7 +3,11 @@ use ricemath_arch_geom::framing::{RafterGroup, RafterKind, hip_roof_framing};
 use ricemath_arch_geom::{Error, Float, hip_valley, rafter_length};
 
 fn run<T: Float>(a: &[T]) -> Result<Vec<T>, Error> {
-    let blank = RafterGroup { kind: RafterKind::Common, count: 0, length: T::ZERO };
+    let blank = RafterGroup {
+        kind: RafterKind::Common,
+        count: 0,
+        length: T::ZERO,
+    };
     let mut out = vec![blank; 64];
     let n = hip_roof_framing(a[0], a[1], a[2], a[3], &mut out)?;
     let mut flat = vec![T::from_u32(u32::try_from(n).unwrap())];
@@ -23,8 +27,15 @@ fn replay<T: Float>(text: &str) {
     assert_eq!(rows.next().unwrap().split('\t').count(), 10);
     for line in rows {
         let f: Vec<_> = line.split('\t').collect();
-        assert_eq!((f.len(), f[0], f[1]), (10, "hip_roof_framing", "-"), "{line}");
-        let a: Vec<T> = f[3].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        assert_eq!(
+            (f.len(), f[0], f[1]),
+            (10, "hip_roof_framing", "-"),
+            "{line}"
+        );
+        let a: Vec<T> = f[3]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let got = run(&a);
         if f[5] == "-" {
             let n: Vec<f64> = f[6..].iter().map(|v| v.parse().unwrap()).collect();
@@ -49,18 +60,33 @@ fn properties<T: Float>() {
     let common = rafter_length(w * T::HALF, p).unwrap();
     assert!((v[3] - common).abs().to_f64() <= tol * 8.0);
     let hip = hip_valley(p * w * T::HALF, p, p).unwrap().length;
-    assert!((v[6] - hip).abs().to_f64() <= tol * 8.0, "hip {} vs {}", v[6].to_f64(), hip.to_f64());
+    assert!(
+        (v[6] - hip).abs().to_f64() <= tol * 8.0,
+        "hip {} vs {}",
+        v[6].to_f64(),
+        hip.to_f64()
+    );
     // Square plan: no commons. Jacks: 8 per step.
     let square = run(&[w, w, p, T::from_f64(1.7)]).unwrap();
     assert_eq!(square[2].to_f64(), 0.0);
     assert_eq!(square[0].to_f64(), 3.0);
     assert_eq!((square[7].to_f64(), square[8].to_f64()), (2.0, 8.0));
     // Small buffer: the error holds the needed length and nothing is written.
-    let blank = RafterGroup { kind: RafterKind::Hip, count: 7, length: T::ONE };
+    let blank = RafterGroup {
+        kind: RafterKind::Hip,
+        count: 7,
+        length: T::ONE,
+    };
     let mut out = [blank; 2];
-    assert_eq!(hip_roof_framing(l, w, p, s, &mut out), Err(Error::BufferTooSmall { needed: 3 }));
+    assert_eq!(
+        hip_roof_framing(l, w, p, s, &mut out),
+        Err(Error::BufferTooSmall { needed: 3 })
+    );
     assert_eq!(out, [blank; 2]);
-    assert_eq!(hip_roof_framing(l, w, p, s, &mut []), Err(Error::BufferTooSmall { needed: 3 }));
+    assert_eq!(
+        hip_roof_framing(l, w, p, s, &mut []),
+        Err(Error::BufferTooSmall { needed: 3 })
+    );
     // An argument with a limit: each bad value names its argument.
     for (i, name) in ["length", "width", "pitch", "spacing"].iter().enumerate() {
         for bad in [T::NAN, T::INFINITY, T::ZERO, -T::ONE] {
@@ -76,7 +102,12 @@ trait MapAll {
 }
 impl MapAll for (f64, f64, f64, f64) {
     fn map_all<T: Float>(self) -> (T, T, T, T) {
-        (T::from_f64(self.0), T::from_f64(self.1), T::from_f64(self.2), T::from_f64(self.3))
+        (
+            T::from_f64(self.0),
+            T::from_f64(self.1),
+            T::from_f64(self.2),
+            T::from_f64(self.3),
+        )
     }
 }
 

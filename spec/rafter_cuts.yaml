@@ -1,0 +1,27 @@
+name: rafter_cuts
+module: rafter_cuts
+status: implemented
+row: ARCHGEOM-FRAMING-SHADING-RS
+items: [rafter_cuts, RafterCuts]
+signatures: |
+  pub struct RafterCuts<T> { pub backing_a: T, pub backing_b: T, pub side_cut_a: T, pub side_cut_b: T }
+  pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error>
+summary: "backing and side-cut angles of a hip or valley rafter over a right-angle corner"
+fixture: ../data/rafter_cuts.tsv rafter_cuts
+formula: "d=(pa,pb,pa*pb); n0=(-pa^2*pb,-pa*pb^2,pa^2+pb^2); backing=angle(n0,plane normal); side cut=pi/2-angle(jack direction,d)"
+range_note: "pitch_a and pitch_b finite and greater than 0; angles in radians; NotFinite when a result overflows"
+citations:
+  - source: "Method derived from plane and line geometry in the module doc: rafter_cuts; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "60-digit plane normals and line directions, acos of unit vector dot; inputs rounded to the target type"
+    test: tests/rafter_cuts.rs
+  - route: X
+    what: "independent float64 evaluation of the same plane intersection"
+    test: tests/rafter_cuts.rs
+  - route: P
+    what: "swap of pitches swaps a and b; equal pitches equal angles; angles in (0, pi/2); closed form for pitch 1; errors per argument"
+    test: tests/rafter_cuts.rs
+types: [f32, f64]

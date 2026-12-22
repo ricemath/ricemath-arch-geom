@@ -1,0 +1,27 @@
+name: framing
+module: framing
+status: implemented
+row: ARCHGEOM-FRAMING-SHADING-RS
+items: [hip_roof_framing, RafterGroup]
+signatures: |
+  pub struct RafterGroup<T> { pub kind: RafterKind, pub count: u32, pub length: T }
+  pub fn hip_roof_framing<T: Float>(length: T, width: T, pitch: T, spacing: T, out: &mut [RafterGroup<T>]) -> Result<usize, Error>
+summary: "common, hip and jack rafter groups of a hip roof over a rectangle, into a caller buffer"
+fixture: ../data/framing.tsv hip_roof_framing
+formula: "common=(w/2)*sqrt(1+p^2); hip=(w/2)*hypot(sqrt 2,p); jack k=k*s*sqrt(1+p^2), 8 per k with k*s<w/2; commons at x=k*s with w/2<=x<=l-w/2, two sides"
+range_note: "length >= width > 0, pitch > 0, spacing > 0 with at most 1000000 spacings along the length; BufferTooSmall gives the needed group count"
+citations:
+  - source: "Method derived from plane and line geometry in the module doc: framing; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "exact rational positions (fractions) and 60-digit lengths; inputs rounded to the target type"
+    test: tests/framing.rs
+  - route: X
+    what: "independent float64 floor and ceil counting"
+    test: tests/framing.rs
+  - route: P
+    what: "lengths equal rafter_length and hip_valley; square plan has no commons; short buffer error and no write; errors per argument"
+    test: tests/framing.rs
+types: [f32, f64]
