@@ -38,7 +38,7 @@ implementation 'com.ricemath:ricemath-arch-geom:0.1.2'
   the platform and the property `ricemath.arch-geom.lib`; set that property to your own build.
 - To build from a checkout instead, you need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on macOS,
   `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust.
-- The Java package is not released yet. Build it from a checkout:
+- Build the package from a checkout:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
