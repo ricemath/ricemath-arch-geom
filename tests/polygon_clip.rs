@@ -91,3 +91,15 @@ fn convex_clip_orientations_and_invalid_clip() {
         })
     ));
 }
+#[path = "polygon_tools_support/mod.rs"]
+mod reference;
+#[test]
+fn exact_reference_f32_and_f64() {
+    for text in [
+        include_str!("data/polygon_clip_half_plane.tsv"),
+        include_str!("data/polygon_clip_convex.tsv"),
+    ] {
+        reference::replay::<f32>(text);
+        reference::replay::<f64>(text);
+    }
+}

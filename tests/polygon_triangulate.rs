@@ -67,3 +67,11 @@ fn invalid_rings_and_capacity() {
         assert!(polygon_triangulate(&bad, &mut [[0; 3]; 8], &mut [0; 10]).is_err());
     }
 }
+#[path = "polygon_tools_support/mod.rs"]
+mod reference;
+#[test]
+fn exact_reference_f32_and_f64() {
+    let text = include_str!("data/polygon_triangulate.tsv");
+    reference::replay::<f32>(text);
+    reference::replay::<f64>(text);
+}
