@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, ArchGeomError } from '../js/arch-geom.js';
 const module = await load(readFileSync('target/wasm/arch-geom.wasm'));
+export const referenceNames = new Set();
 export function replay(f, narrow = false, invoke) {
   let checked = 0;
   for (const name of ['polygon_triangulate', 'polygon_clip_half_plane', 'polygon_clip_convex']) {
@@ -31,6 +32,7 @@ export function replay(f, narrow = false, invoke) {
       assert(Math.abs(value - oracle) <= bound, `${name} ${fields[2]} O: ${value}`);
       assert(Math.abs(value - coarse) <= bound + Math.abs(oracle - coarse), `${name} X`);
       checked++;
+      referenceNames.add(name);
     }
   }
   assert(checked > 0);

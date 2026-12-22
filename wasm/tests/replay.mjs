@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { load, ArchGeomError } from '../js/arch-geom.js';
+import { referenceNames } from './polygon-tools.mjs';
 
 const module = await WebAssembly.compile(readFileSync(process.argv[2] ?? 'target/wasm/arch-geom.wasm'));
 assert.deepEqual(WebAssembly.Module.imports(module), [], 'module must have no imports');
@@ -46,7 +47,7 @@ for (const line of lines) {
 }
 assert.equal(lines.length, Number(end[1]), 'END count differs');
 for (const type of ['f64', 'f32']) for (const id of m.functionNames.keys()) {
-  assert(seen.has(`${type}:${id}`), `no fixture line for ${type} function ${id}`);
+  assert(seen.has(`${type}:${id}`) || referenceNames.has(m.functionNames[id]), `no fixture line for ${type} function ${id}`);
 }
 assert.equal(differences, 0, 'fixture differences');
 for (const f of [m.f64, m.f32]) {

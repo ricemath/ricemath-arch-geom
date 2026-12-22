@@ -43,37 +43,7 @@ func polygonToolsReferences[T Float](t *testing.T) {
 				}
 				rings = append(rings, ring)
 			}
-			var values []T
-			var e error
-			if name == "polygon_triangulate" {
-				triangles := make([][3]int, 32)
-				var n int
-				n, e = PolygonTriangulate(rings[0], triangles, make([]int, 32))
-				area := T(0)
-				for _, tri := range triangles[:n] {
-					p, pe := NewPolygonProps([][2]T{rings[0][tri[0]], rings[0][tri[1]], rings[0][tri[2]]})
-					if pe != nil {
-						t.Fatal(pe)
-					}
-					area += p.Area
-				}
-				values = []T{T(n), area}
-			} else {
-				out := make([][2]T, 32)
-				var n int
-				if name == "polygon_clip_half_plane" {
-					n, e = PolygonClipHalfPlane(rings[0], rings[1][0], rings[1][1], out)
-				} else {
-					n, e = PolygonClipConvex(rings[0], rings[1], out, make([][2]T, 32), make([][2]T, 32))
-				}
-				values = []T{T(n)}
-				for _, p := range out[:n] {
-					values = append(values, p[0], p[1])
-				}
-			}
-			if e != nil {
-				t.Fatalf("%s: %v", line, e)
-			}
+			values := polygonToolValues(t, name, rings)
 			index, ie := strconv.Atoi(f[4])
 			if ie != nil {
 				t.Fatal(ie)
@@ -138,4 +108,42 @@ func ExamplePolygonTriangulate() {
 	// 1 [[0 1 2]] <nil>
 	// 3 [[0 0] [2 0] [0 2]] <nil>
 	// 3 [[0 0] [2 0] [0 2]] <nil>
+}
+
+func polygonToolValues[T Float](t *testing.T, name string, rings [][][2]T) []T {
+	t.Helper()
+	var values []T
+	var e error
+	if name == "polygon_triangulate" {
+		triangles := make([][3]int, 32)
+		var n int
+		n, e = PolygonTriangulate(rings[0], triangles, make([]int, 32))
+		area := T(0)
+		for _, tri := range triangles[:n] {
+			p, pe := NewPolygonProps([][2]T{rings[0][tri[0]], rings[0][tri[1]], rings[0][tri[2]]})
+			if pe != nil {
+				t.Fatal(pe)
+			}
+			area += p.Area
+		}
+		values = []T{T(n), area}
+	} else {
+		out := make([][2]T, 32)
+		var n int
+		if name == "polygon_clip_half_plane" {
+			n, e = PolygonClipHalfPlane(rings[0], rings[1][0], rings[1][1], out)
+		} else {
+			n, e = PolygonClipConvex(rings[0], rings[1], out, make([][2]T, 32), make([][2]T, 32))
+		}
+		values = make([]T, 1, 1+2*n)
+		values[0] = T(n)
+		for _, p := range out[:n] {
+			values = append(values, p[0], p[1])
+		}
+	}
+	if e != nil {
+		t.Fatal(e)
+	}
+
+	return values
 }
