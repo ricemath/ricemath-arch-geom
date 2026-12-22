@@ -780,13 +780,6 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **Inputs:** None. **Result:** The unitless string `"scalar"`. **It fails when:** It does not fail. **Method:** Returns a constant name.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Polygon triangulation and clipping (Rust)
 
 These calls use caller-owned buffers. They return the number of output elements written.
@@ -883,3 +876,10 @@ this includes a split at an intermediate convex cut or a degenerate output bound
 Predicates use the computed float values without a fitted tolerance. Nearly degenerate inputs
 can behave differently in `f32` and `f64`. See the module docs for the determinant derivations
 (no source text read). Polygon offsets remain deferred; see the X50 expansion note.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -2604,13 +2604,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 For a question, a bug or a missing function, open an issue on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Polygon construction (Rust)
 
 ### `polygon_triangulate`
@@ -2631,3 +2624,9 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 
 See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
 
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
