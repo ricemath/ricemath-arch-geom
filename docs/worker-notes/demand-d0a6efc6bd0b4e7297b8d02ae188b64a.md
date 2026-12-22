@@ -30,3 +30,4 @@ Stable gate rerun is passing the Rust/core checks. Native port source and docume
 Gate is completing the required cross-target checks. Completed APIs, tests, example outputs and continuation scope are recorded in the language pages and expansion notes.
 Still waiting for the stable full gate; no additional implementation changes. Native reference tests, examples, lint, page coverage and the complete Ada suite have passed.
 Final gate passed the new Ada runner, native checks and the existing wasm bit replay. It is now checking the remaining existing bindings; implementation remains frozen.
+Python source and built-wheel checks passed in the stable gate. Waiting for Perl and later binding checks; whitespace validation remains clean.
