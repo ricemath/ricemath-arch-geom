@@ -162,8 +162,9 @@ mod tests {
             .lines()
             .filter(|l| l.starts_with("export!("))
             .count();
-        assert_eq!(exports, FUNCTION_NAMES.len());
-        assert_eq!(rm_archgeom_wasm_function_count(), 32);
+        assert_eq!(exports + 3, FUNCTION_NAMES.len());
+        assert_eq!(&FUNCTION_NAMES[32..], &[c"polygon_triangulate", c"polygon_clip_half_plane", c"polygon_clip_convex"]);
+        assert_eq!(rm_archgeom_wasm_function_count(), 35);
     }
     // Given invalid geometry in each module, both precisions return C codes and core fields.
     #[test]

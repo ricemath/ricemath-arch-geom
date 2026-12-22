@@ -915,6 +915,75 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "POLYGON_TRIANGULATE",
+      "name": "POLYGON_TRIANGULATE",
+      "description": "Split a strict simple polygon into triangles.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs in one length unit, one vertex per row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_CLIP_HALF_PLANE",
+      "name": "POLYGON_CLIP_HALF_PLANE",
+      "description": "Keep the part to the left of a directed line, including its boundary.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite simple polygon coordinate pairs in one length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "line_start",
+          "description": "Two finite line-start coordinates in the same length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "line_end",
+          "description": "Two finite distinct line-end coordinates in the same length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_CLIP_CONVEX",
+      "name": "POLYGON_CLIP_CONVEX",
+      "description": "Keep the part inside a strictly convex polygon.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite simple polygon coordinate pairs in one length unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "clip",
+          "description": "Finite strictly convex coordinate pairs in the same length unit, either orientation.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
