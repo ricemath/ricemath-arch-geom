@@ -75,7 +75,7 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
       return T.Result;
    --  Fraction of window area shaded by plate and fins. Lengths use one unit.
    --  Positive projection/size; gap/extensions/fin >=0; va in [0,pi/2),
-   --  abs(ha)<pi/2. Width and height are validated before the plate fields.
+   --  abs(ha)<pi/2. Window size is checked before the plate fields.
    procedure Window_Grid_Shade
      (Plate                            : T.Finite_Overhang;
       Fin_Projection                   : Real;

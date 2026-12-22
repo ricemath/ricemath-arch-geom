@@ -105,7 +105,66 @@ procedure Expansion_Tests is
       end loop;
       Assert (Rep.Failures = 0 and Rep.Rows > 0 and Rep.Error_Rows > 0, Name);
    end Rows;
+   procedure Examples is
+      W : constant A.Winder_Results.Result :=
+        A.Winder_Tread (A.F.Half_Pi, 1.0, 3.0, 1.5);
+      H : constant A.Clearance_Results.Result :=
+        A.Flight_Clear_Height (3.0, 4.0, 2.0, 5.0);
+      L : constant A.Landing_Results.Result :=
+        A.Stair_Landings (3.0, 0.25, 1.5, 0.25, 1.0);
+      K : constant A.Cut_Results.Result := A.Rafter_Cuts (1.0, 1.0);
+      S : A.T.Result;
+      Groups : A.Rafter_Groups (7 .. 9);
+      Small : A.Rafter_Groups (1 .. 1) := [others => (A.Jack, 7, 1.0)];
+      Cells : A.Areas (5 .. 5) := [others => 7.0];
+      B : A.Buffer_Result;
+      Tol : constant Real := 64.0 * A.F.Epsilon;
+   begin
+      Assert (W.Ok and then abs (W.Value.Narrow_Width - 2.0) <= Tol
+        and then abs (W.Value.Walkline_Width - 5.0) <= Tol
+        and then abs (W.Value.Wide_Width - 8.0) <= Tol
+        and then abs (W.Value.Area - 15.0) <= Tol, "winder example");
+      Assert (H.Ok and then abs (H.Value.Vertical - 3.5) <= Tol
+        and then abs (H.Value.Normal - 2.8) <= Tol, "flight example");
+      S := A.Winder_Clear_Height (1.5, 1.0, 0.75, 4.0);
+      Assert (S.Ok and then S.Value = 3.5, "winder headroom example");
+      S := A.Headroom_Opening_Start (3.0, 4.0, 5.0, 3.5);
+      Assert (S.Ok and then S.Value = 2.0, "opening example");
+      Assert (L.Ok and then L.Value.Risers = 12 and then L.Value.Flights = 2
+        and then L.Value.Landings = 1 and then L.Value.Total_Run = 3.5,
+        "landing example");
+      Assert (K.Ok and then abs (K.Value.Backing_A - 0.523599) < 0.000001
+        and then abs (K.Value.Backing_B - 0.523599) < 0.000001
+        and then abs (K.Value.Side_Cut_A - 0.955317) < 0.000001
+        and then abs (K.Value.Side_Cut_B - 0.955317) < 0.000001,
+        "rafter cut example");
+      A.Hip_Roof_Framing (10.0, 6.0, 0.75, 2.0, Groups, B);
+      Assert (B.Failure.Kind = Ok and then not B.Too_Small
+        and then B.Written = 3 and then Groups (7).Count = 4
+        and then Groups (7).Length = 3.75, "framing example");
+      A.Hip_Roof_Framing (10.0, 6.0, 0.75, 2.0, Small, B);
+      Assert (B.Too_Small and then B.Needed = 3 and then B.Written = 0
+        and then Small (1).Count = 7, "framing short buffer unchanged");
+      S := A.Overhang_Fins_Shade
+        (A.T.Finite_Overhang'(1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.0,
+         0.0, A.F.Pi / 4.0);
+      Assert (S.Ok and then abs (S.Value - 0.25) <= Tol, "fin example");
+      A.Window_Grid_Shade
+        (A.T.Finite_Overhang'(1.0, 0.0, 0.0, 0.0), 0.5,
+         (2.0, 3.0, 0.0, 0.0, 1, 1), 0.0, A.F.Pi / 4.0, Cells, B);
+      Assert (B.Failure.Kind = Ok and then not B.Too_Small
+        and then B.Written = 1 and then abs (Cells (5) - 1.5) <= Tol
+        and then abs (B.Total - 1.5) <= Tol, "grid example");
+      Cells := [others => 7.0];
+      A.Window_Grid_Shade
+        (A.T.Finite_Overhang'(1.0, 0.0, 0.0, 0.0), 0.5,
+         (2.0, 3.0, 0.0, 0.0, 3, 2), 0.0, 0.4, Cells, B);
+      Assert (B.Too_Small and then B.Needed = 6 and then Cells (5) = 7.0,
+        "grid short buffer unchanged");
+   end Examples;
+
 begin
+   Examples;
    Rows ("stair_winder", "winder_tread");
    Rows ("stair_headroom", "flight_clear_height");
    Rows ("stair_headroom", "winder_clear_height");

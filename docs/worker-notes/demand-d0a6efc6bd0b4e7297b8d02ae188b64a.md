@@ -12,3 +12,5 @@ Full gate reached Go but its staticcheck cache is read-only; rerun will set cach
 Page checks pass with explicit Rust/Go/Ada availability; Ada documentation now covers all nine functions. Waiting for Ada formatter/build before running its reference replays.
 The project-wide Ada formatter has not returned; running the Ada build separately with a bounded timeout to expose compiler diagnostics. Remaining language phases are not started yet.
 Ada build is still silent after qualification fixes. Checking the formatter separately with a timeout; no tool or lint configuration has been weakened.
+Added Ada assertions for all nine documented examples and short-buffer invariants, including arrays with nonzero lower bounds. Gate rerun uses writable caches.
+Ada compiler reported missing helper declarations and one long comment; added the declarations and shortened the comment. Reference tolerances and input validation remain unchanged.

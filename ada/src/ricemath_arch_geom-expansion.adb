@@ -144,6 +144,7 @@ package body Ricemath_Arch_Geom.Expansion is
    type Vector is record
       X, Y, Z : Real;
    end record;
+   function Angle (U, V : Vector) return Real;
    function Angle (U, V : Vector) return Real is
       C : constant Vector :=
         (U.Y * V.Z - U.Z * V.Y, U.Z * V.X - U.X * V.Z, U.X * V.Y - U.Y * V.X);
@@ -249,6 +250,8 @@ package body Ricemath_Arch_Geom.Expansion is
    end Hip_Roof_Framing;
 
    function Check_Common
+     (Plate : T.Finite_Overhang; Fin_Projection, Va, Ha : Real) return Error;
+   function Check_Common
      (Plate : T.Finite_Overhang; Fin_Projection, Va, Ha : Real) return Error
    is
       E : Error := Check_Input (No_Error, "projection", Plate.Projection);
@@ -278,6 +281,7 @@ package body Ricemath_Arch_Geom.Expansion is
    is (Clamp
          ((Minimum (W.Projection, (Span - U) / W.Tangent) * W.V - W.Gap)
           / W.Height));
+   function Integral (W : Window; X : Real) return T.Result;
    function Integral (W : Window; X : Real) return T.Result is
       Reach                                                  : constant Real :=
         W.Projection * W.V;
@@ -315,6 +319,7 @@ package body Ricemath_Arch_Geom.Expansion is
          else (False, Not_Finite_Error));
    end Integral;
 
+   function Fraction (W : Window; Fw, Offset : Real) return T.Result;
    function Fraction (W : Window; Fw, Offset : Real) return T.Result is
       Start : constant Real :=
         Minimum (Maximum (W.Width + Offset - Fw, 0.0), W.Width);
@@ -365,6 +370,7 @@ package body Ricemath_Arch_Geom.Expansion is
            0.0);
    end Overhang_Fins_Shade;
 
+   function Check_Grid (Grid : Window_Grid) return Error;
    function Check_Grid (Grid : Window_Grid) return Error is
       E : Error := Check_Input (No_Error, "window_width", Grid.Window_Width);
    begin
