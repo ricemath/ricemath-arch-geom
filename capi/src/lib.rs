@@ -62,6 +62,7 @@ pub struct Fault {
     code: i32,
     field: &'static str,
     reason: &'static str,
+    needed: usize,
 }
 impl Fault {
     /// Converts this failure to zero-filled caller details with bounded UTF-8 text.
@@ -170,6 +171,7 @@ fn guard(f: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
             code: RM_ARCHGEOM_PANIC,
             field: "",
             reason: "the library had an internal error",
+            needed: 0,
         }))
     }
     #[cfg(not(feature = "std"))]
@@ -191,6 +193,7 @@ fn run(
                 .copied()
                 .unwrap_or(""),
             reason: "the pointer is null",
+            needed: 0,
         });
     }
     guard(|| f().map_err(|e| fault_of(&e, params)))
@@ -853,6 +856,7 @@ mod tests {
                 code: 1,
                 field: text,
                 reason: "",
+                needed: 0,
             }
             .detail();
             check_detail(&d, 1, expected, "");
