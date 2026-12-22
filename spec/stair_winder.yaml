@@ -1,0 +1,27 @@
+name: stair_winder
+module: stair_winder
+status: implemented
+row: ARCHGEOM-STAIRS-RS
+items: [winder_tread, WinderTread]
+signatures: |
+  pub struct WinderTread<T>
+  pub fn winder_tread<T: Float>(angle: T, inner_distance: T, stair_width: T, walkline_distance: T) -> Result<WinderTread<T>, Error>
+summary: "winder tread widths at the narrow end, the walking line and the wide end, and the tread area"
+fixture: ../data/stair_winder.tsv winder_tread
+formula: "t=tan(angle/2); narrow=2*inner*t; walkline=2*(inner+walkline_distance)*t; wide=2*(inner+stair_width)*t; area=t*stair_width*(2*inner+stair_width)"
+range_note: "angle in (0, PI); inner_distance and walkline_distance finite and not negative; stair_width finite and positive; walkline_distance not above stair_width; nonfinite results give NotFinite"
+citations:
+  - source: "Elementary geometry of a wedge cut square to its bisector; derived in the module doc"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form of the documented order; target-type numpy mirror measures k"
+    test: tests/stair_winder.rs
+  - route: X
+    what: "numpy float64 coordinates of the wedge edges cut by lines square to the bisector, shoelace area"
+    test: tests/stair_winder.rs
+  - route: P
+    what: "walking line width is the mean of the end widths; area is mean width times stair width; input errors"
+    test: tests/stair_winder.rs
+types: [f32, f64]
