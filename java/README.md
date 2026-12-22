@@ -15,7 +15,28 @@ repository through the Foreign Function and Memory API of Java. It uses no JNI a
 ## Install
 
 - Java 22 or newer. Run Java with `--enable-native-access=ALL-UNNAMED`.
-- The C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on macOS,
+- From Maven Central, the jar holds the C library for each platform, so you install no C library.
+  Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-arch-geom</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+  Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-arch-geom:0.1.2'
+```
+
+- Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`,
+  `macos-aarch64` and `windows-x86_64`. The loader copies the file for your platform to a private
+  temporary folder, loads it and removes it when the program ends. On another platform the error names
+  the platform and the property `ricemath.arch-geom.lib`; set that property to your own build.
+- To build from a checkout instead, you need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on macOS,
   `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust.
 - The Java package is not released yet. Build it from a checkout:
 
