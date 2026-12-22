@@ -235,3 +235,188 @@ package body Ricemath_Arch_Geom.Expansion is
       end loop;
       Result.Written := Needed;
    end Hip_Roof_Framing;
+
+   function Check_Common
+     (Plate : T.Finite_Overhang; Fin_Projection, Va, Ha : Real) return Error
+   is
+      E : Error := Check_Input (No_Error, "projection", Plate.Projection);
+   begin
+      E := Check_Input (E, "gap", Plate.Gap, True);
+      E := Check_Input (E, "left", Plate.Left, True);
+      E := Check_Input (E, "right", Plate.Right, True);
+      E := Check_Input (E, "fin_projection", Fin_Projection, True);
+      if E.Kind /= Ok then
+         return E;
+      elsif not Is_Finite (Va) or else Va < 0.0 or else Va >= Half_Pi then
+         return Invalid ("vertical_angle", "must be in [0, pi/2)");
+      elsif not Is_Finite (Ha) or else abs Ha >= Half_Pi then
+         return Invalid
+           ("horizontal_angle", "must have absolute value less than pi/2");
+      end if;
+      return No_Error;
+   end Check_Common;
+
+   function Clamp (V : Real) return Real is
+     (Minimum (Maximum (V, 0.0), 1.0));
+   type Window is record
+      Projection, Gap, Far, Width, Height, V, Tangent : Real;
+   end record;
+   function Shaded (W : Window; Span, U : Real) return Real is
+     (Clamp ((Minimum (W.Projection, (Span - U) / W.Tangent)
+              * W.V - W.Gap) / W.Height));
+   function Integral (W : Window; X : Real) return T.Result is
+      Reach : constant Real := W.Projection * W.V;
+      Plateau, Span, Bottom, Depth, Full, Last, Upper, Value : Real;
+   begin
+      if not Is_Finite (Reach) then
+         return (False, Not_Finite_Error);
+      elsif Reach <= W.Gap then
+         return (True, 0.0);
+      end if;
+      Plateau := Clamp ((Reach - W.Gap) / W.Height);
+      if W.Tangent = 0.0 then
+         return (True, Plateau * X);
+      end if;
+      Span := W.Width + W.Far;
+      Bottom := W.Gap + W.Height;
+      Depth := Minimum (W.Projection, Bottom / W.V) * W.Tangent;
+      if not All_Finite ([Span, Bottom, Depth]) then
+         return (False, Not_Finite_Error);
+      end if;
+      Full := Minimum (Maximum (Span - Depth, 0.0), W.Width);
+      Last := Minimum
+        (Maximum (Span - W.Gap / W.V * W.Tangent, 0.0), W.Width);
+      if X <= Full then
+         return (True, Plateau * X);
+      end if;
+      Upper := Minimum (X, Last);
+      Value := Plateau * Full + (Upper - Full)
+        * (Shaded (W, Span, Full) * 0.5 + Shaded (W, Span, Upper) * 0.5);
+      return (if Is_Finite (Value) then (True, Value)
+              else (False, Not_Finite_Error));
+   end Integral;
+
+   function Fraction (W : Window; Fw, Offset : Real) return T.Result is
+      Start : constant Real :=
+        Minimum (Maximum (W.Width + Offset - Fw, 0.0), W.Width);
+      I : constant T.Result := Integral (W, Start);
+      V : Real;
+   begin
+      if not I.Ok then
+         return I;
+      end if;
+      V := Clamp ((I.Value + (W.Width - Start)) / W.Width);
+      return (if Is_Finite (V) then (True, V)
+              else (False, Not_Finite_Error));
+   end Fraction;
+
+   function Overhang_Fins_Shade
+     (Plate : T.Finite_Overhang; Fin_Projection, Width, Height,
+      Vertical_Angle, Horizontal_Angle : Real) return T.Result
+   is
+      E : Error := Check_Input (No_Error, "width", Width);
+      Tangent, Fw, Far : Real;
+   begin
+      E := Check_Input (E, "height", Height);
+      if E.Kind /= Ok then
+         return (False, E);
+      end if;
+      E := Check_Common
+        (Plate, Fin_Projection, Vertical_Angle, Horizontal_Angle);
+      if E.Kind /= Ok then
+         return (False, E);
+      end if;
+      Tangent := abs Tan (Horizontal_Angle);
+      Fw := Fin_Projection * Tangent;
+      if not Is_Finite (Fw) then
+         return (False, Not_Finite_Error);
+      end if;
+      Far := (if Horizontal_Angle > 0.0 then Plate.Right else Plate.Left);
+      return Fraction
+        ((Plate.Projection, Plate.Gap, Far, Width, Height,
+          Tan (Vertical_Angle), Tangent), Fw, 0.0);
+   end Overhang_Fins_Shade;
+
+   function Check_Grid (Grid : Window_Grid) return Error is
+      E : Error := Check_Input (No_Error, "window_width", Grid.Window_Width);
+   begin
+      E := Check_Input (E, "window_height", Grid.Window_Height);
+      E := Check_Input (E, "spacing_x", Grid.Spacing_X, True);
+      E := Check_Input (E, "spacing_y", Grid.Spacing_Y, True);
+      if E.Kind /= Ok then
+         return E;
+      elsif Grid.Columns = 0 or else Grid.Columns > 16_777_216 then
+         return Invalid ("columns", "must be in 1..=16777216");
+      elsif Grid.Rows = 0 or else Grid.Rows > 16_777_216 then
+         return Invalid ("rows", "must be in 1..=16777216");
+      end if;
+      return No_Error;
+   end Check_Grid;
+
+   procedure Window_Grid_Shade
+     (Plate : T.Finite_Overhang; Fin_Projection : Real; Grid : Window_Grid;
+      Vertical_Angle, Horizontal_Angle : Real;
+      Output : in out Areas; Result : out Buffer_Result)
+   is
+      E : Error := Check_Grid (Grid);
+      Tangent, Fw, Base, Step_X, Step_Y, V, Gap, Offset, Area : Real;
+      Beyond, Index : Natural := 0;
+      Part : T.Result;
+      Right : constant Boolean := Horizontal_Angle > 0.0;
+   begin
+      Result := (others => <>);
+      if E.Kind = Ok then
+         E := Check_Common
+           (Plate, Fin_Projection, Vertical_Angle, Horizontal_Angle);
+      end if;
+      Result.Failure := E;
+      if E.Kind /= Ok then
+         return;
+      elsif Grid.Columns > Natural'Last / Grid.Rows then
+         Result.Failure := Not_Finite_Error;
+         return;
+      end if;
+      Result.Needed := Grid.Columns * Grid.Rows;
+      if Output'Length < Result.Needed then
+         Result.Too_Small := True;
+         return;
+      end if;
+      Tangent := abs Tan (Horizontal_Angle);
+      Fw := Fin_Projection * Tangent;
+      if not Is_Finite (Fw) then
+         Result.Failure := Not_Finite_Error;
+         return;
+      end if;
+      Base := (if Right then Plate.Right else Plate.Left);
+      Step_X := Grid.Window_Width + Grid.Spacing_X;
+      Step_Y := Grid.Window_Height + Grid.Spacing_Y;
+      V := Tan (Vertical_Angle);
+      for Row in 0 .. Grid.Rows - 1 loop
+         Gap := Plate.Gap + Real (Row) * Step_Y;
+         for Col in 0 .. Grid.Columns - 1 loop
+            Beyond := (if Right then Grid.Columns - 1 - Col else Col);
+            Offset := Real (Beyond) * Step_X;
+            if not All_Finite ([Gap, Offset]) then
+               Result.Failure := Not_Finite_Error;
+               return;
+            end if;
+            Part := Fraction
+              ((Plate.Projection, Gap, Base + Offset, Grid.Window_Width,
+                Grid.Window_Height, V, Tangent), Fw, Offset);
+            if not Part.Ok then
+               Result.Failure := Part.Failure;
+               return;
+            end if;
+            Area := Part.Value * Grid.Window_Width * Grid.Window_Height;
+            Result.Total := Result.Total + Area;
+            if not Is_Finite (Result.Total) then
+               Result.Failure := Not_Finite_Error;
+               return;
+            end if;
+            Output (Output'First + Index) := Area;
+            Index := Index + 1;
+         end loop;
+      end loop;
+      Result.Written := Index;
+   end Window_Grid_Shade;
+end Ricemath_Arch_Geom.Expansion;

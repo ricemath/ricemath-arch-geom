@@ -12,6 +12,7 @@ with Pitch_Tests;
 with Ramp_Tests;
 with Shade_Tests;
 with Stair_Tests;
+with Expansion_Tests;
 with Polygon_Tests;
 with Ricemath_Arch_Geom.Volume;
 with Ada.Strings.Unbounded;
@@ -108,9 +109,13 @@ procedure Run_Tests is
       pragma Unreferenced (T);
       procedure Single is new Stair_Tests (Float);
       procedure Double is new Stair_Tests (Long_Float);
+      procedure New_Single is new Expansion_Tests (Float);
+      procedure New_Double is new Expansion_Tests (Long_Float);
    begin
       Single;
       Double;
+      New_Single;
+      New_Double;
    end Test_Stair;
 
    generic
