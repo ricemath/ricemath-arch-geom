@@ -131,3 +131,6 @@ mod polygon_tools;
 pub mod polygon_triangulate;
 pub use polygon_tools::PolygonToolsError;
 pub use polygon_triangulate::polygon_triangulate;
+/// Polygon clipping in caller length units; see the functions for ranges and examples.
+pub mod polygon_clip;
+pub use polygon_clip::{polygon_clip_convex, polygon_clip_half_plane};
