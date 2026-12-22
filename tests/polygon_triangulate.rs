@@ -75,3 +75,25 @@ fn exact_reference_f32_and_f64() {
     reference::replay::<f32>(text);
     reference::replay::<f64>(text);
 }
+#[test]
+fn collinear_touch_and_closing_duplicate_are_rejected() {
+    for v in [
+        vec![[0.0, 0.0], [1.0, 0.0], [2.0, 0.0], [0.0, 2.0]],
+        vec![
+            [0.0, 0.0],
+            [4.0, 0.0],
+            [2.0, 2.0],
+            [4.0, 4.0],
+            [0.0, 4.0],
+            [2.0, 2.0],
+        ],
+        vec![[0.0, 0.0], [2.0, 0.0], [0.0, 2.0], [0.0, 0.0]],
+    ] {
+        assert!(polygon_triangulate(&v, &mut [[0; 3]; 8], &mut [0; 10]).is_err());
+    }
+    let v = [[0.0_f64, 0.0], [1e200, 0.0], [0.0, 1e200]];
+    assert_eq!(
+        polygon_triangulate(&v, &mut [[0; 3]; 1], &mut [0; 3]),
+        Err(PolygonToolsError::Geometry(Error::NotFinite))
+    );
+}

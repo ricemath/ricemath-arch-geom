@@ -103,3 +103,56 @@ fn exact_reference_f32_and_f64() {
         reference::replay::<f64>(text);
     }
 }
+#[test]
+fn disconnected_and_all_buffer_errors() {
+    let u = [
+        [0.0_f64, 0.0],
+        [6.0, 0.0],
+        [6.0, 6.0],
+        [4.0, 6.0],
+        [4.0, 2.0],
+        [2.0, 2.0],
+        [2.0, 6.0],
+        [0.0, 6.0],
+    ];
+    assert_eq!(
+        polygon_clip_half_plane(&u, [7.0, 3.0], [-1.0, 3.0], &mut [[0.0; 2]; 16]),
+        Err(PolygonToolsError::Disconnected)
+    );
+    let square = [[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
+    let mut output = [[9.0; 2]; 1];
+    assert_eq!(
+        polygon_clip_convex(
+            &square,
+            &square,
+            &mut output,
+            &mut [[0.0; 2]; 8],
+            &mut [[0.0; 2]; 8]
+        ),
+        Err(PolygonToolsError::BufferTooSmall {
+            name: "output",
+            needed: 4
+        })
+    );
+    assert_eq!(output, [[9.0; 2]; 1]);
+    assert_eq!(
+        polygon_clip_convex(&square, &square, &mut output, &mut [[0.0; 2]; 8], &mut []),
+        Err(PolygonToolsError::BufferTooSmall {
+            name: "scratch_b",
+            needed: 4
+        })
+    );
+    let mut invalid = square;
+    invalid[1][0] = f64::INFINITY;
+    assert!(
+        polygon_clip_convex(
+            &square,
+            &invalid,
+            &mut output,
+            &mut [[0.0; 2]; 8],
+            &mut [[0.0; 2]; 8]
+        )
+        .is_err()
+    );
+    assert!(polygon_clip_half_plane(&invalid, [0.0, 0.0], [1.0, 0.0], &mut output).is_err());
+}
