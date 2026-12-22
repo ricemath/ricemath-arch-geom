@@ -116,7 +116,7 @@ fn disconnected_and_all_buffer_errors() {
         [0.0, 6.0],
     ];
     assert_eq!(
-        polygon_clip_half_plane(&u, [7.0, 3.0], [-1.0, 3.0], &mut [[0.0; 2]; 16]),
+        polygon_clip_half_plane(&u, [-1.0, 3.0], [7.0, 3.0], &mut [[0.0; 2]; 16]),
         Err(PolygonToolsError::Disconnected)
     );
     let square = [[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
