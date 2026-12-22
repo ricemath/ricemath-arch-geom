@@ -108,7 +108,7 @@ def route_x(a: list, r: int, c: int) -> float:
         chosen = [parts[i] for i in range(3) if mask >> i & 1]
         poly = chosen[0]
         for other in chosen[1:]:
-            poly = clip(poly, other) if poly else []
+            poly = clip(poly, other) if poly and other else []
         total += (-1) ** (len(chosen) + 1) * (area(poly) if len(poly) > 2 else 0.0)
     return total
 
