@@ -29,3 +29,4 @@ Final whitespace check passes. Waiting for the final stable gate; no further sou
 Stable gate rerun is passing the Rust/core checks. Native port source and documentation are frozen while validation completes; WebAssembly and Excel additions remain explicitly unimplemented.
 Gate is completing the required cross-target checks. Completed APIs, tests, example outputs and continuation scope are recorded in the language pages and expansion notes.
 Still waiting for the stable full gate; no additional implementation changes. Native reference tests, examples, lint, page coverage and the complete Ada suite have passed.
+Final gate passed the new Ada runner, native checks and the existing wasm bit replay. It is now checking the remaining existing bindings; implementation remains frozen.
