@@ -23,3 +23,5 @@ Gate passed the existing WebAssembly bit replay (2034 rows) and Node documentati
 Focused Ada runner compiled and linked successfully. Running its float32/float64 reference replays and example assertions now.
 Ada focused runner passes all nine reference replays for both float types and all documented examples. Added it to the gate's Ada build block so AUnit discovery cannot silently omit these tests.
 Final native review: Go has zero lint issues and race tests pass; Ada focused replay/example runner passes. The remaining scope is all nine functions in WebAssembly/JavaScript and Excel, including binding lists, examples and reference replay.
+Full Ada AUnit suite now passes: 15 tests, zero failed assertions/errors. Gate stopped after building the Python wheel at tools/gate.sh line 457 (`lib/: No such file or directory`); inspecting the declared gate script before rerun.
+The gate script itself is syntactically valid; the mid-line shell failure followed editing that running script. Rerunning the finalized gate without edits. Go and Ada are the completed language boundary; wrappers remain.
