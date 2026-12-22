@@ -110,8 +110,6 @@ ERRORS = {
                        ([1, 1, 0.25, 1, 1], "max_flight_rise"),
                        ([1e9, 1, 1, 1, 1], "max_riser")],
 }
-NOTFINITE = {"flight_clear_height": None, "winder_clear_height": None,
-             "headroom_opening_start": None, "stair_landings": None}
 
 
 def generate(dtype: type, date: str) -> None:
