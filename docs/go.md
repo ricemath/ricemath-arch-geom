@@ -173,7 +173,15 @@ API without native linking. Choose `archgeomcgo` for exact Rust results with nat
 **In plain words:** Splits a polygon into triangles using its existing corners.
 
 ```go
+v := [][2]float64{{0, 0}, {2, 0}, {0, 2}}
+triangles := make([][3]int, 1)
+scratch := make([]int, 3)
 n, err := archgeom.PolygonTriangulate(v, triangles, scratch)
+fmt.Println(n, triangles[:n], err)
+```
+
+```text
+1 [[0 1 2]] <nil>
 ```
 
 **Inputs:** A finite simple ring in one length unit.
@@ -195,7 +203,14 @@ Rings may have either orientation. Remove closing duplicates and consecutive col
 **In plain words:** Keeps the part of a polygon on the left of a line.
 
 ```go
+v := [][2]float64{{0, 0}, {2, 0}, {0, 2}}
+output := make([][2]float64, 4)
 n, err := archgeom.PolygonClipHalfPlane(v, [2]float64{3, 0}, [2]float64{3, 1}, output)
+fmt.Println(n, output[:n], err)
+```
+
+```text
+3 [[0 0] [2 0] [0 2]] <nil>
 ```
 
 **Inputs:** A finite simple ring and two distinct finite line points, all in one length unit.
@@ -217,7 +232,15 @@ Rings may have either orientation. Remove closing duplicates and consecutive col
 **In plain words:** Keeps the part of a polygon inside a convex polygon.
 
 ```go
+v := [][2]float64{{0, 0}, {2, 0}, {0, 2}}
+output := make([][2]float64, 4)
+scratchA, scratchB := make([][2]float64, 4), make([][2]float64, 4)
 n, err := archgeom.PolygonClipConvex(v, v, output, scratchA, scratchB)
+fmt.Println(n, output[:n], err)
+```
+
+```text
+3 [[0 0] [2 0] [0 2]] <nil>
 ```
 
 **Inputs:** A finite simple ring and a strictly convex clip ring, all in one length unit.
