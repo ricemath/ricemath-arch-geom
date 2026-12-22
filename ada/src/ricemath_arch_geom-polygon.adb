@@ -373,12 +373,13 @@ is
       Result  : out Tool_Result)
    is
       Failure : Error;
-      Sign    : constant Real := Ring_Sign (Points, "vertices", Failure);
+      Sign    : Real;
       N       : Natural := Points'Length;
       Written : Natural := 0;
       Found   : Boolean;
    begin
       Result := (others => <>);
+      Sign := Ring_Sign (Points, "vertices", Failure);
       if Failure.Kind /= Ok then
          Result :=
            (Status => Geometry_Error, Failure => Failure, others => <>);
@@ -534,9 +535,10 @@ is
       Result               : out Tool_Result)
    is
       Failure : Error;
-      Sign    : constant Real := Ring_Sign (Points, "vertices", Failure);
+      Sign    : Real;
    begin
       Result := (others => <>);
+      Sign := Ring_Sign (Points, "vertices", Failure);
       if Sign = 0.0 then
          Result :=
            (Status => Geometry_Error, Failure => Failure, others => <>);
@@ -575,10 +577,11 @@ is
       Result                       : out Tool_Result)
    is
       Failure : Error;
-      Sign    : Real := Ring_Sign (Points, "vertices", Failure);
+      Sign    : Real;
       Count   : Natural := Points'Length;
    begin
       Result := (others => <>);
+      Sign := Ring_Sign (Points, "vertices", Failure);
       if Sign = 0.0 then
          Result :=
            (Status => Geometry_Error, Failure => Failure, others => <>);
