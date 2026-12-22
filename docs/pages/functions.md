@@ -240,6 +240,8 @@ The library supplies no building or design limits.
 
 **Example:** `winder_clear_height(1.5, 1.0, 0.75, 4.0)` gives 3.5.
 
+**Availability:** Rust only.
+
 ### headroom_opening_start
 
 **In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
@@ -254,6 +256,8 @@ The library supplies no building or design limits.
 
 **Example:** `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
 
+**Availability:** Rust only.
+
 ### stair_landings
 
 **In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
@@ -267,6 +271,8 @@ The library supplies no building or design limits.
 **Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
 
 **Example:** `stair_landings(3.0, 0.25, 1.5, 0.25, 1.0)` gives 12 risers, 2 flights and 1 landing.
+
+**Availability:** Rust only.
 
 ## Ramps
 

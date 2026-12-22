@@ -139,7 +139,7 @@ A vertex ring is an array reference of `[x, y]` array references. `outer` is one
 | [`arc_from_chord_rise`](#arc_from_chord_rise) / `arc_from_chord_rise_f32` | Finds the circle size and curved length of an arch from its width and rise. |
 | [`arc_from_radius_angle`](#arc_from_radius_angle) / `arc_from_radius_angle_f32` | Finds the size of a circular arc when you know its circle radius and angle. |
 The batch functions are in the Rust library only.
-Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel, winder_tread, flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
 Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite
 

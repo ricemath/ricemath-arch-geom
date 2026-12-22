@@ -141,7 +141,7 @@ Pointer rules for all functions: the caller owns every buffer. A pointer must be
 | [`fin_shade`](#fin_shade) | Finds the part of a window's width shaded by a side fin. |
 | [`finite_overhang_shade`](#finite_overhang_shade) | Finds the part of a window's area shaded by an overhang with a limited width. |
 The batch functions are in the Rust library only.
-Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel, winder_tread, flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
 Not in this language: Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite, StairCheck::all_ok, RampCheck::all_ok
 

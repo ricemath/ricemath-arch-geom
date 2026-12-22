@@ -470,7 +470,7 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 
 **It fails when:** A coordinate or height is not finite, the calculated triangle area is zero or NaN, or the volume is not finite.
 
-Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel, winder_tread, flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
 The batch functions are in the Rust library only.
 
