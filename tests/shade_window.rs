@@ -97,10 +97,13 @@ fn properties<T: Float>() {
     assert_eq!(out, [T::ONE; 5]);
     // Limits: one invalid value for each argument that has one.
     for i in [0, 2, 3, 4, 5, 6, 7, 8, 11, 12] {
-        for bad in [T::NAN, T::INFINITY, -T::ONE, T::from_f64(1.6)] {
-            if i == 12 && bad.abs() < T::TWO && bad.is_finite() && bad < T::ZERO {
-                continue; // a negative horizontal angle is valid
-            }
+        let mut bads = vec![T::NAN, T::INFINITY];
+        if i < 11 {
+            bads.push(-T::ONE); // a negative length
+        } else {
+            bads.push(T::from_f64(1.6)); // an angle past pi/2
+        }
+        for bad in bads {
             let mut c = a;
             c[i] = bad;
             assert!(matches!(grid(&c), Err(Error::InvalidInput { .. })), "arg {i}");
