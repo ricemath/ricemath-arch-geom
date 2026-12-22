@@ -4,8 +4,8 @@ package body Ricemath_Arch_Geom.Expansion is
      (Angle, Inner_Distance, Stair_Width, Walkline_Distance : Real)
       return Winder_Results.Result
    is
-      E : Error := Check_Input (No_Error, "angle", Angle);
-      V : Winder_Tread_Value;
+      E       : Error := Check_Input (No_Error, "angle", Angle);
+      V       : Winder_Tread_Value;
       Tangent : Real;
    begin
       if E.Kind = Ok and then Angle >= Pi then
@@ -21,13 +21,16 @@ package body Ricemath_Arch_Geom.Expansion is
          return (False, E);
       end if;
       Tangent := Tan (Angle * 0.5);
-      V := (2.0 * Inner_Distance * Tangent,
-            2.0 * (Inner_Distance + Walkline_Distance) * Tangent,
-            2.0 * (Inner_Distance + Stair_Width) * Tangent,
-            Tangent * Stair_Width * (2.0 * Inner_Distance + Stair_Width));
+      V :=
+        (2.0 * Inner_Distance * Tangent,
+         2.0 * (Inner_Distance + Walkline_Distance) * Tangent,
+         2.0 * (Inner_Distance + Stair_Width) * Tangent,
+         Tangent * Stair_Width * (2.0 * Inner_Distance + Stair_Width));
       return
-        (if All_Finite ([V.Narrow_Width, V.Walkline_Width, V.Wide_Width, V.Area])
-         then (True, V) else (False, Not_Finite_Error));
+        (if All_Finite
+              ([V.Narrow_Width, V.Walkline_Width, V.Wide_Width, V.Area])
+         then (True, V)
+         else (False, Not_Finite_Error));
    end Winder_Tread;
 
    function Flight_Clear_Height
@@ -48,8 +51,10 @@ package body Ricemath_Arch_Geom.Expansion is
       end if;
       V.Vertical := Opening_Height - Total_Rise * Opening_Start / Total_Run;
       V.Normal := V.Vertical * Total_Run / Hypot (Total_Rise, Total_Run);
-      return (if All_Finite ([V.Vertical, V.Normal]) then (True, V)
-              else (False, Not_Finite_Error));
+      return
+        (if All_Finite ([V.Vertical, V.Normal])
+         then (True, V)
+         else (False, Not_Finite_Error));
    end Flight_Clear_Height;
 
    function Winder_Clear_Height
@@ -68,8 +73,7 @@ package body Ricemath_Arch_Geom.Expansion is
          return (False, E);
       end if;
       V := Opening_Height - Winder_Rise * Opening_Angle / Turn;
-      return (if Is_Finite (V) then (True, V)
-              else (False, Not_Finite_Error));
+      return (if Is_Finite (V) then (True, V) else (False, Not_Finite_Error));
    end Winder_Clear_Height;
 
    function Headroom_Opening_Start
@@ -88,18 +92,17 @@ package body Ricemath_Arch_Geom.Expansion is
          return (False, E);
       end if;
       V := (Opening_Height - Min_Clear) * Total_Run / Total_Rise;
-      return (if Is_Finite (V) then (True, V)
-              else (False, Not_Finite_Error));
+      return (if Is_Finite (V) then (True, V) else (False, Not_Finite_Error));
    end Headroom_Opening_Start;
 
    function Stair_Landings
-     (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth : Real)
-      return Landing_Results.Result
+     (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
+        Real) return Landing_Results.Result
    is
-      E : Error := Check_Input (No_Error, "total_rise", Total_Rise);
+      E    : Error := Check_Input (No_Error, "total_rise", Total_Rise);
       N, G : Real;
       C, D : Count_Result;
-      V : Landing_Layout;
+      V    : Landing_Layout;
    begin
       E := Check_Input (E, "max_riser", Max_Riser);
       E := Check_Input (E, "max_flight_rise", Max_Flight_Rise);
@@ -113,14 +116,16 @@ package body Ricemath_Arch_Geom.Expansion is
       C := To_Count (N);
       D := To_Count (G);
       if not C.Valid then
-         return (False, Invalid
-           ("max_riser", "gives more than 16 777 216 risers"));
+         return
+           (False, Invalid ("max_riser", "gives more than 16 777 216 risers"));
       elsif not D.Valid then
-         return (False, Invalid
-           ("max_flight_rise", "gives more than 16 777 216 flights"));
+         return
+           (False,
+            Invalid ("max_flight_rise", "gives more than 16 777 216 flights"));
       elsif D.Value > C.Value then
-         return (False, Invalid
-           ("max_flight_rise", "gives a flight with no riser"));
+         return
+           (False,
+            Invalid ("max_flight_rise", "gives a flight with no riser"));
       end if;
       V.Risers := C.Value;
       V.Flights := D.Value;
@@ -132,7 +137,8 @@ package body Ricemath_Arch_Geom.Expansion is
       V.Total_Run := (N - G) * Tread_Depth + (G - 1.0) * Landing_Depth;
       return
         (if All_Finite ([V.Riser, V.Landing_Height, V.Total_Run])
-         then (True, V) else (False, Not_Finite_Error));
+         then (True, V)
+         else (False, Not_Finite_Error));
    end Stair_Landings;
 
    type Vector is record
@@ -140,42 +146,48 @@ package body Ricemath_Arch_Geom.Expansion is
    end record;
    function Angle (U, V : Vector) return Real is
       C : constant Vector :=
-        (U.Y * V.Z - U.Z * V.Y, U.Z * V.X - U.X * V.Z,
-         U.X * V.Y - U.Y * V.X);
+        (U.Y * V.Z - U.Z * V.Y, U.Z * V.X - U.X * V.Z, U.X * V.Y - U.Y * V.X);
    begin
-      return Atan2 (Hypot (Hypot (C.X, C.Y), C.Z),
-                    U.X * V.X + U.Y * V.Y + U.Z * V.Z);
+      return
+        Atan2
+          (Hypot (Hypot (C.X, C.Y), C.Z), U.X * V.X + U.Y * V.Y + U.Z * V.Z);
    end Angle;
 
    function Rafter_Cuts (Pitch_A, Pitch_B : Real) return Cut_Results.Result is
-      E : Error := Check_Input (No_Error, "pitch_a", Pitch_A);
+      E    : Error := Check_Input (No_Error, "pitch_a", Pitch_A);
       D, N : Vector;
-      V : Rafter_Cut_Angles;
+      V    : Rafter_Cut_Angles;
    begin
       E := Check_Input (E, "pitch_b", Pitch_B);
       if E.Kind /= Ok then
          return (False, E);
       end if;
       D := (Pitch_A, Pitch_B, Pitch_A * Pitch_B);
-      N := (-(Pitch_A * Pitch_A * Pitch_B),
-            -(Pitch_A * Pitch_B * Pitch_B),
-            Pitch_A * Pitch_A + Pitch_B * Pitch_B);
-      V := (Angle (N, (0.0, -Pitch_A, 1.0)),
-            Angle (N, (-Pitch_B, 0.0, 1.0)),
-            Half_Pi - Angle ((0.0, 1.0, Pitch_A), D),
-            Half_Pi - Angle ((1.0, 0.0, Pitch_B), D));
+      N :=
+        (-(Pitch_A * Pitch_A * Pitch_B),
+         -(Pitch_A * Pitch_B * Pitch_B),
+         Pitch_A * Pitch_A + Pitch_B * Pitch_B);
+      V :=
+        (Angle (N, (0.0, -Pitch_A, 1.0)),
+         Angle (N, (-Pitch_B, 0.0, 1.0)),
+         Half_Pi - Angle ((0.0, 1.0, Pitch_A), D),
+         Half_Pi - Angle ((1.0, 0.0, Pitch_B), D));
       return
         (if All_Finite ([V.Backing_A, V.Backing_B, V.Side_Cut_A, V.Side_Cut_B])
-         then (True, V) else (False, Not_Finite_Error));
+         then (True, V)
+         else (False, Not_Finite_Error));
    end Rafter_Cuts;
 
    procedure Hip_Roof_Framing
      (Length, Width, Pitch, Spacing : Real;
-      Output : in out Rafter_Groups; Result : out Buffer_Result)
+      Output                        : in out Rafter_Groups;
+      Result                        : out Buffer_Result)
    is
-      E : Error := Check_Input (No_Error, "length", Length);
+      E                                                              : Error :=
+        Check_Input (No_Error, "length", Length);
       Steps, Half_Width, Top, K, X, Slope, Common_Length, Hip_Length : Real;
-      Commons, Jacks, Needed : Natural := 0;
+      Commons, Jacks, Needed                                         :
+        Natural := 0;
    begin
       Result := (others => <>);
       E := Check_Input (E, "width", Width);
@@ -193,8 +205,8 @@ package body Ricemath_Arch_Geom.Expansion is
          Result.Failure := Not_Finite_Error;
          return;
       elsif Steps > 1_000_000.0 then
-         Result.Failure := Invalid
-           ("spacing", "too small: over 1000000 spacings fit");
+         Result.Failure :=
+           Invalid ("spacing", "too small: over 1000000 spacings fit");
          return;
       end if;
       Half_Width := Width * 0.5;
@@ -250,22 +262,25 @@ package body Ricemath_Arch_Geom.Expansion is
       elsif not Is_Finite (Va) or else Va < 0.0 or else Va >= Half_Pi then
          return Invalid ("vertical_angle", "must be in [0, pi/2)");
       elsif not Is_Finite (Ha) or else abs Ha >= Half_Pi then
-         return Invalid
-           ("horizontal_angle", "must have absolute value less than pi/2");
+         return
+           Invalid
+             ("horizontal_angle", "must have absolute value less than pi/2");
       end if;
       return No_Error;
    end Check_Common;
 
-   function Clamp (V : Real) return Real is
-     (Minimum (Maximum (V, 0.0), 1.0));
+   function Clamp (V : Real) return Real
+   is (Minimum (Maximum (V, 0.0), 1.0));
    type Window is record
       Projection, Gap, Far, Width, Height, V, Tangent : Real;
    end record;
-   function Shaded (W : Window; Span, U : Real) return Real is
-     (Clamp ((Minimum (W.Projection, (Span - U) / W.Tangent)
-              * W.V - W.Gap) / W.Height));
+   function Shaded (W : Window; Span, U : Real) return Real
+   is (Clamp
+         ((Minimum (W.Projection, (Span - U) / W.Tangent) * W.V - W.Gap)
+          / W.Height));
    function Integral (W : Window; X : Real) return T.Result is
-      Reach : constant Real := W.Projection * W.V;
+      Reach                                                  : constant Real :=
+        W.Projection * W.V;
       Plateau, Span, Bottom, Depth, Full, Last, Upper, Value : Real;
    begin
       if not Is_Finite (Reach) then
@@ -284,45 +299,50 @@ package body Ricemath_Arch_Geom.Expansion is
          return (False, Not_Finite_Error);
       end if;
       Full := Minimum (Maximum (Span - Depth, 0.0), W.Width);
-      Last := Minimum
-        (Maximum (Span - W.Gap / W.V * W.Tangent, 0.0), W.Width);
+      Last := Minimum (Maximum (Span - W.Gap / W.V * W.Tangent, 0.0), W.Width);
       if X <= Full then
          return (True, Plateau * X);
       end if;
       Upper := Minimum (X, Last);
-      Value := Plateau * Full + (Upper - Full)
-        * (Shaded (W, Span, Full) * 0.5 + Shaded (W, Span, Upper) * 0.5);
-      return (if Is_Finite (Value) then (True, Value)
-              else (False, Not_Finite_Error));
+      Value :=
+        Plateau
+        * Full
+        + (Upper - Full)
+          * (Shaded (W, Span, Full) * 0.5 + Shaded (W, Span, Upper) * 0.5);
+      return
+        (if Is_Finite (Value)
+         then (True, Value)
+         else (False, Not_Finite_Error));
    end Integral;
 
    function Fraction (W : Window; Fw, Offset : Real) return T.Result is
       Start : constant Real :=
         Minimum (Maximum (W.Width + Offset - Fw, 0.0), W.Width);
-      I : constant T.Result := Integral (W, Start);
-      V : Real;
+      I     : constant T.Result := Integral (W, Start);
+      V     : Real;
    begin
       if not I.Ok then
          return I;
       end if;
       V := Clamp ((I.Value + (W.Width - Start)) / W.Width);
-      return (if Is_Finite (V) then (True, V)
-              else (False, Not_Finite_Error));
+      return (if Is_Finite (V) then (True, V) else (False, Not_Finite_Error));
    end Fraction;
 
    function Overhang_Fins_Shade
-     (Plate : T.Finite_Overhang; Fin_Projection, Width, Height,
-      Vertical_Angle, Horizontal_Angle : Real) return T.Result
+     (Plate                                                           :
+        T.Finite_Overhang;
+      Fin_Projection, Width, Height, Vertical_Angle, Horizontal_Angle : Real)
+      return T.Result
    is
-      E : Error := Check_Input (No_Error, "width", Width);
+      E                : Error := Check_Input (No_Error, "width", Width);
       Tangent, Fw, Far : Real;
    begin
       E := Check_Input (E, "height", Height);
       if E.Kind /= Ok then
          return (False, E);
       end if;
-      E := Check_Common
-        (Plate, Fin_Projection, Vertical_Angle, Horizontal_Angle);
+      E :=
+        Check_Common (Plate, Fin_Projection, Vertical_Angle, Horizontal_Angle);
       if E.Kind /= Ok then
          return (False, E);
       end if;
@@ -332,9 +352,17 @@ package body Ricemath_Arch_Geom.Expansion is
          return (False, Not_Finite_Error);
       end if;
       Far := (if Horizontal_Angle > 0.0 then Plate.Right else Plate.Left);
-      return Fraction
-        ((Plate.Projection, Plate.Gap, Far, Width, Height,
-          Tan (Vertical_Angle), Tangent), Fw, 0.0);
+      return
+        Fraction
+          ((Plate.Projection,
+            Plate.Gap,
+            Far,
+            Width,
+            Height,
+            Tan (Vertical_Angle),
+            Tangent),
+           Fw,
+           0.0);
    end Overhang_Fins_Shade;
 
    function Check_Grid (Grid : Window_Grid) return Error is
@@ -354,20 +382,26 @@ package body Ricemath_Arch_Geom.Expansion is
    end Check_Grid;
 
    procedure Window_Grid_Shade
-     (Plate : T.Finite_Overhang; Fin_Projection : Real; Grid : Window_Grid;
+     (Plate                            : T.Finite_Overhang;
+      Fin_Projection                   : Real;
+      Grid                             : Window_Grid;
       Vertical_Angle, Horizontal_Angle : Real;
-      Output : in out Areas; Result : out Buffer_Result)
+      Output                           : in out Areas;
+      Result                           : out Buffer_Result)
    is
-      E : Error := Check_Grid (Grid);
+      E                                                       : Error :=
+        Check_Grid (Grid);
       Tangent, Fw, Base, Step_X, Step_Y, V, Gap, Offset, Area : Real;
-      Beyond, Index : Natural := 0;
-      Part : T.Result;
-      Right : constant Boolean := Horizontal_Angle > 0.0;
+      Beyond, Index                                           : Natural := 0;
+      Part                                                    : T.Result;
+      Right                                                   :
+        constant Boolean := Horizontal_Angle > 0.0;
    begin
       Result := (others => <>);
       if E.Kind = Ok then
-         E := Check_Common
-           (Plate, Fin_Projection, Vertical_Angle, Horizontal_Angle);
+         E :=
+           Check_Common
+             (Plate, Fin_Projection, Vertical_Angle, Horizontal_Angle);
       end if;
       Result.Failure := E;
       if E.Kind /= Ok then
@@ -400,9 +434,17 @@ package body Ricemath_Arch_Geom.Expansion is
                Result.Failure := Not_Finite_Error;
                return;
             end if;
-            Part := Fraction
-              ((Plate.Projection, Gap, Base + Offset, Grid.Window_Width,
-                Grid.Window_Height, V, Tangent), Fw, Offset);
+            Part :=
+              Fraction
+                ((Plate.Projection,
+                  Gap,
+                  Base + Offset,
+                  Grid.Window_Width,
+                  Grid.Window_Height,
+                  V,
+                  Tangent),
+                 Fw,
+                 Offset);
             if not Part.Ok then
                Result.Failure := Part.Failure;
                return;
