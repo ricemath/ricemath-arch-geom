@@ -133,12 +133,12 @@ def catalog_for_page(reference: str, path: str) -> dict[str, str]:
     catalog = paragraphs(reference)
     if path in ("README.md", "docs/pages/functions.md"):
         return catalog
-    rust_only = {normalize(name) for name, block in sections(reference)
+    unavailable = {normalize(name) for name, block in sections(reference)
                  if "**Availability:** Rust only." in block
                  or ("**Availability:** Rust, Go, Ada, WebAssembly and Excel." in block
                      and path not in ("go/README.md", "docs/go.md", "docs/ada.md",
                                       "wasm/js/README.md", "docs/wasm.md", "docs/excel.md"))}
-    return {name: paragraph for name, paragraph in catalog.items() if name not in rust_only}
+    return {name: paragraph for name, paragraph in catalog.items() if name not in unavailable}
 
 
 def self_test() -> None:
