@@ -492,6 +492,62 @@ The library supplies no building or design limits.
 
 **Method:** Integrates the clipped shadow height across the window width.
 
+### overhang_fins_shade
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+**Availability:** Rust only.
+
+**Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2.
+
+**Result:** Shaded window area fraction, from 0 through 1, with no unit.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** Takes the exact union of the overhang shadow and the fin shadow on the window plane.
+
+### window_grid_shade
+
+**In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+**Availability:** Rust only.
+
+**Inputs:** `overhang` (`FiniteOverhang`); `fin_projection` (L), not negative; `grid` (`WindowGrid`): window size, spacings and the number of columns and rows; `vertical_angle`, `horizontal_angle` (radians), as for `overhang_fins_shade`; `out`, a buffer with one slot per window.
+
+**Result:** Total shaded area (L squared). Each slot of `out` holds the shaded area of one window.
+
+**It fails when:** An input is outside its range, the buffer is too small (the error holds the needed length and nothing is written), or a result overflows.
+
+**Method:** Moves the window across the grid and sums the shaded area of each window.
+
+### rafter_cuts
+
+**In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+**Availability:** Rust only.
+
+**Inputs:** `pitch_a`, `pitch_b` (rise over run, no unit), each finite and greater than 0.
+
+**Result:** `RafterCuts`: backing angles and side-cut angles for both roof planes (radians).
+
+**It fails when:** A pitch is not finite or not greater than 0, or a result is not finite.
+
+**Method:** Measures the angles between the plane normals and the hip line direction.
+
+### hip_roof_framing
+
+**In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+**Availability:** Rust only.
+
+**Inputs:** `length`, `width` (L), plan size with width not above length; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive; `out`, a buffer of rafter groups.
+
+**Result:** The number of groups written. Each group has a kind, a count and a length (L).
+
+**It fails when:** An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length.
+
+**Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
+
 ## Circular arcs
 
 ### arc_from_chord_rise
