@@ -30,9 +30,23 @@ final class Native {
     private static final int REASON_OFFSET = 80;
     private static final int REASON_SIZE = 128;
     private static final Map<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
-    private static final SymbolLookup LOOKUP = load();
+    private static volatile SymbolLookup lookup;
 
     private Native() {
+    }
+
+    private static SymbolLookup lookup() {
+        SymbolLookup found = lookup;
+        if (found == null) {
+            synchronized (Native.class) {
+                found = lookup;
+                if (found == null) {
+                    found = load();
+                    lookup = found;
+                }
+            }
+        }
+        return found;
     }
 
     private static SymbolLookup load() {
@@ -97,7 +111,7 @@ final class Native {
             for (int i = 0; i < args.length; i++) {
                 layouts[i] = layoutOf(args[i]);
             }
-            MemorySegment symbol = LOOKUP.find(key).orElseThrow(
+            MemorySegment symbol = lookup().find(key).orElseThrow(
                     () -> failure(System.mapLibraryName(LIBRARY), "the function " + key + " is missing", null));
             FunctionDescriptor descriptor = pointerResult
                     ? FunctionDescriptor.of(ValueLayout.ADDRESS, layouts)
