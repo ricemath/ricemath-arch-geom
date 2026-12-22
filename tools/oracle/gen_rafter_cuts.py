@@ -1,4 +1,4 @@
-"""Generate rafter cut fixtures from plane normals and line directions (shares no code with the crate)."""
+"""Generate rafter cut fixtures from plane normals and line directions (no crate code)."""
 from __future__ import annotations
 
 import argparse

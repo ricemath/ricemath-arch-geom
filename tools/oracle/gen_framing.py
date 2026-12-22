@@ -1,4 +1,4 @@
-"""Generate hip roof framing fixtures from exact rational positions (shares no code with the crate)."""
+"""Generate hip roof framing fixtures from exact rational positions (no crate code)."""
 from __future__ import annotations
 
 import argparse
@@ -31,7 +31,7 @@ def positions(length: Fraction, width: Fraction, spacing: Fraction) -> tuple[int
 
 def oracle(args: list[float]) -> list:
     """Return [n, (kind, count, length) ...] with lengths at 60 digits."""
-    length, width, pitch, spacing = map(mp.mpf, args)
+    _length, width, pitch, spacing = map(mp.mpf, args)
     commons, jacks = positions(*(Fraction(a) for a in (args[0], args[1], args[3])))
     slope, half = mp.sqrt(1 + pitch**2), width / 2
     hip = mp.sqrt((half * mp.sqrt(2)) ** 2 + (pitch * half) ** 2)
@@ -63,7 +63,8 @@ def generate(dtype: type, date: str) -> None:
         scale = [1.0, 1.0, 1e3, 1e-3][case % 4]
         base, narrow = shapes[case % 6]
         spacing = [0.4, 0.55, 0.61, 0.8, 1.3, 1.9][(case * 5) % 6]
-        args = [float(dtype(v * scale)) for v in (base, narrow, [0.25, 0.75, 1.5][case % 3], spacing)]
+        pitch = [0.25, 0.75, 1.5][case % 3]
+        args = [float(dtype(v * scale)) for v in (base, narrow, pitch, spacing)]
         try:
             o = oracle(args)
         except ValueError:

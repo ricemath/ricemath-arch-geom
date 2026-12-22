@@ -59,17 +59,19 @@ def window_area(a: list, r: int, c: int) -> object:
     return mp.quad(column, points)
 
 
+def side(a: tuple, b: tuple, point: tuple) -> float:
+    """Return the signed side of point against the line a to b."""
+    return (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0])
+
+
 def clip(subject: list, clipper: list) -> list:
     """Clip a polygon by a convex counter-clockwise polygon (Sutherland-Hodgman)."""
     for i, a in enumerate(clipper):
         b = clipper[(i + 1) % len(clipper)]
         out = []
-
-        def side(point: tuple) -> float:
-            return (b[0] - a[0]) * (point[1] - a[1]) - (b[1] - a[1]) * (point[0] - a[0])
         for j, s in enumerate(subject):
             e = subject[(j + 1) % len(subject)]
-            ds, de = side(s), side(e)
+            ds, de = side(a, b, s), side(a, b, e)
             if ds >= 0:
                 out.append(s)
             if (ds >= 0) != (de >= 0):
@@ -83,7 +85,8 @@ def clip(subject: list, clipper: list) -> list:
 
 def area(poly: list) -> float:
     """Shoelace area of a polygon."""
-    return abs(sum(p[0] * q[1] - p[1] * q[0] for p, q in zip(poly, poly[1:] + poly[:1], strict=False))) / 2
+    pairs = zip(poly, poly[1:] + poly[:1], strict=False)
+    return abs(sum(p[0] * q[1] - p[1] * q[0] for p, q in pairs)) / 2
 
 
 def route_x(a: list, r: int, c: int) -> float:
@@ -130,21 +133,21 @@ def generate(dtype: type, date: str) -> None:
                                                1.5, 0, 0)]
         a += [1, 1, float(dtype([0, 0.2, 0.7, 1.0, 1.4][case % 5])),
               float(dtype([-1.2, -0.5, 0.3, 0.9, 0.0, 1.4][case // 4]))]
-        add(rows, "overhang_fins_shade", f"s{case}", a, a[5] * a[6], 1)
+        add(rows, ("overhang_fins_shade", f"s{case}"), a, 1)
     for case in range(8):
         a = [0.9, 0.1 * (case % 3), 0.4, 0.3, [0, 0.3, 0.8, 2.0][case % 4], 1.0, 1.2, 0.35, 0.25,
              3, 2, 0.8, [-0.9, 0.6, 0.0, 1.1][case // 2]]
         a = [float(dtype(v)) for v in a]
-        add(rows, "window_grid_shade", f"g{case}", a, a[5] * a[6], int(a[9]) * int(a[10]))
+        add(rows, ("window_grid_shade", f"g{case}"), a, int(a[9]) * int(a[10]))
     bad = [(0, 0.0), (1, -1.0), (2, -1.0), (3, float("nan")), (4, -1.0), (5, 0.0), (6, 0.0),
            (7, -1.0), (8, -1.0), (9, 0), (10, 0), (11, -0.1), (11, math.pi / 2), (12, 1.6)]
     for case, (i, value) in enumerate(bad):
         a = [1.0, 0.1, 0.2, 0.2, 0.3, 1.0, 1.0, 0.2, 0.2, 2, 2, 0.5, 0.2]
         a[i] = value
-        rows.append(["window_grid_shade", f"e{case}", a, 0, f"InvalidInput:{NAMES[i]}", "-", "-", "-", "-"])
+        err = f"InvalidInput:{NAMES[i]}"
+        rows.append(["window_grid_shade", f"e{case}", a, 0, err, "-", "-", "-", "-"])
         if i not in (7, 8, 9, 10):
-            rows.append(["overhang_fins_shade", f"e{case}", a, 0, f"InvalidInput:{NAMES[i]}", "-", "-",
-                         "-", "-"])
+            rows.append(["overhang_fins_shade", f"e{case}", a, 0, err, "-", "-", "-", "-"])
     header = ("# generator: tools/oracle/gen_shade_window.py 1.0; "
               f"python {platform.python_version()}; "
               f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
@@ -159,8 +162,10 @@ def generate(dtype: type, date: str) -> None:
     path.write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
-def add(rows: list, function: str, case: str, a: list, scale: float, count: int) -> None:
+def add(rows: list, label: tuple, a: list, count: int) -> None:
     """Append the rows of every window (and the total for a grid) of one case."""
+    function, case = label
+    scale = a[5] * a[6]
     cols = int(a[9])
     total_o = total_x = 0.0
     for n in range(count):
