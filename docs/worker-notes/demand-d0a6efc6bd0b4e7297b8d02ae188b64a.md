@@ -14,3 +14,4 @@ The project-wide Ada formatter has not returned; running the Ada build separatel
 Ada build is still silent after qualification fixes. Checking the formatter separately with a timeout; no tool or lint configuration has been weakened.
 Added Ada assertions for all nine documented examples and short-buffer invariants, including arrays with nonzero lower bounds. Gate rerun uses writable caches.
 Ada compiler reported missing helper declarations and one long comment; added the declarations and shortened the comment. Reference tolerances and input validation remain unchanged.
+Ada helper declarations now satisfy the style rules; builds are progressing through generic instantiations. Finishing native ports as a reviewable boundary before the remaining wrapper phases.

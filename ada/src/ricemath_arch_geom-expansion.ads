@@ -59,7 +59,8 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
    function Stair_Landings
      (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
         Real) return Landing_Results.Result;
-   --  Positive lengths except landing depth >=0. Counts <=2^24, flights<=risers.
+   --  Positive lengths except landing depth >=0.
+   --  Counts <=2^24, flights<=risers.
    function Rafter_Cuts (Pitch_A, Pitch_B : Real) return Cut_Results.Result;
    --  Positive finite rise/run ratios; returns four angles in radians.
    procedure Hip_Roof_Framing
