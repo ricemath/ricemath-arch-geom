@@ -133,7 +133,7 @@ Each section gives the Ada call, the inputs with their units, the result, the er
 | [`Arc_From_Chord_Rise`](#arc_from_chord_rise) | Finds the circle size and curved length of an arch from its width and rise. |
 | [`Arc_From_Radius_Angle`](#arc_from_radius_angle) | Finds the size of a circular arc when you know its circle radius and angle. |
 
-Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
+Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel, winder_tread, flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings
 
 The batch functions are in the Rust library only.
 

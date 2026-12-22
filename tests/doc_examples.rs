@@ -426,6 +426,36 @@ mod readme_examples {
                     spiral_stair_layout(3000.0_f64, 200.0, core::f64::consts::TAU, 600.0).unwrap();
                 println!("{spiral:?}");
             }),
+            snippet!("winder_tread", {
+                use ricemath_arch_geom::stair_winder::winder_tread;
+
+                let tread = winder_tread(core::f64::consts::FRAC_PI_2, 1.0, 3.0, 1.5).unwrap();
+                println!("{tread:?}");
+            }),
+            snippet!("flight_clear_height", {
+                use ricemath_arch_geom::stair_headroom::flight_clear_height;
+
+                let clear = flight_clear_height(3.0_f64, 4.0, 2.0, 5.0).unwrap();
+                println!("{clear:?}");
+            }),
+            snippet!("winder_clear_height", {
+                use ricemath_arch_geom::stair_headroom::winder_clear_height;
+
+                let clear = winder_clear_height(1.5_f64, 1.0, 0.75, 4.0).unwrap();
+                println!("{clear:?}");
+            }),
+            snippet!("headroom_opening_start", {
+                use ricemath_arch_geom::stair_headroom::headroom_opening_start;
+
+                let start = headroom_opening_start(3.0_f64, 4.0, 5.0, 3.5).unwrap();
+                println!("{start:?}");
+            }),
+            snippet!("stair_landings", {
+                use ricemath_arch_geom::stair_headroom::stair_landings;
+
+                let stair = stair_landings(3.0_f64, 0.25, 1.5, 0.25, 1.0).unwrap();
+                println!("{stair:?}");
+            }),
             snippet!("ramp_layout", {
                 use ricemath_arch_geom::ramp_layout;
 
