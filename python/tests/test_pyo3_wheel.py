@@ -119,7 +119,7 @@ def test_pyproject_builds_with_maturin() -> None:
 def test_workflow_builds_and_publishes_on_py_tags() -> None:
     """Given wheels.yml, when read, then maturin builds the platforms and publish is tag-gated."""
     text = (ROOT / ".github" / "workflows" / "wheels.yml").read_text(encoding="utf-8")
-    assert 'python -m maturin build --release --locked' in text
+    assert "python -m maturin build --release --locked" in text
     runners = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15-intel", "macos-15", "windows-2025")
     for runner in runners:
         assert f"os: {runner}," in text, runner
