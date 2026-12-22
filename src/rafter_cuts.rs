@@ -22,19 +22,24 @@ use crate::float::Float;
 
 /// The cut angles of a hip or valley rafter, in radians.
 /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RafterCuts<T> {
     /// Backing angle against the plane of pitch `pitch_a`.
     /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub backing_a: T,
     /// Backing angle against the plane of pitch `pitch_b`.
     /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub backing_b: T,
     /// Side cut of a jack rafter in the plane of pitch `pitch_a`.
     /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub side_cut_a: T,
     /// Side cut of a jack rafter in the plane of pitch `pitch_b`.
     /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub side_cut_b: T,
 }
 
@@ -53,6 +58,7 @@ fn dot<T: Float>(u: V<T>, v: V<T>) -> T {
 }
 
 /// The angle between two vectors in `[0, pi]`.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 fn angle<T: Float>(u: V<T>, v: V<T>) -> T {
     let c = cross(u, v);
     c.0.hypot(c.1).hypot(c.2).atan2(dot(u, v))

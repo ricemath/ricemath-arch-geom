@@ -19,6 +19,7 @@ use crate::float::Float;
 
 /// The kind of a rafter group.
 /// Units: none. Range: three kinds. Example: see [`hip_roof_framing`]. Citation: none cited.
+///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum RafterKind {
@@ -32,16 +33,20 @@ pub enum RafterKind {
 
 /// A group of rafters of the same length.
 /// Units: the caller's length unit. Range: finite. Example: see [`hip_roof_framing`]. Citation: none cited.
+///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RafterGroup<T> {
     /// The kind of the rafters.
     /// Units: none. Range: three kinds. Example: see [`hip_roof_framing`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub kind: RafterKind,
     /// The number of rafters in the group.
     /// Units: none. Range: whole number. Example: see [`hip_roof_framing`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub count: u32,
     /// The true length of each rafter, along the slope.
     /// Units: the caller's length unit. Range: finite. Example: see [`hip_roof_framing`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub length: T,
 }
 

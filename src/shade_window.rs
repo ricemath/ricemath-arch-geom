@@ -39,6 +39,7 @@ struct Window<T> {
 
 impl<T: Float> Window<T> {
     /// The integral of the shaded height fraction over `[0, x]`, in length units.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     fn integral(&self, x: T) -> Result<T, Error> {
         let reach = finite(self.projection * self.v)?;
         if reach <= self.gap {
@@ -64,6 +65,7 @@ impl<T: Float> Window<T> {
     }
 
     /// The shaded fraction of the window when a fin strip of width `fw` ends `offset` past the far edge.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     fn fraction(&self, fw: T, offset: T) -> Result<T, Error> {
         let w = self.width;
         let start = (w + offset - fw).max(T::ZERO).min(w);
@@ -73,6 +75,7 @@ impl<T: Float> Window<T> {
 }
 
 /// Checks the shared arguments in the order of the signature.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 fn check_common<T: Float>(
     overhang: &FiniteOverhang<T>,
     fin_projection: T,
@@ -164,25 +167,32 @@ pub fn overhang_fins_shade<T: Float>(
 
 /// Layout of a grid of identical windows below one overhang.
 /// Units: the caller's length unit and radians. Range: see [`window_grid_shade`]. Citation: none cited.
+///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WindowGrid<T> {
     /// Window width.
     /// Units: the caller's length unit. Range: finite, greater than 0. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub window_width: T,
     /// Window height.
     /// Units: the caller's length unit. Range: finite, greater than 0. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub window_height: T,
     /// Clear width between neighbouring windows of a row.
     /// Units: the caller's length unit. Range: finite, not negative. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub spacing_x: T,
     /// Clear height between neighbouring rows.
     /// Units: the caller's length unit. Range: finite, not negative. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub spacing_y: T,
     /// Number of windows in a row, at least 1.
     /// Units: none. Range: 1 to 16777216. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub columns: u32,
     /// Number of rows, at least 1.
     /// Units: none. Range: 1 to 16777216. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub rows: u32,
 }
 
