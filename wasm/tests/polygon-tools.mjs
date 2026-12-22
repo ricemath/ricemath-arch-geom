@@ -42,7 +42,7 @@ for (const [f, narrow] of [[module.f64, false], [module.f32, true]]) {
   console.log(`polygon tools ${narrow ? 'f32' : 'f64'}: ${replay(f, narrow)} reference rows`);
   assert.throws(() => f.polygonTriangulate([0, 0]), ArchGeomError);
   assert.throws(() => f.polygonClipHalfPlane([0,0,2,0,0,2], [0,0], [0,0]), ArchGeomError);
-  assert.throws(() => f.polygonClipConvex([0,0,2,0,0,2], [0,0]), ArchGeomError);
+  assert.throws(() => f.polygonClipConvex([0,0,2,0,0,2], [0,0]), error => error instanceof ArchGeomError && error.status === 513 && error.input === 'clip');
   assert.deepEqual(f.polygonTriangulate([0,0,2,0,0,2]), { count: 1, triangles: [[0,1,2]] });
   assert.deepEqual(f.polygonClipHalfPlane([0,0,2,0,0,2], [3,0], [3,1]), { count: 3, vertices: [[0,0],[2,0],[0,2]] });
   assert.deepEqual(f.polygonClipConvex([0,0,2,0,0,2], [0,0,2,0,0,2]), { count: 3, vertices: [[0,0],[2,0],[0,2]] });
