@@ -208,6 +208,8 @@ The library supplies no building or design limits.
 
 **Example:** `winder_tread(FRAC_PI_2, 1.0, 3.0, 1.5)` gives widths 2, 5 and 8.
 
+**Availability:** Rust only.
+
 ### flight_clear_height
 
 **In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
@@ -221,6 +223,8 @@ The library supplies no building or design limits.
 **Method:** Height of the edge minus the height of the nosing line at that distance.
 
 **Example:** `flight_clear_height(3.0, 4.0, 2.0, 5.0)` gives 3.5 straight up.
+
+**Availability:** Rust only.
 
 ### winder_clear_height
 
