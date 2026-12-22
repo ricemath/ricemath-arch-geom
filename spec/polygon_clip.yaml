@@ -1,0 +1,25 @@
+name: polygon_clip
+module: polygon_clip
+status: implemented
+row: ARCHGEOM-POLYGON-TOOLS-RS
+items: [polygon_clip_half_plane, polygon_clip_convex]
+signatures: pub fn polygon_clip_half_plane<T: Float>(vertices: &[[T; 2]], line_start: [T; 2], line_end: [T; 2], output: &mut [[T; 2]]) -> Result<usize, PolygonToolsError>; pub fn polygon_clip_convex<T: Float>(vertices: &[[T; 2]], clip: &[[T; 2]], output: &mut [[T; 2]], scratch_a: &mut [[T; 2]], scratch_b: &mut [[T; 2]]) -> Result<usize, PolygonToolsError>
+summary: "closed half-plane and convex polygon cuts; length units for coordinates, dimensionless indices and counts"
+fixture: ../data/polygon_clip_half_plane.tsv polygon_clip_half_plane
+formula: "d(p)=cross(a,b,p); t=d(p)/(d(p)-d(q)); repeated half-plane intersection"
+range_note: "finite simple rings, either orientation; no consecutive collinear points, repeated closing point, or touching edges; exact predicates in T; buffer errors give needed counts; disconnected clipping is rejected"
+citations:
+  - source: "elementary determinant geometry and ear clipping, derived without reading source text"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "independent exact Fraction arithmetic generator; generated rows replayed in f32 and f64; k=16 epsilon times max(1,abs(value))"
+    test: tests/polygon_clip.rs
+  - route: X
+    what: "numpy float64 reference conversions; shoelace area for triangulation"
+    test: tests/polygon_clip.rs
+  - route: P
+    what: "area conservation, reverse orientation, invalid rings and buffer errors"
+    test: tests/polygon_clip.rs
+types: [f32, f64]

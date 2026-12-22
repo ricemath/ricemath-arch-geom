@@ -42,7 +42,8 @@ pub fn polygon_triangulate<T: Float>(
     let mut written = 0;
     while count > 3 {
         let mut found = false;
-        for i in 0..count {
+        let candidates = count;
+        for i in 0..candidates {
             let indices = [
                 active(scratch, (i + count - 1) % count)?,
                 active(scratch, i)?,
