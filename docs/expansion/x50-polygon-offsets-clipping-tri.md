@@ -43,7 +43,7 @@ later cut would discard one component. A strictly convex clip accepts either ori
 
 ## Validation
 
-`tools/oracle/gen_polygon_tools.py --date 2026-12-22` generates the three new files in tests/data/
+`tools/oracle/gen_polygon_tools.py --date 2026-12-22` generates the three Rust-only files in tests/data/polygon_tools/
 from independent exact rational calculations and numpy values. It never invokes the crate.
 Existing tests/fixtures files and their generator sources are unchanged.
 Tests cover reference coordinates and counts, sum of triangle areas, cut area conservation,

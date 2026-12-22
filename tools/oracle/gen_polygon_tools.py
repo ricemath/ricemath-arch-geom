@@ -130,7 +130,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    root = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+    root = (
+        pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "polygon_tools"
+    )
+    root.mkdir(parents=True, exist_ok=True)
     square = [(0, 0), (4, 0), (4, 4), (0, 4)]
     ell = [(0, 0), (4, 0), (4, 1), (1, 1), (1, 4), (0, 4)]
     triangle = [(0, 0), (5, 0), (0, 3)]

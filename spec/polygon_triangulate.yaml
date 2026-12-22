@@ -5,7 +5,7 @@ row: ARCHGEOM-POLYGON-TOOLS-RS
 items: [polygon_triangulate]
 signatures: pub fn polygon_triangulate<T: Float>(vertices: &[[T; 2]], output: &mut [[usize; 3]], scratch: &mut [usize]) -> Result<usize, PolygonToolsError>
 summary: "ear clipping into original indices; length units for coordinates, dimensionless indices and counts"
-fixture: ../data/polygon_triangulate.tsv polygon_triangulate
+fixture: ../data/polygon_tools/polygon_triangulate.tsv polygon_triangulate
 formula: "oriented determinant ear containment; remove n-3 ears and emit last triangle"
 range_note: "finite simple rings, either orientation; no consecutive collinear points, repeated closing point, or touching edges; exact predicates in T; buffer errors give needed counts; disconnected clipping is rejected"
 citations:

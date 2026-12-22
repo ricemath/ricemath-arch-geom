@@ -71,7 +71,7 @@ fn invalid_rings_and_capacity() {
 mod reference;
 #[test]
 fn exact_reference_f32_and_f64() {
-    let text = include_str!("data/polygon_triangulate.tsv");
+    let text = include_str!("data/polygon_tools/polygon_triangulate.tsv");
     reference::replay::<f32>(text);
     reference::replay::<f64>(text);
 }

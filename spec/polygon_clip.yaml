@@ -5,7 +5,7 @@ row: ARCHGEOM-POLYGON-TOOLS-RS
 items: [polygon_clip_half_plane, polygon_clip_convex]
 signatures: pub fn polygon_clip_half_plane<T: Float>(vertices: &[[T; 2]], line_start: [T; 2], line_end: [T; 2], output: &mut [[T; 2]]) -> Result<usize, PolygonToolsError>; pub fn polygon_clip_convex<T: Float>(vertices: &[[T; 2]], clip: &[[T; 2]], output: &mut [[T; 2]], scratch_a: &mut [[T; 2]], scratch_b: &mut [[T; 2]]) -> Result<usize, PolygonToolsError>
 summary: "closed half-plane and convex polygon cuts; length units for coordinates, dimensionless indices and counts"
-fixture: ../data/polygon_clip_half_plane.tsv polygon_clip_half_plane
+fixture: ../data/polygon_tools/polygon_clip_half_plane.tsv polygon_clip_half_plane
 formula: "d(p)=cross(a,b,p); t=d(p)/(d(p)-d(q)); repeated half-plane intersection"
 range_note: "finite simple rings, either orientation; no consecutive collinear points, repeated closing point, or touching edges; exact predicates in T; buffer errors give needed counts; disconnected clipping is rejected"
 citations:
