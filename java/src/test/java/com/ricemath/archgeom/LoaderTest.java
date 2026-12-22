@@ -23,5 +23,6 @@ public final class LoaderTest {
         String message = Native.missingPlatform("plan9-riscv", "none.lib", null).getMessage();
         Check.that(message.contains("plan9-riscv"), "the error names the platform: " + message);
         Check.that(message.contains(Native.PROPERTY), "the error names the property: " + message);
+        Check.finish("LoaderTest");
     }
 }
