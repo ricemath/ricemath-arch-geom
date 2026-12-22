@@ -18,3 +18,4 @@ Ada helper declarations now satisfy the style rules; builds are progressing thro
 Gate has passed Rust, C, Fortran, Go lint and is running Go race tests. Finalizing Ada tests/docs as this run's native-language boundary; WebAssembly/Excel remain for a continuation.
 Waiting for native compiler/link steps and the gate; page catalog checks still pass. No wrappers or protected Rust/reference files were changed.
 Go gate race tests passed (5.774s); cross-platform builds are in progress. Ada is still compiling its generic test instantiations.
+Gate Ada build, formatter and SPARK proof passed; its AUnit discovery skipped tests. Added a focused Ada main so the new reference/example tests can run independently of the full AUnit runner.
