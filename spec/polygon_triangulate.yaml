@@ -1,0 +1,25 @@
+name: polygon_triangulate
+module: polygon_triangulate
+status: implemented
+row: ARCHGEOM-POLYGON-TOOLS-RS
+items: [polygon_triangulate]
+signatures: pub fn polygon_triangulate<T: Float>(vertices: &[[T; 2]], output: &mut [[usize; 3]], scratch: &mut [usize]) -> Result<usize, PolygonToolsError>
+summary: "ear clipping into original indices; length units for coordinates, dimensionless indices and counts"
+fixture: ../data/polygon_tools/polygon_triangulate.tsv polygon_triangulate
+formula: "oriented determinant ear containment; remove n-3 ears and emit last triangle"
+range_note: "finite simple rings, either orientation; no consecutive collinear points, repeated closing point, or touching edges; exact predicates in T; buffer errors give needed counts; disconnected clipping is rejected"
+citations:
+  - source: "elementary determinant geometry and ear clipping, derived without reading source text"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "independent exact Fraction arithmetic generator; generated rows replayed in f32 and f64; k=16 epsilon times max(1,abs(value))"
+    test: tests/polygon_triangulate.rs
+  - route: X
+    what: "numpy float64 shoelace area, independent of ear clipping"
+    test: tests/polygon_triangulate.rs
+  - route: P
+    what: "area conservation, reverse orientation, invalid rings and buffer errors"
+    test: tests/polygon_triangulate.rs
+types: [f32, f64]
