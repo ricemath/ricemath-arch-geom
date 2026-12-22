@@ -13,7 +13,7 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[C]({BASE}docs/c-api.md)",
     f"[R (under construction)]({BASE}docs/pages/under-construction.md#r)",
     f"[Perl]({BASE}docs/perl.md)",
-    f"[Java (under construction)]({BASE}docs/pages/under-construction.md#java)",
+    f"[Java]({BASE}java/README.md)",
     f"[Ada]({BASE}docs/ada.md)",
     f"[Kotlin (under construction)]({BASE}docs/pages/under-construction.md#kotlin)",
     f"[Fortran]({BASE}fortran/README.md)",
@@ -179,7 +179,7 @@ def main() -> int:
     errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md")]
+              "fortran/README.md", "java/README.md")]
     paths.extend(root.glob("docs/*.md"))
     paths.extend(root.glob("docs/pages/*.md"))
     for path in paths:

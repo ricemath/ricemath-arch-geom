@@ -10,7 +10,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const gate = readFileSync(join(root, "tools/gate.sh"), "utf8");
 const tools = [
   "c++", "cargo", "cc", "clang-tidy", "cppcheck", "g++", "gcc", "go",
-  "gofumpt", "goimports", "golangci-lint", "mh_lint", "mh_metric",
+  "gofumpt", "goimports", "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic", "perltidy",
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
   "x86_64-w64-mingw32-gcc",
@@ -24,7 +24,7 @@ const installed = {
   mkoctfile: "octave-dev", nm: "binutils", node: null, octave: "octave", perl: null, perlcritic: "libperl-critic-perl",
   perltidy: "perltidy", python3: null, ruff: "ruff==", rustup: null, cargo: null, tsc: "typescript@",
   wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64", maturin: "maturin==",
-  eslint: "eslint@", prettier: "prettier@",
+  eslint: "eslint@", prettier: "prettier@", java: null, javac: null, javadoc: null,
 };
 test("the setup installs every tool that the gate uses", () => {
   for (const [tool, marker] of Object.entries(installed)) {
