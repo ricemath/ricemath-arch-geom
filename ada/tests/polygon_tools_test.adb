@@ -32,6 +32,7 @@ procedure Polygon_Tools_Test is
       package P is new Ricemath_Arch_Geom.Polygon (Real);
       use type P.Tool_Status;
       use type P.Triangle;
+      use type Ricemath_Arch_Geom.Status_Kind;
       procedure Require (Condition : Boolean; Message : String) is
       begin
          if not Condition then
@@ -152,6 +153,30 @@ procedure Polygon_Tools_Test is
          Require (R.Status = P.Success and R.Count = 3, "line example");
          P.Polygon_Clip_Convex (V, V, Output, A, B, R);
          Require (R.Status = P.Success and R.Count = 3, "convex example");
+      end;
+      declare
+         V : constant P.Vertices :=
+           [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)];
+         U : constant P.Vertices :=
+           [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (3.0, 4.0),
+            (3.0, 1.0), (1.0, 1.0), (1.0, 4.0), (0.0, 4.0)];
+         Huge : constant P.Vertices :=
+           [(0.0, 0.0), (Real'Last, 0.0), (0.0, Real'Last)];
+      begin
+         P.Polygon_Clip_Half_Plane
+           (U, (-1.0, 2.0), (5.0, 2.0), Output, R);
+         Require (R.Status = P.Disconnected, "split cut");
+         P.Polygon_Triangulate (V, Tri, Scratch (1 .. 0), R);
+         Require (R.Status = P.Buffer_Too_Small and R.Needed = 4,
+                  "short scratch");
+         P.Polygon_Triangulate (Huge, Tri, Scratch, R);
+         Require (R.Status = P.Geometry_Error
+                  and R.Failure.Kind = Ricemath_Arch_Geom.Not_Finite,
+                  "arithmetic overflow is a value");
+         Output (1) := (99.0, 99.0);
+         P.Polygon_Clip_Convex (V, V, Output (1 .. 1), A, B, R);
+         Require (R.Status = P.Buffer_Too_Small and R.Needed = 4
+                  and Output (1).X = 99.0, "output unchanged");
       end;
       Ada.Text_IO.Put_Line ("polygon tools references and errors passed");
    end Check;
