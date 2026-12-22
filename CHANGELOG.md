@@ -1,5 +1,7 @@
 # Release notes
 
+- Add native Go and Ada polygon triangulation and clipping, WebAssembly/JavaScript wrappers and Excel add-in functions, with reference replay and checked examples.
+
 - Add Rust polygon ear-clipping triangulation and half-plane/convex clipping with caller buffers; offsets remain deferred in the X50 expansion note.
 
 ## Python 0.1.2 — 2026-12-14

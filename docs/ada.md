@@ -990,6 +990,72 @@ function Segment_Series (A : Real) return Real;
 X := Arc.Segment_Series (0.1);
 ```
 
+### `polygon_triangulate`
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+```ada
+P.Polygon_Triangulate (V, Triangles, Scratch, Result);
+```
+
+**Inputs:** A finite simple ring in one length unit.
+
+**Result:** Triangle count and triples of zero-based original vertex positions, with no units.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a caller buffer is too small.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
+Instantiate `P` as `Ricemath_Arch_Geom.Polygon (Long_Float)` (or `Float`). Set `V` to `[(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)]`. Provide `P.Triangles (1 .. 1)` and `P.Indices (1 .. 3)`. The example gives `Result.Status = P.Success`, `Result.Count = 1`, and triangle `[0, 1, 2]`.
+
+`P.Tool_Result` carries Status, Count, Needed, Buffer_Name and Failure. Status is Success, Geometry_Error, Buffer_Too_Small or Disconnected. Buffers must be distinct.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `polygon_clip_half_plane`
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+```ada
+P.Polygon_Clip_Half_Plane (V, (3.0, 0.0), (3.0, 1.0), Output, Result);
+```
+
+**Inputs:** A finite simple ring and two distinct finite line points, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, or the output boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Intersect edges using their signed distances from the line.
+
+Instantiate `P` as `Ricemath_Arch_Geom.Polygon (Long_Float)` (or `Float`). Set `V` to `[(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)]`. Provide `P.Vertices (1 .. 4)` for output and each scratch buffer. The example gives `Result.Status = P.Success`, `Result.Count = 3`, and the same three input vertices.
+
+`P.Tool_Result` carries Status, Count, Needed, Buffer_Name and Failure. Status is Success, Geometry_Error, Buffer_Too_Small or Disconnected. Buffers must be distinct.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `polygon_clip_convex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+```ada
+P.Polygon_Clip_Convex (V, V, Output, Scratch_A, Scratch_B, Result);
+```
+
+**Inputs:** A finite simple ring and a strictly convex clip ring, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, or an intermediate boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
+
+Instantiate `P` as `Ricemath_Arch_Geom.Polygon (Long_Float)` (or `Float`). Set `V` to `[(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)]`. Provide `P.Vertices (1 .. 4)` for output and each scratch buffer. The example gives `Result.Status = P.Success`, `Result.Count = 3`, and the same three input vertices.
+
+`P.Tool_Result` carries Status, Count, Needed, Buffer_Name and Failure. Status is Success, Geometry_Error, Buffer_Too_Small or Disconnected. Buffers must be distinct.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
 ## Release notes
 
 Newest first. These are the notes that an Ada user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).

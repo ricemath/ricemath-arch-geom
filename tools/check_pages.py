@@ -134,7 +134,10 @@ def catalog_for_page(reference: str, path: str) -> dict[str, str]:
     if path in ("README.md", "docs/pages/functions.md"):
         return catalog
     rust_only = {normalize(name) for name, block in sections(reference)
-                 if "**Availability:** Rust only." in block}
+                 if "**Availability:** Rust only." in block
+                 or ("**Availability:** Rust, Go, Ada, WebAssembly and Excel." in block
+                     and path not in ("go/README.md", "docs/go.md", "docs/ada.md",
+                                      "wasm/js/README.md", "docs/wasm.md", "docs/excel.md"))}
     return {name: paragraph for name, paragraph in catalog.items() if name not in rust_only}
 
 
@@ -176,6 +179,12 @@ def self_test() -> None:
     assert catalog_for_page(rust_reference, "README.md") == catalog
     assert catalog_for_page(rust_reference, "docs/pages/functions.md") == catalog
     assert not catalog_for_page(rust_reference, "go/README.md")
+    port_reference = reference + "\n**Availability:** Rust, Go, Ada, WebAssembly and Excel.\n"
+    assert catalog_for_page(port_reference, "go/README.md") == catalog
+    assert catalog_for_page(port_reference, "docs/ada.md") == catalog
+    assert catalog_for_page(port_reference, "wasm/js/README.md") == catalog
+    assert catalog_for_page(port_reference, "docs/excel.md") == catalog
+    assert not catalog_for_page(port_reference, "python/README.md")
     assert catalog_for_page(reference, "go/README.md") == catalog
     assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)

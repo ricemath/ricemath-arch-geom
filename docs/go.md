@@ -167,3 +167,70 @@ One smoke run of `go test -run '^$' -bench . -benchtime 1x ./cgo/` on Intel(R) X
 
 Single-iteration measurements include cold-call overhead. Choose pure Go by default for the complete
 API without native linking. Choose `archgeomcgo` for exact Rust results with native linking.
+
+### `PolygonTriangulate`
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+```go
+n, err := archgeom.PolygonTriangulate(v, triangles, scratch)
+```
+
+**Inputs:** A finite simple ring in one length unit.
+
+**Result:** Triangle count and triples of zero-based original vertex positions, with no units.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a caller buffer is too small.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
+Use `v := [][2]float64{{0, 0}, {2, 0}, {0, 2}}`. Provide `triangles := make([][3]int, 1)` and `scratch := make([]int, 3)`. The example gives `n = 1`, `triangles = [[0 1 2]]`, and a nil error.
+
+Errors use `InvalidInputError`, `NotFiniteError`, `PolygonBufferError` (Name and Needed), or `ErrPolygonDisconnected`. Buffers must be disjoint.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `PolygonClipHalfPlane`
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+```go
+n, err := archgeom.PolygonClipHalfPlane(v, [2]float64{3, 0}, [2]float64{3, 1}, output)
+```
+
+**Inputs:** A finite simple ring and two distinct finite line points, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, or the output boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Intersect edges using their signed distances from the line.
+
+Use `v := [][2]float64{{0, 0}, {2, 0}, {0, 2}}`. Provide `output := make([][2]float64, 4)`; convex clipping also uses two separate buffers of four coordinate pairs. The example gives `n = 3`, `output[:n] = [[0 0] [2 0] [0 2]]`, and a nil error.
+
+Errors use `InvalidInputError`, `NotFiniteError`, `PolygonBufferError` (Name and Needed), or `ErrPolygonDisconnected`. Buffers must be disjoint.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `PolygonClipConvex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+```go
+n, err := archgeom.PolygonClipConvex(v, v, output, scratchA, scratchB)
+```
+
+**Inputs:** A finite simple ring and a strictly convex clip ring, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, or an intermediate boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
+
+Use `v := [][2]float64{{0, 0}, {2, 0}, {0, 2}}`. Provide `output := make([][2]float64, 4)`; convex clipping also uses two separate buffers of four coordinate pairs. The example gives `n = 3`, `output[:n] = [[0 0] [2 0] [0 2]]`, and a nil error.
+
+Errors use `InvalidInputError`, `NotFiniteError`, `PolygonBufferError` (Name and Needed), or `ErrPolygonDisconnected`. Buffers must be disjoint.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+

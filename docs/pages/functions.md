@@ -846,7 +846,7 @@ All three calls accept `f32` or `f64`. They allocate no memory.
 
 **In plain words:** Splits a polygon into triangles using its existing corners.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go, Ada, WebAssembly and Excel.
 
 **Inputs:** vertices in one length unit; output triangle slots and scratch indices.
 
@@ -873,7 +873,7 @@ The triangles follow the input's clockwise or counterclockwise order.
 
 **In plain words:** Keeps the part of a polygon on the left of a line.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go, Ada, WebAssembly and Excel.
 
 **Inputs:** vertices and two different line points in one length unit; output vertex slots.
 
@@ -900,7 +900,7 @@ A buffer error gives the exact number of vertex slots needed and leaves output u
 
 **In plain words:** Keeps the part of a polygon inside a convex polygon.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go, Ada, WebAssembly and Excel.
 
 **Inputs:** vertices and a strictly convex clip in one length unit; output and two scratch buffers.
 

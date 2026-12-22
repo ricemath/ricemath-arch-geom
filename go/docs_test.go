@@ -94,9 +94,9 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 		"RoofSurfaceArea", "GableEndArea", "NewShadowAngles", "OverhangShade", "OverhangProjection", "FinShade",
 		"FiniteOverhangShade", "NewStairLayout", "NewStairCheck", "NewSpiralStairLayout", "PrismoidalVolume",
 		"AverageEndAreaVolume", "FrustumVolume", "ConeFrustumVolume", "SphericalCapVolume", "GridVolume",
-		"TruncatedPrismVolume",
+		"TruncatedPrismVolume", "PolygonTriangulate", "PolygonClipHalfPlane", "PolygonClipConvex",
 	}
-	if len(names) != 32 {
+	if len(names) != 35 {
 		t.Fatalf("name count %d", len(names))
 	}
 	for _, n := range names {

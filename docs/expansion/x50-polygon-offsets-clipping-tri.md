@@ -39,7 +39,9 @@ later cut would discard one component. A strictly convex clip accepts either ori
 - Multiple output rings and clipping boundary degeneracies beyond an empty contact are left out:
   the current single-ring API reports `Disconnected` when its resulting boundary is not a strict
   simple ring. A future row can add a component-aware API without changing these signatures.
-- Other-language bindings are left for their dedicated tasks. No language folder was changed.
+- Go and Ada now provide native ports of all three functions. WebAssembly and JavaScript wrap
+  the core, and the Excel add-in exposes triangle and coordinate matrices. Offsets remain
+  unavailable in all four interfaces because the core does not implement them.
 
 ## Validation
 

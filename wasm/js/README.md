@@ -1489,6 +1489,72 @@ These values are maxima over the test rows, not bounds for every input.
 Counts and flags are exact.
 Check every result that a design depends on.
 
+### `polygon_triangulate`
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+```js
+f.polygonTriangulate([0, 0, 2, 0, 0, 2])
+```
+
+**Inputs:** A finite simple ring in one length unit.
+
+**Result:** Triangle count and triples of zero-based original vertex positions, with no units.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a caller buffer is too small.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
+Here `f` is the loaded module's `f64` or `f32` object. The example returns `{count: 1, triangles: [[0, 1, 2]]}`.
+
+Results own their arrays. Invalid geometry throws `ArchGeomError`; buffers grow inside the module. An empty cut returns `{count: 0, vertices: []}`.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `polygon_clip_half_plane`
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+```js
+f.polygonClipHalfPlane([0, 0, 2, 0, 0, 2], [3, 0], [3, 1])
+```
+
+**Inputs:** A finite simple ring and two distinct finite line points, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, or the output boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Intersect edges using their signed distances from the line.
+
+Here `f` is the loaded module's `f64` or `f32` object. The example returns `{count: 3, vertices: [[0, 0], [2, 0], [0, 2]]}`.
+
+Results own their arrays. Invalid geometry throws `ArchGeomError`; buffers grow inside the module. An empty cut returns `{count: 0, vertices: []}`.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `polygon_clip_convex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+```js
+f.polygonClipConvex([0, 0, 2, 0, 0, 2], [0, 0, 2, 0, 0, 2])
+```
+
+**Inputs:** A finite simple ring and a strictly convex clip ring, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, or an intermediate boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
+
+Here `f` is the loaded module's `f64` or `f32` object. The example returns `{count: 3, vertices: [[0, 0], [2, 0], [0, 2]]}`.
+
+Results own their arrays. Invalid geometry throws `ArchGeomError`; buffers grow inside the module. An empty cut returns `{count: 0, vertices: []}`.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
 ## Release notes
 
 ### JavaScript 0.1.1, 2026-12-10

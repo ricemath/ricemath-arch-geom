@@ -964,6 +964,72 @@ TRUE | TRUE | FALSE
 
 The add-in calls the Rust library and does not calculate again. The tests replay each function through the add-in code and compare the bits of each result with the native Rust result. The largest difference is zero bits. See [the validation report](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/validation-report.json) for the comparison with an exact reference.
 
+### `polygon_triangulate`
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+```text
+=ARCHGEOM.POLYGON_TRIANGULATE(A1:B3)
+```
+
+**Inputs:** A finite simple ring in one length unit.
+
+**Result:** Triangle count and triples of zero-based original vertex positions, with no units.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a caller buffer is too small.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
+Set A1:B3 to rows `0,0`, `2,0`, `0,2`. The result spills one row: `0,1,2`.
+
+Invalid geometry gives `#NUM!`. An empty cut spills one FALSE cell. Coordinates and triangle indices are numeric cells.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `polygon_clip_half_plane`
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+```text
+=ARCHGEOM.POLYGON_CLIP_HALF_PLANE(A1:B3,D1:E1,D2:E2)
+```
+
+**Inputs:** A finite simple ring and two distinct finite line points, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, or the output boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Intersect edges using their signed distances from the line.
+
+Set A1:B3 to rows `0,0`, `2,0`, `0,2`. Set D1:E2 to rows `3,0`, `3,1`. The result spills rows `0,0`, `2,0`, `0,2`.
+
+Invalid geometry gives `#NUM!`. An empty cut spills one FALSE cell. Coordinates and triangle indices are numeric cells.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
+### `polygon_clip_convex`
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+```text
+=ARCHGEOM.POLYGON_CLIP_CONVEX(A1:B3,A1:B3)
+```
+
+**Inputs:** A finite simple ring and a strictly convex clip ring, all in one length unit.
+
+**Result:** Retained vertex count and coordinate pairs in the input length unit.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, or an intermediate boundary is disconnected or degenerate. Caller buffers can be too small.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
+
+Set A1:B3 to rows `0,0`, `2,0`, `0,2`. The result spills rows `0,0`, `2,0`, `0,2`.
+
+Invalid geometry gives `#NUM!`. An empty cut spills one FALSE cell. Coordinates and triangle indices are numeric cells.
+
+Rings may have either orientation. Remove closing duplicates and consecutive collinear vertices. Crossings and nonadjacent edge touches are rejected. The line boundary is included. A point or line contact gives an empty result. Polygon offsets are unavailable because the core does not yet handle vanished or split offsets.
+
 ## Release notes
 
 - Not released yet. The Excel binding is in this repository only, not in a package registry. Build it from a checkout, as in [Install](#install).
