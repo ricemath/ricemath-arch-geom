@@ -133,9 +133,13 @@ def catalog_for_page(reference: str, path: str) -> dict[str, str]:
     catalog = paragraphs(reference)
     if path in ("README.md", "docs/pages/functions.md"):
         return catalog
-    rust_only = {normalize(name) for name, block in sections(reference)
-                 if "**Availability:** Rust only." in block}
-    return {name: paragraph for name, paragraph in catalog.items() if name not in rust_only}
+    language = "Go" if path.startswith("go/") else "Ada" if path == "docs/ada.md" else ""
+    unavailable = set()
+    for name, block in sections(reference):
+        availability = re.search(r"\*\*Availability:\*\* ([^\n]+)", block)
+        if availability and (not language or language not in availability[1]):
+            unavailable.add(normalize(name))
+    return {name: paragraph for name, paragraph in catalog.items() if name not in unavailable}
 
 
 def self_test() -> None:
@@ -177,6 +181,10 @@ def self_test() -> None:
     assert catalog_for_page(rust_reference, "docs/pages/functions.md") == catalog
     assert not catalog_for_page(rust_reference, "go/README.md")
     assert catalog_for_page(reference, "go/README.md") == catalog
+    native_reference = reference + "\n**Availability:** Rust, Go and Ada.\n"
+    assert catalog_for_page(native_reference, "go/README.md") == catalog
+    assert catalog_for_page(native_reference, "docs/ada.md") == catalog
+    assert not catalog_for_page(native_reference, "docs/excel.md")
     assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
     print("check_pages self-test: OK")
