@@ -32,3 +32,4 @@ Still waiting for the stable full gate; no additional implementation changes. Na
 Final gate passed the new Ada runner, native checks and the existing wasm bit replay. It is now checking the remaining existing bindings; implementation remains frozen.
 Python source and built-wheel checks passed in the stable gate. Waiting for Perl and later binding checks; whitespace validation remains clean.
 Perl source/distribution checks and existing Excel metadata/type/lint checks pass. Waiting for the final native binding and lint steps.
+Existing Excel tests passed: 14 tests and 1031 f64 replay rows. Gate is checking XLL native analysis; this does not imply the new Excel functions are implemented.
