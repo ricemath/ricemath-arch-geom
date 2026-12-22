@@ -1,5 +1,8 @@
 # Release notes
 
+## Rust (unreleased)
+
+- New functions `winder_tread`, `flight_clear_height`, `winder_clear_height`, `headroom_opening_start` and `stair_landings` for winders, stair headroom and landings. No present result changes.
 - Add Rust polygon ear-clipping triangulation and half-plane/convex clipping with caller buffers; offsets remain deferred in the X50 expansion note.
 
 ## Python 0.1.2 — 2026-12-14

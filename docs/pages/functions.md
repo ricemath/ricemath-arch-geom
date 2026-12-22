@@ -194,6 +194,86 @@ The library supplies no building or design limits.
 
 **Method:** Divides the height into equal risers and the turn among the treads.
 
+### winder_tread
+
+**In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+**Inputs:** `angle` (radians), turn of the tread, above 0 and below PI; `inner_distance` (L), pivot to narrow end, not negative; `stair_width` (L), narrow end to wide end, positive; `walkline_distance` (L), narrow end to walking line, from 0 to `stair_width`.
+
+**Result:** `WinderTread`: narrow, walkline and wide widths (L); tread area (L squared).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** The width at a distance d from the pivot is 2 d tan(angle / 2).
+
+**Example:** `winder_tread(FRAC_PI_2, 1.0, 3.0, 1.5)` gives widths 2, 5 and 8.
+
+**Availability:** Rust only.
+
+### flight_clear_height
+
+**In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+**Inputs:** `total_rise` (L), positive; `total_run` (L), positive; `opening_start` (L), distance from the first riser to the opening edge, from 0 to `total_run`; `opening_height` (L), height of the edge above the lower floor, positive.
+
+**Result:** `FlightClearance`: clear height straight up (L), and square to the nosing line (L).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** Height of the edge minus the height of the nosing line at that distance.
+
+**Example:** `flight_clear_height(3.0, 4.0, 2.0, 5.0)` gives 3.5 straight up.
+
+**Availability:** Rust only.
+
+### winder_clear_height
+
+**In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+**Inputs:** `turn` (radians), positive; `winder_rise` (L), positive; `opening_angle` (radians), from 0 to `turn`; `opening_height` (L), positive.
+
+**Result:** Clear height (L).
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows.
+
+**Method:** Nosing height is taken as proportional to the turn angle.
+
+**Example:** `winder_clear_height(1.5, 1.0, 0.75, 4.0)` gives 3.5.
+
+**Availability:** Rust only.
+
+### headroom_opening_start
+
+**In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+**Inputs:** `total_rise` (L), `total_run` (L), `opening_height` (L) and `min_clear` (L), all positive; `min_clear` not above `opening_height`.
+
+**Result:** Distance (L). It can exceed `total_run`.
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows.
+
+**Method:** Solves the clear-height line for the distance.
+
+**Example:** `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
+
+**Availability:** Rust only.
+
+### stair_landings
+
+**In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+**Inputs:** `total_rise` (L), `max_riser` (L), `max_flight_rise` (L) and `tread_depth` (L), positive; `landing_depth` (L), not negative.
+
+**Result:** `LandingLayout`: counts of risers, flights, landings, risers of the longest and the shortest flight; riser height (L); height of the first landing (L); total horizontal length (L).
+
+**It fails when:** An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows.
+
+**Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
+
+**Example:** `stair_landings(3.0, 0.25, 1.5, 0.25, 1.0)` gives 12 risers, 2 flights and 1 landing.
+
+**Availability:** Rust only.
+
 ## Ramps
 
 ### ramp_layout

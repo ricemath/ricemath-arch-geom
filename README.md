@@ -154,6 +154,11 @@ These functions are in modules, not at the crate root:
 | Function | Module | What it does |
 |---|---|---|
 | [`spiral_stair_layout`](#spiral_stair_layout) | `stair` | Splits a turning stair into equal steps. |
+| [`winder_tread`](#winder_tread) | `stair_winder` | Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. |
+| [`flight_clear_height`](#flight_clear_height) | `stair_headroom` | Gives the clear height between the nosing line of a straight flight and an opening or flight above. |
+| [`winder_clear_height`](#winder_clear_height) | `stair_headroom` | Gives the clear height straight up under an opening above a winder flight. |
+| [`headroom_opening_start`](#headroom_opening_start) | `stair_headroom` | Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need. |
+| [`stair_landings`](#stair_landings) | `stair_headroom` | Splits a tall stair into equal risers and into flights with landings between them. |
 | [`curved_ramp_slopes`](#curved_ramp_slopes) | `ramp` | Tells you how steep a curved ramp is at its inner edge, centre and outer edge. |
 | [`resultant_slope`](#resultant_slope) | `ramp` | Combines steepness along a path with steepness across it. |
 | [`polygon_with_holes_props`](#polygon_with_holes_props) | `polygon` | Finds the usable area and balance point of a flat shape with openings. |
@@ -581,6 +586,248 @@ SpiralStairLayout { risers: 15, riser: 200.0, treads: 14, tread_angle: 0.4487989
 ```
 
 - **Method:** Divides the height into equal risers and the turn among the treads.
+
+### `winder_tread`
+
+- **In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+- **Call:**
+
+```rust,ignore
+pub fn winder_tread<T: Float>(
+    angle: T,
+    inner_distance: T,
+    stair_width: T,
+    walkline_distance: T,
+) -> Result<WinderTread<T>, Error>
+```
+
+This function is in the module `ricemath_arch_geom::stair_winder`.
+
+- **Inputs:**
+
+- `angle` (`f32` or `f64`, unit radians): turn of the tread. Limits: above 0 and below PI.
+- `inner_distance` (`f32` or `f64`, unit L): pivot to narrow end. Limits: not negative.
+- `stair_width` (`f32` or `f64`, unit L): narrow end to wide end. Limits: positive.
+- `walkline_distance` (`f32` or `f64`, unit L): narrow end to walking line. Limits: from 0 to `stair_width`.
+
+- **Result:** `Result<WinderTread<T>, Error>` (T is `f32` or `f64`). `WinderTread`: narrow, walkline and wide widths (L); tread area (L squared).
+
+- **Errors:**
+
+  - `Error::InvalidInput { name, reason }`: An input is not finite or is outside its range, or a result overflows. Correct the input that `name` gives.
+  - `Error::NotFinite`: the inputs are valid, but the result is too large for the number type. Use smaller inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_arch_geom::stair_winder::winder_tread;
+
+let tread = winder_tread(core::f64::consts::FRAC_PI_2, 1.0, 3.0, 1.5).unwrap();
+println!("{tread:?}");
+```
+
+Printed result:
+
+```text
+WinderTread { narrow_width: 1.9999999999999998, walkline_width: 4.999999999999999, wide_width: 7.999999999999999, area: 14.999999999999998 }
+```
+
+- **Method:** The width at a distance d from the pivot is 2 d tan(angle / 2).
+
+### `flight_clear_height`
+
+- **In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+- **Call:**
+
+```rust,ignore
+pub fn flight_clear_height<T: Float>(
+    total_rise: T,
+    total_run: T,
+    opening_start: T,
+    opening_height: T,
+) -> Result<FlightClearance<T>, Error>
+```
+
+This function is in the module `ricemath_arch_geom::stair_headroom`.
+
+- **Inputs:**
+
+- `total_rise` (`f32` or `f64`, unit L): Limits: positive.
+- `total_run` (`f32` or `f64`, unit L): Limits: positive.
+- `opening_start` (`f32` or `f64`, unit L): distance from the first riser to the opening edge. Limits: from 0 to `total_run`.
+- `opening_height` (`f32` or `f64`, unit L): height of the edge above the lower floor. Limits: positive.
+
+- **Result:** `Result<FlightClearance<T>, Error>` (T is `f32` or `f64`). `FlightClearance`: clear height straight up (L), and square to the nosing line (L).
+
+- **Errors:**
+
+  - `Error::InvalidInput { name, reason }`: An input is not finite or is outside its range, or a result overflows. Correct the input that `name` gives.
+  - `Error::NotFinite`: the inputs are valid, but the result is too large for the number type. Use smaller inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_arch_geom::stair_headroom::flight_clear_height;
+
+let clear = flight_clear_height(3.0_f64, 4.0, 2.0, 5.0).unwrap();
+println!("{clear:?}");
+```
+
+Printed result:
+
+```text
+FlightClearance { vertical: 3.5, normal: 2.8 }
+```
+
+- **Method:** Height of the edge minus the height of the nosing line at that distance.
+
+### `winder_clear_height`
+
+- **In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+- **Call:**
+
+```rust,ignore
+pub fn winder_clear_height<T: Float>(
+    turn: T,
+    winder_rise: T,
+    opening_angle: T,
+    opening_height: T,
+) -> Result<T, Error>
+```
+
+This function is in the module `ricemath_arch_geom::stair_headroom`.
+
+- **Inputs:**
+
+- `turn` (`f32` or `f64`, unit radians): Limits: positive.
+- `winder_rise` (`f32` or `f64`, unit L): Limits: positive.
+- `opening_angle` (`f32` or `f64`, unit radians): Limits: from 0 to `turn`.
+- `opening_height` (`f32` or `f64`, unit L): Limits: positive.
+
+- **Result:** `Result<T, Error>` (T is `f32` or `f64`). Clear height (L).
+
+- **Errors:**
+
+  - `Error::InvalidInput { name, reason }`: An input is not finite or is outside its range, or the result overflows. Correct the input that `name` gives.
+  - `Error::NotFinite`: the inputs are valid, but the result is too large for the number type. Use smaller inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_arch_geom::stair_headroom::winder_clear_height;
+
+let clear = winder_clear_height(1.5_f64, 1.0, 0.75, 4.0).unwrap();
+println!("{clear:?}");
+```
+
+Printed result:
+
+```text
+3.5
+```
+
+- **Method:** Nosing height is taken as proportional to the turn angle.
+
+### `headroom_opening_start`
+
+- **In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+- **Call:**
+
+```rust,ignore
+pub fn headroom_opening_start<T: Float>(
+    total_rise: T,
+    total_run: T,
+    opening_height: T,
+    min_clear: T,
+) -> Result<T, Error>
+```
+
+This function is in the module `ricemath_arch_geom::stair_headroom`.
+
+- **Inputs:**
+
+- `total_rise` (`f32` or `f64`, unit L): Limits: positive.
+- `total_run` (`f32` or `f64`, unit L): Limits: positive.
+- `opening_height` (`f32` or `f64`, unit L): Limits: positive.
+- `min_clear` (`f32` or `f64`, unit L): Limits: positive and not above `opening_height`.
+
+- **Result:** `Result<T, Error>` (T is `f32` or `f64`). Distance (L). It can exceed `total_run`.
+
+- **Errors:**
+
+  - `Error::InvalidInput { name, reason }`: An input is not finite or is outside its range, or the result overflows. Correct the input that `name` gives.
+  - `Error::NotFinite`: the inputs are valid, but the result is too large for the number type. Use smaller inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_arch_geom::stair_headroom::headroom_opening_start;
+
+let start = headroom_opening_start(3.0_f64, 4.0, 5.0, 3.5).unwrap();
+println!("{start:?}");
+```
+
+Printed result:
+
+```text
+2.0
+```
+
+- **Method:** Solves the clear-height line for the distance.
+
+### `stair_landings`
+
+- **In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+- **Call:**
+
+```rust,ignore
+pub fn stair_landings<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    max_flight_rise: T,
+    tread_depth: T,
+    landing_depth: T,
+) -> Result<LandingLayout<T>, Error>
+```
+
+This function is in the module `ricemath_arch_geom::stair_headroom`.
+
+- **Inputs:**
+
+- `total_rise` (`f32` or `f64`, unit L): Limits: positive.
+- `max_riser` (`f32` or `f64`, unit L): Limits: positive.
+- `max_flight_rise` (`f32` or `f64`, unit L): Limits: positive.
+- `tread_depth` (`f32` or `f64`, unit L): Limits: positive.
+- `landing_depth` (`f32` or `f64`, unit L): Limits: not negative.
+
+- **Result:** `Result<LandingLayout<T>, Error>` (T is `f32` or `f64`). `LandingLayout`: counts of risers, flights, landings, risers of the longest and the shortest flight; riser height (L); height of the first landing (L); total horizontal length (L).
+
+- **Errors:**
+
+  - `Error::InvalidInput { name, reason }`: An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows. Correct the input that `name` gives.
+  - `Error::NotFinite`: the inputs are valid, but the result is too large for the number type. Use smaller inputs or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_arch_geom::stair_headroom::stair_landings;
+
+let stair = stair_landings(3.0_f64, 0.25, 1.5, 0.25, 1.0).unwrap();
+println!("{stair:?}");
+```
+
+Printed result:
+
+```text
+LandingLayout { risers: 12, flights: 2, landings: 1, risers_longest: 6, risers_shortest: 6, riser: 0.25, landing_height: 1.5, total_run: 3.5 }
+```
+
+- **Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
 
 ### `ramp_layout`
 

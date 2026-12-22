@@ -1,0 +1,31 @@
+name: stair_headroom
+module: stair_headroom
+status: implemented
+row: ARCHGEOM-STAIRS-RS
+items: [flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings, FlightClearance, LandingLayout]
+signatures: |
+  pub struct FlightClearance<T>
+  pub struct LandingLayout<T>
+  pub fn flight_clear_height<T: Float>(total_rise: T, total_run: T, opening_start: T, opening_height: T) -> Result<FlightClearance<T>, Error>
+  pub fn winder_clear_height<T: Float>(turn: T, winder_rise: T, opening_angle: T, opening_height: T) -> Result<T, Error>
+  pub fn headroom_opening_start<T: Float>(total_rise: T, total_run: T, opening_height: T, min_clear: T) -> Result<T, Error>
+  pub fn stair_landings<T: Float>(total_rise: T, max_riser: T, max_flight_rise: T, tread_depth: T, landing_depth: T) -> Result<LandingLayout<T>, Error>
+summary: "clear height under an opening above a straight or winder flight, the opening position for a clear height, and flights with landings"
+fixture: ../data/stair_headroom.tsv flight_clear_height
+formula: "vertical=opening_height-total_rise*opening_start/total_run; normal=vertical*total_run/hypot(total_rise,total_run); winder=opening_height-winder_rise*opening_angle/turn; start=(opening_height-min_clear)*total_run/total_rise; risers=ceil(total_rise/max_riser); flights=ceil(total_rise/max_flight_rise); total_run=(risers-flights)*tread_depth+(flights-1)*landing_depth"
+range_note: "lengths finite and positive (landing_depth not negative); opening_start in [0, total_run]; opening_angle in [0, turn]; min_clear not above opening_height; counts at most 2^24; nonfinite results give NotFinite"
+citations:
+  - source: "Elementary line and counting geometry of a flight; derived in the module doc"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "60-digit mpmath closed form of the documented order; target-type numpy mirror measures k"
+    test: tests/stair_headroom.rs
+  - route: X
+    what: "exact rational arithmetic (fractions) on the rounded inputs, rounded once"
+    test: tests/stair_headroom.rs
+  - route: P
+    what: "clear height at both ends of a flight; opening start gives back the clear height; flights and landings counts; input errors"
+    test: tests/stair_headroom.rs
+types: [f32, f64]

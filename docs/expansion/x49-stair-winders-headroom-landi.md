@@ -36,3 +36,23 @@ Go part: the Rust row built no new public function, so nothing was added to `go/
 Python part: the Rust row built no new public function, so nothing was added to `python/` (ctypes or pyo3) for X49.
 Ada and Perl part: the Rust row built no new public function, so nothing was added to the Ada port or the Perl binding for X49.
 MATLAB/Octave and Excel (Office.js and XLL) part: the Rust row built no new public function, so nothing was added to `matlab/`, `excel/` or `excel-xll/` for X49.
+
+## Update: built in Rust (ARCHGEOM-STAIRS-RS)
+
+The Rust crate now has these items (modules `stair_winder` and `stair_headroom`; specs `spec/stair_winder.yaml`
+and `spec/stair_headroom.yaml`; reference values from `tools/oracle/gen_stair_winder.py` and
+`tools/oracle/gen_stair_headroom.py`). The "Left out" list above is out of date. Signatures for later language tasks:
+
+- `pub struct WinderTread<T> { narrow_width, walkline_width, wide_width, area }` (all `T`)
+- `pub fn winder_tread<T: Float>(angle: T, inner_distance: T, stair_width: T, walkline_distance: T) -> Result<WinderTread<T>, Error>`
+- `pub struct FlightClearance<T> { vertical, normal }` (both `T`)
+- `pub fn flight_clear_height<T: Float>(total_rise: T, total_run: T, opening_start: T, opening_height: T) -> Result<FlightClearance<T>, Error>`
+- `pub fn winder_clear_height<T: Float>(turn: T, winder_rise: T, opening_angle: T, opening_height: T) -> Result<T, Error>`
+- `pub fn headroom_opening_start<T: Float>(total_rise: T, total_run: T, opening_height: T, min_clear: T) -> Result<T, Error>`
+- `pub struct LandingLayout<T> { risers: u32, flights: u32, landings: u32, risers_longest: u32, risers_shortest: u32, riser: T, landing_height: T, total_run: T }`
+- `pub fn stair_landings<T: Float>(total_rise: T, max_riser: T, max_flight_rise: T, tread_depth: T, landing_depth: T) -> Result<LandingLayout<T>, Error>`
+
+Left out, with the reason: a winder layout that divides a turn into several treads with a kite or dancing
+shape (needs a shape rule that the caller must choose, not a derived constant); a landing with a turn
+(quarter or half landing) in plan, which needs a plan layout, not a count. No building-code value is used.
+Other languages (`capi/`, `wasm/`, `go/`, `python/` and the rest) are not changed by this task.
