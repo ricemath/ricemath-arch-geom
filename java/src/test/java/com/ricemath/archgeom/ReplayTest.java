@@ -33,12 +33,6 @@ public final class ReplayTest {
         return (float) a[i];
     }
 
-    private static double[] rest(double[] a, int from) {
-        double[] out = new double[a.length - from];
-        System.arraycopy(a, from, out, 0, out.length);
-        return out;
-    }
-
     private static float[] floats(double[] a) {
         float[] out = new float[a.length];
         for (int i = 0; i < a.length; i++) {

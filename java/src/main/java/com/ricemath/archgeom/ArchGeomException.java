@@ -12,15 +12,25 @@ public final class ArchGeomException extends RuntimeException {
     private static final int EXPECTED_VALUE = 8;
     private static final int FOUND_VALUE = 16;
 
+    /** The category reported by the C library. */
     private final ErrorKind kind;
+    /** The zero-based C argument, or -1 when none applies. */
     private final int argument;
+    /** Flags indicating which optional detail fields are present. */
     private final int set;
+    /** The expected count, when present. */
     private final long expected;
+    /** The observed count, when present. */
     private final long found;
+    /** The failing element index, when present. */
     private final long index;
+    /** The expected numeric value, when present. */
     private final double expectedValue;
+    /** The observed numeric value, when present. */
     private final double foundValue;
+    /** The core input or struct field name. */
     private final String field;
+    /** The explanation supplied by the core library. */
     private final String reason;
 
     ArchGeomException(ErrorKind kind, String kindName, int argument, int set, long expected,
