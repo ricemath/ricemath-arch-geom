@@ -7,6 +7,7 @@ import importlib.metadata
 import pathlib
 import platform
 from fractions import Fraction as Q
+from itertools import chain
 
 import numpy as np
 
@@ -50,8 +51,11 @@ def area(vertices: list) -> Q:
     return (
         abs(
             sum(
-                p[0] * q[1] - p[1] * q[0]
-                for p, q in zip(vertices, vertices[1:] + vertices[:1], strict=True)
+                (
+                    p[0] * q[1] - p[1] * q[0]
+                    for p, q in zip(vertices, vertices[1:] + vertices[:1], strict=True)
+                ),
+                Q(0),
             )
         )
         / 2
@@ -99,12 +103,12 @@ def write(name: str, cases: list, date: str, target: pathlib.Path) -> None:
             for a, b in edges:
                 result = cut(result, a, b)
                 coarse_result = float_cut(coarse_result, a, b)
-            values = [Q(len(result)), *(x for p in result for x in p)]
+            values = [Q(len(result)), *chain.from_iterable(result)]
             xs = np.array(
-                [len(coarse_result), *(x for p in coarse_result for x in p)],
+                [len(coarse_result), *chain.from_iterable(coarse_result)],
                 dtype=np.float64,
             )
-        args = ";".join(",".join(str(x) for p in r for x in p) for r in (raw, raw_clip))
+        args = ";".join(",".join(map(str, chain.from_iterable(r))) for r in (raw, raw_clip))
         for i, (value, coarse) in enumerate(zip(values, xs, strict=True)):
             rows.append(
                 "\t".join(
@@ -157,11 +161,11 @@ def main() -> None:
         ("rational", triangle, [(1, -1), (4, -1), (4, 4), (1, 4)]),
         ("concave", ell, [(-1, -1), (5, -1), (5, 5), (-1, 5)]),
     ]
-    for name, cases in [
+    for name, cases in (
         ("polygon_triangulate", tri),
         ("polygon_clip_half_plane", half),
         ("polygon_clip_convex", convex),
-    ]:
+    ):
         write(name, cases, args.date, root / f"{name}.tsv")
 
 
