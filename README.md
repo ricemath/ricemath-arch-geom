@@ -2624,6 +2624,32 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 
 See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
 
+## Framing and window shade (Rust)
+
+### `rafter_cuts`
+
+**In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `hip_roof_framing`
+
+**In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `overhang_fins_shade`
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `window_grid_shade`
+
+**In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

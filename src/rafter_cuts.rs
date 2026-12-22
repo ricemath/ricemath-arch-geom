@@ -1,0 +1,112 @@
+//! Backing and side-cut angles of a hip or valley rafter over a right-angle corner.
+//!
+//! Derivation (plain vector geometry; no source text was read). Wall A runs along the x axis
+//! and wall B along the y axis; the eaves are at height 0. The plane of pitch `pa` is
+//! `z = pa*y` (normal `nA = (0, -pa, 1)`); the plane of pitch `pb` is `z = pb*x` (normal
+//! `nB = (-pb, 0, 1)`). Both planes contain the line with direction `d = (pa, pb, pa*pb)`:
+//! this is the hip (or the valley, the same line seen from below).
+//!
+//! - Backing angle of a plane: an unbacked hip rafter has a flat top that holds `d` and the
+//!   horizontal direction `h = (-pb, pa, 0)` square to `d` in plan. Its normal is
+//!   `n0 = d x h = (-pa^2*pb, -pa*pb^2, pa^2 + pb^2)`. The angle between `n0` and the normal of a
+//!   roof plane is the angle the top edge is cut back (bevelled) to lie in that plane.
+//! - Side cut of a plane: a jack rafter in plane A runs down the slope with direction
+//!   `ja = (0, 1, pa)`; in plane B with `jb = (1, 0, pb)`. The jack meets the hip at the angle
+//!   `theta` between its direction and `d` (measured in the roof plane). The side cut is the
+//!   angle from a square cut: `pi/2 - theta`.
+//!
+//! The angle between two vectors is `atan2(|u x v|, u . v)`.
+
+use crate::error::{Error, check_positive, finite};
+use crate::float::Float;
+
+/// The cut angles of a hip or valley rafter, in radians.
+/// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RafterCuts<T> {
+    /// Backing angle against the plane of pitch `pitch_a`.
+    /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+    pub backing_a: T,
+    /// Backing angle against the plane of pitch `pitch_b`.
+    /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+    pub backing_b: T,
+    /// Side cut of a jack rafter in the plane of pitch `pitch_a`.
+    /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+    pub side_cut_a: T,
+    /// Side cut of a jack rafter in the plane of pitch `pitch_b`.
+    /// Units: radians. Range: in `(0, pi/2)`. Example: see [`rafter_cuts`]. Citation: none cited.
+    ///  Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+    pub side_cut_b: T,
+}
+
+type V<T> = (T, T, T);
+
+fn cross<T: Float>(u: V<T>, v: V<T>) -> V<T> {
+    (
+        u.1 * v.2 - u.2 * v.1,
+        u.2 * v.0 - u.0 * v.2,
+        u.0 * v.1 - u.1 * v.0,
+    )
+}
+
+fn dot<T: Float>(u: V<T>, v: V<T>) -> T {
+    u.0 * v.0 + u.1 * v.1 + u.2 * v.2
+}
+
+/// The angle between two vectors in `[0, pi]`.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+fn angle<T: Float>(u: V<T>, v: V<T>) -> T {
+    let c = cross(u, v);
+    c.0.hypot(c.1).hypot(c.2).atan2(dot(u, v))
+}
+
+/// Backing and side-cut angles of the hip or valley over a right-angle corner.
+///
+/// Formula: with `d = (pa, pb, pa*pb)`, `n0 = (-pa^2*pb, -pa*pb^2, pa^2 + pb^2)`,
+/// `backing_a = angle(n0, (0, -pa, 1))`, `backing_b = angle(n0, (-pb, 0, 1))`,
+/// `side_cut_a = pi/2 - angle((0, 1, pa), d)`, `side_cut_b = pi/2 - angle((1, 0, pb), d)`.
+///
+/// # Usage
+///
+/// Call `rafter_cuts(pitch_a, pitch_b)` with the two pitches (`rise / run`, no unit), each
+/// finite and greater than 0. The angles come out in radians. The plain call is all you need;
+/// for equal pitches both angles of each kind are equal.
+///
+/// # Errors
+///
+/// `InvalidInput` `"pitch_a"`, then `"pitch_b"`, when a pitch is not finite and greater than 0.
+/// `NotFinite` when a result is not finite in the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_arch_geom::rafter_cuts;
+/// // Equal pitches: the two planes give the same angles.
+/// let c = rafter_cuts(1.0_f64, 1.0).unwrap();
+/// assert!((c.backing_a - c.backing_b).abs() < 1e-15);
+/// assert!((c.side_cut_a - c.side_cut_b).abs() < 1e-15);
+/// ```
+///
+/// # See also
+///
+/// [`hip_valley`](crate::hip_valley): the length and plan angle of the same line.
+///
+/// Citation: none cited. Evaluated in `f32` or `f64`.
+pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error> {
+    check_positive("pitch_a", pitch_a)?;
+    check_positive("pitch_b", pitch_b)?;
+    let (pa, pb) = (pitch_a, pitch_b);
+    let d = (pa, pb, pa * pb);
+    let n0 = (-(pa * pa * pb), -(pa * pb * pb), pa * pa + pb * pb);
+    let half = T::FRAC_PI_2;
+    Ok(RafterCuts {
+        backing_a: finite(angle(n0, (T::ZERO, -pa, T::ONE)))?,
+        backing_b: finite(angle(n0, (-pb, T::ZERO, T::ONE)))?,
+        side_cut_a: finite(half - angle((T::ZERO, T::ONE, pa), d))?,
+        side_cut_b: finite(half - angle((T::ONE, T::ZERO, pb), d))?,
+    })
+}
