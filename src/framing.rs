@@ -73,7 +73,7 @@ const MAX_STEPS: u32 = 1_000_000;
 /// let mut out = [blank; 4];
 /// let n = hip_roof_framing(10.0_f64, 6.0, 0.75, 2.0, &mut out).unwrap();
 /// assert_eq!(n, 3); // common, hip, one jack step (k = 1)
-/// assert_eq!(out[0].count, 6); // x = 4 and 6 on both sides... see the module doc
+/// assert_eq!(out[0].count, 4); // x = 4 and 6 on both long sides
 /// ```
 ///
 /// # See also
@@ -111,7 +111,7 @@ pub fn hip_roof_framing<T: Float>(
         } else if x > T::ZERO {
             jacks += 1;
         }
-        k += T::ONE;
+        k = k + T::ONE;
         x = k * spacing;
     }
     let needed = 2 + jacks as usize;
@@ -136,7 +136,7 @@ pub fn hip_roof_framing<T: Float>(
     let mut k = T::ONE;
     for _ in 0..jacks {
         put(RafterKind::Jack, 8, finite(k * spacing * slope)?);
-        k += T::ONE;
+        k = k + T::ONE;
     }
     Ok(needed)
 }

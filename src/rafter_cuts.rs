@@ -79,7 +79,7 @@ fn angle<T: Float>(u: V<T>, v: V<T>) -> T {
 ///
 /// ```
 /// use ricemath_arch_geom::rafter_cuts;
-/// // Equal pitches of 1: the side cut is atan(1/sqrt(2))... check the symmetry only.
+/// // Equal pitches: the two planes give the same angles.
 /// let c = rafter_cuts(1.0_f64, 1.0).unwrap();
 /// assert!((c.backing_a - c.backing_b).abs() < 1e-15);
 /// assert!((c.side_cut_a - c.side_cut_b).abs() < 1e-15);

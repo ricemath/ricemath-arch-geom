@@ -10,6 +10,8 @@
 //! - Roof planes: [`hip_valley`], [`roof_surface_area`], [`gable_end_area`], [`HipValley`].
 //! - Shading: [`shadow_angles`], [`overhang_shade`], [`overhang_projection`], [`fin_shade`],
 //!   [`ShadowAngles`].
+//! - Framing: [`rafter_cuts`], [`hip_roof_framing`], [`RafterCuts`], [`RafterGroup`], [`RafterKind`].
+//! - Window shade: [`overhang_fins_shade`], [`window_grid_shade`], [`WindowGrid`].
 //! - Circular arcs: [`arc_from_chord_rise`], [`arc_from_radius_angle`], [`ArcSegment`].
 //!
 //! The crate is unit-neutral: the caller gives every length in one unit; areas and volumes
@@ -79,6 +81,12 @@ mod simd;
 
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod pitch;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod framing;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod rafter_cuts;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod shade_window;
 
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod arc;
@@ -103,6 +111,9 @@ pub use error::Error;
 pub use float::Float;
 
 pub use arc::{ArcSegment, arc_from_chord_rise, arc_from_radius_angle};
+pub use framing::{RafterGroup, RafterKind, hip_roof_framing};
+pub use rafter_cuts::{RafterCuts, rafter_cuts};
+pub use shade_window::{WindowGrid, overhang_fins_shade, window_grid_shade};
 pub use pitch::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};
 pub use polygon::{PolygonProps, polygon_props, polygon_volume_under_plane};
 pub use ramp::{RampCheck, RampLayout, ramp_check, ramp_layout};
