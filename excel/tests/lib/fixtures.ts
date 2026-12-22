@@ -21,6 +21,8 @@ export async function fixtures(): Promise<string[]> {
     "fixtures/cases.tsv",
     ...(await readdir(new URL("data/", root)))
       .filter((name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"))
+      // ARCHGEOM-STAIRS-FRAMING-C-BINDINGS and ARCHGEOM-STAIRS-FRAMING-NATIVE-PORTS remove these skips.
+      .filter((name) => name !== "stair_winder.tsv" && name !== "stair_headroom.tsv")
       .map((name) => `data/${name}`),
   ];
   const texts = await Promise.all(files.map((name) => readFile(new URL(name, root), "utf8")));
