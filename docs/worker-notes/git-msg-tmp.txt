@@ -1,3 +1,0 @@
-Mark stair functions Rust only; revert generated language pages
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
