@@ -125,3 +125,9 @@ mod tests {
         assert!(super::VERSION.starts_with("0."));
     }
 }
+
+mod polygon_tools;
+/// Polygon triangulation with caller buffers; see its function for units and examples.
+pub mod polygon_triangulate;
+pub use polygon_tools::PolygonToolsError;
+pub use polygon_triangulate::polygon_triangulate;
