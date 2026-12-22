@@ -14,10 +14,11 @@ func TestPolygonToolsReferences(t *testing.T) {
 	polygonToolsReferences[float32](t)
 	polygonToolsReferences[float64](t)
 }
+
 func polygonToolsReferences[T Float](t *testing.T) {
 	t.Helper()
 	for _, name := range []string{"polygon_triangulate", "polygon_clip_half_plane", "polygon_clip_convex"} {
-		data := repoFile(t, "tests/data/polygon_tools/" + name + ".tsv")
+		data := repoFile(t, "tests/data/polygon_tools/"+name+".tsv")
 		checked := 0
 		for _, line := range strings.Split(string(data), "\n") {
 			if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "function") {

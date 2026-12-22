@@ -17,12 +17,14 @@ type PolygonBufferError struct {
 func (e *PolygonBufferError) Error() string {
 	return fmt.Sprintf("%s needs %d elements", e.Name, e.Needed)
 }
+
 func polygonCapacity(name string, actual, needed int) error {
 	if actual < needed {
 		return &PolygonBufferError{Name: name, Needed: needed}
 	}
 	return nil
 }
+
 func polygonCross[T Float](a, b, c [2]T) (T, error) {
 	p, q := T((b[0]-a[0])*(c[1]-a[1])), T((b[1]-a[1])*(c[0]-a[0]))
 	if e := finiteFields(p, q); e != nil {
@@ -30,9 +32,11 @@ func polygonCross[T Float](a, b, c [2]T) (T, error) {
 	}
 	return finite(p - q)
 }
+
 func polygonBetween[T Float](a, b, p [2]T) bool {
 	return T((p[0]-a[0])*(p[0]-b[0])) <= 0 && T((p[1]-a[1])*(p[1]-b[1])) <= 0
 }
+
 func polygonIntersects[T Float](a, b, c, d [2]T) (bool, error) {
 	p, e := polygonCross(a, b, c)
 	if e != nil {
@@ -52,6 +56,7 @@ func polygonIntersects[T Float](a, b, c, d [2]T) (bool, error) {
 	}
 	return (p == 0 && polygonBetween(a, b, c)) || (q == 0 && polygonBetween(a, b, d)) || (r == 0 && polygonBetween(c, d, a)) || (s == 0 && polygonBetween(c, d, b)) || ((p > 0) != (q > 0) && p != 0 && q != 0 && (r > 0) != (s > 0) && r != 0 && s != 0), nil
 }
+
 func polygonValidate[T Float](v [][2]T, name string) (T, error) {
 	bad := func(reason string) (T, error) { return 0, &InvalidInputError{Name: name, Reason: reason} }
 	if len(v) < 3 {
@@ -103,6 +108,7 @@ func polygonValidate[T Float](v [][2]T, name string) (T, error) {
 	}
 	return -1, nil
 }
+
 func polygonEar[T Float](v [][2]T, active []int, tri [3]int, sign T) (bool, error) {
 	a, b, c := v[tri[0]], v[tri[1]], v[tri[2]]
 	turn, e := polygonCross(a, b, c)
@@ -187,6 +193,7 @@ func PolygonTriangulate[T Float](vertices [][2]T, output [][3]int, scratch []int
 	output[written] = [3]int{scratch[0], scratch[1], scratch[2]}
 	return written + 1, nil
 }
+
 func polygonVisit[T Float](v [][2]T, a, b [2]T, emit func([2]T)) (int, error) {
 	count := 0
 	for i, p := range v {
@@ -233,6 +240,7 @@ func polygonVisit[T Float](v [][2]T, a, b [2]T, emit func([2]T)) (int, error) {
 	}
 	return count, nil
 }
+
 func polygonCut[T Float](v [][2]T, a, b [2]T, out [][2]T, name string) (int, error) {
 	count, e := polygonVisit(v, a, b, func([2]T) {})
 	if e != nil {

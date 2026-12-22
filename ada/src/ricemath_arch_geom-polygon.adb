@@ -231,6 +231,8 @@ is
    --  Determinants and ear removal follow the core in its evaluation order.
    Tool_Failure : exception;
 
+   function Checked (X : Real) return Real;
+
    function Checked (X : Real) return Real is
    begin
       if not F.Is_Finite (X) then
@@ -247,6 +249,8 @@ is
      ((Q.X - A.X) * (Q.X - B.X) <= 0.0
       and then (Q.Y - A.Y) * (Q.Y - B.Y) <= 0.0);
 
+   function Intersects (A, B, C, D : Vertex) return Boolean;
+
    function Intersects (A, B, C, D : Vertex) return Boolean is
       P : constant Real := Cross (A, B, C);
       Q : constant Real := Cross (A, B, D);
@@ -261,6 +265,9 @@ is
                  and then Q /= 0.0 and then (R > 0.0) /= (S > 0.0)
                  and then R /= 0.0 and then S /= 0.0);
    end Intersects;
+
+   function Ring_Sign
+     (Points : Vertices; Name : String; Failure : out Error) return Real;
 
    function Ring_Sign
      (Points : Vertices; Name : String; Failure : out Error) return Real
@@ -309,6 +316,10 @@ is
 
    function Room
      (Name : String; Actual, Needed : Natural;
+      Result : out Tool_Result) return Boolean;
+
+   function Room
+     (Name : String; Actual, Needed : Natural;
       Result : out Tool_Result) return Boolean
    is
    begin
@@ -321,6 +332,10 @@ is
       end if;
       return True;
    end Room;
+
+   function Is_Ear
+     (V : Vertices; Active : Indices; Tri : Triangle; Sign : Real)
+      return Boolean;
 
    function Is_Ear
      (V : Vertices; Active : Indices; Tri : Triangle; Sign : Real)
@@ -413,8 +428,13 @@ is
 
    procedure Visit
      (V : Vertices; A, B : Vertex; Output : in out Vertices;
+      Write : Boolean; Count : out Natural);
+
+   procedure Visit
+     (V : Vertices; A, B : Vertex; Output : in out Vertices;
       Write : Boolean; Count : out Natural)
    is
+      procedure Emit (Q : Vertex);
       procedure Emit (Q : Vertex) is
       begin
          if Write then
@@ -450,6 +470,10 @@ is
 
    procedure Cut
      (V : Vertices; A, B : Vertex; Output : in out Vertices;
+      Name : String; Result : out Tool_Result);
+
+   procedure Cut
+     (V : Vertices; A, B : Vertex; Output : in out Vertices;
       Name : String; Result : out Tool_Result)
    is
       Count : Natural;
@@ -467,7 +491,7 @@ is
       Visit (V, A, B, Output, True, Count);
       Sign := Ring_Sign
         (Output (Output'First .. Output'First + Count - 1), "output", Failure);
-      if Sign = 0.0 then
+      if Failure.Kind /= Ok or else Sign = 0.0 then
          Result.Status := Disconnected;
       else
          Result.Count := Count;

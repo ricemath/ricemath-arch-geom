@@ -314,7 +314,11 @@ export const truncatedPrismVolume = (vertices: Range, heights: Range): N =>
  * @param vertices Finite coordinate pairs in one length unit, one vertex per row.
  * @returns Matrix of zero-based original vertex indices, three per triangle. */
 export const polygonTriangulate = (vertices: Range): Range =>
-  call(() => engine().f64.polygonTriangulate(vertices.flat()).triangles.map((t) => [...t]));
+  call(() =>
+    engine()
+      .f64.polygonTriangulate(vertices.flat())
+      .triangles.map((t) => [...t]),
+  );
 /** Keep the part to the left of a directed line, including its boundary.
  * @customfunction POLYGON_CLIP_HALF_PLANE
  * @param vertices Finite simple polygon coordinate pairs in one length unit.
@@ -323,7 +327,11 @@ export const polygonTriangulate = (vertices: Range): Range =>
  * @returns Matrix of retained coordinate pairs; a single FALSE cell for an empty cut. */
 export const polygonClipHalfPlane = (vertices: Range, line_start: Range, line_end: Range): Row =>
   call(() => {
-    const r = engine().f64.polygonClipHalfPlane(vertices.flat(), line_start.flat(), line_end.flat());
+    const r = engine().f64.polygonClipHalfPlane(
+      vertices.flat(),
+      line_start.flat(),
+      line_end.flat(),
+    );
     return r.count ? r.vertices.map((p) => [...p]) : [[false]];
   });
 /** Keep the part inside a strictly convex polygon.
