@@ -259,8 +259,9 @@ def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type:
         lines.append("%   distance and miter_limit are scalars.")
         lines.append("%   line_start and line_end hold two numbers each;")
         lines.append("%   double and single must not mix.")
-        lines.append("%   Output: a row of interleaved x,y pairs; polygon_triangulate gives a T-by-3")
-        lines.append("%   matrix of 1-based vertex indices, one row per triangle.")
+        lines.append("%   Output: a row of interleaved x,y pairs;")
+        lines.append("%   polygon_triangulate gives a T-by-3 matrix of 1-based vertex indices,")
+        lines.append("%   one row per triangle.")
     elif name in SHAPES:
         lines[-1] = "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
         lines.append("%   Slice calls return one result; other numeric inputs must be scalars.")
