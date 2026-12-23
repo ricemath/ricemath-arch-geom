@@ -122,7 +122,7 @@ macro_rules! caller {
                     let code = unsafe {
                         c::$of(&plate, a[4], a[5], a[6], a[11], a[12], &mut one, &mut d)
                     };
-                    flat = vec![one];
+                    flat = vec![one * a[5] * a[6]];
                     code
                 }
                 "window_grid_shade" => {
@@ -230,7 +230,8 @@ fn stair_rows_agree_with_reference_files() {
         (include_str!("../../tests/data/stair_winder_f32.tsv"), f64::from(f32::EPSILON), call32),
         (include_str!("../../tests/data/stair_headroom.tsv"), f64::EPSILON, call64),
         (include_str!("../../tests/data/stair_headroom_f32.tsv"), f64::from(f32::EPSILON), call32),
-    ] {
+    ];
+    for (text, eps, call) in cases {
         let (values, errors) = replay(text, eps, call);
         assert!(values > 100 && errors > 0, "{values} {errors}");
     }
@@ -245,7 +246,8 @@ fn rafter_framing_shading_rows_agree_with_reference_files() {
         (include_str!("../../tests/data/rust/framing_f32.tsv"), f64::from(f32::EPSILON), call32),
         (include_str!("../../tests/data/rust/shade_window.tsv"), f64::EPSILON, call64),
         (include_str!("../../tests/data/rust/shade_window_f32.tsv"), f64::from(f32::EPSILON), call32),
-    ] {
+    ];
+    for (text, eps, call) in cases {
         let (values, errors) = replay(text, eps, call);
         assert!(values > 20 && errors > 0, "{values} {errors}");
     }
