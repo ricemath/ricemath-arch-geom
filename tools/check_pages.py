@@ -19,7 +19,7 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[Kotlin (under construction)]({BASE}docs/pages/under-construction.md#kotlin)",
     f"[Fortran]({BASE}fortran/README.md)",
     f"[MATLAB and Octave]({BASE}docs/matlab.md)",
-    f"[C# and .NET (under construction)]({BASE}docs/pages/under-construction.md#csharp)",
+    f"[C# and .NET]({BASE}csharp/README.md)",
     f"[Excel]({BASE}docs/excel.md)",
     f"[PHP (under construction)]({BASE}docs/pages/under-construction.md#php)",
     f"[Swift (under construction)]({BASE}docs/pages/under-construction.md#swift)",
@@ -301,7 +301,7 @@ def main() -> int:
     errors.extend(check_glossary(str(reference.relative_to(root)), text))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md", "java/README.md")]
+              "fortran/README.md", "java/README.md", "csharp/README.md")]
     paths.extend(root.glob("docs/*.md"))
     paths.extend(root.glob("docs/pages/*.md"))
     for path in paths:
