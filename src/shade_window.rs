@@ -310,7 +310,7 @@ mod uncertain_forms {
     use super::{Float, overhang_fins_shade};
     use crate::shade::FiniteOverhang;
     use crate::uncertain::dual::D;
-    use crate::uncertain::window_trace::{Tr, Win, drive, fraction};
+    use crate::uncertain::window_trace::{Problem, Tr, Win, drive, fraction};
     use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 
     fn fins_run<T: Float>(
@@ -383,7 +383,7 @@ mod uncertain_forms {
                 },
             )
         };
-        drive(
+        drive(&Problem {
             nominal,
             values,
             std_dev,
@@ -391,9 +391,9 @@ mod uncertain_forms {
             names,
             bounds,
             strict,
-            8,
-            &eval,
-        )
+            h_index: 8,
+            eval: &eval,
+        })
     }
 
     /// Full gradient and covariance propagation for [`overhang_fins_shade`].

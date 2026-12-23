@@ -398,7 +398,7 @@ mod uncertain_forms {
     };
     use crate::uncertain::Plan;
     use crate::uncertain::dual::D;
-    use crate::uncertain::window_trace::{Tr, Win, drive, fraction};
+    use crate::uncertain::window_trace::{Problem, Tr, Win, drive, fraction};
     use crate::uncertain::{
         Context, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, field,
     };
@@ -780,7 +780,7 @@ mod uncertain_forms {
                 },
             )
         };
-        drive(
+        drive(&Problem {
             nominal,
             values,
             std_dev,
@@ -788,9 +788,9 @@ mod uncertain_forms {
             names,
             bounds,
             strict,
-            7,
-            &eval,
-        )
+            h_index: 7,
+            eval: &eval,
+        })
     }
 
     /// Full gradient and covariance propagation for [`finite_overhang_shade`].
@@ -837,10 +837,6 @@ mod uncertain_forms {
     /// # See also
     /// [`finite_overhang_shade`], [`finite_overhang_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "one Measured argument per real input, as the plain call"
-    )]
     pub fn finite_overhang_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

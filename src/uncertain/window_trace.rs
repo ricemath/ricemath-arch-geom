@@ -28,8 +28,8 @@ impl Tr {
     }
     /// The plain `clamp_fraction`: below 0 gives 0, above 1 gives 1.
     fn fraction<const N: usize>(&mut self, x: D<N>) -> D<N> {
-        let low = self.pick(!(x.value > 0.0));
-        let high = self.pick(!(x.value < 1.0));
+        let low = self.pick(x.value <= 0.0);
+        let high = self.pick(x.value >= 1.0);
         if low {
             D::c(0.0)
         } else if high {
@@ -130,91 +130,136 @@ fn usable<const N: usize>(d: &D<N>) -> bool {
     d.value.is_finite() && d.gradient.iter().all(|g| g.is_finite())
 }
 
-/// Shared driver: full gradient of the active side, corners at choice changes, no-slope at `h_index`.
-pub(crate) fn drive<T: Float, const N: usize>(
-    nominal: T,
-    values: [T; N],
-    std_dev: [T; N],
-    correlation: Option<[[T; N]; N]>,
-    names: [&'static str; N],
-    bounds: [(f64, f64); N],
-    strict: bool,
-    h_index: usize,
-    eval: &dyn Fn(&mut Tr, [f64; N]) -> D<N>,
-) -> Result<Propagated<T, N>, UncertainError> {
-    let context = Context::new(values, std_dev, correlation, names, bounds)?;
-    let raw = values.map(Float::to_f64);
-    let sd = std_dev.map(Float::to_f64);
-    let (d0, sig0) = run_once(eval, raw, None);
-    let mut gradient = d0.gradient;
-    let mut best = context.sigma(gradient);
-    let moving: Vec<usize> = (0..N).filter(|&i| sd[i] > 0.0).collect();
-    let mut warn = None;
-    let mut seen = vec![sig0];
-    // Candidate points at plus or minus two standard deviations; more than 10 inputs use the axes only.
-    let count = moving.len();
-    let combos: u64 = if count <= 10 { 1 << count } else { 0 };
-    let mut probes: Vec<[f64; N]> = Vec::new();
-    for c in 0..combos {
-        let mut x = raw;
-        for (k, &i) in moving.iter().enumerate() {
-            x[i] += if (c >> k) & 1 == 1 {
-                2.0 * sd[i]
-            } else {
-                -2.0 * sd[i]
-            };
+fn at<const N: usize>(a: &[f64; N], i: usize) -> f64 {
+    a.get(i).copied().unwrap_or(0.0)
+}
+
+/// The fixed part of one problem: inputs, their standard deviations and the evaluator.
+pub(crate) struct Problem<'a, T, const N: usize> {
+    pub(crate) nominal: T,
+    pub(crate) values: [T; N],
+    pub(crate) std_dev: [T; N],
+    pub(crate) correlation: Option<[[T; N]; N]>,
+    pub(crate) names: [&'static str; N],
+    pub(crate) bounds: [(f64, f64); N],
+    pub(crate) strict: bool,
+    /// Index of the horizontal angle input, where `|tan|` has a corner.
+    pub(crate) h_index: usize,
+    pub(crate) eval: &'a dyn Fn(&mut Tr, [f64; N]) -> D<N>,
+}
+
+/// Points at plus or minus two standard deviations of the moving inputs (all combinations when
+/// there are at most 10 of them, and each axis alone).
+fn probes<const N: usize>(raw: [f64; N], sd: [f64; N], moving: &[usize]) -> Vec<([f64; N], usize)> {
+    let mut out = Vec::new();
+    let first = moving.first().copied().unwrap_or(0);
+    if moving.len() <= 10 {
+        for c in 0..(1_u32 << moving.len()) {
+            let mut x = raw;
+            for (k, &i) in moving.iter().enumerate() {
+                let step = 2.0 * at(&sd, i);
+                if let Some(cell) = x.get_mut(i) {
+                    *cell += if (c >> k) & 1 == 1 { step } else { -step };
+                }
+            }
+            out.push((x, first));
         }
-        probes.push(x);
     }
-    for &i in &moving {
+    for &i in moving {
         for s in [-2.0, 2.0] {
             let mut x = raw;
-            x[i] += s * sd[i];
-            probes.push(x);
+            if let Some(cell) = x.get_mut(i) {
+                *cell += s * at(&sd, i);
+            }
+            out.push((x, i));
         }
     }
-    for x in probes {
-        let (dx, sig) = run_once(eval, x, None);
-        if !usable(&dx) || seen.contains(&sig) {
-            continue;
+    out
+}
+
+impl<T: Float, const N: usize> Problem<'_, T, N> {
+    /// The gradient of the side with the largest standard deviation, and the first input that
+    /// reaches a change of branch within two standard deviations.
+    fn corners(
+        &self,
+        context: &Context<N>,
+        d0: &D<N>,
+        sig0: u64,
+    ) -> ([f64; N], Option<&'static str>) {
+        let raw = self.values.map(Float::to_f64);
+        let sd = self.std_dev.map(Float::to_f64);
+        let moving: Vec<usize> = (0..N).filter(|&i| at(&sd, i) > 0.0).collect();
+        let mut gradient = d0.gradient;
+        let mut best = context.sigma(gradient);
+        let mut warn = None;
+        let mut seen = vec![sig0];
+        for (x, who) in probes(raw, sd, &moving) {
+            let (dx, sig) = run_once(self.eval, x, None);
+            if !usable(&dx) || seen.contains(&sig) {
+                continue;
+            }
+            seen.push(sig);
+            let (side, _) = run_once(self.eval, raw, Some(sig));
+            if !usable(&side) {
+                continue;
+            }
+            warn = warn.or(self.names.get(who).copied());
+            let u = context.sigma(side.gradient);
+            if u > best {
+                best = u;
+                gradient = side.gradient;
+            }
         }
-        seen.push(sig);
-        let (side, _) = run_once(eval, raw, Some(sig));
-        if !usable(&side) {
-            continue;
-        }
-        let changed = moving
-            .iter()
-            .copied()
-            .find(|&i| (x[i] - raw[i]).abs() > 0.0)
-            .unwrap_or(moving[0]);
-        warn = warn.or(Some(names[changed]));
-        let u = context.sigma(side.gradient);
-        if u > best {
-            best = u;
-            gradient = side.gradient;
-        }
+        (gradient, warn)
     }
-    // |tan| has a corner at 0: a slope that depends on the direction is not available.
-    let h_sd = sd[h_index];
-    if raw[h_index] == 0.0 || (h_sd > 0.0 && raw[h_index].abs() <= 2.0 * h_sd) {
-        let mut up = raw;
-        up[h_index] = 1e-9;
-        let mut down = raw;
-        down[h_index] = -1e-9;
-        let a = run_once(eval, up, None).0.gradient[h_index];
-        let b = run_once(eval, down, None).0.gradient[h_index];
-        if (a - b).abs() > 1e-9 * (1.0 + a.abs() + b.abs()) {
-            gradient[h_index] = f64::NAN;
+
+    /// True when the slope with respect to the horizontal angle depends on the direction.
+    fn kink(&self) -> bool {
+        let raw = self.values.map(Float::to_f64);
+        let sd = at(&self.std_dev.map(Float::to_f64), self.h_index);
+        let h = at(&raw, self.h_index);
+        if !(h == 0.0 || (sd > 0.0 && h.abs() <= 2.0 * sd)) {
+            return false;
         }
+        let slope = |shift: f64| {
+            let mut x = raw;
+            if let Some(cell) = x.get_mut(self.h_index) {
+                *cell = shift;
+            }
+            at(&run_once(self.eval, x, None).0.gradient, self.h_index)
+        };
+        let (a, b) = (slope(1e-9), slope(-1e-9));
+        (a - b).abs() > 1e-9 * (1.0 + a.abs() + b.abs())
     }
+}
+
+/// Shared driver: full gradient of the active side, corners at choice changes, no slope at 0.
+pub(crate) fn drive<T: Float, const N: usize>(
+    problem: &Problem<'_, T, N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let context = Context::new(
+        problem.values,
+        problem.std_dev,
+        problem.correlation,
+        problem.names,
+        problem.bounds,
+    )?;
+    let raw = problem.values.map(Float::to_f64);
+    let (d0, sig0) = run_once(problem.eval, raw, None);
+    let (mut gradient, warn) = problem.corners(&context, &d0, sig0);
+    if problem.kink()
+        && let Some(cell) = gradient.get_mut(problem.h_index)
+    {
+        *cell = f64::NAN;
+    }
+    let h_index = problem.h_index;
     Plan {
-        nominal,
-        values,
-        std_dev,
-        correlation,
-        names,
-        bounds,
+        nominal: problem.nominal,
+        values: problem.values,
+        std_dev: problem.std_dev,
+        correlation: problem.correlation,
+        names: problem.names,
+        bounds: problem.bounds,
         gradient,
         extra_warning: warn,
         reasons: core::array::from_fn(|i| {
@@ -224,7 +269,7 @@ pub(crate) fn drive<T: Float, const N: usize>(
                 "input has no finite single slope here"
             }
         }),
-        strict,
+        strict: problem.strict,
     }
     .run()
 }
