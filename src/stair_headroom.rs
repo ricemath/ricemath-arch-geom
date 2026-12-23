@@ -795,8 +795,8 @@ mod landings_forms {
                 .get(k)
                 .copied()
                 .ok_or(Unavailable { reason: JUMP })?;
-            let gradient = seam_gradient(&context, raw, k, unit, sides)
-                .ok_or(Unavailable { reason: JUMP })?;
+            let gradient =
+                seam_gradient(&context, raw, k, unit, sides).ok_or(Unavailable { reason: JUMP })?;
             field(
                 Plan {
                     nominal: value,
