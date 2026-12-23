@@ -1,10 +1,12 @@
 //! Stateless C interface for architectural geometry; lengths use one caller-selected unit.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod uncertain_abi;
 use ricemath_arch_geom::{
     Error, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
     stair_headroom, stair_winder, volume,
 };
+pub use uncertain_abi::*;
 // Core functions return errors. A static library is the last Rust artifact of a firmware
 // image and must hold the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]

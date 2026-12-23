@@ -262,29 +262,23 @@ func checkInputs[T Float](inputs []Input[T]) (*Warning, error) {
 	return warn, nil
 }
 
-func seamCombos[T Float](seams []Seam[T], base []float64) (combos [][]float64, jump float64) {
-	n := len(base)
-	combos = [][]float64{base}
-	for _, s := range seams {
-		jump = math.Max(jump, s.Jump)
-		var next [][]float64
-		for _, c := range combos {
-			for _, side := range s.Sides {
-				g := make([]float64, n)
-				for i := range g {
-					g[i] = c[i] + toF64(side[i]) - base[i]
-				}
-				next = append(next, g)
+// baseGradient returns the gradient as float64; msg is not empty when the result is unavailable.
+func baseGradient[T Float](r Request[T], f *factorSet) (base []float64, msg string) {
+	base = make([]float64, len(r.Gradient))
+	for i, g := range r.Gradient {
+		gv := toF64(g)
+		if nonFinite(gv) {
+			if f.std[i] != 0 {
+				return nil, "input `" + r.Inputs[i].Name + "` has no finite single derivative"
 			}
+			gv = 0
 		}
-		if len(next) > 0 {
-			combos = next
-		}
+		base[i] = gv
 	}
-	return combos, jump
+	return base, ""
 }
 
-func nearSeams[T Float](all []Seam[T], n int) ([]Seam[T], error) {
+func activeSeams[T Float](all []Seam[T], n int) ([]Seam[T], error) {
 	var seams []Seam[T]
 	for _, s := range all {
 		if s.Distance <= 2*s.DecisionStd {
@@ -299,10 +293,33 @@ func nearSeams[T Float](all []Seam[T], n int) ([]Seam[T], error) {
 	return seams, nil
 }
 
-func applySeams[T Float](f *factorSet, seams []Seam[T], base []float64, sigma float64) (used []float64, out float64, reason string) {
-	n := len(base)
-	best, bestU := base, sigma
+// seamCombos returns every gradient that the near seams allow, and the largest jump.
+func seamCombos[T Float](seams []Seam[T], base []float64) ([][]float64, float64) {
+	jump := 0.0
+	combos := [][]float64{base}
+	for _, s := range seams {
+		jump = math.Max(jump, s.Jump)
+		var next [][]float64
+		for _, c := range combos {
+			for _, side := range s.Sides {
+				g := make([]float64, len(base))
+				for i := range g {
+					g[i] = c[i] + toF64(side[i]) - base[i]
+				}
+				next = append(next, g)
+			}
+		}
+		if len(next) > 0 {
+			combos = next
+		}
+	}
+	return combos, jump
+}
+
+// applySeams picks the worst gradient; msg is not empty when the result is unavailable.
+func applySeams[T Float](f *factorSet, seams []Seam[T], base []float64, sigma float64) (used []float64, out float64, msg string) {
 	combos, jump := seamCombos(seams, base)
+	best, bestU := base, sigma
 	for _, c := range combos {
 		for _, g := range c {
 			if nonFinite(g) {
@@ -320,7 +337,7 @@ func applySeams[T Float](f *factorSet, seams []Seam[T], base []float64, sigma fl
 	if bestU > 0 {
 		scale = (bestU + jump) / bestU
 	}
-	used = make([]float64, n)
+	used = make([]float64, len(base))
 	for i := range used {
 		used[i] = best[i] * scale
 	}
@@ -332,37 +349,29 @@ func propagate[T Float](r Request[T]) (Uncertain[T], error) {
 	if len(r.Gradient) != n {
 		return Uncertain[T]{}, &InvalidInputError{Name: "gradient", Reason: "needs one partial derivative for each input"}
 	}
-	warn, verr := checkInputs(r.Inputs)
-	if verr != nil {
-		return Uncertain[T]{}, verr
+	warn, err := checkInputs(r.Inputs)
+	if err != nil {
+		return Uncertain[T]{}, err
 	}
 	f, err := newFactor(r.Inputs, r.Correlation)
 	if err != nil {
 		return Uncertain[T]{}, err
 	}
-	base := make([]float64, n)
-	for i, g := range r.Gradient {
-		gv := toF64(g)
-		if nonFinite(gv) {
-			if f.std[i] != 0 {
-				return unavailable(r.Nominal, "input `"+r.Inputs[i].Name+"` has no finite single derivative"), nil
-			}
-			gv = 0
-		}
-		base[i] = gv
+	base, msg := baseGradient(r, f)
+	if msg != "" {
+		return unavailable(r.Nominal, msg), nil
 	}
 	used := base
 	sigma := f.sigma(base)
-	seams, serr := nearSeams(r.Seams, n)
-	if serr != nil {
-		return Uncertain[T]{}, serr
+	seams, err := activeSeams(r.Seams, n)
+	if err != nil {
+		return Uncertain[T]{}, err
 	}
 	if len(seams) > 0 {
-		u, sg, reason := applySeams(f, seams, base, sigma)
-		if reason != "" {
-			return unavailable(r.Nominal, reason), nil
+		used, sigma, msg = applySeams(f, seams, base, sigma)
+		if msg != "" {
+			return unavailable(r.Nominal, msg), nil
 		}
-		used, sigma = u, sg
 		warn = &Warning{Kind: NearLimit, Input: seams[0].Name}
 	}
 	std := fromF64[T](sigma)
