@@ -1,7 +1,10 @@
 //! Numbered architectural geometry calls for WebAssembly.
 use core::cell::RefCell;
 use core::ffi::CStr;
-use ricemath_arch_geom::{Float, arc, pitch, polygon, ramp, roof, shade, stair, volume};
+use ricemath_arch_geom::{
+    Float, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
+    stair_headroom, stair_winder, volume,
+};
 use ricemath_arch_geom_capi as capi;
 /// Malformed numbered call.
 pub const RM_ARCHGEOM_WASM_BAD_CALL: i32 = 100;
@@ -32,7 +35,7 @@ fn flag(v: bool) -> f64 {
 macro_rules! functions {
     ($( $id:literal, $name:ident, $pattern:pat, $body:expr; )*) => {
         /// Function numbers follow C computing export order, then core module order.
-        pub const FUNCTION_NAMES: [&CStr; 32] = [$(functions!(@name $name)),*];
+        pub const FUNCTION_NAMES: [&CStr; 41] = [$(functions!(@name $name)),*];
         /// Calls the core, rounding floating arguments to T and widening results to f64.
         /// # Errors
         /// Returns `BadCall` for malformed lists and `Core` for rejected geometry.
@@ -85,6 +88,48 @@ functions! {
     29, spiral_stair_layout, [total_rise, max_riser, turn, walkline_radius], { let r = stair::spiral_stair_layout(*total_rise, *max_riser, *turn, *walkline_radius).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["total_rise"], &["max_riser"], &["turn"], &["walkline_radius"]])))?; Ok(vec![f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.tread_angle.to_f64(), r.walkline_tread.to_f64(), r.walkline_angle.to_f64(), r.rise_per_turn.to_f64()]) };
     30, grid_volume, [columns, dx, dy, datum, h @ ..], { let r = volume::grid_volume(h, count(columns.to_f64())?, *dx, *dy, *datum).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["heights"], &["columns"], &["dx"], &["dy"], &["datum"]])))?; Ok(vec![r.to_f64()]) };
     31, truncated_prism_volume, [x1, y1, x2, y2, x3, y3, h1, h2, h3], { let r = volume::truncated_prism_volume(&[[*x1, *y1], [*x2, *y2], [*x3, *y3]], [*h1, *h2, *h3]).map_err(|e| Fault::Core(capi::fault_of(&e, &[&["vertices"], &["heights"]])))?; Ok(vec![r.to_f64()]) };
+    32, winder_tread, [angle, inner_distance, stair_width, walkline_distance], { let r = stair_winder::winder_tread(*angle, *inner_distance, *stair_width, *walkline_distance).map_err(|e| core_fault(&e, &[&["angle"], &["inner_distance"], &["stair_width"], &["walkline_distance"]]))?; Ok(vec![r.narrow_width.to_f64(), r.walkline_width.to_f64(), r.wide_width.to_f64(), r.area.to_f64()]) };
+    33, flight_clear_height, [total_rise, total_run, opening_start, opening_height], { let r = stair_headroom::flight_clear_height(*total_rise, *total_run, *opening_start, *opening_height).map_err(|e| core_fault(&e, &[&["total_rise"], &["total_run"], &["opening_start"], &["opening_height"]]))?; Ok(vec![r.vertical.to_f64(), r.normal.to_f64()]) };
+    34, winder_clear_height, [turn, winder_rise, opening_angle, opening_height], { let r = stair_headroom::winder_clear_height(*turn, *winder_rise, *opening_angle, *opening_height).map_err(|e| core_fault(&e, &[&["turn"], &["winder_rise"], &["opening_angle"], &["opening_height"]]))?; Ok(vec![r.to_f64()]) };
+    35, headroom_opening_start, [total_rise, total_run, opening_height, min_clear], { let r = stair_headroom::headroom_opening_start(*total_rise, *total_run, *opening_height, *min_clear).map_err(|e| core_fault(&e, &[&["total_rise"], &["total_run"], &["opening_height"], &["min_clear"]]))?; Ok(vec![r.to_f64()]) };
+    36, stair_landings, [total_rise, max_riser, max_flight_rise, tread_depth, landing_depth], { let r = stair_headroom::stair_landings(*total_rise, *max_riser, *max_flight_rise, *tread_depth, *landing_depth).map_err(|e| core_fault(&e, &[&["total_rise"], &["max_riser"], &["max_flight_rise"], &["tread_depth"], &["landing_depth"]]))?; Ok(vec![f64::from(r.risers), f64::from(r.flights), f64::from(r.landings), f64::from(r.risers_longest), f64::from(r.risers_shortest), r.riser.to_f64(), r.landing_height.to_f64(), r.total_run.to_f64()]) };
+    37, rafter_cuts, [pitch_a, pitch_b], { let r = rafter_cuts(*pitch_a, *pitch_b).map_err(|e| core_fault(&e, &[&["pitch_a"], &["pitch_b"]]))?; Ok(vec![r.backing_a.to_f64(), r.backing_b.to_f64(), r.side_cut_a.to_f64(), r.side_cut_b.to_f64()]) };
+    38, hip_roof_framing, [length, width, pitch, spacing], { hip_framing(*length, *width, *pitch, *spacing) };
+    39, overhang_fins_shade, [projection, gap, left, right, fin_projection, width, height, vertical_angle, horizontal_angle], { let r = shade_window::overhang_fins_shade(&shade::FiniteOverhang { projection: *projection, gap: *gap, left: *left, right: *right }, *fin_projection, *width, *height, *vertical_angle, *horizontal_angle).map_err(|e| core_fault(&e, &[&["projection", "gap", "left", "right"], &[], &[], &[], &["fin_projection"], &["width"], &["height"], &["vertical_angle"], &["horizontal_angle"]]))?; Ok(vec![r.to_f64()]) };
+    40, window_grid_shade, [projection, gap, left, right, fin_projection, window_width, window_height, spacing_x, spacing_y, columns, rows, vertical_angle, horizontal_angle], { grid_shade_cells(shade::FiniteOverhang { projection: *projection, gap: *gap, left: *left, right: *right }, *fin_projection, [*window_width, *window_height, *spacing_x, *spacing_y], [columns.to_f64(), rows.to_f64()], *vertical_angle, *horizontal_angle) };
+}
+/// Core error with C attribution.
+fn core_fault(e: &ricemath_arch_geom::Error, params: &[&[&str]]) -> Fault {
+    Fault::Core(capi::fault_of(e, params))
+}
+/// Rafter groups as `kind, count, length` triples; kind is 0 common, 1 hip, 2 jack.
+fn hip_framing<T: Float>(length: T, width: T, pitch: T, spacing: T) -> Result<Vec<f64>, Fault> {
+    let blank = framing::RafterGroup { kind: framing::RafterKind::Common, count: 0, length: T::ZERO };
+    let mut buffer = [blank; 1024];
+    let n = match framing::hip_roof_framing(length, width, pitch, spacing, &mut buffer) {
+        Err(ricemath_arch_geom::Error::BufferTooSmall { .. }) => {
+            return Err(core_fault(&ricemath_arch_geom::Error::InvalidInput { name: "spacing", reason: "too small: over 1024 groups are needed" }, &[&[], &[], &[], &["spacing"]]));
+        }
+        other => other.map_err(|e| core_fault(&e, &[&["length"], &["width"], &["pitch"], &["spacing"]]))?,
+    };
+    let mut out = Vec::with_capacity(n * 3);
+    for g in buffer.iter().take(n) {
+        let kind = match g.kind { framing::RafterKind::Common => 0.0, framing::RafterKind::Hip => 1.0, _ => 2.0 };
+        out.extend([kind, f64::from(g.count), g.length.to_f64()]);
+    }
+    Ok(out)
+}
+/// Shaded cell areas of a window grid, row-major, followed by their sum.
+fn grid_shade_cells<T: Float>(overhang: shade::FiniteOverhang<T>, fin_projection: T, dims: [T; 4], counts: [f64; 2], vertical_angle: T, horizontal_angle: T) -> Result<Vec<f64>, Fault> {
+    let columns = count(counts[0])?;
+    let rows = count(counts[1])?;
+    let len = columns.checked_mul(rows).filter(|n| *n < MAX_VALUES).ok_or(Fault::BadCall("grid too large"))?;
+    let grid = shade_window::WindowGrid { window_width: dims[0], window_height: dims[1], spacing_x: dims[2], spacing_y: dims[3], columns: u32::try_from(columns).map_err(|_| Fault::BadCall("invalid count"))?, rows: u32::try_from(rows).map_err(|_| Fault::BadCall("invalid count"))? };
+    let mut cells = vec![T::ZERO; len];
+    let sum = shade_window::window_grid_shade(&overhang, fin_projection, &grid, vertical_angle, horizontal_angle, &mut cells).map_err(|e| core_fault(&e, &[&["projection", "gap", "left", "right"], &[], &[], &[], &["fin_projection"], &["window_width"], &["window_height"], &["spacing_x"], &["spacing_y"], &["columns"], &["rows"], &["vertical_angle"], &["horizontal_angle"]]))?;
+    let mut out: Vec<f64> = cells.iter().map(|v| v.to_f64()).collect();
+    out.push(sum.to_f64());
+    Ok(out)
 }
 #[cfg(test)]
 #[rustfmt::skip]
@@ -159,7 +204,7 @@ mod tests {
             .filter(|l| l.starts_with("export!("))
             .count();
         assert_eq!(exports, FUNCTION_NAMES.len());
-        assert_eq!(rm_archgeom_wasm_function_count(), 32);
+        assert_eq!(rm_archgeom_wasm_function_count(), 41);
     }
     // Given invalid geometry in each module, both precisions return C codes and core fields.
     #[test]
