@@ -143,7 +143,8 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
     }
     guard(|| {
         // SAFETY: the caller guarantees N readable inputs.
-        let list: [RmMeasured<T>; N] = core::array::from_fn(|i| unsafe { inputs.wrapping_add(i).read() });
+        let list: [RmMeasured<T>; N] =
+            core::array::from_fn(|i| unsafe { inputs.wrapping_add(i).read() });
         let corr = (!correlation.is_null()).then(|| {
             core::array::from_fn(|i| {
                 // SAFETY: the caller guarantees N * N readable numbers, row-major.
@@ -182,13 +183,12 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
             ),
         });
         for (i, (o, g)) in rows.iter().enumerate() {
-            // SAFETY: the caller guarantees K writable outputs and, when not null, K * N gradients.
-            unsafe {
-                out.add(i).write(*o);
-                if !gradient.is_null() {
-                    for (j, v) in g.iter().enumerate() {
-                        gradient.add(i * N + j).write(*v);
-                    }
+            // SAFETY: the caller guarantees K writable outputs.
+            unsafe { out.wrapping_add(i).write(*o) };
+            if !gradient.is_null() {
+                for (j, v) in g.iter().enumerate() {
+                    // SAFETY: the caller guarantees K * N writable gradients when not null.
+                    unsafe { gradient.wrapping_add(i * N + j).write(*v) };
                 }
             }
         }
