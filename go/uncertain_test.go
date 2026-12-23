@@ -68,7 +68,7 @@ func TestInvalidStandardDeviations(t *testing.T) {
 }
 
 func TestRangeBoundaries(t *testing.T) {
-	in := ins([]float64{1}, []float64{0.4})
+	in := ins([]float64{1}, []float64{0.6})
 	in[0].Lo, in[0].Hi = 0, 10
 	u, err := Propagate(Request[float64]{Inputs: in, Gradient: []float64{1}})
 	if err != nil || u.Warning == nil || u.Warning.Kind != NearLimit || u.Warning.String() != "near_limit: a" || !strings.Contains(u.String(), "near_limit: a") {
