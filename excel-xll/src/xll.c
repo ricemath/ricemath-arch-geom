@@ -151,6 +151,45 @@ static XLOPER12 *call_WINDOWS(Core_WINDOWS function, PARAMS_WINDOWS) {
     int32_t code = ok ? function(&plate,b,&grid,d,e,values,count,values+count,NULL) : RM_ARCHGEOM_INVALID_INPUT;
     free(first.data); free(second.data); return vector(code,values,code == 0 ? count+1 : 1);
 }
+typedef int32_t (*Core_TRI)(const double *, size_t, size_t *, size_t, size_t *, size_t, size_t *, rm_archgeom_error_detail *);
+static XLOPER12 *call_TRI(Core_TRI function, PARAMS_TRI) {
+    Slice input = {0}; size_t indices[8190] = {0}; size_t scratch[4096] = {0};
+    size_t count = 0; double values[8192] = {0};
+    int ok = slice(a, &input) && input.length % 2 == 0 && input.length <= 8192;
+    int32_t code = ok ? function(input.data, input.length/2, indices, 2730, scratch, 4096, &count, NULL) : RM_ARCHGEOM_INVALID_INPUT;
+    if (code == 0) {
+        values[0] = (double)count;
+        for (size_t i = 0; i < 3*count; ++i) { values[i+1] = (double)indices[i]; }
+    }
+    free(input.data); return vector(code, values, code == 0 ? 3*count+1 : 1);
+}
+typedef int32_t (*Core_OFFSET)(const double *, size_t, double, double, double *, size_t, size_t *, rm_archgeom_error_detail *);
+static XLOPER12 *call_OFFSET(Core_OFFSET function, PARAMS_OFFSET) {
+    Slice input = {0}; double values[8192] = {0}; size_t count = 0;
+    int ok = slice(a, &input) && input.length % 2 == 0;
+    int32_t code = ok ? function(input.data, input.length/2, b, c, values+1, 4095, &count, NULL) : RM_ARCHGEOM_INVALID_INPUT;
+    values[0] = (double)count; free(input.data);
+    return vector(code, values, code == 0 ? 2*count+1 : 1);
+}
+typedef int32_t (*Core_HALF)(const double *, size_t, const double *, const double *, double *, size_t, size_t *, rm_archgeom_error_detail *);
+static XLOPER12 *call_HALF(Core_HALF function, PARAMS_HALF) {
+    Slice input = {0}; Slice line = {0}; double values[8192] = {0}; size_t count = 0;
+    int ok = slice(a, &input); ok = slice(b, &line) && ok;
+    ok = ok && input.length % 2 == 0 && line.length == 4;
+    int32_t code = ok ? function(input.data, input.length/2, line.data, line.data+2, values+1, 4095, &count, NULL) : RM_ARCHGEOM_INVALID_INPUT;
+    values[0] = (double)count; free(input.data); free(line.data);
+    return vector(code, values, code == 0 ? 2*count+1 : 1);
+}
+typedef int32_t (*Core_CONV)(const double *, size_t, const double *, size_t, double *, size_t, double *, size_t, double *, size_t, size_t *, rm_archgeom_error_detail *);
+static XLOPER12 *call_CONV(Core_CONV function, PARAMS_CONV) {
+    Slice input = {0}; Slice clip = {0}; double values[8192] = {0};
+    double first[8190] = {0}; double second[8190] = {0}; size_t count = 0;
+    int ok = slice(a, &input); ok = slice(b, &clip) && ok;
+    ok = ok && input.length % 2 == 0 && clip.length % 2 == 0;
+    int32_t code = ok ? function(input.data, input.length/2, clip.data, clip.length/2, values+1, 4095, first, 4095, second, 4095, &count, NULL) : RM_ARCHGEOM_INVALID_INPUT;
+    values[0] = (double)count; free(input.data); free(clip.data);
+    return vector(code, values, code == 0 ? 2*count+1 : 1);
+}
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *xll_##name(PARAMS_##shape); \
     XLOPER12 *xll_##name(PARAMS_##shape) { return call_##shape(rm_archgeom_##name, FORWARD_##shape); }
 #include "udf_list.h"

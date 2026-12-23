@@ -1585,4 +1585,136 @@ public final class ArchGeom {
             return new WindowGridShade(java.util.Arrays.copyOf(v, v.length-1), v[v.length-1]);
         }
     }
+    /**
+     * Triangulates a simple ring into zero-based index triples.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @return flat zero-based triangle index triples
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static long[] polygonTriangulate(double[] vertices) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_triangulate", false, vertices);
+            long[] result = new long[values.length];
+            for (int i = 0; i < values.length; i++) { result[i] = (long) values[i]; }
+            return result;
+        }
+    }
+
+    /**
+     * Keeps the part left of the directed line, including its boundary.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @param lineStart two coordinates of the line start
+     * @param lineEnd two coordinates of the line end
+     * @return flat x,y pairs; an empty array for an empty clip
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static double[] polygonClipHalfPlane(double[] vertices, double[] lineStart, double[] lineEnd) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_clip_half_plane", false, vertices, lineStart, lineEnd);
+            return values;
+        }
+    }
+
+    /**
+     * Clips a simple ring by a strictly convex ring of either orientation.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @param clip flat x,y pairs of the convex clip ring
+     * @return flat x,y pairs; an empty array for an empty clip
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static double[] polygonClipConvex(double[] vertices, double[] clip) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_clip_convex", false, vertices, clip);
+            return values;
+        }
+    }
+
+    /**
+     * Offsets a simple ring by a signed distance; positive distance grows it.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @param distance signed offset distance
+     * @param miterLimit positive limit on the mitre ratio
+     * @return flat x,y pairs; an empty array for an empty clip
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static double[] polygonOffset(double[] vertices, double distance, double miterLimit) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_offset", false, vertices, distance, miterLimit);
+            return values;
+        }
+    }
+
+    /**
+     * Triangulates a simple ring into zero-based index triples.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @return flat zero-based triangle index triples
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static long[] polygonTriangulate(float[] vertices) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_triangulate", true, vertices);
+            long[] result = new long[values.length];
+            for (int i = 0; i < values.length; i++) { result[i] = (long) values[i]; }
+            return result;
+        }
+    }
+
+    /**
+     * Keeps the part left of the directed line, including its boundary.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @param lineStart two coordinates of the line start
+     * @param lineEnd two coordinates of the line end
+     * @return flat x,y pairs; an empty array for an empty clip
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static float[] polygonClipHalfPlane(float[] vertices, float[] lineStart, float[] lineEnd) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_clip_half_plane", true, vertices, lineStart, lineEnd);
+            float[] result = new float[values.length];
+            for (int i = 0; i < values.length; i++) { result[i] = (float) values[i]; }
+            return result;
+        }
+    }
+
+    /**
+     * Clips a simple ring by a strictly convex ring of either orientation.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @param clip flat x,y pairs of the convex clip ring
+     * @return flat x,y pairs; an empty array for an empty clip
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static float[] polygonClipConvex(float[] vertices, float[] clip) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_clip_convex", true, vertices, clip);
+            float[] result = new float[values.length];
+            for (int i = 0; i < values.length; i++) { result[i] = (float) values[i]; }
+            return result;
+        }
+    }
+
+    /**
+     * Offsets a simple ring by a signed distance; positive distance grows it.
+     * Coordinates and distance use one length unit. The miter limit is unitless.
+     * @param vertices flat x,y pairs of a finite simple ring
+     * @param distance signed offset distance
+     * @param miterLimit positive limit on the mitre ratio
+     * @return flat x,y pairs; an empty array for an empty clip
+     * @throws ArchGeomException when geometry is invalid, disconnected, vanished or self-intersecting
+     */
+    public static float[] polygonOffset(float[] vertices, float distance, float miterLimit) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] values = Native.polygon(arena, "polygon_offset", true, vertices, distance, miterLimit);
+            float[] result = new float[values.length];
+            for (int i = 0; i < values.length; i++) { result[i] = (float) values[i]; }
+            return result;
+        }
+    }
+
 }

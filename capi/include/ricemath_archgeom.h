@@ -173,6 +173,18 @@ int32_t rm_archgeom_finite_overhang_shade_f32(const rm_archgeom_finite_overhang_
 /* A spiral stair layout in length units and radians. */
 int32_t rm_archgeom_spiral_stair_layout(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_spiral_stair_layout_f32(float total_rise, float max_riser, float turn, float walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Offsets a simple ring by signed distance in coordinate units, with a positive unitless miter limit; output holds twice `output_len` numbers. Count is vertices written, or vertices needed on a buffer error. */
+int32_t rm_archgeom_polygon_offset(const double *vertices, size_t vertices_len, double distance, double miter_limit, double *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_polygon_offset_f32(const float *vertices, size_t vertices_len, float distance, float miter_limit, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+/* Triangulates a simple ring; `output` holds `3 * output_len` indices, `scratch` holds `scratch_len` indices, `count` gets the triangle count. On a buffer error `count` gets the needed length. */
+int32_t rm_archgeom_polygon_triangulate(const double *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_polygon_triangulate_f32(const float *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
+/* Clips a ring to the left of the line from `line_start` to `line_end` (two numbers each); `output` holds `2 * output_len` numbers, `count` gets the vertex count. On a buffer error `count` gets the needed length. */
+int32_t rm_archgeom_polygon_clip_half_plane(const double *vertices, size_t vertices_len, const double *line_start, const double *line_end, double *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_polygon_clip_half_plane_f32(const float *vertices, size_t vertices_len, const float *line_start, const float *line_end, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+/* Clips a ring to a strictly convex ring; each buffer holds twice its length in numbers, `count` gets the vertex count. On a buffer error `count` gets the needed length. */
+int32_t rm_archgeom_polygon_clip_convex(const double *vertices, size_t vertices_len, const double *clip, size_t clip_len, double *output, size_t output_len, double *scratch_a, size_t scratch_a_len, double *scratch_b, size_t scratch_b_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_polygon_clip_convex_f32(const float *vertices, size_t vertices_len, const float *clip, size_t clip_len, float *output, size_t output_len, float *scratch_a, size_t scratch_a_len, float *scratch_b, size_t scratch_b_len, size_t *count, rm_archgeom_error_detail *detail);
 /* Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row. */
 int32_t rm_archgeom_grid_volume(const double *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, float dx, float dy, float datum, float *out, rm_archgeom_error_detail *detail);
