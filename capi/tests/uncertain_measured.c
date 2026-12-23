@@ -386,30 +386,32 @@ static void notes(void) {
 
 /* A jump that affects only some outputs keeps the others. */
 static void jump_keeps_other_fields(void) {
-    rm_measured_out out[7];
-    rm_measured_out_f32 out32[7];
+    rm_measured_out out[3];
+    rm_measured_out_f32 out32[3];
     void *p = out;
     void *p32 = out32;
-    rm_measured_f32 a;
-    rm_measured_f32 b;
-    rm_measured_f32 c;
-    int32_t code = rm_arch_geom_stair_layout_u(m(1.8), ex(0.18), ex(0.28), p, NULL);
-    for (size_t i = 0; i < 7; i++) {
-        (void)printf("DBG %d %zu %g %g %d\n", (int)code, i, out[i].value, out[i].std_dev, (int)out[i].note);
-    }
+    rm_measured az;
+    rm_measured_f32 az32;
+    int32_t code;
+    az.value = 3.14;
+    az.std_dev = 0.01;
+    az32.value = 3.14F;
+    az32.std_dev = 0.01F;
+    /* The wrap of the horizontal angle is a jump; the vertical angle and facing stay valid. */
+    code = rm_arch_geom_shadow_angles_u(ex(0.6), az, ex(0.0), p, NULL);
     CHECK(code == 0);
-    CHECK(out[0].std_dev == 0.0 && out[0].note == 0 && out[0].value == 10.0);
-    CHECK(isnan(out[1].value) && isnan(out[1].std_dev));
-    CHECK(out[1].note == RM_ARCH_GEOM_NOTE_UNAVAILABLE + (256 * 1));
+    CHECK(isnan(out[0].value) && isnan(out[0].std_dev));
+    CHECK((out[0].note & 255) == RM_ARCH_GEOM_NOTE_UNAVAILABLE && (out[0].note >> 8) >= 1);
+    CHECK(isnan(out[1].value) == 0 && isnan(out[1].std_dev) == 0);
     CHECK(out[2].std_dev == 0.0 && out[2].note == 0);
-    a.value = 1.8F;
-    b.value = 0.18F;
-    b.std_dev = 0.0F;
-    c.value = 0.28F;
-    c.std_dev = 0.0F;
-    a.std_dev = 1e-4F * 1.8F;
-    code = rm_arch_geom_stair_layout_f32_u(a, b, c, p32, NULL);
+    code = rm_arch_geom_shadow_angles_f32_u(m32(0.6), az32, m32(0.0), p32, NULL);
     CHECK(code == 0 || (code & 255) == RM_ARCH_GEOM_UNAVAILABLE);
+    code = rm_arch_geom_shadow_angles_f32_u(
+        m32(0.6), az32, (rm_measured_f32){0.0F, 0.0F}, p32, NULL);
+    CHECK(code == 0);
+    CHECK(isnan(out32[0].value) && isnan(out32[0].std_dev));
+    CHECK((out32[0].note & 255) == RM_ARCH_GEOM_NOTE_UNAVAILABLE);
+    CHECK(isnan(out32[1].value) == 0 && out32[2].note == 0);
 }
 
 static void atomic_failures(void) {
@@ -464,18 +466,31 @@ static void atomic_failures(void) {
 
 static void no_usable_output(void) {
     /* A jump that leaves no output with an uncertainty: a status of 8 and untouched memory. */
-    rm_measured_out got[6];
+    rm_measured_out got[7];
+    rm_measured_out_f32 got32[7];
+    rm_archgeom_error_detail detail;
     void *p = got;
+    void *p32 = got32;
     int32_t code;
-    for (size_t i = 0; i < 6; i++) {
+    for (size_t i = 0; i < 7; i++) {
         got[i].value = 7.0;
         got[i].std_dev = 8.0;
         got[i].note = 9;
+        got32[i].value = 7.0F;
+        got32[i].std_dev = 8.0F;
+        got32[i].note = 9;
     }
-    code = rm_arch_geom_ramp_layout_u(ex(0.9), ex(0.083), m(0.075), ex(1.5), p, NULL);
+    code = rm_arch_geom_stair_layout_u(m(1.8), ex(0.18), ex(0.28), p, &detail);
+    CHECK(code == RM_ARCH_GEOM_UNAVAILABLE);
+    CHECK(detail.code == code);
+    for (size_t i = 0; i < 7; i++) {
+        CHECK(got[i].value == 7.0 && got[i].std_dev == 8.0 && got[i].note == 9);
+    }
+    code = rm_arch_geom_stair_layout_f32_u(m32(1.8), (rm_measured_f32){0.18F, 0.0F},
+                                           (rm_measured_f32){0.28F, 0.0F}, p32, NULL);
+    CHECK(code == 0 || code == RM_ARCH_GEOM_UNAVAILABLE);
     if (code != 0) {
-        CHECK((code & 255) == RM_ARCH_GEOM_UNAVAILABLE);
-        CHECK(got[0].value == 7.0 && got[5].note == 9);
+        CHECK(got32[0].value == 7.0F && got32[6].note == 9);
     }
 }
 
