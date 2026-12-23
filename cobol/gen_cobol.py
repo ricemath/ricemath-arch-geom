@@ -354,7 +354,7 @@ def float_calls() -> str:
     for name, params in re.findall(r"^int32_t (rm_archgeom_\w+_f32)\((.*)\);$", text, re.MULTILINE):
         declarations, args = [], []
         for param in params.split(", "):
-            field = re.search(r"(\w+)$", param)[1]
+            field = param.rsplit(" ", 1)[-1].lstrip("*")
             promoted = param == "float " + field
             declarations.append("double " + field if promoted else param)
             args.append("(float)" + field if promoted else field)
