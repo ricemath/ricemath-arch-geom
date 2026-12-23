@@ -1952,8 +1952,6 @@ Report a problem or ask a question on the [issues page](https://github.com/ricem
 
 ## Stair openings, framing and window grids
 
-## Stair, framing and shading calls
-
 | Plain call | Inputs and units | Result |
 |---|---|---|
 | `int32_t rm_archgeom_winder_tread(double angle, double inner_distance, double stair_width, double walkline_distance, rm_archgeom_winder_tread_result *out, rm_archgeom_error_detail *detail);` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. | narrow_width, walkline_width and wide_width are L; area is L². Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |

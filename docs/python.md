@@ -306,14 +306,6 @@ RafterCuts(backing_a=0.25068692312303453, backing_b=0.522710087975713, side_cut_
 WindowGridShade(cells=(1.092604979687581, 1.3274569097538955), total=2.4200618894414765)
 ```
 
-
-
-
-
-
-
-
-
 ## Threads
 
 The C library has no state. Every Python call creates its own output and error
