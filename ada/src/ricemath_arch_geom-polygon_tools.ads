@@ -38,16 +38,14 @@ package Ricemath_Arch_Geom.Polygon_Tools with SPARK_Mode => Off is
    --  Each triangle holds three positions of the input ring, counted from 1.
 
    function Polygon_Clip_Half_Plane
-     (Points : P.Vertices; Line_Start, Line_End : P.Vertex)
-      return Ring_Result;
+     (Points : P.Vertices; Line_Start, Line_End : P.Vertex) return Ring_Result;
    --  Keeps the part left of the directed line (cross >= 0). Along an edge
    --  p + t (q - p), t = d(p) / (d(p) - d(q)); retained vertices and strict
    --  sign changes are emitted in boundary order. Units: caller's length.
    --  Errors: Invalid_Input "vertices" for a bad ring, "line_start" or
    --  "line_end" when not finite or equal; Not_Finite; Disconnected.
 
-   function Polygon_Clip_Convex
-     (Points, Clip : P.Vertices) return Ring_Result;
+   function Polygon_Clip_Convex (Points, Clip : P.Vertices) return Ring_Result;
    --  Repeated half-plane cuts against a strictly convex ring (either
    --  orientation). Errors: as above, Invalid_Input "clip" when the clip
    --  ring is not strictly convex.

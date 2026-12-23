@@ -41,7 +41,6 @@ is
       Sign   : Real;
       Failed : out Boolean) return Boolean;
 
-
    function Bad (V : Real) return Boolean
    is (not F.Is_Finite (V));
 
@@ -72,13 +71,12 @@ is
         or else (Qa = 0.0 and then Between (A, B, D))
         or else (Ra = 0.0 and then Between (C, D, A))
         or else (Sa = 0.0 and then Between (C, D, B))
-        or else
-          ((Pa > 0.0) /= (Qa > 0.0)
-           and then Pa /= 0.0
-           and then Qa /= 0.0
-           and then (Ra > 0.0) /= (Sa > 0.0)
-           and then Ra /= 0.0
-           and then Sa /= 0.0);
+        or else ((Pa > 0.0) /= (Qa > 0.0)
+                 and then Pa /= 0.0
+                 and then Qa /= 0.0
+                 and then (Ra > 0.0) /= (Sa > 0.0)
+                 and then Ra /= 0.0
+                 and then Sa /= 0.0);
    end Intersects;
 
    function Edges_Cross (V : P.Vertices; I : Positive) return Boolean is
@@ -210,8 +208,7 @@ is
    end Cut;
 
    function Polygon_Clip_Half_Plane
-     (Points : P.Vertices; Line_Start, Line_End : P.Vertex)
-      return Ring_Result
+     (Points : P.Vertices; Line_Start, Line_End : P.Vertex) return Ring_Result
    is
       V : constant Validation := Validate (Points, "vertices");
    begin
@@ -250,8 +247,7 @@ is
       return No_Error;
    end Convex_Failure;
 
-   function Polygon_Clip_Convex
-     (Points, Clip : P.Vertices) return Ring_Result
+   function Polygon_Clip_Convex (Points, Clip : P.Vertices) return Ring_Result
    is
       V : constant Validation := Validate (Points, "vertices");
       C : constant Validation := Validate (Clip, "clip");
@@ -310,8 +306,11 @@ is
       R   : constant Vertex := (X => Sign * Dy / Len, Y => -Sign * Dx / Len);
    begin
       Failed :=
-        Bad (Dx) or else Bad (Dy) or else Bad (Len)
-        or else Bad (R.X) or else Bad (R.Y);
+        Bad (Dx)
+        or else Bad (Dy)
+        or else Bad (Len)
+        or else Bad (R.X)
+        or else Bad (R.Y);
       return R;
    end Unit;
 
@@ -320,8 +319,7 @@ is
       return Corner_Result;
 
    function Corner
-     (V : P.Vertices; I : Positive; Sign, D, Limit : Real)
-      return Corner_Result
+     (V : P.Vertices; I : Positive; Sign, D, Limit : Real) return Corner_Result
    is
       N      : constant Positive := V'Length;
       Prev   : constant Positive := (if I = 1 then N else I - 1);
@@ -343,8 +341,10 @@ is
          Result.Has_Second := True;
          Result.First := (X => Pt.X + D * N1.X, Y => Pt.Y + D * N1.Y);
          Result.Second := (X => Pt.X + D * N2.X, Y => Pt.Y + D * N2.Y);
-         if Bad (Result.First.X) or else Bad (Result.First.Y)
-           or else Bad (Result.Second.X) or else Bad (Result.Second.Y)
+         if Bad (Result.First.X)
+           or else Bad (Result.First.Y)
+           or else Bad (Result.Second.X)
+           or else Bad (Result.Second.Y)
          then
             Result.Failure := Not_Finite_Error;
          end if;
@@ -354,7 +354,8 @@ is
          begin
             Result.First :=
               (X => Pt.X + K * (N1.X + N2.X), Y => Pt.Y + K * (N1.Y + N2.Y));
-            if Bad (K) or else Bad (Result.First.X)
+            if Bad (K)
+              or else Bad (Result.First.X)
               or else Bad (Result.First.Y)
             then
                Result.Failure := Not_Finite_Error;
@@ -405,7 +406,8 @@ is
       A     : constant Vertex := V (V'First + I - 1);
       B     : constant Vertex := V (V'First + Next (I, N) - 1);
       Along : constant Real :=
-        (Nxt.First.X - Start.X) * (B.X - A.X)
+        (Nxt.First.X - Start.X)
+        * (B.X - A.X)
         + (Nxt.First.Y - Start.Y) * (B.Y - A.Y);
    begin
       return Along <= 0.0;
@@ -475,8 +477,7 @@ is
             return Ring_Failure (Vanished);
          end if;
       end loop;
-      return
-        Offset_Ring_Check (Points, Buf (1 .. Count), V.Sign, Distance);
+      return Offset_Ring_Check (Points, Buf (1 .. Count), V.Sign, Distance);
    end Polygon_Offset;
 
    --  Triangulation --------------------------------------------------------
@@ -498,8 +499,7 @@ is
          return False;
       end if;
       for Idx of Active loop
-         if Idx /= Ear (1) and then Idx /= Ear (2) and then Idx /= Ear (3)
-         then
+         if Idx /= Ear (1) and then Idx /= Ear (2) and then Idx /= Ear (3) then
             declare
                Q  : constant Vertex := V (V'First + Idx - 1);
                D1 : constant Real := Cross (Pa, Pb, Q);
@@ -526,8 +526,7 @@ is
      (K : Failure_Kind; E : Error) return Triangle_Result
    is (Count => 0, Kind => K, Failure => E, Items => []);
 
-   function Polygon_Triangulate (Points : P.Vertices) return Triangle_Result
-   is
+   function Polygon_Triangulate (Points : P.Vertices) return Triangle_Result is
       V      : constant Validation := Validate (Points, "vertices");
       N      : constant Natural := Points'Length;
       Active : Index_List (1 .. N);
@@ -553,8 +552,7 @@ is
                      Active (if I = Count then 1 else I + 1)];
                   Failed : Boolean;
                begin
-                  if Is_Ear
-                       (Points, Active (1 .. Count), Ear, V.Sign, Failed)
+                  if Is_Ear (Points, Active (1 .. Count), Ear, V.Sign, Failed)
                   then
                      Done := Done + 1;
                      Out_T (Done) := Ear;
