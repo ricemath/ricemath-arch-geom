@@ -331,9 +331,9 @@ pub fn ramp_check<T: Float>(
     })
 }
 
-use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError, Field, field};
-use crate::uncertain::dual::D;
 pub use crate::uncertain::RampLayoutU;
+use crate::uncertain::dual::D;
+use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, UncertainError, field};
 
 /// Full gradient and covariance propagation for [`curved_ramp_slopes`].
 /// # Usage
@@ -351,21 +351,56 @@ pub use crate::uncertain::RampLayoutU;
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
-pub fn curved_ramp_slopes_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<CurvedRampSlopes<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
+pub fn curved_ramp_slopes_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<CurvedRampSlopes<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError>
+{
     let [rise, turn, centre_radius, width] = values;
     let nominal = curved_ramp_slopes(rise, turn, centre_radius, width)?;
-    let mut context = Context::new(values, std_dev, correlation, ["rise", "turn", "centre_radius", "width"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
+    let mut context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["rise", "turn", "centre_radius", "width"],
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+    )?;
     let [rise, turn, centre_radius, width] = D::inputs(values.map(Float::to_f64));
     let clearance = centre_radius.minus(width.over(D::c(2.0)));
-    if clearance.value <= 2.0 * context.sigma(clearance.gradient) { context.warning = context.warning.or(crate::uncertain::warning("width")); }
+    if clearance.value <= 2.0 * context.sigma(clearance.gradient) {
+        context.warning = context.warning.or(crate::uncertain::warning("width"));
+    }
     let rate = (rise).over(turn);
     let result = CurvedRampSlopes {
-        inner: field(context.finish(nominal.inner, ((rate).over((centre_radius).minus((width).over(D::c(2.0))))).gradient)),
+        inner: field(context.finish(
+            nominal.inner,
+            ((rate).over((centre_radius).minus((width).over(D::c(2.0))))).gradient,
+        )),
         centre: field(context.finish(nominal.centre, ((rate).over(centre_radius)).gradient)),
-        outer: field(context.finish(nominal.outer, ((rate).over((centre_radius).plus((width).over(D::c(2.0))))).gradient)),
-        centre_length: field(context.finish(nominal.centre_length, (((centre_radius).times(turn)).hypot(rise)).gradient)),
+        outer: field(context.finish(
+            nominal.outer,
+            ((rate).over((centre_radius).plus((width).over(D::c(2.0))))).gradient,
+        )),
+        centre_length: field(context.finish(
+            nominal.centre_length,
+            (((centre_radius).times(turn)).hypot(rise)).gradient,
+        )),
     };
-    if result.inner.is_err() && result.centre.is_err() && result.outer.is_err() && result.centre_length.is_err() { return Err(UncertainError::Unavailable(crate::uncertain::Unavailable { reason: "no output has a representable uncertainty" })); }
+    if result.inner.is_err()
+        && result.centre.is_err()
+        && result.outer.is_err()
+        && result.centre_length.is_err()
+    {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "no output has a representable uncertainty",
+        }));
+    }
     Ok(result)
 }
 
@@ -385,9 +420,33 @@ pub fn curved_ramp_slopes_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], c
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
-pub fn curved_ramp_slopes_u<T: Float>(rise: Measured<T>, turn: Measured<T>, centre_radius: Measured<T>, width: Measured<T>) -> Result<CurvedRampSlopes<Field<T>>, UncertainError> {
-    let result = curved_ramp_slopes_propagate([rise.value(), turn.value(), centre_radius.value(), width.value()], [rise.std_dev(), turn.std_dev(), centre_radius.std_dev(), width.std_dev()], None)?;
-    Ok(CurvedRampSlopes { inner: result.inner.map(|p| p.output), centre: result.centre.map(|p| p.output), outer: result.outer.map(|p| p.output), centre_length: result.centre_length.map(|p| p.output) })
+pub fn curved_ramp_slopes_u<T: Float>(
+    rise: Measured<T>,
+    turn: Measured<T>,
+    centre_radius: Measured<T>,
+    width: Measured<T>,
+) -> Result<CurvedRampSlopes<Field<T>>, UncertainError> {
+    let result = curved_ramp_slopes_propagate(
+        [
+            rise.value(),
+            turn.value(),
+            centre_radius.value(),
+            width.value(),
+        ],
+        [
+            rise.std_dev(),
+            turn.std_dev(),
+            centre_radius.std_dev(),
+            width.std_dev(),
+        ],
+        None,
+    )?;
+    Ok(CurvedRampSlopes {
+        inner: result.inner.map(|p| p.output),
+        centre: result.centre.map(|p| p.output),
+        outer: result.outer.map(|p| p.output),
+        centre_length: result.centre_length.map(|p| p.output),
+    })
 }
 
 /// Full gradient and covariance propagation for [`resultant_slope`].
@@ -405,15 +464,27 @@ pub fn curved_ramp_slopes_u<T: Float>(rise: Measured<T>, turn: Measured<T>, cent
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`resultant_slope`], [`resultant_slope_u`]. Citation: none cited.
-pub fn resultant_slope_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn resultant_slope_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let [running, cross] = values;
     let nominal = resultant_slope(running, cross)?;
-    let context = Context::new(values, std_dev, correlation, ["running", "cross"], [(f64::NEG_INFINITY, f64::INFINITY); 2])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["running", "cross"],
+        [(f64::NEG_INFINITY, f64::INFINITY); 2],
+    )?;
     let [r, c] = D::inputs(values.map(Float::to_f64));
     let h = r.hypot(c);
     let spread = libm::hypot(context.std[0], context.std[1]);
     if h.value == 0.0 || (spread > 0.0 && h.value <= 2.0 * spread) {
-        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable { reason: "slope of `running` and `cross` depends on direction at the origin" }));
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "slope of `running` and `cross` depends on direction at the origin",
+        }));
     }
     context.finish(nominal, h.gradient)
 }
@@ -432,14 +503,25 @@ pub fn resultant_slope_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corr
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`resultant_slope`], [`resultant_slope_propagate`]. Citation: none cited.
-pub fn resultant_slope_u<T: Float>(running: Measured<T>, cross: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn resultant_slope_u<T: Float>(
+    running: Measured<T>,
+    cross: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     if running.std_dev() == T::ZERO && cross.std_dev() == T::ZERO {
         let value = resultant_slope(running.value(), cross.value())?;
-        return Ok(Uncertain { value, std_dev: T::ZERO, warning: None });
+        return Ok(Uncertain {
+            value,
+            std_dev: T::ZERO,
+            warning: None,
+        });
     }
-    Ok(resultant_slope_propagate([running.value(), cross.value()], [running.std_dev(), cross.std_dev()], None)?.output)
+    Ok(resultant_slope_propagate(
+        [running.value(), cross.value()],
+        [running.std_dev(), cross.std_dev()],
+        None,
+    )?
+    .output)
 }
-
 
 /// Full gradient and covariance propagation for [`ramp_layout`].
 /// # Usage
@@ -457,10 +539,20 @@ pub fn resultant_slope_u<T: Float>(running: Measured<T>, cross: Measured<T>) -> 
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`ramp_layout`], [`ramp_layout_u`]. Citation: none cited.
-pub fn ramp_layout_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<RampLayoutU<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
+pub fn ramp_layout_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<RampLayoutU<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
     let [total_rise, max_slope, max_run_rise, landing] = values;
     let nominal = ramp_layout(total_rise, max_slope, max_run_rise, landing)?;
-    let context = Context::new(values, std_dev, correlation, ["total_rise", "max_slope", "max_run_rise", "landing"], [(0.0, f64::INFINITY); 4])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["total_rise", "max_slope", "max_run_rise", "landing"],
+        [(0.0, f64::INFINITY); 4],
+    )?;
     let [rise, slope, limit, land] = D::inputs(values.map(Float::to_f64));
     let q = rise.over(limit);
     let spread = 2.0 * context.sigma(q.gradient);
@@ -471,8 +563,16 @@ pub fn ramp_layout_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlat
     let run_length = run_rise.over(slope);
     let slope_length = run_length.hypot(run_rise);
     let total_length = n.times(run_length).plus(n.minus(D::c(1.0)).times(land));
-    let gone = crate::uncertain::Unavailable { reason: "run count changes within two standard deviations of total_rise / max_run_rise" };
-    let pick = |value: T, d: D<4>| if seam { Err(gone) } else { field(context.finish(value, d.gradient)) };
+    let gone = crate::uncertain::Unavailable {
+        reason: "run count changes within two standard deviations of total_rise / max_run_rise",
+    };
+    let pick = |value: T, d: D<4>| {
+        if seam {
+            Err(gone)
+        } else {
+            field(context.finish(value, d.gradient))
+        }
+    };
     Ok(RampLayoutU {
         runs: nominal.runs,
         run_rise: pick(nominal.run_rise, run_rise),
@@ -497,7 +597,33 @@ pub fn ramp_layout_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlat
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`ramp_layout`], [`ramp_layout_propagate`]. Citation: none cited.
-pub fn ramp_layout_u<T: Float>(total_rise: Measured<T>, max_slope: Measured<T>, max_run_rise: Measured<T>, landing: Measured<T>) -> Result<RampLayoutU<Field<T>>, UncertainError> {
-    let r = ramp_layout_propagate([total_rise.value(), max_slope.value(), max_run_rise.value(), landing.value()], [total_rise.std_dev(), max_slope.std_dev(), max_run_rise.std_dev(), landing.std_dev()], None)?;
-    Ok(RampLayoutU { runs: r.runs, run_rise: r.run_rise.map(|p| p.output), run_length: r.run_length.map(|p| p.output), slope_length: r.slope_length.map(|p| p.output), total_length: r.total_length.map(|p| p.output), angle: r.angle.map(|p| p.output) })
+pub fn ramp_layout_u<T: Float>(
+    total_rise: Measured<T>,
+    max_slope: Measured<T>,
+    max_run_rise: Measured<T>,
+    landing: Measured<T>,
+) -> Result<RampLayoutU<Field<T>>, UncertainError> {
+    let r = ramp_layout_propagate(
+        [
+            total_rise.value(),
+            max_slope.value(),
+            max_run_rise.value(),
+            landing.value(),
+        ],
+        [
+            total_rise.std_dev(),
+            max_slope.std_dev(),
+            max_run_rise.std_dev(),
+            landing.std_dev(),
+        ],
+        None,
+    )?;
+    Ok(RampLayoutU {
+        runs: r.runs,
+        run_rise: r.run_rise.map(|p| p.output),
+        run_length: r.run_length.map(|p| p.output),
+        slope_length: r.slope_length.map(|p| p.output),
+        total_length: r.total_length.map(|p| p.output),
+        angle: r.angle.map(|p| p.output),
+    })
 }

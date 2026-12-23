@@ -2,12 +2,15 @@
 //! Nominal values use the plain functions; derivatives and covariance use f64, including
 //! for f32 callers. No source text was read; the chain rule and covariance identity suffice.
 
-use core::fmt;
 use crate::{Error, Float};
+use core::fmt;
 
 /// A nominal number and its nonnegative standard deviation, in the same units.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> { value: T, std_dev: T }
+pub struct Measured<T> {
+    value: T,
+    std_dev: T,
+}
 
 impl<T: Float> Measured<T> {
     /// Check a standard deviation; the receiving calculation checks the nominal value.
@@ -43,7 +46,12 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::new`]. Citation: none cited; units are those of the input.
     #[must_use]
-    pub fn exact(value: T) -> Self { Self { value, std_dev: T::ZERO } }
+    pub fn exact(value: T) -> Self {
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
+    }
     /// Read the nominal number.
     /// # Usage
     /// Returns the original value without conversion, in its original units.
@@ -57,7 +65,9 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::std_dev`]. Citation: none cited.
     #[must_use]
-    pub fn value(self) -> T { self.value }
+    pub fn value(self) -> T {
+        self.value
+    }
     /// Read the standard deviation.
     /// # Usage
     /// Zero denotes an exact input; units are those of the nominal value.
@@ -71,7 +81,9 @@ impl<T: Float> Measured<T> {
     /// # See also
     /// [`Self::value`]. Citation: none cited.
     #[must_use]
-    pub fn std_dev(self) -> T { self.std_dev }
+    pub fn std_dev(self) -> T {
+        self.std_dev
+    }
 }
 
 /// A condition that does not prevent returning an uncertain number.
@@ -90,7 +102,9 @@ pub struct Warning {
     pub input: &'static str,
 }
 impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "near_limit: {}", self.input) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "near_limit: {}", self.input)
+    }
 }
 /// A nominal output and its standard deviation, in the units of that output.
 #[must_use]
@@ -106,7 +120,9 @@ pub struct Uncertain<T> {
 impl<T: fmt::Display> fmt::Display for Uncertain<T> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning { write!(f, " (warning: {warning})")?; }
+        if let Some(warning) = self.warning {
+            write!(f, " (warning: {warning})")?;
+        }
         Ok(())
     }
 }
@@ -117,7 +133,9 @@ pub struct Unavailable {
     pub reason: &'static str,
 }
 impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "unavailable: {}", self.reason) }
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unavailable: {}", self.reason)
+    }
 }
 /// One independently available output of a multi-output call.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
@@ -134,24 +152,32 @@ pub struct Propagated<T, const N: usize> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UncertainError {
     /// A standard deviation is negative or nonfinite.
-    BadStdDev { /// The input name, or empty for a standalone constructor.
-        input: &'static str },
+    BadStdDev {
+        /// The input name, or empty for a standalone constructor.
+        input: &'static str,
+    },
     /// The correlation matrix is invalid.
-    BadCorrelation { /// Explains the failed matrix property.
-        reason: &'static str },
+    BadCorrelation {
+        /// Explains the failed matrix property.
+        reason: &'static str,
+    },
     /// No output is available.
     Unavailable(Unavailable),
     /// The nominal plain call failed.
     Plain(Error),
 }
 impl From<Error> for UncertainError {
-    fn from(value: Error) -> Self { Self::Plain(value) }
+    fn from(value: Error) -> Self {
+        Self::Plain(value)
+    }
 }
 impl fmt::Display for UncertainError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
-            Self::BadStdDev { input } => write!(f, "std_dev of input `{input}` is negative, infinite or NaN"),
+            Self::BadStdDev { input } => {
+                write!(f, "std_dev of input `{input}` is negative, infinite or NaN")
+            }
             Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
             Self::Unavailable(value) => value.fmt(f),
             Self::Plain(value) => value.fmt(f),
@@ -161,7 +187,10 @@ impl fmt::Display for UncertainError {
 impl core::error::Error for UncertainError {}
 
 pub(crate) fn warning(input: &'static str) -> Option<Warning> {
-    Some(Warning { kind: WarningKind::NearLimit, input })
+    Some(Warning {
+        kind: WarningKind::NearLimit,
+        input,
+    })
 }
 
 // Cholesky factors allow a stable norm evaluation even for singular correlations.
@@ -173,13 +202,24 @@ pub(crate) struct Context<const N: usize> {
 }
 impl<const N: usize> Context<N> {
     pub(crate) fn new<T: Float>(
-        values: [T; N], std: [T; N], correlation: Option<[[T; N]; N]>,
-        names: [&'static str; N], bounds: [(f64, f64); N],
+        values: [T; N],
+        std: [T; N],
+        correlation: Option<[[T; N]; N]>,
+        names: [&'static str; N],
+        bounds: [(f64, f64); N],
     ) -> Result<Self, UncertainError> {
-        let mut result = Self { std: std.map(Float::to_f64), factor: [[0.0; N]; N], warning: None };
+        let mut result = Self {
+            std: std.map(Float::to_f64),
+            factor: [[0.0; N]; N],
+            warning: None,
+        };
         for (((v, u), name), (lo, hi)) in values.into_iter().zip(std).zip(names).zip(bounds) {
-            if !u.is_finite() || u < T::ZERO { return Err(UncertainError::BadStdDev { input: name }); }
-            if u > T::ZERO && (v.to_f64() - 2.0*u.to_f64() <= lo || v.to_f64() + 2.0*u.to_f64() >= hi) {
+            if !u.is_finite() || u < T::ZERO {
+                return Err(UncertainError::BadStdDev { input: name });
+            }
+            if u > T::ZERO
+                && (v.to_f64() - 2.0 * u.to_f64() <= lo || v.to_f64() + 2.0 * u.to_f64() >= hi)
+            {
                 result.warning = result.warning.or(warning(name));
             }
         }
@@ -190,56 +230,105 @@ impl<const N: usize> Context<N> {
         let tolerance = 64.0 * f64::EPSILON;
         for (i, row) in matrix.iter().enumerate() {
             for (j, entry) in row.iter().copied().enumerate() {
-                if !entry.is_finite() || entry.abs() > 1.0 || matrix.get(j).and_then(|r| r.get(i)).copied() != Some(entry) {
-                    return Err(UncertainError::BadCorrelation { reason: "must be finite, symmetric, with entries in [-1, 1]" });
+                if !entry.is_finite()
+                    || entry.abs() > 1.0
+                    || matrix.get(j).and_then(|r| r.get(i)).copied() != Some(entry)
+                {
+                    return Err(UncertainError::BadCorrelation {
+                        reason: "must be finite, symmetric, with entries in [-1, 1]",
+                    });
                 }
                 if i == j && entry != 1.0 {
-                    return Err(UncertainError::BadCorrelation { reason: "must have diagonal 1" });
+                    return Err(UncertainError::BadCorrelation {
+                        reason: "must have diagonal 1",
+                    });
                 }
-                if j > i { continue; }
+                if j > i {
+                    continue;
+                }
                 let a = result.factor.get(i).copied().unwrap_or([0.0; N]);
                 let b = result.factor.get(j).copied().unwrap_or([0.0; N]);
-                let residual = entry - a.iter().zip(b).take(j).map(|(x,y)| x*y).sum::<f64>();
+                let residual = entry - a.iter().zip(b).take(j).map(|(x, y)| x * y).sum::<f64>();
                 let pivot = b.get(j).copied().unwrap_or(0.0);
                 let value = if i == j {
-                    if residual < -tolerance { return Err(UncertainError::BadCorrelation { reason: "must be positive semidefinite" }); }
+                    if residual < -tolerance {
+                        return Err(UncertainError::BadCorrelation {
+                            reason: "must be positive semidefinite",
+                        });
+                    }
                     libm::sqrt(residual.max(0.0))
                 } else if pivot == 0.0 {
-                    if residual.abs() > tolerance { return Err(UncertainError::BadCorrelation { reason: "must be positive semidefinite" }); }
+                    if residual.abs() > tolerance {
+                        return Err(UncertainError::BadCorrelation {
+                            reason: "must be positive semidefinite",
+                        });
+                    }
                     0.0
-                } else { residual / pivot };
-                if let Some(slot) = result.factor.get_mut(i).and_then(|r| r.get_mut(j)) { *slot = value; }
+                } else {
+                    residual / pivot
+                };
+                if let Some(slot) = result.factor.get_mut(i).and_then(|r| r.get_mut(j)) {
+                    *slot = value;
+                }
             }
         }
         Ok(result)
     }
     pub(crate) fn sigma(&self, gradient: [f64; N]) -> f64 {
         (0..N).fold(0.0, |norm, j| {
-            let component = gradient.iter().zip(self.std).zip(self.factor).map(|((g,u),r)| {
-                if u == 0.0 { 0.0 } else { g * u * r.get(j).copied().unwrap_or(0.0) }
-            }).sum::<f64>();
+            let component = gradient
+                .iter()
+                .zip(self.std)
+                .zip(self.factor)
+                .map(|((g, u), r)| {
+                    if u == 0.0 {
+                        0.0
+                    } else {
+                        g * u * r.get(j).copied().unwrap_or(0.0)
+                    }
+                })
+                .sum::<f64>();
             libm::hypot(norm, component)
         })
     }
-    pub(crate) fn finish<T: Float>(&self, value: T, gradient: [f64; N]) -> Result<Propagated<T,N>, UncertainError> {
+    pub(crate) fn finish<T: Float>(
+        &self,
+        value: T,
+        gradient: [f64; N],
+    ) -> Result<Propagated<T, N>, UncertainError> {
         if gradient.iter().any(|g| !g.is_finite()) {
-            return Err(UncertainError::Unavailable(Unavailable { reason: "input has no finite single derivative" }));
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "input has no finite single derivative",
+            }));
         }
         let std_dev = T::from_f64(self.sigma(gradient));
         let gradient = gradient.map(T::from_f64);
         if !std_dev.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
-            return Err(UncertainError::Unavailable(Unavailable { reason: "propagated uncertainty or gradient overflows" }));
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "propagated uncertainty or gradient overflows",
+            }));
         }
-        Ok(Propagated { output: Uncertain { value, std_dev, warning: self.warning }, gradient })
+        Ok(Propagated {
+            output: Uncertain {
+                value,
+                std_dev,
+                warning: self.warning,
+            },
+            gradient,
+        })
     }
 }
 
 pub(crate) mod dual;
 
-pub(crate) fn field<T: Float, const N: usize>(result: Result<Propagated<T,N>, UncertainError>) -> Result<Propagated<T,N>, Unavailable> {
+pub(crate) fn field<T: Float, const N: usize>(
+    result: Result<Propagated<T, N>, UncertainError>,
+) -> Result<Propagated<T, N>, Unavailable> {
     result.map_err(|error| match error {
         UncertainError::Unavailable(value) => value,
-        _ => Unavailable { reason: "uncertainty cannot be represented" },
+        _ => Unavailable {
+            reason: "uncertainty cannot be represented",
+        },
     })
 }
 

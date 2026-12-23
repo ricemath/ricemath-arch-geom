@@ -2,7 +2,9 @@
 
 use ricemath_arch_geom::ramp::{ramp_layout_u, resultant_slope, resultant_slope_u};
 use ricemath_arch_geom::shade::{overhang_shade_u, shadow_angles_u};
-use ricemath_arch_geom::uncertain::{Measured, Uncertain, UncertainError, Unavailable, WarningKind};
+use ricemath_arch_geom::uncertain::{
+    Measured, Unavailable, Uncertain, UncertainError, WarningKind,
+};
 use ricemath_arch_geom::{overhang_shade, ramp_layout, shadow_angles};
 
 type R = Result<(), UncertainError>;
@@ -25,7 +27,10 @@ fn resultant_slope_bits_gradient_and_origin() -> R {
     assert!((r.std_dev - expect).abs() < 1e-12);
     // Given the origin, exact gives std_dev 0 and uncertain is unavailable.
     assert_eq!(resultant_slope_u(m(0.0, 0.0)?, m(0.0, 0.0)?)?.std_dev, 0.0);
-    assert!(matches!(resultant_slope_u(m(0.0, 0.01)?, m(0.0, 0.0)?), Err(UncertainError::Unavailable(_))));
+    assert!(matches!(
+        resultant_slope_u(m(0.0, 0.01)?, m(0.0, 0.0)?),
+        Err(UncertainError::Unavailable(_))
+    ));
     Ok(())
 }
 
@@ -36,8 +41,18 @@ fn ramp_layout_jump_makes_count_outputs_unavailable() -> R {
     assert_eq!(ok(r.run_rise)?.value.to_bits(), plain.run_rise.to_bits());
     assert_eq!(r.runs, plain.runs);
     // Given total_rise 1.5 / 0.75 = 2 exactly with std_dev 0.01, the count jumps.
-    let j = ramp_layout_u(m(1.5, 0.01)?, m(0.0833, 0.001)?, m(0.75, 0.0)?, m(1.5, 0.0)?)?;
-    assert!(j.run_rise.is_err() && j.total_length.is_err() && j.run_length.is_err() && j.slope_length.is_err());
+    let j = ramp_layout_u(
+        m(1.5, 0.01)?,
+        m(0.0833, 0.001)?,
+        m(0.75, 0.0)?,
+        m(1.5, 0.0)?,
+    )?;
+    assert!(
+        j.run_rise.is_err()
+            && j.total_length.is_err()
+            && j.run_length.is_err()
+            && j.slope_length.is_err()
+    );
     assert!(j.angle.is_ok());
     Ok(())
 }
@@ -46,7 +61,10 @@ fn ramp_layout_jump_makes_count_outputs_unavailable() -> R {
 fn shadow_angles_wrap_is_a_jump_for_horizontal_only() -> R {
     let plain = shadow_angles(0.5_f64, 0.1, 0.0)?;
     let r = shadow_angles_u(m(0.5, 0.01)?, m(0.1, 0.01)?, m(0.0, 0.0)?)?;
-    assert_eq!(ok(r.horizontal)?.value.to_bits(), plain.horizontal.to_bits());
+    assert_eq!(
+        ok(r.horizontal)?.value.to_bits(),
+        plain.horizontal.to_bits()
+    );
     assert_eq!(ok(r.vertical)?.value.to_bits(), plain.vertical.to_bits());
     // Given azimuth - wall_azimuth within 2 std_dev of pi, only horizontal is unavailable.
     let j = shadow_angles_u(m(0.5, 0.01)?, m(3.14, 0.01)?, m(0.0, 0.0)?)?;

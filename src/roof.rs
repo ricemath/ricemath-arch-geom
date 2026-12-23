@@ -292,8 +292,8 @@ pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
     finite(a * a * pitch)
 }
 
-use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError, Field, field};
 use crate::uncertain::dual::D;
+use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, UncertainError, field};
 
 /// Full gradient and covariance propagation for [`roof_surface_area`].
 /// # Usage
@@ -311,12 +311,25 @@ use crate::uncertain::dual::D;
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
-pub fn roof_surface_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn roof_surface_area_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let [plan_area, pitch] = values;
     let nominal = roof_surface_area(plan_area, pitch)?;
-    let context = Context::new(values, std_dev, correlation, ["plan_area", "pitch"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["plan_area", "pitch"],
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+    )?;
     let [plan_area, pitch] = D::inputs(values.map(Float::to_f64));
-    context.finish(nominal, ((plan_area).times((D::c(1.0)).hypot(pitch))).gradient)
+    context.finish(
+        nominal,
+        ((plan_area).times((D::c(1.0)).hypot(pitch))).gradient,
+    )
 }
 
 /// Independent measured inputs for [`roof_surface_area`].
@@ -335,8 +348,15 @@ pub fn roof_surface_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], co
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
-pub fn roof_surface_area_u<T: Float>(plan_area: Measured<T>, pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let result = roof_surface_area_propagate([plan_area.value(), pitch.value()], [plan_area.std_dev(), pitch.std_dev()], None)?;
+pub fn roof_surface_area_u<T: Float>(
+    plan_area: Measured<T>,
+    pitch: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let result = roof_surface_area_propagate(
+        [plan_area.value(), pitch.value()],
+        [plan_area.std_dev(), pitch.std_dev()],
+        None,
+    )?;
     Ok(result.output)
 }
 
@@ -356,12 +376,25 @@ pub fn roof_surface_area_u<T: Float>(plan_area: Measured<T>, pitch: Measured<T>)
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
-pub fn gable_end_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn gable_end_area_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let [span, pitch] = values;
     let nominal = gable_end_area(span, pitch)?;
-    let context = Context::new(values, std_dev, correlation, ["span", "pitch"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["span", "pitch"],
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+    )?;
     let [span, pitch] = D::inputs(values.map(Float::to_f64));
-    context.finish(nominal, ((((span).times(span)).times(pitch)).over(D::c(4.0))).gradient)
+    context.finish(
+        nominal,
+        ((((span).times(span)).times(pitch)).over(D::c(4.0))).gradient,
+    )
 }
 
 /// Independent measured inputs for [`gable_end_area`].
@@ -380,8 +413,15 @@ pub fn gable_end_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corre
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
-pub fn gable_end_area_u<T: Float>(span: Measured<T>, pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let result = gable_end_area_propagate([span.value(), pitch.value()], [span.std_dev(), pitch.std_dev()], None)?;
+pub fn gable_end_area_u<T: Float>(
+    span: Measured<T>,
+    pitch: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let result = gable_end_area_propagate(
+        [span.value(), pitch.value()],
+        [span.std_dev(), pitch.std_dev()],
+        None,
+    )?;
     Ok(result.output)
 }
 
@@ -401,10 +441,24 @@ pub fn gable_end_area_u<T: Float>(span: Measured<T>, pitch: Measured<T>) -> Resu
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
-pub fn hip_valley_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<HipValley<Result<Propagated<T, 3>, crate::uncertain::Unavailable>>, UncertainError> {
+pub fn hip_valley_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<HipValley<Result<Propagated<T, 3>, crate::uncertain::Unavailable>>, UncertainError> {
     let [rise, pitch_a, pitch_b] = values;
     let nominal = hip_valley(rise, pitch_a, pitch_b)?;
-    let context = Context::new(values, std_dev, correlation, ["rise", "pitch_a", "pitch_b"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["rise", "pitch_a", "pitch_b"],
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ],
+    )?;
     let [rise, pitch_a, pitch_b] = D::inputs(values.map(Float::to_f64));
     let ra = (rise).over(pitch_a);
     let rb = (rise).over(pitch_b);
@@ -414,9 +468,21 @@ pub fn hip_valley_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlati
         length: field(context.finish(nominal.length, ((plan).hypot(rise)).gradient)),
         pitch: field(context.finish(nominal.pitch, ((rise).over(plan)).gradient)),
         plan_angle: field(context.finish(nominal.plan_angle, ((pitch_b).atan2(pitch_a)).gradient)),
-        dihedral: field(context.finish(nominal.dihedral, ((((pitch_a).hypot(pitch_b)).hypot((pitch_a).times(pitch_b))).atan()).gradient)),
+        dihedral: field(context.finish(
+            nominal.dihedral,
+            ((((pitch_a).hypot(pitch_b)).hypot((pitch_a).times(pitch_b))).atan()).gradient,
+        )),
     };
-    if result.plan_length.is_err() && result.length.is_err() && result.pitch.is_err() && result.plan_angle.is_err() && result.dihedral.is_err() { return Err(UncertainError::Unavailable(crate::uncertain::Unavailable { reason: "no output has a representable uncertainty" })); }
+    if result.plan_length.is_err()
+        && result.length.is_err()
+        && result.pitch.is_err()
+        && result.plan_angle.is_err()
+        && result.dihedral.is_err()
+    {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "no output has a representable uncertainty",
+        }));
+    }
     Ok(result)
 }
 
@@ -436,9 +502,23 @@ pub fn hip_valley_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlati
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
-pub fn hip_valley_u<T: Float>(rise: Measured<T>, pitch_a: Measured<T>, pitch_b: Measured<T>) -> Result<HipValley<Field<T>>, UncertainError> {
-    let result = hip_valley_propagate([rise.value(), pitch_a.value(), pitch_b.value()], [rise.std_dev(), pitch_a.std_dev(), pitch_b.std_dev()], None)?;
-    Ok(HipValley { plan_length: result.plan_length.map(|p| p.output), length: result.length.map(|p| p.output), pitch: result.pitch.map(|p| p.output), plan_angle: result.plan_angle.map(|p| p.output), dihedral: result.dihedral.map(|p| p.output) })
+pub fn hip_valley_u<T: Float>(
+    rise: Measured<T>,
+    pitch_a: Measured<T>,
+    pitch_b: Measured<T>,
+) -> Result<HipValley<Field<T>>, UncertainError> {
+    let result = hip_valley_propagate(
+        [rise.value(), pitch_a.value(), pitch_b.value()],
+        [rise.std_dev(), pitch_a.std_dev(), pitch_b.std_dev()],
+        None,
+    )?;
+    Ok(HipValley {
+        plan_length: result.plan_length.map(|p| p.output),
+        length: result.length.map(|p| p.output),
+        pitch: result.pitch.map(|p| p.output),
+        plan_angle: result.plan_angle.map(|p| p.output),
+        dihedral: result.dihedral.map(|p| p.output),
+    })
 }
 
 /// Full gradient and covariance propagation for [`hip_valley_at_corner`].
@@ -457,10 +537,25 @@ pub fn hip_valley_u<T: Float>(rise: Measured<T>, pitch_a: Measured<T>, pitch_b: 
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
-pub fn hip_valley_at_corner_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<HipValley<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
+pub fn hip_valley_at_corner_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<HipValley<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
     let [rise, pitch_a, pitch_b, corner] = values;
     let nominal = hip_valley_at_corner(rise, pitch_a, pitch_b, corner)?;
-    let context = Context::new(values, std_dev, correlation, ["rise", "pitch_a", "pitch_b", "corner"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, core::f64::consts::PI)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["rise", "pitch_a", "pitch_b", "corner"],
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, core::f64::consts::PI),
+        ],
+    )?;
     let [rise, pitch_a, pitch_b, corner] = D::inputs(values.map(Float::to_f64));
     let ra = (rise).over(pitch_a);
     let rb = (rise).over(pitch_b);
@@ -468,15 +563,28 @@ pub fn hip_valley_at_corner_propagate<T: Float>(values: [T; 4], std_dev: [T; 4],
     let c = (corner).cos();
     let x = ((rb).plus((ra).times(c))).over(s);
     let plan = (x).hypot(ra);
-    let cross = (((pitch_a).plus((pitch_b).times(c))).hypot((pitch_b).times(s))).hypot(((pitch_a).times(pitch_b)).times(s));
+    let cross = (((pitch_a).plus((pitch_b).times(c))).hypot((pitch_b).times(s)))
+        .hypot(((pitch_a).times(pitch_b)).times(s));
     let result = HipValley {
         plan_length: field(context.finish(nominal.plan_length, (plan).gradient)),
         length: field(context.finish(nominal.length, ((plan).hypot(rise)).gradient)),
         pitch: field(context.finish(nominal.pitch, ((rise).over(plan)).gradient)),
         plan_angle: field(context.finish(nominal.plan_angle, ((ra).atan2(x)).gradient)),
-        dihedral: field(context.finish(nominal.dihedral, ((cross).atan2((D::c(1.0)).minus(((pitch_a).times(pitch_b)).times(c)))).gradient)),
+        dihedral: field(context.finish(
+            nominal.dihedral,
+            ((cross).atan2((D::c(1.0)).minus(((pitch_a).times(pitch_b)).times(c)))).gradient,
+        )),
     };
-    if result.plan_length.is_err() && result.length.is_err() && result.pitch.is_err() && result.plan_angle.is_err() && result.dihedral.is_err() { return Err(UncertainError::Unavailable(crate::uncertain::Unavailable { reason: "no output has a representable uncertainty" })); }
+    if result.plan_length.is_err()
+        && result.length.is_err()
+        && result.pitch.is_err()
+        && result.plan_angle.is_err()
+        && result.dihedral.is_err()
+    {
+        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+            reason: "no output has a representable uncertainty",
+        }));
+    }
     Ok(result)
 }
 
@@ -496,7 +604,32 @@ pub fn hip_valley_at_corner_propagate<T: Float>(values: [T; 4], std_dev: [T; 4],
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
-pub fn hip_valley_at_corner_u<T: Float>(rise: Measured<T>, pitch_a: Measured<T>, pitch_b: Measured<T>, corner: Measured<T>) -> Result<HipValley<Field<T>>, UncertainError> {
-    let result = hip_valley_at_corner_propagate([rise.value(), pitch_a.value(), pitch_b.value(), corner.value()], [rise.std_dev(), pitch_a.std_dev(), pitch_b.std_dev(), corner.std_dev()], None)?;
-    Ok(HipValley { plan_length: result.plan_length.map(|p| p.output), length: result.length.map(|p| p.output), pitch: result.pitch.map(|p| p.output), plan_angle: result.plan_angle.map(|p| p.output), dihedral: result.dihedral.map(|p| p.output) })
+pub fn hip_valley_at_corner_u<T: Float>(
+    rise: Measured<T>,
+    pitch_a: Measured<T>,
+    pitch_b: Measured<T>,
+    corner: Measured<T>,
+) -> Result<HipValley<Field<T>>, UncertainError> {
+    let result = hip_valley_at_corner_propagate(
+        [
+            rise.value(),
+            pitch_a.value(),
+            pitch_b.value(),
+            corner.value(),
+        ],
+        [
+            rise.std_dev(),
+            pitch_a.std_dev(),
+            pitch_b.std_dev(),
+            corner.std_dev(),
+        ],
+        None,
+    )?;
+    Ok(HipValley {
+        plan_length: result.plan_length.map(|p| p.output),
+        length: result.length.map(|p| p.output),
+        pitch: result.pitch.map(|p| p.output),
+        plan_angle: result.plan_angle.map(|p| p.output),
+        dihedral: result.dihedral.map(|p| p.output),
+    })
 }

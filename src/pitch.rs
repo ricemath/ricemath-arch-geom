@@ -249,14 +249,27 @@ use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError}
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
-pub fn pitch_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn pitch_angle_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let [rise, run] = values;
     let nominal = pitch_angle(rise, run)?;
-    let context = Context::new(values, std_dev, correlation, ["rise", "run"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
-    let [rise,run] = values.map(Float::to_f64);
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["rise", "run"],
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+    )?;
+    let [rise, run] = values.map(Float::to_f64);
     let scale = rise.max(run);
-    let norm = (rise/scale)*(rise/scale)+(run/scale)*(run/scale);
-    context.finish(nominal, [run / scale / norm / scale, -rise / scale / norm / scale])
+    let norm = (rise / scale) * (rise / scale) + (run / scale) * (run / scale);
+    context.finish(
+        nominal,
+        [run / scale / norm / scale, -rise / scale / norm / scale],
+    )
 }
 
 /// Independent measured inputs for [`pitch_angle`]; units and nominal ranges are identical.
@@ -275,8 +288,16 @@ pub fn pitch_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlat
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
-pub fn pitch_angle_u<T: Float>(rise: Measured<T>, run: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(pitch_angle_propagate([rise.value(), run.value()], [rise.std_dev(), run.std_dev()], None)?.output)
+pub fn pitch_angle_u<T: Float>(
+    rise: Measured<T>,
+    run: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(pitch_angle_propagate(
+        [rise.value(), run.value()],
+        [rise.std_dev(), run.std_dev()],
+        None,
+    )?
+    .output)
 }
 
 /// Propagate a full covariance matrix for [`pitch_from_angle`]; units and nominal ranges are identical.
@@ -295,12 +316,22 @@ pub fn pitch_angle_u<T: Float>(rise: Measured<T>, run: Measured<T>) -> Result<Un
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
-pub fn pitch_from_angle_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn pitch_from_angle_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [angle] = values;
     let nominal = pitch_from_angle(angle)?;
-    let context = Context::new(values, std_dev, correlation, ["angle"], [(0.0, core::f64::consts::FRAC_PI_2)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["angle"],
+        [(0.0, core::f64::consts::FRAC_PI_2)],
+    )?;
     let [angle] = values.map(Float::to_f64);
-    context.finish(nominal, [1.0 / (libm::cos(angle)*libm::cos(angle))])
+    context.finish(nominal, [1.0 / (libm::cos(angle) * libm::cos(angle))])
 }
 
 /// Independent measured inputs for [`pitch_from_angle`]; units and nominal ranges are identical.
@@ -339,12 +370,22 @@ pub fn pitch_from_angle_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, 
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
-pub fn slope_factor_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
+pub fn slope_factor_propagate<T: Float>(
+    values: [T; 1],
+    std_dev: [T; 1],
+    correlation: Option<[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
     let [pitch] = values;
     let nominal = slope_factor(pitch)?;
-    let context = Context::new(values, std_dev, correlation, ["pitch"], [(0.0, f64::INFINITY)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["pitch"],
+        [(0.0, f64::INFINITY)],
+    )?;
     let [pitch] = values.map(Float::to_f64);
-    context.finish(nominal, [pitch/libm::hypot(1.0,pitch)])
+    context.finish(nominal, [pitch / libm::hypot(1.0, pitch)])
 }
 
 /// Independent measured inputs for [`slope_factor`]; units and nominal ranges are identical.
@@ -383,12 +424,28 @@ pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, Unce
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
-pub fn rafter_length_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
+pub fn rafter_length_propagate<T: Float>(
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
     let [run, pitch] = values;
     let nominal = rafter_length(run, pitch)?;
-    let context = Context::new(values, std_dev, correlation, ["run", "pitch"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
-    let [run,pitch] = values.map(Float::to_f64);
-    context.finish(nominal, [libm::hypot(1.0,pitch), run*(pitch/libm::hypot(1.0,pitch))])
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["run", "pitch"],
+        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+    )?;
+    let [run, pitch] = values.map(Float::to_f64);
+    context.finish(
+        nominal,
+        [
+            libm::hypot(1.0, pitch),
+            run * (pitch / libm::hypot(1.0, pitch)),
+        ],
+    )
 }
 
 /// Independent measured inputs for [`rafter_length`]; units and nominal ranges are identical.
@@ -407,6 +464,14 @@ pub fn rafter_length_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correl
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
-pub fn rafter_length_u<T: Float>(run: Measured<T>, pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(rafter_length_propagate([run.value(), pitch.value()], [run.std_dev(), pitch.std_dev()], None)?.output)
+pub fn rafter_length_u<T: Float>(
+    run: Measured<T>,
+    pitch: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(rafter_length_propagate(
+        [run.value(), pitch.value()],
+        [run.std_dev(), pitch.std_dev()],
+        None,
+    )?
+    .output)
 }

@@ -389,10 +389,11 @@ pub fn finite_overhang_shade<T: Float>(
     ))
 }
 
-use crate::uncertain::dual::D;
 pub use crate::uncertain::ShadowAnglesU;
-use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, field};
-
+use crate::uncertain::dual::D;
+use crate::uncertain::{
+    Context, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, field,
+};
 
 /// Full gradient and covariance propagation for [`shadow_angles`].
 /// # Usage
@@ -410,17 +411,33 @@ use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, Uncertai
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`shadow_angles`], [`shadow_angles_u`]. Citation: none cited.
-pub fn shadow_angles_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<ShadowAnglesU<Result<Propagated<T, 3>, Unavailable>>, UncertainError> {
+pub fn shadow_angles_propagate<T: Float>(
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
+) -> Result<ShadowAnglesU<Result<Propagated<T, 3>, Unavailable>>, UncertainError> {
     let [altitude, azimuth, wall_azimuth] = values;
     let nominal = shadow_angles(altitude, azimuth, wall_azimuth)?;
-    let context = Context::new(values, std_dev, correlation, ["altitude", "azimuth", "wall_azimuth"], [(-core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2), (-core::f64::consts::TAU, core::f64::consts::TAU), (-core::f64::consts::TAU, core::f64::consts::TAU)])?;
+    let context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["altitude", "azimuth", "wall_azimuth"],
+        [
+            (-core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2),
+            (-core::f64::consts::TAU, core::f64::consts::TAU),
+            (-core::f64::consts::TAU, core::f64::consts::TAU),
+        ],
+    )?;
     let [alt, az, wall] = D::inputs(values.map(Float::to_f64));
     let raw = az.minus(wall);
     let sigma_d = context.sigma(raw.gradient);
     let pi = core::f64::consts::PI;
     let wrap = (libm::round((raw.value / pi - 1.0) / 2.0) * 2.0 + 1.0) * pi;
     let horizontal = if sigma_d > 0.0 && (raw.value - wrap).abs() <= 2.0 * sigma_d {
-        Err(Unavailable { reason: "azimuth difference wraps within two standard deviations" })
+        Err(Unavailable {
+            reason: "azimuth difference wraps within two standard deviations",
+        })
     } else {
         field(context.finish(nominal.horizontal, raw.gradient))
     };
@@ -429,14 +446,22 @@ pub fn shadow_angles_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correl
     let spread = libm::hypot(context.sigma(y.gradient), context.sigma(x.gradient));
     let reach = libm::hypot(y.value, x.value);
     let vertical = if reach == 0.0 || (spread > 0.0 && reach <= 2.0 * spread) {
-        Err(Unavailable { reason: "vertical angle has no single slope where altitude and the horizontal cosine are both near 0" })
+        Err(Unavailable {
+            reason: "vertical angle has no single slope where altitude and the horizontal cosine are both near 0",
+        })
     } else {
         field(context.finish(nominal.vertical, y.atan2(x).gradient))
     };
     if horizontal.is_err() && vertical.is_err() {
-        return Err(UncertainError::Unavailable(Unavailable { reason: "no output has a representable uncertainty" }));
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "no output has a representable uncertainty",
+        }));
     }
-    Ok(ShadowAnglesU { horizontal, vertical, facing: nominal.facing })
+    Ok(ShadowAnglesU {
+        horizontal,
+        vertical,
+        facing: nominal.facing,
+    })
 }
 
 /// Independent measured inputs for [`shadow_angles`].
@@ -453,14 +478,43 @@ pub fn shadow_angles_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correl
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`shadow_angles`], [`shadow_angles_propagate`]. Citation: none cited.
-pub fn shadow_angles_u<T: Float>(altitude: Measured<T>, azimuth: Measured<T>, wall_azimuth: Measured<T>) -> Result<ShadowAnglesU<Field<T>>, UncertainError> {
-    if altitude.std_dev() == T::ZERO && azimuth.std_dev() == T::ZERO && wall_azimuth.std_dev() == T::ZERO {
+pub fn shadow_angles_u<T: Float>(
+    altitude: Measured<T>,
+    azimuth: Measured<T>,
+    wall_azimuth: Measured<T>,
+) -> Result<ShadowAnglesU<Field<T>>, UncertainError> {
+    if altitude.std_dev() == T::ZERO
+        && azimuth.std_dev() == T::ZERO
+        && wall_azimuth.std_dev() == T::ZERO
+    {
         let n = shadow_angles(altitude.value(), azimuth.value(), wall_azimuth.value())?;
-        let exact = |value: T| Ok(Uncertain { value, std_dev: T::ZERO, warning: None });
-        return Ok(ShadowAnglesU { horizontal: exact(n.horizontal), vertical: exact(n.vertical), facing: n.facing });
+        let exact = |value: T| {
+            Ok(Uncertain {
+                value,
+                std_dev: T::ZERO,
+                warning: None,
+            })
+        };
+        return Ok(ShadowAnglesU {
+            horizontal: exact(n.horizontal),
+            vertical: exact(n.vertical),
+            facing: n.facing,
+        });
     }
-    let r = shadow_angles_propagate([altitude.value(), azimuth.value(), wall_azimuth.value()], [altitude.std_dev(), azimuth.std_dev(), wall_azimuth.std_dev()], None)?;
-    Ok(ShadowAnglesU { horizontal: r.horizontal.map(|p| p.output), vertical: r.vertical.map(|p| p.output), facing: r.facing })
+    let r = shadow_angles_propagate(
+        [altitude.value(), azimuth.value(), wall_azimuth.value()],
+        [
+            altitude.std_dev(),
+            azimuth.std_dev(),
+            wall_azimuth.std_dev(),
+        ],
+        None,
+    )?;
+    Ok(ShadowAnglesU {
+        horizontal: r.horizontal.map(|p| p.output),
+        vertical: r.vertical.map(|p| p.output),
+        facing: r.facing,
+    })
 }
 
 /// Full gradient and covariance propagation for [`overhang_shade`].
@@ -479,17 +533,38 @@ pub fn shadow_angles_u<T: Float>(altitude: Measured<T>, azimuth: Measured<T>, wa
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`], [`overhang_shade_u`]. Citation: none cited.
-pub fn overhang_shade_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError> {
+pub fn overhang_shade_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
     let [projection, gap, height, vertical_angle] = values;
     let nominal = overhang_shade(projection, gap, height, vertical_angle)?;
-    let mut context = Context::new(values, std_dev, correlation, ["projection", "gap", "height", "vertical_angle"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, core::f64::consts::FRAC_PI_2)])?;
+    let mut context = Context::new(
+        values,
+        std_dev,
+        correlation,
+        ["projection", "gap", "height", "vertical_angle"],
+        [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, core::f64::consts::FRAC_PI_2),
+        ],
+    )?;
     let [p, g, h, va] = D::inputs(values.map(Float::to_f64));
     let v = p.times(va.sin().over(va.cos())).minus(g).over(h);
     let spread = 2.0 * context.sigma(v.gradient);
     let (low, high) = (v.value - spread, v.value + spread);
     let near_edge = spread > 0.0 && ((low <= 0.0 && high >= 0.0) || (low <= 1.0 && high >= 1.0));
-    if near_edge { context.warning = context.warning.or(crate::uncertain::warning("projection")); }
-    let gradient = if (0.0..=1.0).contains(&v.value) || near_edge { v.gradient } else { [0.0; 4] };
+    if near_edge {
+        context.warning = context.warning.or(crate::uncertain::warning("projection"));
+    }
+    let gradient = if (0.0..=1.0).contains(&v.value) || near_edge {
+        v.gradient
+    } else {
+        [0.0; 4]
+    };
     context.finish(nominal, gradient)
 }
 
@@ -507,6 +582,26 @@ pub fn overhang_shade_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corre
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`], [`overhang_shade_propagate`]. Citation: none cited.
-pub fn overhang_shade_u<T: Float>(projection: Measured<T>, gap: Measured<T>, height: Measured<T>, vertical_angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(overhang_shade_propagate([projection.value(), gap.value(), height.value(), vertical_angle.value()], [projection.std_dev(), gap.std_dev(), height.std_dev(), vertical_angle.std_dev()], None)?.output)
+pub fn overhang_shade_u<T: Float>(
+    projection: Measured<T>,
+    gap: Measured<T>,
+    height: Measured<T>,
+    vertical_angle: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(overhang_shade_propagate(
+        [
+            projection.value(),
+            gap.value(),
+            height.value(),
+            vertical_angle.value(),
+        ],
+        [
+            projection.std_dev(),
+            gap.std_dev(),
+            height.std_dev(),
+            vertical_angle.std_dev(),
+        ],
+        None,
+    )?
+    .output)
 }
