@@ -333,6 +333,7 @@ pub fn ramp_check<T: Float>(
 
 use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError, Field, field};
 use crate::uncertain::dual::D;
+pub use crate::uncertain::RampLayoutU;
 
 /// Full gradient and covariance propagation for [`curved_ramp_slopes`].
 /// # Usage
@@ -439,22 +440,6 @@ pub fn resultant_slope_u<T: Float>(running: Measured<T>, cross: Measured<T>) -> 
     Ok(resultant_slope_propagate([running.value(), cross.value()], [running.std_dev(), cross.std_dev()], None)?.output)
 }
 
-/// The layout of [`ramp_layout`] with one uncertain field for each real output.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RampLayoutU<F> {
-    /// The number of equal runs (an integer, never uncertain).
-    pub runs: u32,
-    /// Rise of one run.
-    pub run_rise: F,
-    /// Horizontal length of one run.
-    pub run_length: F,
-    /// Length of one run along the slope.
-    pub slope_length: F,
-    /// Horizontal length of the runs and landings.
-    pub total_length: F,
-    /// Angle of the maximum slope in radians.
-    pub angle: F,
-}
 
 /// Full gradient and covariance propagation for [`ramp_layout`].
 /// # Usage

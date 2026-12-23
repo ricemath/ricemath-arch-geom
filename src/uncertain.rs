@@ -242,3 +242,31 @@ pub(crate) fn field<T: Float, const N: usize>(result: Result<Propagated<T,N>, Un
         _ => Unavailable { reason: "uncertainty cannot be represented" },
     })
 }
+
+/// The shadow angles of [`shadow_angles`] with an uncertain field for each angle.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ShadowAnglesU<F> {
+    /// Azimuth difference in radians, reduced to `(-pi, pi]`.
+    pub horizontal: F,
+    /// Profile angle in radians.
+    pub vertical: F,
+    /// True when the sun is above the horizon and in front of the wall (a flag, never uncertain).
+    pub facing: bool,
+}
+
+/// The layout of [`ramp_layout`] with one uncertain field for each real output.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RampLayoutU<F> {
+    /// The number of equal runs (an integer, never uncertain).
+    pub runs: u32,
+    /// Rise of one run.
+    pub run_rise: F,
+    /// Horizontal length of one run.
+    pub run_length: F,
+    /// Length of one run along the slope.
+    pub slope_length: F,
+    /// Horizontal length of the runs and landings.
+    pub total_length: F,
+    /// Angle of the maximum slope in radians.
+    pub angle: F,
+}

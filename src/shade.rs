@@ -390,18 +390,9 @@ pub fn finite_overhang_shade<T: Float>(
 }
 
 use crate::uncertain::dual::D;
+pub use crate::uncertain::ShadowAnglesU;
 use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, UncertainError, Unavailable, field};
 
-/// The shadow angles of [`shadow_angles`] with an uncertain field for each angle.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct ShadowAnglesU<F> {
-    /// Azimuth difference in radians, reduced to `(-pi, pi]`.
-    pub horizontal: F,
-    /// Profile angle in radians.
-    pub vertical: F,
-    /// True when the sun is above the horizon and in front of the wall (a flag, never uncertain).
-    pub facing: bool,
-}
 
 /// Full gradient and covariance propagation for [`shadow_angles`].
 /// # Usage
