@@ -73,7 +73,7 @@ def test_no_repository_work_text() -> None:
 
 def block_environment() -> dict[str, str]:
     """Return the gate environment: the source package and the library of target/release."""
-    env = dict(os.environ)
+    env = os.environ.copy()
     env["PYTHONPATH"] = str(ROOT / "python")
     library = ROOT / "target" / "release" / "libricemath_arch_geom_capi.so"
     if "RICEMATH_ARCH_GEOM_LIB" not in env and library.is_file():

@@ -53,10 +53,10 @@ def _hip_roof_framing(*, single: bool) -> Callable[..., list[Any]]:
         written = ctypes.c_size_t()
         detail = _native.Detail()
         code = function(
-            float(length),
-            float(width),
-            float(pitch),
-            float(spacing),
+            length,
+            width,
+            pitch,
+            spacing,
             groups,
             _GROUP_LIMIT,
             ctypes.byref(written),
@@ -114,10 +114,10 @@ def _window_grid_shade(*, single: bool) -> Callable[..., Any]:
         detail = _native.Detail()
         code = function(
             ctypes.byref(native_overhang),
-            float(fin_projection),
+            fin_projection,
             ctypes.byref(native_grid),
-            float(vertical_angle),
-            float(horizontal_angle),
+            vertical_angle,
+            horizontal_angle,
             cells,
             length,
             ctypes.byref(total),
