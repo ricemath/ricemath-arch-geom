@@ -17,6 +17,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from mpmath.ctx_mp_python import mpf as MPFloat
+
 import mpmath
 from mpmath import mp, mpf
 
@@ -128,7 +130,7 @@ def public_names() -> list[str]:
     return sorted(names)
 
 
-def one_sided(f: Callable[[mpf], mpf], x: mpf, side: int) -> mpf:
+def one_sided(f: Callable[[MPFloat], MPFloat], x: MPFloat, side: int) -> MPFloat:
     """Estimate a one-sided derivative by a difference quotient at 50 digits."""
     h = mpf(10) ** -20
     return (f(x + side * h) - f(x)) / (side * h) if side > 0 else (f(x) - f(x - h)) / h
@@ -136,10 +138,10 @@ def one_sided(f: Callable[[mpf], mpf], x: mpf, side: int) -> mpf:
 
 def seam(
     description: tuple[str, str],
-    left: Callable[[mpf], mpf],
-    right: Callable[[mpf], mpf],
-    sample: tuple[mpf, mpf | int, str],
-) -> tuple[str, str, mpf, mpf, mpf, mpf, str, str]:
+    left: Callable[[MPFloat], MPFloat],
+    right: Callable[[MPFloat], MPFloat],
+    sample: tuple[MPFloat, MPFloat | int, str],
+) -> tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str]:
     """Compare two branch formulas at a seam, scaled by the result magnitude."""
     name, where = description
     x, scale, kind_note = sample
@@ -151,7 +153,7 @@ def seam(
     return (name, where, step, sl, sr, std, result, kind_note)
 
 
-def seams() -> list[tuple[str, str, mpf, mpf, mpf, mpf, str, str]]:
+def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str]]:
     """Calculate steps and one-sided slopes for the documented seams."""
     pi = mp.pi
     rows = []
@@ -220,7 +222,7 @@ def seams() -> list[tuple[str, str, mpf, mpf, mpf, mpf, str, str]]:
     )
 
     # Segment factor of the arc: series below 1 radian, a - sin(a) from 1 radian.
-    def series(x: mpf) -> mpf:
+    def series(x: MPFloat) -> MPFloat:
         q = x * x
         t = x * q / 6
         s = t
@@ -249,7 +251,7 @@ def seams() -> list[tuple[str, str, mpf, mpf, mpf, mpf, str, str]]:
     return rows
 
 
-def fmt(x: mpf) -> str:
+def fmt(x: MPFloat) -> str:
     """Format a high precision value to six significant digits."""
     return str(mpmath.nstr(x, 6))
 
