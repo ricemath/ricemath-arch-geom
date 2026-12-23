@@ -69,7 +69,11 @@ The Rust methods for all_ok are the `all_ok` fields of the result structs of `st
 - [`overhang_shade`](#overhang_shade)
 - [`pitch_angle`](#pitch_angle)
 - [`pitch_from_angle`](#pitch_from_angle)
+- [`polygon_clip_convex`](#polygon_clip_convex)
+- [`polygon_clip_half_plane`](#polygon_clip_half_plane)
+- [`polygon_offset`](#polygon_offset)
 - [`polygon_props`](#polygon_props)
+- [`polygon_triangulate`](#polygon_triangulate)
 - [`polygon_volume_under_plane`](#polygon_volume_under_plane)
 - [`polygon_with_holes_props`](#polygon_with_holes_props)
 - [`prismoidal_volume`](#prismoidal_volume)
@@ -529,6 +533,83 @@ fprintf('%.12g\n', ricemath.archgeom.pitch_from_angle(0.5));
 0.546302489844
 ```
 
+### `polygon_clip_convex`
+
+**In plain words:** Cuts a flat shape to the inside of a convex shape. Use it to find the part of a floor plan that lies in a room outline.
+
+- **Call:** `ricemath.archgeom.polygon_clip_convex(vertices, clip)`; for an error object use `[result, err] = ricemath.archgeom.polygon_clip_convex(vertices, clip)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | real vector `[x1, y1, x2, y2, ...]`, double or single | coordinate pairs, L | the ring to cut | at least three points, simple ring |
+  | `clip` | real vector `[x1, y1, ...]`, same class | coordinate pairs, L | the convex ring that stays | strictly convex, either direction |
+
+- **Result:** A row vector `[x1, y1, x2, y2, ...]` of the clipped ring, in the class of the inputs. It is empty when nothing remains.
+- **Errors:** A ring is not valid, the clip ring is not strictly convex, a coordinate is not finite, or the cut splits the shape in two pieces. It throws `ricemath:archgeom:invalid_input`; an odd count of numbers throws `ricemath:archgeom:size`. Correct the input that the message names, or catch the error as shown in [Errors](#errors).
+- **Method:** Cuts the ring once for each edge of the clip ring (see the Rust function).
+
+**Example:**
+
+```matlab
+r = ricemath.archgeom.polygon_clip_convex([0, 0, 4, 0, 4, 4, 0, 4], [1, 1, 3, 1, 3, 3, 1, 3]);
+fprintf('%g ', r); fprintf('\n');```
+
+```text
+1 1 3 1 3 3 1 3 ```
+
+### `polygon_clip_half_plane`
+
+**In plain words:** Cuts a flat shape at a straight line and keeps the part on the left of the line. Use it to trim a floor plan at a boundary.
+
+- **Call:** `ricemath.archgeom.polygon_clip_half_plane(vertices, line_start, line_end)`; for an error object use `[result, err] = ricemath.archgeom.polygon_clip_half_plane(vertices, line_start, line_end)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | real vector `[x1, y1, x2, y2, ...]`, double or single | coordinate pairs, L | the ring to cut | at least three points, simple ring |
+  | `line_start` | real vector of two numbers, same class | coordinate pair, L | first point of the line | finite |
+  | `line_end` | real vector of two numbers, same class | coordinate pair, L | second point of the line | finite, not equal to `line_start` |
+
+- **Result:** A row vector `[x1, y1, x2, y2, ...]` of the kept ring, in the class of the inputs. It is empty when nothing remains.
+- **Errors:** A ring is not valid, the line has zero length, a coordinate is not finite, or the cut gives two pieces. It throws `ricemath:archgeom:invalid_input`; a wrong count of numbers throws `ricemath:archgeom:size`. Correct the input that the message names, or catch the error as shown in [Errors](#errors).
+- **Method:** Keeps the points whose cross product with the line direction is not negative, and adds the crossing points.
+
+**Example:**
+
+```matlab
+r = ricemath.archgeom.polygon_clip_half_plane([0, 0, 4, 0, 4, 4, 0, 4], [2, -1], [2, 5]);
+fprintf('%g ', r); fprintf('\n');```
+
+```text
+0 0 2 0 2 4 0 4 ```
+
+### `polygon_offset`
+
+**In plain words:** Moves every edge of a flat shape out or in by a distance. Use it for a margin around a floor plan.
+
+- **Call:** `ricemath.archgeom.polygon_offset(vertices, distance, miter_limit)`; for an error object use `[result, err] = ricemath.archgeom.polygon_offset(vertices, distance, miter_limit)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | real vector `[x1, y1, x2, y2, ...]`, double or single | coordinate pairs, L | the ring to offset | at least three points, simple ring |
+  | `distance` | real scalar, same class | L | positive moves the edges out for a ring in counter-clockwise order, negative moves them in | finite |
+  | `miter_limit` | real scalar, same class | dimensionless | longest corner point as a multiple of the distance; a longer corner is cut | positive |
+
+- **Result:** A row vector `[x1, y1, x2, y2, ...]` of the offset ring, in the class of the inputs.
+- **Errors:** A ring is not valid, a value is not finite, the miter limit is not positive, or an edge vanishes, splits or crosses. It throws `ricemath:archgeom:invalid_input`; a wrong count of numbers throws `ricemath:archgeom:size`. Correct the input that the message names, or catch the error as shown in [Errors](#errors).
+- **Method:** Moves each edge along its normal and joins the moved edges at their crossing points.
+
+**Example:**
+
+```matlab
+r = ricemath.archgeom.polygon_offset([0, 0, 4, 0, 4, 4, 0, 4], 1, 2);
+fprintf('%g ', r); fprintf('\n');```
+
+```text
+-1 -1 5 -1 5 5 -1 5 ```
+
 ### `polygon_props`
 
 **In plain words:** Finds the area, edge length and balance point of a flat shape with straight sides. Use it for a floor outline or a site boundary.
@@ -553,6 +634,32 @@ fprintf('area=%.12g signed_area=%.12g perimeter=%.12g cx=%.12g cy=%.12g\n', r.ar
 
 ```text
 area=12 signed_area=12 perimeter=14 cx=2 cy=1.5
+```
+
+### `polygon_triangulate`
+
+**In plain words:** Splits a flat shape into triangles. Use it to find the parts of an L-shaped or other concave plan.
+
+- **Call:** `ricemath.archgeom.polygon_triangulate(vertices)`; for an error object use `[result, err] = ricemath.archgeom.polygon_triangulate(vertices)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | real vector `[x1, y1, x2, y2, ...]`, double or single | coordinate pairs, L | the ring to split | at least three points, simple ring |
+
+- **Result:** A T-by-3 double matrix. Each row holds the three 1-based vertex numbers of one triangle. A ring of n points gives n-2 rows.
+- **Errors:** A ring is not valid or a coordinate is not finite. It throws `ricemath:archgeom:invalid_input`; an odd count of numbers throws `ricemath:archgeom:size`. Correct the input that the message names, or catch the error as shown in [Errors](#errors).
+- **Method:** Cuts off one ear of the ring at a time (see the Rust function).
+
+**Example:**
+
+```matlab
+t = ricemath.archgeom.polygon_triangulate([0, 0, 4, 0, 4, 4, 0, 4]);
+fprintf('%d %d %d\n', t');```
+
+```text
+4 1 2
+2 3 4
 ```
 
 ### `polygon_volume_under_plane`
@@ -1139,7 +1246,11 @@ truncated prism takes six coordinates and three heights. Slice calls return one 
 | `rm_archgeom_overhang_shade` | `ricemath.archgeom.overhang_shade(...)` | `projection, gap, height, vertical_angle` | numeric value |
 | `rm_archgeom_pitch_angle` | `ricemath.archgeom.pitch_angle(...)` | `rise, run` | numeric value |
 | `rm_archgeom_pitch_from_angle` | `ricemath.archgeom.pitch_from_angle(...)` | `angle` | numeric value |
+| `rm_archgeom_polygon_clip_convex` | `ricemath.archgeom.polygon_clip_convex(...)` | `vertices, clip` | row vector of the ring |
+| `rm_archgeom_polygon_clip_half_plane` | `ricemath.archgeom.polygon_clip_half_plane(...)` | `vertices, line_start, line_end` | row vector of the ring |
+| `rm_archgeom_polygon_offset` | `ricemath.archgeom.polygon_offset(...)` | `vertices, distance, miter_limit` | row vector of the ring |
 | `rm_archgeom_polygon_props` | `ricemath.archgeom.polygon_props(...)` | `vertices` | area, signed_area, perimeter, cx, cy |
+| `rm_archgeom_polygon_triangulate` | `ricemath.archgeom.polygon_triangulate(...)` | `vertices` | triangle index matrix |
 | `rm_archgeom_polygon_volume_under_plane` | `ricemath.archgeom.polygon_volume_under_plane(...)` | `vertices, z0, gx, gy` | numeric value |
 | `rm_archgeom_polygon_with_holes_props` | `ricemath.archgeom.polygon_with_holes_props(...)` | `outer, holes` | area, signed_area, perimeter, cx, cy |
 | `rm_archgeom_prismoidal_volume` | `ricemath.archgeom.prismoidal_volume(...)` | `a1, am, a2, length` | numeric value |
