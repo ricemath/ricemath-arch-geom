@@ -20,7 +20,23 @@ export type SpiralStairLayout = Readonly<{ risers: number; riser: number; treads
 /** Packed coordinates, ring records, or row-major heights, as documented by the ABI. */
 export type NumericArray = readonly number[] | Float32Array | Float64Array;
 /** Identical members for f64 and f32; named results own their copied values. */
+export type WinderTread = Readonly<{ narrow_width: number; walkline_width: number; wide_width: number; area: number }>;
+export type FlightClearance = Readonly<{ vertical: number; normal: number }>;
+export type LandingLayout = Readonly<{ risers: number; flights: number; landings: number; risers_longest: number; risers_shortest: number; riser: number; landing_height: number; total_run: number }>;
+export type RafterCuts = Readonly<{ backing_a: number; backing_b: number; side_cut_a: number; side_cut_b: number }>;
+export type RafterGroup = Readonly<{ kind: number; count: number; length: number }>;
+export type WindowGridShade = Readonly<{ cells: readonly number[]; total: number }>;
 export interface Functions {
+  winderTread(angle: number, inner_distance: number, stair_width: number, walkline_distance: number): WinderTread;
+  flightClearHeight(total_rise: number, total_run: number, opening_start: number, opening_height: number): FlightClearance;
+  winderClearHeight(turn: number, winder_rise: number, opening_angle: number, opening_height: number): number;
+  headroomOpeningStart(total_rise: number, total_run: number, opening_height: number, min_clear: number): number;
+  stairLandings(total_rise: number, max_riser: number, max_flight_rise: number, tread_depth: number, landing_depth: number): LandingLayout;
+  rafterCuts(pitch_a: number, pitch_b: number): RafterCuts;
+  hipRoofFraming(length: number, width: number, pitch: number, spacing: number): readonly RafterGroup[];
+  overhangFinsShade(projection: number, gap: number, left: number, right: number, fin_projection: number, width: number, height: number, vertical_angle: number, horizontal_angle: number): number;
+  windowGridShade(projection: number, gap: number, left: number, right: number, fin_projection: number, window_width: number, window_height: number, spacing_x: number, spacing_y: number, columns: number, rows: number, vertical_angle: number, horizontal_angle: number): WindowGridShade;
+
   call(name: string, args: readonly number[]): number[];
   pitchAngle(rise: number, run: number): number;
   pitchFromAngle(angle: number): number;

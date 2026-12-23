@@ -6,18 +6,24 @@ import { pathToFileURL } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = new URL("../", import.meta.url);
-const stairFiles = ["stair_winder.tsv", "stair_headroom.tsv"];
 const keys = (text) =>
   [...text.matchAll(/^(?!#|function\t)([^\t\n]+)\t[^\t]*\t([^\t]*)/gm)].map(
     (match) => `${match[1]}\t${match[2]}`,
   );
 
-await test("present fixtures replay unchanged and only named stair fixtures are skipped", async () => {
+await test("all supported fixtures replay unchanged", async () => {
   const reader = await import("../excel/tests/lib/fixtures.ts");
   const names = (await readdir(new URL("tests/data/", root))).filter(
-    (name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv") && !stairFiles.includes(name),
+    (name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"),
   );
-  const files = ["tests/fixtures/cases.tsv", ...names.map((name) => `tests/data/${name}`)];
+  const nested = (await readdir(new URL("tests/data/rust/", root))).filter(
+    (name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"),
+  );
+  const files = [
+    "tests/fixtures/cases.tsv",
+    ...names.map((name) => `tests/data/${name}`),
+    ...nested.map((name) => `tests/data/rust/${name}`),
+  ];
   const texts = await Promise.all(files.map((name) => readFile(new URL(name, root), "utf8")));
   assert.deepEqual((await reader.fixtures()).sort(), texts.flatMap(keys).sort());
 });
