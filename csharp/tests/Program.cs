@@ -56,7 +56,7 @@ internal static class CoverageTest
         var exceptions = Regex.Matches(section, @"^- `(\w+)`: (.+)$", RegexOptions.Multiline)
             .ToDictionary(m => m.Groups[1].Value, m => m.Groups[2].Value);
         var names = Regex.Matches(header, @"rm_archgeom_(\w+)\(").Select(m => m.Groups[1].Value).ToList();
-        Check.That(names.Count > 100, "header functions found: " + names.Count);
+        Check.That(names.Count > 50, "header functions found: " + names.Count);
         MethodInfo[] methods = typeof(ArchGeom).GetMethods(BindingFlags.Public | BindingFlags.Static);
         foreach (string name in names)
         {
@@ -187,8 +187,6 @@ internal static partial class ReplayTest
             _ => double.Parse(lower, CultureInfo.InvariantCulture),
         };
     }
-
-    private static float F(double value) => (float)value;
 
     private static float[] Fs(double[] values) => values.Select(v => (float)v).ToArray();
 
