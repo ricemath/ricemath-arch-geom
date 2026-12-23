@@ -362,10 +362,133 @@ static mxArray *rm_buffers(const rm_mex_entry *entry, const mxArray *const *args
     return result;
 }
 
+
+static int rm_is_polygon_tool(const char *name)
+{
+    return strncmp(name, "polygon_clip_", 13) == 0 || strcmp(name, "polygon_offset") == 0 ||
+           strcmp(name, "polygon_triangulate") == 0;
+}
+
+/* Reads a real scalar of the same class as the ring; any other shape is a size error. */
+static const void *rm_tool_scalar(const mxArray *arg, int single, size_t need)
+{
+    const size_t n = rm_vector(arg, single);
+    if (n != need) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
+    }
+    return rm_data(arg, single);
+}
+
+/* One call of a polygon tool; the C call gets buffers from mxMalloc and is retried once with
+ * the needed length. The error struct never leaves a C callback: only C codes are returned. */
+static int32_t rm_tool_run(const char *name, int single, const void *const *in, const size_t *len,
+                           size_t cap, void **buf, size_t *count, rm_archgeom_error_detail *detail)
+{
+    const size_t w = single ? sizeof(float) : sizeof(double);
+    const size_t n = len[0];
+    size_t k = (cap == 0U ? 1U : cap);
+    int32_t code = 0;
+    for (int attempt = 0; attempt < 2; attempt++) {
+        *count = 0U;
+        const size_t ints = 3U * k;
+        void *out = mxMalloc(2U * k * w + 1U);
+        void *a = mxMalloc(2U * k * w + 1U);
+        void *b = mxMalloc(2U * k * w + 1U);
+        size_t *tri = mxMalloc(ints * sizeof(size_t) + 1U);
+        size_t *scratch = mxMalloc(k * sizeof(size_t) + 1U);
+        if (strcmp(name, "polygon_clip_half_plane") == 0) {
+            code = single ? rm_archgeom_polygon_clip_half_plane_f32(in[0], n, in[1], in[2], out, k, count, detail)
+                          : rm_archgeom_polygon_clip_half_plane(in[0], n, in[1], in[2], out, k, count, detail);
+        } else if (strcmp(name, "polygon_clip_convex") == 0) {
+            code = single ? rm_archgeom_polygon_clip_convex_f32(in[0], n, in[1], len[1], out, k, a, k, b, k, count, detail)
+                          : rm_archgeom_polygon_clip_convex(in[0], n, in[1], len[1], out, k, a, k, b, k, count, detail);
+        } else if (strcmp(name, "polygon_offset") == 0) {
+            code = single ? rm_archgeom_polygon_offset_f32(in[0], n, *(const float *)in[1], *(const float *)in[2], out, k, count, detail)
+                          : rm_archgeom_polygon_offset(in[0], n, *(const double *)in[1], *(const double *)in[2], out, k, count, detail);
+        } else {
+            code = single ? rm_archgeom_polygon_triangulate_f32(in[0], n, tri, k, scratch, k, count, detail)
+                          : rm_archgeom_polygon_triangulate(in[0], n, tri, k, scratch, k, count, detail);
+        }
+        if (code == 0 || attempt == 1 || *count <= k || *count > 100000000U) {
+            *buf = (strcmp(name, "polygon_triangulate") == 0) ? (void *)tri : out;
+            return code;
+        }
+        k = *count;
+        mxFree(out); mxFree(a); mxFree(b); mxFree(tri); mxFree(scratch);
+    }
+    return code;
+}
+
+static mxArray *rm_polygon_tool(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
+{
+    const int single = mxIsSingle(args[0]);
+    const void *in[3] = {NULL};
+    size_t len[3] = {0};
+    for (size_t k = 0; k < entry->nargs; k++) {
+        rm_check_arg(args[k]);
+        const int scalar = k >= 1U && (strcmp(entry->name, "polygon_offset") == 0);
+        len[k] = scalar ? 1U : rm_vector(args[k], single);
+        if (scalar) {
+            if (mxGetNumberOfElements(args[k]) != 1U || mxIsSingle(args[k]) != single) {
+                mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
+            }
+            in[k] = mxGetData(args[k]);
+        } else {
+            in[k] = rm_data(args[k], single);
+        }
+    }
+    if (len[0] % 2U != 0U) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
+    }
+    if (strcmp(entry->name, "polygon_clip_half_plane") == 0) {
+        in[1] = rm_tool_scalar(args[1], single, 2U);
+        in[2] = rm_tool_scalar(args[2], single, 2U);
+    } else if (strcmp(entry->name, "polygon_clip_convex") == 0) {
+        if (len[1] % 2U != 0U) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "incorrect argument length");
+        }
+        len[1] /= 2U;
+    }
+    len[0] /= 2U;
+    const int tri = strcmp(entry->name, "polygon_triangulate") == 0;
+    size_t cap = 2U * len[0] + len[1] * 2U + 8U;
+    if (tri) {
+        cap = len[0] + 8U;
+    }
+    void *buf = NULL;
+    size_t count = 0;
+    rm_archgeom_error_detail detail = {0};
+    const int32_t code = rm_tool_run(entry->name, single, in, len, cap, &buf, &count, &detail);
+    if (code != 0) {
+        mxDestroyArray(*err);
+        *err = rm_error(code, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    if (tri) {
+        mxArray *result = mxCreateDoubleMatrix(count, 3, mxREAL);
+        double *data = mxGetData(result);
+        const size_t *idx = buf;
+        for (size_t t = 0; t < count; t++) {
+            for (size_t c = 0; c < 3U; c++) {
+                data[c * count + t] = (double)idx[3U * t + c] + 1.0;
+            }
+        }
+        return result;
+    }
+    mxArray *result = mxCreateNumericMatrix(1, 2U * count, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    if (count != 0U) {
+        memcpy(mxGetData(result), buf, 2U * count * (single ? sizeof(float) : sizeof(double)));
+    }
+    return result;
+}
+
 static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
 {
     if (strcmp(entry->name,"hip_roof_framing") == 0 || strcmp(entry->name,"window_grid_shade") == 0) {
         return rm_buffers(entry,args,err);
+    }
+    if (rm_is_polygon_tool(entry->name)) {
+        return rm_polygon_tool(entry, args, err);
     }
     rm_job job = {0};
     mxArray *outs[RM_MAX_OUT] = {NULL};
