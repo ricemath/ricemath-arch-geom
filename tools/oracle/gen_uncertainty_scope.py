@@ -1,14 +1,21 @@
-"""Writes docs/uncertainty-scope.md: which public functions can take numbers with an uncertainty,
-their input limits, and each seam (formula, clamp, count or regime change) with its step and the
+"""Write docs/uncertainty-scope.md for public functions accepting uncertain numbers.
+
+Describe their input limits, and each seam (formula, clamp, count or regime change) with its step and
 slopes on both sides, calculated with mpmath at 50 digits.
 
 Run from the repository root:  python3 -I tools/oracle/gen_uncertainty_scope.py
 The script reads the names of the public functions from src/ and stops if one is not classified.
 """
 
+from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 import mpmath
 from mpmath import mp
@@ -19,11 +26,13 @@ RULE_FRACTION = mp.mpf("0.01")  # corner when the step is at most 1 % of the typ
 TYPICAL = mp.mpf("0.01")  # typical std_dev: 1 % of the value that the function returns
 
 
-def out(reason):
+def out(reason: str) -> tuple[str, str]:
+    """Classify a function outside the scope, with a reason."""
     return ("out", reason)
 
 
-def ins(limits):
+def ins(limits: str) -> tuple[str, str]:
+    """Classify a function in scope, with its input limits."""
     return ("in", limits)
 
 
@@ -40,7 +49,9 @@ FUNCS = {
     "rafter_length": ins("run > 0, pitch >= 0"),
     "prismoidal_volume": ins("a1, am, a2 >= 0, length > 0"),
     "average_end_area_volume": ins("a1, a2 >= 0, length > 0"),
-    "frustum_volume": ins("a1, a2 >= 0, height > 0; slope in a1, a2 is unbounded at 0 (square root)"),
+    "frustum_volume": ins(
+        "a1, a2 >= 0, height > 0; slope in a1, a2 is unbounded at 0 (square root)"
+    ),
     "cone_frustum_volume": ins("r1, r2 >= 0, height > 0"),
     "spherical_cap_volume": ins("radius > 0, 0 <= height <= 2 radius"),
     "truncated_prism_volume": ins("9 finite numbers; triangle area > 0"),
@@ -53,20 +64,36 @@ FUNCS = {
     "arc_from_radius_angle": ins("radius > 0, 0 < angle < 2 pi"),
     "resultant_slope": ins("running, cross finite"),
     "curved_ramp_slopes": ins("rise, turn, centre_radius, width > 0; width < 2 centre_radius"),
-    "ramp_layout": ins("total_rise, max_slope, max_run_rise > 0, landing >= 0; at most 16 777 216 runs"),
+    "ramp_layout": ins(
+        "total_rise, max_slope, max_run_rise > 0, landing >= 0; at most 16 777 216 runs"
+    ),
     "shadow_angles": ins("altitude in [-pi/2, pi/2]; azimuth, wall_azimuth in [-2 pi, 2 pi]"),
     "overhang_shade": ins("projection, height > 0, gap >= 0, 0 <= vertical_angle < pi/2"),
-    "overhang_projection": ins("gap >= 0, height > 0, 0 < vertical_angle < pi/2, 0 <= fraction <= 1"),
+    "overhang_projection": ins(
+        "gap >= 0, height > 0, 0 < vertical_angle < pi/2, 0 <= fraction <= 1"
+    ),
     "fin_shade": ins("projection, width > 0, gap >= 0, |horizontal_angle| < pi/2"),
-    "finite_overhang_shade": ins("projection, width, height > 0, gap, left, right >= 0, 0 <= vertical_angle < pi/2, |horizontal_angle| < pi/2"),
+    "finite_overhang_shade": ins(
+        "projection, width, height > 0, gap, left, right >= 0, 0 <= vertical_angle < pi/2, |horizontal_angle| < pi/2"
+    ),
     "overhang_fins_shade": ins("as finite_overhang_shade, fin_projection >= 0, width, height > 0"),
     "stair_layout": ins("total_rise, max_riser, tread > 0; at most 16 777 216 risers"),
-    "spiral_stair_layout": ins("total_rise, max_riser, turn, walkline_radius > 0; at least 2 risers"),
-    "flight_clear_height": ins("total_rise, total_run, opening_height > 0, 0 <= opening_start <= total_run"),
+    "spiral_stair_layout": ins(
+        "total_rise, max_riser, turn, walkline_radius > 0; at least 2 risers"
+    ),
+    "flight_clear_height": ins(
+        "total_rise, total_run, opening_height > 0, 0 <= opening_start <= total_run"
+    ),
     "winder_clear_height": ins("turn, winder_rise, opening_height > 0, 0 <= opening_angle <= turn"),
-    "headroom_opening_start": ins("total_rise, total_run, opening_height, min_clear > 0, min_clear <= opening_height"),
-    "stair_landings": ins("total_rise, max_riser, max_flight_rise, tread_depth > 0, landing_depth >= 0"),
-    "winder_tread": ins("0 < angle < pi, inner_distance >= 0, stair_width > 0, 0 <= walkline_distance <= stair_width"),
+    "headroom_opening_start": ins(
+        "total_rise, total_run, opening_height, min_clear > 0, min_clear <= opening_height"
+    ),
+    "stair_landings": ins(
+        "total_rise, max_riser, max_flight_rise, tread_depth > 0, landing_depth >= 0"
+    ),
+    "winder_tread": ins(
+        "0 < angle < pi, inner_distance >= 0, stair_width > 0, 0 <= walkline_distance <= stair_width"
+    ),
     "stair_check": out(FLAG),
     "ramp_check": out(FLAG),
     "all_ok": out(FLAG),
@@ -90,21 +117,31 @@ FUNCS = {
 }
 
 
-def public_names():
+def public_names() -> list[str]:
+    """Read the public function names from the Rust sources."""
     names = set()
     for path in sorted((ROOT / "src").rglob("*.rs")):
-        names.update(re.findall(r"^\s*pub fn ([a-z_0-9]+)", path.read_text(), re.M))
+        names.update(
+            re.findall(r"^\s*pub fn ([a-z_0-9]+)", path.read_text(encoding="utf-8"), re.MULTILINE)
+        )
     return sorted(names)
 
 
-def one_sided(f, x, side):
-    """Derivative of f at x from one side (side +1 or -1), by a short Taylor fit at 50 digits."""
+def one_sided(f: Callable[[mp.mpf], mp.mpf], x: mp.mpf, side: int) -> mp.mpf:
+    """Estimate a one-sided derivative by a difference quotient at 50 digits."""
     h = mp.mpf(10) ** -20
     return (f(x + side * h) - f(x)) / (side * h) if side > 0 else (f(x) - f(x - h)) / h
 
 
-def seam(name, where, left, right, x, scale, kind_note=""):
-    """left and right are the two branch formulas; scale is the size of the result."""
+def seam(
+    description: tuple[str, str],
+    left: Callable[[mp.mpf], mp.mpf],
+    right: Callable[[mp.mpf], mp.mpf],
+    sample: tuple[mp.mpf, mp.mpf | int, str],
+) -> tuple[str, str, mp.mpf, mp.mpf, mp.mpf, mp.mpf, str, str]:
+    """Compare two branch formulas at a seam, scaled by the result magnitude."""
+    name, where = description
+    x, scale, kind_note = sample
     step = abs(right(x) - left(x))
     sl = one_sided(left, x, -1)
     sr = one_sided(right, x, +1)
@@ -113,40 +150,76 @@ def seam(name, where, left, right, x, scale, kind_note=""):
     return (name, where, step, sl, sr, std, result, kind_note)
 
 
-def seams():
+def seams() -> list[tuple[str, str, mp.mpf, mp.mpf, mp.mpf, mp.mpf, str, str]]:
+    """Calculate steps and one-sided slopes for the documented seams."""
     pi = mp.pi
     rows = []
     # Clamp of a shading fraction at 1 (overhang_shade; fin_shade has the same clamp form).
     # v(p) = (p tan(a) - gap) / h, projection p crosses the value where v = 1.
     a, gap, h = mp.mpf("0.6"), mp.mpf("0.1"), mp.mpf("1.5")
     px = (h + gap) / mp.tan(a)
-    rows.append(seam("overhang_shade, fin_shade", "fraction reaches 1 (clamp)",
-                     lambda p: (p * mp.tan(a) - gap) / h, lambda p: mp.mpf(1), px, 1,
-                     "slope wrt projection; the result is 1 on the right"))
+    rows.append(
+        seam(
+            ("overhang_shade, fin_shade", "fraction reaches 1 (clamp)"),
+            lambda p: (p * mp.tan(a) - gap) / h,
+            lambda _p: mp.mpf(1),
+            (px, 1, "slope wrt projection; the result is 1 on the right"),
+        )
+    )
     px0 = gap / mp.tan(a)
-    rows.append(seam("overhang_shade, fin_shade", "fraction reaches 0 (clamp)",
-                     lambda p: mp.mpf(0), lambda p: (p * mp.tan(a) - gap) / h, px0, mp.mpf("0.5"),
-                     "slope wrt projection; the result is 0 on the left"))
+    rows.append(
+        seam(
+            ("overhang_shade, fin_shade", "fraction reaches 0 (clamp)"),
+            lambda _p: mp.mpf(0),
+            lambda p: (p * mp.tan(a) - gap) / h,
+            (px0, mp.mpf("0.5"), "slope wrt projection; the result is 0 on the left"),
+        )
+    )
     # Overhang edge: finite_overhang_shade, overhang_fins_shade, window_grid_shade use min(projection, x).
     c, v = mp.mpf("0.8"), mp.mpf("0.9")
-    rows.append(seam("finite_overhang_shade, overhang_fins_shade", "min(projection, bottom / v) changes branch",
-                     lambda p: (p * v - gap) / h, lambda p: (c * v - gap) / h, c, mp.mpf("0.5"),
-                     "slope wrt projection"))
+    rows.append(
+        seam(
+            (
+                "finite_overhang_shade, overhang_fins_shade",
+                "min(projection, bottom / v) changes branch",
+            ),
+            lambda p: (p * v - gap) / h,
+            lambda _p: (c * v - gap) / h,
+            (c, mp.mpf("0.5"), "slope wrt projection"),
+        )
+    )
     # Wrap of the azimuth difference at +pi: horizontal angle jumps by 2 pi.
-    rows.append(seam("shadow_angles", "azimuth - wall_azimuth passes +pi (wrap), horizontal angle",
-                     lambda d: d, lambda d: d - 2 * pi, pi, mp.mpf("1"), "d = azimuth - wall_azimuth; vertical angle is continuous"))
+    rows.append(
+        seam(
+            ("shadow_angles", "azimuth - wall_azimuth passes +pi (wrap), horizontal angle"),
+            lambda d: d,
+            lambda d: d - 2 * pi,
+            (pi, mp.mpf("1"), "d = azimuth - wall_azimuth; vertical angle is continuous"),
+        )
+    )
     # Counts: ceil(total_rise / max_riser) changes at an integer quotient.
     tr, mr = mp.mpf(3), mp.mpf("0.2")
     k = int(tr / mr)
     for fn, label in (("stair_layout, spiral_stair_layout", "riser"), ("ramp_layout", "run_rise")):
-        rows.append(seam(fn, "ceil(total_rise / limit) passes an integer, " + label + " = total_rise / n",
-                         lambda t: t / k, lambda t: t / (k + 1), tr, mr,
-                         "slopes wrt total_rise; the count n also jumps by 1"))
-    rows.append(seam("stair_landings", "ceil of the riser count or flight count changes",
-                     lambda t: t / k, lambda t: t / (k + 1), tr, mr, "slopes wrt total_rise; counts jump by 1"))
+        rows.append(
+            seam(
+                (fn, "ceil(total_rise / limit) passes an integer, " + label + " = total_rise / n"),
+                lambda t: t / k,
+                lambda t: t / (k + 1),
+                (tr, mr, "slopes wrt total_rise; the count n also jumps by 1"),
+            )
+        )
+    rows.append(
+        seam(
+            ("stair_landings", "ceil of the riser count or flight count changes"),
+            lambda t: t / k,
+            lambda t: t / (k + 1),
+            (tr, mr, "slopes wrt total_rise; counts jump by 1"),
+        )
+    )
 
     # Segment factor of the arc: series below 1 radian, a - sin(a) from 1 radian.
-    def series(x):
+    def series(x: mp.mpf) -> mp.mpf:
         q = x * x
         t = x * q / 6
         s = t
@@ -156,17 +229,32 @@ def seams():
             if abs(t) <= mp.mpf(2) ** -52 * abs(s):
                 break
         return s
-    rows.append(seam("arc_from_radius_angle, arc_from_chord_rise", "segment factor, series below 1 rad, a - sin a from 1 rad",
-                     series, lambda x: x - mp.sin(x), mp.mpf(1), mp.mpf("0.1"),
-                     "step is the stop error of the series in f64 terms; the formula is equal"))
+
+    rows.append(
+        seam(
+            (
+                "arc_from_radius_angle, arc_from_chord_rise",
+                "segment factor, series below 1 rad, a - sin a from 1 rad",
+            ),
+            series,
+            lambda x: x - mp.sin(x),
+            (
+                mp.mpf(1),
+                mp.mpf("0.1"),
+                "step is the stop error of the series in f64 terms; the formula is equal",
+            ),
+        )
+    )
     return rows
 
 
-def fmt(x):
+def fmt(x: mp.mpf) -> str:
+    """Format a high precision value to six significant digits."""
     return mpmath.nstr(x, 6)
 
 
-def main():
+def main() -> None:
+    """Validate coverage and write the scope page."""
     names = public_names()
     missing = [n for n in names if n not in FUNCS]
     extra = [n for n in FUNCS if n not in names]
@@ -204,7 +292,9 @@ def main():
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for name, where, step, sl, sr, std, res, note in seams():
-        lines.append(f"| {name} | {where}; {note} | {fmt(step)} | {fmt(sl)} | {fmt(sr)} | {fmt(std)} | {res} |")
+        lines.append(
+            f"| {name} | {where}; {note} | {fmt(step)} | {fmt(sl)} | {fmt(sr)} | {fmt(std)} | {res} |"
+        )
     lines += [
         "",
         "Functions without a row in the seam table have one formula over their whole input range:",
@@ -216,7 +306,7 @@ def main():
         "edge of the input limits.",
         "",
     ]
-    (ROOT / "docs" / "uncertainty-scope.md").write_text("\n".join(lines))
+    (ROOT / "docs" / "uncertainty-scope.md").write_text("\n".join(lines), encoding="utf-8")
 
 
 main()
