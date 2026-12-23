@@ -96,7 +96,7 @@ static int close_to(double a, double b, double rel) {
  * a result struct of K measured fields has the same layout.
  */
 #define COVER(name, n, k, ...)                                                                    \
-    do {                                                                                          \
+    static void cover_##name(void) {                                                                                          \
         const double v[n] = {__VA_ARGS__};                                                        \
         rm_measured in[n];                                                                        \
         rm_measured_f32 in32[n];                                                                  \
@@ -121,39 +121,70 @@ static int close_to(double a, double b, double rel) {
             CHECK(fabs((double)got32[i_].value - got[i_].value) <=                                \
                   1e-3 * fmax(fabs(got[i_].value), 1.0));                                         \
         }                                                                                         \
-    } while (0)
+    }
+
+COVER(pitch_angle, 2, 1, 1.0, 2.0)
+COVER(pitch_from_angle, 1, 1, 0.5)
+COVER(slope_factor, 1, 1, 0.5)
+COVER(rafter_length, 2, 1, 12.0, 0.75)
+COVER(hip_valley, 3, 5, 3.0, 0.75, 0.5)
+COVER(hip_valley_at_corner, 4, 5, 3.0, 0.75, 0.5, 1.5)
+COVER(roof_surface_area, 2, 1, 100.0, 0.5)
+COVER(gable_end_area, 2, 1, 8.0, 0.5)
+COVER(prismoidal_volume, 4, 1, 10.0, 12.0, 14.0, 5.0)
+COVER(average_end_area_volume, 3, 1, 10.0, 14.0, 5.0)
+COVER(frustum_volume, 3, 1, 10.0, 14.0, 5.0)
+COVER(cone_frustum_volume, 3, 1, 1.0, 2.0, 3.0)
+COVER(spherical_cap_volume, 2, 1, 2.0, 1.0)
+COVER(arc_from_chord_rise, 2, 6, 4.0, 1.0)
+COVER(arc_from_radius_angle, 2, 6, 5.0, 1.2)
+COVER(stair_layout, 3, 7, 2.75, 0.18, 0.28)
+COVER(spiral_stair_layout, 4, 7, 2.75, 0.18, 3.1, 1.0)
+COVER(ramp_layout, 4, 6, 0.9, 0.083, 0.76, 1.5)
+COVER(curved_ramp_slopes, 4, 4, 0.5, 3.1, 3.0, 1.2)
+COVER(resultant_slope, 2, 1, 0.05, 0.02)
+COVER(shadow_angles, 3, 3, 0.6, 0.3, 0.1)
+COVER(overhang_shade, 4, 1, 0.5, 0.1, 1.2, 0.7)
+COVER(overhang_projection, 4, 1, 0.1, 1.2, 0.7, 0.5)
+COVER(fin_shade, 4, 1, 0.3, 0.1, 1.0, 0.4)
+COVER(rafter_cuts, 2, 4, 0.5, 0.75)
+COVER(winder_tread, 4, 4, 0.5, 0.1, 1.0, 0.5)
+COVER(flight_clear_height, 4, 2, 2.7, 4.0, 1.0, 2.0)
+COVER(winder_clear_height, 4, 1, 1.5, 0.5, 0.5, 2.0)
+COVER(headroom_opening_start, 4, 1, 2.7, 4.0, 2.1, 2.0)
+COVER(stair_landings, 5, 5, 3.1, 0.18, 1.5, 0.28, 1.0)
 
 static void cover_every_call(void) {
-    COVER(pitch_angle, 2, 1, 1.0, 2.0);
-    COVER(pitch_from_angle, 1, 1, 0.5);
-    COVER(slope_factor, 1, 1, 0.5);
-    COVER(rafter_length, 2, 1, 12.0, 0.75);
-    COVER(hip_valley, 3, 5, 3.0, 0.75, 0.5);
-    COVER(hip_valley_at_corner, 4, 5, 3.0, 0.75, 0.5, 1.5);
-    COVER(roof_surface_area, 2, 1, 100.0, 0.5);
-    COVER(gable_end_area, 2, 1, 8.0, 0.5);
-    COVER(prismoidal_volume, 4, 1, 10.0, 12.0, 14.0, 5.0);
-    COVER(average_end_area_volume, 3, 1, 10.0, 14.0, 5.0);
-    COVER(frustum_volume, 3, 1, 10.0, 14.0, 5.0);
-    COVER(cone_frustum_volume, 3, 1, 1.0, 2.0, 3.0);
-    COVER(spherical_cap_volume, 2, 1, 2.0, 1.0);
-    COVER(arc_from_chord_rise, 2, 6, 4.0, 1.0);
-    COVER(arc_from_radius_angle, 2, 6, 5.0, 1.2);
-    COVER(stair_layout, 3, 7, 2.75, 0.18, 0.28);
-    COVER(spiral_stair_layout, 4, 7, 2.75, 0.18, 3.1, 1.0);
-    COVER(ramp_layout, 4, 6, 0.9, 0.083, 0.76, 1.5);
-    COVER(curved_ramp_slopes, 4, 4, 0.5, 3.1, 3.0, 1.2);
-    COVER(resultant_slope, 2, 1, 0.05, 0.02);
-    COVER(shadow_angles, 3, 3, 0.6, 0.3, 0.1);
-    COVER(overhang_shade, 4, 1, 0.5, 0.1, 1.2, 0.7);
-    COVER(overhang_projection, 4, 1, 0.1, 1.2, 0.7, 0.5);
-    COVER(fin_shade, 4, 1, 0.3, 0.1, 1.0, 0.4);
-    COVER(rafter_cuts, 2, 4, 0.5, 0.75);
-    COVER(winder_tread, 4, 4, 0.5, 0.1, 1.0, 0.5);
-    COVER(flight_clear_height, 4, 2, 2.7, 4.0, 1.0, 2.0);
-    COVER(winder_clear_height, 4, 1, 1.5, 0.5, 0.5, 2.0);
-    COVER(headroom_opening_start, 4, 1, 2.7, 4.0, 2.1, 2.0);
-    COVER(stair_landings, 5, 5, 3.1, 0.18, 1.5, 0.28, 1.0);
+    cover_pitch_angle();
+    cover_pitch_from_angle();
+    cover_slope_factor();
+    cover_rafter_length();
+    cover_hip_valley();
+    cover_hip_valley_at_corner();
+    cover_roof_surface_area();
+    cover_gable_end_area();
+    cover_prismoidal_volume();
+    cover_average_end_area_volume();
+    cover_frustum_volume();
+    cover_cone_frustum_volume();
+    cover_spherical_cap_volume();
+    cover_arc_from_chord_rise();
+    cover_arc_from_radius_angle();
+    cover_stair_layout();
+    cover_spiral_stair_layout();
+    cover_ramp_layout();
+    cover_curved_ramp_slopes();
+    cover_resultant_slope();
+    cover_shadow_angles();
+    cover_overhang_shade();
+    cover_overhang_projection();
+    cover_fin_shade();
+    cover_rafter_cuts();
+    cover_winder_tread();
+    cover_flight_clear_height();
+    cover_winder_clear_height();
+    cover_headroom_opening_start();
+    cover_stair_landings();
 }
 
 static void cover_overhang_calls(void) {
