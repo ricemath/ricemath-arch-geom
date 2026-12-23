@@ -172,7 +172,7 @@ static int split_record(char *line, char **fields) {
 static void difference(unsigned *count, char **fields) {
     if ((*count)++ < 10) { (void)printf("difference: id %s case %s\n", fields[2], fields[3]); }
 }
-static size_t decimal_values(char *text, double *values) {
+static size_t decimal_values(const char *text, double *values) {
     size_t count = 0;
     while (*text != '\0' && count < 8192) {
         char *end = NULL; values[count++] = strtod(text, &end);
@@ -220,20 +220,30 @@ static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
     free(in.first.val.array.lparray); free(in.second.val.array.lparray);
     if (ok) { ++row->good; } return ok;
 }
+static int polygon_fields(HMODULE module, ReplayRow *row, char *line) {
+    char *f[10] = {line}; size_t at = 1;
+    for (char *c = line; *c != '\0' && at < 10; ++c) {
+        if (*c == '\t') { *c = '\0'; f[at++] = c+1; }
+    }
+    return at == 10 && polygon_row(module, row, f);
+}
+static unsigned polygon_file(HMODULE module, ReplayRow *row, FILE *file) {
+    unsigned failures = 0; char line[8192];
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+        if (!polygon_fields(module, row, line)) { ++failures; }
+    }
+    if (ferror(file) != 0) { ++failures; }
+    return failures;
+}
 static unsigned polygon_replay(HMODULE module) {
     unsigned failures = 0;
     for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
         ReplayRow *row = &replay_rows[i]; if (row->good != 0) { continue; }
         char path[256]; (void)snprintf(path, sizeof path, "tests/data/polygon_tools/%s.tsv", row->name);
         FILE *file = fopen(path, "r"); if (file == NULL) { ++failures; continue; }
-        char line[8192];
-        while (fgets(line, sizeof line, file) != NULL) {
-            if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
-            char *f[10] = {line}; size_t at = 1;
-            for (char *c = line; *c != '\0' && at < 10; ++c) { if (*c == '\t') { *c = '\0'; f[at++] = c+1; } }
-            if (at != 10 || !polygon_row(module, row, f)) { ++failures; }
-        }
-        if (ferror(file) != 0) { ++failures; } (void)fclose(file);
+        failures += polygon_file(module, row, file);
+        (void)fclose(file);
     }
     return failures;
 }
