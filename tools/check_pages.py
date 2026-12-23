@@ -79,6 +79,14 @@ def check_catalog(path: str, text: str, names: set[str]) -> list[str]:
     blocks = sections(text)
     errors = []
     for name in sorted(names):
+        base = re.sub(r"_(?:u|u_f32|propagate)$", "", name)
+        if base != name and base in names:
+            plain = [block for header, block in blocks if header == base]
+            if len(plain) == 1 and f"`{name}`" not in plain[0]:
+                errors.append(f"{path}: {name}: not named in the section of {base}")
+            elif len(plain) != 1:
+                errors.append(f"{path}: {name}: needs exactly one function section")
+            continue
         found = [block for header, block in blocks if header == name]
         if len(found) != 1:
             errors.append(f"{path}: {name}: needs exactly one function section")
