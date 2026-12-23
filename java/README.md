@@ -162,6 +162,9 @@ before the library is called.
 
 ## Functions
 
+Polygon tools: `polygonTriangulate`, `polygonClipHalfPlane`, `polygonClipConvex`,
+and `polygonOffset` (double and float). See [Polygon tools](#polygon-tools).
+
 Every function is a static method of `ArchGeom`. Use one length unit; areas use its square and volumes
 its cube. Angles are in radians. Pitch is rise divided by run. The names below are the Java names in
 lowerCamelCase. Where the text of an input says `plan_area`, the Java input is `planArea`.

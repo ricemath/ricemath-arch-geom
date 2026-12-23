@@ -103,6 +103,19 @@ public final class PolygonToolsTest {
         double[] triangle = {0,0,4,0,0,3};
         Check.that(Arrays.equals(ArchGeom.polygonClipHalfPlane(triangle, new double[] {0,0}, new double[] {4,0}), triangle), "documented half plane");
         Check.that(Arrays.equals(ArchGeom.polygonClipConvex(triangle, triangle), triangle), "documented convex clip");
+        double[] many = new double[128];
+        for (int i = 0; i < 64; i++) {
+            many[2*i] = Math.cos(i * 2 * Math.PI / 64);
+            many[2*i+1] = Math.sin(i * 2 * Math.PI / 64);
+        }
+        double[] bigSquare = {-2,-2,2,-2,2,2,-2,2};
+        Check.that(ArchGeom.polygonClipConvex(bigSquare, many).length == 128, "private buffers grow to fit a many-sided clip");
+        Check.that(ArchGeom.polygonClipConvex(narrow(bigSquare), narrow(many)).length == 128, "float buffers grow");
+        Check.that(ArchGeom.polygonClipHalfPlane(triangle, new double[] {-1,0}, new double[] {-1,1}).length == 0, "empty clip");
+        boolean endpointError = false;
+        try { ArchGeom.polygonClipHalfPlane(triangle, new double[] {0}, new double[] {0,1}); }
+        catch (IllegalArgumentException e) { endpointError = true; }
+        Check.that(endpointError, "short endpoint rejected before native access");
         Check.finish("PolygonToolsTest");
     }
 }

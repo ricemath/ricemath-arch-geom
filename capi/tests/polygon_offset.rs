@@ -101,3 +101,28 @@ macro_rules! replay_offset {
 }
 replay_offset!(offset_reference_f64, f64, rm_archgeom_polygon_offset);
 replay_offset!(offset_reference_f32, f32, rm_archgeom_polygon_offset_f32);
+
+#[test]
+fn offset_failures_preserve_outputs_and_name_the_argument() {
+    let vertices = [0.0, 0.0, 4.0, 0.0, 4.0, 4.0, 0.0, 4.0];
+    let mut output = [99.0; 16];
+    let mut count = 77;
+    let mut detail: c::RmArchgeomErrorDetail = Default::default();
+    // SAFETY: all buffers are aligned, live and separate with the documented lengths.
+    let code = unsafe {
+        c::rm_archgeom_polygon_offset(
+            vertices.as_ptr(),
+            4,
+            -2.0,
+            2.0,
+            output.as_mut_ptr(),
+            8,
+            &raw mut count,
+            &raw mut detail,
+        )
+    };
+    assert_eq!(code, 769);
+    assert_eq!(count, 77);
+    assert_eq!(output, [99.0; 16]);
+    assert_eq!(detail.field[0], 100);
+}
