@@ -58,6 +58,27 @@
 #define PARAMS_PRISM const XLOPER12 *a, const XLOPER12 *b
 #define FORWARD_PRISM a, b
 #define TYPES_PRISM "QQQ$"
+#define PARAMS_WINDER PARAMS_FOUR
+#define FORWARD_WINDER FORWARD_FOUR
+#define TYPES_WINDER "QBBBB$"
+#define PARAMS_CLEAR PARAMS_FOUR
+#define FORWARD_CLEAR FORWARD_FOUR
+#define TYPES_CLEAR "QBBBB$"
+#define PARAMS_CUTS PARAMS_TWO
+#define FORWARD_CUTS FORWARD_TWO
+#define TYPES_CUTS "QBB$"
+#define PARAMS_FRAMING PARAMS_FOUR
+#define FORWARD_FRAMING FORWARD_FOUR
+#define TYPES_FRAMING "QBBBB$"
+#define PARAMS_LANDINGS double a, double b, double c, double d, double e
+#define FORWARD_LANDINGS a, b, c, d, e
+#define TYPES_LANDINGS "QBBBBB$"
+#define PARAMS_FINS const XLOPER12 *a, double b, double c, double d, double e, double f
+#define FORWARD_FINS a, b, c, d, e, f
+#define TYPES_FINS "QQBBBBB$"
+#define PARAMS_WINDOWS const XLOPER12 *a, double b, const XLOPER12 *c, double d, double e
+#define FORWARD_WINDOWS a, b, c, d, e
+#define TYPES_WINDOWS "QQBQBB$"
 #endif
 /* C name, Excel ID, scalar shape, function help with units. */
 UDF(pitch_angle, PITCH_ANGLE, TWO, "The angle of a slope from its rise and run; lengths in one unit, result in radians.")
@@ -93,3 +114,12 @@ UDF(cone_frustum_volume, CONE_FRUSTUM_VOLUME, THREE, "Radii and height L; volume
 UDF(spherical_cap_volume, SPHERICAL_CAP_VOLUME, TWO, "Radius and height L; volume L^3.")
 UDF(grid_volume, GRID_VOLUME, GRID, "Row-major heights L, integer columns, dx,dy,datum L; signed volume L^3.")
 UDF(truncated_prism_volume, TRUNCATED_PRISM_VOLUME, PRISM, "Three x,y pairs and three heights L; signed volume L^3.")
+UDF(winder_tread, WINDER_TREAD, WINDER, "winder tread; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(flight_clear_height, FLIGHT_CLEAR_HEIGHT, CLEAR, "flight clear height; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(winder_clear_height, WINDER_CLEAR_HEIGHT, FOUR, "winder clear height; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(headroom_opening_start, HEADROOM_OPENING_START, FOUR, "headroom opening start; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(stair_landings, STAIR_LANDINGS, LANDINGS, "stair landings; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(rafter_cuts, RAFTER_CUTS, CUTS, "rafter cuts; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(hip_roof_framing, HIP_ROOF_FRAMING, FRAMING, "hip roof framing; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(overhang_fins_shade, OVERHANG_FINS_SHADE, FINS, "overhang fins shade; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+UDF(window_grid_shade, WINDOW_GRID_SHADE, WINDOWS, "window grid shade; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")

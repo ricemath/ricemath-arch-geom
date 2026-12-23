@@ -224,6 +224,45 @@ final class Native {
         return values;
     }
 
+    static MemorySegment grid(Arena arena, ArchGeom.WindowGrid grid, boolean f32) {
+        double[] values = {grid.windowWidth(),grid.windowHeight(),grid.spacingX(),grid.spacingY()};
+        MemorySegment out = arena.allocate(f32 ? 24L : 40L, 8L);
+        for (int i=0; i<4; i++) {
+            if (f32) { out.setAtIndex(ValueLayout.JAVA_FLOAT,i,(float)values[i]); }
+            else { out.setAtIndex(ValueLayout.JAVA_DOUBLE,i,values[i]); }
+        }
+        long offset = f32 ? 16L : 32L;
+        out.set(ValueLayout.JAVA_INT,offset,grid.columns());
+        out.set(ValueLayout.JAVA_INT,offset+4L,grid.rows());
+        return out;
+    }
+
+    static double[] buffer(Arena arena, String name, boolean f32, boolean framing, long count, Object... in) {
+        long size = framing ? (f32 ? 12L : 16L) : (f32 ? 4L : 8L);
+        MemorySegment out = arena.allocate(Math.max(8L,size*count),8L);
+        MemorySegment extra = arena.allocate(8L,8L);
+        MemorySegment detail = arena.allocate(DETAIL_SIZE,8L);
+        Object[] all = Arrays.copyOf(in,in.length+4);
+        all[in.length]=out; all[in.length+1]=count; all[in.length+2]=extra; all[in.length+3]=detail;
+        int code = (Integer)invoke(name,false,all);
+        if (code != 0) { throw exception(code,detail); }
+        int length = Math.toIntExact(framing ? extra.get(ValueLayout.JAVA_LONG,0L) : count);
+        double[] values = new double[framing ? length*3 : length+1];
+        if (framing) {
+            for (int i=0; i<length; i++) {
+                double[] group = new double[3];
+                walk("uud",f32,out.asSlice(i*size,size),group);
+                System.arraycopy(group,0,values,i*3,3);
+            }
+        } else {
+            for (int i=0; i<length; i++) {
+                values[i] = f32 ? out.getAtIndex(ValueLayout.JAVA_FLOAT,i) : out.getAtIndex(ValueLayout.JAVA_DOUBLE,i);
+            }
+            values[length] = f32 ? extra.get(ValueLayout.JAVA_FLOAT,0L) : extra.get(ValueLayout.JAVA_DOUBLE,0L);
+        }
+        return values;
+    }
+
     private static ArchGeomException exception(int code, MemorySegment detail) {
         int kind = (Integer) invoke("rm_archgeom_error_kind", false, code);
         MemorySegment name = (MemorySegment) invoke("rm_archgeom_error_kind_name", true, code);

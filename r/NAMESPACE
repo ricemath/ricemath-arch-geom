@@ -7,3 +7,5 @@ export(archgeom_version, pitch_angle, pitch_from_angle, slope_factor, rafter_len
        polygon_with_holes_props, shadow_angles, overhang_shade, overhang_projection,
        fin_shade, curved_ramp_slopes, resultant_slope, finite_overhang_shade,
        spiral_stair_layout, grid_volume, truncated_prism_volume)
+
+export(winder_tread, flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings, rafter_cuts, hip_roof_framing, overhang_fins_shade, window_grid_shade)

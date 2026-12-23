@@ -55,7 +55,11 @@ function [equal, actual] = replay_record(name, precision, fields)
         result = rmfield(result, 'all_ok');
         assert(all_ok == all(cell2mat(struct2cell(result))), 'all_ok differs');
     end
-    if isstruct(result)
+    if strcmp(name, 'hip_roof_framing') && isstruct(result)
+        result = [result.kind; result.count; result.length];
+    elseif strcmp(name, 'window_grid_shade') && isstruct(result)
+        result = [result.cells, result.total];
+    elseif isstruct(result)
         result = cell2mat(struct2cell(result));
     end
     expected_status = str2double(fields{7});
@@ -63,6 +67,13 @@ function [equal, actual] = replay_record(name, precision, fields)
     if expected_status >= 512 && ...
             (strcmp(name, 'grid_volume') || strcmp(name, 'polygon_with_holes_props'))
         expected_status = expected_status + 256;
+    end
+    if expected_status >= 256 && strcmp(name, 'overhang_fins_shade')
+        positions = [0 0 0 0 1 2 3 4 5];
+        expected_status = mod(expected_status, 256) + 256 * (positions(floor(expected_status / 256)) + 1);
+    elseif expected_status >= 256 && strcmp(name, 'window_grid_shade')
+        positions = [0 0 0 0 1 2 2 2 2 2 2 3 4];
+        expected_status = mod(expected_status, 256) + 256 * (positions(floor(expected_status / 256)) + 1);
     end
     actual = sprintf('expected %d/%s/%s; got %d/%s/%s', ...
                      expected_status, fields{8}, fields{6}, status, field, pack_bits(result));

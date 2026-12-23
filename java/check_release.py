@@ -93,7 +93,7 @@ def main() -> int:
     """Check the real files."""
     failures = self_test()
     cargo = pathlib.Path("Cargo.toml").read_text(encoding="utf-8")
-    version = re.search(r'^version = "([^"]*)"', cargo, re.M)
+    version = re.search(r'^version = "([^"]*)"', cargo, re.MULTILINE)
     problems = failures + (
         pom_problems(pathlib.Path("java/pom.xml").read_text(encoding="utf-8"), version.group(1))
         if version

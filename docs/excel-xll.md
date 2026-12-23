@@ -92,6 +92,128 @@ and 5 unknown error. They are converted to Excel errors rather than returned
 as numbers. Excel's error enum numbers used here are 36 (`#NUM!`) and 15
 (`#VALUE!`).
 
+| `ARCHGEOM.WINDER_TREAD` | winder tread |
+| `ARCHGEOM.FLIGHT_CLEAR_HEIGHT` | flight clear height |
+| `ARCHGEOM.WINDER_CLEAR_HEIGHT` | winder clear height |
+| `ARCHGEOM.HEADROOM_OPENING_START` | headroom opening start |
+| `ARCHGEOM.STAIR_LANDINGS` | stair landings |
+| `ARCHGEOM.RAFTER_CUTS` | rafter cuts |
+| `ARCHGEOM.HIP_ROOF_FRAMING` | hip roof framing |
+| `ARCHGEOM.OVERHANG_FINS_SHADE` | overhang fins shade |
+| `ARCHGEOM.WINDOW_GRID_SHADE` | window grid shade |
+
+The framing result holds at most 1024 groups, as kind, count and length triples.
+The window-grid result holds at most 8191 cell areas followed by their total.
+A request that exceeds either buffer returns `#NUM!`. All other input ranges
+match the [Python function descriptions](python.md); lengths share one unit
+and angles are radians.
+
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `=ARCHGEOM.WINDER_TREAD(angle, inner_distance, stair_width, walkline_distance)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. | narrow_width, walkline_width and wide_width are L; area is L². Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.FLIGHT_CLEAR_HEIGHT(total_rise, total_run, opening_start, opening_height)` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.WINDER_CLEAR_HEIGHT(turn, winder_rise, opening_angle, opening_height)` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. | Vertical clear height in L. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.HEADROOM_OPENING_START(total_rise, total_run, opening_height, min_clear)` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. | Distance from the first riser in L; it can exceed total_run. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.STAIR_LANDINGS(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.RAFTER_CUTS(pitch_a, pitch_b)` | pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.HIP_ROOF_FRAMING(length, width, pitch, spacing)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.OVERHANG_FINS_SHADE(overhang_range, fin_projection, width, height, vertical_angle, horizontal_angle)` | projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. All numbers must be finite. | Shaded fraction in [0, 1], including overlap only once. Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.WINDOW_GRID_SHADE(overhang_range, fin_projection, grid_range, vertical_angle, horizontal_angle)` | projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. All numbers must be finite. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Records spill in field order. Framing spills kind, count and length triples in one row. Grid shading spills all cells followed by total in one row. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### WINDER_TREAD example
+
+```excel
+=ARCHGEOM.WINDER_TREAD(1, 1, 3, 1.5)
+```
+
+```text
+[[1.092604979687581,2.731512449218952,4.370419918750324,8.194537347656857]]
+```
+
+### FLIGHT_CLEAR_HEIGHT example
+
+```excel
+=ARCHGEOM.FLIGHT_CLEAR_HEIGHT(3, 4, 2, 5)
+```
+
+```text
+[[3.5,2.8]]
+```
+
+### WINDER_CLEAR_HEIGHT example
+
+```excel
+=ARCHGEOM.WINDER_CLEAR_HEIGHT(2, 3, 1, 5)
+```
+
+```text
+3.5
+```
+
+### HEADROOM_OPENING_START example
+
+```excel
+=ARCHGEOM.HEADROOM_OPENING_START(3, 4, 5, 2)
+```
+
+```text
+4
+```
+
+### STAIR_LANDINGS example
+
+```excel
+=ARCHGEOM.STAIR_LANDINGS(3, 0.2, 1.6, 0.3, 1)
+```
+
+```text
+[[15,2,1,8,7,0.2,1.6,4.9]]
+```
+
+### RAFTER_CUTS example
+
+```excel
+=ARCHGEOM.RAFTER_CUTS(0.5, 0.75)
+```
+
+```text
+[[0.25068692312303453,0.522710087975713,1.0331130737016903,0.6947382761967031]]
+```
+
+### HIP_ROOF_FRAMING example
+
+```excel
+=ARCHGEOM.HIP_ROOF_FRAMING(10, 6, 0.75, 2)
+```
+
+```text
+[[0,4,3.75,1,4,4.802343178074636,2,8,2.5]]
+```
+
+### OVERHANG_FINS_SHADE example
+
+```excel
+=ARCHGEOM.OVERHANG_FINS_SHADE({1,0,0,0}, 0.5, 2, 3, 0.5, 0.2)
+```
+
+```text
+0.22124281829231593
+```
+
+**Example:**
+
+```excel
+=ARCHGEOM.WINDOW_GRID_SHADE({1,0,0,0}, 0.5, {2,3,0.2,0.2,2,1}, 0.5, 0.2)
+```
+
+```text
+[[1.092604979687581,1.3274569097538955,2.4200618894414765]]
+```
+
 ## Errors
 
 `#NUM!` means invalid numeric input (including a malformed or nonnumeric array,
