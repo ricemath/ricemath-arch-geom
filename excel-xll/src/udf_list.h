@@ -79,6 +79,18 @@
 #define PARAMS_WINDOWS const XLOPER12 *a, double b, const XLOPER12 *c, double d, double e
 #define FORWARD_WINDOWS a, b, c, d, e
 #define TYPES_WINDOWS "QQBQBB$"
+#define PARAMS_TRI PARAMS_POLYGON
+#define FORWARD_TRI FORWARD_POLYGON
+#define TYPES_TRI TYPES_POLYGON
+#define PARAMS_OFFSET const XLOPER12 *a, double b, double c
+#define FORWARD_OFFSET a, b, c
+#define TYPES_OFFSET "QQBB$"
+#define PARAMS_HALF PARAMS_HOLES
+#define FORWARD_HALF FORWARD_HOLES
+#define TYPES_HALF TYPES_HOLES
+#define PARAMS_CONV PARAMS_HOLES
+#define FORWARD_CONV FORWARD_HOLES
+#define TYPES_CONV TYPES_HOLES
 #endif
 /* C name, Excel ID, scalar shape, function help with units. */
 UDF(pitch_angle, PITCH_ANGLE, TWO, "The angle of a slope from its rise and run; lengths in one unit, result in radians.")
@@ -123,3 +135,8 @@ UDF(rafter_cuts, RAFTER_CUTS, CUTS, "rafter cuts; lengths L, angles radians, pit
 UDF(hip_roof_framing, HIP_ROOF_FRAMING, FRAMING, "hip roof framing; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
 UDF(overhang_fins_shade, OVERHANG_FINS_SHADE, FINS, "overhang fins shade; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
 UDF(window_grid_shade, WINDOW_GRID_SHADE, WINDOWS, "window grid shade; lengths L, angles radians, pitches ratios, counts whole; areas L^2.")
+
+UDF(polygon_triangulate, POLYGON_TRIANGULATE, TRI, "Simple ring x,y pairs L; triangle count then zero-based index triples.")
+UDF(polygon_clip_half_plane, POLYGON_CLIP_HALF_PLANE, HALF, "Ring x,y pairs and directed line x0,y0,x1,y1 L; count then clipped pairs L.")
+UDF(polygon_clip_convex, POLYGON_CLIP_CONVEX, CONV, "Simple ring and convex clip x,y pairs L; count then clipped pairs L.")
+UDF(polygon_offset, POLYGON_OFFSET, OFFSET, "Simple ring x,y pairs L, signed distance L, positive miter limit ratio; count then offset pairs L.")

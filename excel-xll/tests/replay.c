@@ -72,6 +72,14 @@ static XLOPER12 *invoke_FRAMING(FARPROC address, const Inputs *in) { typedef XLO
 static XLOPER12 *invoke_LANDINGS(FARPROC address, const Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_LANDINGS); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(a[0], a[1], a[2], a[3], a[4]); }
 static XLOPER12 *invoke_FINS(FARPROC address, const Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_FINS); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(&in->first,a[4],a[5],a[6],a[7],a[8]); }
 static XLOPER12 *invoke_WINDOWS(FARPROC address, const Inputs *in) { typedef XLOPER12 *(*Function)(PARAMS_WINDOWS); Function fn = NULL; memcpy((void *)&fn, (const void *)&address, sizeof fn); const double *a = in->a; return fn(&in->first,a[4],&in->second,a[11],a[12]); }
+#define invoke_TRI invoke_POLYGON
+#define invoke_HALF invoke_HOLES
+#define invoke_CONV invoke_HOLES
+static XLOPER12 *invoke_OFFSET(FARPROC address, const Inputs *in) {
+    typedef XLOPER12 *(*Function)(PARAMS_OFFSET); Function fn = NULL;
+    memcpy((void *)&fn, (const void *)&address, sizeof fn);
+    return fn(&in->first, in->a[0], in->a[1]);
+}
 typedef struct { const char *name; XLOPER12 *(*invoke)(FARPROC, const Inputs *); unsigned good; } ReplayRow;
 #define UDF(name, id, shape, help) {#name, invoke_##shape, 0},
 static ReplayRow replay_rows[] = {
@@ -163,6 +171,63 @@ static int split_record(char *line, char **fields) {
 static void difference(unsigned *count, char **fields) {
     if ((*count)++ < 10) { (void)printf("difference: id %s case %s\n", fields[2], fields[3]); }
 }
+static size_t decimal_values(char *text, double *values) {
+    size_t count = 0;
+    while (*text != '\0' && count < 8192) {
+        char *end = NULL; values[count++] = strtod(text, &end);
+        if (end == text) { return 0; }
+        if (*end != ',') { break; } text = end + 1;
+    }
+    return count;
+}
+static double triangle_area(const XLOPER12 *value, const double *v, size_t length) {
+    double area = 0;
+    if (value->xltype != xltypeMulti) { return -1; }
+    const XLOPER12 *cells = value->val.array.lparray;
+    size_t count = (size_t)cells[0].val.num;
+    for (size_t i = 0; i < count; ++i) {
+        size_t a = (size_t)cells[3*i+1].val.num, b = (size_t)cells[3*i+2].val.num, c = (size_t)cells[3*i+3].val.num;
+        if (a >= length/2 || b >= length/2 || c >= length/2) { return -1; }
+        double cross = (v[2*b]-v[2*a])*(v[2*c+1]-v[2*a+1]) - (v[2*c]-v[2*a])*(v[2*b+1]-v[2*a+1]);
+        area += cross < 0 ? -cross/2 : cross/2;
+    }
+    return area;
+}
+static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
+    char *params = strchr(f[3], ';'); if (params != NULL) { *params++ = '\0'; }
+    double vertices[8192] = {0}; double p[8192] = {0};
+    size_t length = decimal_values(f[3], vertices), plen = params == NULL ? 0 : decimal_values(params, p);
+    Inputs in = {.a = p, .first = operand(vertices, length), .second = operand(p, plen)};
+    char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", row->name);
+    FARPROC address = GetProcAddress(module, proc);
+    const XLOPER12 *value = address == NULL ? NULL : row->invoke(address, &in);
+    size_t index = (size_t)strtoul(f[4], NULL, 10); double got = 0;
+    int ok = value != NULL && (value->xltype == xltypeNum || value->xltype == xltypeMulti);
+    if (ok && strcmp(row->name, "polygon_triangulate") == 0 && index == 1) { got = triangle_area(value, vertices, length); }
+    else if (ok && value->xltype == xltypeNum) { got = value->val.num; }
+    else if (ok && index < (size_t)value->val.array.columns) { got = value->val.array.lparray[index].val.num; }
+    double expected = strtod(f[6], NULL), bound = strtod(f[8], NULL)*2.220446049250313e-16*strtod(f[7], NULL);
+    ok = ok && got-expected <= bound && expected-got <= bound;
+    free(in.first.val.array.lparray); free(in.second.val.array.lparray);
+    if (ok) { ++row->good; } return ok;
+}
+static unsigned polygon_replay(HMODULE module) {
+    unsigned failures = 0;
+    for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
+        ReplayRow *row = &replay_rows[i]; if (row->good != 0) { continue; }
+        char path[256]; (void)snprintf(path, sizeof path, "tests/data/polygon_tools/%s.tsv", row->name);
+        FILE *file = fopen(path, "r"); if (file == NULL) { ++failures; continue; }
+        char line[8192];
+        while (fgets(line, sizeof line, file) != NULL) {
+            if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
+            char *f[10] = {line}; size_t at = 1;
+            for (char *c = line; *c != '\0' && at < 10; ++c) { if (*c == '\t') { *c = '\0'; f[at++] = c+1; } }
+            if (at != 10 || !polygon_row(module, row, f)) { ++failures; }
+        }
+        if (ferror(file) != 0) { ++failures; } (void)fclose(file);
+    }
+    return failures;
+}
 unsigned xll_replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r");
     if (file == NULL) { (void)printf("missing results file: %s\n", path); return 1; }
@@ -178,6 +243,7 @@ unsigned xll_replay(HMODULE module, const char *path) {
     }
     if (ferror(file) != 0 || !ended || total != end_count || wide == 0) { ++differences; }
     (void)fclose(file);
+    differences += polygon_replay(module);
     for (size_t i = 0; i < sizeof replay_rows / sizeof replay_rows[0]; ++i) {
         if (replay_rows[i].good == 0) { ++differences; (void)printf("no valid replay: %s\n", replay_rows[i].name); }
     }
