@@ -698,6 +698,61 @@ mod landings_forms {
         (g <= n && n.is_finite() && g.is_finite()).then_some((n, g))
     }
 
+    /// The other count pairs that a point within two standard deviations gives.
+    fn other_counts(raw: [f64; 5], sd: [f64; 5], pair: (f64, f64)) -> Vec<(f64, f64)> {
+        let moving: Vec<usize> = (0..5)
+            .filter(|&i| sd.get(i).copied().unwrap_or(0.0) > 0.0)
+            .collect();
+        let mut sides: Vec<(f64, f64)> = Vec::new();
+        for c in 0..(1_u32 << moving.len()) {
+            let mut x = raw;
+            for (k, &i) in moving.iter().enumerate() {
+                let step = 2.0 * sd.get(i).copied().unwrap_or(0.0);
+                if let Some(cell) = x.get_mut(i) {
+                    *cell += if (c >> k) & 1 == 1 { step } else { -step };
+                }
+            }
+            if let Some(other) = counts(x)
+                && other != pair
+                && !sides.contains(&other)
+            {
+                sides.push(other);
+            }
+        }
+        sides
+    }
+
+    /// Gradient of one length after the seam rule: the side with the largest standard deviation,
+    /// scaled by `(u + s) / u` at a corner, or `None` at a jump.
+    fn seam_gradient(
+        context: &Context<5>,
+        raw: [f64; 5],
+        k: usize,
+        nominal: D<5>,
+        sides: &[(f64, f64)],
+    ) -> Option<[f64; 5]> {
+        let mut gradient = nominal.gradient;
+        let mut u = context.sigma(gradient);
+        let mut step = 0.0_f64;
+        for &(sn, sg) in sides {
+            let side = lengths(raw, sn, sg).get(k).copied()?;
+            let side_u = context.sigma(side.gradient);
+            step = step.max((side.value - nominal.value).abs());
+            if side_u > u {
+                u = side_u;
+                gradient = side.gradient;
+            }
+        }
+        if sides.is_empty() {
+            return Some(gradient);
+        }
+        if step > 0.01 * u {
+            return None;
+        }
+        let scale = if u > 0.0 { (u + step) / u } else { 1.0 };
+        Some(gradient.map(|x| x * scale))
+    }
+
     fn landings_run<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],
@@ -716,50 +771,19 @@ mod landings_forms {
         let context = Context::new(values, std_dev, correlation, names, [POS; 5])?;
         let raw = values.map(Float::to_f64);
         let sd = std_dev.map(Float::to_f64);
-        let (n, g) = (f64::from(plain.risers), f64::from(plain.flights));
-        let nominal = lengths(raw, n, g);
-        let moving: Vec<usize> = (0..5).filter(|&i| sd[i] > 0.0).collect();
-        // The other count pairs that a point within two standard deviations gives.
-        let mut sides: Vec<(f64, f64)> = Vec::new();
-        for c in 0..(1_u32 << moving.len()) {
-            let mut x = raw;
-            for (k, &i) in moving.iter().enumerate() {
-                x[i] += if (c >> k) & 1 == 1 {
-                    2.0 * sd[i]
-                } else {
-                    -2.0 * sd[i]
-                };
-            }
-            if let Some(pair) = counts(x)
-                && pair != (n, g)
-                && !sides.contains(&pair)
-            {
-                sides.push(pair);
-            }
-        }
-        let near = moving.first().map(|&i| names[i]);
+        let pair = (f64::from(plain.risers), f64::from(plain.flights));
+        let nominal = lengths(raw, pair.0, pair.1);
+        let sides = other_counts(raw, sd, pair);
+        let near = (0..5)
+            .find(|&i| sd.get(i).copied().unwrap_or(0.0) > 0.0)
+            .and_then(|i| names.get(i).copied());
         let make = |k: usize, value: T| -> Result<Propagated<T, 5>, Unavailable> {
-            let mut gradient = nominal[k].gradient;
-            let mut u = context.sigma(gradient);
-            let mut step = 0.0_f64;
-            for &(sn, sg) in &sides {
-                let side = lengths(raw, sn, sg)[k];
-                let side_u = context.sigma(side.gradient);
-                step = step.max((side.value - nominal[k].value).abs());
-                if side_u > u {
-                    u = side_u;
-                    gradient = side.gradient;
-                }
-            }
-            if !sides.is_empty() {
-                if step > 0.01 * u {
-                    return Err(Unavailable { reason: JUMP });
-                }
-                if u > 0.0 {
-                    let scale = (u + step) / u;
-                    gradient = gradient.map(|x| x * scale);
-                }
-            }
+            let unit = nominal
+                .get(k)
+                .copied()
+                .ok_or(Unavailable { reason: JUMP })?;
+            let gradient = seam_gradient(&context, raw, k, unit, &sides)
+                .ok_or(Unavailable { reason: JUMP })?;
             field(
                 Plan {
                     nominal: value,
