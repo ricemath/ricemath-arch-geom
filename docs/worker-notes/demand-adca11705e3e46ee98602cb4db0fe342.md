@@ -17,3 +17,4 @@ The sandbox-compatible final gate run is underway with only its cache redirected
 The cache-adjusted gate has repeated the page, lint and Rust checks successfully and is proceeding through the platform and binding checks.
 The writable-cache run passed Go staticcheck and golangci-lint (0 issues), race tests and benchmarks; the gate continues through cross builds and the remaining bindings.
 Go cross builds and the standalone module check passed. Ada builds are now running; documentation files remain at the verified final content.
+Ada build and SPARK proofs passed (optional gnatcheck/AUnit unavailable); WebAssembly replay passed all 3984 rows with equal bits. Python binding and package checks are running next.
