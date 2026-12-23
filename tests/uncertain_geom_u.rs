@@ -119,3 +119,26 @@ fn winder_tread_bits_and_exact_zero() {
     let n = winder_tread_u(m(1.0), m(0.1), m(0.9), Measured::new(0.89, 0.01).unwrap()).unwrap();
     assert_eq!(n.area.unwrap().warning.unwrap().input, "walkline_distance");
 }
+
+#[test]
+fn headroom_forms_bits_exact_and_limits() {
+    use ricemath_arch_geom::stair_headroom::{
+        flight_clear_height, flight_clear_height_u, headroom_opening_start,
+        headroom_opening_start_u, winder_clear_height, winder_clear_height_u,
+    };
+    let f = flight_clear_height::<f64>(2.8, 3.6, 1.0, 2.1).unwrap();
+    let u = flight_clear_height_u(m(2.8), m(3.6), m(1.0), m(2.1)).unwrap();
+    assert_eq!(u.normal.unwrap().value.to_bits(), f.normal.to_bits());
+    assert!(u.vertical.unwrap().std_dev > 0.0);
+    let z = flight_clear_height_u(e(2.8), e(3.6), e(1.0), e(2.1)).unwrap();
+    assert_eq!(z.vertical.unwrap().std_dev, 0.0);
+    let w = winder_clear_height::<f64>(1.5, 0.5, 0.5, 2.1).unwrap();
+    let u = winder_clear_height_u(m(1.5), m(0.5), m(0.5), m(2.1)).unwrap();
+    assert_eq!(u.value.to_bits(), w.to_bits());
+    let near = winder_clear_height_u(m(1.5), m(0.5), Measured::new(1.49, 0.01).unwrap(), m(2.1));
+    assert_eq!(near.unwrap().warning.unwrap().input, "opening_angle");
+    let h = headroom_opening_start::<f64>(2.8, 3.6, 2.5, 2.0).unwrap();
+    let u = headroom_opening_start_u(m(2.8), m(3.6), m(2.5), m(2.0)).unwrap();
+    assert_eq!(u.value.to_bits(), h.to_bits());
+    assert!(u.std_dev > 0.0);
+}
