@@ -415,6 +415,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm target/was
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node wasm/tests/polygon.mjs
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
