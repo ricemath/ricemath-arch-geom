@@ -88,7 +88,7 @@ static int same_out(const rm_measured_out *a, const rm_measured_out *b) {
 
 static size_t split(char *text, double *out, size_t max) {
     size_t n = 0;
-    for (char *tok = strtok(text, ","); tok != NULL && n < max; tok = strtok(NULL, ",")) {
+    for (const char *tok = strtok(text, ","); tok != NULL && n < max; tok = strtok(NULL, ",")) {
         out[n] = strtod(tok, NULL);
         n++;
     }
@@ -176,7 +176,7 @@ static void linked_identity(void) {
     rm_measured_out a;
     rm_measured_out b;
     double grad[2];
-    double eye[4] = {1, 0, 0, 1};
+    const double eye[4] = {1, 0, 0, 1};
     CHECK(rm_arch_geom_pitch_angle_propagate(in, NULL, &a, grad, NULL) == 0);
     CHECK(rm_arch_geom_pitch_angle_propagate(in, eye, &b, NULL, NULL) == 0);
     CHECK(same_out(&a, &b));
