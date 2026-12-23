@@ -319,7 +319,17 @@ mod uncertain_forms {
         correlation: Option<[[T; 9]; 9]>,
         strict: bool,
     ) -> Result<Propagated<T, 9>, UncertainError> {
-        let [projection, gap, left, right, fin, width, height, vertical, horizontal] = values;
+        let [
+            projection,
+            gap,
+            left,
+            right,
+            fin,
+            width,
+            height,
+            vertical,
+            horizontal,
+        ] = values;
         let nominal = overhang_fins_shade(
             &FiniteOverhang {
                 projection,
@@ -374,7 +384,15 @@ mod uncertain_forms {
             )
         };
         drive(
-            nominal, values, std_dev, correlation, names, bounds, strict, 8, &eval,
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names,
+            bounds,
+            strict,
+            8,
+            &eval,
         )
     }
 

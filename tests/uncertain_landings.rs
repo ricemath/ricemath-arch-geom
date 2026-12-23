@@ -1,5 +1,7 @@
 //! Checks of `stair_landings_u`: value bits, the gradient and the jump of a count.
-use ricemath_arch_geom::stair_headroom::{stair_landings, stair_landings_propagate, stair_landings_u};
+use ricemath_arch_geom::stair_headroom::{
+    stair_landings, stair_landings_propagate, stair_landings_u,
+};
 use ricemath_arch_geom::uncertain::{Measured, UncertainError};
 
 fn measured(values: [f64; 5], sd: [f64; 5]) -> [Measured<f64>; 5] {
@@ -13,7 +15,10 @@ fn exact_inputs_keep_plain_bits_and_zero_std_dev() {
     let [a, b, c, d, e] = measured(v, [0.0; 5]);
     let r = stair_landings_u(a, b, c, d, e).unwrap();
     assert_eq!(r.riser.unwrap().value.to_bits(), plain.riser.to_bits());
-    assert_eq!(r.total_run.unwrap().value.to_bits(), plain.total_run.to_bits());
+    assert_eq!(
+        r.total_run.unwrap().value.to_bits(),
+        plain.total_run.to_bits()
+    );
     assert_eq!(r.landing_height.unwrap().std_dev, 0.0);
 }
 

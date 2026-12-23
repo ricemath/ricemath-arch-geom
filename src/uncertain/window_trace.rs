@@ -65,7 +65,11 @@ pub(crate) fn fraction<const N: usize>(tr: &mut Tr, win: &Win<N>) -> D<N> {
     let half = D::c(0.5);
     let (p, g, w, h) = (win.projection, win.gap, win.width, win.height);
     let v = win.vertical.sin().over(win.vertical.cos());
-    let sign = if win.horizontal.value < 0.0 { -1.0 } else { 1.0 };
+    let sign = if win.horizontal.value < 0.0 {
+        -1.0
+    } else {
+        1.0
+    };
     let t = win
         .horizontal
         .sin()
@@ -154,7 +158,11 @@ pub(crate) fn drive<T: Float, const N: usize>(
     for c in 0..combos {
         let mut x = raw;
         for (k, &i) in moving.iter().enumerate() {
-            x[i] += if (c >> k) & 1 == 1 { 2.0 * sd[i] } else { -2.0 * sd[i] };
+            x[i] += if (c >> k) & 1 == 1 {
+                2.0 * sd[i]
+            } else {
+                -2.0 * sd[i]
+            };
         }
         probes.push(x);
     }

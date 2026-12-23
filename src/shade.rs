@@ -392,13 +392,13 @@ pub fn finite_overhang_shade<T: Float>(
 pub use crate::uncertain::ShadowAnglesU;
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
+    use super::{FiniteOverhang, finite_overhang_shade};
     use super::{
         Float, ShadowAnglesU, fin_shade, overhang_projection, overhang_shade, shadow_angles,
     };
     use crate::uncertain::Plan;
     use crate::uncertain::dual::D;
     use crate::uncertain::window_trace::{Tr, Win, drive, fraction};
-    use super::{FiniteOverhang, finite_overhang_shade};
     use crate::uncertain::{
         Context, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, field,
     };
@@ -721,7 +721,16 @@ mod uncertain_forms {
         correlation: Option<[[T; 8]; 8]>,
         strict: bool,
     ) -> Result<Propagated<T, 8>, UncertainError> {
-        let [projection, gap, left, right, width, height, vertical, horizontal] = values;
+        let [
+            projection,
+            gap,
+            left,
+            right,
+            width,
+            height,
+            vertical,
+            horizontal,
+        ] = values;
         let nominal = finite_overhang_shade(
             &FiniteOverhang {
                 projection,
@@ -772,7 +781,15 @@ mod uncertain_forms {
             )
         };
         drive(
-            nominal, values, std_dev, correlation, names, bounds, strict, 7, &eval,
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names,
+            bounds,
+            strict,
+            7,
+            &eval,
         )
     }
 
@@ -820,7 +837,10 @@ mod uncertain_forms {
     /// # See also
     /// [`finite_overhang_shade`], [`finite_overhang_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    #[expect(clippy::too_many_arguments, reason = "one Measured argument per real input, as the plain call")]
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "one Measured argument per real input, as the plain call"
+    )]
     pub fn finite_overhang_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

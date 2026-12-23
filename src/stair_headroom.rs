@@ -672,7 +672,7 @@ mod landings_forms {
     use super::{Float, LandingLayoutU, stair_landings};
     use crate::uncertain::dual::D;
     use crate::uncertain::{
-        Context, Measured, Plan, Propagated, Uncertain, UncertainError, Unavailable, field,
+        Context, Measured, Plan, Propagated, Unavailable, Uncertain, UncertainError, field,
     };
 
     type Fields<T> = LandingLayoutU<Result<Propagated<T, 5>, Unavailable>>;
@@ -684,9 +684,7 @@ mod landings_forms {
         let [rise, _riser_max, _flight_max, tread, landing] = D::inputs(raw);
         let riser = rise.over(D::c(n));
         let height = riser.times(D::c((n / g).ceil()));
-        let run = D::c(n - g)
-            .times(tread)
-            .plus(D::c(g - 1.0).times(landing));
+        let run = D::c(n - g).times(tread).plus(D::c(g - 1.0).times(landing));
         [riser, height, run]
     }
 
