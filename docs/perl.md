@@ -1362,6 +1362,8 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ## Stair, framing and shading calls
 
+Functions: `winder_tread`, `flight_clear_height`, `winder_clear_height`, `headroom_opening_start`, `stair_landings`, `rafter_cuts`, `hip_roof_framing`, `overhang_fins_shade`, `window_grid_shade`.
+
 | Plain call | Inputs and units | Result |
 |---|---|---|
 | `winder_tread(1.0, 1.0, 3.0, 1.5)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. | A hash reference. narrow_width, walkline_width and wide_width are L; area is L². |
@@ -1389,42 +1391,42 @@ printf "%.6f\n", $result->{narrow_width};
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(flight_clear_height);
-my $result = flight_clear_height(3.0, 4.0, 2.0, 5.0);
+$result = flight_clear_height(3.0, 4.0, 2.0, 5.0);
 printf "%.6f\n", $result->{vertical};
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(winder_clear_height);
-my $result = winder_clear_height(2.0, 3.0, 1.0, 5.0);
+$result = winder_clear_height(2.0, 3.0, 1.0, 5.0);
 printf "%.6f\n", $result;
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(headroom_opening_start);
-my $result = headroom_opening_start(3.0, 4.0, 5.0, 2.0);
+$result = headroom_opening_start(3.0, 4.0, 5.0, 2.0);
 printf "%.6f\n", $result;
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(stair_landings);
-my $result = stair_landings(3.0, 0.2, 1.6, 0.3, 1.0);
+$result = stair_landings(3.0, 0.2, 1.6, 0.3, 1.0);
 printf "%.6f\n", $result->{total_run};
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(rafter_cuts);
-my $result = rafter_cuts(0.5, 0.75);
+$result = rafter_cuts(0.5, 0.75);
 printf "%.6f\n", $result->{backing_a};
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(hip_roof_framing);
-my $result = hip_roof_framing(10.0, 6.0, 0.75, 2.0);
+$result = hip_roof_framing(10.0, 6.0, 0.75, 2.0);
 printf "%.6f\n", scalar @{$result};
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(overhang_fins_shade);
-my $result = overhang_fins_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2);
+$result = overhang_fins_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2);
 printf "%.6f\n", $result;
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(window_grid_shade);
-my $result = window_grid_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2);
+$result = window_grid_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2);
 printf "%.6f\n", $result->{total};
 ```
 
