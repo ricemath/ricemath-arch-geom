@@ -82,11 +82,13 @@ func TestRangeBoundaries(t *testing.T) {
 }
 
 func seamReq(jump, dist float64) Request[float64] {
-	return Request[float64]{Inputs: ins([]float64{1, 2}, []float64{0.1, 0.1}), Gradient: []float64{1, 1},
+	return Request[float64]{
+		Inputs: ins([]float64{1, 2}, []float64{0.1, 0.1}), Gradient: []float64{1, 1},
 		Seams: []Seam[float64]{
 			{Name: "s1", Distance: dist, DecisionStd: 0.1, Jump: jump, Sides: [][]float64{{1, 1}, {3, 0}}},
 			{Name: "s2", Distance: 0, DecisionStd: 0.1, Jump: 0, Sides: [][]float64{{1, 1}, {0, 4}}},
-		}}
+		},
+	}
 }
 
 func TestCornersAndSimultaneousSeams(t *testing.T) {
@@ -118,8 +120,10 @@ func TestCornersAndSimultaneousSeams(t *testing.T) {
 		t.Fatal(err)
 	}
 	// zero uncertainty with zero jump does not divide by zero
-	z := Request[float64]{Inputs: ins([]float64{1}, []float64{0}), Gradient: []float64{1},
-		Seams: []Seam[float64]{{Name: "z", Sides: [][]float64{{2}}}}}
+	z := Request[float64]{
+		Inputs: ins([]float64{1}, []float64{0}), Gradient: []float64{1},
+		Seams: []Seam[float64]{{Name: "z", Sides: [][]float64{{2}}}},
+	}
 	if u, err = Propagate(z); err != nil || u.StdDev != 0 || math.IsNaN(u.Gradient[0]) {
 		t.Fatal(u, err)
 	}

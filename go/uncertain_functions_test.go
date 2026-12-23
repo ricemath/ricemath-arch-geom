@@ -20,51 +20,62 @@ func ufns() map[string]ufn {
 		"pitch_angle": {
 			func(v []float64) (float64, error) { return PitchAngle(v[0], v[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return PitchAngleU(m[0], m[1]) },
-			PitchAnglePropagate[float64]},
+			PitchAnglePropagate[float64],
+		},
 		"pitch_from_angle": {
 			func(v []float64) (float64, error) { return PitchFromAngle(v[0]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return PitchFromAngleU(m[0]) },
-			PitchFromAnglePropagate[float64]},
+			PitchFromAnglePropagate[float64],
+		},
 		"slope_factor": {
 			func(v []float64) (float64, error) { return SlopeFactor(v[0]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return SlopeFactorU(m[0]) },
-			SlopeFactorPropagate[float64]},
+			SlopeFactorPropagate[float64],
+		},
 		"rafter_length": {
 			func(v []float64) (float64, error) { return RafterLength(v[0], v[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return RafterLengthU(m[0], m[1]) },
-			RafterLengthPropagate[float64]},
+			RafterLengthPropagate[float64],
+		},
 		"prismoidal_volume": {
 			func(v []float64) (float64, error) { return PrismoidalVolume(v[0], v[1], v[2], v[3]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) {
 				return PrismoidalVolumeU(m[0], m[1], m[2], m[3])
 			},
-			PrismoidalVolumePropagate[float64]},
+			PrismoidalVolumePropagate[float64],
+		},
 		"average_end_area_volume": {
 			func(v []float64) (float64, error) { return AverageEndAreaVolume(v[0], v[1], v[2]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) {
 				return AverageEndAreaVolumeU(m[0], m[1], m[2])
 			},
-			AverageEndAreaVolumePropagate[float64]},
+			AverageEndAreaVolumePropagate[float64],
+		},
 		"frustum_volume": {
 			func(v []float64) (float64, error) { return FrustumVolume(v[0], v[1], v[2]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return FrustumVolumeU(m[0], m[1], m[2]) },
-			FrustumVolumePropagate[float64]},
+			FrustumVolumePropagate[float64],
+		},
 		"cone_frustum_volume": {
 			func(v []float64) (float64, error) { return ConeFrustumVolume(v[0], v[1], v[2]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return ConeFrustumVolumeU(m[0], m[1], m[2]) },
-			ConeFrustumVolumePropagate[float64]},
+			ConeFrustumVolumePropagate[float64],
+		},
 		"spherical_cap_volume": {
 			func(v []float64) (float64, error) { return SphericalCapVolume(v[0], v[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return SphericalCapVolumeU(m[0], m[1]) },
-			SphericalCapVolumePropagate[float64]},
+			SphericalCapVolumePropagate[float64],
+		},
 		"roof_surface_area": {
 			func(v []float64) (float64, error) { return RoofSurfaceArea(v[0], v[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return RoofSurfaceAreaU(m[0], m[1]) },
-			RoofSurfaceAreaPropagate[float64]},
+			RoofSurfaceAreaPropagate[float64],
+		},
 		"gable_end_area": {
 			func(v []float64) (float64, error) { return GableEndArea(v[0], v[1]) },
 			func(m []Measured[float64]) (Uncertain[float64], error) { return GableEndAreaU(m[0], m[1]) },
-			GableEndAreaPropagate[float64]},
+			GableEndAreaPropagate[float64],
+		},
 	}
 }
 

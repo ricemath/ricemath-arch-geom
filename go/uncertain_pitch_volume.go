@@ -10,8 +10,14 @@ func pitchAngleCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncertai
 	rise, run := toF64(m[0].Value), toF64(m[1].Value)
 	scale := math.Max(rise, run)
 	norm := (rise/scale)*(rise/scale) + (run/scale)*(run/scale)
-	return calc[T]{nominal, []string{"rise", "run"}, m, corr, [][2]float64{nonneg, nonneg},
-		[]float64{run / scale / norm / scale, -rise / scale / norm / scale}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"rise", "run"},
+		m, corr,
+		[][2]float64{nonneg, nonneg},
+		[]float64{run / scale / norm / scale, -rise / scale / norm / scale},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // PitchAngleU is PitchAngle with measured inputs.
@@ -34,8 +40,14 @@ func pitchFromAngleCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Unce
 		return Uncertain[T]{}, err
 	}
 	a := toF64(m[0].Value)
-	return calc[T]{nominal, []string{"angle"}, m, corr, [][2]float64{{0, math.Pi / 2}},
-		[]float64{1 / (math.Cos(a) * math.Cos(a))}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"angle"},
+		m, corr,
+		[][2]float64{{0, math.Pi / 2}},
+		[]float64{1 / (math.Cos(a) * math.Cos(a))},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // PitchFromAngleU is PitchFromAngle with a measured input.
@@ -58,8 +70,14 @@ func slopeFactorCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncerta
 		return Uncertain[T]{}, err
 	}
 	p := toF64(m[0].Value)
-	return calc[T]{nominal, []string{"pitch"}, m, corr, [][2]float64{nonneg},
-		[]float64{p / math.Hypot(1, p)}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"pitch"},
+		m, corr,
+		[][2]float64{nonneg},
+		[]float64{p / math.Hypot(1, p)},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // SlopeFactorU is SlopeFactor with a measured input.
@@ -82,8 +100,14 @@ func rafterLengthCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncert
 		return Uncertain[T]{}, err
 	}
 	run, p := toF64(m[0].Value), toF64(m[1].Value)
-	return calc[T]{nominal, []string{"run", "pitch"}, m, corr, [][2]float64{nonneg, nonneg},
-		[]float64{math.Hypot(1, p), run * (p / math.Hypot(1, p))}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"run", "pitch"},
+		m, corr,
+		[][2]float64{nonneg, nonneg},
+		[]float64{math.Hypot(1, p), run * (p / math.Hypot(1, p))},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // RafterLengthU is RafterLength with measured inputs.
@@ -106,8 +130,14 @@ func prismoidalCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncertai
 		return Uncertain[T]{}, err
 	}
 	a1, am, a2, l := toF64(m[0].Value), toF64(m[1].Value), toF64(m[2].Value), toF64(m[3].Value)
-	return calc[T]{nominal, []string{"a1", "am", "a2", "length"}, m, corr, [][2]float64{nonneg, nonneg, nonneg, nonneg},
-		[]float64{l / 6, 4 * l / 6, l / 6, (a1 + 4*am + a2) / 6}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"a1", "am", "a2", "length"},
+		m, corr,
+		[][2]float64{nonneg, nonneg, nonneg, nonneg},
+		[]float64{l / 6, 4 * l / 6, l / 6, (a1 + 4*am + a2) / 6},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // PrismoidalVolumeU is PrismoidalVolume with measured inputs.
@@ -130,8 +160,14 @@ func averageEndAreaCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Unce
 		return Uncertain[T]{}, err
 	}
 	a1, a2, l := toF64(m[0].Value), toF64(m[1].Value), toF64(m[2].Value)
-	return calc[T]{nominal, []string{"a1", "a2", "length"}, m, corr, [][2]float64{nonneg, nonneg, nonneg},
-		[]float64{l / 2, l / 2, midpoint(a1, a2)}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"a1", "a2", "length"},
+		m, corr,
+		[][2]float64{nonneg, nonneg, nonneg},
+		[]float64{l / 2, l / 2, midpoint(a1, a2)},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // AverageEndAreaVolumeU is AverageEndAreaVolume with measured inputs.
@@ -154,9 +190,17 @@ func frustumCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncertain[T
 		return Uncertain[T]{}, err
 	}
 	a1, a2, h := toF64(m[0].Value), toF64(m[1].Value), toF64(m[2].Value)
-	return calc[T]{nominal, []string{"a1", "a2", "height"}, m, corr, [][2]float64{nonneg, nonneg, nonneg},
-		[]float64{(1 + math.Sqrt(a2)/(2*math.Sqrt(a1))) * h / 3, (1 + math.Sqrt(a1)/(2*math.Sqrt(a2))) * h / 3,
-			(a1 + a2 + math.Sqrt(a1)*math.Sqrt(a2)) / 3}, "", noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"a1", "a2", "height"},
+		m, corr,
+		[][2]float64{nonneg, nonneg, nonneg},
+		[]float64{
+			(1 + math.Sqrt(a2)/(2*math.Sqrt(a1))) * h / 3, (1 + math.Sqrt(a1)/(2*math.Sqrt(a2))) * h / 3,
+			(a1 + a2 + math.Sqrt(a1)*math.Sqrt(a2)) / 3,
+		},
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // FrustumVolumeU is FrustumVolume with measured inputs.
@@ -180,9 +224,14 @@ func coneFrustumCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncerta
 	}
 	r1, r2, h := toF64(m[0].Value), toF64(m[1].Value), toF64(m[2].Value)
 	pi := math.Pi
-	return calc[T]{nominal, []string{"r1", "r2", "height"}, m, corr, [][2]float64{nonneg, nonneg, nonneg},
+	return calc[T]{
+		nominal,
+		[]string{"r1", "r2", "height"},
+		m, corr,
+		[][2]float64{nonneg, nonneg, nonneg},
 		[]float64{(2*r1 + r2) * h / 3 * pi, (r1 + 2*r2) * h / 3 * pi, (r1*r1 + r1*r2 + r2*r2) / 3 * pi},
-		"", noSlope, strict, nil}.run()
+		"", noSlope, strict, nil,
+	}.run()
 }
 
 // ConeFrustumVolumeU is ConeFrustumVolume with measured inputs.
@@ -210,8 +259,14 @@ func sphericalCapCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncert
 	if spread > 0 && h+spread >= 2*r {
 		extra = "height"
 	}
-	return calc[T]{nominal, []string{"radius", "height"}, m, corr, [][2]float64{nonneg, nonneg},
-		[]float64{math.Pi * h * h, math.Pi * h * (2*r - h)}, extra, noSlope, strict, nil}.run()
+	return calc[T]{
+		nominal,
+		[]string{"radius", "height"},
+		m, corr,
+		[][2]float64{nonneg, nonneg},
+		[]float64{math.Pi * h * h, math.Pi * h * (2*r - h)},
+		extra, noSlope, strict, nil,
+	}.run()
 }
 
 // SphericalCapVolumeU is SphericalCapVolume with measured inputs.

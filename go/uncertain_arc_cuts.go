@@ -17,8 +17,14 @@ func arcFields[T Float](nom ArcSegment[T], names []string, m []Measured[T], corr
 		dst *Uncertain[T]
 		nv  T
 		d   dual
-	}{{&r.Radius, nom.Radius, radius}, {&r.Angle, nom.Angle, angle}, {&r.Chord, nom.Chord, chord},
-		{&r.Rise, nom.Rise, rise}, {&r.ArcLength, nom.ArcLength, radius.times(angle)}, {&r.Area, nom.Area, area}} {
+	}{
+		{&r.Radius, nom.Radius, radius},
+		{&r.Angle, nom.Angle, angle},
+		{&r.Chord, nom.Chord, chord},
+		{&r.Rise, nom.Rise, rise},
+		{&r.ArcLength, nom.ArcLength, radius.times(angle)},
+		{&r.Area, nom.Area, area},
+	} {
 		if *s.dst, err = mk(s.nv, s.d); err != nil {
 			return ArcSegmentUncertainty[T]{}, err
 		}
