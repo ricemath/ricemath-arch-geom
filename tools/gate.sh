@@ -289,6 +289,16 @@ diff -u target/capi/exported target/capi/declared
 step "C library: header is valid C99 and C++11"
 echo '#include "ricemath_archgeom.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 echo '#include "ricemath_archgeom.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+step "C library: uncertainty header, exports and C99 test"
+python3 -I tools/gen_capi_uncertain.py --check
+nm -D --defined-only target/release/libricemath_arch_geom_capi.so | awk '{print $NF}' | grep '^rm_arch_geom_' | sort > target/capi/exported-uncertain
+sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_arch_geom_[a-z0-9_]+)\(.*/\1/p' capi/include/ricemath_arch_geom_uncertain.h | sort > target/capi/declared-uncertain
+test -s target/capi/exported-uncertain
+diff -u target/capi/exported-uncertain target/capi/declared-uncertain
+printf '#include "ricemath_arch_geom_uncertain.h"\n#include "other_measured.h"\n' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -I capi/tests -x c -
+printf '#include "other_measured.h"\n#include "ricemath_arch_geom_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -I capi/tests -x c++ -
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain tests/data/uncertain_reference.tsv
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
