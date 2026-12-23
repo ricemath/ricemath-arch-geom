@@ -110,7 +110,8 @@ def main() -> None:
     modules = {mod for _, mod in owner.values()}
     for mod in sorted(modules):
         for item in ITEM.findall((ROOT / "src" / f"{mod}.rs").read_text(encoding="utf-8")):
-            if item not in owner and re.sub(r"(?:_(?:u|u_f32|propagate)|U)$", "", item) not in owner:
+            plain = re.sub(r"(?:_(?:u|u_f32|propagate)|U)$", "", item)
+            if item not in owner and plain not in owner:
                 errors.append(f"src/{mod}.rs: pub item {item} is in no spec")
     functions = {f for f, _ in fixture_keys("cases.tsv") or set()}
     errors += [f"tests/fixtures: function {f} is the fixture key of no spec"
