@@ -1060,3 +1060,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `hip_roof_framing`: Lists common, hip and jack rafters for an equal-pitch rectangular roof.
 - `overhang_fins_shade`: The fraction of a window shaded by an overhang and side fins.
 - `window_grid_shade`: The shaded area of each window in a rectangular grid.
+
+See the [C examples](../c-api.md), [Java page](../../java/README.md),
+[Python page](../python.md), [Perl page](../perl.md),
+[MATLAB page](../matlab.md), [R page](../../r/README.md),
+[COBOL page](../../cobol/USAGE.md), [WebAssembly page](../wasm.md)
+and [Excel page](../excel.md).
