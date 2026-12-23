@@ -302,8 +302,10 @@ pub fn stair_landings<T: Float>(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FlightClearanceU<F> {
     /// Vertical clear height at the opening start.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub vertical: F,
     /// Clear height normal to the pitch line.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub normal: F,
 }
 
@@ -323,6 +325,7 @@ mod uncertain_forms {
     type Fields<T> = FlightClearanceU<Result<Propagated<T, 4>, Unavailable>>;
 
     /// Near-limit name for a dependent limit `left <= right`, from the spread of `left - right`.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     fn dependent<T: Float>(
         context: &Context<4>,
         values: [T; 4],

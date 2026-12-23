@@ -104,12 +104,16 @@ pub fn winder_tread<T: Float>(
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct WinderTreadU<F> {
     /// Width at the narrow end.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub narrow_width: F,
     /// Width on the walking line.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub walkline_width: F,
     /// Width at the wide end.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub wide_width: F,
     /// Area between the narrow and the wide end.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub area: F,
 }
 
