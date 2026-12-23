@@ -68,6 +68,12 @@ fn unit<T: Float>(a: [T; 2], b: [T; 2], sign: T) -> Result<[T; 2], Error> {
 }
 
 /// The one or two output points of vertex `i`: a mitre tip or a bevel pair.
+///
+/// Unit: the coordinate unit of the input (metres); `d` is a distance in that unit.
+/// Range: finite coordinates, positive miter limit.
+/// Example: see the offset tests of a square and an L shape.
+/// Citation: none, an internal helper.
+/// Evaluated in the caller's type, f32 or f64.
 fn corner<T: Float>(
     v: &[[T; 2]],
     i: usize,
