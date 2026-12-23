@@ -31,8 +31,6 @@
        01 GCOUNT PIC 9(9) COMP-5.
        01 K PIC 9(9) COMP-5.
        01 B PIC 9(9) COMP-5.
-       01 ROWS PIC 9(9) COMP-5 VALUE 0.
-       01 TOTAL PIC S9(9) COMP-5 VALUE -1.
        01 DOC-NUM PIC -(12)9.999999.
        01 DOC-LABEL PIC X(32).
        procedure division.

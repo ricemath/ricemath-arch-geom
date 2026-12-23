@@ -1844,7 +1844,15 @@ Example:
 
     winder_tread_f32(1.0, 1.0, 3.0, 1.5)
 
-Single precision form of L</winder_tread>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</winder_tread>.
+
+Returns: the same fields as L</winder_tread>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    winder_tread_f32(1.0, 1.0, 3.0, 1.5)
 
 =head2 flight_clear_height
 
@@ -1872,7 +1880,15 @@ Example:
 
     flight_clear_height_f32(3.0, 4.0, 2.0, 5.0)
 
-Single precision form of L</flight_clear_height>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</flight_clear_height>.
+
+Returns: the same fields as L</flight_clear_height>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    flight_clear_height_f32(3.0, 4.0, 2.0, 5.0)
 
 =head2 winder_clear_height
 
@@ -1900,7 +1916,15 @@ Example:
 
     winder_clear_height_f32(2.0, 3.0, 1.0, 5.0)
 
-Single precision form of L</winder_clear_height>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</winder_clear_height>.
+
+Returns: the same fields as L</winder_clear_height>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    winder_clear_height_f32(2.0, 3.0, 1.0, 5.0)
 
 =head2 headroom_opening_start
 
@@ -1928,7 +1952,15 @@ Example:
 
     headroom_opening_start_f32(3.0, 4.0, 5.0, 2.0)
 
-Single precision form of L</headroom_opening_start>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</headroom_opening_start>.
+
+Returns: the same fields as L</headroom_opening_start>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    headroom_opening_start_f32(3.0, 4.0, 5.0, 2.0)
 
 =head2 stair_landings
 
@@ -1956,7 +1988,15 @@ Example:
 
     stair_landings_f32(3.0, 0.2, 1.6, 0.3, 1.0)
 
-Single precision form of L</stair_landings>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</stair_landings>.
+
+Returns: the same fields as L</stair_landings>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    stair_landings_f32(3.0, 0.2, 1.6, 0.3, 1.0)
 
 =head2 rafter_cuts
 
@@ -1984,7 +2024,15 @@ Example:
 
     rafter_cuts_f32(0.5, 0.75)
 
-Single precision form of L</rafter_cuts>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</rafter_cuts>.
+
+Returns: the same fields as L</rafter_cuts>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    rafter_cuts_f32(0.5, 0.75)
 
 =head2 hip_roof_framing
 
@@ -2012,7 +2060,15 @@ Example:
 
     hip_roof_framing_f32(10.0, 6.0, 0.75, 2.0)
 
-Single precision form of L</hip_roof_framing>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</hip_roof_framing>.
+
+Returns: the same fields as L</hip_roof_framing>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    hip_roof_framing_f32(10.0, 6.0, 0.75, 2.0)
 
 =head2 overhang_fins_shade
 
@@ -2040,7 +2096,15 @@ Example:
 
     overhang_fins_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2)
 
-Single precision form of L</overhang_fins_shade>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</overhang_fins_shade>.
+
+Returns: the same fields as L</overhang_fins_shade>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    overhang_fins_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2)
 
 =head2 window_grid_shade
 
@@ -2068,7 +2132,15 @@ Example:
 
     window_grid_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2)
 
-Single precision form of L</window_grid_shade>; inputs, units, result fields and errors are the same.
+Inputs: use the limits and units in L</window_grid_shade>.
+
+Returns: the same fields as L</window_grid_shade>, computed in single precision.
+
+Errors: C<InvalidInput> for invalid inputs; C<NotFinite> for overflow.
+
+Example:
+
+    window_grid_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2)
 
 =head1 ERRORS
 
