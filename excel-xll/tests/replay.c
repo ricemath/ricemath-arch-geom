@@ -187,7 +187,9 @@ static double triangle_area(const XLOPER12 *value, const double *v, size_t lengt
     const XLOPER12 *cells = value->val.array.lparray;
     size_t count = (size_t)cells[0].val.num;
     for (size_t i = 0; i < count; ++i) {
-        size_t a = (size_t)cells[3*i+1].val.num, b = (size_t)cells[3*i+2].val.num, c = (size_t)cells[3*i+3].val.num;
+        size_t a = (size_t)cells[3*i+1].val.num;
+        size_t b = (size_t)cells[3*i+2].val.num;
+        size_t c = (size_t)cells[3*i+3].val.num;
         if (a >= length/2 || b >= length/2 || c >= length/2) { return -1; }
         double cross = (v[2*b]-v[2*a])*(v[2*c+1]-v[2*a+1]) - (v[2*c]-v[2*a])*(v[2*b+1]-v[2*a+1]);
         area += cross < 0 ? -cross/2 : cross/2;
@@ -204,7 +206,8 @@ static int polygon_invalid(FARPROC address, const ReplayRow *row, const Inputs *
 static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
     char *params = strchr(f[3], ';'); if (params != NULL) { *params++ = '\0'; }
     double vertices[8192] = {0}; double p[8192] = {0};
-    size_t length = decimal_values(f[3], vertices), plen = params == NULL ? 0 : decimal_values(params, p);
+    size_t length = decimal_values(f[3], vertices);
+    size_t plen = params == NULL ? 0 : decimal_values(params, p);
     Inputs in = {.a = p, .first = operand(vertices, length), .second = operand(p, plen)};
     char proc[128]; (void)snprintf(proc, sizeof proc, "xll_%s", row->name);
     FARPROC address = GetProcAddress(module, proc);
@@ -214,7 +217,8 @@ static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
     if (ok && strcmp(row->name, "polygon_triangulate") == 0 && index == 1) { got = triangle_area(value, vertices, length); }
     else if (ok && value->xltype == xltypeNum) { got = value->val.num; }
     else if (ok && index < (size_t)value->val.array.columns) { got = value->val.array.lparray[index].val.num; }
-    double expected = strtod(f[6], NULL), bound = strtod(f[8], NULL)*DBL_EPSILON*strtod(f[7], NULL);
+    double expected = strtod(f[6], NULL);
+    double bound = strtod(f[8], NULL)*DBL_EPSILON*strtod(f[7], NULL);
     ok = ok && got-expected <= bound && expected-got <= bound;
     if (ok) { ok = polygon_invalid(address, row, &in); }
     free(in.first.val.array.lparray); free(in.second.val.array.lparray);
