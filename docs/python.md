@@ -186,6 +186,29 @@ and three heights. `limits` and `overhang` take the input dataclasses below.
 | `truncated_prism_volume`(vertices, heights) | `rm_archgeom_truncated_prism_volume` | `float` |
 | `truncated_prism_volume_f32`(vertices, heights) | `rm_archgeom_truncated_prism_volume_f32` | `float` |
 
+| `winder_tread`(angle, inner_distance, stair_width, walkline_distance) | `rm_archgeom_winder_tread` | Public type | Fields | Role |
+|---|---|---|
+| `WinderTread` |
+| `winder_tread_f32`(angle, inner_distance, stair_width, walkline_distance) | `rm_archgeom_winder_tread_f32` | Public type | Fields | Role |
+|---|---|---|
+| `WinderTread` |
+| `flight_clear_height`(total_rise, total_run, opening_start, opening_height) | `rm_archgeom_flight_clear_height` | `FlightClearance` |
+| `flight_clear_height_f32`(total_rise, total_run, opening_start, opening_height) | `rm_archgeom_flight_clear_height_f32` | `FlightClearance` |
+| `winder_clear_height`(turn, winder_rise, opening_angle, opening_height) | `rm_archgeom_winder_clear_height` | `float` |
+| `winder_clear_height_f32`(turn, winder_rise, opening_angle, opening_height) | `rm_archgeom_winder_clear_height_f32` | `float` |
+| `headroom_opening_start`(total_rise, total_run, opening_height, min_clear) | `rm_archgeom_headroom_opening_start` | `float` |
+| `headroom_opening_start_f32`(total_rise, total_run, opening_height, min_clear) | `rm_archgeom_headroom_opening_start_f32` | `float` |
+| `stair_landings`(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth) | `rm_archgeom_stair_landings` | `LandingLayout` |
+| `stair_landings_f32`(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth) | `rm_archgeom_stair_landings_f32` | `LandingLayout` |
+| `rafter_cuts`(pitch_a, pitch_b) | `rm_archgeom_rafter_cuts` | `RafterCuts` |
+| `rafter_cuts_f32`(pitch_a, pitch_b) | `rm_archgeom_rafter_cuts_f32` | `RafterCuts` |
+| `hip_roof_framing`(length, width, pitch, spacing) | `rm_archgeom_hip_roof_framing` | `list[RafterGroup]` |
+| `hip_roof_framing_f32`(length, width, pitch, spacing) | `rm_archgeom_hip_roof_framing_f32` | `list[RafterGroup]` |
+| `overhang_fins_shade`(overhang, fin_projection, width, height, vertical_angle, horizontal_angle) | `rm_archgeom_overhang_fins_shade` | `float` |
+| `overhang_fins_shade_f32`(overhang, fin_projection, width, height, vertical_angle, horizontal_angle) | `rm_archgeom_overhang_fins_shade_f32` | `float` |
+| `window_grid_shade`(overhang, fin_projection, grid, vertical_angle, horizontal_angle) | `rm_archgeom_window_grid_shade` | `WindowGridShade` |
+| `window_grid_shade_f32`(overhang, fin_projection, grid, vertical_angle, horizontal_angle) | `rm_archgeom_window_grid_shade_f32` | `WindowGridShade` |
+
 Result and input dataclasses are frozen. Fields appear in constructor order;
 floating fields use `float` in both precisions.
 
@@ -203,6 +226,16 @@ floating fields use `float` in both precisions.
 | `StairCheck` | `riser_ok`: `bool`, `tread_ok`: `bool`, `step_sum_ok`: `bool`, `all_ok`: `bool` | Result |
 | `StairLayout` | `risers`: `int`, `riser`: `float`, `treads`: `int`, `total_run`: `float`, `angle`: `float`, `nosing_line`: `float`, `step_sum`: `float` | Result |
 | `StairLimits` | `riser_min`: `float`, `riser_max`: `float`, `tread_min`: `float`, `tread_max`: `float`, `step_sum_min`: `float`, `step_sum_max`: `float` | Input |
+
+| Public type | Fields | Role |
+|---|---|---|
+| `WinderTread` | `narrow_width`, `walkline_width`, `wide_width`, `area` | Result |
+| `FlightClearance` | `vertical`, `normal` | Result |
+| `LandingLayout` | `risers`, `flights`, `landings`, `risers_longest`, `risers_shortest`, `riser`, `landing_height`, `total_run` | Result |
+| `RafterCuts` | `backing_a`, `backing_b`, `side_cut_a`, `side_cut_b` | Result |
+| `RafterGroup` | `kind`, `count`, `length` | Result |
+| `WindowGrid` | `window_width`, `window_height`, `spacing_x`, `spacing_y`, `columns`, `rows` | Input |
+| `WindowGridShade` | `cells`, `total` | Result |
 
 Computing calls raise `ArchGeomError` subclasses when the C status is nonzero:
 
@@ -229,6 +262,204 @@ Python call-shape and conversion failures can also raise ordinary `TypeError`,
 `ValueError`, or `OverflowError` before reaching C. For example, truncated prism
 arrays of the wrong length raise `ValueError`. These are not native statuses.
 
+### `winder_tread`
+
+- **Call:** `winder_tread(angle, inner_distance, stair_width, walkline_distance)`
+- **f32 form:** `winder_tread_f32` takes the same inputs and computes in f32.
+- **In plain words:** The widths and area of a wedge-shaped stair tread.
+- **Inputs:** angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numeric inputs must be finite.
+- **Result:** `WinderTread`. narrow_width, walkline_width and wide_width are L; area is L².
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.winder_tread(1.0, 1.0, 3.0, 1.5))
+```
+
+```text
+WinderTread(narrow_width=1.092604979687581, walkline_width=2.731512449218952, wide_width=4.370419918750324, area=8.194537347656857)
+```
+
+- **Method:** Widths come from the half-angle tangent; area is the difference of two triangles.
+
+### `flight_clear_height`
+
+- **Call:** `flight_clear_height(total_rise, total_run, opening_start, opening_height)`
+- **f32 form:** `flight_clear_height_f32` takes the same inputs and computes in f32.
+- **In plain words:** Clear height above a straight flight at an opening edge.
+- **Inputs:** total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numeric inputs must be finite.
+- **Result:** `FlightClearance`. vertical and normal are clear heights in L; a negative value means the edge is below the nosing line.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.flight_clear_height(3.0, 4.0, 2.0, 5.0))
+```
+
+```text
+FlightClearance(vertical=3.5, normal=2.8)
+```
+
+- **Method:** Subtracts the nosing line height, then projects normal to that line.
+
+### `winder_clear_height`
+
+- **Call:** `winder_clear_height(turn, winder_rise, opening_angle, opening_height)`
+- **f32 form:** `winder_clear_height_f32` takes the same inputs and computes in f32.
+- **In plain words:** Clear height above a winder flight at an opening angle.
+- **Inputs:** turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numeric inputs must be finite.
+- **Result:** `float`. Vertical clear height in L.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.winder_clear_height(2.0, 3.0, 1.0, 5.0))
+```
+
+```text
+3.5
+```
+
+- **Method:** Subtracts the height gained at the opening angle.
+
+### `headroom_opening_start`
+
+- **Call:** `headroom_opening_start(total_rise, total_run, opening_height, min_clear)`
+- **f32 form:** `headroom_opening_start_f32` takes the same inputs and computes in f32.
+- **In plain words:** The latest opening edge that gives your requested clear height.
+- **Inputs:** total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numeric inputs must be finite.
+- **Result:** `float`. Distance from the first riser in L. It can exceed total_run when the whole flight has enough clear height.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.headroom_opening_start(3.0, 4.0, 5.0, 2.0))
+```
+
+```text
+4.0
+```
+
+- **Method:** Solves the straight nosing line height for the supplied clear height.
+
+### `stair_landings`
+
+- **Call:** `stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)`
+- **f32 form:** `stair_landings_f32` takes the same inputs and computes in f32.
+- **In plain words:** Splits equal risers into flights with landings.
+- **Inputs:** total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numeric inputs must be finite.
+- **Result:** `LandingLayout`. risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.stair_landings(3.0, 0.2, 1.6, 0.3, 1.0))
+```
+
+```text
+LandingLayout(risers=15, flights=2, landings=1, risers_longest=8, risers_shortest=7, riser=0.2, landing_height=1.6, total_run=4.9)
+```
+
+- **Method:** Divides the rise into equal risers and balances them among flights.
+
+### `rafter_cuts`
+
+- **Call:** `rafter_cuts(pitch_a, pitch_b)`
+- **f32 form:** `rafter_cuts_f32` takes the same inputs and computes in f32.
+- **In plain words:** Backing and side-cut angles at a right-angle roof corner.
+- **Inputs:** pitch_a and pitch_b are positive rise/run ratios. All numeric inputs must be finite.
+- **Result:** `RafterCuts`. backing_a, backing_b, side_cut_a and side_cut_b are radians.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.rafter_cuts(0.5, 0.75))
+```
+
+```text
+RafterCuts(backing_a=0.25068692312303453, backing_b=0.522710087975713, side_cut_a=1.0331130737016903, side_cut_b=0.6947382761967031)
+```
+
+- **Method:** Projects the two roof planes onto sections through their shared rafter.
+
+### `hip_roof_framing`
+
+- **Call:** `hip_roof_framing(length, width, pitch, spacing)`
+- **f32 form:** `hip_roof_framing_f32` takes the same inputs and computes in f32.
+- **In plain words:** Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+- **Inputs:** length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numeric inputs must be finite.
+- **Result:** `list[RafterGroup]`. Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed. The Python buffer holds at most 1024 groups; smaller spacing that needs more groups raises InvalidInputError.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.hip_roof_framing(10.0, 6.0, 0.75, 2.0))
+```
+
+```text
+[RafterGroup(kind=0, count=4, length=3.75), RafterGroup(kind=1, count=4, length=4.802343178074636), RafterGroup(kind=2, count=8, length=2.5)]
+```
+
+- **Method:** Counts rafters at the supplied spacing and computes their sloping lengths.
+
+### `overhang_fins_shade`
+
+- **Call:** `overhang_fins_shade(overhang, fin_projection, width, height, vertical_angle, horizontal_angle)`
+- **f32 form:** `overhang_fins_shade_f32` takes the same inputs and computes in f32.
+- **In plain words:** The fraction of a window shaded by an overhang and side fins.
+- **Inputs:** overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. All numeric inputs must be finite.
+- **Result:** `float`. Shaded fraction in [0, 1], including overlap only once.
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.overhang_fins_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.0, 0.5, 0.2))
+```
+
+```text
+0.22124281829231593
+```
+
+- **Method:** Integrates the union of the overhang shadow and the fin strip.
+
+### `window_grid_shade`
+
+- **Call:** `window_grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle)`
+- **f32 form:** `window_grid_shade_f32` takes the same inputs and computes in f32.
+- **In plain words:** The shaded area of each window in a rectangular grid.
+- **Inputs:** overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. All numeric inputs must be finite.
+- **Result:** `WindowGridShade`. cells is a tuple of shaded areas in row-major order, in L². total is their sum in L².
+- **Errors:** `InvalidInputError` names an input outside these ranges. `NotFiniteError` means an intermediate value or result overflowed. A grid with 2**24 or more cells raises ValueError before allocation.
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.window_grid_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, ag.WindowGrid(2.0, 3.0, 0.2, 0.2, 2, 1), 0.5, 0.2))
+```
+
+```text
+WindowGridShade(cells=(1.092604979687581, 1.3274569097538955), total=2.4200618894414765)
+```
+
+- **Method:** Applies the shared shade geometry at each window position.
+
 ## Threads
 
 The C library has no state. Every Python call creates its own output and error
@@ -238,7 +469,7 @@ collections unchanged while calls consume them. The frozen result dataclasses
 can be shared after a call returns.
 
 `python/tests/test_threads.py::test_threads_match_serial_bits` uses eight workers
-and runs every native R record four times, for all 32 functions in both
+and runs every native R record four times, for all 41 functions in both
 precisions. It compares every output bit and type with a serial call, and
 compares exception classes and complete detail fields, including `status` and
 `name`. The test enforces a 20-second elapsed-time bound.
