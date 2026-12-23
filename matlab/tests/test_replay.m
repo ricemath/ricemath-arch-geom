@@ -18,6 +18,9 @@ function test_replay()
         name = names{id};
         seen(precision, id) = true;
         counts(precision) = counts(precision) + 1;
+        if any(strcmp(name, {'polygon_clip_convex', 'polygon_clip_half_plane', 'polygon_offset', 'polygon_triangulate'}))
+            continue  % Buffer records have no numbered form here; test_polygon_tools replays the reference files.
+        end
         [equal, actual] = replay_record(name, precision, fields);
         if ~equal
             differences = differences + 1;
