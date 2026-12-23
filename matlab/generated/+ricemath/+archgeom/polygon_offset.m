@@ -3,8 +3,10 @@ function [result, err] = polygon_offset(vertices, distance, miter_limit)
 %
 %   result = ricemath.archgeom.polygon_offset(vertices, distance, miter_limit)
 %
-%   Inputs: real vectors of interleaved x,y pairs; distance and miter_limit are scalars.
-%   line_start and line_end hold two numbers each; double and single must not mix.
+%   Inputs: real vectors of interleaved x,y pairs;
+%   distance and miter_limit are scalars.
+%   line_start and line_end hold two numbers each;
+%   double and single must not mix.
 %   Output: a row of interleaved x,y pairs; polygon_triangulate gives a T-by-3
 %   matrix of 1-based vertex indices, one row per triangle.
 %     vertices  length units
