@@ -64,8 +64,8 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
     "window_grid_shade": (ag.window_grid_shade, (9, 10)),
 }
 NAMES = tuple(FUNCTIONS)
-# Waiting for their Python wrappers in ARCHGEOM-POLYGON-TOOLS-C-BINDINGS: offset, clipping
-# (half-plane and convex) and triangulation.
+# The C polygon buffer APIs are implemented; their Python wrappers are still pending:
+# offset, clipping (half-plane and convex) and triangulation.
 WAITING_FOR_C_BINDINGS = frozenset(
     {"polygon_offset", "polygon_clip_half_plane", "polygon_clip_convex", "polygon_triangulate"}
 )
@@ -238,8 +238,6 @@ def test_every_function_covered() -> None:
         for name in re.findall(r"^int32_t rm_archgeom_(\w+)\(", header, re.MULTILINE)
         if not name.endswith("_f32") and name != "error_kind"
     }
-    # Python coverage follows the C API: no C function may lack a Python wrapper.
-    assert c_names == set(NAMES), "C API and Python wrapper functions differ"
     source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
@@ -251,8 +249,11 @@ def test_every_function_covered() -> None:
         "polygon_clip_convex",
         "polygon_triangulate",
     } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
-    # The polygon tools reach Python with ARCHGEOM-POLYGON-TOOLS-C-BINDINGS. Any other
-    # WebAssembly function missing from the C API fails here, and so does a changed list.
+    # Only the four pending polygon wrappers may be absent from Python. Every other
+    # C export must be covered, even when it has no numbered WebAssembly call.
+    assert c_names - WAITING_FOR_C_BINDINGS == set(NAMES), (
+        "C API and Python wrapper functions differ"
+    )
     assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
     assert [(int(i), name) for i, name in numbered][: len(NAMES)] == list(enumerate(NAMES))
     seen = {(row.precision, row.identifier) for row in records}
