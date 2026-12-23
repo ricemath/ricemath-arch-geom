@@ -922,6 +922,10 @@ static const rm_mex_entry rm_mex_table[] = {
     {"hip_valley_at_corner", 4, 5, 1, 0, rm_mex_fields_hip_valley_at_corner, rm_mex_hip_valley_at_corner_64, rm_mex_hip_valley_at_corner_32},
     {"finite_overhang_shade", 8, 1, 0, 0, NULL, rm_mex_finite_overhang_shade_64, rm_mex_finite_overhang_shade_32},
     {"spiral_stair_layout", 4, 7, 1, 0, rm_mex_fields_spiral_stair_layout, rm_mex_spiral_stair_layout_64, rm_mex_spiral_stair_layout_32},
+    {"polygon_offset", 3, 1, 0, 0, NULL, NULL, NULL},
+    {"polygon_triangulate", 1, 1, 0, 0, NULL, NULL, NULL},
+    {"polygon_clip_half_plane", 3, 1, 0, 0, NULL, NULL, NULL},
+    {"polygon_clip_convex", 2, 1, 0, 0, NULL, NULL, NULL},
     {"grid_volume", 5, 1, 0, 4, NULL, rm_mex_grid_volume_64, rm_mex_grid_volume_32},
     {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32},
     {"winder_tread", 4, 4, 1, 0, rm_mex_fields_winder_tread, rm_mex_winder_tread_64, rm_mex_winder_tread_32},
@@ -934,5 +938,5 @@ static const rm_mex_entry rm_mex_table[] = {
     {"overhang_fins_shade", 9, 1, 0, 0, NULL, rm_mex_overhang_fins_shade_64, rm_mex_overhang_fins_shade_32},
     {"window_grid_shade", 13, 1, 0, 0, NULL, NULL, NULL},
 };
-#define RM_MEX_TABLE_LEN 41U
+#define RM_MEX_TABLE_LEN 45U
 #endif
