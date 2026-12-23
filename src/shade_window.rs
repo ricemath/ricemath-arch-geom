@@ -422,6 +422,10 @@ mod uncertain_forms {
         fins_run(values, std_dev, correlation, true)
     }
 
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "one Measured argument per real input, as the plain call"
+    )]
     /// Measured inputs for [`overhang_fins_shade`]; the plate fields come first.
     /// # Usage
     /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
@@ -440,10 +444,6 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_fins_shade`], [`overhang_fins_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "one Measured argument per real input, as the plain call"
-    )]
     pub fn overhang_fins_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,
