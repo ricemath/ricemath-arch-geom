@@ -207,23 +207,23 @@ def seams() -> list[tuple[str, str, _mpf, _mpf, _mpf, _mpf, str, str]]:
         rows.append(
             seam(
                 (fn, "ceil(total_rise / limit) passes an integer, " + label + " = total_rise / n"),
-                lambda t: t / k,
-                lambda t: t / (k + 1),
+                lambda t: mp.fdiv(t, k),
+                lambda t: mp.fdiv(t, k + 1),
                 (tr, mr, "slopes wrt total_rise; the count n also jumps by 1"),
             )
         )
     rows.append(
         seam(
             ("stair_landings", "ceil of the riser count or flight count changes"),
-            lambda t: t / k,
-            lambda t: t / (k + 1),
+            lambda t: mp.fdiv(t, k),
+            lambda t: mp.fdiv(t, k + 1),
             (tr, mr, "slopes wrt total_rise; counts jump by 1"),
         )
     )
 
     # Segment factor of the arc: series below 1 radian, a - sin(a) from 1 radian.
     def series(x: _mpf) -> _mpf:
-        q = x * x
+        q = mp.fmul(x, x)
         t = x * q / 6
         s = t
         for i in range(1, 13):
