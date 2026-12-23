@@ -149,3 +149,6 @@ pub use polygon_triangulate::polygon_triangulate;
 /// Polygon clipping in caller length units; see the functions for ranges and examples.
 pub mod polygon_clip;
 pub use polygon_clip::{polygon_clip_convex, polygon_clip_half_plane};
+/// Mitred polygon offset in caller length units; see the function for ranges and examples.
+pub mod polygon_offset;
+pub use polygon_offset::{PolygonOffsetError, polygon_offset};

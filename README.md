@@ -2871,6 +2871,12 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 
 See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
 
+### `polygon_offset`
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
 ## Framing and window shade (Rust)
 
 ### `rafter_cuts`
