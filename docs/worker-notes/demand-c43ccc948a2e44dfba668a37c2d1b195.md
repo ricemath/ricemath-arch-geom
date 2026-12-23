@@ -17,3 +17,4 @@ Continuing the complete gate with a writable cache; no additional source changes
 Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
 Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
 Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
+Completed: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 and ended GATE GREEN, including installed Python wheel replay and Octave replay of 3984 rows with zero differences. All three reported replay failures pass; only the Python coverage check and these required notes changed.
