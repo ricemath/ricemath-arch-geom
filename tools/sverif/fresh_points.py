@@ -208,7 +208,9 @@ def extension_oracle(name: str, args: list[float], modules: dict) -> list:
 
 def collect() -> tuple:
     """Collect committed input tuples and modest seed inputs."""
-    files = [*ROOT.glob("tests/fixtures/*.tsv"), *ROOT.glob("tests/data/*.tsv")]
+    # tests/uncertain.rs replays uncertain_reference.tsv; its rows are not plain results.
+    files = [*ROOT.glob("tests/fixtures/*.tsv"),
+             *(p for p in ROOT.glob("tests/data/*.tsv") if p.name != "uncertain_reference.tsv")]
     seeds, old = {}, {"f64": set(), "f32": set()}
     for path in files:
         for line in path.read_text().splitlines():
