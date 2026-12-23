@@ -12,27 +12,58 @@ struct Scalar {
 }
 
 const SCALARS: &[Scalar] = &[
-    Scalar { name: "pitch_angle", points: &[&[3.0, 12.0], &[7.5, 10.0], &[1.25, 0.8]] },
-    Scalar { name: "pitch_from_angle", points: &[&[0.25], &[0.6], &[1.1]] },
-    Scalar { name: "slope_factor", points: &[&[0.25], &[0.75], &[1.5]] },
-    Scalar { name: "rafter_length", points: &[&[12.0, 0.25], &[9.5, 0.6], &[4.0, 1.1]] },
+    Scalar {
+        name: "pitch_angle",
+        points: &[&[3.0, 12.0], &[7.5, 10.0], &[1.25, 0.8]],
+    },
+    Scalar {
+        name: "pitch_from_angle",
+        points: &[&[0.25], &[0.6], &[1.1]],
+    },
+    Scalar {
+        name: "slope_factor",
+        points: &[&[0.25], &[0.75], &[1.5]],
+    },
+    Scalar {
+        name: "rafter_length",
+        points: &[&[12.0, 0.25], &[9.5, 0.6], &[4.0, 1.1]],
+    },
     Scalar {
         name: "prismoidal_volume",
-        points: &[&[10.0, 12.0, 14.0, 30.0], &[2.5, 3.0, 4.5, 8.0], &[100.0, 90.0, 80.0, 5.5]],
+        points: &[
+            &[10.0, 12.0, 14.0, 30.0],
+            &[2.5, 3.0, 4.5, 8.0],
+            &[100.0, 90.0, 80.0, 5.5],
+        ],
     },
     Scalar {
         name: "average_end_area_volume",
         points: &[&[10.0, 14.0, 30.0], &[2.5, 4.5, 8.0], &[100.0, 80.0, 5.5]],
     },
-    Scalar { name: "frustum_volume", points: &[&[4.0, 9.0, 3.0], &[1.5, 2.5, 7.0], &[20.0, 5.0, 2.2]] },
+    Scalar {
+        name: "frustum_volume",
+        points: &[&[4.0, 9.0, 3.0], &[1.5, 2.5, 7.0], &[20.0, 5.0, 2.2]],
+    },
     Scalar {
         name: "cone_frustum_volume",
         points: &[&[2.0, 3.0, 4.0], &[0.5, 1.5, 6.0], &[8.0, 2.0, 1.1]],
     },
-    Scalar { name: "spherical_cap_volume", points: &[&[5.0, 2.0], &[1.5, 0.7], &[10.0, 9.0]] },
-    Scalar { name: "roof_surface_area", points: &[&[100.0, 0.25], &[37.5, 0.6], &[12.0, 1.1]] },
-    Scalar { name: "gable_end_area", points: &[&[20.0, 0.25], &[7.5, 0.6], &[3.0, 1.1]] },
-    Scalar { name: "resultant_slope", points: &[&[0.05, 0.02], &[0.08, 0.0], &[0.1, 0.07]] },
+    Scalar {
+        name: "spherical_cap_volume",
+        points: &[&[5.0, 2.0], &[1.5, 0.7], &[10.0, 9.0]],
+    },
+    Scalar {
+        name: "roof_surface_area",
+        points: &[&[100.0, 0.25], &[37.5, 0.6], &[12.0, 1.1]],
+    },
+    Scalar {
+        name: "gable_end_area",
+        points: &[&[20.0, 0.25], &[7.5, 0.6], &[3.0, 1.1]],
+    },
+    Scalar {
+        name: "resultant_slope",
+        points: &[&[0.05, 0.02], &[0.08, 0.0], &[0.1, 0.07]],
+    },
 ];
 
 trait Bits: Float {
@@ -78,13 +109,19 @@ fn value_lines<T: Bits>(kind: &str, out: &mut Vec<String>) {
                 Some(Err(_)) => "error".to_string(),
                 None => "unknown".to_string(),
             };
-            out.push(format!("val|{kind}|{}|{}|{result}", s.name, shown.join(",")));
+            out.push(format!(
+                "val|{kind}|{}|{}|{result}",
+                s.name,
+                shown.join(",")
+            ));
         }
     }
 }
 
 fn rust_files(dir: &Path, out: &mut Vec<String>) {
-    let Ok(entries) = fs::read_dir(dir) else { return };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
     for e in entries.flatten() {
         let path = e.path();
         if path.is_dir() {
@@ -106,12 +143,24 @@ fn signature_lines(out: &mut Vec<String>) {
         let text = fs::read_to_string(&f).unwrap_or_default();
         let mut rest = text.as_str();
         while let Some(i) = rest.find("pub fn ") {
-            let line_start = rest.get(..i).and_then(|h| h.rfind('\n')).map_or(0, |n| n + 1);
+            let line_start = rest
+                .get(..i)
+                .and_then(|h| h.rfind('\n'))
+                .map_or(0, |n| n + 1);
             let before = rest.get(line_start..i).unwrap_or("");
             let tail = rest.get(i..).unwrap_or("");
             let end = tail.find('{').unwrap_or(tail.len());
-            let sig = tail.get(..end).unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ");
-            let name = sig.trim_start_matches("pub fn ").split(['<', '(']).next().unwrap_or("");
+            let sig = tail
+                .get(..end)
+                .unwrap_or("")
+                .split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            let name = sig
+                .trim_start_matches("pub fn ")
+                .split(['<', '('])
+                .next()
+                .unwrap_or("");
             if before.trim().is_empty() {
                 out.push(format!("sig|{f}|{name}|{sig}"));
             }
@@ -125,7 +174,12 @@ fn header_lines(out: &mut Vec<String>) {
     for line in text.lines() {
         if let Some(i) = line.find(" rm_archgeom_") {
             if line.ends_with(");") && !line.starts_with("typedef") && !line.starts_with('#') {
-                let name = line.get(i + 1..).unwrap_or("").split('(').next().unwrap_or("");
+                let name = line
+                    .get(i + 1..)
+                    .unwrap_or("")
+                    .split('(')
+                    .next()
+                    .unwrap_or("");
                 out.push(format!("hdr|{name}|{line}"));
             }
         }

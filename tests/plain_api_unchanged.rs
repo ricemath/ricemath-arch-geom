@@ -8,10 +8,16 @@ mod plain_api_support;
 fn pinned_signatures_and_results_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     // Given the pinned data, when the sources are read again, then every pinned line is still there.
     let data = std::fs::read_to_string("tests/data/plain_api.txt")?;
-    let now: std::collections::HashSet<String> = plain_api_support::render().lines().map(str::to_string).collect();
+    let now: std::collections::HashSet<String> = plain_api_support::render()
+        .lines()
+        .map(str::to_string)
+        .collect();
     let mut bad = Vec::new();
     let mut count = 0;
-    for line in data.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in data
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         count += 1;
         if !now.contains(line) {
             let mut f = line.split('|');
