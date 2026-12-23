@@ -1,4 +1,4 @@
-//! Replays tests/data/uncertain_reference.tsv (made by tools/oracle/uncertain_reference.py).
+//! Replays `tests/data/uncertain_reference.tsv` (made by `tools/oracle/uncertain_reference.py`).
 
 use ricemath_arch_geom::pitch::{
     pitch_angle_propagate, rafter_length_propagate, slope_factor_propagate,
