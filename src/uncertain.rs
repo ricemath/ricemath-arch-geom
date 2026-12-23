@@ -186,11 +186,11 @@ impl fmt::Display for UncertainError {
 }
 impl core::error::Error for UncertainError {}
 
-pub(crate) fn warning(input: &'static str) -> Option<Warning> {
-    Some(Warning {
+pub(crate) fn warning(input: &'static str) -> Warning {
+    Warning {
         kind: WarningKind::NearLimit,
         input,
-    })
+    }
 }
 
 // Cholesky factors allow a stable norm evaluation even for singular correlations.
@@ -220,7 +220,7 @@ impl<const N: usize> Context<N> {
             if u > T::ZERO
                 && (v.to_f64() - 2.0 * u.to_f64() <= lo || v.to_f64() + 2.0 * u.to_f64() >= hi)
             {
-                result.warning = result.warning.or(warning(name));
+                result.warning = result.warning.or(Some(warning(name)));
             }
         }
         let matrix = correlation.map_or_else(
@@ -238,7 +238,7 @@ impl<const N: usize> Context<N> {
                         reason: "must be finite, symmetric, with entries in [-1, 1]",
                     });
                 }
-                if i == j && entry != 1.0 {
+                if i == j && entry.to_bits() != 1.0_f64.to_bits() {
                     return Err(UncertainError::BadCorrelation {
                         reason: "must have diagonal 1",
                     });

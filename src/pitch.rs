@@ -185,52 +185,6 @@ pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
     finite(run * T::ONE.hypot(pitch))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};
-    use crate::error::Error;
-    use crate::float::Float;
-
-    #[test]
-    fn inputs_are_checked() {
-        assert!(matches!(
-            pitch_angle(-1.0_f64, 1.0),
-            Err(Error::InvalidInput { name: "rise", .. })
-        ));
-        assert!(matches!(
-            pitch_angle(1.0_f32, 0.0),
-            Err(Error::InvalidInput { name: "run", .. })
-        ));
-        assert!(matches!(
-            pitch_from_angle(<f64 as Float>::FRAC_PI_2),
-            Err(Error::InvalidInput { name: "angle", .. })
-        ));
-        assert!(matches!(
-            pitch_from_angle(f32::NAN),
-            Err(Error::InvalidInput { name: "angle", .. })
-        ));
-        assert!(matches!(
-            slope_factor(-0.5_f64),
-            Err(Error::InvalidInput { name: "pitch", .. })
-        ));
-        assert!(matches!(
-            rafter_length(1.0_f64, f64::INFINITY),
-            Err(Error::InvalidInput { name: "pitch", .. })
-        ));
-        assert_eq!(rafter_length(1e30_f32, 1e10), Err(Error::NotFinite));
-    }
-
-    #[test]
-    fn angle_and_pitch_are_inverse() {
-        let p = pitch_from_angle(pitch_angle(5.0_f64, 12.0).unwrap()).unwrap();
-        assert!((p - 5.0 / 12.0).abs() <= 4.0 * f64::EPSILON);
-        let f = slope_factor(0.75_f32).unwrap();
-        assert!((f - 1.25).abs() <= 2.0 * f32::EPSILON);
-        let l = rafter_length(4.0_f64, 0.75).unwrap();
-        assert!((l - 5.0).abs() <= 4.0 * f64::EPSILON);
-    }
-}
-
 use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError};
 
 /// Propagate a full covariance matrix for [`pitch_angle`]; units and nominal ranges are identical.
@@ -474,4 +428,50 @@ pub fn rafter_length_u<T: Float>(
         None,
     )?
     .output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};
+    use crate::error::Error;
+    use crate::float::Float;
+
+    #[test]
+    fn inputs_are_checked() {
+        assert!(matches!(
+            pitch_angle(-1.0_f64, 1.0),
+            Err(Error::InvalidInput { name: "rise", .. })
+        ));
+        assert!(matches!(
+            pitch_angle(1.0_f32, 0.0),
+            Err(Error::InvalidInput { name: "run", .. })
+        ));
+        assert!(matches!(
+            pitch_from_angle(<f64 as Float>::FRAC_PI_2),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(matches!(
+            pitch_from_angle(f32::NAN),
+            Err(Error::InvalidInput { name: "angle", .. })
+        ));
+        assert!(matches!(
+            slope_factor(-0.5_f64),
+            Err(Error::InvalidInput { name: "pitch", .. })
+        ));
+        assert!(matches!(
+            rafter_length(1.0_f64, f64::INFINITY),
+            Err(Error::InvalidInput { name: "pitch", .. })
+        ));
+        assert_eq!(rafter_length(1e30_f32, 1e10), Err(Error::NotFinite));
+    }
+
+    #[test]
+    fn angle_and_pitch_are_inverse() {
+        let p = pitch_from_angle(pitch_angle(5.0_f64, 12.0).unwrap()).unwrap();
+        assert!((p - 5.0 / 12.0).abs() <= 4.0 * f64::EPSILON);
+        let f = slope_factor(0.75_f32).unwrap();
+        assert!((f - 1.25).abs() <= 2.0 * f32::EPSILON);
+        let l = rafter_length(4.0_f64, 0.75).unwrap();
+        assert!((l - 5.0).abs() <= 4.0 * f64::EPSILON);
+    }
 }

@@ -466,7 +466,7 @@ pub fn shadow_angles_propagate<T: Float>(
 
 /// Independent measured inputs for [`shadow_angles`].
 /// # Usage
-/// Same units and ranges as the plain call; exact inputs give std_dev 0 for both angles.
+/// Same units and ranges as the plain call; exact inputs give `std_dev` 0 for both angles.
 /// # Errors
 /// Returns the plain error, an invalid standard deviation, or unavailable when no output is left.
 /// # Examples
@@ -520,7 +520,7 @@ pub fn shadow_angles_u<T: Float>(
 /// Full gradient and covariance propagation for [`overhang_shade`].
 /// # Usage
 /// Lengths share one unit and the angle is in radians. The fraction clamps at 0 and 1; within
-/// two standard deviations of a clamp the result carries the near_limit warning and the
+/// two standard deviations of a clamp the result carries the `near_limit` warning and the
 /// slope of the unclamped side.
 /// # Errors
 /// Returns the plain error or invalid standard deviations or correlations.
@@ -558,7 +558,9 @@ pub fn overhang_shade_propagate<T: Float>(
     let (low, high) = (v.value - spread, v.value + spread);
     let near_edge = spread > 0.0 && ((low <= 0.0 && high >= 0.0) || (low <= 1.0 && high >= 1.0));
     if near_edge {
-        context.warning = context.warning.or(crate::uncertain::warning("projection"));
+        context.warning = context
+            .warning
+            .or(Some(crate::uncertain::warning("projection")));
     }
     let gradient = if (0.0..=1.0).contains(&v.value) || near_edge {
         v.gradient

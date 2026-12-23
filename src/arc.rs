@@ -177,19 +177,6 @@ pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment
     segment(radius, angle, chord, rise)
 }
 
-#[cfg(test)]
-mod tests {
-    use super::segment_series;
-    use crate::float::Float;
-
-    #[test]
-    fn series_agrees_at_one() {
-        let a = 1.0_f64;
-        let direct = a - Float::sin(a);
-        assert!(Float::abs(segment_series(a) - direct) <= 8.0 * f64::EPSILON * direct);
-    }
-}
-
 use crate::uncertain::dual::D;
 use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
 
@@ -385,4 +372,17 @@ pub fn arc_from_chord_rise_u<T: Float>(
         arc_length: result.arc_length.map(|p| p.output),
         area: result.area.map(|p| p.output),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::segment_series;
+    use crate::float::Float;
+
+    #[test]
+    fn series_agrees_at_one() {
+        let a = 1.0_f64;
+        let direct = a - Float::sin(a);
+        assert!(Float::abs(segment_series(a) - direct) <= 8.0 * f64::EPSILON * direct);
+    }
 }

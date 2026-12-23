@@ -374,7 +374,7 @@ pub fn curved_ramp_slopes_propagate<T: Float>(
     let [rise, turn, centre_radius, width] = D::inputs(values.map(Float::to_f64));
     let clearance = centre_radius.minus(width.over(D::c(2.0)));
     if clearance.value <= 2.0 * context.sigma(clearance.gradient) {
-        context.warning = context.warning.or(crate::uncertain::warning("width"));
+        context.warning = context.warning.or(Some(crate::uncertain::warning("width")));
     }
     let rate = (rise).over(turn);
     let result = CurvedRampSlopes {
@@ -491,7 +491,7 @@ pub fn resultant_slope_propagate<T: Float>(
 
 /// Independent measured inputs for [`resultant_slope`].
 /// # Usage
-/// Same units and ranges as the plain call; exact inputs at the origin give std_dev 0.
+/// Same units and ranges as the plain call; exact inputs at the origin give `std_dev` 0.
 /// # Errors
 /// Returns the plain error, an invalid standard deviation, or unavailable near the origin.
 /// # Examples
@@ -557,7 +557,7 @@ pub fn ramp_layout_propagate<T: Float>(
     let q = rise.over(limit);
     let spread = 2.0 * context.sigma(q.gradient);
     let count = |x: f64| libm::ceil(x).max(1.0);
-    let seam = count(q.value - spread) != count(q.value + spread);
+    let seam = count(q.value - spread).to_bits() != count(q.value + spread).to_bits();
     let n = D::c(f64::from(nominal.runs));
     let run_rise = rise.over(n);
     let run_length = run_rise.over(slope);
