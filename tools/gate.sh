@@ -31,7 +31,7 @@ require_target() {
 }
 
 # Check prerequisites before any build or validation command.
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
   java javac javadoc mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff \
   rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
@@ -689,6 +689,16 @@ python3 -I java/check_release.py
 step "Java: documentation with no warnings"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
   java/src/main/java/com/ricemath/archgeom/*.java
+
+step "C#: build with no package source, warnings are errors"
+mkdir -p target/csharp/nosource
+dotnet build csharp/tests/RiceMath.ArchGeom.Tests.csproj -c Release --nologo -p:RestoreSources="$PWD/target/csharp/nosource"
+step "C#: format"
+dotnet format csharp/src/RiceMath.ArchGeom.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/RiceMath.ArchGeom.Tests.csproj --verify-no-changes --no-restore
+step "C#: header coverage, fixture replay, errors and four threads"
+RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" \
+  dotnet target/csharp/bin/RiceMath.ArchGeom.Tests/Release/net10.0/RiceMath.ArchGeom.Tests.dll "$PWD"
 
 step "MATLAB: generated wrappers and table"
 python3 -I tools/matlab/gen_mex.py --check
