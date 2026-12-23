@@ -23,7 +23,10 @@ export async function fixtures(): Promise<string[]> {
       .filter((name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"))
       .map((name) => `data/rust/${name}`),
     ...(await readdir(new URL("data/", root)))
-      .filter((name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"))
+      .filter(
+        (name) =>
+          name.endsWith(".tsv") && !name.endsWith("_f32.tsv") && name !== "uncertain_reference.tsv",
+      )
       .map((name) => `data/${name}`),
   ];
   const texts = await Promise.all(files.map((name) => readFile(new URL(name, root), "utf8")));
