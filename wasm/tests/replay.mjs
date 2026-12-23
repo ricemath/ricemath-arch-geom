@@ -34,7 +34,23 @@ for (const line of lines) {
   seen.add(`${type}:${id}`);
   let actual = '-', code = 0, input = '-';
   try {
-    actual = m[type].call(name, unpack(args)).map(bits).join(',') || '-';
+    const inputs = unpack(args);
+    if (Number(id) >= 32 && status !== '0') {
+      const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+      assert.throws(() => m[type][member](...inputs), error =>
+        error instanceof ArchGeomError && error.status === Number(status) && (error.input || '-') === field);
+    }
+    const direct = m[type].call(name, inputs);
+    if (Number(id) >= 32) {
+      const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+      assert.equal(typeof m[type][member], 'function', name);
+      const result = m[type][member](...inputs);
+      const flat = name === 'hip_roof_framing' ? result.flatMap(Object.values)
+        : name === 'window_grid_shade' ? [...result.cells, result.total]
+        : typeof result === 'number' ? [result] : Object.values(result);
+      assert.deepEqual(flat.map(bits), direct.map(bits), name);
+    }
+    actual = direct.map(bits).join(',') || '-';
   } catch (error) {
     if (!(error instanceof ArchGeomError)) throw error;
     code = error.status;

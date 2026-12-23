@@ -12,7 +12,7 @@ macro_rules! files {
          include_str!(concat!("../../tests/", $path, "_f32.tsv"))),
     )*] };
 }
-const FILES: [(&str, &str); 7] = files![
+const FILES: [(&str, &str); 12] = files![
     "fixtures/cases",
     "data/curved_ramp",
     "data/finite_overhang",
@@ -20,6 +20,11 @@ const FILES: [(&str, &str); 7] = files![
     "data/roof_corner",
     "data/spiral_stair",
     "data/grid_volume",
+    "data/stair_winder",
+    "data/stair_headroom",
+    "data/rust/rafter_cuts",
+    "data/rust/framing",
+    "data/rust/shade_window",
 ];
 
 fn numbers(text: &str) -> Result<Vec<f64>> {
@@ -74,6 +79,13 @@ fn arguments(name: &str, text: &str) -> Result<Vec<f64>> {
             *vertical,
             *horizontal,
         ]);
+    }
+    if name == "overhang_fins_shade" {
+        // The fixture row has the window grid layout: keep the nine arguments of the call.
+        let [a, b, c, d, e, f, g, _, _, _, _, h, i] = values.as_slice() else {
+            return Err("invalid fins fixture arguments".into());
+        };
+        return Ok(vec![*a, *b, *c, *d, *e, *f, *g, *h, *i]);
     }
     Ok(values)
 }
@@ -135,6 +147,16 @@ fn replay<T: Float>(text: &str, precision: &str, out: &mut impl Write) -> Result
             .position(|n| n.to_bytes() == name.as_bytes())
             .ok_or_else(|| format!("unknown fixture function {name}"))?;
         let args = arguments(name, args)?;
+        let renamed;
+        let error = if *name == "overhang_fins_shade" {
+            // The single window call names its fields width and height.
+            renamed = error
+                .replace(":window_width", ":width")
+                .replace(":window_height", ":height");
+            renamed.as_str()
+        } else {
+            error
+        };
         let mut values = Vec::new();
         let result = call::<T>(u32::try_from(id)?, &args, &mut values);
         let (status, field) =

@@ -1,3 +1,15 @@
+\alias{hip_roof_framing}
+\alias{overhang_fins_shade}
+\alias{window_grid_shade}
+\alias{winder_tread}
+\alias{flight_clear_height}
+\alias{winder_clear_height}
+\alias{headroom_opening_start}
+\alias{stair_landings}
+\alias{rafter_cuts}
+\alias{hip_roof_framing}
+\alias{overhang_fins_shade}
+\alias{window_grid_shade}
 \name{archgeom}
 \alias{archgeom}
 \alias{archgeom_version}

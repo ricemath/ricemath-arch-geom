@@ -8,6 +8,16 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 export const registrations = {
+  WINDER_TREAD: functions.winderTread,
+  FLIGHT_CLEAR_HEIGHT: functions.flightClearHeight,
+  WINDER_CLEAR_HEIGHT: functions.winderClearHeight,
+  HEADROOM_OPENING_START: functions.headroomOpeningStart,
+  STAIR_LANDINGS: functions.stairLandings,
+  RAFTER_CUTS: functions.rafterCuts,
+  HIP_ROOF_FRAMING: functions.hipRoofFraming,
+  OVERHANG_FINS_SHADE: functions.overhangFinsShade,
+  WINDOW_GRID_SHADE: functions.windowGridShade,
+
   PITCH_ANGLE: functions.pitchAngle,
   PITCH_FROM_ANGLE: functions.pitchFromAngle,
   SLOPE_FACTOR: functions.slopeFactor,

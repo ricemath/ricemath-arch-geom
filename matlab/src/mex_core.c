@@ -15,7 +15,7 @@
 #include "ricemath_archgeom.h"
 #include "ricemath_archgeom_mex_table.h"
 
-#define RM_MAX_ARGS 8U
+#define RM_MAX_ARGS 13U
 #define RM_MAX_OUT 8U
 #define RM_ID_PREFIX "ricemath:archgeom:"
 
@@ -293,8 +293,80 @@ static mxArray *rm_pack(const rm_mex_entry *entry, mxArray *const *outs)
     return result;
 }
 
+/* Variable-length results use dedicated buffers instead of the scalar broadcast path. */
+static mxArray *rm_buffers(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
+{
+    const int single = mxIsSingle(args[0]);
+    double v[13] = {0};
+    for (size_t i = 0; i < entry->nargs; ++i) {
+        rm_check_arg(args[i]);
+        if (mxGetNumberOfElements(args[i]) != 1 || mxIsSingle(args[i]) != single) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "buffer calls need scalar inputs of one type");
+        }
+        v[i] = mxGetScalar(args[i]);
+    }
+    rm_archgeom_error_detail detail = {0};
+    int32_t code = 0;
+    mxArray *result;
+    const mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    if (strcmp(entry->name, "hip_roof_framing") == 0) {
+        rm_archgeom_rafter_group groups[1024] = {{0}};
+        rm_archgeom_rafter_group_f32 narrow[1024] = {{0}};
+        size_t written = 0;
+        code = single ? rm_archgeom_hip_roof_framing_f32((float)v[0],(float)v[1],(float)v[2],(float)v[3],narrow,1024,&written,&detail)
+                      : rm_archgeom_hip_roof_framing(v[0],v[1],v[2],v[3],groups,1024,&written,&detail);
+        const char *fields[] = {"kind","count","length"};
+        result = mxCreateStructMatrix(1,1,3,fields);
+        if (code == 0) {
+            for (int k=0; k<3; ++k) {
+                mxArray *values = mxCreateNumericMatrix(1,written,cls,mxREAL);
+                for (size_t i=0; i<written; ++i) {
+                    if (single) {
+                        float value = k == 0 ? (float)narrow[i].kind : k == 1 ? (float)narrow[i].count : narrow[i].length;
+                        ((float *)mxGetData(values))[i] = value;
+                    } else {
+                        double value = k == 0 ? (double)groups[i].kind : k == 1 ? (double)groups[i].count : groups[i].length;
+                        ((double *)mxGetData(values))[i] = value;
+                    }
+                }
+                mxSetFieldByNumber(result,0,k,values);
+            }
+        }
+    } else {
+        if (!isfinite(v[9]) || !isfinite(v[10]) || v[9] < 0 || v[10] < 0 ||
+            v[9] > 4294967295.0 || v[10] > 4294967295.0 || floor(v[9]) != v[9] || floor(v[10]) != v[10]) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "grid counts must be whole u32 values");
+        }
+        const uint32_t columns = (uint32_t)v[9];
+        const uint32_t rows = (uint32_t)v[10];
+        const uint64_t count = (uint64_t)columns * rows;
+        if (count > 8191) { mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "at most 8191 window cells"); }
+        const char *fields[] = {"cells","total"};
+        result = mxCreateStructMatrix(1,1,2,fields);
+        mxArray *cells = mxCreateNumericMatrix(1,(size_t)count,cls,mxREAL);
+        mxArray *total = mxCreateNumericMatrix(1,1,cls,mxREAL);
+        rm_archgeom_finite_overhang plate = {v[0],v[1],v[2],v[3]};
+        rm_archgeom_finite_overhang_f32 plate32 = {(float)v[0],(float)v[1],(float)v[2],(float)v[3]};
+        rm_archgeom_window_grid grid = {v[5],v[6],v[7],v[8],columns,rows};
+        rm_archgeom_window_grid_f32 grid32 = {(float)v[5],(float)v[6],(float)v[7],(float)v[8],columns,rows};
+        float empty32 = 0; double empty64 = 0;
+        void *data = count == 0 ? (single ? (void *)&empty32 : (void *)&empty64) : mxGetData(cells);
+        code = single ? rm_archgeom_window_grid_shade_f32(&plate32,(float)v[4],&grid32,(float)v[11],(float)v[12],data,(size_t)count,mxGetData(total),&detail)
+                      : rm_archgeom_window_grid_shade(&plate,v[4],&grid,v[11],v[12],data,(size_t)count,mxGetData(total),&detail);
+        mxSetField(result,0,"cells",cells); mxSetField(result,0,"total",total);
+    }
+    if (code != 0) {
+        mxDestroyArray(result); mxDestroyArray(*err); *err = rm_error(code,&detail);
+        return mxCreateDoubleMatrix(0,0,mxREAL);
+    }
+    return result;
+}
+
 static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
 {
+    if (strcmp(entry->name,"hip_roof_framing") == 0 || strcmp(entry->name,"window_grid_shade") == 0) {
+        return rm_buffers(entry,args,err);
+    }
     rm_job job = {0};
     mxArray *outs[RM_MAX_OUT] = {NULL};
     if (entry->shape != 0) {

@@ -14,6 +14,13 @@ import importlib
 from typing import TYPE_CHECKING, TypeVar, cast
 
 from . import _errors
+from ._buffers import (
+    WindowGridShade,
+    hip_roof_framing,
+    hip_roof_framing_f32,
+    window_grid_shade,
+    window_grid_shade_f32,
+)
 from ._errors import (
     ArchGeomError,
     InvalidInputError,
@@ -27,8 +34,12 @@ from ._functions import (
     ArcSegment,
     CurvedRampSlopes,
     FiniteOverhang,
+    FlightClearance,
     HipValley,
+    LandingLayout,
     PolygonProps,
+    RafterCuts,
+    RafterGroup,
     RampCheck,
     RampLayout,
     ShadowAngles,
@@ -36,6 +47,8 @@ from ._functions import (
     StairCheck,
     StairLayout,
     StairLimits,
+    WinderTread,
+    WindowGrid,
     pair,
 )
 from ._native import LIB, LibraryNotFoundError
@@ -133,6 +146,13 @@ frustum_volume, frustum_volume_f32 = pair("frustum_volume")
 cone_frustum_volume, cone_frustum_volume_f32 = pair("cone_frustum_volume")
 spherical_cap_volume, spherical_cap_volume_f32 = pair("spherical_cap_volume")
 grid_volume, grid_volume_f32 = pair("grid_volume")
+winder_tread, winder_tread_f32 = pair("winder_tread")
+flight_clear_height, flight_clear_height_f32 = pair("flight_clear_height")
+winder_clear_height, winder_clear_height_f32 = pair("winder_clear_height")
+headroom_opening_start, headroom_opening_start_f32 = pair("headroom_opening_start")
+stair_landings, stair_landings_f32 = pair("stair_landings")
+rafter_cuts, rafter_cuts_f32 = pair("rafter_cuts")
+overhang_fins_shade, overhang_fins_shade_f32 = pair("overhang_fins_shade")
 truncated_prism_volume, truncated_prism_volume_f32 = pair("truncated_prism_volume")
 
 pitch_angle = _from_pyo3("pitch_angle", pitch_angle)
@@ -149,13 +169,17 @@ __all__ = [
     "ArchGeomError",
     "CurvedRampSlopes",
     "FiniteOverhang",
+    "FlightClearance",
     "HipValley",
     "InvalidInputError",
+    "LandingLayout",
     "LibraryNotFoundError",
     "NotFiniteError",
     "NullPointerError",
     "PanicError",
     "PolygonProps",
+    "RafterCuts",
+    "RafterGroup",
     "RampCheck",
     "RampLayout",
     "ShadowAngles",
@@ -164,6 +188,9 @@ __all__ = [
     "StairLayout",
     "StairLimits",
     "UnknownError",
+    "WinderTread",
+    "WindowGrid",
+    "WindowGridShade",
     "arc_from_chord_rise",
     "arc_from_chord_rise_f32",
     "arc_from_radius_angle",
@@ -178,16 +205,24 @@ __all__ = [
     "fin_shade_f32",
     "finite_overhang_shade",
     "finite_overhang_shade_f32",
+    "flight_clear_height",
+    "flight_clear_height_f32",
     "frustum_volume",
     "frustum_volume_f32",
     "gable_end_area",
     "gable_end_area_f32",
     "grid_volume",
     "grid_volume_f32",
+    "headroom_opening_start",
+    "headroom_opening_start_f32",
+    "hip_roof_framing",
+    "hip_roof_framing_f32",
     "hip_valley",
     "hip_valley_at_corner",
     "hip_valley_at_corner_f32",
     "hip_valley_f32",
+    "overhang_fins_shade",
+    "overhang_fins_shade_f32",
     "overhang_projection",
     "overhang_projection_f32",
     "overhang_shade",
@@ -204,6 +239,8 @@ __all__ = [
     "polygon_with_holes_props_f32",
     "prismoidal_volume",
     "prismoidal_volume_f32",
+    "rafter_cuts",
+    "rafter_cuts_f32",
     "rafter_length",
     "rafter_length_f32",
     "ramp_check",
@@ -224,8 +261,16 @@ __all__ = [
     "spiral_stair_layout_f32",
     "stair_check",
     "stair_check_f32",
+    "stair_landings",
+    "stair_landings_f32",
     "stair_layout",
     "stair_layout_f32",
     "truncated_prism_volume",
     "truncated_prism_volume_f32",
+    "winder_clear_height",
+    "winder_clear_height_f32",
+    "winder_tread",
+    "winder_tread_f32",
+    "window_grid_shade",
+    "window_grid_shade_f32",
 ]

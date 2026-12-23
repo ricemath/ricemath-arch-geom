@@ -495,3 +495,36 @@ The source is in the [fortran folder](https://github.com/ricemath/ricemath-arch-
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Stair openings, framing and window grids
+
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `code = rm_archgeom_winder_tread(angle, inner_distance, stair_width, walkline_distance, out, detail)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | narrow_width, walkline_width and wide_width are L; area is L². Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_flight_clear_height(total_rise, total_run, opening_start, opening_height, out, detail)` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_winder_clear_height(turn, winder_rise, opening_angle, opening_height, out, detail)` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | Vertical clear height in L. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_headroom_opening_start(total_rise, total_run, opening_height, min_clear, out, detail)` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | Distance from the first riser in L; it can exceed total_run. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth, out, detail)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_rafter_cuts(pitch_a, pitch_b, out, detail)` | pitch_a and pitch_b are positive rise/run ratios. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_hip_roof_framing(length, width, pitch, spacing, groups, out_len, written, detail)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_overhang_fins_shade(overhang, fin_projection, width, height, vertical_angle, horizontal_angle, out, detail)` | overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | Shaded fraction in [0, 1], including overlap only once. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+| `code = rm_archgeom_window_grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len, out, detail)` | overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+
+The complete [example](example/stair_framing.f90) runs all nine calls. Its output is:
+
+```text
+winder_tread narrow_width:       1.092604979688E+00
+flight_clear_height vertical:       3.500000000000E+00
+winder_clear_height:       3.500000000000E+00
+headroom_opening_start:       4.000000000000E+00
+stair_landings total_run:       4.900000000000E+00
+rafter_cuts backing_a:       2.506869231230E-01
+hip_roof_framing groups: 3
+overhang_fins_shade fraction:       2.212428182923E-01
+window_grid_shade total:       2.420061889441E+00
+```

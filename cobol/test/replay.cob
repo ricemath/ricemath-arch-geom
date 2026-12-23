@@ -13,7 +13,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD RESULTS.
-       01 RESULT-LINE PIC X(16384).
+       01 RESULT-LINE PIC X(262144).
        WORKING-STORAGE SECTION.
        COPY "rm-archgeom-constants.cpy".
        COPY "rm-archgeom-error-detail.cpy" REPLACING ==:P:== BY ==DETAIL-REC==.
@@ -39,13 +39,25 @@
        COPY "rm-archgeom-spiral-stair-layout-result-f32.cpy" REPLACING ==:P:== BY ==S-SPIRAL-STAIR-LAYOUT-RESULT-F32==.
        COPY "rm-archgeom-finite-overhang.cpy" REPLACING ==:P:== BY ==S-FINITE-OVERHANG==.
        COPY "rm-archgeom-finite-overhang-f32.cpy" REPLACING ==:P:== BY ==S-FINITE-OVERHANG-F32==.
+       COPY "rm-archgeom-winder-tread-result.cpy" REPLACING ==:P:== BY ==S-WINDER-TREAD-RESULT==.
+       COPY "rm-archgeom-winder-tread-result-f32.cpy" REPLACING ==:P:== BY ==S-WINDER-TREAD-RESULT-F32==.
+       COPY "rm-archgeom-flight-clearance-result.cpy" REPLACING ==:P:== BY ==S-FLIGHT-CLEARANCE-RESULT==.
+       COPY "rm-archgeom-flight-clearance-result-f32.cpy" REPLACING ==:P:== BY ==S-FLIGHT-CLEARANCE-RESULT-F32==.
+       COPY "rm-archgeom-landing-layout-result.cpy" REPLACING ==:P:== BY ==S-LANDING-LAYOUT-RESULT==.
+       COPY "rm-archgeom-landing-layout-result-f32.cpy" REPLACING ==:P:== BY ==S-LANDING-LAYOUT-RESULT-F32==.
+       COPY "rm-archgeom-rafter-cuts-result.cpy" REPLACING ==:P:== BY ==S-RAFTER-CUTS-RESULT==.
+       COPY "rm-archgeom-rafter-cuts-result-f32.cpy" REPLACING ==:P:== BY ==S-RAFTER-CUTS-RESULT-F32==.
+       COPY "rm-archgeom-window-grid.cpy" REPLACING ==:P:== BY ==S-WINDOW-GRID==.
+       COPY "rm-archgeom-window-grid-f32.cpy" REPLACING ==:P:== BY ==S-WINDOW-GRID-F32==.
+       COPY "rm-archgeom-rafter-group.cpy" REPLACING ==:P:== BY ==S-RAFTER-GROUP==.
+       COPY "rm-archgeom-rafter-group-f32.cpy" REPLACING ==:P:== BY ==S-RAFTER-GROUP-F32==.
        01 RESULTS-PATH PIC X(4096).
        01 F-KIND PIC X(8).
        01 F-PREC PIC X(8).
        01 F-ID PIC X(8).
        01 F-NAME PIC X(64).
        01 F-ARGS PIC X(16384).
-       01 F-EXPECTED PIC X(1024).
+       01 F-EXPECTED PIC X(139264).
        01 F-STATUS PIC X(16).
        01 F-FIELD PIC X(32).
        01 L-ARGS PIC 9(9) COMP-5.
@@ -55,10 +67,10 @@
                10 A-RAW PIC X(8).
                10 A-VAL REDEFINES A-RAW COMP-2.
        01 E-TAB.
-           05 E-ENT OCCURS 16.
+           05 E-ENT OCCURS 8192.
                10 E-RAW PIC X(8).
        01 G-TAB.
-           05 G-ENT OCCURS 16.
+           05 G-ENT OCCURS 8192.
                10 G-RAW PIC X(8).
                10 G-VAL REDEFINES G-RAW COMP-2.
        01 F-TAB.
@@ -67,8 +79,22 @@
            05 HOLE-PTR USAGE POINTER OCCURS 1000.
        01 HOLE-LENS.
            05 HOLE-LEN PIC 9(18) COMP-5 OCCURS 1000.
+       01 GROUP-BUFFER-D.
+           05 GROUP-D OCCURS 1024.
+               10 GROUP-KIND-D PIC 9(9) COMP-5.
+               10 GROUP-COUNT-D PIC 9(9) COMP-5.
+               10 GROUP-LENGTH-D COMP-2.
+       01 GROUP-BUFFER-F.
+           05 GROUP-F OCCURS 1024.
+               10 GROUP-KIND-F PIC 9(9) COMP-5.
+               10 GROUP-COUNT-F PIC 9(9) COMP-5.
+               10 GROUP-LENGTH-F COMP-1.
+       01 CELL-BUFFER-D.
+           05 CELL-D COMP-2 OCCURS 8192.
+       01 CELL-BUFFER-F.
+           05 CELL-F COMP-1 OCCURS 8192.
        01 SEEN-TAB.
-           05 SEEN-ID OCCURS 32.
+           05 SEEN-ID OCCURS 41.
                10 SEEN-P PIC 9 OCCURS 2.
        01 OUT-D COMP-2.
        01 OUT-F COMP-1.
@@ -129,7 +155,7 @@
                MOVE 2 TO RETURN-CODE
                STOP RUN
            END-IF
-           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 32
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 41
                IF SEEN-P(K, 1) = 0 OR SEEN-P(K, 2) = 0
                    DISPLAY "a function or precision has no row"
                        UPON SYSERR
@@ -242,6 +268,23 @@
       *> position of the status to the C place.
        MAP-STATUS.
            COMPUTE ES = FUNCTION NUMVAL(F-STATUS)
+           IF ES >= 256 AND (ID-V = 39 OR ID-V = 40)
+               COMPUTE POS = FUNCTION INTEGER(ES / 256)
+               IF ID-V = 39
+                   EVALUATE TRUE
+                       WHEN POS <= 4 MOVE 1 TO POS
+                       WHEN OTHER SUBTRACT 3 FROM POS
+                   END-EVALUATE
+               ELSE
+                   EVALUATE TRUE
+                       WHEN POS <= 4 MOVE 1 TO POS
+                       WHEN POS = 5 MOVE 2 TO POS
+                       WHEN POS <= 11 MOVE 3 TO POS
+                       WHEN OTHER SUBTRACT 8 FROM POS
+                   END-EVALUATE
+               END-IF
+               COMPUTE ES = FUNCTION MOD(ES, 256) + 256 * POS
+           END-IF
            MOVE ES TO EXPECTED-C
            IF ES >= 256
                COMPUTE POS = ES / 256 - 1
@@ -489,6 +532,60 @@
                    ELSE
                        PERFORM CASE-31-F64
                    END-IF
+               WHEN 32
+                   IF F-PREC = "f32"
+                       PERFORM CASE-32-F32
+                   ELSE
+                       PERFORM CASE-32-F64
+                   END-IF
+               WHEN 33
+                   IF F-PREC = "f32"
+                       PERFORM CASE-33-F32
+                   ELSE
+                       PERFORM CASE-33-F64
+                   END-IF
+               WHEN 34
+                   IF F-PREC = "f32"
+                       PERFORM CASE-34-F32
+                   ELSE
+                       PERFORM CASE-34-F64
+                   END-IF
+               WHEN 35
+                   IF F-PREC = "f32"
+                       PERFORM CASE-35-F32
+                   ELSE
+                       PERFORM CASE-35-F64
+                   END-IF
+               WHEN 36
+                   IF F-PREC = "f32"
+                       PERFORM CASE-36-F32
+                   ELSE
+                       PERFORM CASE-36-F64
+                   END-IF
+               WHEN 37
+                   IF F-PREC = "f32"
+                       PERFORM CASE-37-F32
+                   ELSE
+                       PERFORM CASE-37-F64
+                   END-IF
+               WHEN 38
+                   IF F-PREC = "f32"
+                       PERFORM CASE-38-F32
+                   ELSE
+                       PERFORM CASE-38-F64
+                   END-IF
+               WHEN 39
+                   IF F-PREC = "f32"
+                       PERFORM CASE-39-F32
+                   ELSE
+                       PERFORM CASE-39-F64
+                   END-IF
+               WHEN 40
+                   IF F-PREC = "f32"
+                       PERFORM CASE-40-F32
+                   ELSE
+                       PERFORM CASE-40-F64
+                   END-IF
                WHEN OTHER
                    DISPLAY "unknown function number" UPON SYSERR
                    MOVE 2 TO RETURN-CODE
@@ -510,7 +607,7 @@
            .
        CASE-0-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_pitch_angle_f32" USING
+           CALL STATIC "rm_cobol_pitch_angle_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -534,7 +631,7 @@
            .
        CASE-1-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_pitch_from_angle_f32" USING
+           CALL STATIC "rm_cobol_pitch_from_angle_f32" USING
                BY VALUE FARR(1)
                BY REFERENCE OUT-F
                BY REFERENCE DETAIL-REC
@@ -557,7 +654,7 @@
            .
        CASE-2-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_slope_factor_f32" USING
+           CALL STATIC "rm_cobol_slope_factor_f32" USING
                BY VALUE FARR(1)
                BY REFERENCE OUT-F
                BY REFERENCE DETAIL-REC
@@ -581,7 +678,7 @@
            .
        CASE-3-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_rafter_length_f32" USING
+           CALL STATIC "rm_cobol_rafter_length_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -615,7 +712,7 @@
            .
        CASE-4-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_hip_valley_f32" USING
+           CALL STATIC "rm_cobol_hip_valley_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -649,7 +746,7 @@
            .
        CASE-5-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_roof_surface_area_f32" USING
+           CALL STATIC "rm_cobol_roof_surface_area_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -674,7 +771,7 @@
            .
        CASE-6-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_gable_end_area_f32" USING
+           CALL STATIC "rm_cobol_gable_end_area_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -701,7 +798,7 @@
            .
        CASE-7-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_prismoidal_volume_f32" USING
+           CALL STATIC "rm_cobol_prismoidal_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -729,7 +826,7 @@
            .
        CASE-8-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_average_end_area_volume_f32" USING
+           CALL STATIC "rm_cobol_average_end_area_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -756,7 +853,7 @@
            .
        CASE-9-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_frustum_volume_f32" USING
+           CALL STATIC "rm_cobol_frustum_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -783,7 +880,7 @@
            .
        CASE-10-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_cone_frustum_volume_f32" USING
+           CALL STATIC "rm_cobol_cone_frustum_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -809,7 +906,7 @@
            .
        CASE-11-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_spherical_cap_volume_f32" USING
+           CALL STATIC "rm_cobol_spherical_cap_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -844,7 +941,7 @@
            .
        CASE-12-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_arc_from_chord_rise_f32" USING
+           CALL STATIC "rm_cobol_arc_from_chord_rise_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-ARC-SEGMENT-F32
@@ -889,7 +986,7 @@
            .
        CASE-13-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_arc_from_radius_angle_f32" USING
+           CALL STATIC "rm_cobol_arc_from_radius_angle_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-ARC-SEGMENT-F32
@@ -937,7 +1034,7 @@
            .
        CASE-14-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_stair_layout_f32" USING
+           CALL STATIC "rm_cobol_stair_layout_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -994,7 +1091,7 @@
            MOVE A-VAL(6) TO S-STAIR-LIMITS-F32-TREAD-MAX
            MOVE A-VAL(7) TO S-STAIR-LIMITS-F32-STEP-SUM-MIN
            MOVE A-VAL(8) TO S-STAIR-LIMITS-F32-STEP-SUM-MAX
-           CALL STATIC "rm_archgeom_stair_check_f32" USING
+           CALL STATIC "rm_cobol_stair_check_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-STAIR-LIMITS-F32
@@ -1038,7 +1135,7 @@
            .
        CASE-16-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_ramp_layout_f32" USING
+           CALL STATIC "rm_cobol_ramp_layout_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1081,7 +1178,7 @@
            .
        CASE-17-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_ramp_check_f32" USING
+           CALL STATIC "rm_cobol_ramp_check_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1122,7 +1219,7 @@
        CASE-18-F32.
            PERFORM COPY-TO-F32
            COMPUTE SZ-1 = (N - 0) / 2
-           CALL STATIC "rm_archgeom_polygon_props_f32" USING
+           CALL STATIC "rm_cobol_polygon_props_f32" USING
                BY REFERENCE FARR(1)
                BY VALUE SZ-1
                BY REFERENCE S-POLYGON-PROPS-RESULT-F32
@@ -1160,7 +1257,7 @@
        CASE-19-F32.
            PERFORM COPY-TO-F32
            COMPUTE SZ-1 = (N - 3) / 2
-           CALL STATIC "rm_archgeom_polygon_volume_under_plane_f32" USING
+           CALL STATIC "rm_cobol_polygon_volume_under_plane_f32" USING
                BY REFERENCE FARR(4)
                BY VALUE SZ-1
                BY VALUE FARR(1)
@@ -1193,7 +1290,7 @@
            .
        CASE-20-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_shadow_angles_f32" USING
+           CALL STATIC "rm_cobol_shadow_angles_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1225,7 +1322,7 @@
            .
        CASE-21-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_overhang_shade_f32" USING
+           CALL STATIC "rm_cobol_overhang_shade_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1254,7 +1351,7 @@
            .
        CASE-22-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_overhang_projection_f32" USING
+           CALL STATIC "rm_cobol_overhang_projection_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1283,7 +1380,7 @@
            .
        CASE-23-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_fin_shade_f32" USING
+           CALL STATIC "rm_cobol_fin_shade_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1343,7 +1440,7 @@
                COMPUTE NEXT-AT = NEXT-AT + 1 + 2 * CORNERS
            END-PERFORM
            MOVE RING TO SZ-2
-           CALL STATIC "rm_archgeom_polygon_with_holes_props_f32" USING
+           CALL STATIC "rm_cobol_polygon_with_holes_props_f32" USING
                BY REFERENCE FARR(2)
                BY VALUE SZ-1
                BY REFERENCE HOLE-PTRS
@@ -1387,7 +1484,7 @@
            .
        CASE-25-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_curved_ramp_slopes_f32" USING
+           CALL STATIC "rm_cobol_curved_ramp_slopes_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1420,7 +1517,7 @@
            .
        CASE-26-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_resultant_slope_f32" USING
+           CALL STATIC "rm_cobol_resultant_slope_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -1455,7 +1552,7 @@
            .
        CASE-27-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_hip_valley_at_corner_f32" USING
+           CALL STATIC "rm_cobol_hip_valley_at_corner_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1501,7 +1598,7 @@
            MOVE A-VAL(2) TO S-FINITE-OVERHANG-F32-GAP
            MOVE A-VAL(3) TO S-FINITE-OVERHANG-F32-LEFT
            MOVE A-VAL(4) TO S-FINITE-OVERHANG-F32-RIGHT
-           CALL STATIC "rm_archgeom_finite_overhang_shade_f32" USING
+           CALL STATIC "rm_cobol_finite_overhang_shade_f32" USING
                BY REFERENCE S-FINITE-OVERHANG-F32
                BY VALUE FARR(5)
                BY VALUE FARR(6)
@@ -1543,7 +1640,7 @@
            .
        CASE-29-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_spiral_stair_layout_f32" USING
+           CALL STATIC "rm_cobol_spiral_stair_layout_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1590,7 +1687,7 @@
            PERFORM COPY-TO-F32
            COMPUTE SZ-1 = N - 4
            MOVE A-VAL(1) TO SZ-2
-           CALL STATIC "rm_archgeom_grid_volume_f32" USING
+           CALL STATIC "rm_cobol_grid_volume_f32" USING
                BY REFERENCE FARR(5)
                BY VALUE SZ-1
                BY VALUE SZ-2
@@ -1619,13 +1716,404 @@
            .
        CASE-31-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_truncated_prism_volume_f32" USING
+           CALL STATIC "rm_cobol_truncated_prism_volume_f32" USING
                BY REFERENCE FARR(1)
                BY REFERENCE FARR(7)
                BY REFERENCE OUT-F
                BY REFERENCE DETAIL-REC
                RETURNING CODE-V
            IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-F TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-32-F64.
+           CALL STATIC "rm_archgeom_winder_tread" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY REFERENCE S-WINDER-TREAD-RESULT
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-NARROW-WIDTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-WALKLINE-WIDTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-WIDE-WIDTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-AREA TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-32-F32.
+           PERFORM COPY-TO-F32
+           CALL STATIC "rm_cobol_winder_tread_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY REFERENCE S-WINDER-TREAD-RESULT-F32
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-F32-NARROW-WIDTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-F32-WALKLINE-WIDTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-F32-WIDE-WIDTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-WINDER-TREAD-RESULT-F32-AREA TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-33-F64.
+           CALL STATIC "rm_archgeom_flight_clear_height" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY REFERENCE S-FLIGHT-CLEARANCE-RESULT
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-FLIGHT-CLEARANCE-RESULT-VERTICAL TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-FLIGHT-CLEARANCE-RESULT-NORMAL TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-33-F32.
+           PERFORM COPY-TO-F32
+           CALL STATIC "rm_cobol_flight_clear_height_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY REFERENCE S-FLIGHT-CLEARANCE-RESULT-F32
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-FLIGHT-CLEARANCE-RESULT-F32-VERTICAL TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-FLIGHT-CLEARANCE-RESULT-F32-NORMAL TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-34-F64.
+           CALL STATIC "rm_archgeom_winder_clear_height" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY REFERENCE OUT-D
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-D TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-34-F32.
+           PERFORM COPY-TO-F32
+           CALL STATIC "rm_cobol_winder_clear_height_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY REFERENCE OUT-F
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-F TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-35-F64.
+           CALL STATIC "rm_archgeom_headroom_opening_start" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY REFERENCE OUT-D
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-D TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-35-F32.
+           PERFORM COPY-TO-F32
+           CALL STATIC "rm_cobol_headroom_opening_start_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY REFERENCE OUT-F
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-F TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-36-F64.
+           CALL STATIC "rm_archgeom_stair_landings" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY VALUE A-VAL(5)
+               BY REFERENCE S-LANDING-LAYOUT-RESULT
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-RISERS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-FLIGHTS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-LANDINGS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-RISERS-LONGEST TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-RISERS-SHORTEST TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-RISER TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-LANDING-HEIGHT TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-TOTAL-RUN TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-36-F32.
+           PERFORM COPY-TO-F32
+           CALL STATIC "rm_cobol_stair_landings_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY VALUE FARR(5)
+               BY REFERENCE S-LANDING-LAYOUT-RESULT-F32
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-RISERS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-FLIGHTS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-LANDINGS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-RISERS-LONGEST TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-RISERS-SHORTEST TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-RISER TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-LANDING-HEIGHT TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-LANDING-LAYOUT-RESULT-F32-TOTAL-RUN TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-37-F64.
+           CALL STATIC "rm_archgeom_rafter_cuts" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY REFERENCE S-RAFTER-CUTS-RESULT
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-BACKING-A TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-BACKING-B TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-SIDE-CUT-A TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-SIDE-CUT-B TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-37-F32.
+           PERFORM COPY-TO-F32
+           CALL STATIC "rm_cobol_rafter_cuts_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY REFERENCE S-RAFTER-CUTS-RESULT-F32
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-F32-BACKING-A TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-F32-BACKING-B TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-F32-SIDE-CUT-A TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-RAFTER-CUTS-RESULT-F32-SIDE-CUT-B TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-38-F64.
+           MOVE 1024 TO SZ-1
+           MOVE 0 TO SZ-2
+           CALL STATIC "rm_archgeom_hip_roof_framing" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY REFERENCE GROUP-BUFFER-D
+               BY VALUE SZ-1
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-KIND-D(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-COUNT-D(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-LENGTH-D(B)
+                       TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-38-F32.
+           PERFORM COPY-TO-F32
+           MOVE 1024 TO SZ-1
+           MOVE 0 TO SZ-2
+           CALL STATIC "rm_cobol_hip_roof_framing_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY REFERENCE GROUP-BUFFER-F
+               BY VALUE SZ-1
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-KIND-F(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-COUNT-F(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-LENGTH-F(B)
+                       TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-39-F64.
+           MOVE A-VAL(1) TO S-FINITE-OVERHANG-PROJECTION
+           MOVE A-VAL(2) TO S-FINITE-OVERHANG-GAP
+           MOVE A-VAL(3) TO S-FINITE-OVERHANG-LEFT
+           MOVE A-VAL(4) TO S-FINITE-OVERHANG-RIGHT
+           CALL STATIC "rm_archgeom_overhang_fins_shade" USING
+               BY REFERENCE S-FINITE-OVERHANG
+               BY VALUE A-VAL(5)
+               BY VALUE A-VAL(6)
+               BY VALUE A-VAL(7)
+               BY VALUE A-VAL(8)
+               BY VALUE A-VAL(9)
+               BY REFERENCE OUT-D
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-D TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-39-F32.
+           PERFORM COPY-TO-F32
+           MOVE A-VAL(1) TO S-FINITE-OVERHANG-F32-PROJECTION
+           MOVE A-VAL(2) TO S-FINITE-OVERHANG-F32-GAP
+           MOVE A-VAL(3) TO S-FINITE-OVERHANG-F32-LEFT
+           MOVE A-VAL(4) TO S-FINITE-OVERHANG-F32-RIGHT
+           CALL STATIC "rm_cobol_overhang_fins_shade_f32" USING
+               BY REFERENCE S-FINITE-OVERHANG-F32
+               BY VALUE FARR(5)
+               BY VALUE FARR(6)
+               BY VALUE FARR(7)
+               BY VALUE FARR(8)
+               BY VALUE FARR(9)
+               BY REFERENCE OUT-F
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE OUT-F TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-40-F64.
+           MOVE A-VAL(1) TO S-FINITE-OVERHANG-PROJECTION
+           MOVE A-VAL(2) TO S-FINITE-OVERHANG-GAP
+           MOVE A-VAL(3) TO S-FINITE-OVERHANG-LEFT
+           MOVE A-VAL(4) TO S-FINITE-OVERHANG-RIGHT
+           MOVE A-VAL(6) TO S-WINDOW-GRID-WINDOW-WIDTH
+           MOVE A-VAL(7) TO S-WINDOW-GRID-WINDOW-HEIGHT
+           MOVE A-VAL(8) TO S-WINDOW-GRID-SPACING-X
+           MOVE A-VAL(9) TO S-WINDOW-GRID-SPACING-Y
+           MOVE A-VAL(10) TO S-WINDOW-GRID-COLUMNS
+           MOVE A-VAL(11) TO S-WINDOW-GRID-ROWS
+           MOVE 8191 TO SZ-1
+           COMPUTE SZ-2 = A-VAL(10) * A-VAL(11)
+           CALL STATIC "rm_archgeom_window_grid_shade" USING
+               BY REFERENCE S-FINITE-OVERHANG
+               BY VALUE A-VAL(5)
+               BY REFERENCE S-WINDOW-GRID
+               BY VALUE A-VAL(12)
+               BY VALUE A-VAL(13)
+               BY REFERENCE CELL-BUFFER-D
+               BY VALUE SZ-1
+               BY REFERENCE OUT-D
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE CELL-D(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+               ADD 1 TO GCOUNT
+               MOVE OUT-D TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-40-F32.
+           PERFORM COPY-TO-F32
+           MOVE A-VAL(1) TO S-FINITE-OVERHANG-F32-PROJECTION
+           MOVE A-VAL(2) TO S-FINITE-OVERHANG-F32-GAP
+           MOVE A-VAL(3) TO S-FINITE-OVERHANG-F32-LEFT
+           MOVE A-VAL(4) TO S-FINITE-OVERHANG-F32-RIGHT
+           MOVE A-VAL(6) TO S-WINDOW-GRID-F32-WINDOW-WIDTH
+           MOVE A-VAL(7) TO S-WINDOW-GRID-F32-WINDOW-HEIGHT
+           MOVE A-VAL(8) TO S-WINDOW-GRID-F32-SPACING-X
+           MOVE A-VAL(9) TO S-WINDOW-GRID-F32-SPACING-Y
+           MOVE A-VAL(10) TO S-WINDOW-GRID-F32-COLUMNS
+           MOVE A-VAL(11) TO S-WINDOW-GRID-F32-ROWS
+           MOVE 8191 TO SZ-1
+           COMPUTE SZ-2 = A-VAL(10) * A-VAL(11)
+           CALL STATIC "rm_cobol_window_grid_shade_f32" USING
+               BY REFERENCE S-FINITE-OVERHANG-F32
+               BY VALUE FARR(5)
+               BY REFERENCE S-WINDOW-GRID-F32
+               BY VALUE FARR(12)
+               BY VALUE FARR(13)
+               BY REFERENCE CELL-BUFFER-F
+               BY VALUE SZ-1
+               BY REFERENCE OUT-F
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE CELL-F(B) TO G-VAL(GCOUNT)
+               END-PERFORM
                ADD 1 TO GCOUNT
                MOVE OUT-F TO G-VAL(GCOUNT)
            END-IF

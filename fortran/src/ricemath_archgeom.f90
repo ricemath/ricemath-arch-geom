@@ -207,6 +207,96 @@ module ricemath_archgeom
     real(c_float) :: right
   end type rm_archgeom_finite_overhang_f32
 
+  type, bind(c) :: rm_archgeom_winder_tread_result
+    real(c_double) :: narrow_width
+    real(c_double) :: walkline_width
+    real(c_double) :: wide_width
+    real(c_double) :: area
+  end type rm_archgeom_winder_tread_result
+
+  type, bind(c) :: rm_archgeom_winder_tread_result_f32
+    real(c_float) :: narrow_width
+    real(c_float) :: walkline_width
+    real(c_float) :: wide_width
+    real(c_float) :: area
+  end type rm_archgeom_winder_tread_result_f32
+
+  type, bind(c) :: rm_archgeom_flight_clearance_result
+    real(c_double) :: vertical
+    real(c_double) :: normal
+  end type rm_archgeom_flight_clearance_result
+
+  type, bind(c) :: rm_archgeom_flight_clearance_result_f32
+    real(c_float) :: vertical
+    real(c_float) :: normal
+  end type rm_archgeom_flight_clearance_result_f32
+
+  type, bind(c) :: rm_archgeom_landing_layout_result
+    integer(c_int32_t) :: risers
+    integer(c_int32_t) :: flights
+    integer(c_int32_t) :: landings
+    integer(c_int32_t) :: risers_longest
+    integer(c_int32_t) :: risers_shortest
+    real(c_double) :: riser
+    real(c_double) :: landing_height
+    real(c_double) :: total_run
+  end type rm_archgeom_landing_layout_result
+
+  type, bind(c) :: rm_archgeom_landing_layout_result_f32
+    integer(c_int32_t) :: risers
+    integer(c_int32_t) :: flights
+    integer(c_int32_t) :: landings
+    integer(c_int32_t) :: risers_longest
+    integer(c_int32_t) :: risers_shortest
+    real(c_float) :: riser
+    real(c_float) :: landing_height
+    real(c_float) :: total_run
+  end type rm_archgeom_landing_layout_result_f32
+
+  type, bind(c) :: rm_archgeom_rafter_cuts_result
+    real(c_double) :: backing_a
+    real(c_double) :: backing_b
+    real(c_double) :: side_cut_a
+    real(c_double) :: side_cut_b
+  end type rm_archgeom_rafter_cuts_result
+
+  type, bind(c) :: rm_archgeom_rafter_cuts_result_f32
+    real(c_float) :: backing_a
+    real(c_float) :: backing_b
+    real(c_float) :: side_cut_a
+    real(c_float) :: side_cut_b
+  end type rm_archgeom_rafter_cuts_result_f32
+
+  type, bind(c) :: rm_archgeom_window_grid
+    real(c_double) :: window_width
+    real(c_double) :: window_height
+    real(c_double) :: spacing_x
+    real(c_double) :: spacing_y
+    integer(c_int32_t) :: columns
+    integer(c_int32_t) :: rows
+  end type rm_archgeom_window_grid
+
+  type, bind(c) :: rm_archgeom_window_grid_f32
+    real(c_float) :: window_width
+    real(c_float) :: window_height
+    real(c_float) :: spacing_x
+    real(c_float) :: spacing_y
+    integer(c_int32_t) :: columns
+    integer(c_int32_t) :: rows
+  end type rm_archgeom_window_grid_f32
+
+  type, bind(c) :: rm_archgeom_rafter_group
+    integer(c_int32_t) :: kind
+    integer(c_int32_t) :: count
+    real(c_double) :: length
+  end type rm_archgeom_rafter_group
+
+  type, bind(c) :: rm_archgeom_rafter_group_f32
+    integer(c_int32_t) :: kind
+    integer(c_int32_t) :: count
+    real(c_float) :: length
+  end type rm_archgeom_rafter_group_f32
+
   interface
     function rm_archgeom_pitch_angle(rise, run, out, detail) bind(c, &
         name="rm_archgeom_pitch_angle") result(code)
@@ -931,6 +1021,243 @@ module ricemath_archgeom
       type(rm_archgeom_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function rm_archgeom_truncated_prism_volume_f32
+
+    function rm_archgeom_winder_tread(angle, inner_distance, stair_width, walkline_distance, out, &
+        detail) bind(c, name="rm_archgeom_winder_tread") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_winder_tread_result
+      real(c_double), value :: angle
+      real(c_double), value :: inner_distance
+      real(c_double), value :: stair_width
+      real(c_double), value :: walkline_distance
+      type(rm_archgeom_winder_tread_result), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_winder_tread
+
+    function rm_archgeom_winder_tread_f32(angle, inner_distance, stair_width, walkline_distance, &
+        out, detail) bind(c, name="rm_archgeom_winder_tread_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, rm_archgeom_winder_tread_result_f32
+      real(c_float), value :: angle
+      real(c_float), value :: inner_distance
+      real(c_float), value :: stair_width
+      real(c_float), value :: walkline_distance
+      type(rm_archgeom_winder_tread_result_f32), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_winder_tread_f32
+
+    function rm_archgeom_flight_clear_height(total_rise, total_run, opening_start, &
+        opening_height, out, detail) bind(c, name="rm_archgeom_flight_clear_height") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_flight_clearance_result
+      real(c_double), value :: total_rise
+      real(c_double), value :: total_run
+      real(c_double), value :: opening_start
+      real(c_double), value :: opening_height
+      type(rm_archgeom_flight_clearance_result), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_flight_clear_height
+
+    function rm_archgeom_flight_clear_height_f32(total_rise, total_run, opening_start, &
+        opening_height, out, detail) bind(c, &
+        name="rm_archgeom_flight_clear_height_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, &
+          rm_archgeom_flight_clearance_result_f32
+      real(c_float), value :: total_rise
+      real(c_float), value :: total_run
+      real(c_float), value :: opening_start
+      real(c_float), value :: opening_height
+      type(rm_archgeom_flight_clearance_result_f32), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_flight_clear_height_f32
+
+    function rm_archgeom_winder_clear_height(turn, winder_rise, opening_angle, opening_height, &
+        out, detail) bind(c, name="rm_archgeom_winder_clear_height") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail
+      real(c_double), value :: turn
+      real(c_double), value :: winder_rise
+      real(c_double), value :: opening_angle
+      real(c_double), value :: opening_height
+      real(c_double), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_winder_clear_height
+
+    function rm_archgeom_winder_clear_height_f32(turn, winder_rise, opening_angle, &
+        opening_height, out, detail) bind(c, &
+        name="rm_archgeom_winder_clear_height_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail
+      real(c_float), value :: turn
+      real(c_float), value :: winder_rise
+      real(c_float), value :: opening_angle
+      real(c_float), value :: opening_height
+      real(c_float), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_winder_clear_height_f32
+
+    function rm_archgeom_headroom_opening_start(total_rise, total_run, opening_height, min_clear, &
+        out, detail) bind(c, name="rm_archgeom_headroom_opening_start") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail
+      real(c_double), value :: total_rise
+      real(c_double), value :: total_run
+      real(c_double), value :: opening_height
+      real(c_double), value :: min_clear
+      real(c_double), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_headroom_opening_start
+
+    function rm_archgeom_headroom_opening_start_f32(total_rise, total_run, opening_height, &
+        min_clear, out, detail) bind(c, name="rm_archgeom_headroom_opening_start_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail
+      real(c_float), value :: total_rise
+      real(c_float), value :: total_run
+      real(c_float), value :: opening_height
+      real(c_float), value :: min_clear
+      real(c_float), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_headroom_opening_start_f32
+
+    function rm_archgeom_stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, &
+        landing_depth, out, detail) bind(c, name="rm_archgeom_stair_landings") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_landing_layout_result
+      real(c_double), value :: total_rise
+      real(c_double), value :: max_riser
+      real(c_double), value :: max_flight_rise
+      real(c_double), value :: tread_depth
+      real(c_double), value :: landing_depth
+      type(rm_archgeom_landing_layout_result), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_stair_landings
+
+    function rm_archgeom_stair_landings_f32(total_rise, max_riser, max_flight_rise, tread_depth, &
+        landing_depth, out, detail) bind(c, name="rm_archgeom_stair_landings_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, rm_archgeom_landing_layout_result_f32
+      real(c_float), value :: total_rise
+      real(c_float), value :: max_riser
+      real(c_float), value :: max_flight_rise
+      real(c_float), value :: tread_depth
+      real(c_float), value :: landing_depth
+      type(rm_archgeom_landing_layout_result_f32), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_stair_landings_f32
+
+    function rm_archgeom_rafter_cuts(pitch_a, pitch_b, out, detail) bind(c, &
+        name="rm_archgeom_rafter_cuts") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_rafter_cuts_result
+      real(c_double), value :: pitch_a
+      real(c_double), value :: pitch_b
+      type(rm_archgeom_rafter_cuts_result), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_rafter_cuts
+
+    function rm_archgeom_rafter_cuts_f32(pitch_a, pitch_b, out, detail) bind(c, &
+        name="rm_archgeom_rafter_cuts_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, rm_archgeom_rafter_cuts_result_f32
+      real(c_float), value :: pitch_a
+      real(c_float), value :: pitch_b
+      type(rm_archgeom_rafter_cuts_result_f32), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_rafter_cuts_f32
+
+    function rm_archgeom_hip_roof_framing(length, width, pitch, spacing, groups, out_len, &
+        written, detail) bind(c, name="rm_archgeom_hip_roof_framing") result(code)
+      import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail, rm_archgeom_rafter_group
+      real(c_double), value :: length
+      real(c_double), value :: width
+      real(c_double), value :: pitch
+      real(c_double), value :: spacing
+      type(rm_archgeom_rafter_group), intent(inout) :: groups
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(inout) :: written
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_hip_roof_framing
+
+    function rm_archgeom_hip_roof_framing_f32(length, width, pitch, spacing, groups, out_len, &
+        written, detail) bind(c, name="rm_archgeom_hip_roof_framing_f32") result(code)
+      import :: c_float, c_int32_t, c_size_t, rm_archgeom_error_detail, rm_archgeom_rafter_group_f32
+      real(c_float), value :: length
+      real(c_float), value :: width
+      real(c_float), value :: pitch
+      real(c_float), value :: spacing
+      type(rm_archgeom_rafter_group_f32), intent(inout) :: groups
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(inout) :: written
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_hip_roof_framing_f32
+
+    function rm_archgeom_overhang_fins_shade(overhang, fin_projection, width, height, &
+        vertical_angle, horizontal_angle, out, detail) bind(c, &
+        name="rm_archgeom_overhang_fins_shade") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_finite_overhang
+      type(rm_archgeom_finite_overhang), intent(in) :: overhang
+      real(c_double), value :: fin_projection
+      real(c_double), value :: width
+      real(c_double), value :: height
+      real(c_double), value :: vertical_angle
+      real(c_double), value :: horizontal_angle
+      real(c_double), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_overhang_fins_shade
+
+    function rm_archgeom_overhang_fins_shade_f32(overhang, fin_projection, width, height, &
+        vertical_angle, horizontal_angle, out, detail) bind(c, &
+        name="rm_archgeom_overhang_fins_shade_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, rm_archgeom_finite_overhang_f32
+      type(rm_archgeom_finite_overhang_f32), intent(in) :: overhang
+      real(c_float), value :: fin_projection
+      real(c_float), value :: width
+      real(c_float), value :: height
+      real(c_float), value :: vertical_angle
+      real(c_float), value :: horizontal_angle
+      real(c_float), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_overhang_fins_shade_f32
+
+    function rm_archgeom_window_grid_shade(overhang, fin_projection, grid, vertical_angle, &
+        horizontal_angle, cells, out_len, out, detail) bind(c, &
+        name="rm_archgeom_window_grid_shade") result(code)
+      import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail, &
+          rm_archgeom_finite_overhang, rm_archgeom_window_grid
+      type(rm_archgeom_finite_overhang), intent(in) :: overhang
+      real(c_double), value :: fin_projection
+      type(rm_archgeom_window_grid), intent(in) :: grid
+      real(c_double), value :: vertical_angle
+      real(c_double), value :: horizontal_angle
+      real(c_double), intent(inout) :: cells
+      integer(c_size_t), value :: out_len
+      real(c_double), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_window_grid_shade
+
+    function rm_archgeom_window_grid_shade_f32(overhang, fin_projection, grid, vertical_angle, &
+        horizontal_angle, cells, out_len, out, detail) bind(c, &
+        name="rm_archgeom_window_grid_shade_f32") result(code)
+      import :: c_float, c_int32_t, c_size_t, rm_archgeom_error_detail, &
+          rm_archgeom_finite_overhang_f32, rm_archgeom_window_grid_f32
+      type(rm_archgeom_finite_overhang_f32), intent(in) :: overhang
+      real(c_float), value :: fin_projection
+      type(rm_archgeom_window_grid_f32), intent(in) :: grid
+      real(c_float), value :: vertical_angle
+      real(c_float), value :: horizontal_angle
+      real(c_float), intent(inout) :: cells
+      integer(c_size_t), value :: out_len
+      real(c_float), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_window_grid_shade_f32
 
     function rm_archgeom_error_kind(code) bind(c, name="rm_archgeom_error_kind") &
         result(kind)

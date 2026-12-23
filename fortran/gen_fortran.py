@@ -191,10 +191,52 @@ def holes_lines(real: str) -> list:
             "hole_count = int(ring, c_size_t)"]
 
 
+def hip_case(suffix: str, real: str) -> list:
+    """Replay hip_roof_framing: the group count, then kind, count and length of each group."""
+    group = "rm_archgeom_rafter_group" + suffix
+    return ["block", f"  type({group}) :: groups(1024)", "  integer(c_size_t) :: written",
+            "  integer :: g", "  written = 0",
+            wrap(f"  code = rm_archgeom_hip_roof_framing{suffix}(real(a(1), {real}), "
+                 f"real(a(2), {real}), real(a(3), {real}), real(a(4), {real}), "
+                 "groups(1), 1024_c_size_t, written, detail)"),
+            "  if (code == 0) then",
+            "    do g = 1, int(written)",
+            "      call put(real(groups(g)%kind, c_double))",
+            "      call put(real(groups(g)%count, c_double))",
+            "      call put(real(groups(g)%length, c_double))", "    end do", "  end if",
+            "end block"]
+
+
+def grid_case(suffix: str, real: str) -> list:
+    """Replay window_grid_shade: every cell, then the whole-window value."""
+    fields = [("projection", 1), ("gap", 2), ("left", 3), ("right", 4)]
+    grid = [("window_width", 6), ("window_height", 7), ("spacing_x", 8), ("spacing_y", 9)]
+    out = ["block", f"  type(rm_archgeom_finite_overhang{suffix}) :: ov",
+           f"  type(rm_archgeom_window_grid{suffix}) :: grid",
+           f"  real({real}), allocatable :: cells(:)", f"  real({real}) :: shade",
+           "  integer(c_size_t) :: cell_count", "  integer :: g"]
+    out += [f"  ov%{f} = real(a({i}), {real})" for f, i in fields]
+    out += [f"  grid%{f} = real(a({i}), {real})" for f, i in grid]
+    out += ["  grid%columns = int(nint(a(10)), c_int32_t)",
+            "  grid%rows = int(nint(a(11)), c_int32_t)",
+            "  cell_count = int(grid%columns, c_size_t) * int(grid%rows, c_size_t)",
+            "  allocate(cells(max(cell_count, 1_c_size_t)))", "  cells = 0", "  shade = 0",
+            wrap(f"  code = rm_archgeom_window_grid_shade{suffix}(ov, real(a(5), {real}), grid, "
+                 f"real(a(12), {real}), real(a(13), {real}), cells(1), cell_count, shade, detail)"),
+            "  if (code == 0) then", "    do g = 1, int(cell_count)",
+            "      call put(real(cells(g), c_double))", "    end do",
+            "    call put(real(shade, c_double))", "  end if", "end block"]
+    return out
+
+
 def case(name: str, params: list, structs: dict, suffix: str) -> list:
     """Write the replay of one function at one precision."""
     short = name.removeprefix("rm_archgeom_")
     real = "c_float" if suffix else "c_double"
+    if short == "hip_roof_framing":
+        return hip_case(suffix, real)
+    if short == "window_grid_shade":
+        return grid_case(suffix, real)
     lines, args, taken = [], [], 0
     decls, output = [], []
     for const, kind, stars, param in params:
@@ -249,8 +291,11 @@ def replay() -> str:
         cases += ["        " + line for line in
                   "\n".join(case(name, by_name[name + "_f32"], structs, "_f32")).split("\n")]
         cases.append("      end if")
-    template = (ROOT / "fortran/test/replay.template").read_text(encoding="utf-8")
-    text = template.replace("@COUNT@", str(len(functions))).replace("@CASES@", "\n".join(cases))
+    text = (
+        (ROOT / "fortran/test/replay.template").read_text(encoding="utf-8")
+        .replace("@COUNT@", str(len(functions)))
+        .replace("@CASES@", "\n".join(cases))
+    )
     return NOTE + text
 
 

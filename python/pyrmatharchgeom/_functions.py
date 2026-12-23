@@ -62,6 +62,23 @@ _STRUCTS = {
         *(f"{name}_{bound}" for name in ("riser", "tread", "step_sum") for bound in ("min", "max")),
     ),
     "finite_overhang": _floats("projection", "gap", "left", "right"),
+    "winder_tread_result": _floats("narrow_width", "walkline_width", "wide_width", "area"),
+    "flight_clearance_result": _floats("vertical", "normal"),
+    "landing_layout_result": (
+        ("risers", "u"),
+        ("flights", "u"),
+        ("landings", "u"),
+        ("risers_longest", "u"),
+        ("risers_shortest", "u"),
+        *_floats("riser", "landing_height", "total_run"),
+    ),
+    "rafter_cuts_result": _floats("backing_a", "backing_b", "side_cut_a", "side_cut_b"),
+    "window_grid": (
+        *_floats("window_width", "window_height", "spacing_x", "spacing_y"),
+        ("columns", "u"),
+        ("rows", "u"),
+    ),
+    "rafter_group": (("kind", "u"), ("count", "u"), ("length", "d")),
 }
 _native.STRUCTS.update(_STRUCTS)
 _CLASSES.update({(k, s): _struct(k, single=s) for k in _STRUCTS for s in (False, True)})
@@ -71,7 +88,17 @@ StairCheck = _dataclass("StairCheck", _STRUCTS["stair_check_result"])
 SpiralStairLayout = _dataclass("SpiralStairLayout", _STRUCTS["spiral_stair_layout_result"])
 StairLimits = _dataclass("StairLimits", _STRUCTS["stair_limits"])
 FiniteOverhang = _dataclass("FiniteOverhang", _STRUCTS["finite_overhang"])
+WinderTread = _dataclass("WinderTread", _STRUCTS["winder_tread_result"])
+FlightClearance = _dataclass("FlightClearance", _STRUCTS["flight_clearance_result"])
+LandingLayout = _dataclass("LandingLayout", _STRUCTS["landing_layout_result"])
+RafterCuts = _dataclass("RafterCuts", _STRUCTS["rafter_cuts_result"])
+WindowGrid = _dataclass("WindowGrid", _STRUCTS["window_grid"])
+RafterGroup = _dataclass("RafterGroup", _STRUCTS["rafter_group"])
 _RESULTS.update(
+    winder_tread_result=WinderTread,
+    flight_clearance_result=FlightClearance,
+    landing_layout_result=LandingLayout,
+    rafter_cuts_result=RafterCuts,
     shadow_angles_result=ShadowAngles,
     stair_layout_result=StairLayout,
     stair_check_result=StairCheck,
@@ -97,6 +124,25 @@ PART2 = tuple(
         ("spherical_cap_volume", "radius height"),
         ("grid_volume", "heights columns dx dy datum"),
         ("truncated_prism_volume", "vertices heights"),
+    )
+)
+
+PART3 = tuple(
+    (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
+    for name, params in (
+        ("winder_tread", "angle inner_distance stair_width walkline_distance"),
+        ("flight_clear_height", "total_rise total_run opening_start opening_height"),
+        ("winder_clear_height", "turn winder_rise opening_angle opening_height"),
+        ("headroom_opening_start", "total_rise total_run opening_height min_clear"),
+        (
+            "stair_landings",
+            "total_rise max_riser max_flight_rise tread_depth landing_depth",
+        ),
+        ("rafter_cuts", "pitch_a pitch_b"),
+        (
+            "overhang_fins_shade",
+            "overhang fin_projection width height vertical_angle horizontal_angle",
+        ),
     )
 )
 
@@ -148,11 +194,15 @@ _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}
 
 _PARAM_KINDS: dict[str, str] = dict.fromkeys(("vertices", "heights", "overhang", "limits"), "arr")
 _PARAM_KINDS["columns"] = "len"
-for _name, _params, _doc in PART2:
+_OUTS = {
+    "flight_clear_height": "flight_clearance_result",
+    "stair_landings": "landing_layout_result",
+}
+for _name, _params, _doc in (*PART2, *PART3):
     _kinds = tuple(_PARAM_KINDS.get(p, "val") for p in _params)
     if _name == "grid_volume":
         _kinds = ("arr", "len", *_kinds[1:])
-    _out = _name + "_result"
+    _out = _OUTS.get(_name, _name + "_result")
     _PROTOTYPES[_name] = (_kinds, _out if _out in _STRUCTS else "scalar")
 
 _native.PROTOTYPES = tuple((n, k, o) for n, (k, o) in _PROTOTYPES.items())
@@ -251,7 +301,7 @@ def _make(
 
 
 FUNCTIONS: dict[str, Callable[..., Any]] = {}
-for _name, _params, _doc in (*TABLE, *PART2):
+for _name, _params, _doc in (*TABLE, *PART2, *PART3):
     for _single in (False, True):
         _function = _make(_name, _params, _doc, single=_single)
         FUNCTIONS[_function.__name__] = _function

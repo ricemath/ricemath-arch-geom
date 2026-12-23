@@ -47,7 +47,7 @@ static SEXP text_or_empty(const char *text)
 /* Returns list(status, values, field, reason). Wrong argument shape is an R error. */
 static SEXP ag_call(SEXP id, SEXP args, SEXP single)
 {
-    double out[8];
+    double out[8192];
     size_t nout = 0;
     int status;
     SEXP result;

@@ -2903,6 +2903,10 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 
 See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
 
+Stair winders, clear heights, landings, rafter cuts, framing lists and window-grid shading
+are available through the C library and its language bindings. See the
+[C examples](docs/c-api.md#stair-openings-framing-and-window-grids).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

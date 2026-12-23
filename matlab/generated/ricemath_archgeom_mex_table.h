@@ -719,6 +719,178 @@ static int32_t rm_mex_truncated_prism_volume_32(const void *const *in, const siz
     return rm_archgeom_truncated_prism_volume_f32((const float *)in[0], (const float *)in[1], out, detail);
 }
 
+static const char *const rm_mex_fields_winder_tread[] = {"narrow_width", "walkline_width", "wide_width", "area"};
+static int32_t rm_mex_winder_tread_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_winder_tread_result r;
+    const int32_t code = rm_archgeom_winder_tread(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.narrow_width;
+        out[1] = r.walkline_width;
+        out[2] = r.wide_width;
+        out[3] = r.area;
+    }
+    return code;
+}
+
+static int32_t rm_mex_winder_tread_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_winder_tread_result_f32 r;
+    const int32_t code = rm_archgeom_winder_tread_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.narrow_width;
+        out[1] = r.walkline_width;
+        out[2] = r.wide_width;
+        out[3] = r.area;
+    }
+    return code;
+}
+
+static const char *const rm_mex_fields_flight_clear_height[] = {"vertical", "normal"};
+static int32_t rm_mex_flight_clear_height_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_flight_clearance_result r;
+    const int32_t code = rm_archgeom_flight_clear_height(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.vertical;
+        out[1] = r.normal;
+    }
+    return code;
+}
+
+static int32_t rm_mex_flight_clear_height_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_flight_clearance_result_f32 r;
+    const int32_t code = rm_archgeom_flight_clear_height_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.vertical;
+        out[1] = r.normal;
+    }
+    return code;
+}
+
+static int32_t rm_mex_winder_clear_height_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_winder_clear_height(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
+}
+
+static int32_t rm_mex_winder_clear_height_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_winder_clear_height_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static int32_t rm_mex_headroom_opening_start_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_headroom_opening_start(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], out, detail);
+}
+
+static int32_t rm_mex_headroom_opening_start_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    return rm_archgeom_headroom_opening_start_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_fields_stair_landings[] = {"risers", "flights", "landings", "risers_longest", "risers_shortest", "riser", "landing_height", "total_run"};
+static int32_t rm_mex_stair_landings_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_landing_layout_result r;
+    const int32_t code = rm_archgeom_stair_landings(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], ((const double *)in[4])[0], &r, detail);
+    if (code == 0) {
+        out[0] = (double)r.risers;
+        out[1] = (double)r.flights;
+        out[2] = (double)r.landings;
+        out[3] = (double)r.risers_longest;
+        out[4] = (double)r.risers_shortest;
+        out[5] = r.riser;
+        out[6] = r.landing_height;
+        out[7] = r.total_run;
+    }
+    return code;
+}
+
+static int32_t rm_mex_stair_landings_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_landing_layout_result_f32 r;
+    const int32_t code = rm_archgeom_stair_landings_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], ((const float *)in[4])[0], &r, detail);
+    if (code == 0) {
+        out[0] = (float)r.risers;
+        out[1] = (float)r.flights;
+        out[2] = (float)r.landings;
+        out[3] = (float)r.risers_longest;
+        out[4] = (float)r.risers_shortest;
+        out[5] = r.riser;
+        out[6] = r.landing_height;
+        out[7] = r.total_run;
+    }
+    return code;
+}
+
+static const char *const rm_mex_fields_rafter_cuts[] = {"backing_a", "backing_b", "side_cut_a", "side_cut_b"};
+static int32_t rm_mex_rafter_cuts_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_rafter_cuts_result r;
+    const int32_t code = rm_archgeom_rafter_cuts(((const double *)in[0])[0], ((const double *)in[1])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.backing_a;
+        out[1] = r.backing_b;
+        out[2] = r.side_cut_a;
+        out[3] = r.side_cut_b;
+    }
+    return code;
+}
+
+static int32_t rm_mex_rafter_cuts_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_rafter_cuts_result_f32 r;
+    const int32_t code = rm_archgeom_rafter_cuts_f32(((const float *)in[0])[0], ((const float *)in[1])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.backing_a;
+        out[1] = r.backing_b;
+        out[2] = r.side_cut_a;
+        out[3] = r.side_cut_b;
+    }
+    return code;
+}
+
+static int32_t rm_mex_overhang_fins_shade_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_finite_overhang input = {((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0]};
+    (void)len;
+    return rm_archgeom_overhang_fins_shade(&input, ((const double *)in[4])[0], ((const double *)in[5])[0], ((const double *)in[6])[0], ((const double *)in[7])[0], ((const double *)in[8])[0], out, detail);
+}
+
+static int32_t rm_mex_overhang_fins_shade_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_finite_overhang_f32 input = {((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0]};
+    (void)len;
+    return rm_archgeom_overhang_fins_shade_f32(&input, ((const float *)in[4])[0], ((const float *)in[5])[0], ((const float *)in[6])[0], ((const float *)in[7])[0], ((const float *)in[8])[0], out, detail);
+}
+
 static const rm_mex_entry rm_mex_table[] = {
     {"pitch_angle", 2, 1, 0, 0, NULL, rm_mex_pitch_angle_64, rm_mex_pitch_angle_32},
     {"pitch_from_angle", 1, 1, 0, 0, NULL, rm_mex_pitch_from_angle_64, rm_mex_pitch_from_angle_32},
@@ -752,6 +924,15 @@ static const rm_mex_entry rm_mex_table[] = {
     {"spiral_stair_layout", 4, 7, 1, 0, rm_mex_fields_spiral_stair_layout, rm_mex_spiral_stair_layout_64, rm_mex_spiral_stair_layout_32},
     {"grid_volume", 5, 1, 0, 4, NULL, rm_mex_grid_volume_64, rm_mex_grid_volume_32},
     {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32},
+    {"winder_tread", 4, 4, 1, 0, rm_mex_fields_winder_tread, rm_mex_winder_tread_64, rm_mex_winder_tread_32},
+    {"flight_clear_height", 4, 2, 1, 0, rm_mex_fields_flight_clear_height, rm_mex_flight_clear_height_64, rm_mex_flight_clear_height_32},
+    {"winder_clear_height", 4, 1, 0, 0, NULL, rm_mex_winder_clear_height_64, rm_mex_winder_clear_height_32},
+    {"headroom_opening_start", 4, 1, 0, 0, NULL, rm_mex_headroom_opening_start_64, rm_mex_headroom_opening_start_32},
+    {"stair_landings", 5, 8, 1, 0, rm_mex_fields_stair_landings, rm_mex_stair_landings_64, rm_mex_stair_landings_32},
+    {"rafter_cuts", 2, 4, 1, 0, rm_mex_fields_rafter_cuts, rm_mex_rafter_cuts_64, rm_mex_rafter_cuts_32},
+    {"hip_roof_framing", 4, 1, 0, 0, NULL, NULL, NULL},
+    {"overhang_fins_shade", 9, 1, 0, 0, NULL, rm_mex_overhang_fins_shade_64, rm_mex_overhang_fins_shade_32},
+    {"window_grid_shade", 13, 1, 0, 0, NULL, NULL, NULL},
 };
-#define RM_MEX_TABLE_LEN 32U
+#define RM_MEX_TABLE_LEN 41U
 #endif

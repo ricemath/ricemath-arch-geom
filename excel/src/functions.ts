@@ -307,3 +307,191 @@ export const truncatedPrismVolume = (vertices: Range, heights: Range): N =>
       ...([...packed(vertices, 6, "vertices"), ...packed(heights, 3, "heights")] as Nine),
     ),
   );
+
+/** winder tread.
+ * @customfunction WINDER_TREAD
+ * @param angle Finite angle in radians.
+ * @param inner_distance Finite length in the caller unit.
+ * @param stair_width Finite length in the caller unit.
+ * @param walkline_distance Finite length in the caller unit.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const winderTread = (
+  angle: N,
+  inner_distance: N,
+  stair_width: N,
+  walkline_distance: N,
+): Row =>
+  row(() => engine().f64.winderTread(angle, inner_distance, stair_width, walkline_distance));
+
+/** flight clear height.
+ * @customfunction FLIGHT_CLEAR_HEIGHT
+ * @param total_rise Finite length in the caller unit.
+ * @param total_run Finite length in the caller unit.
+ * @param opening_start Finite length in the caller unit.
+ * @param opening_height Finite length in the caller unit.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const flightClearHeight = (
+  total_rise: N,
+  total_run: N,
+  opening_start: N,
+  opening_height: N,
+): Row =>
+  row(() => engine().f64.flightClearHeight(total_rise, total_run, opening_start, opening_height));
+
+/** winder clear height.
+ * @customfunction WINDER_CLEAR_HEIGHT
+ * @param turn Finite angle in radians.
+ * @param winder_rise Finite length in the caller unit.
+ * @param opening_angle Finite angle in radians.
+ * @param opening_height Finite length in the caller unit.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const winderClearHeight = (
+  turn: N,
+  winder_rise: N,
+  opening_angle: N,
+  opening_height: N,
+): N =>
+  call(() => engine().f64.winderClearHeight(turn, winder_rise, opening_angle, opening_height));
+
+/** headroom opening start.
+ * @customfunction HEADROOM_OPENING_START
+ * @param total_rise Finite length in the caller unit.
+ * @param total_run Finite length in the caller unit.
+ * @param opening_height Finite length in the caller unit.
+ * @param min_clear Finite length in the caller unit.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const headroomOpeningStart = (
+  total_rise: N,
+  total_run: N,
+  opening_height: N,
+  min_clear: N,
+): N =>
+  call(() => engine().f64.headroomOpeningStart(total_rise, total_run, opening_height, min_clear));
+
+/** stair landings.
+ * @customfunction STAIR_LANDINGS
+ * @param total_rise Finite length in the caller unit.
+ * @param max_riser Finite length in the caller unit.
+ * @param max_flight_rise Finite length in the caller unit.
+ * @param tread_depth Finite length in the caller unit.
+ * @param landing_depth Finite length in the caller unit.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const stairLandings = (
+  total_rise: N,
+  max_riser: N,
+  max_flight_rise: N,
+  tread_depth: N,
+  landing_depth: N,
+): Row =>
+  row(() =>
+    engine().f64.stairLandings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth),
+  );
+
+/** rafter cuts.
+ * @customfunction RAFTER_CUTS
+ * @param pitch_a Finite rise/run ratio.
+ * @param pitch_b Finite rise/run ratio.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const rafterCuts = (pitch_a: N, pitch_b: N): Row =>
+  row(() => engine().f64.rafterCuts(pitch_a, pitch_b));
+
+/** hip roof framing.
+ * @customfunction HIP_ROOF_FRAMING
+ * @param length Finite length in the caller unit.
+ * @param width Finite length in the caller unit.
+ * @param pitch Finite rise/run ratio.
+ * @param spacing Finite length in the caller unit.
+ * @returns Result values in field order; lengths in caller units and angles in radians. */
+export const hipRoofFraming = (length: N, width: N, pitch: N, spacing: N): Row =>
+  call(() =>
+    engine()
+      .f64.hipRoofFraming(length, width, pitch, spacing)
+      .map((group) => Object.values(group)),
+  );
+
+/** overhang fins shade.
+ * @customfunction OVERHANG_FINS_SHADE
+ * @param projection Finite length in the caller unit.
+ * @param gap Finite length in the caller unit.
+ * @param left Finite length in the caller unit.
+ * @param right Finite length in the caller unit.
+ * @param fin_projection Finite length in the caller unit.
+ * @param width Finite length in the caller unit.
+ * @param height Finite length in the caller unit.
+ * @param vertical_angle Finite angle in radians.
+ * @param horizontal_angle Finite angle in radians.
+ * @returns Shaded fraction, without unit. */
+export const overhangFinsShade = (
+  projection: N,
+  gap: N,
+  left: N,
+  right: N,
+  fin_projection: N,
+  width: N,
+  height: N,
+  vertical_angle: N,
+  horizontal_angle: N,
+): N =>
+  call(() =>
+    engine().f64.overhangFinsShade(
+      projection,
+      gap,
+      left,
+      right,
+      fin_projection,
+      width,
+      height,
+      vertical_angle,
+      horizontal_angle,
+    ),
+  );
+
+/** window grid shade.
+ * @customfunction WINDOW_GRID_SHADE
+ * @param projection Finite length in the caller unit.
+ * @param gap Finite length in the caller unit.
+ * @param left Finite length in the caller unit.
+ * @param right Finite length in the caller unit.
+ * @param fin_projection Finite length in the caller unit.
+ * @param window_width Finite length in the caller unit.
+ * @param window_height Finite length in the caller unit.
+ * @param spacing_x Finite length in the caller unit.
+ * @param spacing_y Finite length in the caller unit.
+ * @param columns Finite count.
+ * @param rows Finite count.
+ * @param vertical_angle Finite angle in radians.
+ * @param horizontal_angle Finite angle in radians.
+ * @returns Shaded areas and total, in squared units. */
+export const windowGridShade = (
+  projection: N,
+  gap: N,
+  left: N,
+  right: N,
+  fin_projection: N,
+  window_width: N,
+  window_height: N,
+  spacing_x: N,
+  spacing_y: N,
+  columns: N,
+  rows: N,
+  vertical_angle: N,
+  horizontal_angle: N,
+): Row =>
+  call(() => {
+    const result = engine().f64.windowGridShade(
+      projection,
+      gap,
+      left,
+      right,
+      fin_projection,
+      window_width,
+      window_height,
+      spacing_x,
+      spacing_y,
+      columns,
+      rows,
+      vertical_angle,
+      horizontal_angle,
+    );
+    return [[...result.cells, result.total]];
+  });
