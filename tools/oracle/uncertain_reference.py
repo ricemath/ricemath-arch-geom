@@ -23,13 +23,14 @@ FUNCTIONS = {
 
 
 def main() -> None:
+    """Write the reference table."""
     rows = []
     for name, (n, f, points) in FUNCTIONS.items():
         for point in points:
             xs = [mp.mpf(v) for v in point[:n]]
             us = [mp.mpf(v) for v in point[n:]]
             grad = [mp.diff(f, xs, tuple(int(i == j) for j in range(n))) for i in range(n)]
-            sd = mp.sqrt(sum((a * b) ** 2 for a, b in zip(grad, us)))
+            sd = mp.sqrt(sum((a * b) ** 2 for a, b in zip(grad, us, strict=True)))
             rows.append(
                 "\t".join(
                     [
