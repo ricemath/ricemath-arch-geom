@@ -70,7 +70,11 @@ Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Fl
 - [`OVERHANG_SHADE`](#overhang_shade)
 - [`PITCH_ANGLE`](#pitch_angle)
 - [`PITCH_FROM_ANGLE`](#pitch_from_angle)
+- [`POLYGON_CLIP_CONVEX`](#polygon_clip_convex)
+- [`POLYGON_CLIP_HALF_PLANE`](#polygon_clip_half_plane)
+- [`POLYGON_OFFSET`](#polygon_offset)
 - [`POLYGON_PROPS`](#polygon_props)
+- [`POLYGON_TRIANGULATE`](#polygon_triangulate)
 - [`POLYGON_VOLUME_UNDER_PLANE`](#polygon_volume_under_plane)
 - [`POLYGON_WITH_HOLES_PROPS`](#polygon_with_holes_props)
 - [`PRISMOIDAL_VOLUME`](#prismoidal_volume)
@@ -522,6 +526,85 @@ Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Fl
 0.546302489844
 ```
 
+### `POLYGON_CLIP_CONVEX`
+
+**In plain words:** Cuts a flat shape to the inside of a convex clip shape. Use it to keep the part of a floor that lies in a zone.
+
+- **Call:** `=ARCHGEOM.POLYGON_CLIP_CONVEX(vertices, clip)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | coordinate pairs, L | Polygon corners, one x, y pair per row | Finite coordinates; at least three corners |
+  | `clip` | range (cells or array constant) | coordinate pairs, L | Convex clip polygon, one x, y pair per row | Finite coordinates; at least three corners; strictly convex |
+
+- **Result:** The corners of the clipped shape as x, y pairs, in one row that spills into as many cells as the shape has values. An empty result gives an empty row.
+- **Errors:** A corner is not finite, there are too few corners, or the input is not valid for the shape. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Clips the polygon against each edge of the clip polygon in turn.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_CLIP_CONVEX({0,0;4,0;4,4;0,4}, {1,1;3,1;3,3;1,3})
+```
+
+```text
+1 | 1 | 3 | 1 | 3 | 3 | 1 | 3
+```
+
+### `POLYGON_CLIP_HALF_PLANE`
+
+**In plain words:** Cuts a flat shape at a straight line and keeps the part on the left of the line. Use it to trim a floor at a boundary.
+
+- **Call:** `=ARCHGEOM.POLYGON_CLIP_HALF_PLANE(vertices, line)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | coordinate pairs, L | Polygon corners, one x, y pair per row | Finite coordinates; at least three corners |
+  | `line` | range (one row of four) | L | Line start x, y and line end x, y; the left side of the direction is kept | Four finite numbers; the two points differ |
+
+- **Result:** The corners of the clipped shape as x, y pairs, in one row that spills into as many cells as the shape has values. An empty result gives an empty row.
+- **Errors:** A corner is not finite, there are too few corners, or the input is not valid for the shape. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Keeps the corners on the left of the directed line and adds the points where the edges cross it.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_CLIP_HALF_PLANE({0,0;4,0;4,4;0,4}, {2,0,2,4})
+```
+
+```text
+0 | 0 | 2 | 0 | 2 | 4 | 0 | 4
+```
+
+### `POLYGON_OFFSET`
+
+**In plain words:** Moves every edge of a flat shape out by a set distance. Use it for a wall thickness or a setback. A negative distance moves the edges in for a counterclockwise shape.
+
+- **Call:** `=ARCHGEOM.POLYGON_OFFSET(vertices, distance, miterLimit)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | coordinate pairs, L | Polygon corners, one x, y pair per row | Finite coordinates; at least three corners |
+  | `distance` | number | L | Offset length; positive grows the shape | Finite |
+  | `miterLimit` | number | ratio, no unit | Longest corner point as a multiple of the distance | Finite, at least 1 |
+
+- **Result:** The corners of the offset shape as x, y pairs, in one row that spills into as many cells as the shape has values.
+- **Errors:** A corner is not finite, there are too few corners, or the input is not valid for the shape. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Moves each edge sideways and joins the moved edges with mitered corners.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_OFFSET({0,0;4,0;4,4;0,4}, 1, 2)
+```
+
+```text
+-1 | -1 | 5 | -1 | 5 | 5 | -1 | 5
+```
+
 ### `POLYGON_PROPS`
 
 **In plain words:** Finds the area, edge length and balance point of a flat shape with straight sides. Use it for a floor outline or a site boundary.
@@ -545,6 +628,31 @@ Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Fl
 
 ```text
 12 | 12 | 14 | 2 | 1.5
+```
+
+### `POLYGON_TRIANGULATE`
+
+**In plain words:** Splits a flat shape into triangles. Use it to find areas piece by piece or to draw a shape.
+
+- **Call:** `=ARCHGEOM.POLYGON_TRIANGULATE(vertices)`
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | range (cells or array constant) | coordinate pairs, L | Polygon corners, one x, y pair per row | Finite coordinates; at least three corners |
+
+- **Result:** Corner numbers, three for each triangle, counted from 0, in one row that spills into as many cells as needed.
+- **Errors:** A corner is not finite, there are too few corners, or the input is not valid for the shape. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Cuts off one ear of the shape at a time.
+
+**Example:**
+
+```excel
+=ARCHGEOM.POLYGON_TRIANGULATE({0,0;4,0;4,4;0,4})
+```
+
+```text
+3 | 0 | 1 | 1 | 2 | 3
 ```
 
 ### `POLYGON_VOLUME_UNDER_PLANE`
