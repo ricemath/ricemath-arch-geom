@@ -2708,3 +2708,7 @@ XLL cross build: 14 seconds
 
 == XLL: clang-tidy and cppcheck
 [1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/excel-xll/src/xll.c.
+77978 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/excel-xll/tests/harness.c.
+158955 warnings generated.
+[3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/excel-xll/tests/replay.c.
