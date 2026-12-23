@@ -53,3 +53,9 @@ hip roof framing, overhang with fins and window grid shading functions. Tests re
 reference tables in place for both float types. Ada has the same nine native functions in
 `Ricemath_Arch_Geom.Expansion`, with reference replay and checked examples. WebAssembly
 and Excel ports remain for the continuation.
+
+## C bindings update
+
+C, Java, Python and Fortran expose the nine functions. Perl now exposes both precisions
+with exact reference replay. The named WebAssembly methods and Excel Office add-in
+provide all nine functions, including framing lists and window-grid areas.

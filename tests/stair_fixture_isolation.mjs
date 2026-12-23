@@ -28,7 +28,7 @@ await test("all supported fixtures replay unchanged", async () => {
   assert.deepEqual((await reader.fixtures()).sort(), texts.flatMap(keys).sort());
 });
 
-await test("an unnamed fixture without a binding fails replay coverage", async () => {
+await test("duplicating a fixture under another name fails replay coverage", async () => {
   await mkdir(new URL("target/", root), { recursive: true });
   const folder = await mkdtemp(new URL("target/stair-isolation-", root).pathname);
   await mkdir(`${folder}/excel/tests/lib`, { recursive: true });
@@ -66,7 +66,7 @@ await test("an unnamed fixture without a binding fails replay coverage", async (
   await cp(new URL("tests/data/stair_winder.tsv", root), `${folder}/tests/data/unnamed.tsv`);
   const discovered = await reader.fixtures();
   assert.ok(discovered.some((key) => key.startsWith("winder_tread\t")));
-  // The Excel replay uses this equality to reject fixture rows with no binding/result.
+  // Strict equality also rejects duplicate fixture rows that have no additional result.
   assert.throws(() => assert.deepEqual(seen.sort(), discovered.sort()), assert.AssertionError);
   if (process.env.RICEMATH_ARCH_GEOM_RESULTS) {
     const unbound = replay();
