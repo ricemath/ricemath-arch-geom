@@ -1566,7 +1566,15 @@ print(ag.overhang_fins_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.
 ```python
 import pyrmatharchgeom as ag
 
-print(ag.window_grid_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, ag.WindowGrid(2.0, 3.0, 0.2, 0.2, 2, 1), 0.5, 0.2))
+print(
+    ag.window_grid_shade(
+        ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0),
+        0.5,
+        ag.WindowGrid(2.0, 3.0, 0.2, 0.2, 2, 1),
+        0.5,
+        0.2,
+    )
+)
 ```
 
 ```text
