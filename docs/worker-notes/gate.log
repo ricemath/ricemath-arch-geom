@@ -2712,3 +2712,29 @@ XLL cross build: 14 seconds
 [2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/excel-xll/tests/harness.c.
 158955 warnings generated.
 [3/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/excel-xll/tests/replay.c.
+240177 warnings generated.
+XLL analyzers: 42 seconds
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/target/xll/wine'
+ARCHGEOM.RAFTER_LENGTH(12,0.5) = 13.416407865
+ARCHGEOM.ROOF_SURFACE_AREA(80,0.75) = 100
+ARCHGEOM.SPHERICAL_CAP_VOLUME(3,1) = 8.37758040957
+ARCHGEOM.RAFTER_LENGTH(0,0.5) = #NUM!
+XLL replay: 2006 f64 rows, 0 unregistered, 0 differences (3984 total records)
+XLL: 45 UDFs, 0 failures
+XLL harness: 13 seconds
+
+== Java: release 22, all compiler warnings are errors
+
+== Java: header coverage, fixture replay, errors and four threads
+CoverageTest: ok
+ReplayTest: ok
+ErrorTest: ok
+ThreadTest: ok
+LoaderTest: ok
+PolygonToolsTest: ok
+
+== Java: jar for this platform, replay from the jar with no library property and no library path
+CoverageTest: ok
+ReplayTest: ok
