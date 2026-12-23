@@ -58,8 +58,7 @@ macro_rules! caller {
                 }
                 "stair_landings" => {
                     // SAFETY: as above.
-                    let mut r: c::RmArchgeomLandingLayoutResult<T> =
-                        unsafe { core::mem::zeroed() };
+                    let mut r: c::RmArchgeomLandingLayoutResult<T> = unsafe { core::mem::zeroed() };
                     // SAFETY: valid output and detail pointers.
                     let code = unsafe { c::$sl(a[0], a[1], a[2], a[3], a[4], &mut r, &mut d) };
                     let n = <T as Float>::from_u32;
@@ -119,9 +118,8 @@ macro_rules! caller {
                         right: a[3],
                     };
                     // SAFETY: valid input, output and detail pointers.
-                    let code = unsafe {
-                        c::$of(&plate, a[4], a[5], a[6], a[11], a[12], &mut one, &mut d)
-                    };
+                    let code =
+                        unsafe { c::$of(&plate, a[4], a[5], a[6], a[11], a[12], &mut one, &mut d) };
                     flat = vec![one * a[5] * a[6]];
                     code
                 }
@@ -237,10 +235,26 @@ fn replay(text: &str, eps: f64, call: Call) -> (u32, u32) {
 #[test]
 fn stair_rows_agree_with_reference_files() {
     let cases: [(&str, f64, Call); 4] = [
-        (include_str!("../../tests/data/stair_winder.tsv"), f64::EPSILON, call64),
-        (include_str!("../../tests/data/stair_winder_f32.tsv"), f64::from(f32::EPSILON), call32),
-        (include_str!("../../tests/data/stair_headroom.tsv"), f64::EPSILON, call64),
-        (include_str!("../../tests/data/stair_headroom_f32.tsv"), f64::from(f32::EPSILON), call32),
+        (
+            include_str!("../../tests/data/stair_winder.tsv"),
+            f64::EPSILON,
+            call64,
+        ),
+        (
+            include_str!("../../tests/data/stair_winder_f32.tsv"),
+            f64::from(f32::EPSILON),
+            call32,
+        ),
+        (
+            include_str!("../../tests/data/stair_headroom.tsv"),
+            f64::EPSILON,
+            call64,
+        ),
+        (
+            include_str!("../../tests/data/stair_headroom_f32.tsv"),
+            f64::from(f32::EPSILON),
+            call32,
+        ),
     ];
     for (text, eps, call) in cases {
         let (values, errors) = replay(text, eps, call);
@@ -251,12 +265,36 @@ fn stair_rows_agree_with_reference_files() {
 #[test]
 fn rafter_framing_shading_rows_agree_with_reference_files() {
     let cases: [(&str, f64, Call); 6] = [
-        (include_str!("../../tests/data/rust/rafter_cuts.tsv"), f64::EPSILON, call64),
-        (include_str!("../../tests/data/rust/rafter_cuts_f32.tsv"), f64::from(f32::EPSILON), call32),
-        (include_str!("../../tests/data/rust/framing.tsv"), f64::EPSILON, call64),
-        (include_str!("../../tests/data/rust/framing_f32.tsv"), f64::from(f32::EPSILON), call32),
-        (include_str!("../../tests/data/rust/shade_window.tsv"), f64::EPSILON, call64),
-        (include_str!("../../tests/data/rust/shade_window_f32.tsv"), f64::from(f32::EPSILON), call32),
+        (
+            include_str!("../../tests/data/rust/rafter_cuts.tsv"),
+            f64::EPSILON,
+            call64,
+        ),
+        (
+            include_str!("../../tests/data/rust/rafter_cuts_f32.tsv"),
+            f64::from(f32::EPSILON),
+            call32,
+        ),
+        (
+            include_str!("../../tests/data/rust/framing.tsv"),
+            f64::EPSILON,
+            call64,
+        ),
+        (
+            include_str!("../../tests/data/rust/framing_f32.tsv"),
+            f64::from(f32::EPSILON),
+            call32,
+        ),
+        (
+            include_str!("../../tests/data/rust/shade_window.tsv"),
+            f64::EPSILON,
+            call64,
+        ),
+        (
+            include_str!("../../tests/data/rust/shade_window_f32.tsv"),
+            f64::from(f32::EPSILON),
+            call32,
+        ),
     ];
     for (text, eps, call) in cases {
         let (values, errors) = replay(text, eps, call);
@@ -271,7 +309,16 @@ fn short_buffers_give_invalid_input_with_the_needed_count() {
     let mut written = 99_usize;
     // SAFETY: groups holds 2 groups; written and detail are valid.
     let code = unsafe {
-        c::rm_archgeom_hip_roof_framing(10.0, 6.0, 0.75, 2.0, groups.as_mut_ptr(), 2, &mut written, &mut d)
+        c::rm_archgeom_hip_roof_framing(
+            10.0,
+            6.0,
+            0.75,
+            2.0,
+            groups.as_mut_ptr(),
+            2,
+            &mut written,
+            &mut d,
+        )
     };
     assert_eq!(code, 1 + 256 * 6);
     assert_eq!((d.expected, d.set & c::RM_ARCHGEOM_DETAIL_EXPECTED), (3, 1));
