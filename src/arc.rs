@@ -205,6 +205,8 @@ use crate::uncertain::dual::D;
 /// use ricemath_arch_geom::{arc::arc_from_radius_angle_propagate, uncertain::Measured};
 /// assert!(arc_from_radius_angle_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
 pub fn arc_from_radius_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -238,6 +240,8 @@ pub fn arc_from_radius_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2]
 /// use ricemath_arch_geom::{arc::arc_from_radius_angle_u, uncertain::Measured};
 /// assert!(arc_from_radius_angle_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
 pub fn arc_from_radius_angle_u<T: Float>(radius: Measured<T>, angle: Measured<T>) -> Result<ArcSegment<Field<T>>, UncertainError> {
@@ -257,6 +261,8 @@ pub fn arc_from_radius_angle_u<T: Float>(radius: Measured<T>, angle: Measured<T>
 /// use ricemath_arch_geom::{arc::arc_from_chord_rise_propagate, uncertain::Measured};
 /// assert!(arc_from_chord_rise_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
 pub fn arc_from_chord_rise_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -290,6 +296,8 @@ pub fn arc_from_chord_rise_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], 
 /// use ricemath_arch_geom::{arc::arc_from_chord_rise_u, uncertain::Measured};
 /// assert!(arc_from_chord_rise_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
 pub fn arc_from_chord_rise_u<T: Float>(chord: Measured<T>, rise: Measured<T>) -> Result<ArcSegment<Field<T>>, UncertainError> {

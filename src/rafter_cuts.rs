@@ -133,6 +133,8 @@ use crate::uncertain::dual::D;
 /// use ricemath_arch_geom::{rafter_cuts::rafter_cuts_propagate, uncertain::Measured};
 /// assert!(rafter_cuts_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
 pub fn rafter_cuts_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<RafterCuts<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -165,6 +167,8 @@ pub fn rafter_cuts_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlat
 /// use ricemath_arch_geom::{rafter_cuts::rafter_cuts_u, uncertain::Measured};
 /// assert!(rafter_cuts_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
 pub fn rafter_cuts_u<T: Float>(pitch_a: Measured<T>, pitch_b: Measured<T>) -> Result<RafterCuts<Field<T>>, UncertainError> {

@@ -333,6 +333,8 @@ pub struct FiniteOverhang<T> {
 /// [`window_grid_shade`](crate::window_grid_shade). For the method, see
 /// [integrates](https://en.wikipedia.org/wiki/Integral).
 ///
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
@@ -415,6 +417,8 @@ pub struct ShadowAnglesU<F> {
 /// use ricemath_arch_geom::shade::shadow_angles_propagate;
 /// assert!(shadow_angles_propagate([0.5_f64, 0.1, 0.0], [0.01; 3], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`shadow_angles`], [`shadow_angles_u`]. Citation: none cited.
 pub fn shadow_angles_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<ShadowAnglesU<Result<Propagated<T, 3>, Unavailable>>, UncertainError> {
@@ -456,6 +460,8 @@ pub fn shadow_angles_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correl
 /// use ricemath_arch_geom::{shade::shadow_angles_u, uncertain::Measured};
 /// assert!(shadow_angles_u(Measured::exact(0.5_f64), Measured::exact(0.1), Measured::exact(0.0)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`shadow_angles`], [`shadow_angles_propagate`]. Citation: none cited.
 pub fn shadow_angles_u<T: Float>(altitude: Measured<T>, azimuth: Measured<T>, wall_azimuth: Measured<T>) -> Result<ShadowAnglesU<Field<T>>, UncertainError> {
@@ -480,6 +486,8 @@ pub fn shadow_angles_u<T: Float>(altitude: Measured<T>, azimuth: Measured<T>, wa
 /// use ricemath_arch_geom::shade::overhang_shade_propagate;
 /// assert!(overhang_shade_propagate([0.5_f64, 0.1, 1.0, 0.8], [0.01; 4], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`], [`overhang_shade_u`]. Citation: none cited.
 pub fn overhang_shade_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<Propagated<T, 4>, UncertainError> {
@@ -506,6 +514,8 @@ pub fn overhang_shade_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corre
 /// use ricemath_arch_geom::{shade::overhang_shade_u, uncertain::Measured};
 /// assert!(overhang_shade_u(Measured::exact(0.5_f64), Measured::exact(0.1), Measured::exact(1.0), Measured::exact(0.8)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`], [`overhang_shade_propagate`]. Citation: none cited.
 pub fn overhang_shade_u<T: Float>(projection: Measured<T>, gap: Measured<T>, height: Measured<T>, vertical_angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {

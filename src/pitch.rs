@@ -245,6 +245,8 @@ use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError}
 /// use ricemath_arch_geom::pitch::pitch_angle_propagate;
 /// assert!(pitch_angle_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
 pub fn pitch_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
@@ -269,6 +271,8 @@ pub fn pitch_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlat
 /// use ricemath_arch_geom::{pitch::pitch_angle_u, uncertain::Measured};
 /// assert!(pitch_angle_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
 pub fn pitch_angle_u<T: Float>(rise: Measured<T>, run: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -287,6 +291,8 @@ pub fn pitch_angle_u<T: Float>(rise: Measured<T>, run: Measured<T>) -> Result<Un
 /// use ricemath_arch_geom::pitch::pitch_from_angle_propagate;
 /// assert!(pitch_from_angle_propagate([1.0_f64], [0.01; 1], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
 pub fn pitch_from_angle_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
@@ -309,6 +315,8 @@ pub fn pitch_from_angle_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], cor
 /// use ricemath_arch_geom::{pitch::pitch_from_angle_u, uncertain::Measured};
 /// assert!(pitch_from_angle_u(Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
 pub fn pitch_from_angle_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -327,6 +335,8 @@ pub fn pitch_from_angle_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, 
 /// use ricemath_arch_geom::pitch::slope_factor_propagate;
 /// assert!(slope_factor_propagate([1.0_f64], [0.01; 1], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
 pub fn slope_factor_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>) -> Result<Propagated<T, 1>, UncertainError> {
@@ -349,6 +359,8 @@ pub fn slope_factor_propagate<T: Float>(values: [T; 1], std_dev: [T; 1], correla
 /// use ricemath_arch_geom::{pitch::slope_factor_u, uncertain::Measured};
 /// assert!(slope_factor_u(Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
 pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -367,6 +379,8 @@ pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, Unce
 /// use ricemath_arch_geom::pitch::rafter_length_propagate;
 /// assert!(rafter_length_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
 pub fn rafter_length_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
@@ -389,6 +403,8 @@ pub fn rafter_length_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correl
 /// use ricemath_arch_geom::{pitch::rafter_length_u, uncertain::Measured};
 /// assert!(rafter_length_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
 pub fn rafter_length_u<T: Float>(run: Measured<T>, pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {

@@ -346,6 +346,8 @@ use crate::uncertain::dual::D;
 /// use ricemath_arch_geom::{ramp::curved_ramp_slopes_propagate, uncertain::Measured};
 /// assert!(curved_ramp_slopes_propagate([1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64], [0.01; 4], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
 pub fn curved_ramp_slopes_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<CurvedRampSlopes<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -378,6 +380,8 @@ pub fn curved_ramp_slopes_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], c
 /// use ricemath_arch_geom::{ramp::curved_ramp_slopes_u, uncertain::Measured};
 /// assert!(curved_ramp_slopes_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
 pub fn curved_ramp_slopes_u<T: Float>(rise: Measured<T>, turn: Measured<T>, centre_radius: Measured<T>, width: Measured<T>) -> Result<CurvedRampSlopes<Field<T>>, UncertainError> {
@@ -396,6 +400,8 @@ pub fn curved_ramp_slopes_u<T: Float>(rise: Measured<T>, turn: Measured<T>, cent
 /// use ricemath_arch_geom::ramp::resultant_slope_propagate;
 /// assert!(resultant_slope_propagate([0.1_f64, 0.2_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`resultant_slope`], [`resultant_slope_u`]. Citation: none cited.
 pub fn resultant_slope_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
@@ -421,6 +427,8 @@ pub fn resultant_slope_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corr
 /// use ricemath_arch_geom::{ramp::resultant_slope_u, uncertain::Measured};
 /// assert!(resultant_slope_u(Measured::exact(0.1_f64), Measured::exact(0.2_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`resultant_slope`], [`resultant_slope_propagate`]. Citation: none cited.
 pub fn resultant_slope_u<T: Float>(running: Measured<T>, cross: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -460,6 +468,8 @@ pub struct RampLayoutU<F> {
 /// use ricemath_arch_geom::ramp::ramp_layout_propagate;
 /// assert!(ramp_layout_propagate([1.0_f64, 0.0833, 0.75, 1.5], [0.001; 4], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`ramp_layout`], [`ramp_layout_u`]. Citation: none cited.
 pub fn ramp_layout_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<RampLayoutU<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -498,6 +508,8 @@ pub fn ramp_layout_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlat
 /// use ricemath_arch_geom::{ramp::ramp_layout_u, uncertain::Measured};
 /// assert!(ramp_layout_u(Measured::exact(1.0_f64), Measured::exact(0.0833), Measured::exact(0.75), Measured::exact(1.5)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`ramp_layout`], [`ramp_layout_propagate`]. Citation: none cited.
 pub fn ramp_layout_u<T: Float>(total_rise: Measured<T>, max_slope: Measured<T>, max_run_rise: Measured<T>, landing: Measured<T>) -> Result<RampLayoutU<Field<T>>, UncertainError> {

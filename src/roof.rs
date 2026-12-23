@@ -307,6 +307,8 @@ use crate::uncertain::dual::D;
 /// use ricemath_arch_geom::{roof::roof_surface_area_propagate, uncertain::Measured};
 /// assert!(roof_surface_area_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
 pub fn roof_surface_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
@@ -329,6 +331,8 @@ pub fn roof_surface_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], co
 /// use ricemath_arch_geom::{roof::roof_surface_area_u, uncertain::Measured};
 /// assert!(roof_surface_area_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
 pub fn roof_surface_area_u<T: Float>(plan_area: Measured<T>, pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -348,6 +352,8 @@ pub fn roof_surface_area_u<T: Float>(plan_area: Measured<T>, pitch: Measured<T>)
 /// use ricemath_arch_geom::{roof::gable_end_area_propagate, uncertain::Measured};
 /// assert!(gable_end_area_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
 pub fn gable_end_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>) -> Result<Propagated<T, 2>, UncertainError> {
@@ -370,6 +376,8 @@ pub fn gable_end_area_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], corre
 /// use ricemath_arch_geom::{roof::gable_end_area_u, uncertain::Measured};
 /// assert!(gable_end_area_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
 pub fn gable_end_area_u<T: Float>(span: Measured<T>, pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -389,6 +397,8 @@ pub fn gable_end_area_u<T: Float>(span: Measured<T>, pitch: Measured<T>) -> Resu
 /// use ricemath_arch_geom::{roof::hip_valley_propagate, uncertain::Measured};
 /// assert!(hip_valley_propagate([1.0_f64, 1.0_f64, 1.0_f64], [0.01; 3], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
 pub fn hip_valley_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>) -> Result<HipValley<Result<Propagated<T, 3>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -422,6 +432,8 @@ pub fn hip_valley_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], correlati
 /// use ricemath_arch_geom::{roof::hip_valley_u, uncertain::Measured};
 /// assert!(hip_valley_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
 pub fn hip_valley_u<T: Float>(rise: Measured<T>, pitch_a: Measured<T>, pitch_b: Measured<T>) -> Result<HipValley<Field<T>>, UncertainError> {
@@ -441,6 +453,8 @@ pub fn hip_valley_u<T: Float>(rise: Measured<T>, pitch_a: Measured<T>, pitch_b: 
 /// use ricemath_arch_geom::{roof::hip_valley_at_corner_propagate, uncertain::Measured};
 /// assert!(hip_valley_at_corner_propagate([1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64], [0.01; 4], None).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
 pub fn hip_valley_at_corner_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<HipValley<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
@@ -478,6 +492,8 @@ pub fn hip_valley_at_corner_propagate<T: Float>(values: [T; 4], std_dev: [T; 4],
 /// use ricemath_arch_geom::{roof::hip_valley_at_corner_u, uncertain::Measured};
 /// assert!(hip_valley_at_corner_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
 /// ```
+/// # How it fits
+/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
 pub fn hip_valley_at_corner_u<T: Float>(rise: Measured<T>, pitch_a: Measured<T>, pitch_b: Measured<T>, corner: Measured<T>) -> Result<HipValley<Field<T>>, UncertainError> {
