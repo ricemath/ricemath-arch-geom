@@ -304,3 +304,158 @@ pub fn window_grid_shade<T: Float>(
     }
     Ok(total)
 }
+
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{Float, overhang_fins_shade};
+    use crate::shade::FiniteOverhang;
+    use crate::uncertain::dual::D;
+    use crate::uncertain::window_trace::{Tr, Win, drive, fraction};
+    use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
+
+    fn fins_run<T: Float>(
+        values: [T; 9],
+        std_dev: [T; 9],
+        correlation: Option<[[T; 9]; 9]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 9>, UncertainError> {
+        let [projection, gap, left, right, fin, width, height, vertical, horizontal] = values;
+        let nominal = overhang_fins_shade(
+            &FiniteOverhang {
+                projection,
+                gap,
+                left,
+                right,
+            },
+            fin,
+            width,
+            height,
+            vertical,
+            horizontal,
+        )?;
+        let names = [
+            "projection",
+            "gap",
+            "left",
+            "right",
+            "fin_projection",
+            "width",
+            "height",
+            "vertical_angle",
+            "horizontal_angle",
+        ];
+        let half_pi = core::f64::consts::FRAC_PI_2;
+        let open = (0.0, f64::INFINITY);
+        let bounds = [
+            open,
+            open,
+            open,
+            open,
+            open,
+            open,
+            open,
+            (0.0, half_pi),
+            (-half_pi, half_pi),
+        ];
+        let eval = |tr: &mut Tr, raw: [f64; 9]| {
+            let [p, g, l, r, f, w, h, v, a] = D::inputs(raw);
+            fraction(
+                tr,
+                &Win {
+                    projection: p,
+                    gap: g,
+                    far: if raw[8] > 0.0 { r } else { l },
+                    width: w,
+                    height: h,
+                    vertical: v,
+                    horizontal: a,
+                    fin: f,
+                },
+            )
+        };
+        drive(
+            nominal, values, std_dev, correlation, names, bounds, strict, 8, &eval,
+        )
+    }
+
+    /// Full gradient and covariance propagation for [`overhang_fins_shade`].
+    /// # Usage
+    /// Inputs: projection, gap, left, right, fin projection, width, height, vertical angle,
+    /// horizontal angle (radians). The result is continuous; at a change of branch within two
+    /// standard deviations it carries the `near_limit` warning and the larger slope is used.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::shade_window::overhang_fins_shade_propagate;
+    /// let v = [1.0_f64, 0.1, 0.2, 0.2, 0.3, 1.0, 1.0, 0.8, 0.3];
+    /// assert!(overhang_fins_shade_propagate(v, [0.01; 9], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`overhang_fins_shade`], [`overhang_fins_shade_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn overhang_fins_shade_propagate<T: Float>(
+        values: [T; 9],
+        std_dev: [T; 9],
+        correlation: Option<[[T; 9]; 9]>,
+    ) -> Result<Propagated<T, 9>, UncertainError> {
+        fins_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`overhang_fins_shade`]; the plate fields come first.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{shade_window::overhang_fins_shade_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// let r = overhang_fins_shade_u(
+    ///     m(1.0), m(0.1), m(0.2), m(0.2), m(0.3), m(1.0), m(1.0), m(0.8), m(0.3));
+    /// assert!(r.is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`overhang_fins_shade`], [`overhang_fins_shade_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "one Measured argument per real input, as the plain call"
+    )]
+    pub fn overhang_fins_shade_u<T: Float>(
+        projection: Measured<T>,
+        gap: Measured<T>,
+        left: Measured<T>,
+        right: Measured<T>,
+        fin_projection: Measured<T>,
+        width: Measured<T>,
+        height: Measured<T>,
+        vertical_angle: Measured<T>,
+        horizontal_angle: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        let all = [
+            projection,
+            gap,
+            left,
+            right,
+            fin_projection,
+            width,
+            height,
+            vertical_angle,
+            horizontal_angle,
+        ];
+        Ok(fins_run(
+            all.map(Measured::value),
+            all.map(Measured::std_dev),
+            None,
+            false,
+        )?
+        .output)
+    }
+}
+
+pub use uncertain_forms::*;

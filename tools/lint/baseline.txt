@@ -3,3 +3,4 @@
 # exception adds its line in the same change.
 src/lib.rs 1
 src/shade.rs 1
+src/shade_window.rs 1
