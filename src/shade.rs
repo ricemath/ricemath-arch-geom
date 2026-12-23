@@ -333,8 +333,6 @@ pub struct FiniteOverhang<T> {
 /// [`window_grid_shade`](crate::window_grid_shade). For the method, see
 /// [integrates](https://en.wikipedia.org/wiki/Integral).
 ///
-/// # How it fits
-/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.

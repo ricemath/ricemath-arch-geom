@@ -20,6 +20,8 @@ impl<T: Float> Measured<T> {
     /// use ricemath_arch_geom::uncertain::Measured;
     /// assert_eq!(Measured::new(2.0, 0.1).unwrap().value(), 2.0);
     /// ```
+    /// # How it fits
+    /// Build one [`Measured`] for each input of a `_u` function.
     /// # See also
     /// [`Self::exact`] constructs an exact input. Citation: none cited.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
@@ -36,6 +38,8 @@ impl<T: Float> Measured<T> {
     /// use ricemath_arch_geom::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0).std_dev(), 0.0);
     /// ```
+    /// # How it fits
+    /// Use it for an input with no uncertainty; see [`Measured`].
     /// # See also
     /// [`Self::new`]. Citation: none cited; units are those of the input.
     #[must_use]
@@ -48,6 +52,8 @@ impl<T: Float> Measured<T> {
     /// use ricemath_arch_geom::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0).value(), 2.0);
     /// ```
+    /// # How it fits
+    /// Read back what [`Measured::new`] stored.
     /// # See also
     /// [`Self::std_dev`]. Citation: none cited.
     #[must_use]
@@ -60,6 +66,8 @@ impl<T: Float> Measured<T> {
     /// use ricemath_arch_geom::uncertain::Measured;
     /// assert_eq!(Measured::exact(2.0).std_dev(), 0.0);
     /// ```
+    /// # How it fits
+    /// Read back what [`Measured::new`] stored.
     /// # See also
     /// [`Self::value`]. Citation: none cited.
     #[must_use]
