@@ -2423,4 +2423,51 @@ All checks passed!
 ........................................................................ [ 85%]
 ........................................................................ [ 91%]
 ...........................................................sss.......... [ 98%]
-...............
+................                                                         [100%]
+1092 passed, 4 skipped in 5.54s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmatharchgeom/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/target/wheels/pyrmatharchgeom-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+...............                                                          [100%]
+15 passed in 0.73s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/ArchGeom/Error.pm syntax OK
+perl/lib/Math/RiceMath/ArchGeom/FFI.pm syntax OK
+perl/lib/Math/RiceMath/ArchGeom.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/30-polygon-tools.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/ArchGeom/Error.pm source OK
+perl/lib/Math/RiceMath/ArchGeom/FFI.pm source OK
+perl/lib/Math/RiceMath/ArchGeom.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/30-polygon-tools.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
