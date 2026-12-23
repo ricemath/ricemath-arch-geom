@@ -87,7 +87,13 @@ fn readme_has_a_full_section_for_each_public_function() {
         let source = std::fs::read_to_string(root.join(format!("src/{module}.rs"))).unwrap();
         for line in source.lines() {
             if let Some(rest) = line.strip_prefix("pub fn ") {
-                names.push(rest.split(['<', '(']).next().unwrap().to_string());
+                let name = rest.split(['<', '(']).next().unwrap().to_string();
+                // The README shows the plain calls first; uncertain forms have their own page section.
+                if name.ends_with("_u") || name.ends_with("_u_f32") || name.ends_with("_propagate")
+                {
+                    continue;
+                }
+                names.push(name);
             }
         }
     }

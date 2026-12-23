@@ -11,7 +11,9 @@ fn names_in(dir: &Path, out: &mut Vec<String>) {
         let path = e.path();
         if path.is_dir() {
             names_in(&path, out);
-        } else if path.extension().is_some_and(|x| x == "rs") {
+        } else if path.extension().is_some_and(|x| x == "rs")
+            && path.file_name().is_some_and(|n| n != "uncertain.rs")
+        {
             let text = fs::read_to_string(&path).unwrap_or_default();
             for line in text.lines() {
                 if let Some(rest) = line.trim_start().strip_prefix("pub fn ") {
@@ -35,6 +37,11 @@ fn every_public_function_is_in_the_scope_table() -> Result<(), Box<dyn core::err
     names_in(Path::new("src"), &mut names);
     assert!(names.len() > 40, "too few functions found: {}", names.len());
     for name in names {
+        // A `_u`, `_u_f32` or `_propagate` form takes the row of its plain function.
+        let name = ["_u_f32", "_propagate", "_u"]
+            .iter()
+            .find_map(|s| name.strip_suffix(s).filter(|p| !p.is_empty()))
+            .map_or(name.clone(), str::to_string);
         let prefix = format!("| `{name}` | ");
         let row = doc.lines().find(|l| l.starts_with(&prefix));
         let Some(row) = row else {

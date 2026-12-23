@@ -117,3 +117,112 @@ pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Er
         side_cut_b: finite(half - angle((T::ONE, T::ZERO, pb), d))?,
     })
 }
+
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{Float, RafterCuts, rafter_cuts};
+    use crate::uncertain::dual::D;
+    use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
+
+    /// Full gradient and covariance propagation for [`rafter_cuts`].
+    /// # Usage
+    /// Input and output units and nominal ranges match the plain call. Derivatives and
+    /// covariance use f64; the nominal value retains the plain result bits. Near limits
+    /// return a warning; individual unavailable outputs carry a reason.
+    /// # Errors
+    /// Plain input errors, invalid standard deviations or correlations, or no available output.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{rafter_cuts::rafter_cuts_propagate, uncertain::Measured};
+    /// assert!(rafter_cuts_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn rafter_cuts_propagate<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+    ) -> Result<RafterCuts<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError>
+    {
+        let [pitch_a, pitch_b] = values;
+        let nominal = rafter_cuts(pitch_a, pitch_b)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["pitch_a", "pitch_b"],
+            [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        )?;
+        let [pitch_a, pitch_b] = D::inputs(values.map(Float::to_f64));
+        let pa = pitch_a;
+        let pb = pitch_b;
+        let norm = ((pa).hypot(pb)).hypot((pa).times(pb));
+        let result = RafterCuts {
+            backing_a: field(context.finish(
+                nominal.backing_a,
+                ((((pa).times(pa)).over((pb).times(norm))).atan()).gradient,
+            )),
+            backing_b: field(context.finish(
+                nominal.backing_b,
+                ((((pb).times(pb)).over((pa).times(norm))).atan()).gradient,
+            )),
+            side_cut_a: field(context.finish(
+                nominal.side_cut_a,
+                (((pb).times((D::c(1.0)).hypot(pa))).atan2(pa)).gradient,
+            )),
+            side_cut_b: field(context.finish(
+                nominal.side_cut_b,
+                (((pa).times((D::c(1.0)).hypot(pb))).atan2(pb)).gradient,
+            )),
+        };
+        if result.backing_a.is_err()
+            && result.backing_b.is_err()
+            && result.side_cut_a.is_err()
+            && result.side_cut_b.is_err()
+        {
+            return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+                reason: "no output has a representable uncertainty",
+            }));
+        }
+        Ok(result)
+    }
+
+    /// Independent measured inputs for [`rafter_cuts`].
+    /// # Usage
+    /// Input and output units and nominal ranges match the plain call. Derivatives and
+    /// covariance use f64; the nominal value retains the plain result bits. Near limits
+    /// return a warning; individual unavailable outputs carry a reason.
+    /// # Errors
+    /// Plain input errors, invalid standard deviations or correlations, or no available output.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{rafter_cuts::rafter_cuts_u, uncertain::Measured};
+    /// assert!(rafter_cuts_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn rafter_cuts_u<T: Float>(
+        pitch_a: Measured<T>,
+        pitch_b: Measured<T>,
+    ) -> Result<RafterCuts<Field<T>>, UncertainError> {
+        let result = rafter_cuts_propagate(
+            [pitch_a.value(), pitch_b.value()],
+            [pitch_a.std_dev(), pitch_b.std_dev()],
+            None,
+        )?;
+        Ok(RafterCuts {
+            backing_a: result.backing_a.map(|p| p.output),
+            backing_b: result.backing_b.map(|p| p.output),
+            side_cut_a: result.side_cut_a.map(|p| p.output),
+            side_cut_b: result.side_cut_b.map(|p| p.output),
+        })
+    }
+}
+
+pub use uncertain_forms::*;
