@@ -557,103 +557,47 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
 
-### winder_tread example
+### Examples
 
 ```r
 print(unlist(winder_tread(1, 1, 3, 1.5)), use.names = FALSE)
-```
-
-```text
-  narrow_width walkline_width     wide_width           area 
-      1.092605       2.731512       4.370420       8.194537 
-```
-
-### flight_clear_height example
-
-```r
 print(unlist(flight_clear_height(3, 4, 2, 5)), use.names = FALSE)
-```
-
-```text
-vertical   normal 
-     3.5      2.8 
-```
-
-### winder_clear_height example
-
-```r
 print(unlist(winder_clear_height(2, 3, 1, 5)), use.names = FALSE)
-```
-
-```text
-[1] 3.5
-```
-
-### headroom_opening_start example
-
-```r
 print(unlist(headroom_opening_start(3, 4, 5, 2)), use.names = FALSE)
-```
-
-```text
-[1] 4
-```
-
-### stair_landings example
-
-```r
 print(unlist(stair_landings(3, 0.2, 1.6, 0.3, 1)), use.names = FALSE)
-```
-
-```text
-         risers         flights        landings  risers_longest risers_shortest 
-           15.0             2.0             1.0             8.0             7.0 
-          riser  landing_height       total_run 
-            0.2             1.6             4.9 
-```
-
-### rafter_cuts example
-
-```r
 print(unlist(rafter_cuts(0.5, 0.75)), use.names = FALSE)
-```
-
-```text
- backing_a  backing_b side_cut_a side_cut_b 
- 0.2506869  0.5227101  1.0331131  0.6947383 
-```
-
-### hip_roof_framing example
-
-```r
 print(unlist(hip_roof_framing(10, 6, 0.75, 2)), use.names = FALSE)
-```
-
-```text
-    kind    count   length     kind    count   length     kind    count 
-0.000000 4.000000 3.750000 1.000000 4.000000 4.802343 2.000000 8.000000 
-  length 
-2.500000 
-```
-
-### overhang_fins_shade example
-
-```r
 print(unlist(overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)), use.names = FALSE)
-```
-
-```text
-[1] 0.2212428
-```
-
-### window_grid_shade example
-
-```r
 print(unlist(window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)), use.names = FALSE)
 ```
 
 ```text
+  narrow_width walkline_width     wide_width           area 
+      1.092605       2.731512       4.370420       8.194537
+vertical   normal 
+     3.5      2.8
+[1] 3.5
+[1] 4
+         risers         flights        landings  risers_longest risers_shortest 
+           15.0             2.0             1.0             8.0             7.0 
+          riser  landing_height       total_run 
+            0.2             1.6             4.9
+ backing_a  backing_b side_cut_a side_cut_b 
+ 0.2506869  0.5227101  1.0331131  0.6947383
+    kind    count   length     kind    count   length     kind    count 
+0.000000 4.000000 3.750000 1.000000 4.000000 4.802343 2.000000 8.000000 
+  length 
+2.500000
+[1] 0.2212428
   cells1   cells2    total 
-1.092605 1.327457 2.420062 
+1.092605 1.327457 2.420062
 ```
+
+
+
+
+
+
+
+
 
