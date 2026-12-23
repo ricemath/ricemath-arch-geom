@@ -258,11 +258,16 @@ mod tests {
     }
     #[test]
     fn c_exports_and_appended_names() {
-        let exports = include_str!("../../capi/src/lib.rs")
-            .lines()
-            .filter(|l| l.starts_with("export!("))
-            .count();
-        assert_eq!(exports, FUNCTION_NAMES.len());
+        let header = include_str!("../../capi/include/ricemath_archgeom.h");
+        // Each published numbered call retains both corresponding C exports. C can also
+        // expose buffer APIs without changing the published numbered-call protocol.
+        for name in FUNCTION_NAMES {
+            let name = name.to_str().unwrap();
+            for suffix in ["", "_f32"] {
+                let declaration = format!("int32_t rm_archgeom_{name}{suffix}(");
+                assert!(header.contains(&declaration), "missing {declaration}");
+            }
+        }
         assert_eq!(rm_archgeom_wasm_function_count(), 41);
     }
     // Given invalid geometry in each module, both precisions return C codes and core fields.

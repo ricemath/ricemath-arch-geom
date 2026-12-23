@@ -311,8 +311,12 @@ def replay() -> str:
     """Write the test that replays the native results of the fixtures."""
     _, structs, functions = parse()
     by_name = dict(functions)
-    skipped = ("rm_archgeom_error_kind", "rm_archgeom_error_kind_name", "rm_archgeom_version")
-    functions = [(n, p) for n, p in functions if not n.endswith("_f32") and n not in skipped]
+    # The input contains numbered WebAssembly results, not every function of the C header.
+    numbered = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
+    names = re.findall(r"^    \d+, (\w+),", numbered, re.MULTILINE)
+    functions = [("rm_archgeom_" + name, by_name["rm_archgeom_" + name]) for name in names]
+    if not functions:
+        raise ValueError("no numbered WebAssembly calls found")
     paragraphs, dispatch = [], []
     for index, (name, params) in enumerate(functions):
         for f32 in (False, True):

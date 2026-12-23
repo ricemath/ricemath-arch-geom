@@ -120,6 +120,22 @@ int32_t rm_cobol_spiral_stair_layout_f32(double total_rise, double max_riser, do
 int32_t rm_cobol_spiral_stair_layout_f32(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail) {
     return rm_archgeom_spiral_stair_layout_f32((float)total_rise, (float)max_riser, (float)turn, (float)walkline_radius, out, detail);
 }
+int32_t rm_cobol_polygon_offset_f32(const float *vertices, size_t vertices_len, double distance, double miter_limit, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_cobol_polygon_offset_f32(const float *vertices, size_t vertices_len, double distance, double miter_limit, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail) {
+    return rm_archgeom_polygon_offset_f32(vertices, vertices_len, (float)distance, (float)miter_limit, output, output_len, count, detail);
+}
+int32_t rm_cobol_polygon_triangulate_f32(const float *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_cobol_polygon_triangulate_f32(const float *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail) {
+    return rm_archgeom_polygon_triangulate_f32(vertices, vertices_len, output, output_len, scratch, scratch_len, count, detail);
+}
+int32_t rm_cobol_polygon_clip_half_plane_f32(const float *vertices, size_t vertices_len, const float *line_start, const float *line_end, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_cobol_polygon_clip_half_plane_f32(const float *vertices, size_t vertices_len, const float *line_start, const float *line_end, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail) {
+    return rm_archgeom_polygon_clip_half_plane_f32(vertices, vertices_len, line_start, line_end, output, output_len, count, detail);
+}
+int32_t rm_cobol_polygon_clip_convex_f32(const float *vertices, size_t vertices_len, const float *clip, size_t clip_len, float *output, size_t output_len, float *scratch_a, size_t scratch_a_len, float *scratch_b, size_t scratch_b_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_cobol_polygon_clip_convex_f32(const float *vertices, size_t vertices_len, const float *clip, size_t clip_len, float *output, size_t output_len, float *scratch_a, size_t scratch_a_len, float *scratch_b, size_t scratch_b_len, size_t *count, rm_archgeom_error_detail *detail) {
+    return rm_archgeom_polygon_clip_convex_f32(vertices, vertices_len, clip, clip_len, output, output_len, scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail);
+}
 int32_t rm_cobol_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, float *out, rm_archgeom_error_detail *detail);
 int32_t rm_cobol_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, float *out, rm_archgeom_error_detail *detail) {
     return rm_archgeom_grid_volume_f32(heights, heights_len, columns, (float)dx, (float)dy, (float)datum, out, detail);

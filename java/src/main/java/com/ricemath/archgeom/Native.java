@@ -224,6 +224,63 @@ final class Native {
         return values;
     }
 
+    /** Calls a polygon tool, growing private buffers when the core reports their required size. */
+    static double[] polygon(Arena arena, String operation, boolean f32, Object vertices, Object... tail) {
+        int length = vertices instanceof float[] f ? f.length : ((double[]) vertices).length;
+        long n = pairs(length);
+        MemorySegment v = reals(arena, vertices);
+        long capacity = Math.max(8L, 2L * n + 4L);
+        boolean triangles = operation.equals("polygon_triangulate");
+        String name = "rm_archgeom_" + operation + (f32 ? "_f32" : "");
+        while (true) {
+            long width = triangles ? 24L : (f32 ? 8L : 16L);
+            MemorySegment out = arena.allocate(Math.multiplyExact(capacity, width), 8L);
+            MemorySegment count = arena.allocate(8L, 8L);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8L);
+            Object[] args;
+            if (triangles) {
+                MemorySegment scratch = arena.allocate(Math.max(8L, n * 8L), 8L);
+                args = new Object[] {v, n, out, capacity, scratch, n, count, detail};
+            } else if (operation.equals("polygon_clip_convex")) {
+                Object clip = tail[0];
+                int clipLength = clip instanceof float[] f ? f.length : ((double[]) clip).length;
+                MemorySegment a = arena.allocate(capacity * width, 8L);
+                MemorySegment b = arena.allocate(capacity * width, 8L);
+                args = new Object[] {v, n, reals(arena, clip), pairs(clipLength), out, capacity,
+                    a, capacity, b, capacity, count, detail};
+            } else {
+                Object first = tail[0], second = tail[1];
+                if (operation.equals("polygon_clip_half_plane")) {
+                    int a = first instanceof float[] f ? f.length : ((double[]) first).length;
+                    int b = second instanceof float[] f ? f.length : ((double[]) second).length;
+                    if (a != 2 || b != 2) {
+                        throw new IllegalArgumentException("line endpoints must each hold two numbers");
+                    }
+                    first = reals(arena, first);
+                    second = reals(arena, second);
+                }
+                args = new Object[] {v, n, first, second, out, capacity, count, detail};
+            }
+            int code = (Integer) invoke(name, false, args);
+            if (code != 0) {
+                long needed = count.get(ValueLayout.JAVA_LONG, 0L);
+                String reason = text(detail, REASON_OFFSET, REASON_SIZE);
+                if (reason.startsWith("the buffer is too small") && needed > capacity) {
+                    capacity = needed;
+                    continue;
+                }
+                throw exception(code, detail);
+            }
+            int size = Math.multiplyExact(Math.toIntExact(count.get(ValueLayout.JAVA_LONG, 0L)), triangles ? 3 : 2);
+            double[] values = new double[size];
+            for (int i = 0; i < size; i++) {
+                values[i] = triangles ? out.getAtIndex(ValueLayout.JAVA_LONG, i)
+                        : f32 ? out.getAtIndex(ValueLayout.JAVA_FLOAT, i) : out.getAtIndex(ValueLayout.JAVA_DOUBLE, i);
+            }
+            return values;
+        }
+    }
+
     static MemorySegment grid(Arena arena, ArchGeom.WindowGrid grid, boolean f32) {
         double[] values = {grid.windowWidth(),grid.windowHeight(),grid.spacingX(),grid.spacingY()};
         MemorySegment out = arena.allocate(f32 ? 24L : 40L, 8L);

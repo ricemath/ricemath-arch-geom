@@ -974,6 +974,132 @@ module ricemath_archgeom
       integer(c_int32_t) :: code
     end function rm_archgeom_spiral_stair_layout_f32
 
+    function rm_archgeom_polygon_offset(vertices, vertices_len, distance, miter_limit, output, &
+        output_len, count, detail) bind(c, name="rm_archgeom_polygon_offset") result(code)
+      import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_double), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      real(c_double), value :: distance
+      real(c_double), value :: miter_limit
+      real(c_double), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_offset
+
+    function rm_archgeom_polygon_offset_f32(vertices, vertices_len, distance, miter_limit, &
+        output, output_len, count, detail) bind(c, &
+        name="rm_archgeom_polygon_offset_f32") result(code)
+      import :: c_float, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_float), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      real(c_float), value :: distance
+      real(c_float), value :: miter_limit
+      real(c_float), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_offset_f32
+
+    function rm_archgeom_polygon_triangulate(vertices, vertices_len, output, output_len, scratch, &
+        scratch_len, count, detail) bind(c, name="rm_archgeom_polygon_triangulate") result(code)
+      import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_double), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      integer(c_size_t), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      integer(c_size_t), intent(inout) :: scratch
+      integer(c_size_t), value :: scratch_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_triangulate
+
+    function rm_archgeom_polygon_triangulate_f32(vertices, vertices_len, output, output_len, &
+        scratch, scratch_len, count, detail) bind(c, &
+        name="rm_archgeom_polygon_triangulate_f32") result(code)
+      import :: c_float, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_float), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      integer(c_size_t), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      integer(c_size_t), intent(inout) :: scratch
+      integer(c_size_t), value :: scratch_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_triangulate_f32
+
+    function rm_archgeom_polygon_clip_half_plane(vertices, vertices_len, line_start, line_end, &
+        output, output_len, count, detail) bind(c, &
+        name="rm_archgeom_polygon_clip_half_plane") result(code)
+      import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_double), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      real(c_double), intent(in) :: line_start(*)
+      real(c_double), intent(in) :: line_end(*)
+      real(c_double), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_clip_half_plane
+
+    function rm_archgeom_polygon_clip_half_plane_f32(vertices, vertices_len, line_start, &
+        line_end, output, output_len, count, detail) bind(c, &
+        name="rm_archgeom_polygon_clip_half_plane_f32") result(code)
+      import :: c_float, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_float), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      real(c_float), intent(in) :: line_start(*)
+      real(c_float), intent(in) :: line_end(*)
+      real(c_float), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_clip_half_plane_f32
+
+    function rm_archgeom_polygon_clip_convex(vertices, vertices_len, clip, clip_len, output, &
+        output_len, scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail) bind(c, &
+        name="rm_archgeom_polygon_clip_convex") result(code)
+      import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_double), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      real(c_double), intent(in) :: clip(*)
+      integer(c_size_t), value :: clip_len
+      real(c_double), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      real(c_double), intent(inout) :: scratch_a
+      integer(c_size_t), value :: scratch_a_len
+      real(c_double), intent(inout) :: scratch_b
+      integer(c_size_t), value :: scratch_b_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_clip_convex
+
+    function rm_archgeom_polygon_clip_convex_f32(vertices, vertices_len, clip, clip_len, output, &
+        output_len, scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail) bind(c, &
+        name="rm_archgeom_polygon_clip_convex_f32") result(code)
+      import :: c_float, c_int32_t, c_size_t, rm_archgeom_error_detail
+      real(c_float), intent(in) :: vertices(*)
+      integer(c_size_t), value :: vertices_len
+      real(c_float), intent(in) :: clip(*)
+      integer(c_size_t), value :: clip_len
+      real(c_float), intent(inout) :: output
+      integer(c_size_t), value :: output_len
+      real(c_float), intent(inout) :: scratch_a
+      integer(c_size_t), value :: scratch_a_len
+      real(c_float), intent(inout) :: scratch_b
+      integer(c_size_t), value :: scratch_b_len
+      integer(c_size_t), intent(inout) :: count
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_polygon_clip_convex_f32
+
     function rm_archgeom_grid_volume(heights, heights_len, columns, dx, dy, datum, out, &
         detail) bind(c, name="rm_archgeom_grid_volume") result(code)
       import :: c_double, c_int32_t, c_size_t, rm_archgeom_error_detail
