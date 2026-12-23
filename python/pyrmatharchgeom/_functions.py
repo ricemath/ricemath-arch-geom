@@ -124,6 +124,12 @@ PART2 = tuple(
         ("spherical_cap_volume", "radius height"),
         ("grid_volume", "heights columns dx dy datum"),
         ("truncated_prism_volume", "vertices heights"),
+    )
+)
+
+PART3 = tuple(
+    (name, tuple(params.split()), name.replace("_", " ").capitalize() + ".")
+    for name, params in (
         ("winder_tread", "angle inner_distance stair_width walkline_distance"),
         ("flight_clear_height", "total_rise total_run opening_start opening_height"),
         ("winder_clear_height", "turn winder_rise opening_angle opening_height"),
@@ -192,7 +198,7 @@ _OUTS = {
     "flight_clear_height": "flight_clearance_result",
     "stair_landings": "landing_layout_result",
 }
-for _name, _params, _doc in PART2:
+for _name, _params, _doc in (*PART2, *PART3):
     _kinds = tuple(_PARAM_KINDS.get(p, "val") for p in _params)
     if _name == "grid_volume":
         _kinds = ("arr", "len", *_kinds[1:])
@@ -295,7 +301,7 @@ def _make(
 
 
 FUNCTIONS: dict[str, Callable[..., Any]] = {}
-for _name, _params, _doc in (*TABLE, *PART2):
+for _name, _params, _doc in (*TABLE, *PART2, *PART3):
     for _single in (False, True):
         _function = _make(_name, _params, _doc, single=_single)
         FUNCTIONS[_function.__name__] = _function
