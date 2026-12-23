@@ -52,6 +52,14 @@ public final class ReplayTest {
         return new ArchGeom.StairLimits(a[2], a[3], a[4], a[5], a[6], a[7]);
     }
 
+    private static double[] framing(ArchGeom.FramingList list) {
+        double[] flat = list.toArray();
+        double[] values = new double[flat.length+1];
+        values[0] = list.groups().size();
+        System.arraycopy(flat,0,values,1,flat.length);
+        return values;
+    }
+
     private static double[] run(String name, double[] a, boolean f32) {
         switch (name) {
             case "pitch_angle":
@@ -133,12 +141,12 @@ public final class ReplayTest {
             case "rafter_cuts":
                 return f32 ? ArchGeom.rafterCuts(f(a, 0), f(a, 1)).toArray() : ArchGeom.rafterCuts(a[0], a[1]).toArray();
             case "hip_roof_framing":
-                return f32 ? ArchGeom.hipRoofFraming(f(a,0),f(a,1),f(a,2),f(a,3)).toArray()
-                    : ArchGeom.hipRoofFraming(a[0],a[1],a[2],a[3]).toArray();
+                return f32 ? framing(ArchGeom.hipRoofFraming(f(a,0),f(a,1),f(a,2),f(a,3)))
+                    : framing(ArchGeom.hipRoofFraming(a[0],a[1],a[2],a[3]));
             case "overhang_fins_shade":
                 ArchGeom.FiniteOverhang plate = new ArchGeom.FiniteOverhang(a[0],a[1],a[2],a[3]);
-                return f32 ? d(ArchGeom.overhangFinsShade(plate,f(a,4),f(a,5),f(a,6),f(a,11),f(a,12)))
-                    : d(ArchGeom.overhangFinsShade(plate,a[4],a[5],a[6],a[11],a[12]));
+                return f32 ? d(ArchGeom.overhangFinsShade(plate,f(a,4),f(a,5),f(a,6),f(a,11),f(a,12)) * f(a,5) * f(a,6))
+                    : d(ArchGeom.overhangFinsShade(plate,a[4],a[5],a[6],a[11],a[12]) * a[5] * a[6]);
             case "window_grid_shade":
                 ArchGeom.FiniteOverhang overhang = new ArchGeom.FiniteOverhang(a[0],a[1],a[2],a[3]);
                 ArchGeom.WindowGrid grid = new ArchGeom.WindowGrid(a[5],a[6],a[7],a[8],(int)a[9],(int)a[10]);
@@ -171,6 +179,9 @@ public final class ReplayTest {
             double[] args = new double[words.length];
             for (int i = 0; i < words.length; i++) {
                 args[i] = num(words[i]);
+            }
+            if (c[0].equals("overhang_fins_shade")) {
+                c[5] = c[5].replace("window_width", "width").replace("window_height", "height");
             }
             String at = (f32 ? "f32 " : "f64 ") + c[0] + " " + c[2];
             ROWS.merge(c[0] + (f32 ? "/f32" : "/f64"), 1, Integer::sum);
