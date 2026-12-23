@@ -1360,7 +1360,25 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 
 ## Stair openings, framing and window grids
 
-### `winder_tread`
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `winder_tread(1.0, 1.0, 3.0, 1.5)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. | A hash reference. narrow_width, walkline_width and wide_width are L; area is L². |
+| `flight_clear_height(3.0, 4.0, 2.0, 5.0)` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. | A hash reference. vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. |
+| `winder_clear_height(2.0, 3.0, 1.0, 5.0)` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. | A number. Vertical clear height in L. |
+| `headroom_opening_start(3.0, 4.0, 5.0, 2.0)` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. | A number. Distance from the first riser in L; it can exceed total_run. |
+| `stair_landings(3.0, 0.2, 1.6, 0.3, 1.0)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. | A hash reference. risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. |
+| `rafter_cuts(0.5, 0.75)` | pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. | A hash reference. backing_a, backing_b, side_cut_a and side_cut_b are radians. |
+| `hip_roof_framing(10.0, 6.0, 0.75, 2.0)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. | A array reference of group hashes. Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. |
+| `overhang_fins_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2)` | overhang is a hash with projection, gap, left and right, in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. All numbers must be finite. | A number. Shaded fraction in [0, 1], including overlap only once. |
+| `window_grid_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2)` | overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is a hash with window_width, window_height, spacing_x, spacing_y, columns and rows: positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. All numbers must be finite. | A hash reference. cells is a array reference of shaded areas in row-major order, in L². total is their sum in L². |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+Single precision calls: `winder_tread_f32`, `flight_clear_height_f32`, `winder_clear_height_f32`, `headroom_opening_start_f32`, `stair_landings_f32`, `rafter_cuts_f32`, `hip_roof_framing_f32`, `overhang_fins_shade_f32`, `window_grid_shade_f32`. They share the input ranges, result fields and errors above.
+
+### Examples
 
 ```perl
 use strict;
@@ -1368,193 +1386,41 @@ use warnings;
 use Math::RiceMath::ArchGeom qw(winder_tread);
 my $result = winder_tread(1.0, 1.0, 3.0, 1.5);
 printf "%.6f\n", $result->{narrow_width};
-```
-
-```text
-1.092605
-```
-
-The widths and area of a wedge-shaped stair tread.
-
-Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite.
-
-Result: A hash reference. narrow_width, walkline_width and wide_width are L; area is L².
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`winder_tread_f32` takes the same inputs and returns the same fields as `winder_tread`, with single precision arithmetic.
-
-### `flight_clear_height`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(flight_clear_height);
 my $result = flight_clear_height(3.0, 4.0, 2.0, 5.0);
 printf "%.6f\n", $result->{vertical};
-```
-
-```text
-3.500000
-```
-
-Clear height above a straight flight at an opening edge.
-
-Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite.
-
-Result: A hash reference. vertical and normal are clear heights in L; a negative value means the edge is below the nosing line.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`flight_clear_height_f32` takes the same inputs and returns the same fields as `flight_clear_height`, with single precision arithmetic.
-
-### `winder_clear_height`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(winder_clear_height);
 my $result = winder_clear_height(2.0, 3.0, 1.0, 5.0);
 printf "%.6f\n", $result;
-```
-
-```text
-3.500000
-```
-
-Clear height above a winder flight at an opening angle.
-
-Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite.
-
-Result: A number. Vertical clear height in L.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`winder_clear_height_f32` takes the same inputs and returns the same fields as `winder_clear_height`, with single precision arithmetic.
-
-### `headroom_opening_start`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(headroom_opening_start);
 my $result = headroom_opening_start(3.0, 4.0, 5.0, 2.0);
 printf "%.6f\n", $result;
-```
-
-```text
-4.000000
-```
-
-The latest opening edge that gives your requested clear height.
-
-Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite.
-
-Result: A number. Distance from the first riser in L; it can exceed total_run.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`headroom_opening_start_f32` takes the same inputs and returns the same fields as `headroom_opening_start`, with single precision arithmetic.
-
-### `stair_landings`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(stair_landings);
 my $result = stair_landings(3.0, 0.2, 1.6, 0.3, 1.0);
 printf "%.6f\n", $result->{total_run};
-```
-
-```text
-4.900000
-```
-
-Splits equal risers into flights with landings.
-
-Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite.
-
-Result: A hash reference. risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`stair_landings_f32` takes the same inputs and returns the same fields as `stair_landings`, with single precision arithmetic.
-
-### `rafter_cuts`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(rafter_cuts);
 my $result = rafter_cuts(0.5, 0.75);
 printf "%.6f\n", $result->{backing_a};
-```
-
-```text
-0.250687
-```
-
-Backing and side-cut angles at a right-angle roof corner.
-
-Inputs: pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite.
-
-Result: A hash reference. backing_a, backing_b, side_cut_a and side_cut_b are radians.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`rafter_cuts_f32` takes the same inputs and returns the same fields as `rafter_cuts`, with single precision arithmetic.
-
-### `hip_roof_framing`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(hip_roof_framing);
 my $result = hip_roof_framing(10.0, 6.0, 0.75, 2.0);
 printf "%.6f\n", scalar @{$result};
-```
-
-```text
-3.000000
-```
-
-Lists common, hip and jack rafters for an equal-pitch rectangular roof.
-
-Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite.
-
-Result: A array reference of group hashes. Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow. The buffer holds at most 1024 framing groups.
-
-`hip_roof_framing_f32` takes the same inputs and returns the same fields as `hip_roof_framing`, with single precision arithmetic.
-
-### `overhang_fins_shade`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(overhang_fins_shade);
 my $result = overhang_fins_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2);
 printf "%.6f\n", $result;
-```
-
-```text
-0.221243
-```
-
-The fraction of a window shaded by an overhang and side fins.
-
-Inputs: overhang is a hash with projection, gap, left and right, in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. All numbers must be finite.
-
-Result: A number. Shaded fraction in [0, 1], including overlap only once.
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
-
-`overhang_fins_shade_f32` takes the same inputs and returns the same fields as `overhang_fins_shade`, with single precision arithmetic.
-
-### `window_grid_shade`
-
-```perl
 use strict;
 use warnings;
 use Math::RiceMath::ArchGeom qw(window_grid_shade);
@@ -1563,16 +1429,16 @@ printf "%.6f\n", $result->{total};
 ```
 
 ```text
+1.092605
+3.500000
+3.500000
+4.000000
+4.900000
+0.250687
+3.000000
+0.221243
 2.420062
 ```
-
-The shaded area of each window in a rectangular grid.
-
-Inputs: overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is a hash with window_width, window_height, spacing_x, spacing_y, columns and rows: positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. All numbers must be finite.
-
-Result: A hash reference. cells is a array reference of shaded areas in row-major order, in L². total is their sum in L².
-
-Errors: `InvalidInput` names the bad input; `NotFinite` means overflow.
 
 `window_grid_shade_f32` takes the same inputs and returns the same fields as `window_grid_shade`, with single precision arithmetic.
 
