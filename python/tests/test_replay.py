@@ -64,6 +64,11 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
     "window_grid_shade": (ag.window_grid_shade, (9, 10)),
 }
 NAMES = tuple(FUNCTIONS)
+# Waiting for their Python wrappers in ARCHGEOM-POLYGON-TOOLS-C-BINDINGS: offset, clipping
+# (half-plane and convex) and triangulation.
+WAITING_FOR_C_BINDINGS = frozenset(
+    {"polygon_offset", "polygon_clip_half_plane", "polygon_clip_convex", "polygon_triangulate"}
+)
 
 
 class Record(NamedTuple):
@@ -226,11 +231,24 @@ def test_every_function_covered() -> None:
     """Given native rows, when counted, then every function and precision has an entry."""
     records, count = read_records()
     assert len(records) == count, "END count differs"
-    source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
+    root = Path(__file__).resolve().parents[2]
+    header = (root / "capi/include/ricemath_archgeom.h").read_text(encoding="utf-8")
+    c_names = {
+        name
+        for name in re.findall(r"^int32_t rm_archgeom_(\w+)\(", header, re.MULTILINE)
+        if not name.endswith("_f32")
+    }
+    # Python coverage follows the C API: no C function may lack a Python wrapper.
+    assert c_names - set(NAMES) == set(), "C API functions without a Python wrapper"
+    source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
     )
-    assert [(int(i), name) for i, name in numbered] == list(enumerate(NAMES))
+    wasm_names = [name for _, name in numbered]
+    # The polygon tools reach Python with ARCHGEOM-POLYGON-TOOLS-C-BINDINGS. Any other
+    # WebAssembly function missing from the C API fails here, and so does a changed list.
+    assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
+    assert [(int(i), name) for i, name in numbered][: len(NAMES)] == list(enumerate(NAMES))
     seen = {(row.precision, row.identifier) for row in records}
     assert seen == {(precision, i) for precision in ("f64", "f32") for i in range(len(NAMES))}
     for name, (function, _) in FUNCTIONS.items():
