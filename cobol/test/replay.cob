@@ -13,7 +13,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD RESULTS.
-       01 RESULT-LINE PIC X(16384).
+       01 RESULT-LINE PIC X(262144).
        WORKING-STORAGE SECTION.
        COPY "rm-archgeom-constants.cpy".
        COPY "rm-archgeom-error-detail.cpy" REPLACING ==:P:== BY ==DETAIL-REC==.
@@ -57,7 +57,7 @@
        01 F-ID PIC X(8).
        01 F-NAME PIC X(64).
        01 F-ARGS PIC X(16384).
-       01 F-EXPECTED PIC X(1024).
+       01 F-EXPECTED PIC X(139264).
        01 F-STATUS PIC X(16).
        01 F-FIELD PIC X(32).
        01 L-ARGS PIC 9(9) COMP-5.
@@ -67,10 +67,10 @@
                10 A-RAW PIC X(8).
                10 A-VAL REDEFINES A-RAW COMP-2.
        01 E-TAB.
-           05 E-ENT OCCURS 16.
+           05 E-ENT OCCURS 8192.
                10 E-RAW PIC X(8).
        01 G-TAB.
-           05 G-ENT OCCURS 16.
+           05 G-ENT OCCURS 8192.
                10 G-RAW PIC X(8).
                10 G-VAL REDEFINES G-RAW COMP-2.
        01 F-TAB.
@@ -79,6 +79,20 @@
            05 HOLE-PTR USAGE POINTER OCCURS 1000.
        01 HOLE-LENS.
            05 HOLE-LEN PIC 9(18) COMP-5 OCCURS 1000.
+       01 GROUP-BUFFER-D.
+           05 GROUP-D OCCURS 1024.
+               10 GROUP-KIND-D PIC 9(9) COMP-5.
+               10 GROUP-COUNT-D PIC 9(9) COMP-5.
+               10 GROUP-LENGTH-D COMP-2.
+       01 GROUP-BUFFER-F.
+           05 GROUP-F OCCURS 1024.
+               10 GROUP-KIND-F PIC 9(9) COMP-5.
+               10 GROUP-COUNT-F PIC 9(9) COMP-5.
+               10 GROUP-LENGTH-F COMP-1.
+       01 CELL-BUFFER-D.
+           05 CELL-D COMP-2 OCCURS 8192.
+       01 CELL-BUFFER-F.
+           05 CELL-F COMP-1 OCCURS 8192.
        01 SEEN-TAB.
            05 SEEN-ID OCCURS 41.
                10 SEEN-P PIC 9 OCCURS 2.
@@ -254,6 +268,23 @@
       *> position of the status to the C place.
        MAP-STATUS.
            COMPUTE ES = FUNCTION NUMVAL(F-STATUS)
+           IF ES >= 256 AND (ID-V = 39 OR ID-V = 40)
+               COMPUTE POS = FUNCTION INTEGER(ES / 256)
+               IF ID-V = 39
+                   EVALUATE TRUE
+                       WHEN POS <= 4 MOVE 1 TO POS
+                       WHEN OTHER SUBTRACT 3 FROM POS
+                   END-EVALUATE
+               ELSE
+                   EVALUATE TRUE
+                       WHEN POS <= 4 MOVE 1 TO POS
+                       WHEN POS = 5 MOVE 2 TO POS
+                       WHEN POS <= 11 MOVE 3 TO POS
+                       WHEN OTHER SUBTRACT 8 FROM POS
+                   END-EVALUATE
+               END-IF
+               COMPUTE ES = FUNCTION MOD(ES, 256) + 256 * POS
+           END-IF
            MOVE ES TO EXPECTED-C
            IF ES >= 256
                COMPUTE POS = ES / 256 - 1
@@ -1925,48 +1956,58 @@
            END-IF
            .
        CASE-38-F64.
+           MOVE 1024 TO SZ-1
+           MOVE 0 TO SZ-2
            CALL STATIC "rm_archgeom_hip_roof_framing" USING
                BY VALUE A-VAL(1)
                BY VALUE A-VAL(2)
                BY VALUE A-VAL(3)
                BY VALUE A-VAL(4)
-               BY REFERENCE S-RAFTER-GROUP
-               BY VALUE A-VAL(5)
-               BY REFERENCE OUT-D
+               BY REFERENCE GROUP-BUFFER-D
+               BY VALUE SZ-1
+               BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
                RETURNING CODE-V
            IF CODE-V = 0
-               ADD 1 TO GCOUNT
-               MOVE S-RAFTER-GROUP-KIND TO G-VAL(GCOUNT)
-               ADD 1 TO GCOUNT
-               MOVE S-RAFTER-GROUP-COUNT TO G-VAL(GCOUNT)
-               ADD 1 TO GCOUNT
-               MOVE S-RAFTER-GROUP-LENGTH TO G-VAL(GCOUNT)
-               ADD 1 TO GCOUNT
-               MOVE OUT-D TO G-VAL(GCOUNT)
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-KIND-D(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-COUNT-D(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-LENGTH-D(B)
+                       TO G-VAL(GCOUNT)
+               END-PERFORM
            END-IF
            .
        CASE-38-F32.
            PERFORM COPY-TO-F32
+           MOVE 1024 TO SZ-1
+           MOVE 0 TO SZ-2
            CALL STATIC "rm_archgeom_hip_roof_framing_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
                BY VALUE FARR(4)
-               BY REFERENCE S-RAFTER-GROUP-F32
-               BY VALUE FARR(5)
-               BY REFERENCE OUT-F
+               BY REFERENCE GROUP-BUFFER-F
+               BY VALUE SZ-1
+               BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
                RETURNING CODE-V
            IF CODE-V = 0
-               ADD 1 TO GCOUNT
-               MOVE S-RAFTER-GROUP-F32-KIND TO G-VAL(GCOUNT)
-               ADD 1 TO GCOUNT
-               MOVE S-RAFTER-GROUP-F32-COUNT TO G-VAL(GCOUNT)
-               ADD 1 TO GCOUNT
-               MOVE S-RAFTER-GROUP-F32-LENGTH TO G-VAL(GCOUNT)
-               ADD 1 TO GCOUNT
-               MOVE OUT-F TO G-VAL(GCOUNT)
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-KIND-F(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-COUNT-F(B)
+                       TO G-VAL(GCOUNT)
+                   ADD 1 TO GCOUNT
+                   MOVE GROUP-LENGTH-F(B)
+                       TO G-VAL(GCOUNT)
+               END-PERFORM
            END-IF
            .
        CASE-39-F64.
@@ -2021,20 +2062,24 @@
            MOVE A-VAL(9) TO S-WINDOW-GRID-SPACING-Y
            MOVE A-VAL(10) TO S-WINDOW-GRID-COLUMNS
            MOVE A-VAL(11) TO S-WINDOW-GRID-ROWS
+           MOVE 8191 TO SZ-1
+           COMPUTE SZ-2 = A-VAL(10) * A-VAL(11)
            CALL STATIC "rm_archgeom_window_grid_shade" USING
                BY REFERENCE S-FINITE-OVERHANG
                BY VALUE A-VAL(5)
                BY REFERENCE S-WINDOW-GRID
                BY VALUE A-VAL(12)
                BY VALUE A-VAL(13)
-               BY REFERENCE OUT-D
-               BY VALUE A-VAL(14)
+               BY REFERENCE CELL-BUFFER-D
+               BY VALUE SZ-1
                BY REFERENCE OUT-D
                BY REFERENCE DETAIL-REC
                RETURNING CODE-V
            IF CODE-V = 0
-               ADD 1 TO GCOUNT
-               MOVE OUT-D TO G-VAL(GCOUNT)
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE CELL-D(B) TO G-VAL(GCOUNT)
+               END-PERFORM
                ADD 1 TO GCOUNT
                MOVE OUT-D TO G-VAL(GCOUNT)
            END-IF
@@ -2051,20 +2096,24 @@
            MOVE A-VAL(9) TO S-WINDOW-GRID-F32-SPACING-Y
            MOVE A-VAL(10) TO S-WINDOW-GRID-F32-COLUMNS
            MOVE A-VAL(11) TO S-WINDOW-GRID-F32-ROWS
+           MOVE 8191 TO SZ-1
+           COMPUTE SZ-2 = A-VAL(10) * A-VAL(11)
            CALL STATIC "rm_archgeom_window_grid_shade_f32" USING
                BY REFERENCE S-FINITE-OVERHANG-F32
                BY VALUE FARR(5)
                BY REFERENCE S-WINDOW-GRID-F32
                BY VALUE FARR(12)
                BY VALUE FARR(13)
-               BY REFERENCE OUT-F
-               BY VALUE FARR(14)
+               BY REFERENCE CELL-BUFFER-F
+               BY VALUE SZ-1
                BY REFERENCE OUT-F
                BY REFERENCE DETAIL-REC
                RETURNING CODE-V
            IF CODE-V = 0
-               ADD 1 TO GCOUNT
-               MOVE OUT-F TO G-VAL(GCOUNT)
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE CELL-F(B) TO G-VAL(GCOUNT)
+               END-PERFORM
                ADD 1 TO GCOUNT
                MOVE OUT-F TO G-VAL(GCOUNT)
            END-IF

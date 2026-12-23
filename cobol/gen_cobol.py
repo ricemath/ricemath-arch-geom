@@ -177,9 +177,51 @@ def holes_lines(table: str) -> list:
             "           MOVE RING TO SZ-2"]
 
 
+def buffer_case(short: str, *, f32: bool) -> list:
+    """Replay caller-owned framing and window buffers with their C layouts."""
+    suffix = "_f32" if f32 else ""
+    table = "FARR" if f32 else TABLE
+    tail = "F" if f32 else "D"
+    lines = [f"       CASE-{{id}}{'-F32' if f32 else '-F64'}."]
+    if f32:
+        lines.append("           PERFORM COPY-TO-F32")
+    if short == "hip_roof_framing":
+        args = [f"BY VALUE {table}({i})" for i in range(1, 5)]
+        lines += ["           MOVE 1024 TO SZ-1", "           MOVE 0 TO SZ-2"]
+        args += [f"BY REFERENCE GROUP-BUFFER-{tail}", "BY VALUE SZ-1", "BY REFERENCE SZ-2"]
+        puts = ["               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2"]
+        for field in ("KIND", "COUNT", "LENGTH"):
+            puts += ["                   ADD 1 TO GCOUNT",
+                     f"                   MOVE GROUP-{field}-{tail}(B)",
+                     "                       TO G-VAL(GCOUNT)"]
+        puts += ["               END-PERFORM"]
+    else:
+        plate = "S-FINITE-OVERHANG" + ("-F32" if f32 else "")
+        grid = "S-WINDOW-GRID" + ("-F32" if f32 else "")
+        for i, field in enumerate(("PROJECTION", "GAP", "LEFT", "RIGHT"), 1):
+            lines.append(f"           MOVE A-VAL({i}) TO {plate}-{field}")
+        for i, field in enumerate(("WINDOW-WIDTH", "WINDOW-HEIGHT", "SPACING-X", "SPACING-Y", "COLUMNS", "ROWS"), 6):
+            lines.append(f"           MOVE A-VAL({i}) TO {grid}-{field}")
+        lines += ["           MOVE 8191 TO SZ-1",
+                  "           COMPUTE SZ-2 = A-VAL(10) * A-VAL(11)"]
+        args = [f"BY REFERENCE {plate}", f"BY VALUE {table}(5)",
+                f"BY REFERENCE {grid}", f"BY VALUE {table}(12)", f"BY VALUE {table}(13)",
+                f"BY REFERENCE CELL-BUFFER-{tail}", "BY VALUE SZ-1", f"BY REFERENCE OUT-{tail}"]
+        puts = ["               PERFORM VARYING B FROM 1 BY 1 UNTIL B > SZ-2",
+                "                   ADD 1 TO GCOUNT",
+                f"                   MOVE CELL-{tail}(B) TO G-VAL(GCOUNT)",
+                "               END-PERFORM", "               ADD 1 TO GCOUNT",
+                f"               MOVE OUT-{tail} TO G-VAL(GCOUNT)"]
+    args.append("BY REFERENCE DETAIL-REC")
+    return [*lines, *call_lines("rm_archgeom_" + short + suffix, args, []),
+            "           IF CODE-V = 0", *puts, "           END-IF", "           ."]
+
+
 def case(name: str, params: list, structs: dict, *, f32: bool) -> list:
     """Write the replay paragraph of one function at one precision."""
     short = name.removeprefix("rm_archgeom_")
+    if short in ("hip_roof_framing", "window_grid_shade"):
+        return buffer_case(short, f32=f32)
     table = "FARR" if f32 else TABLE
     out_kind = "OUT-F" if f32 else "OUT-D"
     lines, args, taken, puts = [], [], 0, []
