@@ -104,29 +104,88 @@ fn core_fault(e: &ricemath_arch_geom::Error, params: &[&[&str]]) -> Fault {
 }
 /// Rafter groups as `kind, count, length` triples; kind is 0 common, 1 hip, 2 jack.
 fn hip_framing<T: Float>(length: T, width: T, pitch: T, spacing: T) -> Result<Vec<f64>, Fault> {
-    let blank = framing::RafterGroup { kind: framing::RafterKind::Common, count: 0, length: T::ZERO };
+    let blank = framing::RafterGroup {
+        kind: framing::RafterKind::Common,
+        count: 0,
+        length: T::ZERO,
+    };
     let mut buffer = [blank; 1024];
     let n = match framing::hip_roof_framing(length, width, pitch, spacing, &mut buffer) {
         Err(ricemath_arch_geom::Error::BufferTooSmall { .. }) => {
-            return Err(core_fault(&ricemath_arch_geom::Error::InvalidInput { name: "spacing", reason: "too small: over 1024 groups are needed" }, &[&[], &[], &[], &["spacing"]]));
+            return Err(core_fault(
+                &ricemath_arch_geom::Error::InvalidInput {
+                    name: "spacing",
+                    reason: "too small: over 1024 groups are needed",
+                },
+                &[&[], &[], &[], &["spacing"]],
+            ));
         }
-        other => other.map_err(|e| core_fault(&e, &[&["length"], &["width"], &["pitch"], &["spacing"]]))?,
+        other => other
+            .map_err(|e| core_fault(&e, &[&["length"], &["width"], &["pitch"], &["spacing"]]))?,
     };
     let mut out = Vec::with_capacity(n * 3);
     for g in buffer.iter().take(n) {
-        let kind = match g.kind { framing::RafterKind::Common => 0.0, framing::RafterKind::Hip => 1.0, _ => 2.0 };
+        let kind = match g.kind {
+            framing::RafterKind::Common => 0.0,
+            framing::RafterKind::Hip => 1.0,
+            _ => 2.0,
+        };
         out.extend([kind, f64::from(g.count), g.length.to_f64()]);
     }
     Ok(out)
 }
 /// Shaded cell areas of a window grid, row-major, followed by their sum.
-fn grid_shade_cells<T: Float>(overhang: shade::FiniteOverhang<T>, fin_projection: T, dims: [T; 4], counts: [f64; 2], vertical_angle: T, horizontal_angle: T) -> Result<Vec<f64>, Fault> {
+fn grid_shade_cells<T: Float>(
+    overhang: shade::FiniteOverhang<T>,
+    fin_projection: T,
+    dims: [T; 4],
+    counts: [f64; 2],
+    vertical_angle: T,
+    horizontal_angle: T,
+) -> Result<Vec<f64>, Fault> {
     let columns = count(counts[0])?;
     let rows = count(counts[1])?;
-    let len = columns.checked_mul(rows).filter(|n| *n < MAX_VALUES).ok_or(Fault::BadCall("grid too large"))?;
-    let grid = shade_window::WindowGrid { window_width: dims[0], window_height: dims[1], spacing_x: dims[2], spacing_y: dims[3], columns: u32::try_from(columns).map_err(|_| Fault::BadCall("invalid count"))?, rows: u32::try_from(rows).map_err(|_| Fault::BadCall("invalid count"))? };
+    let len = columns
+        .checked_mul(rows)
+        .filter(|n| *n < MAX_VALUES)
+        .ok_or(Fault::BadCall("grid too large"))?;
+    let grid = shade_window::WindowGrid {
+        window_width: dims[0],
+        window_height: dims[1],
+        spacing_x: dims[2],
+        spacing_y: dims[3],
+        columns: u32::try_from(columns).map_err(|_| Fault::BadCall("invalid count"))?,
+        rows: u32::try_from(rows).map_err(|_| Fault::BadCall("invalid count"))?,
+    };
     let mut cells = vec![T::ZERO; len];
-    let sum = shade_window::window_grid_shade(&overhang, fin_projection, &grid, vertical_angle, horizontal_angle, &mut cells).map_err(|e| core_fault(&e, &[&["projection", "gap", "left", "right"], &[], &[], &[], &["fin_projection"], &["window_width"], &["window_height"], &["spacing_x"], &["spacing_y"], &["columns"], &["rows"], &["vertical_angle"], &["horizontal_angle"]]))?;
+    let sum = shade_window::window_grid_shade(
+        &overhang,
+        fin_projection,
+        &grid,
+        vertical_angle,
+        horizontal_angle,
+        &mut cells,
+    )
+    .map_err(|e| {
+        core_fault(
+            &e,
+            &[
+                &["projection", "gap", "left", "right"],
+                &[],
+                &[],
+                &[],
+                &["fin_projection"],
+                &["window_width"],
+                &["window_height"],
+                &["spacing_x"],
+                &["spacing_y"],
+                &["columns"],
+                &["rows"],
+                &["vertical_angle"],
+                &["horizontal_angle"],
+            ],
+        )
+    })?;
     let mut out: Vec<f64> = cells.iter().map(|v| v.to_f64()).collect();
     out.push(sum.to_f64());
     Ok(out)
