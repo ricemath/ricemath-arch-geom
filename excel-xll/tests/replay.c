@@ -12,6 +12,7 @@
 #undef UDF
 #include <stdlib.h>
 #include <errno.h>
+#include <float.h>
 static const char *const functions[] = {
     "pitch_angle", "pitch_from_angle", "slope_factor", "rafter_length", "hip_valley", "roof_surface_area", "gable_end_area", "prismoidal_volume",
     "average_end_area_volume", "frustum_volume", "cone_frustum_volume", "spherical_cap_volume", "arc_from_chord_rise", "arc_from_radius_angle", "stair_layout", "stair_check",
@@ -213,7 +214,7 @@ static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
     if (ok && strcmp(row->name, "polygon_triangulate") == 0 && index == 1) { got = triangle_area(value, vertices, length); }
     else if (ok && value->xltype == xltypeNum) { got = value->val.num; }
     else if (ok && index < (size_t)value->val.array.columns) { got = value->val.array.lparray[index].val.num; }
-    double expected = strtod(f[6], NULL), bound = strtod(f[8], NULL)*2.220446049250313e-16*strtod(f[7], NULL);
+    double expected = strtod(f[6], NULL), bound = strtod(f[8], NULL)*DBL_EPSILON*strtod(f[7], NULL);
     ok = ok && got-expected <= bound && expected-got <= bound;
     if (ok) { ok = polygon_invalid(address, row, &in); }
     free(in.first.val.array.lparray); free(in.second.val.array.lparray);
