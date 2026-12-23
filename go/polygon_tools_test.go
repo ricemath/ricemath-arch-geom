@@ -2,6 +2,7 @@ package archgeom
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"strconv"
 	"strings"
@@ -122,4 +123,28 @@ func TestPolygonToolsInvalidInput(t *testing.T) {
 	u := [][2]float64{{0, 0}, {3, 0}, {3, 3}, {2, 3}, {2, 1}, {1, 1}, {1, 3}, {0, 3}}
 	_, e = PolygonClipHalfPlane(u, [2]float64{0, 2}, [2]float64{3, 2})
 	replayAssert(t, errors.Is(e, ErrDisconnected) || e == nil, "u cut")
+}
+
+func ExamplePolygonOffset() {
+	ring, err := PolygonOffset([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}, -1.0, 2.0)
+	fmt.Printf("ring=%v err=%v\n", ring, err)
+	// Output: ring=[[1 1] [3 1] [3 3] [1 3]] err=<nil>
+}
+
+func ExamplePolygonClipHalfPlane() {
+	ring, err := PolygonClipHalfPlane([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}, [2]float64{2, -1}, [2]float64{2, 5})
+	fmt.Printf("ring=%v err=%v\n", ring, err)
+	// Output: ring=[[0 0] [2 0] [2 4] [0 4]] err=<nil>
+}
+
+func ExamplePolygonClipConvex() {
+	ring, err := PolygonClipConvex([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}, [][2]float64{{1, 1}, {5, 1}, {5, 5}, {1, 5}})
+	fmt.Printf("ring=%v err=%v\n", ring, err)
+	// Output: ring=[[4 1] [4 4] [1 4] [1 1]] err=<nil>
+}
+
+func ExamplePolygonTriangulate() {
+	tris, err := PolygonTriangulate([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}})
+	fmt.Printf("triangles=%v err=%v\n", tris, err)
+	// Output: triangles=[[3 0 1] [1 2 3]] err=<nil>
 }
