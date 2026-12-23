@@ -607,7 +607,7 @@
            .
        CASE-0-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_pitch_angle_f32" USING
+           CALL STATIC "rm_cobol_pitch_angle_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -631,7 +631,7 @@
            .
        CASE-1-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_pitch_from_angle_f32" USING
+           CALL STATIC "rm_cobol_pitch_from_angle_f32" USING
                BY VALUE FARR(1)
                BY REFERENCE OUT-F
                BY REFERENCE DETAIL-REC
@@ -654,7 +654,7 @@
            .
        CASE-2-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_slope_factor_f32" USING
+           CALL STATIC "rm_cobol_slope_factor_f32" USING
                BY VALUE FARR(1)
                BY REFERENCE OUT-F
                BY REFERENCE DETAIL-REC
@@ -678,7 +678,7 @@
            .
        CASE-3-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_rafter_length_f32" USING
+           CALL STATIC "rm_cobol_rafter_length_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -712,7 +712,7 @@
            .
        CASE-4-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_hip_valley_f32" USING
+           CALL STATIC "rm_cobol_hip_valley_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -746,7 +746,7 @@
            .
        CASE-5-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_roof_surface_area_f32" USING
+           CALL STATIC "rm_cobol_roof_surface_area_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -771,7 +771,7 @@
            .
        CASE-6-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_gable_end_area_f32" USING
+           CALL STATIC "rm_cobol_gable_end_area_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -798,7 +798,7 @@
            .
        CASE-7-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_prismoidal_volume_f32" USING
+           CALL STATIC "rm_cobol_prismoidal_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -826,7 +826,7 @@
            .
        CASE-8-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_average_end_area_volume_f32" USING
+           CALL STATIC "rm_cobol_average_end_area_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -853,7 +853,7 @@
            .
        CASE-9-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_frustum_volume_f32" USING
+           CALL STATIC "rm_cobol_frustum_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -880,7 +880,7 @@
            .
        CASE-10-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_cone_frustum_volume_f32" USING
+           CALL STATIC "rm_cobol_cone_frustum_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -906,7 +906,7 @@
            .
        CASE-11-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_spherical_cap_volume_f32" USING
+           CALL STATIC "rm_cobol_spherical_cap_volume_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -941,7 +941,7 @@
            .
        CASE-12-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_arc_from_chord_rise_f32" USING
+           CALL STATIC "rm_cobol_arc_from_chord_rise_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-ARC-SEGMENT-F32
@@ -986,7 +986,7 @@
            .
        CASE-13-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_arc_from_radius_angle_f32" USING
+           CALL STATIC "rm_cobol_arc_from_radius_angle_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-ARC-SEGMENT-F32
@@ -1034,7 +1034,7 @@
            .
        CASE-14-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_stair_layout_f32" USING
+           CALL STATIC "rm_cobol_stair_layout_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1091,7 +1091,7 @@
            MOVE A-VAL(6) TO S-STAIR-LIMITS-F32-TREAD-MAX
            MOVE A-VAL(7) TO S-STAIR-LIMITS-F32-STEP-SUM-MIN
            MOVE A-VAL(8) TO S-STAIR-LIMITS-F32-STEP-SUM-MAX
-           CALL STATIC "rm_archgeom_stair_check_f32" USING
+           CALL STATIC "rm_cobol_stair_check_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-STAIR-LIMITS-F32
@@ -1135,7 +1135,7 @@
            .
        CASE-16-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_ramp_layout_f32" USING
+           CALL STATIC "rm_cobol_ramp_layout_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1178,7 +1178,7 @@
            .
        CASE-17-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_ramp_check_f32" USING
+           CALL STATIC "rm_cobol_ramp_check_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1219,7 +1219,7 @@
        CASE-18-F32.
            PERFORM COPY-TO-F32
            COMPUTE SZ-1 = (N - 0) / 2
-           CALL STATIC "rm_archgeom_polygon_props_f32" USING
+           CALL STATIC "rm_cobol_polygon_props_f32" USING
                BY REFERENCE FARR(1)
                BY VALUE SZ-1
                BY REFERENCE S-POLYGON-PROPS-RESULT-F32
@@ -1257,7 +1257,7 @@
        CASE-19-F32.
            PERFORM COPY-TO-F32
            COMPUTE SZ-1 = (N - 3) / 2
-           CALL STATIC "rm_archgeom_polygon_volume_under_plane_f32" USING
+           CALL STATIC "rm_cobol_polygon_volume_under_plane_f32" USING
                BY REFERENCE FARR(4)
                BY VALUE SZ-1
                BY VALUE FARR(1)
@@ -1290,7 +1290,7 @@
            .
        CASE-20-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_shadow_angles_f32" USING
+           CALL STATIC "rm_cobol_shadow_angles_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1322,7 +1322,7 @@
            .
        CASE-21-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_overhang_shade_f32" USING
+           CALL STATIC "rm_cobol_overhang_shade_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1351,7 +1351,7 @@
            .
        CASE-22-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_overhang_projection_f32" USING
+           CALL STATIC "rm_cobol_overhang_projection_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1380,7 +1380,7 @@
            .
        CASE-23-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_fin_shade_f32" USING
+           CALL STATIC "rm_cobol_fin_shade_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1440,7 +1440,7 @@
                COMPUTE NEXT-AT = NEXT-AT + 1 + 2 * CORNERS
            END-PERFORM
            MOVE RING TO SZ-2
-           CALL STATIC "rm_archgeom_polygon_with_holes_props_f32" USING
+           CALL STATIC "rm_cobol_polygon_with_holes_props_f32" USING
                BY REFERENCE FARR(2)
                BY VALUE SZ-1
                BY REFERENCE HOLE-PTRS
@@ -1484,7 +1484,7 @@
            .
        CASE-25-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_curved_ramp_slopes_f32" USING
+           CALL STATIC "rm_cobol_curved_ramp_slopes_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1517,7 +1517,7 @@
            .
        CASE-26-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_resultant_slope_f32" USING
+           CALL STATIC "rm_cobol_resultant_slope_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE OUT-F
@@ -1552,7 +1552,7 @@
            .
        CASE-27-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_hip_valley_at_corner_f32" USING
+           CALL STATIC "rm_cobol_hip_valley_at_corner_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1598,7 +1598,7 @@
            MOVE A-VAL(2) TO S-FINITE-OVERHANG-F32-GAP
            MOVE A-VAL(3) TO S-FINITE-OVERHANG-F32-LEFT
            MOVE A-VAL(4) TO S-FINITE-OVERHANG-F32-RIGHT
-           CALL STATIC "rm_archgeom_finite_overhang_shade_f32" USING
+           CALL STATIC "rm_cobol_finite_overhang_shade_f32" USING
                BY REFERENCE S-FINITE-OVERHANG-F32
                BY VALUE FARR(5)
                BY VALUE FARR(6)
@@ -1640,7 +1640,7 @@
            .
        CASE-29-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_spiral_stair_layout_f32" USING
+           CALL STATIC "rm_cobol_spiral_stair_layout_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1687,7 +1687,7 @@
            PERFORM COPY-TO-F32
            COMPUTE SZ-1 = N - 4
            MOVE A-VAL(1) TO SZ-2
-           CALL STATIC "rm_archgeom_grid_volume_f32" USING
+           CALL STATIC "rm_cobol_grid_volume_f32" USING
                BY REFERENCE FARR(5)
                BY VALUE SZ-1
                BY VALUE SZ-2
@@ -1716,7 +1716,7 @@
            .
        CASE-31-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_truncated_prism_volume_f32" USING
+           CALL STATIC "rm_cobol_truncated_prism_volume_f32" USING
                BY REFERENCE FARR(1)
                BY REFERENCE FARR(7)
                BY REFERENCE OUT-F
@@ -1749,7 +1749,7 @@
            .
        CASE-32-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_winder_tread_f32" USING
+           CALL STATIC "rm_cobol_winder_tread_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1786,7 +1786,7 @@
            .
        CASE-33-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_flight_clear_height_f32" USING
+           CALL STATIC "rm_cobol_flight_clear_height_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1817,7 +1817,7 @@
            .
        CASE-34-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_winder_clear_height_f32" USING
+           CALL STATIC "rm_cobol_winder_clear_height_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1846,7 +1846,7 @@
            .
        CASE-35-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_headroom_opening_start_f32" USING
+           CALL STATIC "rm_cobol_headroom_opening_start_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1890,7 +1890,7 @@
            .
        CASE-36-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_stair_landings_f32" USING
+           CALL STATIC "rm_cobol_stair_landings_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -1938,7 +1938,7 @@
            .
        CASE-37-F32.
            PERFORM COPY-TO-F32
-           CALL STATIC "rm_archgeom_rafter_cuts_f32" USING
+           CALL STATIC "rm_cobol_rafter_cuts_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY REFERENCE S-RAFTER-CUTS-RESULT-F32
@@ -1986,7 +1986,7 @@
            PERFORM COPY-TO-F32
            MOVE 1024 TO SZ-1
            MOVE 0 TO SZ-2
-           CALL STATIC "rm_archgeom_hip_roof_framing_f32" USING
+           CALL STATIC "rm_cobol_hip_roof_framing_f32" USING
                BY VALUE FARR(1)
                BY VALUE FARR(2)
                BY VALUE FARR(3)
@@ -2036,7 +2036,7 @@
            MOVE A-VAL(2) TO S-FINITE-OVERHANG-F32-GAP
            MOVE A-VAL(3) TO S-FINITE-OVERHANG-F32-LEFT
            MOVE A-VAL(4) TO S-FINITE-OVERHANG-F32-RIGHT
-           CALL STATIC "rm_archgeom_overhang_fins_shade_f32" USING
+           CALL STATIC "rm_cobol_overhang_fins_shade_f32" USING
                BY REFERENCE S-FINITE-OVERHANG-F32
                BY VALUE FARR(5)
                BY VALUE FARR(6)
@@ -2098,7 +2098,7 @@
            MOVE A-VAL(11) TO S-WINDOW-GRID-F32-ROWS
            MOVE 8191 TO SZ-1
            COMPUTE SZ-2 = A-VAL(10) * A-VAL(11)
-           CALL STATIC "rm_archgeom_window_grid_shade_f32" USING
+           CALL STATIC "rm_cobol_window_grid_shade_f32" USING
                BY REFERENCE S-FINITE-OVERHANG-F32
                BY VALUE FARR(5)
                BY REFERENCE S-WINDOW-GRID-F32
