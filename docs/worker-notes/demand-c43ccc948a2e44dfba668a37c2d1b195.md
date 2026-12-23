@@ -9,3 +9,4 @@ The complete Python suite passes (1083 passed, 13 skipped in 5.45s); full-gate l
 The gate passed Rust workspace tests and all 56 doctests, including polygon APIs; it is checking the SIMD feature next. The focused correction and configured Python format remain clean.
 Rust SIMD tests and batch benchmark document checks passed; the gate has advanced to ARM64 NEON and platform builds. Continuing the gate without additional source changes.
 ARM64 NEON batch tests passed under emulation (2 tests); the gate is building and testing no_std mode next. The pending-wrapper exception remains restricted to the original four names.
+The gate passed no_std, C smoke checks and Fortran replay, then staticcheck failed writing its default cache outside the writable checkout. Rerunning the same gate with XDG_CACHE_HOME inside target/cache; no gate or configuration files are changed.
