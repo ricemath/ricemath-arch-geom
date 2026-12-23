@@ -25,7 +25,7 @@ sub case_values {
     my $suffix = $single ? '_f32' : q{};
     my @parts  = split /;/xms, $args;
     my $ring   = ring_of( $parts[0] );
-    my $call = sub { Math::RiceMath::ArchGeom->can( $_[0] . $suffix )->( @_[ 1 .. $#_ ] ) };
+    my $call   = sub { Math::RiceMath::ArchGeom->can( $_[0] . $suffix )->( @_[ 1 .. $#_ ] ) };
     if ( $name eq 'polygon_triangulate' ) {
         my $rows  = $call->( 'polygon_triangulate', $ring );
         my $props = Math::RiceMath::ArchGeom->can( 'polygon_props' . $suffix );
@@ -80,6 +80,7 @@ for my $call (
     )
 {
     my $error = dies { $call->() };
-    ok( ref $error && $error->isa('Math::RiceMath::ArchGeom::Error'), 'invalid input dies with an error object' );
+    ok( ref $error && $error->isa('Math::RiceMath::ArchGeom::Error'),
+        'invalid input dies with an error object' );
 }
 done_testing();
