@@ -136,9 +136,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name == "polygon_with_holes_props":
         unpacked = rings(values)
         return [unpacked[0], unpacked[1:]]
-    if name == "finite_overhang_shade":
-        return [ag.FiniteOverhang(*values[:4]), *values[4:]]
-    if name == "overhang_fins_shade":
+    if name in {"finite_overhang_shade", "overhang_fins_shade"}:
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
     if name == "window_grid_shade":
         grid = ag.WindowGrid(*values[5:11])
@@ -147,11 +145,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
         return [*values[:2], ag.StairLimits(*values[2:])]
     if name == "grid_volume":
         return [values[4:], values[0], *values[1:4]]
-    if name == "truncated_prism_volume":
-        values_out: list[object] = [pairs(values[:6]), values[6:]]
-    else:
-        values_out = [*values]
-    return values_out
+    return [pairs(values[:6]), values[6:]] if name == "truncated_prism_volume" else [*values]
 
 
 def c_status(name: str, status: int) -> int:
@@ -160,6 +154,8 @@ def c_status(name: str, status: int) -> int:
     positions = {
         "polygon_with_holes_props": (0, 2),
         "grid_volume": (0, 2, 3, 4, 5),
+        "overhang_fins_shade": (0, 0, 0, 0, 1, 2, 3, 4, 5),
+        "window_grid_shade": (0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 3, 4),
     }
     if status < 256 or name not in positions:
         return status
@@ -252,6 +248,8 @@ def test_c_status_positions() -> None:
         ("polygon_with_holes_props", (0, 2)),
         ("grid_volume", (0, 2, 3, 4, 5)),
         ("stair_check", (0, 1, 2)),
+        ("overhang_fins_shade", (0, 0, 0, 0, 1, 2, 3, 4, 5)),
+        ("window_grid_shade", (0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 3, 4)),
     ):
         for logical, c_position in enumerate(positions):
             assert c_status(name, 1 + 256 * (logical + 1)) == 1 + 256 * (c_position + 1)

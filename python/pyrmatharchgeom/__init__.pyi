@@ -373,23 +373,93 @@ class WindowGridShade:
     cells: tuple[_F, ...]
     total: _F
 
-def winder_tread(angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F) -> WinderTread: ...
-def winder_tread_f32(angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F) -> WinderTread: ...
-def flight_clear_height(total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F) -> FlightClearance: ...
-def flight_clear_height_f32(total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F) -> FlightClearance: ...
+def winder_tread(
+    angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F
+) -> WinderTread: ...
+def winder_tread_f32(
+    angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F
+) -> WinderTread: ...
+def flight_clear_height(
+    total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F
+) -> FlightClearance: ...
+def flight_clear_height_f32(
+    total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F
+) -> FlightClearance: ...
 def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
-def winder_clear_height_f32(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
-def headroom_opening_start(total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F) -> _F: ...
-def headroom_opening_start_f32(total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F) -> _F: ...
-def stair_landings(total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F) -> LandingLayout: ...
-def stair_landings_f32(total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F) -> LandingLayout: ...
+def winder_clear_height_f32(
+    turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F
+) -> _F: ...
+def headroom_opening_start(
+    total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F
+) -> _F: ...
+def headroom_opening_start_f32(
+    total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F
+) -> _F: ...
+def stair_landings(
+    total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F
+) -> LandingLayout: ...
+def stair_landings_f32(
+    total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F
+) -> LandingLayout: ...
 def rafter_cuts(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
 def rafter_cuts_f32(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
 def hip_roof_framing(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
 def hip_roof_framing_f32(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
-def overhang_fins_shade(overhang: FiniteOverhang, fin_projection: _F, width: _F, height: _F, vertical_angle: _F, horizontal_angle: _F) -> _F: ...
-def overhang_fins_shade_f32(overhang: FiniteOverhang, fin_projection: _F, width: _F, height: _F, vertical_angle: _F, horizontal_angle: _F) -> _F: ...
-def window_grid_shade(overhang: FiniteOverhang, fin_projection: _F, grid: WindowGrid, vertical_angle: _F, horizontal_angle: _F) -> WindowGridShade: ...
-def window_grid_shade_f32(overhang: FiniteOverhang, fin_projection: _F, grid: WindowGrid, vertical_angle: _F, horizontal_angle: _F) -> WindowGridShade: ...
+def overhang_fins_shade(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    width: _F,
+    height: _F,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> _F: ...
+def overhang_fins_shade_f32(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    width: _F,
+    height: _F,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> _F: ...
+def window_grid_shade(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    grid: WindowGrid,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> WindowGridShade: ...
+def window_grid_shade_f32(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    grid: WindowGrid,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> WindowGridShade: ...
 
-__all__ += ["winder_tread", "winder_tread_f32", "flight_clear_height", "flight_clear_height_f32", "winder_clear_height", "winder_clear_height_f32", "headroom_opening_start", "headroom_opening_start_f32", "stair_landings", "stair_landings_f32", "rafter_cuts", "rafter_cuts_f32", "overhang_fins_shade", "overhang_fins_shade_f32", "hip_roof_framing", "hip_roof_framing_f32", "window_grid_shade", "window_grid_shade_f32", "FlightClearance", "LandingLayout", "RafterCuts", "RafterGroup", "WindowGrid", "WinderTread", "WindowGridShade"]
+__all__ += [
+    "FlightClearance",
+    "LandingLayout",
+    "RafterCuts",
+    "RafterGroup",
+    "WinderTread",
+    "WindowGrid",
+    "WindowGridShade",
+    "flight_clear_height",
+    "flight_clear_height_f32",
+    "headroom_opening_start",
+    "headroom_opening_start_f32",
+    "hip_roof_framing",
+    "hip_roof_framing_f32",
+    "overhang_fins_shade",
+    "overhang_fins_shade_f32",
+    "rafter_cuts",
+    "rafter_cuts_f32",
+    "stair_landings",
+    "stair_landings_f32",
+    "winder_clear_height",
+    "winder_clear_height_f32",
+    "winder_tread",
+    "winder_tread_f32",
+    "window_grid_shade",
+    "window_grid_shade_f32",
+]

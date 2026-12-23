@@ -25,7 +25,11 @@ def outcome(record: Record) -> tuple[object, ...]:
         result = function(*arguments(name, values))
     except ag.ArchGeomError as error:
         return type(error), vars(error)
-    if dataclasses.is_dataclass(result) and not isinstance(result, type):
+    if isinstance(result, list):
+        fields = tuple(value for group in result for value in dataclasses.astuple(group))
+    elif isinstance(result, ag.WindowGridShade):
+        fields = (*result.cells, result.total)
+    elif dataclasses.is_dataclass(result) and not isinstance(result, type):
         fields = dataclasses.astuple(result)
     else:
         assert isinstance(result, (float, int))
