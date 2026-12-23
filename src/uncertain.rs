@@ -225,3 +225,12 @@ impl<const N: usize> Context<N> {
         Ok(Propagated { output: Uncertain { value, std_dev, warning: self.warning }, gradient })
     }
 }
+
+pub(crate) mod dual;
+
+pub(crate) fn field<T: Float, const N: usize>(result: Result<Propagated<T,N>, UncertainError>) -> Result<Propagated<T,N>, Unavailable> {
+    result.map_err(|error| match error {
+        UncertainError::Unavailable(value) => value,
+        _ => Unavailable { reason: "uncertainty cannot be represented" },
+    })
+}

@@ -330,3 +330,57 @@ pub fn ramp_check<T: Float>(
         rise_ok: rise <= max_run_rise,
     })
 }
+
+use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError, Field, field};
+use crate::uncertain::dual::D;
+
+/// Full gradient and covariance propagation for [`curved_ramp_slopes`].
+/// # Usage
+/// Input and output units and nominal ranges match the plain call. Derivatives and
+/// covariance use f64; the nominal value retains the plain result bits. Near limits
+/// return a warning; individual unavailable outputs carry a reason.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_arch_geom::{ramp::curved_ramp_slopes_propagate, uncertain::Measured};
+/// assert!(curved_ramp_slopes_propagate([1.0_f64, 1.0_f64, 1.0_f64, 1.0_f64], [0.01; 4], None).is_ok());
+/// ```
+/// # See also
+/// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
+pub fn curved_ramp_slopes_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<CurvedRampSlopes<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError> {
+    let [rise, turn, centre_radius, width] = values;
+    let nominal = curved_ramp_slopes(rise, turn, centre_radius, width)?;
+    let mut context = Context::new(values, std_dev, correlation, ["rise", "turn", "centre_radius", "width"], [(0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY), (0.0, f64::INFINITY)])?;
+    let [rise, turn, centre_radius, width] = D::inputs(values.map(Float::to_f64));
+    let clearance = centre_radius.minus(width.over(D::c(2.0)));
+    if clearance.value <= 2.0 * context.sigma(clearance.gradient) { context.warning = context.warning.or(crate::uncertain::warning("width")); }
+    let rate = (rise).over(turn);
+    let result = CurvedRampSlopes {
+        inner: field(context.finish(nominal.inner, ((rate).over((centre_radius).minus((width).over(D::c(2.0))))).gradient)),
+        centre: field(context.finish(nominal.centre, ((rate).over(centre_radius)).gradient)),
+        outer: field(context.finish(nominal.outer, ((rate).over((centre_radius).plus((width).over(D::c(2.0))))).gradient)),
+        centre_length: field(context.finish(nominal.centre_length, (((centre_radius).times(turn)).hypot(rise)).gradient)),
+    };
+    if result.inner.is_err() && result.centre.is_err() && result.outer.is_err() && result.centre_length.is_err() { return Err(UncertainError::Unavailable(crate::uncertain::Unavailable { reason: "no output has a representable uncertainty" })); }
+    Ok(result)
+}
+
+/// Independent measured inputs for [`curved_ramp_slopes`].
+/// # Usage
+/// Input and output units and nominal ranges match the plain call. Derivatives and
+/// covariance use f64; the nominal value retains the plain result bits. Near limits
+/// return a warning; individual unavailable outputs carry a reason.
+/// # Errors
+/// Plain input errors, invalid standard deviations or correlations, or no available output.
+/// # Examples
+/// ```
+/// use ricemath_arch_geom::{ramp::curved_ramp_slopes_u, uncertain::Measured};
+/// assert!(curved_ramp_slopes_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
+/// ```
+/// # See also
+/// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
+pub fn curved_ramp_slopes_u<T: Float>(rise: Measured<T>, turn: Measured<T>, centre_radius: Measured<T>, width: Measured<T>) -> Result<CurvedRampSlopes<Field<T>>, UncertainError> {
+    let result = curved_ramp_slopes_propagate([rise.value(), turn.value(), centre_radius.value(), width.value()], [rise.std_dev(), turn.std_dev(), centre_radius.std_dev(), width.std_dev()], None)?;
+    Ok(CurvedRampSlopes { inner: result.inner.map(|p| p.output), centre: result.centre.map(|p| p.output), outer: result.outer.map(|p| p.output), centre_length: result.centre_length.map(|p| p.output) })
+}
