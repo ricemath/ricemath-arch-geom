@@ -194,6 +194,8 @@ The usual order of calls in each group:
 
 **Method:** Uses the two-input inverse tangent of rise and run.
 
+**Uncertain form:** `pitch_angle_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `pitch_angle_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### pitch_from_angle
 
 **In plain words:** Converts a roof angle to the height gained for each unit of horizontal distance. Use it when another tool gives you an angle.
@@ -209,6 +211,8 @@ The usual order of calls in each group:
 **It fails when:** The angle is not finite or is outside its range, or the result overflows.
 
 **Method:** Takes the tangent of the angle.
+
+**Uncertain form:** `pitch_from_angle_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `pitch_from_angle_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ### slope_factor
 
@@ -226,6 +230,8 @@ The usual order of calls in each group:
 
 **Method:** Finds the length of a right triangle with sides one and pitch.
 
+**Uncertain form:** `slope_factor_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `slope_factor_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### rafter_length
 
 **In plain words:** Tells you how long a rafter must be when you know its horizontal reach and the roof steepness. Add any overhang to the reach first. Make your own allowance for the ridge board.
@@ -241,6 +247,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range, or the length overflows.
 
 **Method:** Multiplies the run by the slope factor.
+
+**Uncertain form:** `rafter_length_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `rafter_length_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ## Stairs
 
@@ -428,6 +436,8 @@ The usual order of calls in each group:
 
 **Method:** Rounds the run count up and divides the rise equally at the supplied slope.
 
+**Uncertain form:** `ramp_layout_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `ramp_layout_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### ramp_check
 
 **In plain words:** Checks a ramp run against the slope and height limits you supply. Use it to see which limit a proposed run meets.
@@ -476,6 +486,8 @@ The usual order of calls in each group:
 
 **Method:** Divides rise by each horizontal arc length and finds the sloping centre length.
 
+**Uncertain form:** `curved_ramp_slopes_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `curved_ramp_slopes_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### resultant_slope
 
 **In plain words:** Combines steepness along a path with steepness across it. Use it to find the greatest slope on that surface.
@@ -491,6 +503,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or the result overflows.
 
 **Method:** Finds the length of a right triangle whose sides are the two slopes.
+
+**Uncertain form:** `resultant_slope_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `resultant_slope_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ## Flat shapes and volumes below surfaces
 
@@ -674,6 +688,8 @@ The usual order of calls in each group:
 
 **Method:** Finds the intersection of two roof planes above a right-angle plan corner.
 
+**Uncertain form:** `hip_valley_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `hip_valley_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### hip_valley_at_corner
 
 **In plain words:** Finds a roof join above a corner that need not be a right angle. Use it for a hip or valley above an angled building corner.
@@ -689,6 +705,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range, or a checked calculation is not finite.
 
 **Method:** Solves the roof-plane intersection at the supplied corner angle.
+
+**Uncertain form:** `hip_valley_at_corner_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `hip_valley_at_corner_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ### roof_surface_area
 
@@ -706,6 +724,8 @@ The usual order of calls in each group:
 
 **Method:** Multiplies plan area by the slope factor.
 
+**Uncertain form:** `roof_surface_area_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `roof_surface_area_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### gable_end_area
 
 **In plain words:** Finds the triangular wall area below a roof with two equal slopes. Use it when you know the full roof width and steepness.
@@ -721,6 +741,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range, or the area is not finite.
 
 **Method:** Uses the triangle area with the rise implied by half the span.
+
+**Uncertain form:** `gable_end_area_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `gable_end_area_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ## Sun and window shade
 
@@ -742,6 +764,8 @@ The usual order of calls in each group:
 
 **Method:** Wraps the direction difference and projects the sun direction onto the wall's vertical plane.
 
+**Uncertain form:** `shadow_angles_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `shadow_angles_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### overhang_shade
 
 **In plain words:** Finds the part of a window's height shaded by an overhang. Use it when the overhang extends far enough on both sides that its ends do not affect the shade.
@@ -757,6 +781,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range. The calculation limits the fraction to 0 through 1, including when its intermediate value overflows.
 
 **Method:** Projects the overhang shadow down the wall and limits the covered height to the window.
+
+**Uncertain form:** `overhang_shade_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `overhang_shade_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ### overhang_projection
 
@@ -860,6 +886,8 @@ The usual order of calls in each group:
 
 **Method:** Measures the angles between the plane normals and the hip line direction.
 
+**Uncertain form:** `rafter_cuts_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `rafter_cuts_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### hip_roof_framing
 
 **In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
@@ -896,6 +924,8 @@ The usual order of calls in each group:
 
 **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
 
+**Uncertain form:** `arc_from_chord_rise_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `arc_from_chord_rise_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
+
 ### arc_from_radius_angle
 
 **In plain words:** Finds the size of a circular arc when you know its circle radius and angle. Use it to find the curved length or the area between the arc and its straight chord.
@@ -911,6 +941,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range, or a result is not finite.
 
 **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
+
+**Uncertain form:** `arc_from_radius_angle_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `arc_from_radius_angle_propagate` also gives the gradient. A nominal value within 2 standard deviations of a limit or corner gives a warning; at a jump an output is unavailable.
 
 ## Number methods
 

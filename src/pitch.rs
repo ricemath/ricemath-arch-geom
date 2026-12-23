@@ -185,6 +185,267 @@ pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
     finite(run * T::ONE.hypot(pitch))
 }
 
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{Float, pitch_angle, pitch_from_angle, rafter_length, slope_factor};
+    use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError};
+
+    /// Propagate a full covariance matrix for [`pitch_angle`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::pitch::pitch_angle_propagate;
+    /// assert!(pitch_angle_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn pitch_angle_propagate<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+    ) -> Result<Propagated<T, 2>, UncertainError> {
+        let [rise, run] = values;
+        let nominal = pitch_angle(rise, run)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["rise", "run"],
+            [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        )?;
+        let [rise, run] = values.map(Float::to_f64);
+        let scale = rise.max(run);
+        let norm = (rise / scale) * (rise / scale) + (run / scale) * (run / scale);
+        context.finish(
+            nominal,
+            [run / scale / norm / scale, -rise / scale / norm / scale],
+        )
+    }
+
+    /// Independent measured inputs for [`pitch_angle`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{pitch::pitch_angle_u, uncertain::Measured};
+    /// assert!(pitch_angle_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn pitch_angle_u<T: Float>(
+        rise: Measured<T>,
+        run: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(pitch_angle_propagate(
+            [rise.value(), run.value()],
+            [rise.std_dev(), run.std_dev()],
+            None,
+        )?
+        .output)
+    }
+
+    /// Propagate a full covariance matrix for [`pitch_from_angle`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::pitch::pitch_from_angle_propagate;
+    /// assert!(pitch_from_angle_propagate([1.0_f64], [0.01; 1], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn pitch_from_angle_propagate<T: Float>(
+        values: [T; 1],
+        std_dev: [T; 1],
+        correlation: Option<[[T; 1]; 1]>,
+    ) -> Result<Propagated<T, 1>, UncertainError> {
+        let [angle] = values;
+        let nominal = pitch_from_angle(angle)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["angle"],
+            [(0.0, core::f64::consts::FRAC_PI_2)],
+        )?;
+        let [angle] = values.map(Float::to_f64);
+        context.finish(nominal, [1.0 / (libm::cos(angle) * libm::cos(angle))])
+    }
+
+    /// Independent measured inputs for [`pitch_from_angle`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{pitch::pitch_from_angle_u, uncertain::Measured};
+    /// assert!(pitch_from_angle_u(Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn pitch_from_angle_u<T: Float>(
+        angle: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(pitch_from_angle_propagate([angle.value()], [angle.std_dev()], None)?.output)
+    }
+
+    /// Propagate a full covariance matrix for [`slope_factor`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::pitch::slope_factor_propagate;
+    /// assert!(slope_factor_propagate([1.0_f64], [0.01; 1], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn slope_factor_propagate<T: Float>(
+        values: [T; 1],
+        std_dev: [T; 1],
+        correlation: Option<[[T; 1]; 1]>,
+    ) -> Result<Propagated<T, 1>, UncertainError> {
+        let [pitch] = values;
+        let nominal = slope_factor(pitch)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["pitch"],
+            [(0.0, f64::INFINITY)],
+        )?;
+        let [pitch] = values.map(Float::to_f64);
+        context.finish(nominal, [pitch / libm::hypot(1.0, pitch)])
+    }
+
+    /// Independent measured inputs for [`slope_factor`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{pitch::slope_factor_u, uncertain::Measured};
+    /// assert!(slope_factor_u(Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+        Ok(slope_factor_propagate([pitch.value()], [pitch.std_dev()], None)?.output)
+    }
+
+    /// Propagate a full covariance matrix for [`rafter_length`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::pitch::rafter_length_propagate;
+    /// assert!(rafter_length_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn rafter_length_propagate<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+    ) -> Result<Propagated<T, 2>, UncertainError> {
+        let [run, pitch] = values;
+        let nominal = rafter_length(run, pitch)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["run", "pitch"],
+            [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        )?;
+        let [run, pitch] = values.map(Float::to_f64);
+        context.finish(
+            nominal,
+            [
+                libm::hypot(1.0, pitch),
+                run * (pitch / libm::hypot(1.0, pitch)),
+            ],
+        )
+    }
+
+    /// Independent measured inputs for [`rafter_length`]; units and nominal ranges are identical.
+    /// # Usage
+    /// Standard deviations use input units. A two-sigma interval reaching a range
+    /// boundary returns `near_limit`; the nominal value retains the plain result bits.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or
+    /// unavailable when a finite gradient or standard deviation cannot be represented.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{pitch::rafter_length_u, uncertain::Measured};
+    /// assert!(rafter_length_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn rafter_length_u<T: Float>(
+        run: Measured<T>,
+        pitch: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(rafter_length_propagate(
+            [run.value(), pitch.value()],
+            [run.std_dev(), pitch.std_dev()],
+            None,
+        )?
+        .output)
+    }
+}
+
+pub use uncertain_forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};

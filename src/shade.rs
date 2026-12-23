@@ -388,3 +388,233 @@ pub fn finite_overhang_shade<T: Float>(
             + (end - full) / width * (shaded(full) * T::HALF + shaded(end) * T::HALF),
     ))
 }
+
+pub use crate::uncertain::ShadowAnglesU;
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{Float, ShadowAnglesU, overhang_shade, shadow_angles};
+    use crate::uncertain::dual::D;
+    use crate::uncertain::{
+        Context, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, field,
+    };
+
+    /// Full gradient and covariance propagation for [`shadow_angles`].
+    /// # Usage
+    /// Angles are radians. Within two standard deviations of the wrap at plus or minus pi the
+    /// horizontal angle is unavailable; the vertical angle is continuous there. Where the
+    /// vertical angle has no single slope (altitude 0 and the sun at right angles) it is unavailable.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or unavailable when no output is left.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::shade::shadow_angles_propagate;
+    /// assert!(shadow_angles_propagate([0.5_f64, 0.1, 0.0], [0.01; 3], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`shadow_angles`], [`shadow_angles_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn shadow_angles_propagate<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+    ) -> Result<ShadowAnglesU<Result<Propagated<T, 3>, Unavailable>>, UncertainError> {
+        let [altitude, azimuth, wall_azimuth] = values;
+        let nominal = shadow_angles(altitude, azimuth, wall_azimuth)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["altitude", "azimuth", "wall_azimuth"],
+            [
+                (-core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2),
+                (-core::f64::consts::TAU, core::f64::consts::TAU),
+                (-core::f64::consts::TAU, core::f64::consts::TAU),
+            ],
+        )?;
+        let [alt, az, wall] = D::inputs(values.map(Float::to_f64));
+        let raw = az.minus(wall);
+        let sigma_d = context.sigma(raw.gradient);
+        let pi = core::f64::consts::PI;
+        let wrap = (libm::round((raw.value / pi - 1.0) / 2.0) * 2.0 + 1.0) * pi;
+        let horizontal = if sigma_d > 0.0 && (raw.value - wrap).abs() <= 2.0 * sigma_d {
+            Err(Unavailable {
+                reason: "azimuth difference wraps within two standard deviations",
+            })
+        } else {
+            field(context.finish(nominal.horizontal, raw.gradient))
+        };
+        let y = alt.sin();
+        let x = alt.cos().times(raw.cos());
+        let spread = libm::hypot(context.sigma(y.gradient), context.sigma(x.gradient));
+        let reach = libm::hypot(y.value, x.value);
+        let vertical = if reach == 0.0 || (spread > 0.0 && reach <= 2.0 * spread) {
+            Err(Unavailable {
+                reason: "vertical angle has no single slope where altitude and the horizontal cosine are both near 0",
+            })
+        } else {
+            field(context.finish(nominal.vertical, y.atan2(x).gradient))
+        };
+        if horizontal.is_err() && vertical.is_err() {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "no output has a representable uncertainty",
+            }));
+        }
+        Ok(ShadowAnglesU {
+            horizontal,
+            vertical,
+            facing: nominal.facing,
+        })
+    }
+
+    /// Independent measured inputs for [`shadow_angles`].
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0 for both angles.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable when no output is left.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{shade::shadow_angles_u, uncertain::Measured};
+    /// assert!(shadow_angles_u(Measured::exact(0.5_f64), Measured::exact(0.1), Measured::exact(0.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`shadow_angles`], [`shadow_angles_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn shadow_angles_u<T: Float>(
+        altitude: Measured<T>,
+        azimuth: Measured<T>,
+        wall_azimuth: Measured<T>,
+    ) -> Result<ShadowAnglesU<Field<T>>, UncertainError> {
+        if altitude.std_dev() == T::ZERO
+            && azimuth.std_dev() == T::ZERO
+            && wall_azimuth.std_dev() == T::ZERO
+        {
+            let n = shadow_angles(altitude.value(), azimuth.value(), wall_azimuth.value())?;
+            let exact = |value: T| {
+                Ok(Uncertain {
+                    value,
+                    std_dev: T::ZERO,
+                    warning: None,
+                })
+            };
+            return Ok(ShadowAnglesU {
+                horizontal: exact(n.horizontal),
+                vertical: exact(n.vertical),
+                facing: n.facing,
+            });
+        }
+        let r = shadow_angles_propagate(
+            [altitude.value(), azimuth.value(), wall_azimuth.value()],
+            [
+                altitude.std_dev(),
+                azimuth.std_dev(),
+                wall_azimuth.std_dev(),
+            ],
+            None,
+        )?;
+        Ok(ShadowAnglesU {
+            horizontal: r.horizontal.map(|p| p.output),
+            vertical: r.vertical.map(|p| p.output),
+            facing: r.facing,
+        })
+    }
+
+    /// Full gradient and covariance propagation for [`overhang_shade`].
+    /// # Usage
+    /// Lengths share one unit and the angle is in radians. The fraction clamps at 0 and 1; within
+    /// two standard deviations of a clamp the result carries the `near_limit` warning and the
+    /// slope of the unclamped side.
+    /// # Errors
+    /// Returns the plain error or invalid standard deviations or correlations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::shade::overhang_shade_propagate;
+    /// assert!(overhang_shade_propagate([0.5_f64, 0.1, 1.0, 0.8], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`overhang_shade`], [`overhang_shade_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn overhang_shade_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        let [projection, gap, height, vertical_angle] = values;
+        let nominal = overhang_shade(projection, gap, height, vertical_angle)?;
+        let mut context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["projection", "gap", "height", "vertical_angle"],
+            [
+                (0.0, f64::INFINITY),
+                (0.0, f64::INFINITY),
+                (0.0, f64::INFINITY),
+                (0.0, core::f64::consts::FRAC_PI_2),
+            ],
+        )?;
+        let [p, g, h, va] = D::inputs(values.map(Float::to_f64));
+        let v = p.times(va.sin().over(va.cos())).minus(g).over(h);
+        let spread = 2.0 * context.sigma(v.gradient);
+        let (low, high) = (v.value - spread, v.value + spread);
+        let near_edge =
+            spread > 0.0 && ((low <= 0.0 && high >= 0.0) || (low <= 1.0 && high >= 1.0));
+        if near_edge {
+            context.warning = context
+                .warning
+                .or(Some(crate::uncertain::warning("projection")));
+        }
+        let gradient = if (0.0..=1.0).contains(&v.value) || near_edge {
+            v.gradient
+        } else {
+            [0.0; 4]
+        };
+        context.finish(nominal, gradient)
+    }
+
+    /// Independent measured inputs for [`overhang_shade`].
+    /// # Usage
+    /// Same units and ranges as the plain call; see [`overhang_shade_propagate`] for the clamps.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{shade::overhang_shade_u, uncertain::Measured};
+    /// assert!(overhang_shade_u(Measured::exact(0.5_f64), Measured::exact(0.1), Measured::exact(1.0), Measured::exact(0.8)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`overhang_shade`], [`overhang_shade_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn overhang_shade_u<T: Float>(
+        projection: Measured<T>,
+        gap: Measured<T>,
+        height: Measured<T>,
+        vertical_angle: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(overhang_shade_propagate(
+            [
+                projection.value(),
+                gap.value(),
+                height.value(),
+                vertical_angle.value(),
+            ],
+            [
+                projection.std_dev(),
+                gap.std_dev(),
+                height.std_dev(),
+                vertical_angle.std_dev(),
+            ],
+            None,
+        )?
+        .output)
+    }
+}
+
+pub use uncertain_forms::*;
