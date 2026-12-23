@@ -208,7 +208,7 @@ The library supplies no building or design limits.
 
 **Example:** `winder_tread(FRAC_PI_2, 1.0, 3.0, 1.5)` gives widths 2, 5 and 8.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 ### flight_clear_height
 
@@ -224,7 +224,7 @@ The library supplies no building or design limits.
 
 **Example:** `flight_clear_height(3.0, 4.0, 2.0, 5.0)` gives 3.5 straight up.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 ### winder_clear_height
 
@@ -240,7 +240,7 @@ The library supplies no building or design limits.
 
 **Example:** `winder_clear_height(1.5, 1.0, 0.75, 4.0)` gives 3.5.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 ### headroom_opening_start
 
@@ -256,7 +256,7 @@ The library supplies no building or design limits.
 
 **Example:** `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 ### stair_landings
 
@@ -272,7 +272,7 @@ The library supplies no building or design limits.
 
 **Example:** `stair_landings(3.0, 0.25, 1.5, 0.25, 1.0)` gives 12 risers, 2 flights and 1 landing.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 ## Ramps
 
@@ -576,7 +576,7 @@ The library supplies no building or design limits.
 
 **In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 **Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2.
 
@@ -590,7 +590,7 @@ The library supplies no building or design limits.
 
 **In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 **Inputs:** `overhang` (`FiniteOverhang`); `fin_projection` (L), not negative; `grid` (`WindowGrid`): window size, spacings and the number of columns and rows; `vertical_angle`, `horizontal_angle` (radians), as for `overhang_fins_shade`; `out`, a buffer with one slot per window.
 
@@ -604,7 +604,7 @@ The library supplies no building or design limits.
 
 **In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 **Inputs:** `pitch_a`, `pitch_b` (rise over run, no unit), each finite and greater than 0.
 
@@ -618,7 +618,7 @@ The library supplies no building or design limits.
 
 **In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
 
-**Availability:** Rust only.
+**Availability:** Rust, Go and Ada.
 
 **Inputs:** `length`, `width` (L), plan size with width not above length; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive; `out`, a buffer of rafter groups.
 

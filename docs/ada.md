@@ -990,6 +990,204 @@ function Segment_Series (A : Real) return Real;
 X := Arc.Segment_Series (0.1);
 ```
 
+## Winders, headroom, landings, framing and window shading
+
+Instantiate `Ricemath_Arch_Geom.Expansion (Long_Float)` as `Expansion`.
+`R` has the result type of the call. For framing use `Rafter_Groups (0 .. 2)`;
+for the grid example use `Areas (0 .. 0)`. These examples are checked in the Ada tests.
+Record results have `Ok`, `Value` and `Failure` as above.
+Buffer calls return `Buffer_Result`: check `Failure.Kind`, then `Too_Small`.
+A short array sets `Needed` and writes nothing. Successful calls set `Written`;
+the grid also sets `Total`. Other failures may leave partial output.
+
+### Winder_Tread
+
+```ada
+R := Expansion.Winder_Tread (1.5707963267948966, 1.0, 3.0, 1.5);
+```
+
+Widths 2, 5, 8; area 15.
+
+**In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+**Inputs:** `angle` (radians), turn of the tread, above 0 and below PI; `inner_distance` (L), pivot to narrow end, not negative; `stair_width` (L), narrow end to wide end, positive; `walkline_distance` (L), narrow end to walking line, from 0 to `stair_width`.
+
+**Result:** `WinderTread`: narrow, walkline and wide widths (L); tread area (L squared).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** The width at a distance d from the pivot is 2 d tan(angle / 2).
+
+
+
+
+### Flight_Clear_Height
+
+```ada
+R := Expansion.Flight_Clear_Height (3.0, 4.0, 2.0, 5.0);
+```
+
+Vertical 3.5; normal 2.8.
+
+**In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+**Inputs:** `total_rise` (L), positive; `total_run` (L), positive; `opening_start` (L), distance from the first riser to the opening edge, from 0 to `total_run`; `opening_height` (L), height of the edge above the lower floor, positive.
+
+**Result:** `FlightClearance`: clear height straight up (L), and square to the nosing line (L).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** Height of the edge minus the height of the nosing line at that distance.
+
+
+
+
+### Winder_Clear_Height
+
+```ada
+R := Expansion.Winder_Clear_Height (1.5, 1.0, 0.75, 4.0);
+```
+
+Clear height 3.5.
+
+**In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+**Inputs:** `turn` (radians), positive; `winder_rise` (L), positive; `opening_angle` (radians), from 0 to `turn`; `opening_height` (L), positive.
+
+**Result:** Clear height (L).
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows.
+
+**Method:** Nosing height is taken as proportional to the turn angle.
+
+
+
+
+### Headroom_Opening_Start
+
+```ada
+R := Expansion.Headroom_Opening_Start (3.0, 4.0, 5.0, 3.5);
+```
+
+Opening start 2.
+
+**In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+**Inputs:** `total_rise` (L), `total_run` (L), `opening_height` (L) and `min_clear` (L), all positive; `min_clear` not above `opening_height`.
+
+**Result:** Distance (L). It can exceed `total_run`.
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows.
+
+**Method:** Solves the clear-height line for the distance.
+
+
+
+
+### Stair_Landings
+
+```ada
+R := Expansion.Stair_Landings (3.0, 0.25, 1.5, 0.25, 1.0);
+```
+
+12 risers; 2 flights; 1 landing; total run 3.5.
+
+**In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+**Inputs:** `total_rise` (L), `max_riser` (L), `max_flight_rise` (L) and `tread_depth` (L), positive; `landing_depth` (L), not negative.
+
+**Result:** `LandingLayout`: counts of risers, flights, landings, risers of the longest and the shortest flight; riser height (L); height of the first landing (L); total horizontal length (L).
+
+**It fails when:** An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows.
+
+**Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
+
+
+
+
+### Rafter_Cuts
+
+```ada
+R := Expansion.Rafter_Cuts (1.0, 1.0);
+```
+
+Backing 0.523599 and 0.523599; side cuts 0.955317 and 0.955317 radians.
+
+**In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+
+**Inputs:** `pitch_a`, `pitch_b` (rise over run, no unit), each finite and greater than 0.
+
+**Result:** `RafterCuts`: backing angles and side-cut angles for both roof planes (radians).
+
+**It fails when:** A pitch is not finite or not greater than 0, or a result is not finite.
+
+**Method:** Measures the angles between the plane normals and the hip line direction.
+
+
+### Hip_Roof_Framing
+
+```ada
+Expansion.Hip_Roof_Framing (10.0, 6.0, 0.75, 2.0, Groups, R);
+```
+
+3 groups; first group has count 4 and length 3.75.
+
+**In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+
+**Inputs:** `length`, `width` (L), plan size with width not above length; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive; `out`, a buffer of rafter groups.
+
+**Result:** The number of groups written. Each group has a kind, a count and a length (L).
+
+**It fails when:** An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length.
+
+**Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
+
+
+### Overhang_Fins_Shade
+
+```ada
+R := Expansion.Overhang_Fins_Shade
+  ((1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.0, 0.0, 0.7853981633974483);
+```
+
+Shaded fraction 0.25.
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+
+**Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2.
+
+**Result:** Shaded window area fraction, from 0 through 1, with no unit.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** Takes the exact union of the overhang shadow and the fin shadow on the window plane.
+
+
+### Window_Grid_Shade
+
+```ada
+Expansion.Window_Grid_Shade
+  ((1.0, 0.0, 0.0, 0.0), 0.5, (2.0, 3.0, 0.0, 0.0, 1, 1),
+   0.0, 0.7853981633974483, Cells, R);
+```
+
+One shaded area 1.5; total 1.5.
+
+**In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+
+**Inputs:** `overhang` (`FiniteOverhang`); `fin_projection` (L), not negative; `grid` (`WindowGrid`): window size, spacings and the number of columns and rows; `vertical_angle`, `horizontal_angle` (radians), as for `overhang_fins_shade`; `out`, a buffer with one slot per window.
+
+**Result:** Total shaded area (L squared). Each slot of `out` holds the shaded area of one window.
+
+**It fails when:** An input is outside its range, the buffer is too small (the error holds the needed length and nothing is written), or a result overflows.
+
+**Method:** Moves the window across the grid and sums the shaded area of each window.
+
+
 ## Release notes
 
 Newest first. These are the notes that an Ada user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
