@@ -245,23 +245,68 @@ func PropagateAll[T Float](rs []Request[T]) ([]Uncertain[T], error) {
 
 func nonFinite(v float64) bool { return math.IsNaN(v) || math.IsInf(v, 0) }
 
+func checkInputs[T Float](inputs []Input[T]) (*Warning, error) {
+	var warn *Warning
+	for _, in := range inputs {
+		v, u := toF64(in.Value.Value), toF64(in.Value.StdDev)
+		if !isFinite(in.Value.StdDev) || u < 0 {
+			return nil, &BadStdDevError{Input: in.Name}
+		}
+		if nonFinite(v) || v < in.Lo || v > in.Hi {
+			return nil, &InvalidInputError{Name: in.Name, Reason: "must be finite and inside its range"}
+		}
+		if u > 0 && warn == nil && (v-2*u <= in.Lo || v+2*u >= in.Hi) {
+			warn = &Warning{Kind: NearLimit, Input: in.Name}
+		}
+	}
+	return warn, nil
+}
+
+func seamCombos[T Float](seams []Seam[T], base []float64) (combos [][]float64, jump float64) {
+	n := len(base)
+	combos = [][]float64{base}
+	for _, s := range seams {
+		jump = math.Max(jump, s.Jump)
+		var next [][]float64
+		for _, c := range combos {
+			for _, side := range s.Sides {
+				g := make([]float64, n)
+				for i := range g {
+					g[i] = c[i] + toF64(side[i]) - base[i]
+				}
+				next = append(next, g)
+			}
+		}
+		if len(next) > 0 {
+			combos = next
+		}
+	}
+	return combos, jump
+}
+
+func nearSeams[T Float](all []Seam[T], n int) ([]Seam[T], error) {
+	var seams []Seam[T]
+	for _, s := range all {
+		if s.Distance <= 2*s.DecisionStd {
+			for _, side := range s.Sides {
+				if len(side) != n {
+					return nil, &InvalidInputError{Name: s.Name, Reason: "side gradient needs one partial derivative for each input"}
+				}
+			}
+			seams = append(seams, s)
+		}
+	}
+	return seams, nil
+}
+
 func propagate[T Float](r Request[T]) (Uncertain[T], error) {
 	n := len(r.Inputs)
 	if len(r.Gradient) != n {
 		return Uncertain[T]{}, &InvalidInputError{Name: "gradient", Reason: "needs one partial derivative for each input"}
 	}
-	var warn *Warning
-	for _, in := range r.Inputs {
-		v, u := toF64(in.Value.Value), toF64(in.Value.StdDev)
-		if !isFinite(in.Value.StdDev) || u < 0 {
-			return Uncertain[T]{}, &BadStdDevError{Input: in.Name}
-		}
-		if nonFinite(v) || v < in.Lo || v > in.Hi {
-			return Uncertain[T]{}, &InvalidInputError{Name: in.Name, Reason: "must be finite and inside its range"}
-		}
-		if u > 0 && warn == nil && (v-2*u <= in.Lo || v+2*u >= in.Hi) {
-			warn = &Warning{Kind: NearLimit, Input: in.Name}
-		}
+	warn, verr := checkInputs(r.Inputs)
+	if verr != nil {
+		return Uncertain[T]{}, verr
 	}
 	f, err := newFactor(r.Inputs, r.Correlation)
 	if err != nil {
@@ -280,36 +325,13 @@ func propagate[T Float](r Request[T]) (Uncertain[T], error) {
 	}
 	used := base
 	sigma := f.sigma(base)
-	var seams []Seam[T]
-	for _, s := range r.Seams {
-		if s.Distance <= 2*s.DecisionStd {
-			for _, side := range s.Sides {
-				if len(side) != n {
-					return Uncertain[T]{}, &InvalidInputError{Name: s.Name, Reason: "side gradient needs one partial derivative for each input"}
-				}
-			}
-			seams = append(seams, s)
-		}
+	seams, serr := nearSeams(r.Seams, n)
+	if serr != nil {
+		return Uncertain[T]{}, serr
 	}
 	if len(seams) > 0 {
-		best, bestU, jump := base, sigma, 0.0
-		combos := [][]float64{base}
-		for _, s := range seams {
-			jump = math.Max(jump, s.Jump)
-			var next [][]float64
-			for _, c := range combos {
-				for _, side := range s.Sides {
-					g := make([]float64, n)
-					for i := range g {
-						g[i] = c[i] + toF64(side[i]) - base[i]
-					}
-					next = append(next, g)
-				}
-			}
-			if len(next) > 0 {
-				combos = next
-			}
-		}
+		best, bestU := base, sigma
+		combos, jump := seamCombos(seams, base)
 		for _, c := range combos {
 			for _, g := range c {
 				if nonFinite(g) {
