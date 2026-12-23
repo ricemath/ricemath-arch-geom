@@ -187,6 +187,25 @@ def self_test() -> None:
     assert not catalog_for_page(native_reference, "docs/excel.md")
     assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
+    # Given two related calls, when their explanations break, then identify the fault.
+    explained = reference.replace(
+        "**Inputs:**",
+        "**More detail:** Returns a length. Uses the "
+        "[Pythagorean theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).\n\n"
+        "**How it fits:** Use [slope_factor](#slope_factor) first.\n\n**Inputs:**")
+    explained += explained.replace("rafter_length", "slope_factor").replace(
+        "[slope_factor](#slope_factor)", "[rafter_length](#rafter_length)")
+    assert not check_explanations("functions.md", explained)
+    for before, after, fault in (
+        ("**More detail:**", "**Details:**", "More detail"),
+        ("**How it fits:**", "**Related:**", "How it fits"),
+        ("Returns a length. Uses the", "Uses the", "2 to 6 sentences"),
+        ("https://en.wikipedia.org/wiki/", "https://example.org/", "Wikipedia"),
+        ("#slope_factor", "#missing", "function link"),
+        ("#slope_factor", "#rafter_length", "other function"),
+    ):
+        errors = check_explanations("functions.md", explained.replace(before, after))
+        assert any(fault in error for error in errors), errors
     print("check_pages self-test: OK")
 
 
