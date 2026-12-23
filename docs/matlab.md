@@ -969,6 +969,159 @@ fprintf('%.12g\n', ricemath.archgeom.truncated_prism_volume([0, 0, 4, 0, 0, 3], 
 12
 ```
 
+### `winder_tread`
+
+- **Call:** `ricemath.archgeom.winder_tread(1, 1, 3, 1.5)`
+- **In plain words:** The widths and area of a wedge-shaped stair tread.
+- **Inputs:** angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** narrow_width, walkline_width and wide_width are L; area is L². Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Widths come from the half-angle tangent; area is the difference of two triangles.
+
+```matlab
+r = ricemath.archgeom.winder_tread(1, 1, 3, 1.5); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+{"narrow_width":1.092604979687581,"walkline_width":2.731512449218952,"wide_width":4.370419918750324,"area":8.194537347656857}
+```
+
+### `flight_clear_height`
+
+- **Call:** `ricemath.archgeom.flight_clear_height(3, 4, 2, 5)`
+- **In plain words:** Clear height above a straight flight at an opening edge.
+- **Inputs:** total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Subtracts the nosing line height, then projects normal to that line.
+
+```matlab
+r = ricemath.archgeom.flight_clear_height(3, 4, 2, 5); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+{"vertical":3.5,"normal":2.8}
+```
+
+### `winder_clear_height`
+
+- **Call:** `ricemath.archgeom.winder_clear_height(2, 3, 1, 5)`
+- **In plain words:** Clear height above a winder flight at an opening angle.
+- **Inputs:** turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** Vertical clear height in L. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Subtracts the height gained at the opening angle.
+
+```matlab
+r = ricemath.archgeom.winder_clear_height(2, 3, 1, 5); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+3.5
+```
+
+### `headroom_opening_start`
+
+- **Call:** `ricemath.archgeom.headroom_opening_start(3, 4, 5, 2)`
+- **In plain words:** The latest opening edge that gives your requested clear height.
+- **Inputs:** total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** Distance from the first riser in L; it can exceed total_run. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Solves the straight nosing line height for the supplied clear height.
+
+```matlab
+r = ricemath.archgeom.headroom_opening_start(3, 4, 5, 2); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+4
+```
+
+### `stair_landings`
+
+- **Call:** `ricemath.archgeom.stair_landings(3, 0.2, 1.6, 0.3, 1)`
+- **In plain words:** Splits equal risers into flights with landings.
+- **Inputs:** total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Divides the rise into equal risers and balances them among flights.
+
+```matlab
+r = ricemath.archgeom.stair_landings(3, 0.2, 1.6, 0.3, 1); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+{"risers":15,"flights":2,"landings":1,"risers_longest":8,"risers_shortest":7,"riser":0.2,"landing_height":1.6,"total_run":4.9}
+```
+
+### `rafter_cuts`
+
+- **Call:** `ricemath.archgeom.rafter_cuts(0.5, 0.75)`
+- **In plain words:** Backing and side-cut angles at a right-angle roof corner.
+- **Inputs:** pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** backing_a, backing_b, side_cut_a and side_cut_b are radians. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Projects the two roof planes onto sections through their shared rafter.
+
+```matlab
+r = ricemath.archgeom.rafter_cuts(0.5, 0.75); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+{"backing_a":0.25068692312303456,"backing_b":0.522710087975713,"side_cut_a":1.0331130737016903,"side_cut_b":0.6947382761967031}
+```
+
+### `hip_roof_framing`
+
+- **Call:** `ricemath.archgeom.hip_roof_framing(10, 6, 0.75, 2)`
+- **In plain words:** Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+- **Inputs:** length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Counts rafters at the supplied spacing and computes their sloping lengths.
+
+```matlab
+r = ricemath.archgeom.hip_roof_framing(10, 6, 0.75, 2); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+{"kind":[0,1,2],"count":[4,4,8],"length":[3.75,4.802343178074636,2.5]}
+```
+
+### `overhang_fins_shade`
+
+- **Call:** `ricemath.archgeom.overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)`
+- **In plain words:** The fraction of a window shaded by an overhang and side fins.
+- **Inputs:** Give projection, gap, left and right first, then fin_projection. All are L; projection is positive and the other four are nonnegative. Give positive window dimensions in L. For the grid, follow with nonnegative spacing_x and spacing_y in L, then positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** Shaded fraction in [0, 1], including overlap only once. Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Integrates the union of the overhang shadow and the fin strip.
+
+```matlab
+r = ricemath.archgeom.overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+0.22124281829231594
+```
+
+### `window_grid_shade`
+
+- **Call:** `ricemath.archgeom.window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)`
+- **In plain words:** The shaded area of each window in a rectangular grid.
+- **Inputs:** Give projection, gap, left and right first, then fin_projection. All are L; projection is positive and the other four are nonnegative. Give positive window dimensions in L. For the grid, follow with nonnegative spacing_x and spacing_y in L, then positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Give all inputs as `single` to compute in single precision.
+- **Result:** cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Framing returns a struct of kind, count and length vectors; grid shading returns cells and total.
+- **Errors:** An invalid input names its field. A result overflow reports not_finite. Framing supports 1024 groups and a grid supports 8191 cells; larger outputs give an error.
+- **Method:** Applies the shared shade geometry at each window position.
+
+```matlab
+r = ricemath.archgeom.window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2); fprintf('%s\n', jsonencode(r));
+```
+
+```text
+{"cells":[1.092604979687581,1.3274569097538956],"total":2.4200618894414767}
+```
+
 ## Errors
 
 - A call without an error output throws an error. A call with two outputs, `[result, err] = ...`, returns `result = []` and a struct `err` (empty `[]` on success).
