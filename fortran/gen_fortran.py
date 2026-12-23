@@ -268,13 +268,18 @@ def case(name: str, params: list, structs: dict, suffix: str) -> list:
     """Write the replay of one function at one precision."""
     short = name.removeprefix("rm_archgeom_")
     real = "c_float" if suffix else "c_double"
-    if short == "hip_roof_framing":
-        return hip_case(suffix, real)
-    if short == "window_grid_shade":
-        return grid_case(suffix, real)
+    special_cases = {"hip_roof_framing": hip_case, "window_grid_shade": grid_case}
+    if short in special_cases:
+        return special_cases[short](suffix, real)
     if short in ("polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset",
                  "polygon_triangulate"):
         return poly_case(short, suffix, real)
+    return generic_case(name, short, params, structs, suffix, real)
+
+
+def generic_case(name: str, short: str, params: list, structs: dict, suffix: str,
+                 real: str) -> list:
+    """Write the replay of a function that takes scalars and plain structs."""
     lines, args, taken = [], [], 0
     decls, output = [], []
     for const, kind, stars, param in params:

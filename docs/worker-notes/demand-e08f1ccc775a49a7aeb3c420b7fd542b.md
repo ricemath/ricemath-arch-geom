@@ -1,0 +1,1 @@
+- split case() into generic_case to fix C901; ruff clean, generator --check clean
