@@ -254,7 +254,7 @@ pub fn pitch_angle_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlat
     let [rise,run] = values.map(Float::to_f64);
     let scale = rise.max(run);
     let norm = (rise/scale)*(rise/scale)+(run/scale)*(run/scale);
-    context.finish(nominal, [run / scale / norm, -rise / scale / norm])
+    context.finish(nominal, [run / scale / norm / scale, -rise / scale / norm / scale])
 }
 
 /// Independent measured inputs for [`pitch_angle`]; units and nominal ranges are identical.
