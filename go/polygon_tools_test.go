@@ -24,7 +24,8 @@ func toolRing[T Float](text string) [][2]T {
 }
 
 func flatten[T Float](n int, ring [][2]T) []T {
-	values := []T{T(n)}
+	values := make([]T, 1, 1+2*len(ring))
+	values[0] = T(n)
 	for _, p := range ring {
 		values = append(values, p[0], p[1])
 	}
@@ -39,6 +40,34 @@ func triangleArea[T Float](v [][2]T, t [3]int) T {
 	return p.Area
 }
 
+func runTool[T Float](kind string, ring [][2]T, rings []string) (values []T, err error) {
+	switch kind {
+	case "polygon_triangulate":
+		var tris [][3]int
+		tris, err = PolygonTriangulate(ring)
+		var total T
+		for _, tri := range tris {
+			total += triangleArea(ring, tri)
+		}
+		values = []T{T(len(tris)), total}
+	case "polygon_clip_half_plane":
+		line := toolRing[T](rings[1])
+		var out [][2]T
+		out, err = PolygonClipHalfPlane(ring, line[0], line[1])
+		values = flatten(len(out), out)
+	case "polygon_clip_convex":
+		var out [][2]T
+		out, err = PolygonClipConvex(ring, toolRing[T](rings[1]))
+		values = flatten(len(out), out)
+	default:
+		par := toolRing[T](rings[1])[0]
+		var out [][2]T
+		out, err = PolygonOffset(ring, par[0], par[1])
+		values = flatten(len(out), out)
+	}
+	return
+}
+
 func replayTool[T Float](t *testing.T, name string) int {
 	t.Helper()
 	table, e := fixture.Read(repoPath(t, "tests/data/polygon_tools/"+name+".tsv"))
@@ -47,32 +76,7 @@ func replayTool[T Float](t *testing.T, name string) int {
 	for _, f := range table.Rows {
 		rings := strings.Split(f[3], ";")
 		ring := toolRing[T](rings[0])
-		var values []T
-		var err error
-		switch f[0] {
-		case "polygon_triangulate":
-			var tris [][3]int
-			tris, err = PolygonTriangulate(ring)
-			var total T
-			for _, tri := range tris {
-				total += triangleArea(ring, tri)
-			}
-			values = []T{T(len(tris)), total}
-		case "polygon_clip_half_plane":
-			line := toolRing[T](rings[1])
-			var out [][2]T
-			out, err = PolygonClipHalfPlane(ring, line[0], line[1])
-			values = flatten(len(out), out)
-		case "polygon_clip_convex":
-			var out [][2]T
-			out, err = PolygonClipConvex(ring, toolRing[T](rings[1]))
-			values = flatten(len(out), out)
-		default:
-			par := toolRing[T](rings[1])[0]
-			var out [][2]T
-			out, err = PolygonOffset(ring, par[0], par[1])
-			values = flatten(len(out), out)
-		}
+		values, err := runTool(f[0], ring, rings)
 		replayAssert(t, err == nil, f[0]+" "+f[2]+": "+errText(err))
 		idx, _ := strconv.Atoi(f[4])
 		o, _ := strconv.ParseFloat(f[6], 64)
