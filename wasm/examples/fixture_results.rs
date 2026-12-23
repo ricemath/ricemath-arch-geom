@@ -12,7 +12,7 @@ macro_rules! files {
          include_str!(concat!("../../tests/", $path, "_f32.tsv"))),
     )*] };
 }
-const FILES: [(&str, &str); 7] = files![
+const FILES: [(&str, &str); 12] = files![
     "fixtures/cases",
     "data/curved_ramp",
     "data/finite_overhang",
@@ -20,6 +20,11 @@ const FILES: [(&str, &str); 7] = files![
     "data/roof_corner",
     "data/spiral_stair",
     "data/grid_volume",
+    "data/stair_winder",
+    "data/stair_headroom",
+    "data/rust/rafter_cuts",
+    "data/rust/framing",
+    "data/rust/shade_window",
 ];
 
 fn numbers(text: &str) -> Result<Vec<f64>> {
@@ -74,6 +79,10 @@ fn arguments(name: &str, text: &str) -> Result<Vec<f64>> {
             *vertical,
             *horizontal,
         ]);
+    }
+    if name == "overhang_fins_shade" && values.len() == 13 {
+        // The fixture row has the window grid layout: keep the nine arguments of the call.
+        values = [&values[..7], &values[11..]].concat();
     }
     Ok(values)
 }

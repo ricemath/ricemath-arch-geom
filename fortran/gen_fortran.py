@@ -199,7 +199,7 @@ def hip_case(suffix: str, real: str) -> list:
             wrap(f"  code = rm_archgeom_hip_roof_framing{suffix}(real(a(1), {real}), "
                  f"real(a(2), {real}), real(a(3), {real}), real(a(4), {real}), "
                  "groups(1), 1024_c_size_t, written, detail)"),
-            "  if (code == 0) then", "    call put(real(written, c_double))",
+            "  if (code == 0) then",
             "    do g = 1, int(written)",
             "      call put(real(groups(g)%kind, c_double))",
             "      call put(real(groups(g)%count, c_double))",
