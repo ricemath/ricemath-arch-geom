@@ -1,5 +1,9 @@
 # Release notes
 
+## Language bindings (unreleased)
+
+- Add stair winders, headroom, landings, rafter cuts, framing lists and window shading to C, Java, Python, Perl, Fortran, MATLAB/Octave, R, COBOL, WebAssembly and Excel, with reference replay.
+
 ## Go and Ada (unreleased)
 
 - Add native Go and Ada winder, headroom, landing, rafter-cut, framing-list and window-shading functions, with checked examples and reference replays.

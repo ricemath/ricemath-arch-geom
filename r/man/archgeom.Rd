@@ -1,3 +1,6 @@
+\alias{hip_roof_framing}
+\alias{overhang_fins_shade}
+\alias{window_grid_shade}
 \alias{winder_tread}
 \alias{flight_clear_height}
 \alias{winder_clear_height}
