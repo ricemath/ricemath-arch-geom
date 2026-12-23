@@ -7,7 +7,7 @@ program replay
   use ricemath_archgeom
   implicit none
 
-  integer, parameter :: functions = 32
+  integer, parameter :: functions = 41
   character(len=262144) :: line
   character(len=4096) :: path
   character(len=:), allocatable :: precision, field, expected
@@ -879,6 +879,258 @@ contains
           code = rm_archgeom_truncated_prism_volume_f32(real(a(1:6), c_float), real(a(7:9), c_float), &
               out, detail)
           if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      end if
+    case (32)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_winder_tread_result) :: out
+          code = rm_archgeom_winder_tread(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), real(a(4), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%narrow_width, c_double))
+            call put(real(out%walkline_width, c_double))
+            call put(real(out%wide_width, c_double))
+            call put(real(out%area, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_winder_tread_result_f32) :: out
+          code = rm_archgeom_winder_tread_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%narrow_width, c_double))
+            call put(real(out%walkline_width, c_double))
+            call put(real(out%wide_width, c_double))
+            call put(real(out%area, c_double))
+          end if
+        end block
+      end if
+    case (33)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_flight_clearance_result) :: out
+          code = rm_archgeom_flight_clear_height(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), real(a(4), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%vertical, c_double))
+            call put(real(out%normal, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_flight_clearance_result_f32) :: out
+          code = rm_archgeom_flight_clear_height_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%vertical, c_double))
+            call put(real(out%normal, c_double))
+          end if
+        end block
+      end if
+    case (34)
+      if (precision == 'f64') then
+        block
+          real(c_double) :: out
+          code = rm_archgeom_winder_clear_height(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), real(a(4), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      else
+        block
+          real(c_float) :: out
+          code = rm_archgeom_winder_clear_height_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      end if
+    case (35)
+      if (precision == 'f64') then
+        block
+          real(c_double) :: out
+          code = rm_archgeom_headroom_opening_start(real(a(1), c_double), real(a(2), c_double), &
+              real(a(3), c_double), real(a(4), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      else
+        block
+          real(c_float) :: out
+          code = rm_archgeom_headroom_opening_start_f32(real(a(1), c_float), real(a(2), c_float), &
+              real(a(3), c_float), real(a(4), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      end if
+    case (36)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_landing_layout_result) :: out
+          code = rm_archgeom_stair_landings(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), real(a(4), c_double), real(a(5), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%risers, c_double))
+            call put(real(out%flights, c_double))
+            call put(real(out%landings, c_double))
+            call put(real(out%risers_longest, c_double))
+            call put(real(out%risers_shortest, c_double))
+            call put(real(out%riser, c_double))
+            call put(real(out%landing_height, c_double))
+            call put(real(out%total_run, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_landing_layout_result_f32) :: out
+          code = rm_archgeom_stair_landings_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), real(a(5), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%risers, c_double))
+            call put(real(out%flights, c_double))
+            call put(real(out%landings, c_double))
+            call put(real(out%risers_longest, c_double))
+            call put(real(out%risers_shortest, c_double))
+            call put(real(out%riser, c_double))
+            call put(real(out%landing_height, c_double))
+            call put(real(out%total_run, c_double))
+          end if
+        end block
+      end if
+    case (37)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_rafter_cuts_result) :: out
+          code = rm_archgeom_rafter_cuts(real(a(1), c_double), real(a(2), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%backing_a, c_double))
+            call put(real(out%backing_b, c_double))
+            call put(real(out%side_cut_a, c_double))
+            call put(real(out%side_cut_b, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_rafter_cuts_result_f32) :: out
+          code = rm_archgeom_rafter_cuts_f32(real(a(1), c_float), real(a(2), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%backing_a, c_double))
+            call put(real(out%backing_b, c_double))
+            call put(real(out%side_cut_a, c_double))
+            call put(real(out%side_cut_b, c_double))
+          end if
+        end block
+      end if
+    case (38)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_rafter_group) :: out
+          integer(c_size_t) :: out
+          code = rm_archgeom_hip_roof_framing(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), real(a(4), c_double), out, real(a(5), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%kind, c_double))
+            call put(real(out%count, c_double))
+            call put(real(out%length, c_double))
+            call put(real(out, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_rafter_group_f32) :: out
+          integer(c_size_t) :: out
+          code = rm_archgeom_hip_roof_framing_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), out, real(a(5), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%kind, c_double))
+            call put(real(out%count, c_double))
+            call put(real(out%length, c_double))
+            call put(real(out, c_double))
+          end if
+        end block
+      end if
+    case (39)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_finite_overhang) :: in
+          real(c_double) :: out
+          in%projection = real(a(1), c_double)
+          in%gap = real(a(2), c_double)
+          in%left = real(a(3), c_double)
+          in%right = real(a(4), c_double)
+          code = rm_archgeom_overhang_fins_shade(in, real(a(5), c_double), real(a(6), c_double), &
+              real(a(7), c_double), real(a(8), c_double), real(a(9), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_finite_overhang_f32) :: in
+          real(c_float) :: out
+          in%projection = real(a(1), c_float)
+          in%gap = real(a(2), c_float)
+          in%left = real(a(3), c_float)
+          in%right = real(a(4), c_float)
+          code = rm_archgeom_overhang_fins_shade_f32(in, real(a(5), c_float), real(a(6), c_float), &
+              real(a(7), c_float), real(a(8), c_float), real(a(9), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+          end if
+        end block
+      end if
+    case (40)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_finite_overhang) :: in
+          type(rm_archgeom_window_grid) :: in
+          real(c_double) :: out
+          real(c_double) :: out
+          in%projection = real(a(1), c_double)
+          in%gap = real(a(2), c_double)
+          in%left = real(a(3), c_double)
+          in%right = real(a(4), c_double)
+          in%window_width = real(a(6), c_double)
+          in%window_height = real(a(7), c_double)
+          in%spacing_x = real(a(8), c_double)
+          in%spacing_y = real(a(9), c_double)
+          in%columns = real(a(10), c_double)
+          in%rows = real(a(11), c_double)
+          code = rm_archgeom_window_grid_shade(in, real(a(5), c_double), in, real(a(12), c_double), &
+              real(a(13), c_double), out, real(a(14), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
+            call put(real(out, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_finite_overhang_f32) :: in
+          type(rm_archgeom_window_grid_f32) :: in
+          real(c_float) :: out
+          real(c_float) :: out
+          in%projection = real(a(1), c_float)
+          in%gap = real(a(2), c_float)
+          in%left = real(a(3), c_float)
+          in%right = real(a(4), c_float)
+          in%window_width = real(a(6), c_float)
+          in%window_height = real(a(7), c_float)
+          in%spacing_x = real(a(8), c_float)
+          in%spacing_y = real(a(9), c_float)
+          in%columns = real(a(10), c_float)
+          in%rows = real(a(11), c_float)
+          code = rm_archgeom_window_grid_shade_f32(in, real(a(5), c_float), in, real(a(12), c_float), &
+              real(a(13), c_float), out, real(a(14), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out, c_double))
             call put(real(out, c_double))
           end if
         end block
