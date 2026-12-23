@@ -6,6 +6,8 @@ function test_replay()
     ending = regexp(lines{end}, '^END (\d+)$', 'tokens', 'once');
     assert(~isempty(ending), 'missing END count');
     names = ricemath_archgeom_mex('functions');
+    % The native records number the scalar and slice functions only; test_polygon_tools covers the buffer functions.
+    names = names(~(strncmp(names, 'polygon_clip_', 13) | strcmp(names, 'polygon_offset') | strcmp(names, 'polygon_triangulate')));
     seen = false(2, numel(names));
     differences = 0;
     counts = [0, 0];
