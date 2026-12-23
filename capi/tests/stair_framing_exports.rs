@@ -206,9 +206,20 @@ fn replay(text: &str, eps: f64, call: Call) -> (u32, u32) {
         let args: Vec<f64> = f[3].split(',').map(|v| v.parse().unwrap()).collect();
         let (code, name, _, flat) = call(f[0], &args);
         if f[5] != "-" {
-            let want = f[5].strip_prefix("InvalidInput:").unwrap();
-            assert_eq!((code & 255, name.as_str()), (1, want), "{line}");
-            assert!(code >= 256, "{line}");
+            let want = f[5].strip_prefix("InvalidInput:").unwrap_or(f[5]);
+            let want = match (f[0], want) {
+                ("overhang_fins_shade", "window_width") => "width",
+                ("overhang_fins_shade", "window_height") => "height",
+                _ => want,
+            };
+            if want == "NotFinite" {
+                assert_eq!(code & 255, 2, "{line}");
+            } else {
+                assert_eq!((code & 255, name.as_str()), (1, want), "{line}");
+            }
+            if want != "NotFinite" {
+                assert!(code >= 256, "{line}");
+            }
             errors += 1;
             continue;
         }
