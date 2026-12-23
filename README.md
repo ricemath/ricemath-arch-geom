@@ -2813,7 +2813,7 @@ See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for
 
 ### batch_kernel
 
-**In plain words:** Names the active batch calculation method.
+**In plain words:** Names the active batch calculation method: scalar, AVX2, or NEON.
 
 ## Release notes
 
