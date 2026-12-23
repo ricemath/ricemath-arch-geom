@@ -182,7 +182,7 @@ The usual order of calls in each group:
 
 **In plain words:** Tells you how steep a roof is as an angle. Use it when you know the height gained over a horizontal distance.
 
-**More detail:** Pitch is rise divided by run. This function returns the angle whose tangent is that ratio. It uses the two-input [inverse tangent](https://en.wikipedia.org/wiki/Atan2) (`atan2`) of rise and run. The angle is in radians, from 0 up to but not including pi/2. For a 6 in 12 roof (rise 6, run 12) the result is 0.4636476090008061 radians, or 26.565 degrees. A run of 0 is an error, not an angle of 90 degrees.
+**More detail:** Pitch is rise divided by run. This function returns the angle whose tangent is that ratio. It uses the two-input [inverse tangent](https://en.wikipedia.org/wiki/Atan2) (`atan2`) of rise and run. The exact angle is in radians, from 0 up to but not including pi/2, although floating-point rounding can give pi/2 for a very steep roof. For a 6 in 12 roof (rise 6, run 12) the result is 0.4636476090008061 radians, or 26.565 degrees. A run of 0 is an error, not an angle of 90 degrees.
 
 **How it fits:** Use [pitch_from_angle](#pitch_from_angle) to go back from an angle to a pitch. [slope_factor](#slope_factor) and [rafter_length](#rafter_length) take the pitch (rise over run), not the angle.
 
