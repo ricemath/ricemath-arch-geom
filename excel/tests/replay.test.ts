@@ -28,6 +28,16 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       }
       return [pairs(rings.shift() ?? []), rings];
     }
+    case "polygon_clip_half_plane":
+      return [pairs(a.slice(4)), [a.slice(0, 4)]];
+    case "polygon_clip_convex": {
+      const n = a[0] ?? 0;
+      return [pairs(a.slice(1, 1 + n * 2)), pairs(a.slice(2 + n * 2))];
+    }
+    case "polygon_offset":
+      return [pairs(a.slice(2)), a[0], a[1]];
+    case "polygon_triangulate":
+      return [pairs(a)];
     case "stair_check":
       return [...a.slice(0, 2), [a.slice(2)]];
     case "finite_overhang_shade":
