@@ -121,6 +121,11 @@ static int same(const XLOPER12 *value, const double *expected, size_t count, int
 }
 static int valid_args(size_t id, const double *a, size_t count) {
     switch (id) {
+        case 32: case 33: case 34: case 35: case 38: return count == 4;
+        case 36: return count == 5;
+        case 37: return count == 2;
+        case 39: return count == 9;
+        case 40: return count == 13;
         case 15: return count == 8;
         case 19: return count >= 3;
         case 24: return count > 0 && a[0] >= 0 && a[0] <= ((double)count - 1) / 2;
