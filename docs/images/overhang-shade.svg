@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" width="560" height="360" role="img" aria-labelledby="t d" font-family="sans-serif" font-size="13">
+<title id="t">Side view of an overhang that shades part of a window</title>
+<desc id="d">A side view. A wall stands on the left. A horizontal overhang sticks out from the wall at the top. A window is in the wall below it, with a gap between overhang and window. A sun ray passes the outer tip of the overhang and meets the wall lower down. The window part above that point is in shade. The drop of the shadow is the projection times the tangent of the vertical shadow angle. Illustration, not to scale.</desc>
+<line x1="150" y1="30" x2="150" y2="300" stroke="currentColor" stroke-width="5"/>
+<rect x="144" y="140" width="12" height="150" fill="#3b82f6" fill-opacity="0.25" stroke="currentColor" stroke-width="2"/>
+<rect x="144" y="140" width="12" height="38" fill="#f59e0b" fill-opacity="0.7"/>
+<line x1="150" y1="100" x2="290" y2="100" stroke="currentColor" stroke-width="5"/>
+<line x1="400" y1="35" x2="150" y2="178" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="8 5"/>
+<circle cx="410" cy="29" r="12" fill="#f59e0b"/>
+<line x1="290" y1="100" x2="370" y2="100" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M 345 100 A 55 55 0 0 0 340 124" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="352" y="124" fill="currentColor">vertical</text>
+<text x="352" y="140" fill="currentColor">shadow angle</text>
+<line x1="150" y1="88" x2="290" y2="88" stroke="currentColor" stroke-width="1.5"/>
+<text x="220" y="80" text-anchor="middle" fill="currentColor">projection</text>
+<text x="112" y="125" text-anchor="end" fill="currentColor">gap</text>
+<line x1="125" y1="100" x2="125" y2="140" stroke="currentColor" stroke-width="1.5"/>
+<line x1="119" y1="100" x2="131" y2="100" stroke="currentColor" stroke-width="1.5"/>
+<line x1="119" y1="140" x2="131" y2="140" stroke="currentColor" stroke-width="1.5"/>
+<line x1="99" y1="290" x2="111" y2="290" stroke="currentColor" stroke-width="1.5"/>
+<line x1="99" y1="140" x2="111" y2="140" stroke="currentColor" stroke-width="1.5"/>
+<line x1="105" y1="140" x2="105" y2="290" stroke="currentColor" stroke-width="1.5"/>
+<text x="95" y="220" text-anchor="end" fill="currentColor">window</text>
+<text x="95" y="237" text-anchor="end" fill="currentColor">height</text>
+<text x="170" y="165" fill="currentColor">shaded part</text>
+<text x="170" y="250" fill="currentColor">sunlit part</text>
+<text x="280" y="320" text-anchor="middle" fill="currentColor">shadow drop = projection x tan(vertical shadow angle)</text>
+<text x="280" y="342" text-anchor="middle" fill="currentColor">shaded height = drop - gap (at least 0, at most the window height)</text>
+</svg>
