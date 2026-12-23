@@ -296,3 +296,42 @@ window_grid_shade <- function(projection, gap, left, right, fin_projection, wind
                         vertical_angle, horizontal_angle), single, "window_grid_shade")
   list(cells = head(values, -1), total = tail(values, 1))
 }
+
+.ring_matrix <- function(flat) {
+  matrix(flat, ncol = 2L, byrow = TRUE, dimnames = list(NULL, c("x", "y")))
+}
+
+.line_point <- function(p, name) {
+  if (!is.numeric(p) || length(p) != 2L) stop(name, ": a line point must be c(x, y)", call. = FALSE)
+  as.double(p)
+}
+
+#' @export
+polygon_clip_half_plane <- function(vertices, line_start, line_end, single = FALSE) {
+  name <- "polygon_clip_half_plane"
+  v <- .xy(vertices, name)
+  .ring_matrix(.run(41L, c(.line_point(line_start, name), .line_point(line_end, name), v),
+                    single, name))
+}
+
+#' @export
+polygon_clip_convex <- function(vertices, clip, single = FALSE) {
+  name <- "polygon_clip_convex"
+  v <- .xy(vertices, name)
+  .ring_matrix(.run(42L, c(length(v), v, .xy(clip, name)), single, name))
+}
+
+#' @export
+polygon_offset <- function(vertices, distance, miter_limit, single = FALSE) {
+  name <- "polygon_offset"
+  .ring_matrix(.run(43L, c(distance, miter_limit, .xy(vertices, name)), single, name))
+}
+
+#' Triangles as a matrix with three columns of 0-based vertex row indices.
+#' @export
+polygon_triangulate <- function(vertices, single = FALSE) {
+  name <- "polygon_triangulate"
+  t <- matrix(as.integer(.run(44L, .xy(vertices, name), single, name)), ncol = 3L, byrow = TRUE)
+  colnames(t) <- c("a", "b", "c")
+  t
+}

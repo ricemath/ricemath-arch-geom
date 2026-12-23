@@ -1,5 +1,6 @@
 Revision history for Math-RiceMath-ArchGeom
 
 v0.1.2  2026-12-14
+    Add polygon_clip_half_plane, polygon_clip_convex, polygon_offset and polygon_triangulate.
     Add native library discovery for Linux, macOS and Windows.
     Add CPAN metadata and standalone distribution checks.

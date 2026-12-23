@@ -120,6 +120,10 @@ A vertex ring is an array reference of `[x, y]` array references. `outer` is one
 | [`polygon_props`](#polygon_props) / `polygon_props_f32` | Finds the area, edge length and balance point of a flat shape with straight sides. |
 | [`polygon_volume_under_plane`](#polygon_volume_under_plane) / `polygon_volume_under_plane_f32` | Finds how much space lies between a flat base shape and a sloping surface. |
 | [`polygon_with_holes_props`](#polygon_with_holes_props) / `polygon_with_holes_props_f32` | Finds the usable area and balance point of a flat shape with openings. |
+| [`polygon_clip_half_plane`](#polygon_clip_half_plane) / `polygon_clip_half_plane_f32` | Cuts a flat shape along a straight line and keeps the part on the left of the line. |
+| [`polygon_clip_convex`](#polygon_clip_convex) / `polygon_clip_convex_f32` | Cuts a flat shape to the inside of a convex shape. |
+| [`polygon_offset`](#polygon_offset) / `polygon_offset_f32` | Moves every edge of a flat shape out or in by one distance and joins the corners. |
+| [`polygon_triangulate`](#polygon_triangulate) / `polygon_triangulate_f32` | Splits a flat shape into triangles. |
 | [`grid_volume`](#grid_volume) / `grid_volume_f32` | Finds the volume above or below a chosen height from a grid of measured heights. |
 | [`truncated_prism_volume`](#truncated_prism_volume) / `truncated_prism_volume_f32` | Finds the volume over a triangular base with a height at each corner. |
 | [`prismoidal_volume`](#prismoidal_volume) / `prismoidal_volume_f32` | Finds a solid's volume from slices at its two ends and middle. |
@@ -710,6 +714,134 @@ The library supplies no building or design limits.
   ```
 
 - **Method:** Subtracts hole areas and their area-weighted centre positions from the outer shape.
+
+### `polygon_clip_half_plane`
+
+- **In plain words:** Cuts a flat shape along a straight line and keeps the part on the left of the line. Use it to trim a floor outline at a boundary.
+
+- **Call:** `Math::RiceMath::ArchGeom::polygon_clip_half_plane(...)` after `use Math::RiceMath::ArchGeom qw(polygon_clip_half_plane);`. Single precision: `polygon_clip_half_plane_f32(...)`, same arguments.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | array ref of [x, y] pairs | coordinate pairs, L | the ring to cut | at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges |
+  | `line_start` | array ref [x, y] | coordinate pair, L | first point of the directed line | finite |
+  | `line_end` | array ref [x, y] | coordinate pair, L | second point of the directed line | finite, not equal to line_start |
+
+- **Result:** an array ref of [x, y] pairs: the cut ring in the order and direction of the input. It is empty when only the boundary touches the kept side.
+
+- **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: The ring has fewer than three points, repeats a point, crosses itself, a coordinate is not finite, the two line points are equal, or the cut splits the ring into separate pieces.
+
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::ArchGeom qw(polygon_clip_half_plane);
+  my $result = polygon_clip_half_plane( [ [ 0, 0 ], [ 2, 0 ], [ 0, 2 ] ], [ 1, -1 ], [ 1, 3 ] );
+  print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+  ```
+
+  ```text
+  0,0 1,0 1,1 0,2
+  ```
+
+- **Method:** Finds the signed distance of each vertex from the line and adds a point where an edge changes sign.
+
+### `polygon_clip_convex`
+
+- **In plain words:** Cuts a flat shape to the inside of a convex shape. Use it to find the part of a floor outline that lies inside a room or window frame.
+
+- **Call:** `Math::RiceMath::ArchGeom::polygon_clip_convex(...)` after `use Math::RiceMath::ArchGeom qw(polygon_clip_convex);`. Single precision: `polygon_clip_convex_f32(...)`, same arguments.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | array ref of [x, y] pairs | coordinate pairs, L | the ring to cut | at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges |
+  | `clip` | array ref of [x, y] pairs | coordinate pairs, L | the strictly convex ring to cut with | either direction; at least three points |
+
+- **Result:** an array ref of [x, y] pairs: the part of the first ring inside the clip ring, in the order of the input. It is empty when the two rings only touch.
+
+- **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: A ring is not valid, the clip ring is not strictly convex, a coordinate is not finite, or a cut splits the ring into separate pieces.
+
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::ArchGeom qw(polygon_clip_convex);
+  my $result = polygon_clip_convex(
+      [ [ 0, 0 ], [ 4, 0 ], [ 4, 4 ], [ 0, 4 ] ],
+      [ [ 1, 1 ], [ 5, 1 ], [ 5, 5 ], [ 1, 5 ] ]
+  );
+  print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+  ```
+
+  ```text
+  4,1 4,4 1,4 1,1
+  ```
+
+- **Method:** Cuts the ring once for each edge of the clip ring.
+
+### `polygon_offset`
+
+- **In plain words:** Moves every edge of a flat shape out or in by one distance and joins the corners. Use it to find an outline a wall thickness larger or smaller.
+
+- **Call:** `Math::RiceMath::ArchGeom::polygon_offset(...)` after `use Math::RiceMath::ArchGeom qw(polygon_offset);`. Single precision: `polygon_offset_f32(...)`, same arguments.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | array ref of [x, y] pairs | coordinate pairs, L | the ring to offset | at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges |
+  | `distance` | number | L | positive grows the shape, negative shrinks it, zero copies it | finite |
+  | `miter_limit` | number | none | longest corner tip as a multiple of the distance; a longer tip is cut with a bevel | at least 1 |
+
+- **Result:** an array ref of [x, y] pairs. A bevelled corner gives two points, so the result has from n to 2n points.
+
+- **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: The ring is not valid, the miter limit is below 1, a coordinate is not finite, the shape vanishes, the new ring crosses itself, or an inward offset would split the shape.
+
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::ArchGeom qw(polygon_offset);
+  my $result = polygon_offset( [ [ 0, 0 ], [ 4, 0 ], [ 4, 4 ], [ 0, 4 ] ], -1, 2 );
+  print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+  ```
+
+  ```text
+  1,1 3,1 3,3 1,3
+  ```
+
+- **Method:** Shifts both lines at each corner and takes their meeting point, or a bevel when the tip is too long.
+
+### `polygon_triangulate`
+
+- **In plain words:** Splits a flat shape into triangles. Use it when a tool needs triangles, for example to find areas or draw a floor.
+
+- **Call:** `Math::RiceMath::ArchGeom::polygon_triangulate(...)` after `use Math::RiceMath::ArchGeom qw(polygon_triangulate);`. Single precision: `polygon_triangulate_f32(...)`, same arguments.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `vertices` | array ref of [x, y] pairs | coordinate pairs, L | the ring to split | at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges |
+
+- **Result:** an array ref of triangles. Each triangle is an array ref of three zero-based indexes into the input vertices. A ring of n points gives n - 2 triangles.
+
+- **Errors:** the call dies with an exception object. `Math::RiceMath::ArchGeom::Error::InvalidInput` (test: `$@->isa('Math::RiceMath::ArchGeom::Error::InvalidInput')`), and `field` names the input. Cause: The ring has fewer than three points, repeats a point, crosses itself, or a coordinate is not finite.
+
+- **Example:**
+
+  ```perl
+  use Math::RiceMath::ArchGeom qw(polygon_triangulate);
+  my $result = polygon_triangulate( [ [ 0, 0 ], [ 4, 0 ], [ 4, 4 ], [ 0, 4 ] ] );
+  print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+  ```
+
+  ```text
+  3,0,1 1,2,3
+  ```
+
+- **Method:** Clips ears: a corner whose triangle holds no other vertex is cut off until three points remain.
 
 ### `grid_volume`
 
