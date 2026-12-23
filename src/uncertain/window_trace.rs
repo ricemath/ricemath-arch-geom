@@ -1,0 +1,222 @@
+//! Private traced evaluation of the window shading fraction with derivatives.
+//! Each comparison is a numbered choice, so a side of a seam can be forced and its full gradient read.
+
+use super::dual::D;
+use super::{Context, Plan, Propagated, UncertainError};
+use crate::float::Float;
+
+/// Records or forces the choices of one evaluation.
+pub(crate) struct Tr {
+    forced: Option<u64>,
+    bits: u64,
+    n: u32,
+}
+impl Tr {
+    fn pick(&mut self, natural: bool) -> bool {
+        let chosen = match self.forced {
+            Some(f) => (f >> self.n) & 1 == 1,
+            None => natural,
+        };
+        if chosen {
+            self.bits |= 1 << self.n;
+        }
+        self.n += 1;
+        chosen
+    }
+    fn min<const N: usize>(&mut self, a: D<N>, b: D<N>) -> D<N> {
+        if self.pick(a.value <= b.value) { a } else { b }
+    }
+    /// The plain `clamp_fraction`: below 0 gives 0, above 1 gives 1.
+    fn fraction<const N: usize>(&mut self, x: D<N>) -> D<N> {
+        let low = self.pick(!(x.value > 0.0));
+        let high = self.pick(!(x.value < 1.0));
+        if low {
+            D::c(0.0)
+        } else if high {
+            D::c(1.0)
+        } else {
+            x
+        }
+    }
+    /// `x.max(0).min(limit)`.
+    fn clip<const N: usize>(&mut self, x: D<N>, limit: D<N>) -> D<N> {
+        let low = self.pick(x.value < 0.0);
+        let m = if low { D::c(0.0) } else { x };
+        let high = self.pick(m.value > limit.value);
+        if high { limit } else { m }
+    }
+}
+
+/// Inputs of the window fraction, as derivative numbers.
+pub(crate) struct Win<const N: usize> {
+    pub(crate) projection: D<N>,
+    pub(crate) gap: D<N>,
+    pub(crate) far: D<N>,
+    pub(crate) width: D<N>,
+    pub(crate) height: D<N>,
+    pub(crate) vertical: D<N>,
+    pub(crate) horizontal: D<N>,
+    /// Fin strip width input (zero for a plate alone).
+    pub(crate) fin: D<N>,
+}
+
+/// The shaded fraction of the window; the plain `Window::fraction` with offset 0.
+pub(crate) fn fraction<const N: usize>(tr: &mut Tr, win: &Win<N>) -> D<N> {
+    let half = D::c(0.5);
+    let (p, g, w, h) = (win.projection, win.gap, win.width, win.height);
+    let v = win.vertical.sin().over(win.vertical.cos());
+    let sign = if win.horizontal.value < 0.0 { -1.0 } else { 1.0 };
+    let t = win
+        .horizontal
+        .sin()
+        .over(win.horizontal.cos())
+        .times(D::c(sign));
+    let reach = p.times(v);
+    let none = tr.pick(reach.value <= g.value);
+    let plateau = tr.fraction(reach.minus(g).over(h));
+    let flat = tr.pick(t.value == 0.0);
+    let span = w.plus(win.far);
+    let bottom = g.plus(h);
+    let low = tr.min(p, bottom.over(v));
+    let full_raw = span.minus(low.times(t));
+    let full = tr.clip(full_raw, w);
+    let end = tr.clip(span.minus(g.over(v).times(t)), w);
+    // The strip start and the integral of the fraction up to it.
+    let start_raw = w.minus(win.fin);
+    let start = tr.clip(start_raw, w);
+    let strip = w.minus(start);
+    let left = tr.pick(start.value <= full.value);
+    let upper_end = tr.pick(start.value < end.value);
+    let upper = if upper_end { start } else { end };
+    let mut shaded = |tr: &mut Tr, u: D<N>| {
+        let m = tr.min(p, span.minus(u).over(t));
+        tr.fraction(m.times(v).minus(g).over(h))
+    };
+    let s_full = shaded(tr, full);
+    let s_upper = shaded(tr, upper);
+    let integral = if none {
+        D::c(0.0)
+    } else if flat || left {
+        plateau.times(start)
+    } else {
+        plateau.times(full).plus(
+            upper
+                .minus(full)
+                .times(s_full.times(half).plus(s_upper.times(half))),
+        )
+    };
+    tr.fraction(integral.plus(strip).over(w))
+}
+
+fn run_once<const N: usize>(
+    eval: &dyn Fn(&mut Tr, [f64; N]) -> D<N>,
+    raw: [f64; N],
+    forced: Option<u64>,
+) -> (D<N>, u64) {
+    let mut tr = Tr {
+        forced,
+        bits: 0,
+        n: 0,
+    };
+    let d = eval(&mut tr, raw);
+    (d, tr.bits)
+}
+
+fn usable<const N: usize>(d: &D<N>) -> bool {
+    d.value.is_finite() && d.gradient.iter().all(|g| g.is_finite())
+}
+
+/// Shared driver: full gradient of the active side, corners at choice changes, no-slope at `h_index`.
+pub(crate) fn drive<T: Float, const N: usize>(
+    nominal: T,
+    values: [T; N],
+    std_dev: [T; N],
+    correlation: Option<[[T; N]; N]>,
+    names: [&'static str; N],
+    bounds: [(f64, f64); N],
+    strict: bool,
+    h_index: usize,
+    eval: &dyn Fn(&mut Tr, [f64; N]) -> D<N>,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let context = Context::new(values, std_dev, correlation, names, bounds)?;
+    let raw = values.map(Float::to_f64);
+    let sd = std_dev.map(Float::to_f64);
+    let (d0, sig0) = run_once(eval, raw, None);
+    let mut gradient = d0.gradient;
+    let mut best = context.sigma(gradient);
+    let moving: Vec<usize> = (0..N).filter(|&i| sd[i] > 0.0).collect();
+    let mut warn = None;
+    let mut seen = vec![sig0];
+    // Candidate points at plus or minus two standard deviations; more than 10 inputs use the axes only.
+    let count = moving.len();
+    let combos: u64 = if count <= 10 { 1 << count } else { 0 };
+    let mut probes: Vec<[f64; N]> = Vec::new();
+    for c in 0..combos {
+        let mut x = raw;
+        for (k, &i) in moving.iter().enumerate() {
+            x[i] += if (c >> k) & 1 == 1 { 2.0 * sd[i] } else { -2.0 * sd[i] };
+        }
+        probes.push(x);
+    }
+    for &i in &moving {
+        for s in [-2.0, 2.0] {
+            let mut x = raw;
+            x[i] += s * sd[i];
+            probes.push(x);
+        }
+    }
+    for x in probes {
+        let (dx, sig) = run_once(eval, x, None);
+        if !usable(&dx) || seen.contains(&sig) {
+            continue;
+        }
+        seen.push(sig);
+        let (side, _) = run_once(eval, raw, Some(sig));
+        if !usable(&side) {
+            continue;
+        }
+        let changed = moving
+            .iter()
+            .copied()
+            .find(|&i| (x[i] - raw[i]).abs() > 0.0)
+            .unwrap_or(moving[0]);
+        warn = warn.or(Some(names[changed]));
+        let u = context.sigma(side.gradient);
+        if u > best {
+            best = u;
+            gradient = side.gradient;
+        }
+    }
+    // |tan| has a corner at 0: a slope that depends on the direction is not available.
+    let h_sd = sd[h_index];
+    if raw[h_index] == 0.0 || (h_sd > 0.0 && raw[h_index].abs() <= 2.0 * h_sd) {
+        let mut up = raw;
+        up[h_index] = 1e-9;
+        let mut down = raw;
+        down[h_index] = -1e-9;
+        let a = run_once(eval, up, None).0.gradient[h_index];
+        let b = run_once(eval, down, None).0.gradient[h_index];
+        if (a - b).abs() > 1e-9 * (1.0 + a.abs() + b.abs()) {
+            gradient[h_index] = f64::NAN;
+        }
+    }
+    Plan {
+        nominal,
+        values,
+        std_dev,
+        correlation,
+        names,
+        bounds,
+        gradient,
+        extra_warning: warn,
+        reasons: core::array::from_fn(|i| {
+            if i == h_index {
+                "horizontal_angle has no single slope near 0"
+            } else {
+                "input has no finite single slope here"
+            }
+        }),
+        strict,
+    }
+    .run()
+}

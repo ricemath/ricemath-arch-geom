@@ -340,6 +340,7 @@ impl<const N: usize> Context<N> {
 }
 
 pub(crate) mod dual;
+pub(crate) mod window_trace;
 
 pub(crate) fn field<T: Float, const N: usize>(
     result: Result<Propagated<T, N>, UncertainError>,
