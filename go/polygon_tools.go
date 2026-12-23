@@ -300,18 +300,14 @@ func PolygonOffset[T Float](vertices [][2]T, distance, miterLimit T) ([][2]T, er
 		return nil, &InvalidInputError{Name: "miter_limit", Reason: "must be at least 1"}
 	}
 	n := len(vertices)
-	type pair struct {
-		first  [2]T
-		second *[2]T
-	}
-	corners := make([]pair, n)
+	corners := make([]offsetPair[T], n)
 	var ring [][2]T
 	for i := range vertices {
 		first, second, e := offsetCorner(vertices, i, sign, distance, miterLimit)
 		if e != nil {
 			return nil, e
 		}
-		corners[i] = pair{first, second}
+		corners[i] = offsetPair[T]{first, second}
 		ring = append(ring, first)
 		if second != nil {
 			ring = append(ring, *second)
@@ -320,6 +316,22 @@ func PolygonOffset[T Float](vertices [][2]T, distance, miterLimit T) ([][2]T, er
 	if distance == 0 {
 		return ring, nil
 	}
+	if e := checkAlong(vertices, corners); e != nil {
+		return nil, e
+	}
+	if e := checkPlacement(vertices, ring, sign, distance); e != nil {
+		return nil, e
+	}
+	return ring, nil
+}
+
+type offsetPair[T Float] struct {
+	first  [2]T
+	second *[2]T
+}
+
+func checkAlong[T Float](vertices [][2]T, corners []offsetPair[T]) error {
+	n := len(vertices)
 	for i := range vertices {
 		start := corners[i].first
 		if corners[i].second != nil {
@@ -329,29 +341,33 @@ func PolygonOffset[T Float](vertices [][2]T, distance, miterLimit T) ([][2]T, er
 		a, b := vertices[i], vertices[(i+1)%n]
 		along, e := finite(T(T(next[0]-start[0])*T(b[0]-a[0])) + T(T(next[1]-start[1])*T(b[1]-a[1])))
 		if e != nil {
-			return nil, e
+			return e
 		}
 		if along <= 0 {
-			return nil, ErrVanished
+			return ErrVanished
 		}
 	}
+	return nil
+}
+
+func checkPlacement[T Float](vertices, ring [][2]T, sign, distance T) error {
 	s, e := validateRing(ring, "output")
 	if e != nil {
 		var nf *NotFiniteError
 		if errors.As(e, &nf) {
-			return nil, e
+			return e
 		}
-		return nil, ErrSelfIntersecting
+		return ErrSelfIntersecting
 	}
 	if s != sign {
-		return nil, ErrSelfIntersecting
+		return ErrSelfIntersecting
 	}
 	placed := true
 	if distance < 0 {
 		for _, p := range ring {
 			in, e := insideRing(vertices, p)
 			if e != nil {
-				return nil, e
+				return e
 			}
 			placed = placed && in
 		}
@@ -359,15 +375,15 @@ func PolygonOffset[T Float](vertices [][2]T, distance, miterLimit T) ([][2]T, er
 		for _, p := range vertices {
 			in, e := insideRing(ring, p)
 			if e != nil {
-				return nil, e
+				return e
 			}
 			placed = placed && in
 		}
 	}
 	if !placed {
-		return nil, ErrSelfIntersecting
+		return ErrSelfIntersecting
 	}
-	return ring, nil
+	return nil
 }
 
 func unitNormal[T Float](a, b [2]T, sign T) ([2]T, error) {
