@@ -656,6 +656,42 @@ unsafe fn triangulate<T: ricemath_arch_geom::Float>(
     // SAFETY: count is non-null and writable.
     unsafe { tools_count(ricemath_arch_geom::polygon_triangulate(v, o, s), count) }
 }
+unsafe fn offset<T: ricemath_arch_geom::Float>(
+    vertices: *const T,
+    vertices_len: usize,
+    distance: T,
+    miter_limit: T,
+    output: *mut T,
+    output_len: usize,
+    count: *mut usize,
+) -> Result<(), Error> {
+    use ricemath_arch_geom::PolygonOffsetError as P;
+    // SAFETY: the caller supplies vertices_len initialized coordinate pairs.
+    let v = unsafe { slice(vertices.cast::<[T; 2]>(), vertices_len) };
+    // SAFETY: the caller supplies output_len writable pairs, separate from the input.
+    let o = unsafe { slice_mut(output.cast::<[T; 2]>(), output_len) };
+    let result = match ricemath_arch_geom::polygon_offset(v, distance, miter_limit, o) {
+        Ok(n) => Ok(n),
+        Err(P::Geometry(e)) => Err(ricemath_arch_geom::PolygonToolsError::Geometry(e)),
+        Err(P::BufferTooSmall { needed }) => {
+            Err(ricemath_arch_geom::PolygonToolsError::BufferTooSmall {
+                name: "output",
+                needed,
+            })
+        }
+        Err(e) => {
+            return Err(Error::InvalidInput {
+                name: "distance",
+                reason: match e {
+                    P::Vanished => "the offset polygon vanished",
+                    _ => "the offset polygon crosses itself or splits",
+                },
+            });
+        }
+    };
+    // SAFETY: count is non-null, aligned and writable.
+    unsafe { tools_count(result, count) }
+}
 unsafe fn clip_half_plane<T: ricemath_arch_geom::Float>(
     vertices: *const T,
     vertices_len: usize,
@@ -830,6 +866,7 @@ export!("The resultant of perpendicular running and cross slopes.", rm_archgeom_
 export!("The hip or valley geometry at a corner angle in radians.", rm_archgeom_hip_valley_at_corner, rm_archgeom_hip_valley_at_corner_f32, (rise: val, pitch_a: val, pitch_b: val, corner: val, out: out_hip), put(out, roof::hip_valley_at_corner(rise, pitch_a, pitch_b, corner)));
 export!("Shaded window fraction for a finite overhang.", rm_archgeom_finite_overhang_shade, rm_archgeom_finite_overhang_shade_f32, (overhang: overhang, width: val, height: val, vertical_angle: val, horizontal_angle: val, out: out), put(out, shade::finite_overhang_shade(&shade::FiniteOverhang::from(overhang.read()), width, height, vertical_angle, horizontal_angle)));
 export!("A spiral stair layout in length units and radians.", rm_archgeom_spiral_stair_layout, rm_archgeom_spiral_stair_layout_f32, (total_rise: val, max_riser: val, turn: val, walkline_radius: val, out: out_spiral), put(out, stair::spiral_stair_layout(total_rise, max_riser, turn, walkline_radius)));
+export!("Offsets a simple ring by signed distance in coordinate units, with a positive unitless miter limit; output holds twice output_len numbers. Count is vertices written, or vertices needed on a buffer error.", rm_archgeom_polygon_offset, rm_archgeom_polygon_offset_f32, (vertices: arr, vertices_len: len, distance: val, miter_limit: val, output: out, output_len: len, count: out_len), offset(vertices, vertices_len, distance, miter_limit, output, output_len, count));
 export!("Triangulates a simple ring; `output` holds `3 * output_len` indices, `scratch` holds `scratch_len` indices, `count` gets the triangle count. On a buffer error `count` gets the needed length.", rm_archgeom_polygon_triangulate, rm_archgeom_polygon_triangulate_f32, (vertices: arr, vertices_len: len, output: out_count, output_len: len, scratch: out_count, scratch_len: len, count: out_count), triangulate(vertices, vertices_len, output, output_len, scratch, scratch_len, count));
 export!("Clips a ring to the left of the line from `line_start` to `line_end` (two numbers each); `output` holds `2 * output_len` numbers, `count` gets the vertex count. On a buffer error `count` gets the needed length.", rm_archgeom_polygon_clip_half_plane, rm_archgeom_polygon_clip_half_plane_f32, (vertices: arr, vertices_len: len, line_start: arr, line_end: arr, output: out, output_len: len, count: out_count), clip_half_plane(vertices, vertices_len, line_start, line_end, output, output_len, count));
 export!("Clips a ring to a strictly convex ring; each buffer holds twice its length in numbers, `count` gets the vertex count. On a buffer error `count` gets the needed length.", rm_archgeom_polygon_clip_convex, rm_archgeom_polygon_clip_convex_f32, (vertices: arr, vertices_len: len, clip: arr, clip_len: len, output: out, output_len: len, scratch_a: out, scratch_a_len: len, scratch_b: out, scratch_b_len: len, count: out_count), clip_convex(vertices, vertices_len, clip, clip_len, [(output, output_len), (scratch_a, scratch_a_len), (scratch_b, scratch_b_len)], count));
