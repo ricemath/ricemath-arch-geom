@@ -38,6 +38,13 @@ use crate::float::Float;
 /// assert!((a - 0.463_647_609_000_806_1).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`pitch_from_angle`](crate::pitch_from_angle) to go back from an angle to a pitch.
+/// [`slope_factor`](crate::slope_factor) and [`rafter_length`](crate::rafter_length) take the
+/// pitch (rise over run), not the angle. For the method, see [inverse
+/// tangent](https://en.wikipedia.org/wiki/Atan2).
+///
 /// # See also
 ///
 /// - [`pitch_from_angle`]: the inverse: angle to pitch.
@@ -71,6 +78,12 @@ pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
 /// let p = pitch_from_angle(core::f64::consts::FRAC_PI_4).unwrap();
 /// assert!((p - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// It is the inverse of [`pitch_angle`](crate::pitch_angle). Pass its result to
+/// [`slope_factor`](crate::slope_factor) or [`rafter_length`](crate::rafter_length). For the
+/// method, see [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions).
 ///
 /// # See also
 ///
@@ -110,6 +123,13 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// assert!((f - core::f64::consts::SQRT_2).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// [`rafter_length`](crate::rafter_length) multiplies a run by this factor.
+/// [`roof_surface_area`](crate::roof_surface_area) multiplies a plan area by it. Use
+/// [`pitch_from_angle`](crate::pitch_from_angle) first when you only know an angle. For the
+/// method, see [Pythagorean theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).
+///
 /// # See also
 ///
 /// - [`rafter_length`]: run times the slope factor.
@@ -145,6 +165,13 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
 /// let l = rafter_length(12.0_f64, 0.5).unwrap();
 /// assert!((l - 13.416_407_864_998_739).abs() < 1e-13);
 /// ```
+///
+/// # How it fits
+///
+/// [`slope_factor`](crate::slope_factor) gives the same factor without the run. For a hip or
+/// valley rafter use [`hip_valley`](crate::hip_valley). [`rafter_cuts`](crate::rafter_cuts)
+/// gives the saw angles for that rafter. For the method, see
+/// [rafter](https://en.wikipedia.org/wiki/Rafter).
 ///
 /// # See also
 ///

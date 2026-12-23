@@ -130,6 +130,12 @@ fn check_common<T: Float>(
 /// assert!(a == 0.0 && (b - 0.5).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// It extends [`finite_overhang_shade`](crate::finite_overhang_shade).
+/// [`window_grid_shade`](crate::window_grid_shade) repeats it for a grid of windows. For the
+/// method, see [union](https://en.wikipedia.org/wiki/Union_(set_theory).
+///
 /// # See also
 ///
 /// [`finite_overhang_shade`](crate::shade::finite_overhang_shade), [`fin_shade`](crate::fin_shade).
@@ -227,6 +233,12 @@ pub struct WindowGrid<T> {
 /// let total = window_grid_shade(&plate, 0.0, &grid, 0.5, 0.0, &mut out).unwrap();
 /// assert!((total - out[0] - out[1]).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// It uses the same single-window model as [`overhang_fins_shade`](crate::overhang_fins_shade).
+/// Use [`overhang_fins_shade`](crate::overhang_fins_shade) when you have only one window. For
+/// the method, see [sum](https://en.wikipedia.org/wiki/Summation).
 ///
 /// # See also
 ///

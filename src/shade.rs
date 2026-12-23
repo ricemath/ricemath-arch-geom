@@ -52,6 +52,15 @@ pub struct ShadowAngles<T> {
 /// assert!((s.vertical - 0.5).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass `vertical` to [`overhang_shade`](crate::overhang_shade),
+/// [`overhang_projection`](crate::overhang_projection) and
+/// [`finite_overhang_shade`](crate::finite_overhang_shade). Pass `horizontal` to
+/// [`fin_shade`](crate::fin_shade) and [`finite_overhang_shade`](crate::finite_overhang_shade).
+/// For the method, see [horizontal coordinate
+/// system](https://en.wikipedia.org/wiki/Horizontal_coordinate_system).
+///
 /// # See also
 ///
 /// - [`overhang_shade`]: use the vertical angle.
@@ -125,6 +134,13 @@ pub fn shadow_angles<T: Float>(
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Take the vertical angle from [`shadow_angles`](crate::shadow_angles).
+/// [`overhang_projection`](crate::overhang_projection) answers the reverse question. For an
+/// overhang of limited width use [`finite_overhang_shade`](crate::finite_overhang_shade). For
+/// the method, see [overhang](https://en.wikipedia.org/wiki/Overhang_(architecture).
+///
 /// # See also
 ///
 /// - [`overhang_projection`]: the inverse: projection for a fraction.
@@ -175,6 +191,12 @@ pub fn overhang_shade<T: Float>(
 /// let p = overhang_projection(0.0_f64, 2.0, core::f64::consts::FRAC_PI_4, 0.5).unwrap();
 /// assert!((p - 1.0).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// It is the reverse of [`overhang_shade`](crate::overhang_shade). Take the vertical angle from
+/// [`shadow_angles`](crate::shadow_angles). For the method, see
+/// [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions).
 ///
 /// # See also
 ///
@@ -228,6 +250,14 @@ pub fn overhang_projection<T: Float>(
 /// let f = fin_shade(1.0_f64, 0.0, 2.0, -core::f64::consts::FRAC_PI_4).unwrap();
 /// assert!((f - 0.5).abs() < 1e-15);
 /// ```
+///
+/// # How it fits
+///
+/// Take the horizontal angle from [`shadow_angles`](crate::shadow_angles).
+/// [`overhang_shade`](crate::overhang_shade) is the matching function for a horizontal
+/// overhang. For an overhang and fins together use
+/// [`overhang_fins_shade`](crate::overhang_fins_shade). For the method, see
+/// [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions).
 ///
 /// # See also
 ///
@@ -296,6 +326,13 @@ pub struct FiniteOverhang<T> {
 /// let plate = FiniteOverhang { projection: 1.0, gap: 0.0, left: 0.0, right: 0.0 };
 /// assert!(finite_overhang_shade(&plate, 2.0, 2.0, 0.5, 0.0).unwrap() > 0.0);
 /// ```
+/// # How it fits
+///
+/// Take both angles from [`shadow_angles`](crate::shadow_angles). Add side fins with
+/// [`overhang_fins_shade`](crate::overhang_fins_shade). For many windows use
+/// [`window_grid_shade`](crate::window_grid_shade). For the method, see
+/// [integrates](https://en.wikipedia.org/wiki/Integral).
+///
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
