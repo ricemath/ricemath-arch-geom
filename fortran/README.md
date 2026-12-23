@@ -495,3 +495,127 @@ The source is in the [fortran folder](https://github.com/ricemath/ricemath-arch-
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Stair openings, framing and window grids
+
+### `winder_tread`
+
+`code = rm_archgeom_winder_tread(angle, inner_distance, stair_width, walkline_distance, out, detail)`
+
+The widths and area of a wedge-shaped stair tread.
+
+Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: narrow_width, walkline_width and wide_width are L; area is L². Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `flight_clear_height`
+
+`code = rm_archgeom_flight_clear_height(total_rise, total_run, opening_start, opening_height, out, detail)`
+
+Clear height above a straight flight at an opening edge.
+
+Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `winder_clear_height`
+
+`code = rm_archgeom_winder_clear_height(turn, winder_rise, opening_angle, opening_height, out, detail)`
+
+Clear height above a winder flight at an opening angle.
+
+Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: Vertical clear height in L. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `headroom_opening_start`
+
+`code = rm_archgeom_headroom_opening_start(total_rise, total_run, opening_height, min_clear, out, detail)`
+
+The latest opening edge that gives your requested clear height.
+
+Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: Distance from the first riser in L; it can exceed total_run. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `stair_landings`
+
+`code = rm_archgeom_stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth, out, detail)`
+
+Splits equal risers into flights with landings.
+
+Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `rafter_cuts`
+
+`code = rm_archgeom_rafter_cuts(pitch_a, pitch_b, out, detail)`
+
+Backing and side-cut angles at a right-angle roof corner.
+
+Inputs: pitch_a and pitch_b are positive rise/run ratios. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: backing_a, backing_b, side_cut_a and side_cut_b are radians. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `hip_roof_framing`
+
+`code = rm_archgeom_hip_roof_framing(length, width, pitch, spacing, groups, out_len, written, detail)`
+
+Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+
+Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `overhang_fins_shade`
+
+`code = rm_archgeom_overhang_fins_shade(overhang, fin_projection, width, height, vertical_angle, horizontal_angle, out, detail)`
+
+The fraction of a window shaded by an overhang and side fins.
+
+Inputs: overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: Shaded fraction in [0, 1], including overlap only once. Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+### `window_grid_shade`
+
+`code = rm_archgeom_window_grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len, out, detail)`
+
+The shaded area of each window in a rectangular grid.
+
+Inputs: overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. Use the bind(C) records of `ricemath_archgeom`; lengths use `real(c_double)` or the `_f32` form with `real(c_float)`.
+
+Result: cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Framing and grid calls take the first element of each caller array; array lengths use `integer(c_size_t)`.
+
+Errors: a nonzero code and optional detail record identify invalid input, overflow or a short buffer.
+
+The complete [example](example/stair_framing.f90) runs all nine calls. Its output is:
+
+```text
+winder_tread narrow_width:       1.092604979688E+00
+flight_clear_height vertical:       3.500000000000E+00
+winder_clear_height:       3.500000000000E+00
+headroom_opening_start:       4.000000000000E+00
+stair_landings total_run:       4.900000000000E+00
+rafter_cuts backing_a:       2.506869231230E-01
+hip_roof_framing groups: 3
+overhang_fins_shade fraction:       2.212428182923E-01
+window_grid_shade total:       2.420061889441E+00
+```

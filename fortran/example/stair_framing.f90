@@ -34,7 +34,7 @@ program stair_framing
   if (code /= RM_ARCHGEOM_OK) stop 1
   print '(a,es24.12)', 'rafter_cuts backing_a: ',cuts%backing_a
   code = rm_archgeom_hip_roof_framing(10.0_c_double,6.0_c_double,0.75_c_double,2.0_c_double, &
-      groups,1024_c_size_t,written,detail)
+      groups(1),1024_c_size_t,written,detail)
   if (code /= RM_ARCHGEOM_OK) stop 1
   print '(a,i0)', 'hip_roof_framing groups: ',written
   code = rm_archgeom_overhang_fins_shade(plate,0.5_c_double,2.0_c_double,3.0_c_double, &
@@ -42,7 +42,7 @@ program stair_framing
   if (code /= RM_ARCHGEOM_OK) stop 1
   print '(a,es24.12)', 'overhang_fins_shade fraction: ',value
   code = rm_archgeom_window_grid_shade(plate,0.5_c_double,grid,0.5_c_double,0.2_c_double, &
-      cells,2_c_size_t,value,detail)
+      cells(1),2_c_size_t,value,detail)
   if (code /= RM_ARCHGEOM_OK) stop 1
   print '(a,es24.12)', 'window_grid_shade total: ',value
 end program stair_framing
