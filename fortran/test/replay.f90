@@ -1173,6 +1173,18 @@ contains
       position = merge(0, 2, position == 0)
     else if (id == 30) then
       if (position > 0) position = position + 1
+    else if (id == 39) then
+      position = merge(0, position - 3, position < 4)
+    else if (id == 40) then
+      if (position < 4) then
+        position = 0
+      else if (position == 4) then
+        position = 1
+      else if (position <= 10) then
+        position = 2
+      else
+        position = position - 8
+      end if
     else
       return
     end if
