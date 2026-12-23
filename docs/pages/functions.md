@@ -173,7 +173,7 @@ The usual order of calls in each group:
 - **Solid volumes.** Use [prismoidal_volume](#prismoidal_volume) when you know the middle area. Use [average_end_area_volume](#average_end_area_volume) as an estimate when you do not. Use [frustum_volume](#frustum_volume) or [cone_frustum_volume](#cone_frustum_volume) for similar ends, and [spherical_cap_volume](#spherical_cap_volume) for a cap. The five `_batch` functions run many of these at once.
 - **Sun and window shade.** Call [shadow_angles](#shadow_angles) first and check its `facing` flag. Pass its angles to [overhang_shade](#overhang_shade) and [fin_shade](#fin_shade) for an overhang or fin of unlimited size, then to [finite_overhang_shade](#finite_overhang_shade) and [overhang_fins_shade](#overhang_fins_shade) for real sizes. [window_grid_shade](#window_grid_shade) covers a grid of windows. [overhang_projection](#overhang_projection) answers the reverse question.
 - **Circular arcs.** Use [arc_from_chord_rise](#arc_from_chord_rise) when you measure the width and height of an arch. Use [arc_from_radius_angle](#arc_from_radius_angle) when you know the radius and the angle.
-- **Polygon tools (Rust).** Check that your ring follows the rules, then call [polygon_triangulate](#polygon_triangulate), [polygon_clip_half_plane](#polygon_clip_half_plane), [polygon_clip_convex](#polygon_clip_convex) or [polygon_offset](#polygon_offset).
+- **Polygon tools (Rust; also in C, Java, Excel and MATLAB/Octave).** Check that your ring follows the rules, then call [polygon_triangulate](#polygon_triangulate), [polygon_clip_half_plane](#polygon_clip_half_plane), [polygon_clip_convex](#polygon_clip_convex) or [polygon_offset](#polygon_offset).
 - **Number methods.** The `Float` methods hold the shared maths. You rarely call them yourself. Use [Float::from_f64](#floatfrom_f64) for a constant that must work with f32 and f64.
 
 ## Roof pitch and beam length
@@ -1316,7 +1316,7 @@ All three calls accept `f32` or `f64`. They allocate no memory.
 
 **How it fits:** The ring rules are the same as for [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the same shape. The corners of each triangle refer to your vertex list.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices in one length unit; output triangle slots and scratch indices.
 
@@ -1347,7 +1347,7 @@ The triangles follow the input's clockwise or counterclockwise order.
 
 **How it fits:** [polygon_clip_convex](#polygon_clip_convex) repeats this cut for each edge of a convex polygon. [polygon_offset](#polygon_offset) and [polygon_triangulate](#polygon_triangulate) use the same ring rules.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices and two different line points in one length unit; output vertex slots.
 
@@ -1378,7 +1378,7 @@ A buffer error gives the exact number of vertex slots needed and leaves output u
 
 **How it fits:** It builds on [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the clipped shape.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices and a strictly convex clip in one length unit; output and two scratch buffers.
 
@@ -1419,7 +1419,7 @@ can behave differently in `f32` and `f64`. See the module docs for the determina
 
 **How it fits:** Use it to grow or shrink a floor outline by a distance such as a wall thickness. Its ring rules are those of [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the new ring.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices and a signed distance in one length unit (positive outward, negative inward); a miter limit of at least 1 (no unit); an output buffer.
 
@@ -1462,6 +1462,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `hip_roof_framing`: Lists common, hip and jack rafters for an equal-pitch rectangular roof.
 - `overhang_fins_shade`: The fraction of a window shaded by an overhang and side fins.
 - `window_grid_shade`: The shaded area of each window in a rectangular grid.
+- `polygon_clip_half_plane`: Cuts a flat shape along a line and keeps the part on its left.
+- `polygon_clip_convex`: Cuts a flat shape to the inside of a convex shape.
+- `polygon_offset`: Moves every edge of a flat shape out or in by one distance.
+- `polygon_triangulate`: Splits a flat shape into triangles.
 
 See the [C examples](../c-api.md), [Java page](../../java/README.md),
 [Python page](../python.md), [Perl page](../perl.md),

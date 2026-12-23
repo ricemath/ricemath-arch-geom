@@ -258,6 +258,36 @@ export const stairCheck = (riser: N, tread: N, limits: Range): Row =>
  * @returns Row: area, signed_area (squared units), perimeter, cx, cy (lengths). */
 export const polygonWithHolesProps = (outer: Range, holes: Range): Row =>
   row(() => engine().f64.polygonWithHolesProps([...ring(outer.flat()), ...holes.flatMap(ring)]));
+/** Clips a polygon to the left of a directed line.
+ * @customfunction POLYGON_CLIP_HALF_PLANE
+ * @param vertices Finite coordinate pairs in length units, one vertex per row; at least three.
+ * @param line One row of four lengths: line start x, y and line end x, y.
+ * @returns Row: the clipped vertices as flat x, y pairs. */
+export const polygonClipHalfPlane = (vertices: Range, line: Range): Row => {
+  const [a, b, c, d] = packed(line, 4, "line") as [N, N, N, N];
+  return call(() => [[...engine().f64.polygonClipHalfPlane(a, b, c, d, vertices.flat())]]);
+};
+/** Clips a polygon to a convex clip polygon.
+ * @customfunction POLYGON_CLIP_CONVEX
+ * @param vertices Finite coordinate pairs in length units, one vertex per row; at least three.
+ * @param clip Convex clip polygon, finite coordinate pairs, one vertex per row; at least three.
+ * @returns Row: the clipped vertices as flat x, y pairs. */
+export const polygonClipConvex = (vertices: Range, clip: Range): Row =>
+  call(() => [[...engine().f64.polygonClipConvex(vertices.flat(), clip.flat())]]);
+/** Offsets a polygon by a distance; a positive distance grows it.
+ * @customfunction POLYGON_OFFSET
+ * @param vertices Finite coordinate pairs in length units, one vertex per row; at least three.
+ * @param distance The offset length, finite, in the unit of the vertices.
+ * @param miterLimit The miter limit, a ratio without unit, at least 1.
+ * @returns Row: the offset vertices as flat x, y pairs. */
+export const polygonOffset = (vertices: Range, distance: N, miterLimit: N): Row =>
+  call(() => [[...engine().f64.polygonOffset(distance, miterLimit, vertices.flat())]]);
+/** Triangulates a simple polygon.
+ * @customfunction POLYGON_TRIANGULATE
+ * @param vertices Finite coordinate pairs in length units, one vertex per row; at least three.
+ * @returns Row: vertex indices, three per triangle, counted from 0. */
+export const polygonTriangulate = (vertices: Range): Row =>
+  call(() => [[...engine().f64.polygonTriangulate(vertices.flat())]]);
 /** Window area fraction shaded by a finite horizontal overhang.
  * @customfunction FINITE_OVERHANG_SHADE
  * @param overhang Four finite lengths: projection > 0, gap >= 0, left >= 0, right >= 0; row by row.

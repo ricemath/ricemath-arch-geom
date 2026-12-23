@@ -38,8 +38,9 @@ later cut would discard one component. A strictly convex clip accepts either ori
   the current single-ring API reports `Disconnected` when its resulting boundary is not a strict
   simple ring. A future row can add a component-aware API without changing these signatures.
 - C, Java and Excel XLL now expose triangulation, half-plane clipping, convex clipping and mitred offset
-  in both precisions, with in-place reference replay. Python, Perl, MATLAB/Octave, R, Fortran,
-  and COBOL polygon conveniences and reference replay remain for continuation.
+  in both precisions, with in-place reference replay. Perl, R and MATLAB/Octave now have all four
+  functions (`perl/`, `r/`, `matlab/`), with tests against `tests/data/polygon_tools/`. Python,
+  Fortran, and COBOL polygon conveniences and reference replay remain for continuation.
 
 ## Validation
 
@@ -49,3 +50,5 @@ Existing tests/fixtures files and their generator sources are unchanged.
 Tests cover reference coordinates and counts, sum of triangle areas, cut area conservation,
 orientation, translation, invalid inputs and buffer errors. Derivations are in the module docs;
 no fitted constants occur in the geometry code. Citation: read: none, locator: missing.
+- Ada now has `Polygon_Clip_Half_Plane`, `Polygon_Clip_Convex`, `Polygon_Offset` and `Polygon_Triangulate` as native
+  ports (`Ricemath_Arch_Geom.Polygon_Tools`). They return sized rings, so no buffer error exists in Ada.

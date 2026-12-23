@@ -4,6 +4,7 @@ function run_tests()
     test_errors();
     test_shapes();
     test_docs();
+    test_polygon_tools();
     test_pkg();
     [passed, total] = test(which('test_replay'));
     assert(total > 0 && passed == total, 'replay environment tests failed');

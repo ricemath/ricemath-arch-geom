@@ -22,3 +22,7 @@ See LICENSE for full license texts and notices.
 
 Stair winders, headroom, landings, rafter cuts, framing lists and window grids
 are available in both precisions. See the examples and input ranges in the Perl guide.
+
+Polygon tools `polygon_clip_half_plane`, `polygon_clip_convex`, `polygon_offset` and
+`polygon_triangulate` are available in both precisions. Each takes array refs of `[x, y]` pairs and
+returns an array ref of points (or of index triples for the triangulation).

@@ -278,6 +278,55 @@ static int DISPATCH(int id, const double *in, size_t n, double *out, size_t *nou
         if (st==0) { for(i=0;i<count;i++) {out[i]=cells[i];} out[count]=s; *nout=(size_t)count+1; }
         break;
     }
+    case 41: { /* polygon_clip_half_plane: line start x y, line end x y, then the ring */
+        size_t nv, cap, k, got = 0;
+        T *o;
+        if (n < 10U || (n - 4U) % 2U != 0U) { return -1; }
+        nv = (n - 4U) / 2U; cap = nv + 2U;
+        if (2U * cap > 8191U) { return -1; }
+        o = (T *)R_alloc(2U * cap, sizeof(T));
+        st = F(polygon_clip_half_plane)(a + 4, nv, a, a + 2, o, cap, &got, d);
+        if (st == 0 && got <= cap) { for (k = 0; k < 2U * got; k++) { out[k] = o[k]; } *nout = 2U * got; }
+        break;
+    }
+    case 42: { /* polygon_clip_convex: ring number count, ring, then the clip ring */
+        size_t na, nb, cap, k, got = 0;
+        T *o, *sa, *sb;
+        if (n < 13U || in[0] != floor(in[0]) || in[0] < 6.0 || in[0] > (double)(n - 7U)) { return -1; }
+        na = (size_t)in[0]; nb = n - 1U - na;
+        if (na % 2U != 0U || nb % 2U != 0U || nb < 6U) { return -1; }
+        na /= 2U; nb /= 2U; cap = na + nb + 2U;
+        if (2U * cap > 8191U) { return -1; }
+        o = (T *)R_alloc(2U * cap, sizeof(T));
+        sa = (T *)R_alloc(2U * cap, sizeof(T));
+        sb = (T *)R_alloc(2U * cap, sizeof(T));
+        st = F(polygon_clip_convex)(a + 1, na, a + 1 + 2U * na, nb, o, cap, sa, cap, sb, cap, &got, d);
+        if (st == 0 && got <= cap) { for (k = 0; k < 2U * got; k++) { out[k] = o[k]; } *nout = 2U * got; }
+        break;
+    }
+    case 43: { /* polygon_offset: distance, miter limit, then the ring */
+        size_t nv, cap, k, got = 0;
+        T *o;
+        if (n < 8U || (n - 2U) % 2U != 0U) { return -1; }
+        nv = (n - 2U) / 2U; cap = 2U * nv;
+        if (2U * cap > 8191U) { return -1; }
+        o = (T *)R_alloc(2U * cap, sizeof(T));
+        st = F(polygon_offset)(a + 2, nv, a[0], a[1], o, cap, &got, d);
+        if (st == 0 && got <= cap) { for (k = 0; k < 2U * got; k++) { out[k] = o[k]; } *nout = 2U * got; }
+        break;
+    }
+    case 44: { /* polygon_triangulate: the ring; gives 0-based index triples */
+        size_t nv, k, got = 0;
+        size_t *o, *sc;
+        if (n < 6U || n % 2U != 0U) { return -1; }
+        nv = n / 2U;
+        if (3U * nv > 8191U) { return -1; }
+        o = (size_t *)R_alloc(3U * nv, sizeof(size_t));
+        sc = (size_t *)R_alloc(nv, sizeof(size_t));
+        st = F(polygon_triangulate)(a, nv, o, nv - 2U, sc, nv, &got, d);
+        if (st == 0 && got <= nv - 2U) { for (k = 0; k < 3U * got; k++) { out[k] = (double)o[k]; } *nout = 3U * got; }
+        break;
+    }
     default:
         return -1;
     }

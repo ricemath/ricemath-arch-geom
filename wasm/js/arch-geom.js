@@ -63,7 +63,13 @@ const MEMBERS = [
   ["hipRoofFraming", "hip_roof_framing", "length width pitch spacing"],
   ["overhangFinsShade", "overhang_fins_shade", "projection gap left right fin_projection width height vertical_angle horizontal_angle"],
   ["windowGridShade", "window_grid_shade", "projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle"],
+  ["polygonClipHalfPlane", "polygon_clip_half_plane", "line_start_x line_start_y line_end_x line_end_y ..vertices"],
+  ["polygonClipConvex", "polygon_clip_convex", "#vertices #clip"],
+  ["polygonOffset", "polygon_offset", "distance miter_limit ..vertices"],
+  ["polygonTriangulate", "polygon_triangulate", "..vertices"],
 ];
+/** Calls that give a packed list: x, y pairs, or triangle vertex indices in threes. */
+const LISTS = new Set(["polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset", "polygon_triangulate"]);
 /** @type {Record<string, string>} */
 const FIELDS = {
   winder_tread: "narrow_width walkline_width wide_width area",
@@ -164,6 +170,12 @@ export async function load(source) {
       const fn = (...args) => {
         if (args.length !== names.length) badCall(`wrong argument count: ${name}`);
         const packed = args.flatMap((value, i) => {
+          if (names[i]?.startsWith("#")) {
+            // A counted ring: the vertex count, then the packed x, y pairs.
+            if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
+            const ring = Array.from(/** @type {ArrayLike<number>} */ (value));
+            return [ring.length / 2, ...ring];
+          }
           if (names[i]?.startsWith("..")) {
             if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
             return Array.from(/** @type {ArrayLike<number>} */ (value));
@@ -180,6 +192,7 @@ export async function load(source) {
         if (name === "window_grid_shade") return Object.freeze({
           cells: Object.freeze(values.slice(0, -1)), total: values.at(-1),
         });
+        if (LISTS.has(name)) return Object.freeze(values);
         const fields = FIELDS[name];
         if (!fields) return values[0];
         return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>

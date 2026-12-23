@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/arch-geom.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
@@ -28,6 +28,16 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       }
       return [pairs(rings.shift() ?? []), rings];
     }
+    case "polygon_clip_half_plane":
+      return [pairs(a.slice(4)), [a.slice(0, 4)]];
+    case "polygon_clip_convex": {
+      const n = a[0] ?? 0;
+      return [pairs(a.slice(1, 1 + n * 2)), pairs(a.slice(2 + n * 2))];
+    }
+    case "polygon_offset":
+      return [pairs(a.slice(2)), a[0], a[1]];
+    case "polygon_triangulate":
+      return [pairs(a)];
     case "stair_check":
       return [...a.slice(0, 2), [a.slice(2)]];
     case "finite_overhang_shade":
@@ -80,14 +90,21 @@ await test("every f64 member and fixture replays through Excel", async (): Promi
     if (Number(status) === 0) {
       const value = invoke();
       const flat = (Array.isArray(value) ? value.flat() : [value]) as (number | boolean)[];
-      assert.deepEqual(flat.map(bits), expected.split(","), context);
+      assert.deepEqual(flat.map(bits), expected === "-" ? [] : expected.split(","), context);
     } else {
       const pattern = (Number(status) & 255) === 1 ? `invalid input ${field}:` : "no value:";
       assert.throws(invoke, new RegExp(`^Error: #NUM! ${pattern}`), context);
     }
     seen.push(`${name}\t${label}`);
   }
-  assert.deepEqual(seen.sort(), (await fixtures()).sort());
+  const toolsFolder = new URL("../../tests/data/polygon_tools/", import.meta.url);
+  const toolRows: string[] = [];
+  for (const file of (await readdir(toolsFolder)).filter((f) => f.endsWith(".tsv"))) {
+    const text = await readFile(new URL(file, toolsFolder), "utf8");
+    for (const m of text.matchAll(/^(?!#|function\t)([^\t\n]+)\t[^\t]*\t([^\t]*)/gm))
+      toolRows.push(`${String(m[1])}\t${String(m[2])}`);
+  }
+  assert.deepEqual(seen.sort(), [...(await fixtures()), ...toolRows].sort());
   for (const name of module.functionNames)
     assert.ok(
       seen.some((key) => key.startsWith(`${name}\t`)),

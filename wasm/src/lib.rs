@@ -35,14 +35,14 @@ fn flag(v: bool) -> f64 {
 macro_rules! functions {
     ($( $id:literal, $name:ident, $pattern:pat, $body:expr; )*) => {
         /// Function numbers follow C computing export order, then core module order.
-        pub const FUNCTION_NAMES: [&CStr; 41] = [$(functions!(@name $name)),*];
+        pub const FUNCTION_NAMES: [&CStr; 45] = [$(functions!(@name $name)),*];
         /// Calls the core, rounding floating arguments to T and widening results to f64.
         /// # Errors
         /// Returns `BadCall` for malformed lists and `Core` for rejected geometry.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             out.clear();
             if args.len() > MAX_VALUES { return Err(Fault::BadCall("too many arguments")); }
-            if function == 24 { validate_rings(args)?; }
+            if function == 24 || function == 42 { validate_rings(args)?; }
             if function == 30 { if let Some(n) = args.first() { count(*n)?; } }
             let values: Vec<T> = args.iter().copied().map(T::from_f64).collect();
             let result: Result<Vec<f64>, Fault> = match (function, values.as_slice()) {
@@ -97,10 +97,138 @@ functions! {
     38, hip_roof_framing, [length, width, pitch, spacing], { hip_framing(*length, *width, *pitch, *spacing) };
     39, overhang_fins_shade, [projection, gap, left, right, fin_projection, width, height, vertical_angle, horizontal_angle], { let r = shade_window::overhang_fins_shade(&shade::FiniteOverhang { projection: *projection, gap: *gap, left: *left, right: *right }, *fin_projection, *width, *height, *vertical_angle, *horizontal_angle).map_err(|e| core_fault(&e, &[&["projection", "gap", "left", "right"], &[], &[], &[], &["fin_projection"], &["width"], &["height"], &["vertical_angle"], &["horizontal_angle"]]))?; Ok(vec![r.to_f64()]) };
     40, window_grid_shade, [projection, gap, left, right, fin_projection, window_width, window_height, spacing_x, spacing_y, columns, rows, vertical_angle, horizontal_angle], { grid_shade_cells(shade::FiniteOverhang { projection: *projection, gap: *gap, left: *left, right: *right }, *fin_projection, [*window_width, *window_height, *spacing_x, *spacing_y], [columns.to_f64(), rows.to_f64()], *vertical_angle, *horizontal_angle) };
+    41, polygon_clip_half_plane, [sx, sy, ex, ey, v @ ..], { clip_half_plane([*sx, *sy], [*ex, *ey], v) };
+    42, polygon_clip_convex, v, { clip_convex(v) };
+    43, polygon_offset, [distance, miter_limit, v @ ..], { offset_ring(*distance, *miter_limit, v) };
+    44, polygon_triangulate, v, { triangulate_ring(v) };
 }
 /// Core error with C attribution.
 fn core_fault(e: &ricemath_arch_geom::Error, params: &[&[&str]]) -> Fault {
     Fault::Core(capi::fault_of(e, params))
+}
+/// Tools error with C attribution; a split cut becomes invalid input.
+fn tools_fault(e: ricemath_arch_geom::PolygonToolsError, params: &[&[&str]]) -> Fault {
+    use ricemath_arch_geom::PolygonToolsError as P;
+    match e {
+        P::Geometry(e) => core_fault(&e, params),
+        P::BufferTooSmall { name, .. } => core_fault(
+            &ricemath_arch_geom::Error::InvalidInput {
+                name,
+                reason: "the buffer is too small",
+            },
+            params,
+        ),
+        _ => core_fault(
+            &ricemath_arch_geom::Error::InvalidInput {
+                name: "vertices",
+                reason: "the cut has several components",
+            },
+            params,
+        ),
+    }
+}
+/// Runs `f` with a growing capacity until the buffers are big enough; gives the written vertices.
+fn grown<T: Float>(
+    start: usize,
+    mut f: impl FnMut(usize) -> Result<Vec<[T; 2]>, ricemath_arch_geom::PolygonToolsError>,
+) -> Result<Vec<[T; 2]>, ricemath_arch_geom::PolygonToolsError> {
+    let mut cap = start.max(1);
+    loop {
+        match f(cap) {
+            Err(ricemath_arch_geom::PolygonToolsError::BufferTooSmall { needed, .. })
+                if needed > cap =>
+            {
+                cap = needed;
+            }
+            other => return other,
+        }
+    }
+}
+fn flat<T: Float>(ring: &[[T; 2]]) -> Vec<f64> {
+    ring.iter()
+        .flat_map(|p| p.iter().map(|c| c.to_f64()))
+        .collect()
+}
+/// Clips a ring to the left of a line: the line start, the line end, then the ring vertices.
+fn clip_half_plane<T: Float>(start: [T; 2], end: [T; 2], v: &[T]) -> Result<Vec<f64>, Fault> {
+    let v = vertices(v)?;
+    let params: &[&[&str]] = &[&["vertices"], &["line_start"], &["line_end"], &["output"]];
+    let ring = grown(v.len() + 1, |cap| {
+        let mut out = vec![[T::ZERO; 2]; cap];
+        let n = ricemath_arch_geom::polygon_clip_half_plane(&v, start, end, &mut out)?;
+        out.truncate(n);
+        Ok(out)
+    })
+    .map_err(|e| tools_fault(e, params))?;
+    Ok(flat(&ring))
+}
+/// Clips a ring to a convex ring; the arguments are two counted rings, the subject then the clip.
+fn clip_convex<T: Float>(v: &[T]) -> Result<Vec<f64>, Fault> {
+    let r = rings(v)?;
+    let (Some(subject), Some(clip), 2) = (r.first(), r.get(1), r.len()) else {
+        return Err(Fault::BadCall("need a subject ring and a clip ring"));
+    };
+    let params: &[&[&str]] = &[
+        &["vertices"],
+        &["clip"],
+        &["output"],
+        &["scratch_a"],
+        &["scratch_b"],
+    ];
+    let ring = grown(subject.len() + clip.len(), |cap| {
+        let mut out = vec![[T::ZERO; 2]; cap];
+        let mut a = vec![[T::ZERO; 2]; cap];
+        let mut b = vec![[T::ZERO; 2]; cap];
+        let n = ricemath_arch_geom::polygon_clip_convex(subject, clip, &mut out, &mut a, &mut b)?;
+        out.truncate(n);
+        Ok(out)
+    })
+    .map_err(|e| tools_fault(e, params))?;
+    Ok(flat(&ring))
+}
+/// Offsets a ring: the distance, the miter limit, then the ring vertices.
+fn offset_ring<T: Float>(distance: T, miter_limit: T, v: &[T]) -> Result<Vec<f64>, Fault> {
+    use ricemath_arch_geom::PolygonOffsetError as P;
+    let v = vertices(v)?;
+    let params: &[&[&str]] = &[&["vertices"], &["distance"], &["miter_limit"], &["output"]];
+    let mut cap = v.len().saturating_mul(2).max(1);
+    loop {
+        let mut out = vec![[T::ZERO; 2]; cap];
+        match ricemath_arch_geom::polygon_offset(&v, distance, miter_limit, &mut out) {
+            Ok(n) => return Ok(flat(out.get(..n).unwrap_or(&[]))),
+            Err(P::BufferTooSmall { needed }) if needed > cap => cap = needed,
+            Err(P::Geometry(e)) => return Err(core_fault(&e, params)),
+            Err(e) => {
+                let reason = if matches!(e, P::Vanished) {
+                    "the offset polygon vanished"
+                } else {
+                    "the offset polygon crosses itself or splits"
+                };
+                return Err(core_fault(
+                    &ricemath_arch_geom::Error::InvalidInput {
+                        name: "distance",
+                        reason,
+                    },
+                    params,
+                ));
+            }
+        }
+    }
+}
+/// Triangulates a ring; gives vertex index triples.
+fn triangulate_ring<T: Float>(v: &[T]) -> Result<Vec<f64>, Fault> {
+    let v = vertices(v)?;
+    let params: &[&[&str]] = &[&["vertices"], &["output"], &["scratch"]];
+    let mut out = vec![[0_usize; 3]; v.len().max(3) - 2];
+    let mut scratch = vec![0_usize; v.len().max(3)];
+    let n = ricemath_arch_geom::polygon_triangulate(&v, &mut out, &mut scratch)
+        .map_err(|e| tools_fault(e, params))?;
+    Ok(out
+        .iter()
+        .take(n)
+        .flatten()
+        .map(|&i| u32::try_from(i).map_or(f64::NAN, f64::from))
+        .collect())
 }
 /// Rafter groups as `kind, count, length` triples; kind is 0 common, 1 hip, 2 jack.
 fn hip_framing<T: Float>(length: T, width: T, pitch: T, spacing: T) -> Result<Vec<f64>, Fault> {
@@ -268,7 +396,7 @@ mod tests {
                 assert!(header.contains(&declaration), "missing {declaration}");
             }
         }
-        assert_eq!(rm_archgeom_wasm_function_count(), 41);
+        assert_eq!(rm_archgeom_wasm_function_count(), 45);
     }
     // Given invalid geometry in each module, both precisions return C codes and core fields.
     #[test]

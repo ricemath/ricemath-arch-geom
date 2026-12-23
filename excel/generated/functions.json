@@ -812,6 +812,98 @@
       }
     },
     {
+      "id": "POLYGON_CLIP_HALF_PLANE",
+      "name": "POLYGON_CLIP_HALF_PLANE",
+      "description": "Clips a polygon to the left of a directed line.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs in length units, one vertex per row; at least three.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "line",
+          "description": "One row of four lengths: line start x, y and line end x, y.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_CLIP_CONVEX",
+      "name": "POLYGON_CLIP_CONVEX",
+      "description": "Clips a polygon to a convex clip polygon.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs in length units, one vertex per row; at least three.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "clip",
+          "description": "Convex clip polygon, finite coordinate pairs, one vertex per row; at least three.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_OFFSET",
+      "name": "POLYGON_OFFSET",
+      "description": "Offsets a polygon by a distance; a positive distance grows it.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs in length units, one vertex per row; at least three.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "distance",
+          "description": "The offset length, finite, in the unit of the vertices.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "miterLimit",
+          "description": "The miter limit, a ratio without unit, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POLYGON_TRIANGULATE",
+      "name": "POLYGON_TRIANGULATE",
+      "description": "Triangulates a simple polygon.",
+      "parameters": [
+        {
+          "name": "vertices",
+          "description": "Finite coordinate pairs in length units, one vertex per row; at least three.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "FINITE_OVERHANG_SHADE",
       "name": "FINITE_OVERHANG_SHADE",
       "description": "Window area fraction shaded by a finite horizontal overhang.",

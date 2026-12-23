@@ -12,6 +12,15 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+# Keep the native fixture rows of the first LIMIT function numbers; rewrite the END count.
+trim_results() {
+  python3 -I -c 'import sys
+limit = int(sys.argv[1])
+rows = [l for l in sys.stdin.read().splitlines() if not l.startswith("END ")]
+kept = [l for l in rows if int(l.split("\t")[2]) < limit]
+sys.stdout.write("\n".join([*kept, "END %d" % len(kept)]) + "\n")' "$1"
+}
+
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
 require_target() {
@@ -415,6 +424,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_arch_geom_wasm.wasm target/was
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node wasm/tests/polygon.mjs
 node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
@@ -446,7 +456,7 @@ export RICEMATH_ARCH_GEOM_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so
 test -s "$RICEMATH_ARCH_GEOM_PYO3"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/python/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
@@ -515,7 +525,7 @@ done
 step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-arch-geom-capi
 mkdir -p target/perl
-cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/perl/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 > target/perl/fixture_results.tsv
 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 
@@ -624,7 +634,7 @@ cppcheck --platform=win64 --enable=warning,style,performance,portability --error
 echo "XLL analyzers: $((SECONDS - xll_start)) seconds"
 step "XLL: UDF harness under wine"
 xll_start=$SECONDS
-cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/xll/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 > target/xll/fixture_results.tsv
 # The XLL returns all_ok after the individual stair/ramp flags; the native
 # numbered-call interface returns only the individual flags. Retain every row
 # and append their conjunction for successful f64 check results.
@@ -688,7 +698,7 @@ step "MATLAB: Octave native fixture replay"
 matlab_start=$SECONDS
 mkdir -p target/matlab
 mkoctfile --mex -std=c99 -Wall -Wextra -Werror -Icapi/include -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_archgeom_mex
-cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 > target/matlab/fixture_results.tsv
 RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --quiet --eval "addpath('matlab/src', 'matlab/generated', 'matlab/tests', 'target/matlab'); run_tests"
 echo "MATLAB Octave step: $((SECONDS - matlab_start)) seconds"
 
