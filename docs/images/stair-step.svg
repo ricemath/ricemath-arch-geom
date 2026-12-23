@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 280" width="480" height="280" role="img" aria-labelledby="t d">
+  <title id="t">Riser and tread of a stair</title>
+  <desc id="d">Side view of three stair steps. Each step has a vertical riser and a horizontal tread. The step sum is twice the riser height plus the tread depth.</desc>
+  <rect width="480" height="280" fill="#fdfdf6"/>
+  <polyline points="40,230 40,180 140,180 140,130 240,130 240,80 340,80" fill="none" stroke="#1d3557" stroke-width="4"/>
+  <line x1="40" y1="230" x2="440" y2="230" stroke="#555" stroke-width="2"/>
+  <text x="150" y="160" font-family="sans-serif" font-size="16" fill="#111">riser (vertical)</text>
+  <text x="140" y="122" font-family="sans-serif" font-size="16" fill="#111">tread (horizontal)</text>
+  <text x="240" y="30" font-family="sans-serif" font-size="16" text-anchor="middle" fill="#111">step sum = 2 x riser + tread</text>
+  <text x="240" y="268" font-family="sans-serif" font-size="12" text-anchor="middle" fill="#333">illustration, not to scale</text>
+</svg>
