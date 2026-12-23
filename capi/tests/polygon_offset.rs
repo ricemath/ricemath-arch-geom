@@ -6,51 +6,52 @@ fn offset_buffers_and_invalid_input() {
     let vertices = [0.0, 0.0, 4.0, 0.0, 4.0, 4.0, 0.0, 4.0];
     let mut output = [99.0; 16];
     let mut count = 0;
-    // SAFETY: all arrays are live, aligned, separate and sized for the documented counts.
-    unsafe {
-        assert_eq!(
-            c::rm_archgeom_polygon_offset(
-                vertices.as_ptr(),
-                4,
-                1.0,
-                2.0,
-                output.as_mut_ptr(),
-                0,
-                &raw mut count,
-                core::ptr::null_mut()
-            ) & 255,
-            1
-        );
-        assert_eq!(count, 4);
-        assert_eq!(output, [99.0; 16]);
-        assert_eq!(
-            c::rm_archgeom_polygon_offset(
-                vertices.as_ptr(),
-                4,
-                1.0,
-                2.0,
-                output.as_mut_ptr(),
-                8,
-                &raw mut count,
-                core::ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(count, 4);
-        assert_eq!(
-            c::rm_archgeom_polygon_offset(
-                vertices.as_ptr(),
-                4,
-                1.0,
-                0.0,
-                output.as_mut_ptr(),
-                8,
-                &raw mut count,
-                core::ptr::null_mut()
-            ) & 255,
-            1
-        );
-    }
+    // SAFETY: arrays are live, aligned, separate and sized for the documented counts.
+    let code = unsafe {
+        c::rm_archgeom_polygon_offset(
+            vertices.as_ptr(),
+            4,
+            1.0,
+            2.0,
+            output.as_mut_ptr(),
+            0,
+            &raw mut count,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code & 255, 1);
+    assert_eq!(count, 4);
+    assert_eq!(output, [99.0; 16]);
+    // SAFETY: as above; eight writable coordinate pairs are available.
+    let code = unsafe {
+        c::rm_archgeom_polygon_offset(
+            vertices.as_ptr(),
+            4,
+            1.0,
+            2.0,
+            output.as_mut_ptr(),
+            8,
+            &raw mut count,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(count, 4);
+    assert_eq!(output[..8], [-1.0, -1.0, 5.0, -1.0, 5.0, 5.0, -1.0, 5.0]);
+    // SAFETY: as above; an invalid miter limit is rejected by the core.
+    let code = unsafe {
+        c::rm_archgeom_polygon_offset(
+            vertices.as_ptr(),
+            4,
+            1.0,
+            0.0,
+            output.as_mut_ptr(),
+            8,
+            &raw mut count,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(code & 255, 1);
 }
 
 macro_rules! replay_offset {

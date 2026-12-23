@@ -2017,6 +2017,53 @@ window_grid_shade total: 2.42006188944
 ```
 
 
+## Polygon tools
+
+Call `rm_archgeom_polygon_triangulate`, `rm_archgeom_polygon_clip_half_plane`,
+`rm_archgeom_polygon_clip_convex` or `rm_archgeom_polygon_offset` with double coordinates.
+Append `_f32` for float coordinates and float arithmetic. All return a status code;
+`detail` is the final, optional caller-owned error detail pointer.
+
+Coordinates are flat x,y pairs. Ring lengths and output capacities count vertices,
+not scalars. Triangulation output capacity counts index triples; scratch capacity counts
+indices. The output and every scratch buffer must be separate from each other and from inputs.
+All pointers are non-null, aligned and valid, even when their count is zero. A successful
+call writes its output count. A buffer error writes the required capacity to `count` and
+names the buffer in `detail.field`. Other failures leave `count` unchanged.
+
+- Triangulation takes `vertices, vertices_len, output, output_len, scratch, scratch_len,
+  count, detail`. Allocate n-2 triples and n scratch indices. Indices are zero-based `size_t`.
+- Half-plane clipping takes `vertices, vertices_len, line_start, line_end, output,
+  output_len, count, detail`. Each line endpoint holds two coordinates. It retains the
+  left side and includes the line. An empty intersection returns count zero.
+- Convex clipping takes `vertices, vertices_len, clip, clip_len, output, output_len,
+  scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail`. The clip ring must
+  be strictly convex; either orientation is accepted. Retry with the required capacity
+  when a scratch buffer is too small. Output is written only on success.
+- Offset takes `vertices, vertices_len, distance, miter_limit, output, output_len, count,
+  detail`. A positive distance grows the ring; a negative distance shrinks it. Allocate
+  at most twice the input vertex count for mitres and bevels. The positive miter limit
+  has no unit. Distance and coordinates use the same length unit.
+
+All rings are finite, simple, nonzero-area rings with at least three vertices, no repeated
+closing point, consecutive collinear corners, crossings or touches. Invalid geometry returns
+`InvalidInput`; arithmetic overflow returns `NotFinite`. A disconnected clip names `vertices`.
+A vanished or self-intersecting offset names `distance` and explains the failure in `detail.reason`.
+These functions store no state and do not take callbacks.
+
+```c
+const double square[] = {0, 0, 4, 0, 4, 4, 0, 4};
+double output[16];
+size_t count = 0;
+int32_t status = rm_archgeom_polygon_offset(square, 4, 1.0, 2.0,
+    output, 8, &count, NULL);
+/* status = 0; count = 4; output begins {-1,-1,5,-1,5,5,-1,5}. */
+```
+
+`capi/tests/polygon_offset.rs` checks the reference rows for both precisions and buffer errors.
+`capi/tests/polygon_tools.rs` checks clipping and triangulation reference rows in place.
+
+
 ## Technical notes
 
 This section is for maintainers.
@@ -2191,49 +2238,3 @@ error: 513 1 invalid_input 1 pitch must be finite and not negative
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Polygon tools
-
-Call `rm_archgeom_polygon_triangulate`, `rm_archgeom_polygon_clip_half_plane`,
-`rm_archgeom_polygon_clip_convex` or `rm_archgeom_polygon_offset` with double coordinates.
-Append `_f32` for float coordinates and float arithmetic. All return a status code;
-`detail` is the final, optional caller-owned error detail pointer.
-
-Coordinates are flat x,y pairs. Ring lengths and output capacities count vertices,
-not scalars. Triangulation output capacity counts index triples; scratch capacity counts
-indices. The output and every scratch buffer must be separate from each other and from inputs.
-All pointers are non-null, aligned and valid, even when their count is zero. A successful
-call writes its output count. A buffer error writes the required capacity to `count` and
-names the buffer in `detail.field`. Other failures leave `count` unchanged.
-
-- Triangulation takes `vertices, vertices_len, output, output_len, scratch, scratch_len,
-  count, detail`. Allocate n-2 triples and n scratch indices. Indices are zero-based `size_t`.
-- Half-plane clipping takes `vertices, vertices_len, line_start, line_end, output,
-  output_len, count, detail`. Each line endpoint holds two coordinates. It retains the
-  left side and includes the line. An empty intersection returns count zero.
-- Convex clipping takes `vertices, vertices_len, clip, clip_len, output, output_len,
-  scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail`. The clip ring must
-  be strictly convex; either orientation is accepted. Retry with the required capacity
-  when a scratch buffer is too small. Output is written only on success.
-- Offset takes `vertices, vertices_len, distance, miter_limit, output, output_len, count,
-  detail`. A positive distance grows the ring; a negative distance shrinks it. Allocate
-  at most twice the input vertex count for mitres and bevels. The positive miter limit
-  has no unit. Distance and coordinates use the same length unit.
-
-All rings are finite, simple, nonzero-area rings with at least three vertices, no repeated
-closing point, consecutive collinear corners, crossings or touches. Invalid geometry returns
-`InvalidInput`; arithmetic overflow returns `NotFinite`. A disconnected clip names `vertices`.
-A vanished or self-intersecting offset names `distance` and explains the failure in `detail.reason`.
-These functions store no state and do not take callbacks.
-
-```c
-const double square[] = {0, 0, 4, 0, 4, 4, 0, 4};
-double output[16];
-size_t count = 0;
-int32_t status = rm_archgeom_polygon_offset(square, 4, 1.0, 2.0,
-    output, 8, &count, NULL);
-/* status = 0; count = 4; output begins {-1,-1,5,-1,5,5,-1,5}. */
-```
-
-`capi/tests/polygon_offset.rs` checks the reference rows for both precisions and buffer errors.
-`capi/tests/polygon_tools.rs` checks clipping and triangulation reference rows in place.

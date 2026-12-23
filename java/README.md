@@ -670,29 +670,6 @@ Newest first. These are the notes that a Java user can see. The full list is in 
 Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
 The Java files are in [the java folder](https://github.com/ricemath/ricemath-arch-geom/tree/main/java).
 
-## Technical notes
-
-For maintainers.
-
-### Memory and threads
-
-Each call makes its own confined `Arena`, and the arena is closed when the call ends. No memory is kept
-after a call. The C library has no state, so the methods are safe to call from many threads.
-
-### Tests
-
-The tests in `java/src/test/java` are plain Java programs with a `main`. `tools/gate.sh` compiles and
-runs them. They replay the shared case files of the repository at the same tolerance as the other
-bindings, check that each function of the C header has a method or a reason on this page, check errors,
-and call the library from 4 threads. Run them with `--enable-native-access=ALL-UNNAMED`.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Polygon tools
 
 `ArchGeom.polygonTriangulate(vertices)` returns flat zero-based index triples.
@@ -724,3 +701,27 @@ double[] overlap = ArchGeom.polygonClipConvex(new double[] {0, 0, 4, 0, 0, 3},
 ```
 
 `PolygonToolsTest` checks these examples and all four reference files in place.
+
+
+## Technical notes
+
+For maintainers.
+
+### Memory and threads
+
+Each call makes its own confined `Arena`, and the arena is closed when the call ends. No memory is kept
+after a call. The C library has no state, so the methods are safe to call from many threads.
+
+### Tests
+
+The tests in `java/src/test/java` are plain Java programs with a `main`. `tools/gate.sh` compiles and
+runs them. They replay the shared case files of the repository at the same tolerance as the other
+bindings, check that each function of the C header has a method or a reason on this page, check errors,
+and call the library from 4 threads. Run them with `--enable-native-access=ALL-UNNAMED`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
