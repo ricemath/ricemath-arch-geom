@@ -52,7 +52,11 @@ SHAPES = {
 }
 BUFFERS = {
     "hip_roof_framing": ["length", "width", "pitch", "spacing"],
-    "window_grid_shade": "projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle".split(),
+    "window_grid_shade": [
+        "projection", "gap", "left", "right", "fin_projection", "window_width",
+        "window_height", "spacing_x", "spacing_y", "columns", "rows",
+        "vertical_angle", "horizontal_angle",
+    ],
 }
 STRUCT_INPUTS = {
     "overhang_fins_shade": (0, "rm_archgeom_finite_overhang"),
