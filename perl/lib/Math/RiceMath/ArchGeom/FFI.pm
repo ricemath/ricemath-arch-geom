@@ -169,13 +169,14 @@ sub make_tool {
             my $triangles = $vertex_count > 2 ? $vertex_count - 2 : 0;
             my $output    = tool_buffer( 'Q', 3 * $triangles, \@keep );
             my $scratch   = tool_buffer( 'Q', $vertex_count,  \@keep );
-            @extra = ( $output, $triangles, $scratch, $vertex_count );
+            @extra      = ( $output, $triangles, $scratch, $vertex_count );
             $slot       = $#keep - 1;
             $format_out = 'Q';
         }
         else {
-            my $capacity = $kind eq 'offset' ? 2 * $vertex_count : $vertex_count + ( $clip_count // 0 ) + 2;
-            my $output   = tool_buffer( $format, 2 * $capacity, \@keep );
+            my $capacity
+                = $kind eq 'offset' ? 2 * $vertex_count : $vertex_count + ( $clip_count // 0 ) + 2;
+            my $output = tool_buffer( $format, 2 * $capacity, \@keep );
             $slot = $#keep;
             push @extra, $output, $capacity;
             if ( $kind eq 'clip_convex' ) {
@@ -186,7 +187,7 @@ sub make_tool {
         }
         my $status = $function->call( @args, @extra, \$count, $detail );
         check_status( $status, $detail );
-        my $width = $kind eq 'triangulate' ? 3 : 2;
+        my $width  = $kind eq 'triangulate' ? 3 : 2;
         my @values = unpack $format_out . '*', $keep[$slot];
         my @rows;
         push @rows, [ @values[ $_ * $width .. $_ * $width + $width - 1 ] ] for 0 .. $count - 1;
