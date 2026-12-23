@@ -43,19 +43,28 @@ fn reference_table_agrees_at_1e_9() {
                 (p.output.value, p.output.std_dev, p.gradient.to_vec())
             }
             "prismoidal_volume" => {
-                let p = prismoidal_volume_propagate([x[0], x[1], x[2], x[3]], [u[0], u[1], u[2], u[3]], None).unwrap();
+                let p = prismoidal_volume_propagate(
+                    [x[0], x[1], x[2], x[3]],
+                    [u[0], u[1], u[2], u[3]],
+                    None,
+                )
+                .unwrap();
                 (p.output.value, p.output.std_dev, p.gradient.to_vec())
             }
             "average_end_area_volume" => {
-                let p = average_end_area_volume_propagate([x[0], x[1], x[2]], [u[0], u[1], u[2]], None).unwrap();
+                let p =
+                    average_end_area_volume_propagate([x[0], x[1], x[2]], [u[0], u[1], u[2]], None)
+                        .unwrap();
                 (p.output.value, p.output.std_dev, p.gradient.to_vec())
             }
             "frustum_volume" => {
-                let p = frustum_volume_propagate([x[0], x[1], x[2]], [u[0], u[1], u[2]], None).unwrap();
+                let p =
+                    frustum_volume_propagate([x[0], x[1], x[2]], [u[0], u[1], u[2]], None).unwrap();
                 (p.output.value, p.output.std_dev, p.gradient.to_vec())
             }
             "cone_frustum_volume" => {
-                let p = cone_frustum_volume_propagate([x[0], x[1], x[2]], [u[0], u[1], u[2]], None).unwrap();
+                let p = cone_frustum_volume_propagate([x[0], x[1], x[2]], [u[0], u[1], u[2]], None)
+                    .unwrap();
                 (p.output.value, p.output.std_dev, p.gradient.to_vec())
             }
             "spherical_cap_volume" => {

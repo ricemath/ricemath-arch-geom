@@ -392,7 +392,10 @@ pub fn finite_overhang_shade<T: Float>(
 pub use crate::uncertain::ShadowAnglesU;
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::{Float, ShadowAnglesU, overhang_shade, shadow_angles};
+    use super::{
+        Float, ShadowAnglesU, fin_shade, overhang_projection, overhang_shade, shadow_angles,
+    };
+    use crate::uncertain::Plan;
     use crate::uncertain::dual::D;
     use crate::uncertain::{
         Context, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, field,
@@ -612,6 +615,224 @@ mod uncertain_forms {
                 vertical_angle.std_dev(),
             ],
             None,
+        )?
+        .output)
+    }
+    fn overhang_projection_run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        let [gap, height, vertical_angle, fraction] = values;
+        let nominal = overhang_projection(gap, height, vertical_angle, fraction)?;
+        let [g, h, va, f] = D::inputs(values.map(Float::to_f64));
+        let out = g.plus(f.times(h)).times(va.cos().over(va.sin()));
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["gap", "height", "vertical_angle", "fraction"],
+            bounds: [
+                (0.0, f64::INFINITY),
+                (0.0, f64::INFINITY),
+                (0.0, core::f64::consts::FRAC_PI_2),
+                (0.0, 1.0),
+            ],
+            gradient: out.gradient,
+            extra_warning: None,
+            reasons: ["input has no finite single slope here"; 4],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`overhang_projection`].
+    /// # Usage
+    /// Lengths share one unit; the angle is in radians. Within two standard deviations of a limit
+    /// of an input the result carries the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error or invalid standard deviations or correlations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::shade::overhang_projection_propagate;
+    /// assert!(overhang_projection_propagate([0.1_f64, 1.0, 0.8, 0.5], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`overhang_projection`], [`overhang_projection_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn overhang_projection_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        overhang_projection_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`overhang_projection`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{shade::overhang_projection_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(overhang_projection_u(m(0.1), m(1.0), m(0.8), m(0.5)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`overhang_projection`], [`overhang_projection_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn overhang_projection_u<T: Float>(
+        gap: Measured<T>,
+        height: Measured<T>,
+        vertical_angle: Measured<T>,
+        fraction: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(overhang_projection_run(
+            [
+                gap.value(),
+                height.value(),
+                vertical_angle.value(),
+                fraction.value(),
+            ],
+            [
+                gap.std_dev(),
+                height.std_dev(),
+                vertical_angle.std_dev(),
+                fraction.std_dev(),
+            ],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    fn fin_shade_run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        let [projection, gap, width, horizontal_angle] = values;
+        let nominal = fin_shade(projection, gap, width, horizontal_angle)?;
+        let names = ["projection", "gap", "width", "horizontal_angle"];
+        let bounds = [
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (-core::f64::consts::FRAC_PI_2, core::f64::consts::FRAC_PI_2),
+        ];
+        let context = Context::new(values, std_dev, correlation, names, bounds)?;
+        let raw = values.map(Float::to_f64);
+        let [p, g, w, h] = D::inputs(raw);
+        let sign = if raw[3] < 0.0 { -1.0 } else { 1.0 };
+        let abs_tan = h.sin().over(h.cos()).times(D::c(sign));
+        let v = p.times(abs_tan).minus(g).over(w);
+        let spread = 2.0 * context.sigma(v.gradient);
+        let (low, high) = (v.value - spread, v.value + spread);
+        let near_edge =
+            spread > 0.0 && ((low <= 0.0 && high >= 0.0) || (low <= 1.0 && high >= 1.0));
+        let mut gradient = if (0.0..=1.0).contains(&v.value) || near_edge {
+            v.gradient
+        } else {
+            [0.0; 4]
+        };
+        // |tan| has a corner at 0: where the output is not flat there, the slope depends on the direction.
+        let sigma_h = context.std[3];
+        let reach = raw[0] * libm::tan(raw[3].abs() + 2.0 * sigma_h);
+        let kink = (raw[3] == 0.0 && raw[1] == 0.0)
+            || (sigma_h > 0.0 && raw[3].abs() <= 2.0 * sigma_h && raw[1] < reach);
+        if kink {
+            gradient[3] = f64::NAN;
+        }
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names,
+            bounds,
+            gradient,
+            extra_warning: near_edge.then_some("projection"),
+            reasons: [
+                "input has no finite single slope here",
+                "input has no finite single slope here",
+                "input has no finite single slope here",
+                "horizontal_angle has no single slope near 0",
+            ],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`fin_shade`].
+    /// # Usage
+    /// Lengths share one unit; the angle is in radians. The fraction clamps at 0 and 1; near a
+    /// clamp the result carries the `near_limit` warning. Where the horizontal angle is near 0 and
+    /// the output is not flat there, the slope depends on the direction and the output is unavailable.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::shade::fin_shade_propagate;
+    /// assert!(fin_shade_propagate([0.5_f64, 0.1, 1.0, 0.8], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`fin_shade`], [`fin_shade_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn fin_shade_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        fin_shade_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`fin_shade`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; see [`fin_shade_propagate`] for the clamps.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{shade::fin_shade_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(fin_shade_u(m(0.5), m(0.1), m(1.0), m(0.8)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`fin_shade`], [`fin_shade_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn fin_shade_u<T: Float>(
+        projection: Measured<T>,
+        gap: Measured<T>,
+        width: Measured<T>,
+        horizontal_angle: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(fin_shade_run(
+            [
+                projection.value(),
+                gap.value(),
+                width.value(),
+                horizontal_angle.value(),
+            ],
+            [
+                projection.std_dev(),
+                gap.std_dev(),
+                width.std_dev(),
+                horizontal_angle.std_dev(),
+            ],
+            None,
+            false,
         )?
         .output)
     }
