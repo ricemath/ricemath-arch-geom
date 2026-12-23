@@ -144,8 +144,12 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name == "stair_check":
         return [*values[:2], ag.StairLimits(*values[2:])]
     if name == "grid_volume":
-        return [values[4:], values[0], *values[1:4]]
-    return [pairs(values[:6]), values[6:]] if name == "truncated_prism_volume" else [*values]
+        values_out: list[object] = [values[4:], values[0], *values[1:4]]
+    elif name == "truncated_prism_volume":
+        values_out = [pairs(values[:6]), values[6:]]
+    else:
+        values_out = [*values]
+    return values_out
 
 
 def c_status(name: str, status: int) -> int:
