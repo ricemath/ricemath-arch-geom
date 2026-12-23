@@ -1,4 +1,4 @@
-//! Uncertain forms of resultant_slope, ramp_layout, shadow_angles and overhang_shade.
+//! Uncertain forms of `resultant_slope`, `ramp_layout`, `shadow_angles` and `overhang_shade`.
 
 use ricemath_arch_geom::ramp::{ramp_layout_u, resultant_slope, resultant_slope_u};
 use ricemath_arch_geom::shade::{overhang_shade_u, shadow_angles_u};
@@ -67,7 +67,7 @@ fn shadow_angles_wrap_is_a_jump_for_horizontal_only() -> R {
     );
     assert_eq!(ok(r.vertical)?.value.to_bits(), plain.vertical.to_bits());
     // Given azimuth - wall_azimuth within 2 std_dev of pi, only horizontal is unavailable.
-    let j = shadow_angles_u(m(0.5, 0.01)?, m(3.14, 0.01)?, m(0.0, 0.0)?)?;
+    let j = shadow_angles_u(m(0.5, 0.01)?, m(3.13, 0.01)?, m(0.0, 0.0)?)?;
     assert!(j.horizontal.is_err());
     assert!(j.vertical.is_ok());
     Ok(())
