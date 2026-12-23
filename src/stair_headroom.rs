@@ -679,7 +679,7 @@ mod landings_forms {
     const POS: (f64, f64) = (0.0, f64::INFINITY);
     const JUMP: &str = "a riser or flight count changes within two standard deviations";
 
-    /// The three lengths for `n` risers and `g` flights.
+    // The three lengths for `n` risers and `g` flights.
     fn lengths(raw: [f64; 5], n: f64, g: f64) -> [D<5>; 3] {
         let [rise, _riser_max, _flight_max, tread, landing] = D::inputs(raw);
         let riser = rise.over(D::c(n));
@@ -688,7 +688,7 @@ mod landings_forms {
         [riser, height, run]
     }
 
-    /// The counts of the plain call at a point, or `None` when they are not valid there.
+    // The counts of the plain call at a point, or `None` when they are not valid there.
     fn counts(raw: [f64; 5]) -> Option<(f64, f64)> {
         if !(raw[0] > 0.0 && raw[1] > 0.0 && raw[2] > 0.0) {
             return None;
@@ -698,7 +698,7 @@ mod landings_forms {
         (g <= n && n.is_finite() && g.is_finite()).then_some((n, g))
     }
 
-    /// The other count pairs that a point within two standard deviations gives.
+    // The other count pairs that a point within two standard deviations gives.
     fn other_counts(raw: [f64; 5], sd: [f64; 5], pair: (f64, f64)) -> Vec<(f64, f64)> {
         let moving: Vec<usize> = (0..5)
             .filter(|&i| sd.get(i).copied().unwrap_or(0.0) > 0.0)
@@ -722,8 +722,8 @@ mod landings_forms {
         sides
     }
 
-    /// Gradient of one length after the seam rule: the side with the largest standard deviation,
-    /// scaled by `(u + s) / u` at a corner, or `None` at a jump.
+    // Gradient of one length after the seam rule: the side with the largest standard deviation,
+    // scaled by `(u + s) / u` at a corner, or `None` at a jump.
     fn seam_gradient(
         context: &Context<5>,
         raw: [f64; 5],
