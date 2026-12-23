@@ -51,9 +51,9 @@ use crate::float::Float;
 ///
 /// # How it fits
 ///
-/// Use [`average_end_area_volume`](crate::average_end_area_volume) when you have no middle
-/// area. [`frustum_volume`](crate::frustum_volume) and
-/// [`cone_frustum_volume`](crate::cone_frustum_volume) cover solids with similar parallel ends.
+/// Use [`average_end_area_volume`] when you have no middle
+/// area. [`frustum_volume`] and
+/// [`cone_frustum_volume`] cover solids with similar parallel ends.
 /// For the method, see [prismoid](https://en.wikipedia.org/wiki/Prismoid).
 ///
 /// # See also
@@ -101,8 +101,8 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 ///
 /// # How it fits
 ///
-/// [`prismoidal_volume`](crate::prismoidal_volume) is more accurate when you also know the
-/// middle area. [`frustum_volume`](crate::frustum_volume) is exact for similar ends. For the
+/// [`prismoidal_volume`] is more accurate when you also know the
+/// middle area. [`frustum_volume`] is exact for similar ends. For the
 /// method, see [arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
 ///
 /// # See also
@@ -150,9 +150,9 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 ///
 /// # How it fits
 ///
-/// For round ends use [`cone_frustum_volume`](crate::cone_frustum_volume), which takes radii.
-/// Use [`prismoidal_volume`](crate::prismoidal_volume) when the ends differ in shape.
-/// [`average_end_area_volume`](crate::average_end_area_volume) gives a quick estimate. For the
+/// For round ends use [`cone_frustum_volume`], which takes radii.
+/// Use [`prismoidal_volume`] when the ends differ in shape.
+/// [`average_end_area_volume`] gives a quick estimate. For the
 /// method, see [frustum](https://en.wikipedia.org/wiki/Frustum).
 ///
 /// # See also
@@ -199,8 +199,8 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// For ends that are not circles use [`frustum_volume`](crate::frustum_volume), which takes
-/// areas. [`prismoidal_volume`](crate::prismoidal_volume) also uses a middle area. For the
+/// For ends that are not circles use [`frustum_volume`], which takes
+/// areas. [`prismoidal_volume`] also uses a middle area. For the
 /// method, see [cone](https://en.wikipedia.org/wiki/Cone).
 ///
 /// # See also
@@ -304,7 +304,7 @@ pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> 
 /// # How it fits
 ///
 /// Use [`polygon_volume_under_plane`](crate::polygon_volume_under_plane) when the ground is one
-/// tilted plane. Use [`truncated_prism_volume`](crate::truncated_prism_volume) for a triangle
+/// tilted plane. Use [`truncated_prism_volume`] for a triangle
 /// with heights at its corners. For the method, see [trapezoidal
 /// rule](https://en.wikipedia.org/wiki/Trapezoidal_rule).
 ///
@@ -387,7 +387,7 @@ pub fn grid_volume<T: Float>(
 /// # How it fits
 ///
 /// Split a ground surface into triangles and add up their volumes. For a grid of heights use
-/// [`grid_volume`](crate::grid_volume). For a polygon over a tilted plane use
+/// [`grid_volume`]. For a polygon over a tilted plane use
 /// [`polygon_volume_under_plane`](crate::polygon_volume_under_plane). For the method, see
 /// [arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
 ///

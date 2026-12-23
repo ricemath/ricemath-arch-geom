@@ -98,7 +98,7 @@ pub struct HipValley<T> {
 /// # How it fits
 ///
 /// For a corner that is not a right angle use
-/// [`hip_valley_at_corner`](crate::hip_valley_at_corner). [`rafter_cuts`](crate::rafter_cuts)
+/// [`hip_valley_at_corner`]. [`rafter_cuts`](crate::rafter_cuts())
 /// gives the saw angles for the same hip or valley.
 /// [`hip_roof_framing`](crate::hip_roof_framing) lists all the rafters of a hip roof. For the
 /// method, see [hip](https://en.wikipedia.org/wiki/Hip_roof).
@@ -160,7 +160,7 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 ///
 /// # How it fits
 ///
-/// [`hip_valley`](crate::hip_valley) is the right-angle case. The result has the same fields.
+/// [`hip_valley`] is the right-angle case. The result has the same fields.
 /// For the method, see [sine and the cosine](https://en.wikipedia.org/wiki/Sine_and_cosine).
 ///
 /// # See also
@@ -230,7 +230,7 @@ pub fn hip_valley_at_corner<T: Float>(
 /// # How it fits
 ///
 /// [`slope_factor`](crate::slope_factor) gives the multiplier alone.
-/// [`gable_end_area`](crate::gable_end_area) gives the wall area under the same roof. For the
+/// [`gable_end_area`] gives the wall area under the same roof. For the
 /// method, see [Pythagorean theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).
 ///
 /// # See also
@@ -274,7 +274,7 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 ///
 /// # How it fits
 ///
-/// Use [`roof_surface_area`](crate::roof_surface_area) for the roof planes above it.
+/// Use [`roof_surface_area`] for the roof planes above it.
 /// [`pitch_angle`](crate::pitch_angle) and [`pitch_from_angle`](crate::pitch_from_angle)
 /// convert between a pitch and an angle. For the method, see
 /// [gable](https://en.wikipedia.org/wiki/Gable).

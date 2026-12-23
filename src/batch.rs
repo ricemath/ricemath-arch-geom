@@ -34,7 +34,7 @@ impl core::error::Error for BatchError {}
 ///     assert!(!ricemath_arch_geom::batch_kernel().is_empty());
 /// # How it fits
 ///
-/// It reports on the kernel of [`frustum_volume_batch`](crate::frustum_volume_batch) and the
+/// It reports on the kernel of [`frustum_volume_batch`] and the
 /// other batch functions. It takes no input and does no geometry. For the method, see [parallel
 /// computing](https://en.wikipedia.org/wiki/Parallel_computing).
 ///
@@ -57,7 +57,7 @@ pub fn batch_kernel() -> &'static str {
 /// # How it fits
 ///
 /// Use [`prismoidal_volume`](crate::prismoidal_volume) for one set of values.
-/// [`batch_kernel`](crate::batch_kernel) names the kernel that runs. For the method, see
+/// [`batch_kernel`] names the kernel that runs. For the method, see
 /// [bits](https://en.wikipedia.org/wiki/Bit).
 ///
 /// # See also
@@ -81,7 +81,7 @@ pub fn prismoidal_volume_batch<T: Float>(
 /// # How it fits
 ///
 /// Use [`average_end_area_volume`](crate::average_end_area_volume) for one set of values.
-/// [`batch_kernel`](crate::batch_kernel) names the kernel that runs. For the method, see
+/// [`batch_kernel`] names the kernel that runs. For the method, see
 /// [bits](https://en.wikipedia.org/wiki/Bit).
 ///
 /// # See also
@@ -104,7 +104,7 @@ pub fn average_end_area_volume_batch<T: Float>(
 /// # How it fits
 ///
 /// Use [`frustum_volume`](crate::frustum_volume) for one set of values.
-/// [`batch_kernel`](crate::batch_kernel) names the kernel that runs. For the method, see
+/// [`batch_kernel`] names the kernel that runs. For the method, see
 /// [bits](https://en.wikipedia.org/wiki/Bit).
 ///
 /// # See also
@@ -127,7 +127,7 @@ pub fn frustum_volume_batch<T: Float>(
 /// # How it fits
 ///
 /// Use [`cone_frustum_volume`](crate::cone_frustum_volume) for one set of values.
-/// [`batch_kernel`](crate::batch_kernel) names the kernel that runs. For the method, see
+/// [`batch_kernel`] names the kernel that runs. For the method, see
 /// [bits](https://en.wikipedia.org/wiki/Bit).
 ///
 /// # See also
@@ -150,7 +150,7 @@ pub fn cone_frustum_volume_batch<T: Float>(
 /// # How it fits
 ///
 /// Use [`spherical_cap_volume`](crate::spherical_cap_volume) for one set of values.
-/// [`batch_kernel`](crate::batch_kernel) names the kernel that runs. For the method, see
+/// [`batch_kernel`] names the kernel that runs. For the method, see
 /// [bits](https://en.wikipedia.org/wiki/Bit).
 ///
 /// # See also

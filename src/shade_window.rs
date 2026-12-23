@@ -132,8 +132,8 @@ fn check_common<T: Float>(
 ///
 /// # How it fits
 ///
-/// It extends [`finite_overhang_shade`](crate::finite_overhang_shade).
-/// [`window_grid_shade`](crate::window_grid_shade) repeats it for a grid of windows. For the
+/// It extends [`finite_overhang_shade`](crate::shade::finite_overhang_shade).
+/// [`window_grid_shade`] repeats it for a grid of windows. For the
 /// method, see [union](https://en.wikipedia.org/wiki/Union_(set_theory).
 ///
 /// # See also
@@ -236,8 +236,8 @@ pub struct WindowGrid<T> {
 ///
 /// # How it fits
 ///
-/// It uses the same single-window model as [`overhang_fins_shade`](crate::overhang_fins_shade).
-/// Use [`overhang_fins_shade`](crate::overhang_fins_shade) when you have only one window. For
+/// It uses the same single-window model as [`overhang_fins_shade`].
+/// Use [`overhang_fins_shade`] when you have only one window. For
 /// the method, see [sum](https://en.wikipedia.org/wiki/Summation).
 ///
 /// # See also

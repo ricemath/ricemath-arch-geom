@@ -63,8 +63,8 @@ pub struct WinderTread<T> {
 /// # How it fits
 ///
 /// Compare the three widths with limits that you choose.
-/// [`winder_clear_height`](crate::winder_clear_height) gives the clear height above a winder
-/// flight. [`spiral_stair_layout`](crate::spiral_stair_layout) covers a stair that turns all
+/// [`winder_clear_height`](crate::stair_headroom::winder_clear_height) gives the clear height above a winder
+/// flight. [`spiral_stair_layout`](crate::stair::spiral_stair_layout) covers a stair that turns all
 /// the way. For the method, see [right triangle](https://en.wikipedia.org/wiki/Right_triangle).
 ///
 /// # See also

@@ -28,7 +28,7 @@ use crate::{Float, PolygonToolsError};
 /// other errors may leave partial output. Only the returned prefix is a result.
 /// # How it fits
 ///
-/// Call [`polygon_clip_convex`](crate::polygon_clip_convex) instead to clip against a convex ring. Call [`polygon_triangulate`](crate::polygon_triangulate()) after it to split the result into triangles.
+/// Call [`polygon_clip_convex`] instead to clip against a convex ring. Call [`polygon_triangulate`](crate::polygon_triangulate()) after it to split the result into triangles.
 ///
 /// # See also
 /// [`polygon_clip_convex`], [`crate::polygon_triangulate()`].
@@ -124,7 +124,7 @@ fn cut<T: Float>(
 /// A disconnected intermediate cut is rejected, even if later cuts would discard a component.
 /// # How it fits
 ///
-/// Call [`polygon_clip_half_plane`](crate::polygon_clip_half_plane) instead to clip against one line. Call [`polygon_props`](crate::polygon_props) after it to find the area of the result.
+/// Call [`polygon_clip_half_plane`] instead to clip against one line. Call [`polygon_props`](crate::polygon_props) after it to find the area of the result.
 ///
 /// # See also
 /// [`polygon_clip_half_plane`], [`crate::polygon_props`].

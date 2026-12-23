@@ -85,9 +85,9 @@ pub struct LandingLayout<T> {
 ///
 /// # How it fits
 ///
-/// Use [`headroom_opening_start`](crate::headroom_opening_start) to find where an opening may
+/// Use [`headroom_opening_start`] to find where an opening may
 /// start for a clear height that you need. For a turning flight use
-/// [`winder_clear_height`](crate::winder_clear_height). Take the total rise and run from
+/// [`winder_clear_height`]. Take the total rise and run from
 /// [`stair_layout`](crate::stair_layout). For the method, see [straight
 /// line](https://en.wikipedia.org/wiki/Linear_function).
 ///
@@ -143,8 +143,8 @@ pub fn flight_clear_height<T: Float>(
 ///
 /// # How it fits
 ///
-/// [`flight_clear_height`](crate::flight_clear_height) does the same for a straight flight.
-/// [`winder_tread`](crate::winder_tread) gives the tread widths of a winder turn. For the
+/// [`flight_clear_height`] does the same for a straight flight.
+/// [`winder_tread`](crate::stair_winder::winder_tread) gives the tread widths of a winder turn. For the
 /// method, see [proportional](https://en.wikipedia.org/wiki/Proportionality_(mathematics).
 ///
 /// # See also
@@ -194,7 +194,7 @@ pub fn winder_clear_height<T: Float>(
 ///
 /// # How it fits
 ///
-/// It is the reverse of [`flight_clear_height`](crate::flight_clear_height). That function
+/// It is the reverse of [`flight_clear_height`]. That function
 /// gives the clear height at a known distance. This one gives the distance for a known clear
 /// height. For the method, see [linear
 /// equation](https://en.wikipedia.org/wiki/Linear_equation).
@@ -250,7 +250,7 @@ pub fn headroom_opening_start<T: Float>(
 /// # How it fits
 ///
 /// [`stair_layout`](crate::stair_layout) gives one flight with no landing. Use
-/// [`flight_clear_height`](crate::flight_clear_height) on each flight when you check headroom.
+/// [`flight_clear_height`] on each flight when you check headroom.
 /// For the method, see [rounds up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
 ///
 /// # See also

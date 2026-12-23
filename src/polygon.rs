@@ -148,9 +148,9 @@ fn shoelace<T: Float>(vertices: &[[T; 2]], name: &'static str) -> Result<Sums<T>
 ///
 /// # How it fits
 ///
-/// Use [`polygon_with_holes_props`](crate::polygon_with_holes_props) when the shape has
-/// openings. [`polygon_volume_under_plane`](crate::polygon_volume_under_plane) uses the same
-/// area and centroid to find a volume. [`polygon_triangulate`](crate::polygon_triangulate)
+/// Use [`polygon_with_holes_props`] when the shape has
+/// openings. [`polygon_volume_under_plane`] uses the same
+/// area and centroid to find a volume. [`polygon_triangulate`](crate::polygon_triangulate())
 /// splits the same shape into triangles. For the method, see [shoelace
 /// formula](https://en.wikipedia.org/wiki/Shoelace_formula).
 ///
@@ -219,9 +219,9 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 ///
 /// # How it fits
 ///
-/// For heights that you measured on a grid use [`grid_volume`](crate::grid_volume). For a
+/// For heights that you measured on a grid use [`grid_volume`](crate::volume::grid_volume). For a
 /// triangle with a height at each corner use
-/// [`truncated_prism_volume`](crate::truncated_prism_volume). For the method, see
+/// [`truncated_prism_volume`](crate::volume::truncated_prism_volume). For the method, see
 /// [shoelace](https://en.wikipedia.org/wiki/Shoelace_formula).
 ///
 /// # See also
@@ -274,8 +274,8 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// ```
 /// # How it fits
 ///
-/// It extends [`polygon_props`](crate::polygon_props) to shapes with openings. Use
-/// [`polygon_props`](crate::polygon_props) when there are no holes. For the method, see
+/// It extends [`polygon_props`] to shapes with openings. Use
+/// [`polygon_props`] when there are no holes. For the method, see
 /// [centroid](https://en.wikipedia.org/wiki/Centroid).
 ///
 /// # See also

@@ -94,7 +94,7 @@ pub struct CurvedRampSlopes<T> {
 ///
 /// # How it fits
 ///
-/// Compare each slope with your limit. [`resultant_slope`](crate::resultant_slope) joins a
+/// Compare each slope with your limit. [`resultant_slope`] joins a
 /// slope along a path with a slope across it. For the method, see [arc
 /// length](https://en.wikipedia.org/wiki/Arc_length).
 ///
@@ -146,8 +146,8 @@ pub fn curved_ramp_slopes<T: Float>(
 ///
 /// # How it fits
 ///
-/// Use it with the slopes from [`curved_ramp_slopes`](crate::curved_ramp_slopes) or from a
-/// plan, and compare the answer with your own limit. [`ramp_check`](crate::ramp_check) compares
+/// Use it with the slopes from [`curved_ramp_slopes`] or from a
+/// plan, and compare the answer with your own limit. [`ramp_check`] compares
 /// a rise and a run with limits. For the method, see [Pythagorean
 /// theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).
 ///
@@ -180,7 +180,7 @@ impl RampCheck {
     ///
     /// # How it fits
     ///
-    /// Call it on the result of [`ramp_check`](crate::ramp_check). Read the two flags yourself
+    /// Call it on the result of [`ramp_check`]. Read the two flags yourself
     /// when you need to know which limit failed. For the method, see [logical
     /// AND](https://en.wikipedia.org/wiki/Logical_conjunction).
     ///
@@ -235,9 +235,9 @@ impl RampCheck {
 ///
 /// # How it fits
 ///
-/// Check a run that you already have with [`ramp_check`](crate::ramp_check). Use
-/// [`curved_ramp_slopes`](crate::curved_ramp_slopes) for a ramp that turns, and
-/// [`resultant_slope`](crate::resultant_slope) to combine a running slope with a cross slope.
+/// Check a run that you already have with [`ramp_check`]. Use
+/// [`curved_ramp_slopes`] for a ramp that turns, and
+/// [`resultant_slope`] to combine a running slope with a cross slope.
 /// For the method, see [rounds up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
 ///
 /// # See also
@@ -307,7 +307,7 @@ pub fn ramp_layout<T: Float>(
 /// # How it fits
 ///
 /// Join the two flags with [`RampCheck::all_ok`](crate::RampCheck::all_ok).
-/// [`ramp_layout`](crate::ramp_layout) plans the runs of a whole ramp. For the method, see
+/// [`ramp_layout`] plans the runs of a whole ramp. For the method, see
 /// [comparisons](https://en.wikipedia.org/wiki/Inequality_(mathematics).
 ///
 /// # See also

@@ -107,7 +107,7 @@ fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegmen
 ///
 /// # How it fits
 ///
-/// [`arc_from_radius_angle`](crate::arc_from_radius_angle) starts from the radius and the angle
+/// [`arc_from_radius_angle`] starts from the radius and the angle
 /// instead. Both return the same `ArcSegment`. For the method, see [Pythagorean
 /// theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).
 ///
@@ -156,7 +156,7 @@ pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>,
 ///
 /// # How it fits
 ///
-/// [`arc_from_chord_rise`](crate::arc_from_chord_rise) starts from a measured width and rise
+/// [`arc_from_chord_rise`] starts from a measured width and rise
 /// instead. Both return the same `ArcSegment`. For the method, see [Taylor
 /// series](https://en.wikipedia.org/wiki/Taylor_series).
 ///

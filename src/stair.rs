@@ -92,7 +92,7 @@ impl StairCheck {
     ///
     /// # How it fits
     ///
-    /// Call it on the result of [`stair_check`](crate::stair_check). Read the three flags
+    /// Call it on the result of [`stair_check`]. Read the three flags
     /// yourself when you need to know which check failed. For the method, see [logical
     /// AND](https://en.wikipedia.org/wiki/Logical_conjunction).
     ///
@@ -138,9 +138,9 @@ impl StairCheck {
 ///
 /// # How it fits
 ///
-/// Check the riser and tread with [`stair_check`](crate::stair_check). For a tall stair with
-/// landings use [`stair_landings`](crate::stair_landings). For a stair that turns use
-/// [`spiral_stair_layout`](crate::spiral_stair_layout). For the method, see [rounds
+/// Check the riser and tread with [`stair_check`]. For a tall stair with
+/// landings use [`stair_landings`](crate::stair_headroom::stair_landings). For a stair that turns use
+/// [`spiral_stair_layout`]. For the method, see [rounds
 /// up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
 ///
 /// # See also
@@ -210,7 +210,7 @@ pub fn stair_layout<T: Float>(
 ///
 /// # How it fits
 ///
-/// Take the riser and the tread from [`stair_layout`](crate::stair_layout). Use
+/// Take the riser and the tread from [`stair_layout`]. Use
 /// [`StairCheck::all_ok`](crate::StairCheck::all_ok) to join the three flags into one answer.
 /// For the method, see [comparison](https://en.wikipedia.org/wiki/Inequality_(mathematics).
 ///
@@ -313,8 +313,8 @@ pub struct SpiralStairLayout<T> {
 ///
 /// # How it fits
 ///
-/// [`stair_layout`](crate::stair_layout) is the straight-flight version.
-/// [`winder_tread`](crate::winder_tread) gives the width of a wedge-shaped tread where a
+/// [`stair_layout`] is the straight-flight version.
+/// [`winder_tread`](crate::stair_winder::winder_tread) gives the width of a wedge-shaped tread where a
 /// straight stair turns a corner. For the method, see [rounds
 /// up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions).
 ///

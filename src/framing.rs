@@ -84,7 +84,7 @@ const MAX_STEPS: u32 = 1_000_000;
 /// # How it fits
 ///
 /// It uses the same slope factor as [`slope_factor`](crate::slope_factor).
-/// [`rafter_cuts`](crate::rafter_cuts) gives the saw angles for the hips and the jacks.
+/// [`rafter_cuts`](crate::rafter_cuts()) gives the saw angles for the hips and the jacks.
 /// [`hip_valley`](crate::hip_valley) describes a single hip. For the method, see [hip
 /// roof](https://en.wikipedia.org/wiki/Hip_roof).
 ///
