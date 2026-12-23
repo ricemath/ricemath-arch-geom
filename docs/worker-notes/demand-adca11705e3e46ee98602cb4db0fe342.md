@@ -15,3 +15,4 @@ SIMD tests and ARM64 NEON batch checks passed; the gate is now testing no_std an
 The gate passed Rust, SIMD, ARM64, no_std, C and Fortran, then staticcheck failed writing its cache outside the sandbox. Re-running the unchanged gate with XDG_CACHE_HOME under writable /tmp; no project configuration changes.
 The sandbox-compatible final gate run is underway with only its cache redirected. Documentation and checker remain unchanged after their passing focused checks.
 The cache-adjusted gate has repeated the page, lint and Rust checks successfully and is proceeding through the platform and binding checks.
+The writable-cache run passed Go staticcheck and golangci-lint (0 issues), race tests and benchmarks; the gate continues through cross builds and the remaining bindings.
