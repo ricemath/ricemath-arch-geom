@@ -245,12 +245,12 @@ def test_every_function_covered() -> None:
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
     )
     wasm_names = [name for _, name in numbered]
-    assert WAITING_FOR_C_BINDINGS == {
+    assert {
         "polygon_offset",
         "polygon_clip_half_plane",
         "polygon_clip_convex",
         "polygon_triangulate",
-    }, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
+    } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
     # The polygon tools reach Python with ARCHGEOM-POLYGON-TOOLS-C-BINDINGS. Any other
     # WebAssembly function missing from the C API fails here, and so does a changed list.
     assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
