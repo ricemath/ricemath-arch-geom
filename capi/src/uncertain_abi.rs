@@ -143,11 +143,11 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
     }
     guard(|| {
         // SAFETY: the caller guarantees N readable inputs.
-        let list: [RmMeasured<T>; N] = core::array::from_fn(|i| unsafe { inputs.add(i).read() });
+        let list: [RmMeasured<T>; N] = core::array::from_fn(|i| unsafe { inputs.wrapping_add(i).read() });
         let corr = (!correlation.is_null()).then(|| {
             core::array::from_fn(|i| {
                 // SAFETY: the caller guarantees N * N readable numbers, row-major.
-                core::array::from_fn(|j| unsafe { correlation.add(i * N + j).read() })
+                core::array::from_fn(|j| unsafe { correlation.wrapping_add(i * N + j).read() })
             })
         });
         let result = call(list.map(|m| m.value), list.map(|m| m.std_dev), corr)
