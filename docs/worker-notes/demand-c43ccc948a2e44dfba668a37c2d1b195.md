@@ -16,3 +16,4 @@ Continuing the complete gate with a writable cache; no additional source changes
 Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
 Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
 Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
+Continuing the complete gate with a writable cache; no additional source changes. Latest completed output is reported in the tool session.
