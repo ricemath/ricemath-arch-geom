@@ -43,6 +43,10 @@ A function returns a value and an `error`. A constructor of a result struct has 
 | `rafter_length` | `RafterLength` |
 | `polygon_props` (`PolygonProps`) | `NewPolygonProps` (`PolygonProps`) |
 | `polygon_volume_under_plane` | `PolygonVolumeUnderPlane` |
+| `polygon_offset` | `PolygonOffset` |
+| `polygon_clip_half_plane` | `PolygonClipHalfPlane` |
+| `polygon_clip_convex` | `PolygonClipConvex` |
+| `polygon_triangulate` | `PolygonTriangulate` |
 | `polygon_with_holes_props` | `PolygonWithHolesProps` |
 | `ramp_layout` (`RampLayout`) | `NewRampLayout` (`RampLayout`) |
 | `ramp_check` (`RampCheck`) | `NewRampCheck` (`RampCheck`) |
