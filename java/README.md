@@ -80,7 +80,23 @@ Its output:
 Rafter length: 5.0
 ```
 
-### `winderTread`
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `System.out.println(java.util.Arrays.toString(ArchGeom.winderTread(1.0,1.0,3.0,1.5).toArray()));` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | narrow_width, walkline_width and wide_width are L; area is L². Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(java.util.Arrays.toString(ArchGeom.flightClearHeight(3.0,4.0,2.0,5.0).toArray()));` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(ArchGeom.winderClearHeight(2.0,3.0,1.0,5.0));` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | Vertical clear height in L. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(ArchGeom.headroomOpeningStart(3.0,4.0,5.0,2.0));` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | Distance from the first riser in L; it can exceed total_run. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(java.util.Arrays.toString(ArchGeom.stairLandings(3.0,0.2,1.6,0.3,1.0).toArray()));` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(java.util.Arrays.toString(ArchGeom.rafterCuts(0.5,0.75).toArray()));` | pitch_a and pitch_b are positive rise/run ratios. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(java.util.Arrays.toString(ArchGeom.hipRoofFraming(10.0,6.0,0.75,2.0).toArray()));` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(ArchGeom.overhangFinsShade(new ArchGeom.FiniteOverhang(1.0,0.0,0.0,0.0),0.5,2.0,3.0,0.5,0.2));` | overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | Shaded fraction in [0, 1], including overlap only once. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+| `System.out.println(java.util.Arrays.toString(ArchGeom.windowGridShade(new ArchGeom.FiniteOverhang(1.0,0.0,0.0,0.0),0.5,new ArchGeom.WindowGrid(2.0,3.0,0.2,0.2,2,1),0.5,0.2).toArray()));` | overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Framing returns `FramingList` with group records; window shading returns `WindowGridShade`. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### winderTread example
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.winderTread(1.0,1.0,3.0,1.5).toArray()));
@@ -90,15 +106,7 @@ System.out.println(java.util.Arrays.toString(ArchGeom.winderTread(1.0,1.0,3.0,1.
 [1.092604979687581, 2.731512449218952, 4.370419918750324, 8.194537347656857]
 ```
 
-The widths and area of a wedge-shaped stair tread.
-
-Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: narrow_width, walkline_width and wide_width are L; area is L². Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `flightClearHeight`
+### flightClearHeight example
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.flightClearHeight(3.0,4.0,2.0,5.0).toArray()));
@@ -108,15 +116,7 @@ System.out.println(java.util.Arrays.toString(ArchGeom.flightClearHeight(3.0,4.0,
 [3.5, 2.8]
 ```
 
-Clear height above a straight flight at an opening edge.
-
-Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `winderClearHeight`
+### winderClearHeight example
 
 ```java
 System.out.println(ArchGeom.winderClearHeight(2.0,3.0,1.0,5.0));
@@ -126,15 +126,7 @@ System.out.println(ArchGeom.winderClearHeight(2.0,3.0,1.0,5.0));
 3.5
 ```
 
-Clear height above a winder flight at an opening angle.
-
-Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: Vertical clear height in L. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `headroomOpeningStart`
+### headroomOpeningStart example
 
 ```java
 System.out.println(ArchGeom.headroomOpeningStart(3.0,4.0,5.0,2.0));
@@ -144,15 +136,7 @@ System.out.println(ArchGeom.headroomOpeningStart(3.0,4.0,5.0,2.0));
 4.0
 ```
 
-The latest opening edge that gives your requested clear height.
-
-Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: Distance from the first riser in L; it can exceed total_run. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `stairLandings`
+### stairLandings example
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.stairLandings(3.0,0.2,1.6,0.3,1.0).toArray()));
@@ -162,15 +146,7 @@ System.out.println(java.util.Arrays.toString(ArchGeom.stairLandings(3.0,0.2,1.6,
 [15.0, 2.0, 1.0, 8.0, 7.0, 0.2, 1.6, 4.9]
 ```
 
-Splits equal risers into flights with landings.
-
-Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `rafterCuts`
+### rafterCuts example
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.rafterCuts(0.5,0.75).toArray()));
@@ -180,15 +156,7 @@ System.out.println(java.util.Arrays.toString(ArchGeom.rafterCuts(0.5,0.75).toArr
 [0.25068692312303453, 0.522710087975713, 1.0331130737016903, 0.6947382761967031]
 ```
 
-Backing and side-cut angles at a right-angle roof corner.
-
-Inputs: pitch_a and pitch_b are positive rise/run ratios. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: backing_a, backing_b, side_cut_a and side_cut_b are radians. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `hipRoofFraming`
+### hipRoofFraming example
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.hipRoofFraming(10.0,6.0,0.75,2.0).toArray()));
@@ -198,15 +166,7 @@ System.out.println(java.util.Arrays.toString(ArchGeom.hipRoofFraming(10.0,6.0,0.
 [0.0, 4.0, 3.75, 1.0, 4.0, 4.802343178074636, 2.0, 8.0, 2.5]
 ```
 
-Lists common, hip and jack rafters for an equal-pitch rectangular roof.
-
-Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `overhangFinsShade`
+### overhangFinsShade example
 
 ```java
 System.out.println(ArchGeom.overhangFinsShade(new ArchGeom.FiniteOverhang(1.0,0.0,0.0,0.0),0.5,2.0,3.0,0.5,0.2));
@@ -216,15 +176,7 @@ System.out.println(ArchGeom.overhangFinsShade(new ArchGeom.FiniteOverhang(1.0,0.
 0.22124281829231593
 ```
 
-The fraction of a window shaded by an overhang and side fins.
-
-Inputs: overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: Shaded fraction in [0, 1], including overlap only once. Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
-
-### `windowGridShade`
+### windowGridShade example
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.windowGridShade(new ArchGeom.FiniteOverhang(1.0,0.0,0.0,0.0),0.5,new ArchGeom.WindowGrid(2.0,3.0,0.2,0.2,2,1),0.5,0.2).toArray()));
@@ -233,14 +185,6 @@ System.out.println(java.util.Arrays.toString(ArchGeom.windowGridShade(new ArchGe
 ```text
 [1.092604979687581, 1.3274569097538955, 2.4200618894414765]
 ```
-
-The shaded area of each window in a rectangular grid.
-
-Inputs: overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. Use double literals for double precision and float literals for single precision. Import `com.ricemath.archgeom.ArchGeom`.
-
-Result: cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Framing returns `FramingList` with group records; window shading returns `WindowGridShade`.
-
-Errors: `ArchGeomException` names invalid inputs or reports overflow. Framing holds at most 1024 groups; grids must have fewer than 2**24 cells. Larger grid allocations raise `IllegalArgumentException`.
 
 ## Errors
 

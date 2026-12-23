@@ -299,7 +299,23 @@ JS
 Given the current checkout, run `nice -n 10 tools/gate.sh`; success requires exit 0
 and the final line `GATE GREEN`. Gate integration of wrapper fixture replay remains part 3.
 
-### `winderTread`
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.winderTread(1, 1, 3, 1.5)));` | `angle inner_distance stair_width walkline_distance`. angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. | narrow_width, walkline_width and wide_width are L; area is L². The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.flightClearHeight(3, 4, 2, 5)));` | `total_rise total_run opening_start opening_height`. total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.winderClearHeight(2, 3, 1, 5)));` | `turn winder_rise opening_angle opening_height`. turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. | Vertical clear height in L. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.headroomOpeningStart(3, 4, 5, 2)));` | `total_rise total_run opening_height min_clear`. total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. | Distance from the first riser in L; it can exceed total_run. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.stairLandings(3, 0.2, 1.6, 0.3, 1)));` | `total_rise max_riser max_flight_rise tread_depth landing_depth`. total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.rafterCuts(0.5, 0.75)));` | `pitch_a pitch_b`. pitch_a and pitch_b are positive rise/run ratios. | backing_a, backing_b, side_cut_a and side_cut_b are radians. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.hipRoofFraming(10, 6, 0.75, 2)));` | `length width pitch spacing`. length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.overhangFinsShade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)));` | `projection gap left right fin_projection width height vertical_angle horizontal_angle`. projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. | Shaded fraction in [0, 1], including overlap only once. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `import { readFile } from "node:fs/promises"; import { load } from "./wasm/js/arch-geom.js"; const geometry = await load(await readFile("target/wasm/arch-geom.wasm")); console.log(JSON.stringify(geometry.f64.windowGridShade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)));` | `projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle`. projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### winderTread example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -312,15 +328,7 @@ console.log(JSON.stringify(geometry.f64.winderTread(1, 1, 3, 1.5)));
 {"narrow_width":1.092604979687581,"walkline_width":2.731512449218952,"wide_width":4.370419918750324,"area":8.194537347656857}
 ```
 
-The widths and area of a wedge-shaped stair tread.
-
-Inputs in order: `angle inner_distance stair_width walkline_distance`. angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L.
-
-Result: narrow_width, walkline_width and wide_width are L; area is L². The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `flightClearHeight`
+### flightClearHeight example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -333,15 +341,7 @@ console.log(JSON.stringify(geometry.f64.flightClearHeight(3, 4, 2, 5)));
 {"vertical":3.5,"normal":2.8}
 ```
 
-Clear height above a straight flight at an opening edge.
-
-Inputs in order: `total_rise total_run opening_start opening_height`. total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L.
-
-Result: vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `winderClearHeight`
+### winderClearHeight example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -354,15 +354,7 @@ console.log(JSON.stringify(geometry.f64.winderClearHeight(2, 3, 1, 5)));
 3.5
 ```
 
-Clear height above a winder flight at an opening angle.
-
-Inputs in order: `turn winder_rise opening_angle opening_height`. turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L.
-
-Result: Vertical clear height in L. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `headroomOpeningStart`
+### headroomOpeningStart example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -375,15 +367,7 @@ console.log(JSON.stringify(geometry.f64.headroomOpeningStart(3, 4, 5, 2)));
 4
 ```
 
-The latest opening edge that gives your requested clear height.
-
-Inputs in order: `total_rise total_run opening_height min_clear`. total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height.
-
-Result: Distance from the first riser in L; it can exceed total_run. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `stairLandings`
+### stairLandings example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -396,15 +380,7 @@ console.log(JSON.stringify(geometry.f64.stairLandings(3, 0.2, 1.6, 0.3, 1)));
 {"risers":15,"flights":2,"landings":1,"risers_longest":8,"risers_shortest":7,"riser":0.2,"landing_height":1.6,"total_run":4.9}
 ```
 
-Splits equal risers into flights with landings.
-
-Inputs in order: `total_rise max_riser max_flight_rise tread_depth landing_depth`. total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser.
-
-Result: risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `rafterCuts`
+### rafterCuts example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -417,15 +393,7 @@ console.log(JSON.stringify(geometry.f64.rafterCuts(0.5, 0.75)));
 {"backing_a":0.25068692312303453,"backing_b":0.522710087975713,"side_cut_a":1.0331130737016903,"side_cut_b":0.6947382761967031}
 ```
 
-Backing and side-cut angles at a right-angle roof corner.
-
-Inputs in order: `pitch_a pitch_b`. pitch_a and pitch_b are positive rise/run ratios.
-
-Result: backing_a, backing_b, side_cut_a and side_cut_b are radians. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `hipRoofFraming`
+### hipRoofFraming example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -438,15 +406,7 @@ console.log(JSON.stringify(geometry.f64.hipRoofFraming(10, 6, 0.75, 2)));
 [{"kind":0,"count":4,"length":3.75},{"kind":1,"count":4,"length":4.802343178074636},{"kind":2,"count":8,"length":2.5}]
 ```
 
-Lists common, hip and jack rafters for an equal-pitch rectangular roof.
-
-Inputs in order: `length width pitch spacing`. length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio.
-
-Result: Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `overhangFinsShade`
+### overhangFinsShade example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -459,15 +419,7 @@ console.log(JSON.stringify(geometry.f64.overhangFinsShade(1, 0, 0, 0, 0.5, 2, 3,
 0.22124281829231593
 ```
 
-The fraction of a window shaded by an overhang and side fins.
-
-Inputs in order: `projection gap left right fin_projection width height vertical_angle horizontal_angle`. projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians.
-
-Result: Shaded fraction in [0, 1], including overlap only once. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
-
-### `windowGridShade`
+### windowGridShade example
 
 ```js
 import { readFile } from "node:fs/promises";
@@ -479,14 +431,6 @@ console.log(JSON.stringify(geometry.f64.windowGridShade(1, 0, 0, 0, 0.5, 2, 3, 0
 ```text
 {"cells":[1.092604979687581,1.3274569097538955],"total":2.4200618894414765}
 ```
-
-The shaded area of each window in a rectangular grid.
-
-Inputs in order: `projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle`. projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians.
-
-Result: cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total.
-
-Errors: `ArchGeomError` gives the invalid field or a result overflow.
 
 ## Tests and proof of equal bits
 

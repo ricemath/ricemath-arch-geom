@@ -949,16 +949,23 @@ TRUE | TRUE | FALSE
 12
 ```
 
-### `WINDER_TREAD`
+## Stair, framing and shading calls
 
-- **Call:** `=ARCHGEOM.WINDER_TREAD(angle, inner_distance, stair_width, walkline_distance)`
-- **In plain words:** The widths and area of a wedge-shaped stair tread.
-- **Inputs:** angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite.
-- **Result:** narrow_width, walkline_width and wide_width are L; area is L². Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Widths come from the half-angle tangent; area is the difference of two triangles.
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `=ARCHGEOM.WINDER_TREAD(angle, inner_distance, stair_width, walkline_distance)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. | narrow_width, walkline_width and wide_width are L; area is L². Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.FLIGHT_CLEAR_HEIGHT(total_rise, total_run, opening_start, opening_height)` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.WINDER_CLEAR_HEIGHT(turn, winder_rise, opening_angle, opening_height)` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. | Vertical clear height in L. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.HEADROOM_OPENING_START(total_rise, total_run, opening_height, min_clear)` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. | Distance from the first riser in L; it can exceed total_run. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.STAIR_LANDINGS(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.RAFTER_CUTS(pitch_a, pitch_b)` | pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.HIP_ROOF_FRAMING(length, width, pitch, spacing)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.OVERHANG_FINS_SHADE(projection, gap, left, right, fin_projection, width, height, vertical_angle, horizontal_angle)` | projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. All numbers must be finite. | Shaded fraction in [0, 1], including overlap only once. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
+| `=ARCHGEOM.WINDOW_GRID_SHADE(projection, gap, left, right, fin_projection, window_width, window_height, spacing_x, spacing_y, columns, rows, vertical_angle, horizontal_angle)` | projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. All numbers must be finite. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row. |
 
-**Example:**
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### WINDER_TREAD example
 
 ```excel
 =ARCHGEOM.WINDER_TREAD(1, 1, 3, 1.5)
@@ -968,16 +975,7 @@ TRUE | TRUE | FALSE
 [[1.092604979687581,2.731512449218952,4.370419918750324,8.194537347656857]]
 ```
 
-### `FLIGHT_CLEAR_HEIGHT`
-
-- **Call:** `=ARCHGEOM.FLIGHT_CLEAR_HEIGHT(total_rise, total_run, opening_start, opening_height)`
-- **In plain words:** Clear height above a straight flight at an opening edge.
-- **Inputs:** total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite.
-- **Result:** vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Subtracts the nosing line height, then projects normal to that line.
-
-**Example:**
+### FLIGHT_CLEAR_HEIGHT example
 
 ```excel
 =ARCHGEOM.FLIGHT_CLEAR_HEIGHT(3, 4, 2, 5)
@@ -987,16 +985,7 @@ TRUE | TRUE | FALSE
 [[3.5,2.8]]
 ```
 
-### `WINDER_CLEAR_HEIGHT`
-
-- **Call:** `=ARCHGEOM.WINDER_CLEAR_HEIGHT(turn, winder_rise, opening_angle, opening_height)`
-- **In plain words:** Clear height above a winder flight at an opening angle.
-- **Inputs:** turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite.
-- **Result:** Vertical clear height in L. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Subtracts the height gained at the opening angle.
-
-**Example:**
+### WINDER_CLEAR_HEIGHT example
 
 ```excel
 =ARCHGEOM.WINDER_CLEAR_HEIGHT(2, 3, 1, 5)
@@ -1006,16 +995,7 @@ TRUE | TRUE | FALSE
 3.5
 ```
 
-### `HEADROOM_OPENING_START`
-
-- **Call:** `=ARCHGEOM.HEADROOM_OPENING_START(total_rise, total_run, opening_height, min_clear)`
-- **In plain words:** The latest opening edge that gives your requested clear height.
-- **Inputs:** total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite.
-- **Result:** Distance from the first riser in L; it can exceed total_run. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Solves the straight nosing line height for the supplied clear height.
-
-**Example:**
+### HEADROOM_OPENING_START example
 
 ```excel
 =ARCHGEOM.HEADROOM_OPENING_START(3, 4, 5, 2)
@@ -1025,16 +1005,7 @@ TRUE | TRUE | FALSE
 4
 ```
 
-### `STAIR_LANDINGS`
-
-- **Call:** `=ARCHGEOM.STAIR_LANDINGS(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)`
-- **In plain words:** Splits equal risers into flights with landings.
-- **Inputs:** total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite.
-- **Result:** risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Divides the rise into equal risers and balances them among flights.
-
-**Example:**
+### STAIR_LANDINGS example
 
 ```excel
 =ARCHGEOM.STAIR_LANDINGS(3, 0.2, 1.6, 0.3, 1)
@@ -1044,16 +1015,7 @@ TRUE | TRUE | FALSE
 [[15,2,1,8,7,0.2,1.6,4.9]]
 ```
 
-### `RAFTER_CUTS`
-
-- **Call:** `=ARCHGEOM.RAFTER_CUTS(pitch_a, pitch_b)`
-- **In plain words:** Backing and side-cut angles at a right-angle roof corner.
-- **Inputs:** pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite.
-- **Result:** backing_a, backing_b, side_cut_a and side_cut_b are radians. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Projects the two roof planes onto sections through their shared rafter.
-
-**Example:**
+### RAFTER_CUTS example
 
 ```excel
 =ARCHGEOM.RAFTER_CUTS(0.5, 0.75)
@@ -1063,16 +1025,7 @@ TRUE | TRUE | FALSE
 [[0.25068692312303453,0.522710087975713,1.0331130737016903,0.6947382761967031]]
 ```
 
-### `HIP_ROOF_FRAMING`
-
-- **Call:** `=ARCHGEOM.HIP_ROOF_FRAMING(length, width, pitch, spacing)`
-- **In plain words:** Lists common, hip and jack rafters for an equal-pitch rectangular roof.
-- **Inputs:** length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite.
-- **Result:** Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Counts rafters at the supplied spacing and computes their sloping lengths.
-
-**Example:**
+### HIP_ROOF_FRAMING example
 
 ```excel
 =ARCHGEOM.HIP_ROOF_FRAMING(10, 6, 0.75, 2)
@@ -1082,16 +1035,7 @@ TRUE | TRUE | FALSE
 [[0,4,3.75],[1,4,4.802343178074636],[2,8,2.5]]
 ```
 
-### `OVERHANG_FINS_SHADE`
-
-- **Call:** `=ARCHGEOM.OVERHANG_FINS_SHADE(projection, gap, left, right, fin_projection, width, height, vertical_angle, horizontal_angle)`
-- **In plain words:** The fraction of a window shaded by an overhang and side fins.
-- **Inputs:** projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. All numbers must be finite.
-- **Result:** Shaded fraction in [0, 1], including overlap only once. Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Integrates the union of the overhang shadow and the fin strip.
-
-**Example:**
+### OVERHANG_FINS_SHADE example
 
 ```excel
 =ARCHGEOM.OVERHANG_FINS_SHADE(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)
@@ -1100,15 +1044,6 @@ TRUE | TRUE | FALSE
 ```text
 0.22124281829231593
 ```
-
-### `WINDOW_GRID_SHADE`
-
-- **Call:** `=ARCHGEOM.WINDOW_GRID_SHADE(projection, gap, left, right, fin_projection, window_width, window_height, spacing_x, spacing_y, columns, rows, vertical_angle, horizontal_angle)`
-- **In plain words:** The shaded area of each window in a rectangular grid.
-- **Inputs:** projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. All numbers must be finite.
-- **Result:** cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Records spill in field order. Framing spills kind, count and length per row. Grid shading spills all cells followed by total in one row.
-- **Errors:** `#NUM!` names an invalid input or reports a result overflow.
-- **Method:** Applies the shared shade geometry at each window position.
 
 **Example:**
 

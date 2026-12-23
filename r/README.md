@@ -541,7 +541,23 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-### `winder_tread`
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `print(unlist(winder_tread(1, 1, 3, 1.5)), use.names = FALSE)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | narrow_width, walkline_width and wide_width are L; area is L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(flight_clear_height(3, 4, 2, 5)), use.names = FALSE)` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(winder_clear_height(2, 3, 1, 5)), use.names = FALSE)` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Vertical clear height in L. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(headroom_opening_start(3, 4, 5, 2)), use.names = FALSE)` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Distance from the first riser in L; it can exceed total_run. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(stair_landings(3, 0.2, 1.6, 0.3, 1)), use.names = FALSE)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(rafter_cuts(0.5, 0.75)), use.names = FALSE)` | pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(hip_roof_framing(10, 6, 0.75, 2)), use.names = FALSE)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)), use.names = FALSE)` | Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Shaded fraction in [0, 1], including overlap only once. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `print(unlist(window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)), use.names = FALSE)` | Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### winder_tread example
 
 ```r
 print(unlist(winder_tread(1, 1, 3, 1.5)), use.names = FALSE)
@@ -552,15 +568,7 @@ print(unlist(winder_tread(1, 1, 3, 1.5)), use.names = FALSE)
       1.092605       2.731512       4.370420       8.194537 
 ```
 
-The widths and area of a wedge-shaped stair tread.
-
-Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: narrow_width, walkline_width and wide_width are L; area is L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `flight_clear_height`
+### flight_clear_height example
 
 ```r
 print(unlist(flight_clear_height(3, 4, 2, 5)), use.names = FALSE)
@@ -571,15 +579,7 @@ vertical   normal
      3.5      2.8 
 ```
 
-Clear height above a straight flight at an opening edge.
-
-Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `winder_clear_height`
+### winder_clear_height example
 
 ```r
 print(unlist(winder_clear_height(2, 3, 1, 5)), use.names = FALSE)
@@ -589,15 +589,7 @@ print(unlist(winder_clear_height(2, 3, 1, 5)), use.names = FALSE)
 [1] 3.5
 ```
 
-Clear height above a winder flight at an opening angle.
-
-Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: Vertical clear height in L. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `headroom_opening_start`
+### headroom_opening_start example
 
 ```r
 print(unlist(headroom_opening_start(3, 4, 5, 2)), use.names = FALSE)
@@ -607,15 +599,7 @@ print(unlist(headroom_opening_start(3, 4, 5, 2)), use.names = FALSE)
 [1] 4
 ```
 
-The latest opening edge that gives your requested clear height.
-
-Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: Distance from the first riser in L; it can exceed total_run. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `stair_landings`
+### stair_landings example
 
 ```r
 print(unlist(stair_landings(3, 0.2, 1.6, 0.3, 1)), use.names = FALSE)
@@ -628,15 +612,7 @@ print(unlist(stair_landings(3, 0.2, 1.6, 0.3, 1)), use.names = FALSE)
             0.2             1.6             4.9 
 ```
 
-Splits equal risers into flights with landings.
-
-Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `rafter_cuts`
+### rafter_cuts example
 
 ```r
 print(unlist(rafter_cuts(0.5, 0.75)), use.names = FALSE)
@@ -647,15 +623,7 @@ print(unlist(rafter_cuts(0.5, 0.75)), use.names = FALSE)
  0.2506869  0.5227101  1.0331131  0.6947383 
 ```
 
-Backing and side-cut angles at a right-angle roof corner.
-
-Inputs: pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: backing_a, backing_b, side_cut_a and side_cut_b are radians. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `hip_roof_framing`
+### hip_roof_framing example
 
 ```r
 print(unlist(hip_roof_framing(10, 6, 0.75, 2)), use.names = FALSE)
@@ -668,15 +636,7 @@ print(unlist(hip_roof_framing(10, 6, 0.75, 2)), use.names = FALSE)
 2.500000 
 ```
 
-Lists common, hip and jack rafters for an equal-pitch rectangular roof.
-
-Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `overhang_fins_shade`
+### overhang_fins_shade example
 
 ```r
 print(unlist(overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)), use.names = FALSE)
@@ -686,15 +646,7 @@ print(unlist(overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)), use.names = 
 [1] 0.2212428
 ```
 
-The fraction of a window shaded by an overhang and side fins.
-
-Inputs: Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: Shaded fraction in [0, 1], including overlap only once. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
-
-### `window_grid_shade`
+### window_grid_shade example
 
 ```r
 print(unlist(window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)), use.names = FALSE)
@@ -704,12 +656,4 @@ print(unlist(window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2))
   cells1   cells2    total 
 1.092605 1.327457 2.420062 
 ```
-
-The shaded area of each window in a rectangular grid.
-
-Inputs: Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32.
-
-Result: cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total.
-
-Errors: an `archgeom_error` names invalid inputs or reports overflow. Framing holds at most 1024 groups and grids at most 8191 cells. Larger grids give an R argument-shape error.
 
