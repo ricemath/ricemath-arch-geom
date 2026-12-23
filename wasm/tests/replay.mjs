@@ -16,7 +16,18 @@ function bits(value) {
   view.setFloat64(0, value, true);
   return view.getBigUint64(0, true).toString(16).padStart(16, '0');
 }
-const unpack = text => text === '-' ? [] : text.split(',').map(decode);
+// The packed call layout of the polygon tools, as the arguments of the named member.
+function memberArgs(name, inputs) {
+  if (name === 'polygon_clip_half_plane') return [...inputs.slice(0, 4), inputs.slice(4)];
+  if (name === 'polygon_clip_convex') {
+    const count = inputs[0];
+    return [inputs.slice(1, 1 + 2 * count), inputs.slice(2 + 2 * count)];
+  }
+  if (name === 'polygon_offset') return [inputs[0], inputs[1], inputs.slice(2)];
+  if (name === 'polygon_triangulate') return [inputs];
+  return inputs;
+}
+const unpack =text => text === '-' ? [] : text.split(',').map(decode);
 const lines = readFileSync(process.argv[3] ?? 'target/wasm/fixture_results.tsv', 'utf8').trimEnd().split('\n');
 const end = lines.pop()?.match(/^END (\d+)$/);
 assert(end, 'missing END count');

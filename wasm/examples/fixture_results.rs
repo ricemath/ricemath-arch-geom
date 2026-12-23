@@ -27,6 +27,32 @@ const FILES: [(&str, &str); 12] = files![
     "data/rust/shade_window",
 ];
 
+/// Files with one table for both precisions: the status column is the same, the values are re-run.
+const SHARED: [&str; 4] = [
+    include_str!("../../tests/data/polygon_tools/polygon_clip_half_plane.tsv"),
+    include_str!("../../tests/data/polygon_tools/polygon_clip_convex.tsv"),
+    include_str!("../../tests/data/polygon_tools/polygon_offset.tsv"),
+    include_str!("../../tests/data/polygon_tools/polygon_triangulate.tsv"),
+];
+
+/// Packs the `ring;other` arguments of the polygon tool tables into the numbered-call layout.
+fn tool_arguments(name: &str, text: &str) -> Result<Vec<f64>> {
+    let (ring, other) = text.split_once(';').ok_or("missing ';' in tool arguments")?;
+    let ring = numbers(ring)?;
+    let other = numbers(other)?;
+    let counted = |v: &[f64]| -> Result<Vec<f64>> {
+        let mut packed = vec![f64::from(u32::try_from(v.len() / 2)?)];
+        packed.extend_from_slice(v);
+        Ok(packed)
+    };
+    Ok(match name {
+        "polygon_clip_half_plane" => [other, ring].concat(),
+        "polygon_clip_convex" => [counted(&ring)?, counted(&other)?].concat(),
+        "polygon_offset" => [other, ring].concat(),
+        _ => ring,
+    })
+}
+
 fn numbers(text: &str) -> Result<Vec<f64>> {
     text.split(',')
         .filter(|v| !v.is_empty())
@@ -35,6 +61,10 @@ fn numbers(text: &str) -> Result<Vec<f64>> {
 }
 
 fn arguments(name: &str, text: &str) -> Result<Vec<f64>> {
+    if name.starts_with("polygon_clip_") || matches!(name, "polygon_offset" | "polygon_triangulate")
+    {
+        return tool_arguments(name, text);
+    }
     if name == "polygon_with_holes_props" {
         let mut packed = Vec::new();
         for ring in text.split(';') {
@@ -178,6 +208,10 @@ fn main() -> Result<()> {
     for (wide, narrow) in FILES {
         count += replay::<f64>(wide, "f64", &mut out)?;
         count += replay::<f32>(narrow, "f32", &mut out)?;
+    }
+    for text in SHARED {
+        count += replay::<f64>(text, "f64", &mut out)?;
+        count += replay::<f32>(text, "f32", &mut out)?;
     }
     writeln!(out, "END {count}")?;
     out.flush()?;
