@@ -1,5 +1,6 @@
 useDynLib(archgeom, .registration = TRUE)
-export(archgeom_version, pitch_angle, pitch_from_angle, slope_factor, rafter_length,
+export(archgeom_version, polygon_clip_half_plane, polygon_clip_convex, polygon_offset,
+       polygon_triangulate, pitch_angle, pitch_from_angle, slope_factor, rafter_length,
        hip_valley, hip_valley_at_corner, roof_surface_area, gable_end_area,
        prismoidal_volume, average_end_area_volume, frustum_volume, cone_frustum_volume,
        spherical_cap_volume, arc_from_chord_rise, arc_from_radius_angle, stair_layout,
