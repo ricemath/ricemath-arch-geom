@@ -245,5 +245,8 @@ fn input_and_buffer_errors() {
         polygon_offset(&SQUARE, 1.0e308, 2.0, &mut out),
         Err(PolygonOffsetError::Geometry(Error::NotFinite))
     );
-    assert!(!PolygonOffsetError::Vanished.to_string().is_empty());
+    assert_eq!(
+        PolygonOffsetError::Vanished.to_string(),
+        "the offset polygon vanished"
+    );
 }
