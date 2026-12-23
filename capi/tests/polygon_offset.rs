@@ -107,7 +107,7 @@ fn offset_failures_preserve_outputs_and_name_the_argument() {
     let vertices = [0.0, 0.0, 4.0, 0.0, 4.0, 4.0, 0.0, 4.0];
     let mut output = [99.0; 16];
     let mut count = 77;
-    let mut detail: c::RmArchgeomErrorDetail = Default::default();
+    let mut detail = core::mem::MaybeUninit::<c::RmArchgeomErrorDetail>::uninit();
     // SAFETY: all buffers are aligned, live and separate with the documented lengths.
     let code = unsafe {
         c::rm_archgeom_polygon_offset(
@@ -118,11 +118,13 @@ fn offset_failures_preserve_outputs_and_name_the_argument() {
             output.as_mut_ptr(),
             8,
             &raw mut count,
-            &raw mut detail,
+            detail.as_mut_ptr(),
         )
     };
     assert_eq!(code, 769);
     assert_eq!(count, 77);
     assert_eq!(output, [99.0; 16]);
+    // SAFETY: finish writes the entire detail on every return path.
+    let detail = unsafe { detail.assume_init() };
     assert_eq!(detail.field[0], 100);
 }
