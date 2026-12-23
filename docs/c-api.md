@@ -2049,6 +2049,8 @@ All rings are finite, simple, nonzero-area rings with at least three vertices, n
 closing point, consecutive collinear corners, crossings or touches. Invalid geometry returns
 `InvalidInput`; arithmetic overflow returns `NotFinite`. A disconnected clip names `vertices`.
 A vanished or self-intersecting offset names `distance` and explains the failure in `detail.reason`.
+Offset may write output before detecting vanished or self-intersecting geometry. Discard its
+output on failure. A buffer-capacity failure writes no offset coordinates.
 These functions store no state and do not take callbacks.
 
 ```c
