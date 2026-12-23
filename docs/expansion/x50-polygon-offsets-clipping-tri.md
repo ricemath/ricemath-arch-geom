@@ -49,3 +49,5 @@ Existing tests/fixtures files and their generator sources are unchanged.
 Tests cover reference coordinates and counts, sum of triangle areas, cut area conservation,
 orientation, translation, invalid inputs and buffer errors. Derivations are in the module docs;
 no fitted constants occur in the geometry code. Citation: read: none, locator: missing.
+- Ada now has `Polygon_Clip_Half_Plane`, `Polygon_Clip_Convex`, `Polygon_Offset` and `Polygon_Triangulate` as native
+  ports (`Ricemath_Arch_Geom.Polygon_Tools`). They return sized rings, so no buffer error exists in Ada.

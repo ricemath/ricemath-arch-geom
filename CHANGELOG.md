@@ -8,6 +8,8 @@
 
 ## Go and Ada (unreleased)
 
+- Add native Ada polygon clipping (half-plane and convex), mitred offset and triangulation, with reference replay.
+
 - Add native Go and Ada winder, headroom, landing, rafter-cut, framing-list and window-shading functions, with checked examples and reference replays.
 
 ## Rust (unreleased)
