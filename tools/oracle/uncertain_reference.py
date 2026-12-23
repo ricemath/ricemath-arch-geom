@@ -9,7 +9,7 @@ import importlib
 import pathlib
 
 mp = importlib.import_module("mpmath")
-mp.mp.prec = 170
+mp.mp.dps = 50
 
 FUNCTIONS = {
     "pitch_angle": (2, mp.atan2, [(1.0, 2.0, 0.01, 0.02), (3.5, 0.75, 0.1, 0.05)]),
