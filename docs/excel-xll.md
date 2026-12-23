@@ -92,6 +92,16 @@ and 5 unknown error. They are converted to Excel errors rather than returned
 as numbers. Excel's error enum numbers used here are 36 (`#NUM!`) and 15
 (`#VALUE!`).
 
+| `ARCHGEOM.WINDER_TREAD` | winder tread |
+| `ARCHGEOM.FLIGHT_CLEAR_HEIGHT` | flight clear height |
+| `ARCHGEOM.WINDER_CLEAR_HEIGHT` | winder clear height |
+| `ARCHGEOM.HEADROOM_OPENING_START` | headroom opening start |
+| `ARCHGEOM.STAIR_LANDINGS` | stair landings |
+| `ARCHGEOM.RAFTER_CUTS` | rafter cuts |
+| `ARCHGEOM.HIP_ROOF_FRAMING` | hip roof framing |
+| `ARCHGEOM.OVERHANG_FINS_SHADE` | overhang fins shade |
+| `ARCHGEOM.WINDOW_GRID_SHADE` | window grid shade |
+
 ## Errors
 
 `#NUM!` means invalid numeric input (including a malformed or nonnumeric array,
