@@ -6,6 +6,10 @@ namespace RiceMath.ArchGeom;
 
 public static unsafe partial class ArchGeom
 {
+    /// <summary>Gets the version text of the C library.</summary>
+    /// <returns>The version text.</returns>
+    public static string Version() => Marshal.PtrToStringUTF8((IntPtr)Native.Version()) ?? string.Empty;
+
     /// <summary>Polygon properties of an outer ring minus holes; each ring holds x,y pairs.</summary>
     public static PolygonPropsResult PolygonWithHolesProps(ReadOnlySpan<double> outer, IReadOnlyList<double[]> holes)
     {
