@@ -296,3 +296,605 @@ pub fn stair_landings<T: Float>(
         total_run: finite(treads * tread_depth + landings * landing_depth)?,
     })
 }
+
+/// The result of [`flight_clear_height`] with one uncertain field for each clearance.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FlightClearanceU<F> {
+    /// Vertical clear height at the opening start.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub vertical: F,
+    /// Clear height normal to the pitch line.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub normal: F,
+}
+
+pub use uncertain_forms::*;
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{
+        FlightClearanceU, Float, flight_clear_height, headroom_opening_start, winder_clear_height,
+    };
+    use crate::uncertain::dual::D;
+    use crate::uncertain::{
+        Context, Field, Measured, Plan, Propagated, Unavailable, Uncertain, UncertainError, field,
+    };
+
+    const POS: (f64, f64) = (0.0, f64::INFINITY);
+    const NO_SLOPE: &str = "input has no finite single slope here";
+    type Fields<T> = FlightClearanceU<Result<Propagated<T, 4>, Unavailable>>;
+
+    /// Near-limit name for a dependent limit `left <= right`, from the spread of `left - right`.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    fn dependent<T: Float>(
+        context: &Context<4>,
+        values: [T; 4],
+        gradient: [f64; 4],
+        name: &'static str,
+        left: usize,
+        right: usize,
+    ) -> Option<&'static str> {
+        let v = values.map(Float::to_f64);
+        let spread = 2.0 * context.sigma(gradient);
+        let (a, b) = (v.get(left).copied()?, v.get(right).copied()?);
+        (spread > 0.0 && a - b + spread >= 0.0).then_some(name)
+    }
+
+    fn flight_run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Fields<T>, UncertainError> {
+        let [total_rise, total_run, opening_start, opening_height] = values;
+        let nominal = flight_clear_height(total_rise, total_run, opening_start, opening_height)?;
+        let names = ["total_rise", "total_run", "opening_start", "opening_height"];
+        let bounds = [POS; 4];
+        let context = Context::new(values, std_dev, correlation, names, bounds)?;
+        let extra = dependent(
+            &context,
+            values,
+            [0.0, -1.0, 1.0, 0.0],
+            "opening_start",
+            2,
+            1,
+        );
+        let [r, l, s, h] = D::inputs(values.map(Float::to_f64));
+        let vertical = h.minus(r.times(s).over(l));
+        let normal = vertical.times(l).over(r.hypot(l));
+        let make = |value: T, gradient: [f64; 4]| {
+            field(
+                Plan {
+                    nominal: value,
+                    values,
+                    std_dev,
+                    correlation,
+                    names,
+                    bounds,
+                    gradient,
+                    extra_warning: extra,
+                    reasons: [NO_SLOPE; 4],
+                    strict,
+                }
+                .run(),
+            )
+        };
+        Ok(FlightClearanceU {
+            vertical: make(nominal.vertical, vertical.gradient),
+            normal: make(nominal.normal, normal.gradient),
+        })
+    }
+
+    /// Full gradient and covariance propagation for [`flight_clear_height`].
+    /// # Usage
+    /// Lengths share one unit. Within two standard deviations of a limit of an input, or of
+    /// `opening_start` reaching `total_run`, the result carries the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error or invalid standard deviations or correlations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair_headroom::flight_clear_height_propagate;
+    /// assert!(flight_clear_height_propagate([2.8_f64, 3.6, 1.0, 2.1], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`flight_clear_height`], [`flight_clear_height_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn flight_clear_height_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Fields<T>, UncertainError> {
+        flight_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`flight_clear_height`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair_headroom::flight_clear_height_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(flight_clear_height_u(m(2.8), m(3.6), m(1.0), m(2.1)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`flight_clear_height`], [`flight_clear_height_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn flight_clear_height_u<T: Float>(
+        total_rise: Measured<T>,
+        total_run: Measured<T>,
+        opening_start: Measured<T>,
+        opening_height: Measured<T>,
+    ) -> Result<FlightClearanceU<Field<T>>, UncertainError> {
+        let r = flight_run(
+            [
+                total_rise.value(),
+                total_run.value(),
+                opening_start.value(),
+                opening_height.value(),
+            ],
+            [
+                total_rise.std_dev(),
+                total_run.std_dev(),
+                opening_start.std_dev(),
+                opening_height.std_dev(),
+            ],
+            None,
+            false,
+        )?;
+        Ok(FlightClearanceU {
+            vertical: r.vertical.map(|p| p.output),
+            normal: r.normal.map(|p| p.output),
+        })
+    }
+
+    fn winder_run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        let [turn, winder_rise, opening_angle, opening_height] = values;
+        let nominal = winder_clear_height(turn, winder_rise, opening_angle, opening_height)?;
+        let names = ["turn", "winder_rise", "opening_angle", "opening_height"];
+        let context = Context::new(values, std_dev, correlation, names, [POS; 4])?;
+        let extra = dependent(
+            &context,
+            values,
+            [-1.0, 0.0, 1.0, 0.0],
+            "opening_angle",
+            2,
+            0,
+        );
+        let [t, r, a, h] = D::inputs(values.map(Float::to_f64));
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names,
+            bounds: [POS; 4],
+            gradient: h.minus(r.times(a).over(t)).gradient,
+            extra_warning: extra,
+            reasons: [NO_SLOPE; 4],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`winder_clear_height`].
+    /// # Usage
+    /// Lengths share one unit; angles share one unit. Within two standard deviations of a limit the
+    /// result carries the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error or invalid standard deviations or correlations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair_headroom::winder_clear_height_propagate;
+    /// assert!(winder_clear_height_propagate([1.5_f64, 0.5, 0.5, 2.1], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`winder_clear_height`], [`winder_clear_height_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn winder_clear_height_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        winder_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`winder_clear_height`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair_headroom::winder_clear_height_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(winder_clear_height_u(m(1.5), m(0.5), m(0.5), m(2.1)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`winder_clear_height`], [`winder_clear_height_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn winder_clear_height_u<T: Float>(
+        turn: Measured<T>,
+        winder_rise: Measured<T>,
+        opening_angle: Measured<T>,
+        opening_height: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(winder_run(
+            [
+                turn.value(),
+                winder_rise.value(),
+                opening_angle.value(),
+                opening_height.value(),
+            ],
+            [
+                turn.std_dev(),
+                winder_rise.std_dev(),
+                opening_angle.std_dev(),
+                opening_height.std_dev(),
+            ],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    fn start_run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        let [total_rise, total_run, opening_height, min_clear] = values;
+        let nominal = headroom_opening_start(total_rise, total_run, opening_height, min_clear)?;
+        let names = ["total_rise", "total_run", "opening_height", "min_clear"];
+        let context = Context::new(values, std_dev, correlation, names, [POS; 4])?;
+        let extra = dependent(&context, values, [0.0, 0.0, -1.0, 1.0], "min_clear", 3, 2);
+        let [r, l, h, c] = D::inputs(values.map(Float::to_f64));
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names,
+            bounds: [POS; 4],
+            gradient: h.minus(c).times(l).over(r).gradient,
+            extra_warning: extra,
+            reasons: [NO_SLOPE; 4],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`headroom_opening_start`].
+    /// # Usage
+    /// Lengths share one unit. Within two standard deviations of a limit, or of `min_clear`
+    /// reaching `opening_height`, the result carries the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error or invalid standard deviations or correlations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair_headroom::headroom_opening_start_propagate;
+    /// assert!(headroom_opening_start_propagate([2.8_f64, 3.6, 2.5, 2.0], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`headroom_opening_start`], [`headroom_opening_start_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn headroom_opening_start_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        start_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`headroom_opening_start`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair_headroom::headroom_opening_start_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(headroom_opening_start_u(m(2.8), m(3.6), m(2.5), m(2.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`headroom_opening_start`], [`headroom_opening_start_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn headroom_opening_start_u<T: Float>(
+        total_rise: Measured<T>,
+        total_run: Measured<T>,
+        opening_height: Measured<T>,
+        min_clear: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(start_run(
+            [
+                total_rise.value(),
+                total_run.value(),
+                opening_height.value(),
+                min_clear.value(),
+            ],
+            [
+                total_rise.std_dev(),
+                total_run.std_dev(),
+                opening_height.std_dev(),
+                min_clear.std_dev(),
+            ],
+            None,
+            false,
+        )?
+        .output)
+    }
+}
+
+/// The result of [`stair_landings`]: the counts are plain integers, the lengths carry an uncertainty.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LandingLayoutU<F> {
+    /// Number of equal risers of the whole stair.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub risers: u32,
+    /// Number of flights.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub flights: u32,
+    /// Height of each riser.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub riser: F,
+    /// Height of the first landing above the lower floor.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub landing_height: F,
+    /// Horizontal length of the stair.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub total_run: F,
+}
+
+pub use landings_forms::*;
+/// The uncertain forms of `stair_landings`, in a module so that the plain functions stay together.
+mod landings_forms {
+    use super::{Float, LandingLayoutU, stair_landings};
+    use crate::uncertain::dual::D;
+    use crate::uncertain::{
+        Context, Measured, Plan, Propagated, Unavailable, Uncertain, UncertainError, field,
+    };
+
+    type Fields<T> = LandingLayoutU<Result<Propagated<T, 5>, Unavailable>>;
+    const POS: (f64, f64) = (0.0, f64::INFINITY);
+    const JUMP: &str = "a riser or flight count changes within two standard deviations";
+
+    // The three lengths for `n` risers and `g` flights.
+    fn lengths(raw: [f64; 5], n: f64, g: f64) -> [D<5>; 3] {
+        let [rise, _riser_max, _flight_max, tread, landing] = D::inputs(raw);
+        let riser = rise.over(D::c(n));
+        let height = riser.times(D::c((n / g).ceil()));
+        let run = D::c(n - g).times(tread).plus(D::c(g - 1.0).times(landing));
+        [riser, height, run]
+    }
+
+    // The counts of the plain call at a point, or `None` when they are not valid there.
+    fn counts(raw: [f64; 5]) -> Option<(f64, f64)> {
+        if !(raw[0] > 0.0 && raw[1] > 0.0 && raw[2] > 0.0) {
+            return None;
+        }
+        let n = (raw[0] / raw[1]).ceil().max(1.0);
+        let g = (raw[0] / raw[2]).ceil().max(1.0);
+        (g <= n && n.is_finite() && g.is_finite()).then_some((n, g))
+    }
+
+    // The other count pairs that a point within two standard deviations gives.
+    fn other_counts(raw: [f64; 5], sd: [f64; 5], pair: (f64, f64)) -> ([(f64, f64); 32], usize) {
+        // At most 2^5 corner points, so a fixed array holds every distinct pair.
+        let mut moving = [0_usize; 5];
+        let mut count = 0;
+        for i in 0..5 {
+            if sd.get(i).copied().unwrap_or(0.0) > 0.0 {
+                if let Some(cell) = moving.get_mut(count) {
+                    *cell = i;
+                }
+                count += 1;
+            }
+        }
+        let moving = moving.get(..count).unwrap_or(&[]);
+        let mut sides = [(0.0_f64, 0.0_f64); 32];
+        let mut len = 0;
+        for c in 0..(1_u32 << moving.len()) {
+            let mut x = raw;
+            for (k, &i) in moving.iter().enumerate() {
+                let step = 2.0 * sd.get(i).copied().unwrap_or(0.0);
+                if let Some(cell) = x.get_mut(i) {
+                    *cell += if (c >> k) & 1 == 1 { step } else { -step };
+                }
+            }
+            if let Some(other) = counts(x)
+                && other != pair
+                && !sides.get(..len).unwrap_or(&[]).contains(&other)
+                && let Some(cell) = sides.get_mut(len)
+            {
+                *cell = other;
+                len += 1;
+            }
+        }
+        (sides, len)
+    }
+
+    // Gradient of one length after the seam rule: the side with the largest standard deviation,
+    // scaled by `(u + s) / u` at a corner, or `None` at a jump.
+    fn seam_gradient(
+        context: &Context<5>,
+        raw: [f64; 5],
+        k: usize,
+        nominal: D<5>,
+        sides: &[(f64, f64)],
+    ) -> Option<[f64; 5]> {
+        let mut gradient = nominal.gradient;
+        let mut u = context.sigma(gradient);
+        let mut step = 0.0_f64;
+        for &(sn, sg) in sides {
+            let side = lengths(raw, sn, sg).get(k).copied()?;
+            let side_u = context.sigma(side.gradient);
+            step = step.max((side.value - nominal.value).abs());
+            if side_u > u {
+                u = side_u;
+                gradient = side.gradient;
+            }
+        }
+        if sides.is_empty() {
+            return Some(gradient);
+        }
+        if step > 0.01 * u {
+            return None;
+        }
+        let scale = if u > 0.0 { (u + step) / u } else { 1.0 };
+        Some(gradient.map(|x| x * scale))
+    }
+
+    fn landings_run<T: Float>(
+        values: [T; 5],
+        std_dev: [T; 5],
+        correlation: Option<[[T; 5]; 5]>,
+        strict: bool,
+    ) -> Result<Fields<T>, UncertainError> {
+        let [rise, max_riser, max_flight, tread, landing] = values;
+        let plain = stair_landings(rise, max_riser, max_flight, tread, landing)?;
+        let names = [
+            "total_rise",
+            "max_riser",
+            "max_flight_rise",
+            "tread_depth",
+            "landing_depth",
+        ];
+        let context = Context::new(values, std_dev, correlation, names, [POS; 5])?;
+        let raw = values.map(Float::to_f64);
+        let sd = std_dev.map(Float::to_f64);
+        let pair = (f64::from(plain.risers), f64::from(plain.flights));
+        let nominal = lengths(raw, pair.0, pair.1);
+        let (side_array, side_len) = other_counts(raw, sd, pair);
+        let sides = side_array.get(..side_len).unwrap_or(&[]);
+        let near = (0..5)
+            .find(|&i| sd.get(i).copied().unwrap_or(0.0) > 0.0)
+            .and_then(|i| names.get(i).copied());
+        let make = |k: usize, value: T| -> Result<Propagated<T, 5>, Unavailable> {
+            let unit = nominal
+                .get(k)
+                .copied()
+                .ok_or(Unavailable { reason: JUMP })?;
+            let gradient =
+                seam_gradient(&context, raw, k, unit, sides).ok_or(Unavailable { reason: JUMP })?;
+            field(
+                Plan {
+                    nominal: value,
+                    values,
+                    std_dev,
+                    correlation,
+                    names,
+                    bounds: [POS; 5],
+                    gradient,
+                    extra_warning: if sides.is_empty() { None } else { near },
+                    reasons: [JUMP; 5],
+                    strict,
+                }
+                .run(),
+            )
+        };
+        let fields = LandingLayoutU {
+            risers: plain.risers,
+            flights: plain.flights,
+            riser: make(0, plain.riser),
+            landing_height: make(1, plain.landing_height),
+            total_run: make(2, plain.total_run),
+        };
+        if fields.riser.is_err() && fields.landing_height.is_err() && fields.total_run.is_err() {
+            return Err(UncertainError::Unavailable(Unavailable { reason: JUMP }));
+        }
+        Ok(fields)
+    }
+
+    /// Full gradient and covariance propagation for [`stair_landings`].
+    /// # Usage
+    /// Lengths share one unit. The gradient is the partial derivative of each length with respect to
+    /// the five inputs. Where a riser or flight count can change within two standard deviations, a
+    /// length whose step is at most 1 percent of its standard deviation gives the `near_limit`
+    /// warning; any other length is unavailable.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair_headroom::stair_landings_propagate;
+    /// let r = stair_landings_propagate([3.0_f64, 0.18, 1.5, 0.28, 1.0], [0.0; 5], None);
+    /// assert!(r.is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`stair_landings`], [`stair_landings_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn stair_landings_propagate<T: Float>(
+        values: [T; 5],
+        std_dev: [T; 5],
+        correlation: Option<[[T; 5]; 5]>,
+    ) -> Result<Fields<T>, UncertainError> {
+        landings_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`stair_landings`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation, or unavailable when all lengths jump.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair_headroom::stair_landings_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.0).unwrap();
+    /// assert!(stair_landings_u(m(3.0), m(0.18), m(1.5), m(0.28), m(1.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`stair_landings`], [`stair_landings_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn stair_landings_u<T: Float>(
+        total_rise: Measured<T>,
+        max_riser: Measured<T>,
+        max_flight_rise: Measured<T>,
+        tread_depth: Measured<T>,
+        landing_depth: Measured<T>,
+    ) -> Result<LandingLayoutU<Result<Uncertain<T>, Unavailable>>, UncertainError> {
+        let all = [
+            total_rise,
+            max_riser,
+            max_flight_rise,
+            tread_depth,
+            landing_depth,
+        ];
+        let f = landings_run(
+            all.map(Measured::value),
+            all.map(Measured::std_dev),
+            None,
+            false,
+        )?;
+        Ok(LandingLayoutU {
+            risers: f.risers,
+            flights: f.flights,
+            riser: f.riser.map(|p| p.output),
+            landing_height: f.landing_height.map(|p| p.output),
+            total_run: f.total_run.map(|p| p.output),
+        })
+    }
+}

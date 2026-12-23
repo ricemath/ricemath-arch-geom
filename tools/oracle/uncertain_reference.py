@@ -19,6 +19,31 @@ FUNCTIONS = {
         lambda run, p: run * mp.sqrt(1 + p * p),
         [(12.0, 0.75, 0.1, 0.01), (4.5, 2.0, 0.02, 0.1)],
     ),
+    "prismoidal_volume": (
+        4,
+        lambda a1, am, a2, length: (a1 + 4 * am + a2) * length / 6,
+        [(4.0, 5.0, 6.0, 3.0, 0.1, 0.2, 0.1, 0.05)],
+    ),
+    "average_end_area_volume": (
+        3,
+        lambda a1, a2, length: (a1 + a2) * length / 2,
+        [(4.0, 6.0, 3.0, 0.1, 0.2, 0.05)],
+    ),
+    "frustum_volume": (
+        3,
+        lambda a1, a2, h: (a1 + a2 + mp.sqrt(a1 * a2)) * h / 3,
+        [(4.0, 9.0, 3.0, 0.1, 0.2, 0.05)],
+    ),
+    "cone_frustum_volume": (
+        3,
+        lambda r1, r2, h: mp.pi * h * (r1 * r1 + r1 * r2 + r2 * r2) / 3,
+        [(1.0, 2.0, 3.0, 0.01, 0.02, 0.05)],
+    ),
+    "spherical_cap_volume": (
+        2,
+        lambda r, h: mp.pi * h * h * (3 * r - h) / 3,
+        [(2.0, 1.5, 0.02, 0.01)],
+    ),
 }
 
 

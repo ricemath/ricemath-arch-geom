@@ -216,6 +216,11 @@ func volumeInputErrors[T Float](t *testing.T) {
 	replayAssert(t, errors.As(e, &invalid) && invalid.Reason == "must be in [0, 2 radius]", "cap reason")
 }
 
+// pendingGo lists the full names of Rust functions that Go does not have yet. The Go row for
+// uncertain numbers empties it. Today it is empty: the `_u` and `_propagate` forms sit in an
+// indented module of their Rust file, so this scan of column-0 `pub fn` lines does not see them.
+var pendingGo = []string{}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"arc_from_chord_rise": ArcFromChordRise[float64], "arc_from_radius_angle": ArcFromRadiusAngle[float64],
@@ -246,8 +251,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			name := match[1]
 			replayAssert(t, !names[name], "duplicate Rust function: "+name)
 			names[name] = true
-			replayAssert(t, ports[name] != nil, "missing Go port: "+name)
+			replayAssert(t, ports[name] != nil || slices.Contains(pendingGo, name), "missing Go port: "+name)
 		}
+	}
+	for _, name := range pendingGo {
+		replayAssert(t, ports[name] == nil, "pendingGo name has a Go function: "+name)
+		replayAssert(t, names[name], "pendingGo name is not in Rust: "+name)
 	}
 	for name := range ports {
 		replayAssert(t, names[name], "unknown Rust function: "+name)

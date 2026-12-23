@@ -98,3 +98,168 @@ pub fn winder_tread<T: Float>(
         area: finite(t * stair_width * (T::TWO * inner_distance + stair_width))?,
     })
 }
+
+/// The result of [`winder_tread`] with one uncertain field for each width and the area.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WinderTreadU<F> {
+    /// Width at the narrow end.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub narrow_width: F,
+    /// Width on the walking line.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub walkline_width: F,
+    /// Width at the wide end.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub wide_width: F,
+    /// Area between the narrow and the wide end.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub area: F,
+}
+
+pub use uncertain_forms::*;
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{Float, WinderTreadU, winder_tread};
+    use crate::uncertain::{
+        Context, Field, Measured, Plan, Propagated, Unavailable, UncertainError, field,
+    };
+
+    type Fields<T> = WinderTreadU<Result<Propagated<T, 4>, Unavailable>>;
+
+    fn run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Fields<T>, UncertainError> {
+        let [angle, inner_distance, stair_width, walkline_distance] = values;
+        let nominal = winder_tread(angle, inner_distance, stair_width, walkline_distance)?;
+        let names = [
+            "angle",
+            "inner_distance",
+            "stair_width",
+            "walkline_distance",
+        ];
+        let bounds = [
+            (0.0, core::f64::consts::PI),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+            (0.0, f64::INFINITY),
+        ];
+        let context = Context::new(values, std_dev, correlation, names, bounds)?;
+        let [a, d, w, k] = values.map(Float::to_f64);
+        let t = libm::tan(a / 2.0);
+        let dt = f64::midpoint(1.0, t * t);
+        // The walking line cannot pass the wide end: compare with the spread of walkline - width.
+        let spread = 2.0 * context.sigma([0.0, 0.0, -1.0, 1.0]);
+        let extra = (spread > 0.0 && k - w + spread >= 0.0).then_some("walkline_distance");
+        let make = |value: T, gradient: [f64; 4]| {
+            field(
+                Plan {
+                    nominal: value,
+                    values,
+                    std_dev,
+                    correlation,
+                    names,
+                    bounds,
+                    gradient,
+                    extra_warning: extra,
+                    reasons: ["input has no finite single slope here"; 4],
+                    strict,
+                }
+                .run(),
+            )
+        };
+        Ok(WinderTreadU {
+            narrow_width: make(nominal.narrow_width, [2.0 * d * dt, 2.0 * t, 0.0, 0.0]),
+            walkline_width: make(
+                nominal.walkline_width,
+                [2.0 * (d + k) * dt, 2.0 * t, 0.0, 2.0 * t],
+            ),
+            wide_width: make(
+                nominal.wide_width,
+                [2.0 * (d + w) * dt, 2.0 * t, 2.0 * t, 0.0],
+            ),
+            area: make(
+                nominal.area,
+                [
+                    dt * w * (2.0 * d + w),
+                    2.0 * t * w,
+                    t * (2.0 * d + 2.0 * w),
+                    0.0,
+                ],
+            ),
+        })
+    }
+
+    /// Full gradient and covariance propagation for [`winder_tread`].
+    /// # Usage
+    /// Lengths share one unit; the angle is in radians. Within two standard deviations of a limit
+    /// of an input the result carries the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error or invalid standard deviations or correlations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair_winder::winder_tread_propagate;
+    /// assert!(winder_tread_propagate([1.0_f64, 0.1, 0.9, 0.5], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`winder_tread`], [`winder_tread_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn winder_tread_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Fields<T>, UncertainError> {
+        run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`winder_tread`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error or an invalid standard deviation.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair_winder::winder_tread_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(winder_tread_u(m(1.0), m(0.1), m(0.9), m(0.5)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`winder_tread`], [`winder_tread_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn winder_tread_u<T: Float>(
+        angle: Measured<T>,
+        inner_distance: Measured<T>,
+        stair_width: Measured<T>,
+        walkline_distance: Measured<T>,
+    ) -> Result<WinderTreadU<Field<T>>, UncertainError> {
+        let r = run(
+            [
+                angle.value(),
+                inner_distance.value(),
+                stair_width.value(),
+                walkline_distance.value(),
+            ],
+            [
+                angle.std_dev(),
+                inner_distance.std_dev(),
+                stair_width.std_dev(),
+                walkline_distance.std_dev(),
+            ],
+            None,
+            false,
+        )?;
+        Ok(WinderTreadU {
+            narrow_width: r.narrow_width.map(|p| p.output),
+            walkline_width: r.walkline_width.map(|p| p.output),
+            wide_width: r.wide_width.map(|p| p.output),
+            area: r.area.map(|p| p.output),
+        })
+    }
+}

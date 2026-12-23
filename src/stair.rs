@@ -356,3 +356,266 @@ pub fn spiral_stair_layout<T: Float>(
         rise_per_turn: finite(rise_per_turn)?,
     })
 }
+
+/// The layout of [`stair_layout`] with one uncertain field for each real output.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StairLayoutU<F> {
+    /// Number of risers (an integer, never uncertain).
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub risers: u32,
+    /// Height of one riser.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub riser: F,
+    /// Number of treads (an integer, never uncertain).
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub treads: u32,
+    /// Horizontal length of all treads.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub total_run: F,
+    /// Angle of the pitch line in radians.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub angle: F,
+    /// Length along the nosings over the treads.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub nosing_line: F,
+    /// The value `2 * riser + tread`.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub step_sum: F,
+}
+
+/// The layout of [`spiral_stair_layout`] with one uncertain field for each real output.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SpiralStairLayoutU<F> {
+    /// Number of risers (an integer, never uncertain).
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub risers: u32,
+    /// Height of one riser.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub riser: F,
+    /// Number of treads (an integer, never uncertain).
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub treads: u32,
+    /// Angle turned by one tread in radians.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub tread_angle: F,
+    /// Arc length of one tread along the walkline.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub walkline_tread: F,
+    /// Angle of the walkline chord over one tread in radians.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub walkline_angle: F,
+    /// Height rise of one full turn.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub rise_per_turn: F,
+}
+
+pub use uncertain_forms::*;
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{Float, SpiralStairLayoutU, StairLayoutU, spiral_stair_layout, stair_layout};
+    use crate::uncertain::dual::D;
+    use crate::uncertain::{
+        Context, Field, Measured, Propagated, Unavailable, UncertainError, field,
+    };
+
+    type Out<T, const N: usize> = Result<Propagated<T, N>, Unavailable>;
+
+    const SEAM: &str =
+        "riser count changes within two standard deviations of total_rise / max_riser";
+
+    /// Full gradient and covariance propagation for [`stair_layout`].
+    /// # Usage
+    /// The riser count jumps when `total_rise / max_riser` passes an integer. Within two standard
+    /// deviations of that point every real output depends on the count and is unavailable, so the
+    /// call gives an error that names the reason.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair::stair_layout_propagate;
+    /// assert!(stair_layout_propagate([2800.0_f64, 175.0, 280.0], [0.0; 3], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`stair_layout`], [`stair_layout_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn stair_layout_propagate<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+    ) -> Result<StairLayoutU<Out<T, 3>>, UncertainError> {
+        let [total_rise, max_riser, tread] = values;
+        let nominal = stair_layout(total_rise, max_riser, tread)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["total_rise", "max_riser", "tread"],
+            [(0.0, f64::INFINITY); 3],
+        )?;
+        let [rise, limit, run] = D::inputs(values.map(Float::to_f64));
+        let q = rise.over(limit);
+        let spread = 2.0 * context.sigma(q.gradient);
+        let count = |x: f64| libm::ceil(x).max(1.0);
+        if count(q.value - spread).to_bits() != count(q.value + spread).to_bits() {
+            return Err(UncertainError::Unavailable(Unavailable { reason: SEAM }));
+        }
+        let n = D::c(f64::from(nominal.risers));
+        let t = n.minus(D::c(1.0));
+        let riser = rise.over(n);
+        let pick = |value: T, d: D<3>| field(context.finish(value, d.gradient));
+        Ok(StairLayoutU {
+            risers: nominal.risers,
+            riser: pick(nominal.riser, riser),
+            treads: nominal.treads,
+            total_run: pick(nominal.total_run, t.times(run)),
+            angle: pick(nominal.angle, riser.atan2(run)),
+            nosing_line: pick(nominal.nosing_line, t.times(riser.hypot(run))),
+            step_sum: pick(nominal.step_sum, D::c(2.0).times(riser).plus(run)),
+        })
+    }
+
+    /// Measured inputs for [`stair_layout`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; see [`stair_layout_propagate`] for the jump.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable at the jump.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair::stair_layout_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(stair_layout_u(m(2790.0), m(175.0), m(280.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`stair_layout`], [`stair_layout_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn stair_layout_u<T: Float>(
+        total_rise: Measured<T>,
+        max_riser: Measured<T>,
+        tread: Measured<T>,
+    ) -> Result<StairLayoutU<Field<T>>, UncertainError> {
+        let r = stair_layout_propagate(
+            [total_rise.value(), max_riser.value(), tread.value()],
+            [total_rise.std_dev(), max_riser.std_dev(), tread.std_dev()],
+            None,
+        )?;
+        Ok(StairLayoutU {
+            risers: r.risers,
+            riser: r.riser.map(|p| p.output),
+            treads: r.treads,
+            total_run: r.total_run.map(|p| p.output),
+            angle: r.angle.map(|p| p.output),
+            nosing_line: r.nosing_line.map(|p| p.output),
+            step_sum: r.step_sum.map(|p| p.output),
+        })
+    }
+
+    /// Full gradient and covariance propagation for [`spiral_stair_layout`].
+    /// # Usage
+    /// The riser count jumps when `total_rise / max_riser` passes an integer. Within two standard
+    /// deviations of that point every real output depends on the count and is unavailable, so the
+    /// call gives an error that names the reason.
+    /// # Errors
+    /// Returns the plain error, invalid standard deviations or correlations, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::stair::spiral_stair_layout_propagate;
+    /// assert!(spiral_stair_layout_propagate([2800.0_f64, 175.0, 6.0, 500.0], [0.0; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`spiral_stair_layout`], [`spiral_stair_layout_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn spiral_stair_layout_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<SpiralStairLayoutU<Out<T, 4>>, UncertainError> {
+        let [total_rise, max_riser, turn, walkline_radius] = values;
+        let nominal = spiral_stair_layout(total_rise, max_riser, turn, walkline_radius)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["total_rise", "max_riser", "turn", "walkline_radius"],
+            [(0.0, f64::INFINITY); 4],
+        )?;
+        let [rise, limit, turn_d, radius] = D::inputs(values.map(Float::to_f64));
+        let q = rise.over(limit);
+        let spread = 2.0 * context.sigma(q.gradient);
+        let count = |x: f64| libm::ceil(x).max(1.0);
+        if count(q.value - spread).to_bits() != count(q.value + spread).to_bits() {
+            return Err(UncertainError::Unavailable(Unavailable { reason: SEAM }));
+        }
+        let n = D::c(f64::from(nominal.risers));
+        let t = n.minus(D::c(1.0));
+        let riser = rise.over(n);
+        let tread_angle = turn_d.over(t);
+        let walkline_tread = radius.times(tread_angle);
+        let rise_per_turn = riser.times(D::c(core::f64::consts::TAU).over(tread_angle));
+        let pick = |value: T, d: D<4>| field(context.finish(value, d.gradient));
+        Ok(SpiralStairLayoutU {
+            risers: nominal.risers,
+            riser: pick(nominal.riser, riser),
+            treads: nominal.treads,
+            tread_angle: pick(nominal.tread_angle, tread_angle),
+            walkline_tread: pick(nominal.walkline_tread, walkline_tread),
+            walkline_angle: pick(nominal.walkline_angle, riser.atan2(walkline_tread)),
+            rise_per_turn: pick(nominal.rise_per_turn, rise_per_turn),
+        })
+    }
+
+    /// Measured inputs for [`spiral_stair_layout`], in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; see [`spiral_stair_layout_propagate`] for the jump.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable at the jump.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{stair::spiral_stair_layout_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(spiral_stair_layout_u(m(2790.0), m(175.0), m(6.0), m(500.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`spiral_stair_layout`], [`spiral_stair_layout_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn spiral_stair_layout_u<T: Float>(
+        total_rise: Measured<T>,
+        max_riser: Measured<T>,
+        turn: Measured<T>,
+        walkline_radius: Measured<T>,
+    ) -> Result<SpiralStairLayoutU<Field<T>>, UncertainError> {
+        let r = spiral_stair_layout_propagate(
+            [
+                total_rise.value(),
+                max_riser.value(),
+                turn.value(),
+                walkline_radius.value(),
+            ],
+            [
+                total_rise.std_dev(),
+                max_riser.std_dev(),
+                turn.std_dev(),
+                walkline_radius.std_dev(),
+            ],
+            None,
+        )?;
+        Ok(SpiralStairLayoutU {
+            risers: r.risers,
+            riser: r.riser.map(|p| p.output),
+            treads: r.treads,
+            tread_angle: r.tread_angle.map(|p| p.output),
+            walkline_tread: r.walkline_tread.map(|p| p.output),
+            walkline_angle: r.walkline_angle.map(|p| p.output),
+            rise_per_turn: r.rise_per_turn.map(|p| p.output),
+        })
+    }
+}

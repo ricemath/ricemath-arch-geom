@@ -414,3 +414,434 @@ pub fn truncated_prism_volume<T: Float>(
     }
     finite(area * (h1 + h2 + h3) / T::from_u32(3))
 }
+
+pub use uncertain_forms::*;
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::{
+        Float, average_end_area_volume, cone_frustum_volume, frustum_volume, prismoidal_volume,
+        spherical_cap_volume,
+    };
+    use crate::uncertain::{Measured, Plan, Propagated, Uncertain, UncertainError};
+
+    const NONNEG: (f64, f64) = (0.0, f64::INFINITY);
+    const NO_SLOPE: &str = "input has no finite single slope here";
+
+    fn prismoidal_volume_run<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        let [a1, am, a2, length] = values;
+        let nominal = prismoidal_volume(a1, am, a2, length)?;
+        let [a1, am, a2, length] = values.map(Float::to_f64);
+        let gradient = [
+            length / 6.0,
+            4.0 * length / 6.0,
+            length / 6.0,
+            (a1 + 4.0 * am + a2) / 6.0,
+        ];
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["a1", "am", "a2", "length"],
+            bounds: [NONNEG; 4],
+            gradient,
+            extra_warning: None,
+            reasons: [NO_SLOPE; 4],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`prismoidal_volume`].
+    /// # Usage
+    /// Same units and ranges as the plain call; the gradient holds every partial derivative,
+    /// also of an exact input. A partial that is infinite or has no single value makes the output unavailable.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation or correlation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::volume::prismoidal_volume_propagate;
+    /// assert!(prismoidal_volume_propagate([1.0_f64, 2.0, 2.0, 2.0], [0.01; 4], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`prismoidal_volume`], [`prismoidal_volume_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn prismoidal_volume_propagate<T: Float>(
+        values: [T; 4],
+        std_dev: [T; 4],
+        correlation: Option<[[T; 4]; 4]>,
+    ) -> Result<Propagated<T, 4>, UncertainError> {
+        prismoidal_volume_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`prismoidal_volume`], one for each input in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0. Within two standard
+    /// deviations of a limit the result has the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{volume::prismoidal_volume_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(prismoidal_volume_u(m(2.0), m(2.0), m(2.0), m(2.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`prismoidal_volume`], [`prismoidal_volume_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn prismoidal_volume_u<T: Float>(
+        a1: Measured<T>,
+        am: Measured<T>,
+        a2: Measured<T>,
+        length: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(prismoidal_volume_run(
+            [a1.value(), am.value(), a2.value(), length.value()],
+            [a1.std_dev(), am.std_dev(), a2.std_dev(), length.std_dev()],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    fn average_end_area_volume_run<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 3>, UncertainError> {
+        let [a1, a2, length] = values;
+        let nominal = average_end_area_volume(a1, a2, length)?;
+        let [a1, a2, length] = values.map(Float::to_f64);
+        let gradient = [length / 2.0, length / 2.0, f64::midpoint(a1, a2)];
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["a1", "a2", "length"],
+            bounds: [NONNEG; 3],
+            gradient,
+            extra_warning: None,
+            reasons: [NO_SLOPE; 3],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`average_end_area_volume`].
+    /// # Usage
+    /// Same units and ranges as the plain call; the gradient holds every partial derivative,
+    /// also of an exact input. A partial that is infinite or has no single value makes the output unavailable.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation or correlation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::volume::average_end_area_volume_propagate;
+    /// assert!(average_end_area_volume_propagate([1.0_f64, 2.0, 2.0], [0.01; 3], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`average_end_area_volume`], [`average_end_area_volume_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn average_end_area_volume_propagate<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+    ) -> Result<Propagated<T, 3>, UncertainError> {
+        average_end_area_volume_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`average_end_area_volume`], one for each input in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0. Within two standard
+    /// deviations of a limit the result has the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{volume::average_end_area_volume_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(average_end_area_volume_u(m(2.0), m(2.0), m(2.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`average_end_area_volume`], [`average_end_area_volume_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn average_end_area_volume_u<T: Float>(
+        a1: Measured<T>,
+        a2: Measured<T>,
+        length: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(average_end_area_volume_run(
+            [a1.value(), a2.value(), length.value()],
+            [a1.std_dev(), a2.std_dev(), length.std_dev()],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    fn frustum_volume_run<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 3>, UncertainError> {
+        let [a1, a2, height] = values;
+        let nominal = frustum_volume(a1, a2, height)?;
+        let [a1, a2, height] = values.map(Float::to_f64);
+        let gradient = [
+            (1.0 + libm::sqrt(a2) / (2.0 * libm::sqrt(a1))) * height / 3.0,
+            (1.0 + libm::sqrt(a1) / (2.0 * libm::sqrt(a2))) * height / 3.0,
+            (a1 + a2 + libm::sqrt(a1) * libm::sqrt(a2)) / 3.0,
+        ];
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["a1", "a2", "height"],
+            bounds: [NONNEG; 3],
+            gradient,
+            extra_warning: None,
+            reasons: [NO_SLOPE; 3],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`frustum_volume`].
+    /// # Usage
+    /// Same units and ranges as the plain call; the gradient holds every partial derivative,
+    /// also of an exact input. A partial that is infinite or has no single value makes the output unavailable.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation or correlation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::volume::frustum_volume_propagate;
+    /// assert!(frustum_volume_propagate([1.0_f64, 2.0, 2.0], [0.01; 3], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`frustum_volume`], [`frustum_volume_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn frustum_volume_propagate<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+    ) -> Result<Propagated<T, 3>, UncertainError> {
+        frustum_volume_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`frustum_volume`], one for each input in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0. Within two standard
+    /// deviations of a limit the result has the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{volume::frustum_volume_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(frustum_volume_u(m(2.0), m(2.0), m(2.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`frustum_volume`], [`frustum_volume_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn frustum_volume_u<T: Float>(
+        a1: Measured<T>,
+        a2: Measured<T>,
+        height: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(frustum_volume_run(
+            [a1.value(), a2.value(), height.value()],
+            [a1.std_dev(), a2.std_dev(), height.std_dev()],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    fn cone_frustum_volume_run<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 3>, UncertainError> {
+        let [r1, r2, height] = values;
+        let nominal = cone_frustum_volume(r1, r2, height)?;
+        let [r1, r2, height] = values.map(Float::to_f64);
+        let pi = core::f64::consts::PI;
+        let gradient = [
+            (2.0 * r1 + r2) * height / 3.0 * pi,
+            (r1 + 2.0 * r2) * height / 3.0 * pi,
+            (r1 * r1 + r1 * r2 + r2 * r2) / 3.0 * pi,
+        ];
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["r1", "r2", "height"],
+            bounds: [NONNEG; 3],
+            gradient,
+            extra_warning: None,
+            reasons: [NO_SLOPE; 3],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`cone_frustum_volume`].
+    /// # Usage
+    /// Same units and ranges as the plain call; the gradient holds every partial derivative,
+    /// also of an exact input. A partial that is infinite or has no single value makes the output unavailable.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation or correlation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::volume::cone_frustum_volume_propagate;
+    /// assert!(cone_frustum_volume_propagate([1.0_f64, 2.0, 2.0], [0.01; 3], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`cone_frustum_volume`], [`cone_frustum_volume_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn cone_frustum_volume_propagate<T: Float>(
+        values: [T; 3],
+        std_dev: [T; 3],
+        correlation: Option<[[T; 3]; 3]>,
+    ) -> Result<Propagated<T, 3>, UncertainError> {
+        cone_frustum_volume_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`cone_frustum_volume`], one for each input in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0. Within two standard
+    /// deviations of a limit the result has the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{volume::cone_frustum_volume_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(cone_frustum_volume_u(m(2.0), m(2.0), m(2.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`cone_frustum_volume`], [`cone_frustum_volume_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn cone_frustum_volume_u<T: Float>(
+        r1: Measured<T>,
+        r2: Measured<T>,
+        height: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(cone_frustum_volume_run(
+            [r1.value(), r2.value(), height.value()],
+            [r1.std_dev(), r2.std_dev(), height.std_dev()],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    fn spherical_cap_volume_run<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 2>, UncertainError> {
+        let [radius, height] = values;
+        let nominal = spherical_cap_volume(radius, height)?;
+        let [radius, height] = values.map(Float::to_f64);
+        let pi = core::f64::consts::PI;
+        let gradient = [pi * height * height, pi * height * (2.0 * radius - height)];
+        let context_std = std_dev.map(Float::to_f64);
+        let spread = 2.0 * libm::hypot(context_std[0] * -2.0, context_std[1]);
+        let extra = (spread > 0.0 && height + spread >= 2.0 * radius).then_some("height");
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["radius", "height"],
+            bounds: [NONNEG; 2],
+            gradient,
+            extra_warning: extra,
+            reasons: [NO_SLOPE; 2],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`spherical_cap_volume`].
+    /// # Usage
+    /// Same units and ranges as the plain call; the gradient holds every partial derivative,
+    /// also of an exact input. A partial that is infinite or has no single value makes the output unavailable.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation or correlation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::volume::spherical_cap_volume_propagate;
+    /// assert!(spherical_cap_volume_propagate([1.0_f64, 2.0], [0.01; 2], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`spherical_cap_volume`], [`spherical_cap_volume_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn spherical_cap_volume_propagate<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+    ) -> Result<Propagated<T, 2>, UncertainError> {
+        spherical_cap_volume_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`spherical_cap_volume`], one for each input in the order of the plain call.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0. Within two standard
+    /// deviations of a limit the result has the `near_limit` warning.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{volume::spherical_cap_volume_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// assert!(spherical_cap_volume_u(m(2.0), m(2.0)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`spherical_cap_volume`], [`spherical_cap_volume_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn spherical_cap_volume_u<T: Float>(
+        radius: Measured<T>,
+        height: Measured<T>,
+    ) -> Result<Uncertain<T>, UncertainError> {
+        Ok(spherical_cap_volume_run(
+            [radius.value(), height.value()],
+            [radius.std_dev(), height.std_dev()],
+            None,
+            false,
+        )?
+        .output)
+    }
+}
