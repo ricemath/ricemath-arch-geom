@@ -56,7 +56,7 @@ pub(crate) struct Win<const N: usize> {
     pub(crate) height: D<N>,
     pub(crate) vertical: D<N>,
     pub(crate) horizontal: D<N>,
-    /// Fin strip width input (zero for a plate alone).
+    /// Fin projection input (zero for a plate alone); the strip width is this times the tangent.
     pub(crate) fin: D<N>,
 }
 
@@ -82,13 +82,13 @@ pub(crate) fn fraction<const N: usize>(tr: &mut Tr, win: &Win<N>) -> D<N> {
     let full = tr.clip(full_raw, w);
     let end = tr.clip(span.minus(g.over(v).times(t)), w);
     // The strip start and the integral of the fraction up to it.
-    let start_raw = w.minus(win.fin);
+    let start_raw = w.minus(win.fin.times(t));
     let start = tr.clip(start_raw, w);
     let strip = w.minus(start);
     let left = tr.pick(start.value <= full.value);
     let upper_end = tr.pick(start.value < end.value);
     let upper = if upper_end { start } else { end };
-    let mut shaded = |tr: &mut Tr, u: D<N>| {
+    let shaded = |tr: &mut Tr, u: D<N>| {
         let m = tr.min(p, span.minus(u).over(t));
         tr.fraction(m.times(v).minus(g).over(h))
     };
