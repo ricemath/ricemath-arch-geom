@@ -229,6 +229,41 @@ def grid_case(suffix: str, real: str) -> list:
     return out
 
 
+def poly_case(short: str, suffix: str, real: str) -> list:
+    """Replay the four polygon tool functions; buffers hold n + 8 points, which is enough."""
+    call = f"rm_archgeom_{short}{suffix}"
+    head = ["block", "  integer(c_size_t) :: written, cap", "  integer :: g"]
+    if short == "polygon_triangulate":
+        head += ["  integer(c_size_t), allocatable :: tri(:), work(:)",
+                 "  written = 0", "  cap = int(n + 8, c_size_t)",
+                 "  allocate(tri(3 * cap), work(cap))", "  tri = 0", "  work = 0",
+                 wrap(f"  code = {call}(real(a(1:n + 1), {real}), int(n / 2, c_size_t), "
+                      "tri(1), cap, work(1), cap, written, detail)"),
+                 "  if (code == 0) then", "    do g = 1, 3 * int(written)",
+                 "      call put(real(tri(g), c_double))", "    end do", "  end if", "end block"]
+        return head
+    head += [f"  real({real}), allocatable :: res(:), wa(:), wb(:)"]
+    if short == "polygon_clip_convex":
+        head += ["  integer :: ns, nc"]
+    head += ["  written = 0", "  cap = int(n + 8, c_size_t)",
+             "  allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))",
+             "  res = 0", "  wa = 0", "  wb = 0"]
+    if short == "polygon_clip_half_plane":
+        call_text = (f"  code = {call}(real(a(5:n + 1), {real}), int((n - 4) / 2, c_size_t), "
+                     f"real(a(1:2), {real}), real(a(3:4), {real}), res(1), cap, written, detail)")
+    elif short == "polygon_offset":
+        call_text = (f"  code = {call}(real(a(3:n + 1), {real}), int((n - 2) / 2, c_size_t), "
+                     f"real(a(1), {real}), real(a(2), {real}), res(1), cap, written, detail)")
+    else:
+        head += ["  ns = int(a(1))", "  nc = int(a(2 + 2 * ns))"]
+        call_text = (f"  code = {call}(real(a(2:1 + 2 * ns), {real}), int(ns, c_size_t), "
+                     f"real(a(3 + 2 * ns:2 + 2 * ns + 2 * nc), {real}), int(nc, c_size_t), "
+                     "res(1), cap, wa(1), cap, wb(1), cap, written, detail)")
+    return head + [wrap(call_text), "  if (code == 0) then", "    do g = 1, 2 * int(written)",
+                   "      call put(real(res(g), c_double))", "    end do", "  end if",
+                   "end block"]
+
+
 def case(name: str, params: list, structs: dict, suffix: str) -> list:
     """Write the replay of one function at one precision."""
     short = name.removeprefix("rm_archgeom_")
@@ -237,6 +272,9 @@ def case(name: str, params: list, structs: dict, suffix: str) -> list:
         return hip_case(suffix, real)
     if short == "window_grid_shade":
         return grid_case(suffix, real)
+    if short in ("polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset",
+                 "polygon_triangulate"):
+        return poly_case(short, suffix, real)
     lines, args, taken = [], [], 0
     decls, output = [], []
     for const, kind, stars, param in params:
