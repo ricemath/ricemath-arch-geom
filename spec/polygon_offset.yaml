@@ -1,0 +1,26 @@
+name: polygon_offset
+module: polygon_offset
+status: implemented
+row: ARCHGEOM-POLYGON-OFFSET-RS
+items: [polygon_offset]
+signatures: pub fn polygon_offset<T: Float>(vertices: &[[T; 2]], distance: T, miter_limit: T, output: &mut [[T; 2]]) -> Result<usize, PolygonOffsetError>
+summary: "mitred inward and outward offset of a simple polygon with a miter limit; length units for coordinates and distance, dimensionless limit and counts"
+fixture: ../data/polygon_tools/polygon_offset.tsv polygon_offset
+formula: "tip = p + d(n1+n2)/(1+n1.n2); mitre ratio^2 = 2/(1+n1.n2); bevel p+d n1, p+d n2 at a diverging corner when ratio > miter_limit"
+range_note: "finite simple rings, either orientation kept; positive distance outward, negative inward; miter_limit >= 1; output holds n to 2n vertices; vanishing gives Vanished; crossing, touching or splitting gives SelfIntersecting (no polygon list)"
+citations:
+  - source: "elementary offset-line geometry, derived without reading source text"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "independent exact Fraction arithmetic generator (tools/oracle/gen_polygon_offset.py); rows replayed in f32 and f64; k=32 epsilon times max(1,abs(value))"
+    test: tests/polygon_offset.rs
+  - route: X
+    what: "independent numpy float64 shifted-line intersections with angle-based bevel decision"
+    test: tests/polygon_offset.rs
+  - route: P
+    what: "exact square and L vertices, miter-limit cuts, vanishing, split and self-crossing errors, buffer and input errors"
+    test: tests/polygon_offset.rs
+types: [f32, f64]
+error_type: "PolygonOffsetError: Geometry(Error), BufferTooSmall { needed }, Vanished, SelfIntersecting; unitless counts; core Error unchanged"

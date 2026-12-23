@@ -1011,7 +1011,36 @@ and needed count. Clipping returns `Disconnected` when a cut cannot form one str
 this includes a split at an intermediate convex cut or a degenerate output boundary.
 Predicates use the computed float values without a fitted tolerance. Nearly degenerate inputs
 can behave differently in `f32` and `f64`. See the module docs for the determinant derivations
-(no source text read). Polygon offsets remain deferred; see the X50 expansion note.
+(no source text read).
+
+### `polygon_offset`
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+**Availability:** Rust only.
+
+**Inputs:** vertices and a signed distance in one length unit (positive outward, negative inward); a miter limit of at least 1 (no unit); an output buffer.
+
+**Result:** The vertex count of the offset ring, same orientation as the input. Each corner gives one vertex, or two where it is cut.
+
+**It fails when:** The ring or a number is invalid, arithmetic overflows, the buffer is too small (`BufferTooSmall` with the needed count), the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`).
+
+**Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
+
+```rust
+use ricemath_arch_geom::polygon_offset;
+let vertices = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
+let mut output = [[0.0; 2]; 8];
+let count = polygon_offset(&vertices, -1.0, 2.0, &mut output).unwrap();
+assert_eq!(count, 4);
+assert_eq!(output[0], [1.0, 1.0]);
+```
+
+The limit applies to diverging corners only (convex corners outward, reflex corners inward); a limit of 1
+cuts all of them. A split into several polygons is not returned as a list: it gives `SelfIntersecting`.
+The result is checked for edge direction, simplicity, orientation and position (inside for inward,
+around for outward) with the computed float values and no fitted tolerance. Input rules are those of
+the clipping functions. Buffer errors leave the output unchanged.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

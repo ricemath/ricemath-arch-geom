@@ -32,10 +32,8 @@ later cut would discard one component. A strictly convex clip accepts either ori
 
 ## Left out, with the reason
 
-- Inward and outward mitred polygon offsets, including a caller miter limit, remain unimplemented.
-  Detecting vanished or split inward offsets requires topology handling beyond intersecting shifted
-  lines. This run completes and validates clipping and triangulation as whole functions within the
-  writing budget; it does not expose an offset with incomplete split/vanish detection.
+- Mitred polygon offset is now implemented by `polygon_offset` (`spec/polygon_offset.yaml`). Vanishing gives
+  `Vanished`; a split, a crossing or a touch gives `SelfIntersecting`. No list of polygons is returned.
 - Multiple output rings and clipping boundary degeneracies beyond an empty contact are left out:
   the current single-ring API reports `Disconnected` when its resulting boundary is not a strict
   simple ring. A future row can add a component-aware API without changing these signatures.
