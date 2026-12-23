@@ -1284,7 +1284,7 @@ All three calls accept `f32` or `f64`. They allocate no memory.
 
 **How it fits:** The ring rules are the same as for [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the same shape. The corners of each triangle refer to your vertex list.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices in one length unit; output triangle slots and scratch indices.
 
@@ -1315,7 +1315,7 @@ The triangles follow the input's clockwise or counterclockwise order.
 
 **How it fits:** [polygon_clip_convex](#polygon_clip_convex) repeats this cut for each edge of a convex polygon. [polygon_offset](#polygon_offset) and [polygon_triangulate](#polygon_triangulate) use the same ring rules.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices and two different line points in one length unit; output vertex slots.
 
@@ -1346,7 +1346,7 @@ A buffer error gives the exact number of vertex slots needed and leaves output u
 
 **How it fits:** It builds on [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the clipped shape.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices and a strictly convex clip in one length unit; output and two scratch buffers.
 
@@ -1387,7 +1387,7 @@ can behave differently in `f32` and `f64`. See the module docs for the determina
 
 **How it fits:** Use it to grow or shrink a floor outline by a distance such as a wall thickness. Its ring rules are those of [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the new ring.
 
-**Availability:** Rust only.
+**Availability:** Rust and Ada.
 
 **Inputs:** vertices and a signed distance in one length unit (positive outward, negative inward); a miter limit of at least 1 (no unit); an output buffer.
 
