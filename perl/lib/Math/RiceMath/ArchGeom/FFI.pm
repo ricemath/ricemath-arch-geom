@@ -98,8 +98,97 @@ sub arg_types {
     return 'record(' . __PACKAGE__ . '::' . $class . ( $single ? '32' : '64' ) . ')*';
 }
 
+sub point_arg {
+    my ( $value, $name, $single, $keep ) = @_;
+    croak "$name must be an [x, y] array reference" if ref $value ne 'ARRAY' || @{$value} != 2;
+    push @{$keep}, pack( $single ? 'f*' : 'd*', @{$value} );
+    my ($pointer) = scalar_to_buffer( $keep->[-1] );
+    return $pointer;
+}
+
+# Polygon tools write a ring or index list into a buffer that this sub owns. A throw in Perl
+# never happens inside the C call, because the buffers are plain packed strings.
+sub tool_buffer {
+    my ( $format, $items, $keep ) = @_;
+    my $buffer = pack( $format . '*', (0) x ( $items || 1 ) );
+    push @{$keep}, $buffer;
+    my ($pointer) = scalar_to_buffer( $keep->[-1] );
+    return ($pointer);
+}
+
+sub make_tool {
+    my ( $cname, $names, $kind, $single ) = @_;
+    my $scalar       = $single ? 'float' : 'double';
+    my $format       = $single ? 'f'     : 'd';
+    my $detail_class = __PACKAGE__ . '::Detail';
+    my %types        = (
+        vertices    => [ 'opaque', 'size_t' ],
+        clip        => [ 'opaque', 'size_t' ],
+        line_start  => ['opaque'],
+        line_end    => ['opaque'],
+        distance    => [$scalar],
+        miter_limit => [$scalar],
+    );
+    my @types = map { @{ $types{$_} } } @{$names};
+    my @tail
+        = $kind eq 'triangulate' ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
+        : $kind eq 'clip_convex' ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
+        :                          ( 'opaque', 'size_t', 'size_t*' );
+    my $function;
+    return sub {
+        $function //= library()->function( $cname, [ @types, @tail, "record($detail_class)*" ], 'sint32' );
+        croak 'wrong number of arguments' if @_ != @{$names};
+        my ( @keep, @args, $vertex_count, $clip_count );
+        for my $index ( 0 .. $#{$names} ) {
+            my ( $name, $value ) = ( $names->[$index], $_[$index] );
+            if ( $name eq 'vertices' || $name eq 'clip' ) {
+                my ( $pointer, $count ) = ring( $value, $single, \@keep );
+                $vertex_count = $count if $name eq 'vertices';
+                $clip_count   = $count if $name eq 'clip';
+                push @args, $pointer, $count;
+            }
+            elsif ( $name eq 'line_start' || $name eq 'line_end' ) {
+                push @args, point_arg( $value, $name, $single, \@keep );
+            }
+            else {
+                push @args, $value;
+            }
+        }
+        my $detail = $detail_class->new();
+        my $count  = 0;
+        my ( $format_out, $slot, @extra );
+        if ( $kind eq 'triangulate' ) {
+            my $triangles = $vertex_count > 2 ? $vertex_count - 2 : 0;
+            my $output    = tool_buffer( 'Q', 3 * $triangles, \@keep );
+            my $scratch   = tool_buffer( 'Q', $vertex_count,  \@keep );
+            @extra = ( $output, $triangles, $scratch, $vertex_count );
+            $slot       = $#keep - 1;
+            $format_out = 'Q';
+        }
+        else {
+            my $capacity = $kind eq 'offset' ? 2 * $vertex_count : $vertex_count + ( $clip_count // 0 ) + 2;
+            my $output   = tool_buffer( $format, 2 * $capacity, \@keep );
+            $slot = $#keep;
+            push @extra, $output, $capacity;
+            if ( $kind eq 'clip_convex' ) {
+                push @extra, tool_buffer( $format, 2 * $capacity, \@keep ), $capacity;
+                push @extra, tool_buffer( $format, 2 * $capacity, \@keep ), $capacity;
+            }
+            $format_out = $format;
+        }
+        my $status = $function->call( @args, @extra, \$count, $detail );
+        check_status( $status, $detail );
+        my $width = $kind eq 'triangulate' ? 3 : 2;
+        my @values = unpack $format_out . '*', $keep[$slot];
+        my @rows;
+        push @rows, [ @values[ $_ * $width .. $_ * $width + $width - 1 ] ] for 0 .. $count - 1;
+        return \@rows;
+    };
+}
+
 sub make {
     my ( $cname, $names, $result, $single ) = @_;
+    return make_tool( $cname, $names, $1, $single ) if $result =~ /\ATool:(\w+)\z/xms;
     return make_buffer( $cname, $names, $result, $single )
         if $result eq 'FramingBuffer' || $result eq 'GridBuffer';
     my $scalar       = $single ? 'float' : 'double';
