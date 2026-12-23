@@ -299,6 +299,34 @@ func nearSeams[T Float](all []Seam[T], n int) ([]Seam[T], error) {
 	return seams, nil
 }
 
+func applySeams[T Float](f *factorSet, seams []Seam[T], base []float64, sigma float64) (used []float64, out float64, reason string) {
+	n := len(base)
+	best, bestU := base, sigma
+	combos, jump := seamCombos(seams, base)
+	for _, c := range combos {
+		for _, g := range c {
+			if nonFinite(g) {
+				return nil, 0, "seam `" + seams[0].Name + "` has no finite derivative"
+			}
+		}
+		if u := f.sigma(c); u > bestU {
+			best, bestU = c, u
+		}
+	}
+	if jump > 0.01*bestU {
+		return nil, 0, "seam `" + seams[0].Name + "` is near and the output jumps"
+	}
+	scale := 1.0
+	if bestU > 0 {
+		scale = (bestU + jump) / bestU
+	}
+	used = make([]float64, n)
+	for i := range used {
+		used[i] = best[i] * scale
+	}
+	return used, bestU + jump, ""
+}
+
 func propagate[T Float](r Request[T]) (Uncertain[T], error) {
 	n := len(r.Inputs)
 	if len(r.Gradient) != n {
@@ -330,30 +358,11 @@ func propagate[T Float](r Request[T]) (Uncertain[T], error) {
 		return Uncertain[T]{}, serr
 	}
 	if len(seams) > 0 {
-		best, bestU := base, sigma
-		combos, jump := seamCombos(seams, base)
-		for _, c := range combos {
-			for _, g := range c {
-				if nonFinite(g) {
-					return unavailable(r.Nominal, "seam `"+seams[0].Name+"` has no finite derivative"), nil
-				}
-			}
-			if u := f.sigma(c); u > bestU {
-				best, bestU = c, u
-			}
+		u, sg, reason := applySeams(f, seams, base, sigma)
+		if reason != "" {
+			return unavailable(r.Nominal, reason), nil
 		}
-		if jump > 0.01*bestU {
-			return unavailable(r.Nominal, "seam `"+seams[0].Name+"` is near and the output jumps"), nil
-		}
-		scale := 1.0
-		if bestU > 0 {
-			scale = (bestU + jump) / bestU
-		}
-		used = make([]float64, n)
-		for i := range used {
-			used[i] = best[i] * scale
-		}
-		sigma = bestU + jump
+		used, sigma = u, sg
 		warn = &Warning{Kind: NearLimit, Input: seams[0].Name}
 	}
 	std := fromF64[T](sigma)
