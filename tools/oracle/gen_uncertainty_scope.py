@@ -17,15 +17,15 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mpmath.ctx_mp_python import mpf as MPFloat
+    from mpmath.ctx_mp_python import _mpf
 
 import mpmath
-from mpmath import mp, mpf
+from mpmath import mp
 
 mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
-RULE_FRACTION = mpf("0.01")  # corner when the step is at most 1 % of the typical std_dev
-TYPICAL = mpf("0.01")  # typical std_dev: 1 % of the value that the function returns
+RULE_FRACTION = mp.mpf("0.01")  # corner when the step is at most 1 % of the typical std_dev
+TYPICAL = mp.mpf("0.01")  # typical std_dev: 1 % of the value that the function returns
 
 
 def out(reason: str) -> tuple[str, str]:
@@ -130,18 +130,18 @@ def public_names() -> list[str]:
     return sorted(names)
 
 
-def one_sided(f: Callable[[MPFloat], MPFloat], x: MPFloat, side: int) -> MPFloat:
+def one_sided(f: Callable[[_mpf], _mpf], x: _mpf, side: int) -> _mpf:
     """Estimate a one-sided derivative by a difference quotient at 50 digits."""
-    h = mpf(10) ** -20
+    h = mp.mpf(10) ** -20
     return (f(x + side * h) - f(x)) / (side * h) if side > 0 else (f(x) - f(x - h)) / h
 
 
 def seam(
     description: tuple[str, str],
-    left: Callable[[MPFloat], MPFloat],
-    right: Callable[[MPFloat], MPFloat],
-    sample: tuple[MPFloat, MPFloat | int, str],
-) -> tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str]:
+    left: Callable[[_mpf], _mpf],
+    right: Callable[[_mpf], _mpf],
+    sample: tuple[_mpf, _mpf | int, str],
+) -> tuple[str, str, _mpf, _mpf, _mpf, _mpf, str, str]:
     """Compare two branch formulas at a seam, scaled by the result magnitude."""
     name, where = description
     x, scale, kind_note = sample
@@ -153,19 +153,19 @@ def seam(
     return (name, where, step, sl, sr, std, result, kind_note)
 
 
-def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str]]:
+def seams() -> list[tuple[str, str, _mpf, _mpf, _mpf, _mpf, str, str]]:
     """Calculate steps and one-sided slopes for the documented seams."""
     pi = mp.pi
     rows = []
     # Clamp of a shading fraction at 1 (overhang_shade; fin_shade has the same clamp form).
     # v(p) = (p tan(a) - gap) / h, projection p crosses the value where v = 1.
-    a, gap, h = mpf("0.6"), mpf("0.1"), mpf("1.5")
+    a, gap, h = mp.mpf("0.6"), mp.mpf("0.1"), mp.mpf("1.5")
     px = (h + gap) / mp.tan(a)
     rows.append(
         seam(
             ("overhang_shade, fin_shade", "fraction reaches 1 (clamp)"),
             lambda p: (p * mp.tan(a) - gap) / h,
-            lambda _p: mpf(1),
+            lambda _p: mp.mpf(1),
             (px, 1, "slope wrt projection; the result is 1 on the right"),
         )
     )
@@ -173,13 +173,13 @@ def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str
     rows.append(
         seam(
             ("overhang_shade, fin_shade", "fraction reaches 0 (clamp)"),
-            lambda _p: mpf(0),
+            lambda _p: mp.mpf(0),
             lambda p: (p * mp.tan(a) - gap) / h,
-            (px0, mpf("0.5"), "slope wrt projection; the result is 0 on the left"),
+            (px0, mp.mpf("0.5"), "slope wrt projection; the result is 0 on the left"),
         )
     )
     # Finite overhangs, combined fins and window grids use min(projection, x).
-    c, v = mpf("0.8"), mpf("0.9")
+    c, v = mp.mpf("0.8"), mp.mpf("0.9")
     rows.extend(
         (
             seam(
@@ -189,19 +189,19 @@ def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str
                 ),
                 lambda p: (p * v - gap) / h,
                 lambda _p: (c * v - gap) / h,
-                (c, mpf("0.5"), "slope wrt projection"),
+                (c, mp.mpf("0.5"), "slope wrt projection"),
             ),
             # Wrap of the azimuth difference at +pi: horizontal angle jumps by 2 pi.
             seam(
                 ("shadow_angles", "azimuth - wall_azimuth passes +pi (wrap), horizontal angle"),
                 lambda d: d,
                 lambda d: d - 2 * pi,
-                (pi, mpf("1"), "d = azimuth - wall_azimuth; vertical angle is continuous"),
+                (pi, mp.mpf("1"), "d = azimuth - wall_azimuth; vertical angle is continuous"),
             ),
         )
     )
     # Counts: ceil(total_rise / max_riser) changes at an integer quotient.
-    tr, mr = mpf(3), mpf("0.2")
+    tr, mr = mp.mpf(3), mp.mpf("0.2")
     k = int(tr / mr)
     for fn, label in (("stair_layout, spiral_stair_layout", "riser"), ("ramp_layout", "run_rise")):
         rows.append(
@@ -222,14 +222,14 @@ def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str
     )
 
     # Segment factor of the arc: series below 1 radian, a - sin(a) from 1 radian.
-    def series(x: MPFloat) -> MPFloat:
+    def series(x: _mpf) -> _mpf:
         q = x * x
         t = x * q / 6
         s = t
         for i in range(1, 13):
             t = -t * q / ((2 * i + 2) * (2 * i + 3))
             s += t
-            if abs(t) <= mpf(2) ** -52 * abs(s):
+            if abs(t) <= mp.mpf(2) ** -52 * abs(s):
                 break
         return s
 
@@ -242,8 +242,8 @@ def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str
             series,
             lambda x: x - mp.sin(x),
             (
-                mpf(1),
-                mpf("0.1"),
+                mp.mpf(1),
+                mp.mpf("0.1"),
                 "step is the stop error of the series in f64 terms; the formula is equal",
             ),
         )
@@ -251,7 +251,7 @@ def seams() -> list[tuple[str, str, MPFloat, MPFloat, MPFloat, MPFloat, str, str
     return rows
 
 
-def fmt(x: MPFloat) -> str:
+def fmt(x: _mpf) -> str:
     """Format a high precision value to six significant digits."""
     return str(mpmath.nstr(x, 6))
 
