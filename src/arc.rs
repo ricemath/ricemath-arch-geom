@@ -190,7 +190,7 @@ mod tests {
     }
 }
 
-use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError, Field, field};
+use crate::uncertain::{Context, Measured, Propagated, UncertainError, Field, field};
 use crate::uncertain::dual::D;
 
 /// Full gradient and covariance propagation for [`arc_from_radius_angle`].

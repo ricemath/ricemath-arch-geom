@@ -118,7 +118,7 @@ pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Er
     })
 }
 
-use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError, Field, field};
+use crate::uncertain::{Context, Measured, Propagated, UncertainError, Field, field};
 use crate::uncertain::dual::D;
 
 /// Full gradient and covariance propagation for [`rafter_cuts`].
@@ -143,7 +143,6 @@ pub fn rafter_cuts_propagate<T: Float>(values: [T; 2], std_dev: [T; 2], correlat
     let pa = pitch_a;
     let pb = pitch_b;
     let norm = ((pa).hypot(pb)).hypot((pa).times(pb));
-    let plan = (pa).hypot(pb);
     let result = RafterCuts {
         backing_a: field(context.finish(nominal.backing_a, ((((pa).times(pa)).over((pb).times(norm))).atan()).gradient)),
         backing_b: field(context.finish(nominal.backing_b, ((((pb).times(pb)).over((pa).times(norm))).atan()).gradient)),
