@@ -9,7 +9,11 @@ fn root() -> PathBuf {
 
 fn target_dir() -> PathBuf {
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
-    let profile = if cfg!(debug_assertions) { "debug" } else { "release" };
+    let profile = if cfg!(debug_assertions) {
+        "debug"
+    } else {
+        "release"
+    };
     tmp.parent().expect("target directory").join(profile)
 }
 
@@ -36,7 +40,11 @@ fn c99_caller_checks_measured_calls() {
         .arg(&exe)
         .output()
         .expect("cc");
-    assert!(cc.status.success(), "{}", String::from_utf8_lossy(&cc.stderr));
+    assert!(
+        cc.status.success(),
+        "{}",
+        String::from_utf8_lossy(&cc.stderr)
+    );
     let run = Command::new(&exe)
         .current_dir(root())
         .arg("tests/data/uncertain_reference.tsv")
@@ -52,15 +60,19 @@ fn c99_caller_checks_measured_calls() {
 #[test]
 fn header_has_both_precisions_for_every_in_scope_function() {
     let scope = std::fs::read_to_string(root().join("docs/uncertainty-scope.md")).expect("scope");
-    let header = std::fs::read_to_string(root().join("capi/include/ricemath_arch_geom_uncertain.h"))
-        .expect("header");
+    let header =
+        std::fs::read_to_string(root().join("capi/include/ricemath_arch_geom_uncertain.h"))
+            .expect("header");
     let mut seen = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
         let name = line.split('`').nth(1).expect("name");
         if name == "truncated_prism_volume" {
             continue;
         }
-        for symbol in [format!("rm_arch_geom_{name}_u("), format!("rm_arch_geom_{name}_f32_u(")] {
+        for symbol in [
+            format!("rm_arch_geom_{name}_u("),
+            format!("rm_arch_geom_{name}_f32_u("),
+        ] {
             assert!(header.contains(&symbol), "{symbol}");
         }
         seen += 1;
