@@ -154,11 +154,13 @@ sub make_tool {
     my @types = map { @{ $types{$_} } } @{$names};
     my @tail
         = $kind eq 'triangulate' ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
-        : $kind eq 'clip_convex' ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
-        :                          ( 'opaque', 'size_t', 'size_t*' );
+        : $kind eq 'clip_convex'
+        ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
+        : ( 'opaque', 'size_t', 'size_t*' );
     my $function;
     return sub {
-        $function //= library()->function( $cname, [ @types, @tail, "record($detail_class)*" ], 'sint32' );
+        $function //= library()
+            ->function( $cname, [ @types, @tail, "record($detail_class)*" ], 'sint32' );
         croak 'wrong number of arguments' if @_ != @{$names};
         my ( @keep, @args );
         my ( $vertex_count, $clip_count ) = tool_inputs( $names, [@_], $single, \@keep, \@args );
