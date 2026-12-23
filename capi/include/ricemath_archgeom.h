@@ -173,6 +173,9 @@ int32_t rm_archgeom_finite_overhang_shade_f32(const rm_archgeom_finite_overhang_
 /* A spiral stair layout in length units and radians. */
 int32_t rm_archgeom_spiral_stair_layout(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_spiral_stair_layout_f32(float total_rise, float max_riser, float turn, float walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Offsets a simple ring by signed distance in coordinate units, with a positive unitless miter limit; output holds twice output_len numbers. Count is vertices written, or vertices needed on a buffer error. */
+int32_t rm_archgeom_polygon_offset(const double *vertices, size_t vertices_len, double distance, double miter_limit, double *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_polygon_offset_f32(const float *vertices, size_t vertices_len, float distance, float miter_limit, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
 /* Triangulates a simple ring; `output` holds `3 * output_len` indices, `scratch` holds `scratch_len` indices, `count` gets the triangle count. On a buffer error `count` gets the needed length. */
 int32_t rm_archgeom_polygon_triangulate(const double *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_polygon_triangulate_f32(const float *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
