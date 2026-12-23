@@ -291,8 +291,11 @@ def replay() -> str:
         cases += ["        " + line for line in
                   "\n".join(case(name, by_name[name + "_f32"], structs, "_f32")).split("\n")]
         cases.append("      end if")
-    template = (ROOT / "fortran/test/replay.template").read_text(encoding="utf-8")
-    text = template.replace("@COUNT@", str(len(functions))).replace("@CASES@", "\n".join(cases))
+    text = (
+        (ROOT / "fortran/test/replay.template").read_text(encoding="utf-8")
+        .replace("@COUNT@", str(len(functions)))
+        .replace("@CASES@", "\n".join(cases))
+    )
     return NOTE + text
 
 
