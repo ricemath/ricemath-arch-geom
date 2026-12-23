@@ -53,6 +53,15 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
     "spiral_stair_layout": (ag.spiral_stair_layout, ()),
     "grid_volume": (ag.grid_volume, (0,)),
     "truncated_prism_volume": (ag.truncated_prism_volume, ()),
+    "winder_tread": (ag.winder_tread, ()),
+    "flight_clear_height": (ag.flight_clear_height, ()),
+    "winder_clear_height": (ag.winder_clear_height, ()),
+    "headroom_opening_start": (ag.headroom_opening_start, ()),
+    "stair_landings": (ag.stair_landings, ()),
+    "rafter_cuts": (ag.rafter_cuts, ()),
+    "hip_roof_framing": (ag.hip_roof_framing, ()),
+    "overhang_fins_shade": (ag.overhang_fins_shade, ()),
+    "window_grid_shade": (ag.window_grid_shade, (9, 10)),
 }
 NAMES = tuple(FUNCTIONS)
 
@@ -129,6 +138,11 @@ def arguments(name: str, values: list[float]) -> list[object]:
         return [unpacked[0], unpacked[1:]]
     if name == "finite_overhang_shade":
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
+    if name == "overhang_fins_shade":
+        return [ag.FiniteOverhang(*values[:4]), *values[4:]]
+    if name == "window_grid_shade":
+        grid = ag.WindowGrid(*values[5:11])
+        return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
     if name == "stair_check":
         return [*values[:2], ag.StairLimits(*values[2:])]
     if name == "grid_volume":
@@ -168,7 +182,11 @@ def compare_call(record: Record) -> str | None:
     actual, status, field = "-", 0, "-"
     try:
         result = function(*args)
-        if dataclasses.is_dataclass(result) and not isinstance(result, type):
+        if isinstance(result, list):
+            outputs = [float(v) for group in result for v in vars(group).values()]
+        elif isinstance(result, ag.WindowGridShade):
+            outputs = [*map(float, result.cells), float(result.total)]
+        elif dataclasses.is_dataclass(result) and not isinstance(result, type):
             outputs = [float(value) for value in vars(result).values()]
         else:
             assert isinstance(result, (float, int)), "unexpected result type"
