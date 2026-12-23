@@ -238,7 +238,7 @@ The usual order of calls in each group:
 
 **In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
 
-**More detail:** The function counts the risers with `ceil(total_rise / max_riser)`, and never fewer than 1. It divides the total rise by that count, so every riser has the same height and none is higher than your maximum. A flight has one fewer tread than risers, because the upper floor is the last step. The total run is the number of treads times the tread depth. The stair angle is the inverse tangent of riser over tread. The step sum is `2 * riser + tread`, a figure that you can compare with your own limits.
+**More detail:** The function [rounds up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions) to count the risers with `ceil(total_rise / max_riser)`, and never fewer than 1. It divides the total rise by that count, so every riser has the same height and none is higher than your maximum. A flight has one fewer tread than risers, because the upper floor is the last step. The total run is the number of treads times the tread depth. The stair angle is the inverse tangent of riser over tread. The step sum is `2 * riser + tread`, a figure that you can compare with your own limits.
 
 **How it fits:** Check the riser and tread with [stair_check](#stair_check). For a tall stair with landings use [stair_landings](#stair_landings). For a stair that turns use [spiral_stair_layout](#spiral_stair_layout).
 
@@ -254,7 +254,7 @@ The usual order of calls in each group:
 
 **In plain words:** Checks a stair step against the limits you supply. Use it to see which of the height, depth and step-sum checks pass.
 
-**More detail:** The function compares one riser height, one tread depth and the step sum `2 * riser + tread` with the limits that you pass in. Each comparison is inclusive, so a value that equals a limit passes. The result holds one true-or-false flag for each of the three checks. A failed comparison is not an error. The library holds no limits of its own, so you must give every minimum and maximum.
+**More detail:** The function compares one riser height, one tread depth and the step sum `2 * riser + tread` with the limits that you pass in. Each [comparison](https://en.wikipedia.org/wiki/Inequality_(mathematics)) is inclusive, so a value that equals a limit passes. The result holds one true-or-false flag for each of the three checks. A failed comparison is not an error. The library holds no limits of its own, so you must give every minimum and maximum.
 
 **How it fits:** Take the riser and the tread from [stair_layout](#stair_layout). Use [StairCheck::all_ok](#staircheckall_ok) to join the three flags into one answer.
 
@@ -286,7 +286,7 @@ The usual order of calls in each group:
 
 **In plain words:** Splits a turning stair into equal steps. Use it to find tread sizes along the path where a person walks.
 
-**More detail:** A spiral stair turns as it climbs, so the tread depth depends on how far from the centre you walk. The function counts the risers with `ceil(total_rise / max_riser)` and gives every riser the same height. It spreads the total turn equally over the treads, so each tread covers the same angle. The tread length on the walkline is that angle times the walkline radius. The walkline slope angle is the inverse tangent of the riser over that tread length. The rise per full turn is the riser height times `TAU` divided by the tread angle.
+**More detail:** A spiral stair turns as it climbs, so the tread depth depends on how far from the centre you walk. The function [rounds up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions) to count the risers with `ceil(total_rise / max_riser)` and gives every riser the same height. It spreads the total turn equally over the treads, so each tread covers the same angle. The tread length on the walkline is that angle times the walkline radius. The walkline slope angle is the inverse tangent of the riser over that tread length. The rise per full turn is the riser height times `TAU` divided by the tread angle.
 
 **How it fits:** [stair_layout](#stair_layout) is the straight-flight version. [winder_tread](#winder_tread) gives the width of a wedge-shaped tread where a straight stair turns a corner.
 
@@ -302,7 +302,7 @@ The usual order of calls in each group:
 
 **In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
 
-**More detail:** A winder is a wedge-shaped tread that turns a stair around a corner. Its two side edges meet at a pivot with the angle `angle`. At a distance d from the pivot, measured along the middle of the wedge, the tread is `2 * d * tan(angle / 2)` wide. This comes from a right triangle with half the angle. The function finds that width at three places: the narrow end, the walkline and the wide end. It also gives the area between the narrow end and the wide end.
+**More detail:** A winder is a wedge-shaped tread that turns a stair around a corner. Its two side edges meet at a pivot with the angle `angle`. At a distance d from the pivot, measured along the middle of the wedge, the tread is `2 * d * tan(angle / 2)` wide. This comes from a [right triangle](https://en.wikipedia.org/wiki/Right_triangle) with half the angle. The function finds that width at three places: the narrow end, the walkline and the wide end. It also gives the area between the narrow end and the wide end.
 
 **How it fits:** Compare the three widths with limits that you choose. [winder_clear_height](#winder_clear_height) gives the clear height above a winder flight. [spiral_stair_layout](#spiral_stair_layout) covers a stair that turns all the way.
 
@@ -322,7 +322,7 @@ The usual order of calls in each group:
 
 **In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
 
-**More detail:** The nosing line of a straight flight is the straight line through the front edges of the treads, from the lower floor to the upper floor. At the distance x from the first riser its height is `total_rise * x / total_run`. The clear height straight up is the height of the opening edge minus that height. The function also gives the clear height at a right angle to the nosing line. That value is the vertical one times `total_run / hypot(total_rise, total_run)`. For example, `flight_clear_height(3.0, 4.0, 2.0, 5.0)` gives 3.5 straight up.
+**More detail:** The nosing line of a straight flight is the [straight line](https://en.wikipedia.org/wiki/Linear_function) through the front edges of the treads, from the lower floor to the upper floor. At the distance x from the first riser its height is `total_rise * x / total_run`. The clear height straight up is the height of the opening edge minus that height. The function also gives the clear height at a right angle to the nosing line. That value is the vertical one times `total_run / hypot(total_rise, total_run)`. For example, `flight_clear_height(3.0, 4.0, 2.0, 5.0)` gives 3.5 straight up.
 
 **How it fits:** Use [headroom_opening_start](#headroom_opening_start) to find where an opening may start for a clear height that you need. For a turning flight use [winder_clear_height](#winder_clear_height). Take the total rise and run from [stair_layout](#stair_layout).
 
@@ -342,7 +342,7 @@ The usual order of calls in each group:
 
 **In plain words:** Gives the clear height straight up under an opening above a winder flight.
 
-**More detail:** A winder flight turns, so its nosing height grows with the turn angle. The function takes that height as proportional to the angle: `winder_rise * opening_angle / turn`. The clear height is the opening height minus that nosing height. For example, `winder_clear_height(1.5, 1.0, 0.75, 4.0)` gives 3.5, because the nosing is half-way up at half the turn. The opening angle must lie between 0 and the whole turn.
+**More detail:** A winder flight turns, so its nosing height grows with the turn angle. The function takes that height as [proportional](https://en.wikipedia.org/wiki/Proportionality_(mathematics)) to the angle: `winder_rise * opening_angle / turn`. The clear height is the opening height minus that nosing height. For example, `winder_clear_height(1.5, 1.0, 0.75, 4.0)` gives 3.5, because the nosing is half-way up at half the turn. The opening angle must lie between 0 and the whole turn.
 
 **How it fits:** [flight_clear_height](#flight_clear_height) does the same for a straight flight. [winder_tread](#winder_tread) gives the tread widths of a winder turn.
 
@@ -362,7 +362,7 @@ The usual order of calls in each group:
 
 **In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
 
-**More detail:** You may need a minimum clear height under an opening. This function finds how far from the first riser the opening edge must start. It solves the clear-height line of [flight_clear_height](#flight_clear_height) for the distance: `(opening_height - min_clear) * total_run / total_rise`. The answer can be larger than `total_run`. Then the opening starts beyond the end of the flight. For example, `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
+**More detail:** You may need a minimum clear height under an opening. This function finds how far from the first riser the opening edge must start. It solves the [linear equation](https://en.wikipedia.org/wiki/Linear_equation) for clear height of [flight_clear_height](#flight_clear_height) for the distance: `(opening_height - min_clear) * total_run / total_rise`. The answer can be larger than `total_run`. Then the opening starts beyond the end of the flight. For example, `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
 
 **How it fits:** It is the reverse of [flight_clear_height](#flight_clear_height). That function gives the clear height at a known distance. This one gives the distance for a known clear height.
 
@@ -382,7 +382,7 @@ The usual order of calls in each group:
 
 **In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
 
-**More detail:** A tall stair needs landings. The function counts the risers with `ceil(total_rise / max_riser)` and the flights with `ceil(total_rise / max_flight_rise)`. It shares the risers among the flights as equally as it can, and the longer flights come first. Each landing takes the place of the last tread of a flight. So a stair with n risers and f flights has `n - f` treads and `f - 1` landings. For example, `stair_landings(3.0, 0.25, 1.5, 0.25, 1.0)` gives 12 risers, 2 flights and 1 landing.
+**More detail:** A tall stair needs landings. The function [rounds up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions) to count the risers with `ceil(total_rise / max_riser)` and the flights with `ceil(total_rise / max_flight_rise)`. It shares the risers among the flights as equally as it can, and the longer flights come first. Each landing takes the place of the last tread of a flight. So a stair with n risers and f flights has `n - f` treads and `f - 1` landings. For example, `stair_landings(3.0, 0.25, 1.5, 0.25, 1.0)` gives 12 risers, 2 flights and 1 landing.
 
 **How it fits:** [stair_layout](#stair_layout) gives one flight with no landing. Use [flight_clear_height](#flight_clear_height) on each flight when you check headroom.
 
@@ -404,7 +404,7 @@ The usual order of calls in each group:
 
 **In plain words:** Splits a ramp into equal sloping runs with level landings between them. Use it to find how much horizontal space the ramp needs.
 
-**More detail:** A ramp rises in equal runs, with a level landing between two runs. The function counts the runs with `ceil(total_rise / max_run_rise)`, and never fewer than 1. Each run rises the total rise divided by that count. The horizontal length of a run is its rise divided by your maximum slope, and its sloping length is the long side of that right triangle. The total length adds one landing between each pair of runs. The slope angle is the inverse tangent of the slope.
+**More detail:** A ramp rises in equal runs, with a level landing between two runs. The function [rounds up](https://en.wikipedia.org/wiki/Floor_and_ceiling_functions) to count the runs with `ceil(total_rise / max_run_rise)`, and never fewer than 1. Each run rises the total rise divided by that count. The horizontal length of a run is its rise divided by your maximum slope, and its sloping length is the long side of that right triangle. The total length adds one landing between each pair of runs. The slope angle is the inverse tangent of the slope.
 
 **How it fits:** Check a run that you already have with [ramp_check](#ramp_check). Use [curved_ramp_slopes](#curved_ramp_slopes) for a ramp that turns, and [resultant_slope](#resultant_slope) to combine a running slope with a cross slope.
 
@@ -420,7 +420,7 @@ The usual order of calls in each group:
 
 **In plain words:** Checks a ramp run against the slope and height limits you supply. Use it to see which limit a proposed run meets.
 
-**More detail:** The function divides the rise by the run and compares the result with your maximum slope. It also compares the rise with your maximum rise for one run. Both comparisons are inclusive, so a value that equals a limit passes. A failed comparison gives a false flag, not an error. The library holds no limit, so you must give both.
+**More detail:** The function divides the rise by the run and compares the result with your maximum slope. It also compares the rise with your maximum rise for one run. Both [comparisons](https://en.wikipedia.org/wiki/Inequality_(mathematics)) are inclusive, so a value that equals a limit passes. A failed comparison gives a false flag, not an error. The library holds no limit, so you must give both.
 
 **How it fits:** Join the two flags with [RampCheck::all_ok](#rampcheckall_ok). [ramp_layout](#ramp_layout) plans the runs of a whole ramp.
 
@@ -452,7 +452,7 @@ The usual order of calls in each group:
 
 **In plain words:** Tells you how steep a curved ramp is at its inner edge, centre and outer edge. Use it because the shorter inner path is steeper than the outer path.
 
-**More detail:** On a curved ramp the path along the inner edge is shorter than the path along the outer edge. The same rise over a shorter path makes a steeper slope. The function divides the rise by the arc length `radius * turn` at three radii: the inner edge, the centre and the outer edge. The inner radius is the centre radius minus half the width. The outer radius is the centre radius plus half the width. The sloping length of the centre path is `hypot(centre_radius * turn, rise)`.
+**More detail:** On a curved ramp the path along the inner edge is shorter than the path along the outer edge. The same rise over a shorter path makes a steeper slope. The function divides the rise by the [arc length](https://en.wikipedia.org/wiki/Arc_length) `radius * turn` at three radii: the inner edge, the centre and the outer edge. The inner radius is the centre radius minus half the width. The outer radius is the centre radius plus half the width. The sloping length of the centre path is `hypot(centre_radius * turn, rise)`.
 
 **How it fits:** Compare each slope with your limit. [resultant_slope](#resultant_slope) joins a slope along a path with a slope across it.
 
@@ -550,7 +550,7 @@ The usual order of calls in each group:
 
 **In plain words:** Finds the volume over a triangular base with a height at each corner. Use it when a site surface is split into triangles. Negative heights subtract from the volume.
 
-**More detail:** A truncated prism has a flat triangular base and a sloping top. The height of the top differs at each corner of the triangle. The volume is the base area times the mean of the three corner heights. This is exact because the top is a plane. Heights below zero subtract. A triangle with zero area is an error.
+**More detail:** A truncated prism has a flat triangular base and a sloping top. The height of the top differs at each corner of the triangle. The volume is the base area times the [arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean) of the three corner heights. This is exact because the top is a plane. Heights below zero subtract. A triangle with zero area is an error.
 
 **How it fits:** Split a ground surface into triangles and add up their volumes. For a grid of heights use [grid_volume](#grid_volume). For a polygon over a tilted plane use [polygon_volume_under_plane](#polygon_volume_under_plane).
 
@@ -584,7 +584,7 @@ The usual order of calls in each group:
 
 **In plain words:** Estimates volume from the areas at two ends. Use it when you have end measurements but no middle measurement.
 
-**More detail:** The volume is the mean of the two end areas times the length: `(a1 + a2) / 2 * length`. Earthwork designers call this the average end area method. It is exact when the area changes at a constant rate along the length. For other shapes it is an estimate. For a pyramid frustum it is too large, unless the two areas are equal.
+**More detail:** The volume is the [arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean) of the two end areas times the length: `(a1 + a2) / 2 * length`. Earthwork designers call this the average end area method. It is exact when the area changes at a constant rate along the length. For other shapes it is an estimate. For a pyramid frustum it is too large, unless the two areas are equal.
 
 **How it fits:** [prismoidal_volume](#prismoidal_volume) is more accurate when you also know the middle area. [frustum_volume](#frustum_volume) is exact for similar ends.
 
@@ -666,7 +666,7 @@ The usual order of calls in each group:
 
 **In plain words:** Finds a roof join above a corner that need not be a right angle. Use it for a hip or valley above an angled building corner.
 
-**More detail:** This is the problem of [hip_valley](#hip_valley) with one more input: the plan angle of the corner. The corner must be greater than 0 and less than pi radians. Plane A and plane B still rise at their own pitches away from their own walls. The function solves where the two planes meet, using the sine and the cosine of the corner angle. With a corner of pi/2 the result matches [hip_valley](#hip_valley).
+**More detail:** This is the problem of [hip_valley](#hip_valley) with one more input: the plan angle of the corner. The corner must be greater than 0 and less than pi radians. Plane A and plane B still rise at their own pitches away from their own walls. The function solves where the two planes meet, using the [sine and the cosine](https://en.wikipedia.org/wiki/Sine_and_cosine) of the corner angle. With a corner of pi/2 the result matches [hip_valley](#hip_valley).
 
 **How it fits:** [hip_valley](#hip_valley) is the right-angle case. The result has the same fields.
 
@@ -682,7 +682,7 @@ The usual order of calls in each group:
 
 **In plain words:** Finds how much sloping roof surface covers a horizontal area. Use it to estimate the area of roofing material for one roof plane.
 
-**More detail:** A sloping roof plane is bigger than the area that you see from above. The factor is the slope factor `sqrt(1 + pitch^2)`. The function multiplies the plan area by it. A flat roof (pitch 0) gives the plan area. The result is exact for one plane, so add the planes of a roof one by one. It includes no allowance for waste or overhang.
+**More detail:** A sloping roof plane is bigger than the area that you see from above. The factor is the slope factor `sqrt(1 + pitch^2)` from the [Pythagorean theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem). The function multiplies the plan area by it. A flat roof (pitch 0) gives the plan area. The result is exact for one plane, so add the planes of a roof one by one. It includes no allowance for waste or overhang.
 
 **How it fits:** [slope_factor](#slope_factor) gives the multiplier alone. [gable_end_area](#gable_end_area) gives the wall area under the same roof.
 
@@ -750,7 +750,7 @@ The usual order of calls in each group:
 
 **In plain words:** Finds how far an overhang must reach to shade a chosen part of a window. Use it when you have a shade target for a given sun direction.
 
-**More detail:** This function reverses [overhang_shade](#overhang_shade). You say what fraction of the window height you want in shade. The shadow must then drop by the gap plus that fraction of the window height. The function divides this drop by `tan(vertical_angle)`. The result is the projection that the overhang needs. The vertical angle must be above 0, because at 0 no length of overhang gives a drop.
+**More detail:** This function reverses [overhang_shade](#overhang_shade). You say what fraction of the window height you want in shade. The shadow must then drop by the gap plus that fraction of the window height. The function divides this drop by the [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions), `tan(vertical_angle)`. The result is the projection that the overhang needs. The vertical angle must be above 0, because at 0 no length of overhang gives a drop.
 
 **How it fits:** It is the reverse of [overhang_shade](#overhang_shade). Take the vertical angle from [shadow_angles](#shadow_angles).
 
@@ -766,7 +766,7 @@ The usual order of calls in each group:
 
 **In plain words:** Finds the part of a window's width shaded by a side fin. Use it for a fin on the sun side that is tall enough for its top and bottom ends to have no effect.
 
-**More detail:** A vertical fin beside a window casts a shadow across the wall. The shadow reaches `projection * |tan(horizontal_angle)|` sideways. The shaded width of the window is that reach minus the gap between the fin and the window. The function divides it by the window width and limits the answer to the range 0 through 1. The model assumes that the fin is tall enough for its top and bottom ends to have no effect. You choose the fin on the sun side.
+**More detail:** A vertical fin beside a window casts a shadow across the wall. The shadow reaches `projection * |tan(horizontal_angle)|`, using the [tangent](https://en.wikipedia.org/wiki/Trigonometric_functions) sideways. The shaded width of the window is that reach minus the gap between the fin and the window. The function divides it by the window width and limits the answer to the range 0 through 1. The model assumes that the fin is tall enough for its top and bottom ends to have no effect. You choose the fin on the sun side.
 
 **How it fits:** Take the horizontal angle from [shadow_angles](#shadow_angles). [overhang_shade](#overhang_shade) is the matching function for a horizontal overhang. For an overhang and fins together use [overhang_fins_shade](#overhang_fins_shade).
 
@@ -816,7 +816,7 @@ The usual order of calls in each group:
 
 **In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
 
-**More detail:** Many facades have a regular grid of equal windows under one overhang. The function handles each window in turn. Row r lies `r * (window_height + spacing_y)` lower, which adds to its gap below the overhang. A window also has its own side extension, which grows with the number of windows between it and the relevant end of the overhang. The shaded area of each window goes into `out`, which needs one slot for each window (`columns * rows`). The return value is the sum of all shaded areas.
+**More detail:** Many facades have a regular grid of equal windows under one overhang. The function handles each window in turn. Row r lies `r * (window_height + spacing_y)` lower, which adds to its gap below the overhang. A window also has its own side extension, which grows with the number of windows between it and the relevant end of the overhang. The shaded area of each window goes into `out`, which needs one slot for each window (`columns * rows`). The return value is the [sum](https://en.wikipedia.org/wiki/Summation) of all shaded areas.
 
 **How it fits:** It uses the same single-window model as [overhang_fins_shade](#overhang_fins_shade). Use [overhang_fins_shade](#overhang_fins_shade) when you have only one window.
 
@@ -910,7 +910,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Converts a 64-bit number to the number type used by your calculation. Use it to supply a constant in shared f32 and f64 code.
 
-**More detail:** The type f32 holds fewer digits than f64. Narrowing a value to f32 rounds it to the nearest f32 value. When two values are equally near, it picks the one whose last bit is even. A value that is too large for f32 becomes infinity. Use it to write a constant in code that works for both types.
+**More detail:** The type f32 holds fewer digits than f64. Narrowing a value to f32 [rounds](https://en.wikipedia.org/wiki/Rounding) it to the nearest f32 value. When two values are equally near, it picks the one whose last bit is even. A value that is too large for f32 becomes infinity. Use it to write a constant in code that works for both types.
 
 **How it fits:** [Float::to_f64](#floatto_f64) converts the other way. [Float::from_u32](#floatfrom_u32) converts a count.
 
@@ -926,7 +926,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Converts a whole-number count to the number type used by your calculation. Use it when a count must take part in a length or area calculation.
 
-**More detail:** A count, such as the number of risers, is a whole number. This function turns it into an f32 or f64 value so that it can multiply a length. The type f64 holds every u32 exactly. The type f32 has 24 bits of precision, so a count above 16,777,216 can round.
+**More detail:** A count, such as the number of risers, is a whole number. This function turns it into an f32 or f64 value so that it can multiply a length. The type f64 holds every u32 exactly. The type f32 has 24 bits of [precision](https://en.wikipedia.org/wiki/Single-precision_floating-point_format), so a count above 16,777,216 can round.
 
 **How it fits:** [Float::to_count](#floatto_count) converts a whole-valued number back to a count. [stair_layout](#stair_layout) and [ramp_layout](#ramp_layout) use counts in this way.
 
@@ -942,7 +942,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Converts a number to a 64-bit number. Use it when the next tool needs f64.
 
-**More detail:** The type f64 can hold every f32 value exactly, so widening loses nothing. For an f64 value the method returns the value itself. Use it to hand a result to a tool that needs f64.
+**More detail:** The type [f64](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) can hold every f32 value exactly, so widening loses nothing. For an f64 value the method returns the value itself. Use it to hand a result to a tool that needs f64.
 
 **How it fits:** It is the other half of [Float::from_f64](#floatfrom_f64).
 
@@ -974,7 +974,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Chooses the smaller of two numbers. Use it to cap a value at an upper bound.
 
-**More detail:** The method returns the smaller of two numbers. If only one input is NaN, it returns the other one. If `self` is NaN, it returns `other`. Use it to cap a value at an upper bound.
+**More detail:** The method returns the smaller of two numbers. If only one input is [NaN](https://en.wikipedia.org/wiki/NaN), it returns the other one. If `self` is NaN, it returns `other`. Use it to cap a value at an upper bound.
 
 **How it fits:** [Float::max](#floatmax) returns the larger number. Together they clamp a value to a range, as [finite_overhang_shade](#finite_overhang_shade) does with a width.
 
@@ -990,7 +990,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Chooses the larger of two numbers. Use it to keep a value above a lower bound.
 
-**More detail:** The method returns the larger of two numbers. If only one input is NaN, it returns the other one. If `self` is NaN, it returns `other`. Use it to keep a value above a lower bound.
+**More detail:** The method returns the larger of two numbers. If only one input is [NaN](https://en.wikipedia.org/wiki/NaN), it returns the other one. If `self` is NaN, it returns `other`. Use it to keep a value above a lower bound.
 
 **How it fits:** [Float::min](#floatmin) returns the smaller number. [stair_layout](#stair_layout) uses `max` to make sure that there is at least one riser.
 
@@ -1086,7 +1086,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Converts a signed slope to an angle. Use it when the horizontal direction is positive.
 
-**More detail:** The inverse tangent turns a slope back into an angle. The result is in radians, from -pi/2 through pi/2. An infinite slope gives an endpoint, and NaN stays NaN. It only sees the ratio, so it cannot tell which side of the origin a point lies on.
+**More detail:** The [inverse tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) turns a slope back into an angle. The result is in radians, from -pi/2 through pi/2. An infinite slope gives an endpoint, and NaN stays NaN. It only sees the ratio, so it cannot tell which side of the origin a point lies on.
 
 **How it fits:** Use [Float::atan2](#floatatan2) when the horizontal distance can be negative. [ramp_layout](#ramp_layout) uses `atan` for its slope angle.
 
@@ -1150,7 +1150,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Turns a whole-valued number into a checked count. Use it for step and run counts that both number types can store exactly.
 
-**More detail:** A count is a whole number of things, such as risers. The method returns `Some` only for a whole number from 0 through 16,777,216. That is 2^24, the largest range in which f32 holds every whole number exactly. Any other value gives `None`. The layout functions use this limit in their error text.
+**More detail:** A count is a whole number of things, such as risers. The method returns `Some` only for a whole number from 0 through 16,777,216. That is 2^24, the largest range in which [f32](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) holds every whole number exactly. Any other value gives `None`. The layout functions use this limit in their error text.
 
 **How it fits:** Use it after [Float::ceil](#floatceil) or [Float::floor](#floatfloor). [Float::from_u32](#floatfrom_u32) converts a count the other way.
 
@@ -1166,7 +1166,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Tells you whether a number means that no numeric answer exists. Use it to detect NaN before you use a result.
 
-**More detail:** NaN means "not a number". It is the result of an operation with no numeric answer, such as the square root of a negative number. NaN is the only value that does not equal itself, so the method uses a dedicated test. It returns true for NaN and false for every other value, infinity included.
+**More detail:** [NaN](https://en.wikipedia.org/wiki/NaN) means "not a number". It is the result of an operation with no numeric answer, such as the square root of a negative number. NaN is the only value that does not equal itself, so the method uses a dedicated test. It returns true for NaN and false for every other value, infinity included.
 
 **How it fits:** [Float::is_finite](#floatis_finite) also rejects infinity. The geometry functions use that test to reject bad input.
 
@@ -1182,7 +1182,7 @@ They use the same unit as their input unless stated otherwise.
 
 **In plain words:** Tells you whether a number has a finite value. Use it to reject infinity and NaN.
 
-**More detail:** A finite number is neither infinity nor NaN. The method returns true for a finite value and false for infinity and for NaN. The geometry functions apply it to their inputs and their results. A failed input check gives `InvalidInput`. A result that is not finite gives `NotFinite`.
+**More detail:** A [finite number](https://en.wikipedia.org/wiki/Floating-point_arithmetic) is neither infinity nor NaN. The method returns true for a finite value and false for infinity and for NaN. The geometry functions apply it to their inputs and their results. A failed input check gives `InvalidInput`. A result that is not finite gives `NotFinite`.
 
 **How it fits:** [Float::is_nan](#floatis_nan) tests for NaN only. Call this method on a result before you use it, when your own code made it.
 
@@ -1202,7 +1202,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Computes many prismoidal volume results in one call.
 
-**More detail:** The function runs [prismoidal_volume](#prismoidal_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same bits as calls of the single function.
+**More detail:** The function runs [prismoidal_volume](#prismoidal_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same [bits](https://en.wikipedia.org/wiki/Bit) as calls of the single function.
 
 **How it fits:** Use [prismoidal_volume](#prismoidal_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
@@ -1212,7 +1212,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Computes many average end area volume results in one call.
 
-**More detail:** The function runs [average_end_area_volume](#average_end_area_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same bits as calls of the single function.
+**More detail:** The function runs [average_end_area_volume](#average_end_area_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same [bits](https://en.wikipedia.org/wiki/Bit) as calls of the single function.
 
 **How it fits:** Use [average_end_area_volume](#average_end_area_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
@@ -1222,7 +1222,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Computes many frustum volume results in one call.
 
-**More detail:** The function runs [frustum_volume](#frustum_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same bits as calls of the single function.
+**More detail:** The function runs [frustum_volume](#frustum_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same [bits](https://en.wikipedia.org/wiki/Bit) as calls of the single function.
 
 **How it fits:** Use [frustum_volume](#frustum_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
@@ -1232,7 +1232,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Computes many cone frustum volume results in one call.
 
-**More detail:** The function runs [cone_frustum_volume](#cone_frustum_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same bits as calls of the single function.
+**More detail:** The function runs [cone_frustum_volume](#cone_frustum_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same [bits](https://en.wikipedia.org/wiki/Bit) as calls of the single function.
 
 **How it fits:** Use [cone_frustum_volume](#cone_frustum_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
@@ -1242,7 +1242,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Computes many spherical cap volume results in one call.
 
-**More detail:** The function runs [spherical_cap_volume](#spherical_cap_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same bits as calls of the single function.
+**More detail:** The function runs [spherical_cap_volume](#spherical_cap_volume) for many sets of inputs. Each position (a lane) takes one value from each input slice and writes one result to the output slice. A bad lane gets its own error, and the other lanes are not affected. All slices must have the same length as the output, or nothing is written and a `BatchError` returns. The work runs in chunks of at most 64 lanes. The results have the same [bits](https://en.wikipedia.org/wiki/Bit) as calls of the single function.
 
 **How it fits:** Use [spherical_cap_volume](#spherical_cap_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
@@ -1252,7 +1252,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Names the active batch calculation method.
 
-**More detail:** The batch functions can run on one of several kernels. The kernel is the code that does the lane work. Without the cargo feature `simd` the name is always `"scalar"`, a plain loop. With the feature, the library can name a vector kernel, `"avx2"` or `"neon"`. The results are the same in every kernel.
+**More detail:** The batch functions can run on one of several kernels. The kernel is the code that does the lane work. Without the cargo feature `simd` the name is always `"scalar"`, a plain loop. With the feature, the library can name a [vector kernel](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data), `"avx2"` or `"neon"`. The results are the same in every kernel.
 
 **How it fits:** It reports on the kernel of [frustum_volume_batch](#frustum_volume_batch) and the other batch functions. It takes no input and does no geometry.
 
