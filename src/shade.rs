@@ -489,7 +489,8 @@ pub fn overhang_shade_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corre
     let [p, g, h, va] = D::inputs(values.map(Float::to_f64));
     let v = p.times(va.sin().over(va.cos())).minus(g).over(h);
     let spread = 2.0 * context.sigma(v.gradient);
-    let near_edge = spread > 0.0 && (v.value - spread <= 0.0 || v.value + spread >= 1.0);
+    let (low, high) = (v.value - spread, v.value + spread);
+    let near_edge = spread > 0.0 && ((low <= 0.0 && high >= 0.0) || (low <= 1.0 && high >= 1.0));
     if near_edge { context.warning = context.warning.or(crate::uncertain::warning("projection")); }
     let gradient = if (0.0..=1.0).contains(&v.value) || near_edge { v.gradient } else { [0.0; 4] };
     context.finish(nominal, gradient)
