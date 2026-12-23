@@ -486,7 +486,7 @@ mod uncertain_forms {
     /// # Examples
     /// ```
     /// use ricemath_arch_geom::{stair::stair_layout_u, uncertain::Measured};
-    /// let m = |v: f64| Measured::new(v, 1.0).unwrap();
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
     /// assert!(stair_layout_u(m(2790.0), m(175.0), m(280.0)).is_ok());
     /// ```
     /// # How it fits
@@ -579,7 +579,7 @@ mod uncertain_forms {
     /// # Examples
     /// ```
     /// use ricemath_arch_geom::{stair::spiral_stair_layout_u, uncertain::Measured};
-    /// let m = |v: f64| Measured::new(v, 1.0).unwrap();
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
     /// assert!(spiral_stair_layout_u(m(2790.0), m(175.0), m(6.0), m(500.0)).is_ok());
     /// ```
     /// # How it fits

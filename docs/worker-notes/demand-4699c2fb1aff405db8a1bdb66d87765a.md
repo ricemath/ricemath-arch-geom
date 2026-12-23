@@ -10,3 +10,4 @@ Start: fix gate failures check_specs (FlightClearanceU, WinderTreadU not in spec
 - 2026-12-23T18:55:16Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: docs/worker-notes/demand-4699c2fb1aff405db8a1bdb66d87765a.md.
 - 2026-12-23T18:56:16Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: docs/worker-notes/demand-4699c2fb1aff405db8a1bdb66d87765a.md.
 - 2026-12-23T18:57:17Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: docs/worker-notes/demand-4699c2fb1aff405db8a1bdb66d87765a.md.
+stair_layout_u, spiral_stair_layout_u done (doctests pass); gate was green before. Not written: finite_overhang_shade_u, overhang_fins_shade_u, stair_landings_u
