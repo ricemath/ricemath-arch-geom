@@ -26,6 +26,11 @@ use crate::{Float, PolygonToolsError};
 /// Geometry errors reject invalid inputs or nonfinite arithmetic. Buffer errors give the
 /// exact needed vertex count and write nothing. A disconnected cut returns `Disconnected`;
 /// other errors may leave partial output. Only the returned prefix is a result.
+/// # How it fits
+///
+/// [`polygon_clip_convex`] repeats this cut for each edge of a convex polygon. [`polygon_offset`](crate::polygon_offset::polygon_offset) and [`polygon_triangulate`](crate::polygon_triangulate::polygon_triangulate) use the same ring rules.
+/// For the idea behind it, see [half-space](https://en.wikipedia.org/wiki/Half-space_(geometry)).
+///
 /// # See also
 /// [`polygon_clip_convex`], [`crate::polygon_triangulate()`].
 pub fn polygon_clip_half_plane<T: Float>(
@@ -118,6 +123,11 @@ fn cut<T: Float>(
 /// Scratch buffer errors give the required count at the current cut; output errors give
 /// the final count. Output is written only on success. Scratch can change on errors.
 /// A disconnected intermediate cut is rejected, even if later cuts would discard a component.
+/// # How it fits
+///
+/// It builds on [`polygon_clip_half_plane`]. [`polygon_props`](crate::polygon::polygon_props) gives the area of the clipped shape.
+/// For the idea behind it, see [convex polygon](https://en.wikipedia.org/wiki/Convex_polygon).
+///
 /// # See also
 /// [`polygon_clip_half_plane`], [`crate::polygon_props`].
 pub fn polygon_clip_convex<T: Float>(

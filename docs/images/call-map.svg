@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 570" width="820" height="570" role="img" aria-labelledby="t d" font-family="sans-serif" font-size="13">
+<title id="t">Map of the function groups of ricemath-arch-geom</title>
+<desc id="d">Nine boxes show the function groups. Arrows show the usual order of calls: roof pitch feeds roof surfaces and joins, which feed roof framing. In the sun and window shade box the numbers give the usual order, starting with shadow_angles. A bar at the bottom says that every function works with f32 and f64 through the Float trait.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<rect x="20" y="20" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="32" y="44" font-weight="bold" font-size="14" fill="currentColor">Roof pitch</text>
+<text x="32" y="68" font-family="monospace" font-size="12" fill="currentColor">pitch_angle</text>
+<text x="32" y="87" font-family="monospace" font-size="12" fill="currentColor">pitch_from_angle</text>
+<text x="32" y="106" font-family="monospace" font-size="12" fill="currentColor">slope_factor</text>
+<text x="32" y="125" font-family="monospace" font-size="12" fill="currentColor">rafter_length</text>
+<rect x="290" y="20" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="302" y="44" font-weight="bold" font-size="14" fill="currentColor">Roof surfaces and joins</text>
+<text x="302" y="68" font-family="monospace" font-size="12" fill="currentColor">hip_valley</text>
+<text x="302" y="87" font-family="monospace" font-size="12" fill="currentColor">hip_valley_at_corner</text>
+<text x="302" y="106" font-family="monospace" font-size="12" fill="currentColor">roof_surface_area</text>
+<text x="302" y="125" font-family="monospace" font-size="12" fill="currentColor">gable_end_area</text>
+<rect x="560" y="20" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="572" y="44" font-weight="bold" font-size="14" fill="currentColor">Roof framing</text>
+<text x="572" y="68" font-family="monospace" font-size="12" fill="currentColor">rafter_cuts</text>
+<text x="572" y="87" font-family="monospace" font-size="12" fill="currentColor">hip_roof_framing</text>
+<rect x="20" y="190" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="32" y="214" font-weight="bold" font-size="14" fill="currentColor">Stairs and ramps</text>
+<text x="32" y="238" font-family="monospace" font-size="12" fill="currentColor">stair_layout, stair_check</text>
+<text x="32" y="257" font-family="monospace" font-size="12" fill="currentColor">stair_landings</text>
+<text x="32" y="276" font-family="monospace" font-size="12" fill="currentColor">spiral_stair_layout</text>
+<text x="32" y="295" font-family="monospace" font-size="12" fill="currentColor">winder_tread</text>
+<text x="32" y="314" font-family="monospace" font-size="12" fill="currentColor">ramp_layout, ramp_check</text>
+<text x="32" y="333" font-family="monospace" font-size="12" fill="currentColor">curved_ramp_slopes</text>
+<rect x="290" y="190" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="302" y="214" font-weight="bold" font-size="14" fill="currentColor">Flat shapes, ground volumes</text>
+<text x="302" y="238" font-family="monospace" font-size="12" fill="currentColor">polygon_props</text>
+<text x="302" y="257" font-family="monospace" font-size="12" fill="currentColor">polygon_with_holes_props</text>
+<text x="302" y="276" font-family="monospace" font-size="12" fill="currentColor">polygon_volume_under_plane</text>
+<text x="302" y="295" font-family="monospace" font-size="12" fill="currentColor">grid_volume</text>
+<text x="302" y="314" font-family="monospace" font-size="12" fill="currentColor">truncated_prism_volume</text>
+<rect x="560" y="190" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="572" y="214" font-weight="bold" font-size="14" fill="currentColor">Solid volumes</text>
+<text x="572" y="238" font-family="monospace" font-size="12" fill="currentColor">prismoidal_volume</text>
+<text x="572" y="257" font-family="monospace" font-size="12" fill="currentColor">average_end_area_volume</text>
+<text x="572" y="276" font-family="monospace" font-size="12" fill="currentColor">frustum_volume</text>
+<text x="572" y="295" font-family="monospace" font-size="12" fill="currentColor">cone_frustum_volume</text>
+<text x="572" y="314" font-family="monospace" font-size="12" fill="currentColor">spherical_cap_volume</text>
+<text x="572" y="333" font-family="monospace" font-size="12" fill="currentColor">and the _batch calls</text>
+<rect x="20" y="360" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="32" y="384" font-weight="bold" font-size="14" fill="currentColor">Sun and window shade</text>
+<text x="32" y="408" font-family="monospace" font-size="12" fill="currentColor">1 shadow_angles</text>
+<text x="32" y="427" font-family="monospace" font-size="12" fill="currentColor">2 overhang_shade, fin_shade</text>
+<text x="32" y="446" font-family="monospace" font-size="12" fill="currentColor">3 finite_overhang_shade</text>
+<text x="32" y="465" font-family="monospace" font-size="12" fill="currentColor">4 overhang_fins_shade</text>
+<text x="32" y="484" font-family="monospace" font-size="12" fill="currentColor">5 window_grid_shade</text>
+<rect x="290" y="360" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="302" y="384" font-weight="bold" font-size="14" fill="currentColor">Circular arcs</text>
+<text x="302" y="408" font-family="monospace" font-size="12" fill="currentColor">arc_from_chord_rise</text>
+<text x="302" y="427" font-family="monospace" font-size="12" fill="currentColor">arc_from_radius_angle</text>
+<rect x="560" y="360" width="240" height="150" rx="8" fill="#3b82f6" fill-opacity="0.15" stroke="currentColor" stroke-width="2"/>
+<text x="572" y="384" font-weight="bold" font-size="14" fill="currentColor">Polygon tools (Rust)</text>
+<text x="572" y="408" font-family="monospace" font-size="12" fill="currentColor">polygon_triangulate</text>
+<text x="572" y="427" font-family="monospace" font-size="12" fill="currentColor">polygon_clip_half_plane</text>
+<text x="572" y="446" font-family="monospace" font-size="12" fill="currentColor">polygon_clip_convex</text>
+<text x="572" y="465" font-family="monospace" font-size="12" fill="currentColor">polygon_offset</text>
+<line x1="260" y1="95" x2="288" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="274" y="82" text-anchor="middle" font-size="12" fill="currentColor">pitch</text>
+<line x1="530" y1="95" x2="558" y2="95" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<text x="544" y="82" text-anchor="middle" font-size="12" fill="currentColor">pitch</text>
+<rect x="20" y="530" width="780" height="30" rx="8" fill="#f59e0b" fill-opacity="0.22" stroke="currentColor" stroke-width="2"/>
+<text x="410" y="550" text-anchor="middle" fill="currentColor">Float: every function above works with f32 and with f64</text>
+</svg>

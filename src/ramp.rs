@@ -92,6 +92,11 @@ pub struct CurvedRampSlopes<T> {
 /// assert!(slopes.inner > slopes.centre && slopes.centre > slopes.outer);
 /// ```
 ///
+/// # How it fits
+///
+/// Compare each slope with your limit. [`resultant_slope`] joins a slope along a path with a slope across it.
+/// For the idea behind it, see [arc length](https://en.wikipedia.org/wiki/Arc_length).
+///
 /// # See also
 ///
 /// [`resultant_slope`] combines perpendicular running and cross slopes.
@@ -138,6 +143,11 @@ pub fn curved_ramp_slopes<T: Float>(
 /// assert_eq!(resultant_slope(3.0_f64, 4.0).unwrap(), 5.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Use it with the slopes from [`curved_ramp_slopes`] or from a plan, and compare the answer with your own limit. [`ramp_check`] compares a rise and a run with limits.
+/// For the idea behind it, see [Pythagorean theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).
+///
 /// # See also
 ///
 /// [`curved_ramp_slopes`] computes running slopes at radii along a curved ramp.
@@ -164,6 +174,11 @@ impl RampCheck {
     /// let check = RampCheck { slope_ok: true, rise_ok: false };
     /// assert!(!check.all_ok());
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// Call it on the result of [`ramp_check`]. Read the two flags yourself when you need to know which limit failed.
+    /// For the idea behind it, see [logical conjunction](https://en.wikipedia.org/wiki/Logical_conjunction).
     ///
     /// # See also
     ///
@@ -213,6 +228,11 @@ impl RampCheck {
 /// assert!((layout.slope_length - 5.0).abs() <= 4.0 * f64::EPSILON);
 /// assert!((layout.total_length - 4.0).abs() <= f64::EPSILON);
 /// ```
+///
+/// # How it fits
+///
+/// Check a run that you already have with [`ramp_check`]. Use [`curved_ramp_slopes`] for a ramp that turns, and [`resultant_slope`] to combine a running slope with a cross slope.
+/// For the idea behind it, see [inclined plane](https://en.wikipedia.org/wiki/Inclined_plane).
 ///
 /// # See also
 ///
@@ -277,6 +297,11 @@ pub fn ramp_layout<T: Float>(
 /// assert!(!steep.slope_ok);
 /// assert!(steep.rise_ok);
 /// ```
+///
+/// # How it fits
+///
+/// Join the two flags with [`RampCheck::all_ok`](crate::ramp::RampCheck::all_ok). [`ramp_layout`] plans the runs of a whole ramp.
+/// For the idea behind it, see [inclined plane](https://en.wikipedia.org/wiki/Inclined_plane).
 ///
 /// # See also
 ///

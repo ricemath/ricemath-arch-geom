@@ -143,6 +143,11 @@ fn inside<T: Float>(ring: &[[T; 2]], p: [T; 2]) -> Result<bool, Error> {
 /// touches itself (this includes an inward split into several polygons, which is not
 /// returned as a list) or is not inside (inward) or around (outward) the input. Other errors
 /// may leave partial output. Only the returned prefix is a result.
+/// # How it fits
+///
+/// Use it to grow or shrink a floor outline by a distance such as a wall thickness. Its ring rules are those of [`polygon_clip_half_plane`](crate::polygon_clip::polygon_clip_half_plane). [`polygon_props`](crate::polygon::polygon_props) gives the area of the new ring.
+/// For the idea behind it, see [parallel curve](https://en.wikipedia.org/wiki/Parallel_curve).
+///
 /// # See also
 /// [`polygon_clip_convex`](crate::polygon_clip_convex), [`crate::polygon_props`].
 pub fn polygon_offset<T: Float>(

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" width="560" height="340" role="img" aria-labelledby="t d" font-family="sans-serif" font-size="13">
+<title id="t">Side view of a straight stair: risers, treads, nosing line, total rise and total run</title>
+<desc id="d">A side view of a stair with 4 risers and 3 treads between a lower floor and an upper floor. A riser is the vertical part of a step. A tread is the horizontal part. A dashed line through the front edges of the treads is the nosing line. The total rise is measured on the right and the total run along the bottom. Illustration, not to scale.</desc>
+<polyline points="20,260 90,260 90,220 160,220 160,180 230,180 230,140 300,140 300,100 380,100" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+<line x1="90" y1="220" x2="300" y2="100" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="7 5"/>
+<text x="40" y="215" fill="currentColor">riser</text>
+<line x1="70" y1="219" x2="86" y2="235" stroke="currentColor" stroke-width="1.5"/>
+<text x="120" y="244" text-anchor="middle" fill="currentColor">tread</text>
+<text x="215" y="108" text-anchor="middle" fill="#f59e0b" font-weight="bold" transform="rotate(-29.7 215 108)">nosing line</text>
+<text x="14" y="282" fill="currentColor">lower floor</text>
+<text x="310" y="90" fill="currentColor">upper floor</text>
+<line x1="90" y1="285" x2="300" y2="285" stroke="currentColor" stroke-width="1.5"/>
+<line x1="90" y1="279" x2="90" y2="291" stroke="currentColor" stroke-width="1.5"/>
+<line x1="300" y1="279" x2="300" y2="291" stroke="currentColor" stroke-width="1.5"/>
+<text x="195" y="306" text-anchor="middle" fill="currentColor">total run = 3 treads x tread depth</text>
+<line x1="470" y1="260" x2="470" y2="100" stroke="currentColor" stroke-width="1.5"/>
+<line x1="464" y1="260" x2="476" y2="260" stroke="currentColor" stroke-width="1.5"/>
+<line x1="464" y1="100" x2="476" y2="100" stroke="currentColor" stroke-width="1.5"/>
+<text x="482" y="175" fill="currentColor">total rise</text>
+<text x="482" y="193" fill="currentColor">= 4 risers x</text>
+<text x="482" y="211" fill="currentColor">riser height</text>
+<text x="280" y="332" text-anchor="middle" fill="currentColor">4 risers, 3 treads: the upper floor is the last step</text>
+</svg>
