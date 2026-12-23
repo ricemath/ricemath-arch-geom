@@ -1,0 +1,209 @@
+# Pinned plain API. Rewrite with: cargo test --offline --locked -j 2 --test plain_api_write -- --ignored
+# Lines: sig|file|name|signature, hdr|name|declaration, val|type|name|argument bits|result bits.
+sig|src/arc.rs|arc_from_chord_rise|pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
+sig|src/arc.rs|arc_from_radius_angle|pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
+sig|src/batch.rs|batch_kernel|pub fn batch_kernel() -> &'static str
+sig|src/batch.rs|prismoidal_volume_batch|pub fn prismoidal_volume_batch<T: Float>( a1: &[T], am: &[T], a2: &[T], length: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig|src/batch.rs|average_end_area_volume_batch|pub fn average_end_area_volume_batch<T: Float>( a1: &[T], a2: &[T], length: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig|src/batch.rs|frustum_volume_batch|pub fn frustum_volume_batch<T: Float>( a1: &[T], a2: &[T], height: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig|src/batch.rs|cone_frustum_volume_batch|pub fn cone_frustum_volume_batch<T: Float>( r1: &[T], r2: &[T], height: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig|src/batch.rs|spherical_cap_volume_batch|pub fn spherical_cap_volume_batch<T: Float>( radius: &[T], height: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
+sig|src/framing.rs|hip_roof_framing|pub fn hip_roof_framing<T: Float>( length: T, width: T, pitch: T, spacing: T, out: &mut [RafterGroup<T>], ) -> Result<usize, Error>
+sig|src/pitch.rs|pitch_angle|pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error>
+sig|src/pitch.rs|pitch_from_angle|pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error>
+sig|src/pitch.rs|slope_factor|pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error>
+sig|src/pitch.rs|rafter_length|pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error>
+sig|src/polygon.rs|polygon_props|pub fn polygon_props<T: Float>(vertices: &[[T
+sig|src/polygon.rs|polygon_volume_under_plane|pub fn polygon_volume_under_plane<T: Float>( vertices: &[[T
+sig|src/polygon.rs|polygon_with_holes_props|pub fn polygon_with_holes_props<T: Float>( outer: &[[T
+sig|src/polygon_clip.rs|polygon_clip_half_plane|pub fn polygon_clip_half_plane<T: Float>( vertices: &[[T
+sig|src/polygon_clip.rs|polygon_clip_convex|pub fn polygon_clip_convex<T: Float>( vertices: &[[T
+sig|src/polygon_offset.rs|polygon_offset|pub fn polygon_offset<T: Float>( vertices: &[[T
+sig|src/polygon_triangulate.rs|polygon_triangulate|pub fn polygon_triangulate<T: Float>( vertices: &[[T
+sig|src/rafter_cuts.rs|rafter_cuts|pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error>
+sig|src/ramp.rs|curved_ramp_slopes|pub fn curved_ramp_slopes<T: Float>( rise: T, turn: T, centre_radius: T, width: T, ) -> Result<CurvedRampSlopes<T>, Error>
+sig|src/ramp.rs|resultant_slope|pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error>
+sig|src/ramp.rs|ramp_layout|pub fn ramp_layout<T: Float>( total_rise: T, max_slope: T, max_run_rise: T, landing: T, ) -> Result<RampLayout<T>, Error>
+sig|src/ramp.rs|ramp_check|pub fn ramp_check<T: Float>( rise: T, run: T, max_slope: T, max_run_rise: T, ) -> Result<RampCheck, Error>
+sig|src/roof.rs|hip_valley|pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error>
+sig|src/roof.rs|hip_valley_at_corner|pub fn hip_valley_at_corner<T: Float>( rise: T, pitch_a: T, pitch_b: T, corner: T, ) -> Result<HipValley<T>, Error>
+sig|src/roof.rs|roof_surface_area|pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error>
+sig|src/roof.rs|gable_end_area|pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error>
+sig|src/shade.rs|shadow_angles|pub fn shadow_angles<T: Float>( altitude: T, azimuth: T, wall_azimuth: T, ) -> Result<ShadowAngles<T>, Error>
+sig|src/shade.rs|overhang_shade|pub fn overhang_shade<T: Float>( projection: T, gap: T, height: T, vertical_angle: T, ) -> Result<T, Error>
+sig|src/shade.rs|overhang_projection|pub fn overhang_projection<T: Float>( gap: T, height: T, vertical_angle: T, fraction: T, ) -> Result<T, Error>
+sig|src/shade.rs|fin_shade|pub fn fin_shade<T: Float>( projection: T, gap: T, width: T, horizontal_angle: T, ) -> Result<T, Error>
+sig|src/shade.rs|finite_overhang_shade|pub fn finite_overhang_shade<T: Float>( overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T, ) -> Result<T, Error>
+sig|src/shade_window.rs|overhang_fins_shade|pub fn overhang_fins_shade<T: Float>( overhang: &FiniteOverhang<T>, fin_projection: T, width: T, height: T, vertical_angle: T, horizontal_angle: T, ) -> Result<T, Error>
+sig|src/shade_window.rs|window_grid_shade|pub fn window_grid_shade<T: Float>( overhang: &FiniteOverhang<T>, fin_projection: T, grid: &WindowGrid<T>, vertical_angle: T, horizontal_angle: T, out: &mut [T], ) -> Result<T, Error>
+sig|src/stair.rs|all_ok|pub fn all_ok(&self) -> bool
+sig|src/stair.rs|stair_layout|pub fn stair_layout<T: Float>( total_rise: T, max_riser: T, tread: T, ) -> Result<StairLayout<T>, Error>
+sig|src/stair.rs|stair_check|pub fn stair_check<T: Float>( riser: T, tread: T, limits: &StairLimits<T>, ) -> Result<StairCheck, Error>
+sig|src/stair.rs|spiral_stair_layout|pub fn spiral_stair_layout<T: Float>( total_rise: T, max_riser: T, turn: T, walkline_radius: T, ) -> Result<SpiralStairLayout<T>, Error>
+sig|src/stair_headroom.rs|flight_clear_height|pub fn flight_clear_height<T: Float>( total_rise: T, total_run: T, opening_start: T, opening_height: T, ) -> Result<FlightClearance<T>, Error>
+sig|src/stair_headroom.rs|winder_clear_height|pub fn winder_clear_height<T: Float>( turn: T, winder_rise: T, opening_angle: T, opening_height: T, ) -> Result<T, Error>
+sig|src/stair_headroom.rs|headroom_opening_start|pub fn headroom_opening_start<T: Float>( total_rise: T, total_run: T, opening_height: T, min_clear: T, ) -> Result<T, Error>
+sig|src/stair_headroom.rs|stair_landings|pub fn stair_landings<T: Float>( total_rise: T, max_riser: T, max_flight_rise: T, tread_depth: T, landing_depth: T, ) -> Result<LandingLayout<T>, Error>
+sig|src/stair_winder.rs|winder_tread|pub fn winder_tread<T: Float>( angle: T, inner_distance: T, stair_width: T, walkline_distance: T, ) -> Result<WinderTread<T>, Error>
+sig|src/volume.rs|prismoidal_volume|pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error>
+sig|src/volume.rs|average_end_area_volume|pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error>
+sig|src/volume.rs|frustum_volume|pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error>
+sig|src/volume.rs|cone_frustum_volume|pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error>
+sig|src/volume.rs|spherical_cap_volume|pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error>
+sig|src/volume.rs|grid_volume|pub fn grid_volume<T: Float>( heights: &[T], columns: usize, dx: T, dy: T, datum: T, ) -> Result<T, Error>
+sig|src/volume.rs|truncated_prism_volume|pub fn truncated_prism_volume<T: Float>( vertices: &[[T
+hdr|rm_archgeom_error_kind|int32_t rm_archgeom_error_kind(int32_t code);
+hdr|rm_archgeom_pitch_angle|int32_t rm_archgeom_pitch_angle(double rise, double run, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_pitch_angle_f32|int32_t rm_archgeom_pitch_angle_f32(float rise, float run, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_pitch_from_angle|int32_t rm_archgeom_pitch_from_angle(double angle, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_pitch_from_angle_f32|int32_t rm_archgeom_pitch_from_angle_f32(float angle, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_slope_factor|int32_t rm_archgeom_slope_factor(double pitch, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_slope_factor_f32|int32_t rm_archgeom_slope_factor_f32(float pitch, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_rafter_length|int32_t rm_archgeom_rafter_length(double run, double pitch, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_rafter_length_f32|int32_t rm_archgeom_rafter_length_f32(float run, float pitch, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_hip_valley|int32_t rm_archgeom_hip_valley(double rise, double pitch_a, double pitch_b, rm_archgeom_hip_valley_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_hip_valley_f32|int32_t rm_archgeom_hip_valley_f32(float rise, float pitch_a, float pitch_b, rm_archgeom_hip_valley_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_roof_surface_area|int32_t rm_archgeom_roof_surface_area(double plan_area, double pitch, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_roof_surface_area_f32|int32_t rm_archgeom_roof_surface_area_f32(float plan_area, float pitch, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_gable_end_area|int32_t rm_archgeom_gable_end_area(double span, double pitch, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_gable_end_area_f32|int32_t rm_archgeom_gable_end_area_f32(float span, float pitch, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_prismoidal_volume|int32_t rm_archgeom_prismoidal_volume(double a1, double am, double a2, double length, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_prismoidal_volume_f32|int32_t rm_archgeom_prismoidal_volume_f32(float a1, float am, float a2, float length, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_average_end_area_volume|int32_t rm_archgeom_average_end_area_volume(double a1, double a2, double length, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_average_end_area_volume_f32|int32_t rm_archgeom_average_end_area_volume_f32(float a1, float a2, float length, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_frustum_volume|int32_t rm_archgeom_frustum_volume(double a1, double a2, double height, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_frustum_volume_f32|int32_t rm_archgeom_frustum_volume_f32(float a1, float a2, float height, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_cone_frustum_volume|int32_t rm_archgeom_cone_frustum_volume(double r1, double r2, double height, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_cone_frustum_volume_f32|int32_t rm_archgeom_cone_frustum_volume_f32(float r1, float r2, float height, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_spherical_cap_volume|int32_t rm_archgeom_spherical_cap_volume(double radius, double height, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_spherical_cap_volume_f32|int32_t rm_archgeom_spherical_cap_volume_f32(float radius, float height, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_arc_from_chord_rise|int32_t rm_archgeom_arc_from_chord_rise(double chord, double rise, rm_archgeom_arc_segment *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_arc_from_chord_rise_f32|int32_t rm_archgeom_arc_from_chord_rise_f32(float chord, float rise, rm_archgeom_arc_segment_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_arc_from_radius_angle|int32_t rm_archgeom_arc_from_radius_angle(double radius, double angle, rm_archgeom_arc_segment *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_arc_from_radius_angle_f32|int32_t rm_archgeom_arc_from_radius_angle_f32(float radius, float angle, rm_archgeom_arc_segment_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_layout|int32_t rm_archgeom_stair_layout(double total_rise, double max_riser, double tread, rm_archgeom_stair_layout_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_layout_f32|int32_t rm_archgeom_stair_layout_f32(float total_rise, float max_riser, float tread, rm_archgeom_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_check|int32_t rm_archgeom_stair_check(double riser, double tread, const rm_archgeom_stair_limits *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_check_f32|int32_t rm_archgeom_stair_check_f32(float riser, float tread, const rm_archgeom_stair_limits_f32 *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_ramp_layout|int32_t rm_archgeom_ramp_layout(double total_rise, double max_slope, double max_run_rise, double landing, rm_archgeom_ramp_layout_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_ramp_layout_f32|int32_t rm_archgeom_ramp_layout_f32(float total_rise, float max_slope, float max_run_rise, float landing, rm_archgeom_ramp_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_ramp_check|int32_t rm_archgeom_ramp_check(double rise, double run, double max_slope, double max_run_rise, rm_archgeom_ramp_check_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_ramp_check_f32|int32_t rm_archgeom_ramp_check_f32(float rise, float run, float max_slope, float max_run_rise, rm_archgeom_ramp_check_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_props|int32_t rm_archgeom_polygon_props(const double *vertices, size_t vertices_len, rm_archgeom_polygon_props_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_props_f32|int32_t rm_archgeom_polygon_props_f32(const float *vertices, size_t vertices_len, rm_archgeom_polygon_props_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_volume_under_plane|int32_t rm_archgeom_polygon_volume_under_plane(const double *vertices, size_t vertices_len, double z0, double gx, double gy, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_volume_under_plane_f32|int32_t rm_archgeom_polygon_volume_under_plane_f32(const float *vertices, size_t vertices_len, float z0, float gx, float gy, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_shadow_angles|int32_t rm_archgeom_shadow_angles(double altitude, double azimuth, double wall_azimuth, rm_archgeom_shadow_angles_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_shadow_angles_f32|int32_t rm_archgeom_shadow_angles_f32(float altitude, float azimuth, float wall_azimuth, rm_archgeom_shadow_angles_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_overhang_shade|int32_t rm_archgeom_overhang_shade(double projection, double gap, double height, double vertical_angle, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_overhang_shade_f32|int32_t rm_archgeom_overhang_shade_f32(float projection, float gap, float height, float vertical_angle, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_overhang_projection|int32_t rm_archgeom_overhang_projection(double gap, double height, double vertical_angle, double fraction, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_overhang_projection_f32|int32_t rm_archgeom_overhang_projection_f32(float gap, float height, float vertical_angle, float fraction, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_fin_shade|int32_t rm_archgeom_fin_shade(double projection, double gap, double width, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_fin_shade_f32|int32_t rm_archgeom_fin_shade_f32(float projection, float gap, float width, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_with_holes_props|int32_t rm_archgeom_polygon_with_holes_props(const double *outer, size_t outer_len, const double *const *holes, const size_t *hole_lens, size_t hole_count, rm_archgeom_polygon_props_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_with_holes_props_f32|int32_t rm_archgeom_polygon_with_holes_props_f32(const float *outer, size_t outer_len, const float *const *holes, const size_t *hole_lens, size_t hole_count, rm_archgeom_polygon_props_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_curved_ramp_slopes|int32_t rm_archgeom_curved_ramp_slopes(double rise, double turn, double centre_radius, double width, rm_archgeom_curved_ramp_slopes_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_curved_ramp_slopes_f32|int32_t rm_archgeom_curved_ramp_slopes_f32(float rise, float turn, float centre_radius, float width, rm_archgeom_curved_ramp_slopes_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_resultant_slope|int32_t rm_archgeom_resultant_slope(double running, double cross, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_resultant_slope_f32|int32_t rm_archgeom_resultant_slope_f32(float running, float cross, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_hip_valley_at_corner|int32_t rm_archgeom_hip_valley_at_corner(double rise, double pitch_a, double pitch_b, double corner, rm_archgeom_hip_valley_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_hip_valley_at_corner_f32|int32_t rm_archgeom_hip_valley_at_corner_f32(float rise, float pitch_a, float pitch_b, float corner, rm_archgeom_hip_valley_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_finite_overhang_shade|int32_t rm_archgeom_finite_overhang_shade(const rm_archgeom_finite_overhang *overhang, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_finite_overhang_shade_f32|int32_t rm_archgeom_finite_overhang_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float width, float height, float vertical_angle, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_spiral_stair_layout|int32_t rm_archgeom_spiral_stair_layout(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_spiral_stair_layout_f32|int32_t rm_archgeom_spiral_stair_layout_f32(float total_rise, float max_riser, float turn, float walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_grid_volume|int32_t rm_archgeom_grid_volume(const double *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_grid_volume_f32|int32_t rm_archgeom_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, float dx, float dy, float datum, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_truncated_prism_volume|int32_t rm_archgeom_truncated_prism_volume(const double *vertices, const double *heights, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_truncated_prism_volume_f32|int32_t rm_archgeom_truncated_prism_volume_f32(const float *vertices, const float *heights, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_winder_tread|int32_t rm_archgeom_winder_tread(double angle, double inner_distance, double stair_width, double walkline_distance, rm_archgeom_winder_tread_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_winder_tread_f32|int32_t rm_archgeom_winder_tread_f32(float angle, float inner_distance, float stair_width, float walkline_distance, rm_archgeom_winder_tread_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_flight_clear_height|int32_t rm_archgeom_flight_clear_height(double total_rise, double total_run, double opening_start, double opening_height, rm_archgeom_flight_clearance_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_flight_clear_height_f32|int32_t rm_archgeom_flight_clear_height_f32(float total_rise, float total_run, float opening_start, float opening_height, rm_archgeom_flight_clearance_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_winder_clear_height|int32_t rm_archgeom_winder_clear_height(double turn, double winder_rise, double opening_angle, double opening_height, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_winder_clear_height_f32|int32_t rm_archgeom_winder_clear_height_f32(float turn, float winder_rise, float opening_angle, float opening_height, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_headroom_opening_start|int32_t rm_archgeom_headroom_opening_start(double total_rise, double total_run, double opening_height, double min_clear, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_headroom_opening_start_f32|int32_t rm_archgeom_headroom_opening_start_f32(float total_rise, float total_run, float opening_height, float min_clear, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_landings|int32_t rm_archgeom_stair_landings(double total_rise, double max_riser, double max_flight_rise, double tread_depth, double landing_depth, rm_archgeom_landing_layout_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_landings_f32|int32_t rm_archgeom_stair_landings_f32(float total_rise, float max_riser, float max_flight_rise, float tread_depth, float landing_depth, rm_archgeom_landing_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_rafter_cuts|int32_t rm_archgeom_rafter_cuts(double pitch_a, double pitch_b, rm_archgeom_rafter_cuts_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_rafter_cuts_f32|int32_t rm_archgeom_rafter_cuts_f32(float pitch_a, float pitch_b, rm_archgeom_rafter_cuts_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_hip_roof_framing|int32_t rm_archgeom_hip_roof_framing(double length, double width, double pitch, double spacing, rm_archgeom_rafter_group *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_hip_roof_framing_f32|int32_t rm_archgeom_hip_roof_framing_f32(float length, float width, float pitch, float spacing, rm_archgeom_rafter_group_f32 *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_overhang_fins_shade|int32_t rm_archgeom_overhang_fins_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_overhang_fins_shade_f32|int32_t rm_archgeom_overhang_fins_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, float width, float height, float vertical_angle, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_window_grid_shade|int32_t rm_archgeom_window_grid_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, const rm_archgeom_window_grid *grid, double vertical_angle, double horizontal_angle, double *cells, size_t out_len, double *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_window_grid_shade_f32|int32_t rm_archgeom_window_grid_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, const rm_archgeom_window_grid_f32 *grid, float vertical_angle, float horizontal_angle, float *cells, size_t out_len, float *out, rm_archgeom_error_detail *detail);
+val|f64|pitch_angle|4008000000000000,4028000000000000|3fcf5b75f92c80dd
+val|f64|pitch_angle|401e000000000000,4024000000000000|3fe4978fa3269ee1
+val|f64|pitch_angle|3ff4000000000000,3fe999999999999a|3ff006132e34d617
+val|f64|pitch_from_angle|3fd0000000000000|3fd05785a43c4c56
+val|f64|pitch_from_angle|3fe3333333333333|3fe5e472e03a280c
+val|f64|pitch_from_angle|3ff199999999999a|3fff6fa7d286214e
+val|f64|slope_factor|3fd0000000000000|3ff07e0f66afed07
+val|f64|slope_factor|3fe8000000000000|3ff4000000000000
+val|f64|slope_factor|3ff8000000000000|3ffcd82b446159f3
+val|f64|rafter_length|4028000000000000,3fd0000000000000|4028bd171a07e38a
+val|f64|rafter_length|4023000000000000,3fe3333333333333|4026285999d10ea6
+val|f64|rafter_length|4010000000000000,3ff199999999999a|4017c9244a4fb68c
+val|f64|prismoidal_volume|4024000000000000,4028000000000000,402c000000000000,403e000000000000|4076800000000000
+val|f64|prismoidal_volume|4004000000000000,4008000000000000,4012000000000000,4020000000000000|4039555555555555
+val|f64|prismoidal_volume|4059000000000000,4056800000000000,4054000000000000,4016000000000000|407ef00000000000
+val|f64|average_end_area_volume|4024000000000000,402c000000000000,403e000000000000|4076800000000000
+val|f64|average_end_area_volume|4004000000000000,4012000000000000,4020000000000000|403c000000000000
+val|f64|average_end_area_volume|4059000000000000,4054000000000000,4016000000000000|407ef00000000000
+val|f64|frustum_volume|4010000000000000,4022000000000000,4008000000000000|4033000000000000
+val|f64|frustum_volume|3ff8000000000000,4004000000000000,401c000000000000|402bb420f3b721aa
+val|f64|frustum_volume|4034000000000000,4014000000000000,400199999999999a|4039aaaaaaaaaaab
+val|f64|cone_frustum_volume|4000000000000000,4008000000000000,4010000000000000|4053e591a2b5f908
+val|f64|cone_frustum_volume|3fe0000000000000,3ff8000000000000,4018000000000000|40346b9c347764a4
+val|f64|cone_frustum_volume|4020000000000000,4000000000000000,3ff199999999999a|405830b51ab4d1ce
+val|f64|spherical_cap_volume|4014000000000000,4000000000000000|404b3a259b49db84
+val|f64|spherical_cap_volume|3ff8000000000000,3fe6666666666666|3fff32b74cf45f90
+val|f64|spherical_cap_volume|4024000000000000,4022000000000000|409bd521d3d17ff0
+val|f64|roof_surface_area|4059000000000000,3fd0000000000000|4059c4f81072e25b
+val|f64|roof_surface_area|4042c00000000000,3fe3333333333333|4045ddb6bcd86967
+val|f64|roof_surface_area|4028000000000000,3ff199999999999a|4031d6db37bbc8e9
+val|f64|gable_end_area|4034000000000000,3fd0000000000000|4039000000000000
+val|f64|gable_end_area|401e000000000000,3fe3333333333333|4020e00000000000
+val|f64|gable_end_area|4008000000000000,3ff199999999999a|4003cccccccccccd
+val|f64|resultant_slope|3fa999999999999a,3f947ae147ae147b|3fab9271769ab094
+val|f64|resultant_slope|3fb47ae147ae147b,0000000000000000|3fb47ae147ae147b
+val|f64|resultant_slope|3fb999999999999a,3fb1eb851eb851ec|3fbf3fb033a9efb7
+val|f32|pitch_angle|40400000,41400000|3e7adbb0
+val|f32|pitch_angle|40f00000,41200000|3f24bc7d
+val|f32|pitch_angle|3fa00000,3f4ccccd|3f803099
+val|f32|pitch_from_angle|3e800000|3e82bc2d
+val|f32|pitch_from_angle|3f19999a|3f2f2398
+val|f32|pitch_from_angle|3f8ccccd|3ffb7d40
+val|f32|slope_factor|3e800000|3f83f07b
+val|f32|slope_factor|3f400000|3fa00000
+val|f32|slope_factor|3fc00000|3fe6c15a
+val|f32|rafter_length|41400000,3e800000|4145e8b8
+val|f32|rafter_length|41180000,3f19999a|413142cd
+val|f32|rafter_length|40800000,3f8ccccd|40be4922
+val|f32|prismoidal_volume|41200000,41400000,41600000,41f00000|43b40000
+val|f32|prismoidal_volume|40200000,40400000,40900000,41000000|41caaaab
+val|f32|prismoidal_volume|42c80000,42b40000,42a00000,40b00000|43f78000
+val|f32|average_end_area_volume|41200000,41600000,41f00000|43b40000
+val|f32|average_end_area_volume|40200000,40900000,41000000|41e00000
+val|f32|average_end_area_volume|42c80000,42a00000,40b00000|43f78000
+val|f32|frustum_volume|40800000,41100000,40400000|41980000
+val|f32|frustum_volume|3fc00000,40200000,40e00000|415da108
+val|f32|frustum_volume|41a00000,40a00000,400ccccd|41cd5556
+val|f32|cone_frustum_volume|40000000,40400000,40800000|429f2c8e
+val|f32|cone_frustum_volume|3f000000,3fc00000,40c00000|41a35ce2
+val|f32|cone_frustum_volume|41000000,40000000,3f8ccccd|42c185aa
+val|f32|spherical_cap_volume|40a00000,40000000|4259d12e
+val|f32|spherical_cap_volume|3fc00000,3f333333|3ff995bb
+val|f32|spherical_cap_volume|41200000,41100000|44dea90f
+val|f32|roof_surface_area|42c80000,3e800000|42ce27c0
+val|f32|roof_surface_area|42160000,3f19999a|422eedb6
+val|f32|roof_surface_area|41400000,3f8ccccd|418eb6da
+val|f32|gable_end_area|41a00000,3e800000|41c80000
+val|f32|gable_end_area|40f00000,3f19999a|41070000
+val|f32|gable_end_area|40400000,3f8ccccd|401e6667
+val|f32|resultant_slope|3d4ccccd,3ca3d70a|3d5c938c
+val|f32|resultant_slope|3da3d70a,00000000|3da3d70a
+val|f32|resultant_slope|3dcccccd,3d8f5c29|3df9fd82
