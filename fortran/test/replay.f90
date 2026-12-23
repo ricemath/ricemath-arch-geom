@@ -1032,28 +1032,36 @@ contains
     case (38)
       if (precision == 'f64') then
         block
-          type(rm_archgeom_rafter_group) :: out
-          integer(c_size_t) :: out
-          code = rm_archgeom_hip_roof_framing(real(a(1), c_double), real(a(2), c_double), real(a(3), &
-              c_double), real(a(4), c_double), out, real(a(5), c_double), out, detail)
+          type(rm_archgeom_rafter_group) :: groups(1024)
+          integer(c_size_t) :: written
+          integer :: g
+          written = 0
+          code = rm_archgeom_hip_roof_framing(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), &
+              real(a(4), c_double), groups(1), 1024_c_size_t, written, detail)
           if (code == 0) then
-            call put(real(out%kind, c_double))
-            call put(real(out%count, c_double))
-            call put(real(out%length, c_double))
-            call put(real(out, c_double))
+            call put(real(written, c_double))
+            do g = 1, int(written)
+              call put(real(groups(g)%kind, c_double))
+              call put(real(groups(g)%count, c_double))
+              call put(real(groups(g)%length, c_double))
+            end do
           end if
         end block
       else
         block
-          type(rm_archgeom_rafter_group_f32) :: out
-          integer(c_size_t) :: out
-          code = rm_archgeom_hip_roof_framing_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
-              c_float), real(a(4), c_float), out, real(a(5), c_float), out, detail)
+          type(rm_archgeom_rafter_group_f32) :: groups(1024)
+          integer(c_size_t) :: written
+          integer :: g
+          written = 0
+          code = rm_archgeom_hip_roof_framing_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), &
+              real(a(4), c_float), groups(1), 1024_c_size_t, written, detail)
           if (code == 0) then
-            call put(real(out%kind, c_double))
-            call put(real(out%count, c_double))
-            call put(real(out%length, c_double))
-            call put(real(out, c_double))
+            call put(real(written, c_double))
+            do g = 1, int(written)
+              call put(real(groups(g)%kind, c_double))
+              call put(real(groups(g)%count, c_double))
+              call put(real(groups(g)%length, c_double))
+            end do
           end if
         end block
       end if
@@ -1090,48 +1098,64 @@ contains
     case (40)
       if (precision == 'f64') then
         block
-          type(rm_archgeom_finite_overhang) :: in
-          type(rm_archgeom_window_grid) :: in
-          real(c_double) :: out
-          real(c_double) :: out
-          in%projection = real(a(1), c_double)
-          in%gap = real(a(2), c_double)
-          in%left = real(a(3), c_double)
-          in%right = real(a(4), c_double)
-          in%window_width = real(a(6), c_double)
-          in%window_height = real(a(7), c_double)
-          in%spacing_x = real(a(8), c_double)
-          in%spacing_y = real(a(9), c_double)
-          in%columns = real(a(10), c_double)
-          in%rows = real(a(11), c_double)
-          code = rm_archgeom_window_grid_shade(in, real(a(5), c_double), in, real(a(12), c_double), &
-              real(a(13), c_double), out, real(a(14), c_double), out, detail)
+          type(rm_archgeom_finite_overhang) :: ov
+          type(rm_archgeom_window_grid) :: grid
+          real(c_double), allocatable :: cells(:)
+          real(c_double) :: shade
+          integer(c_size_t) :: cell_count
+          integer :: g
+          ov%projection = real(a(1), c_double)
+          ov%gap = real(a(2), c_double)
+          ov%left = real(a(3), c_double)
+          ov%right = real(a(4), c_double)
+          grid%window_width = real(a(6), c_double)
+          grid%window_height = real(a(7), c_double)
+          grid%spacing_x = real(a(8), c_double)
+          grid%spacing_y = real(a(9), c_double)
+          grid%columns = int(nint(a(10)), c_int32_t)
+          grid%rows = int(nint(a(11)), c_int32_t)
+          cell_count = int(grid%columns, c_size_t) * int(grid%rows, c_size_t)
+          allocate(cells(max(cell_count, 1_c_size_t)))
+          cells = 0
+          shade = 0
+          code = rm_archgeom_window_grid_shade(ov, real(a(5), c_double), grid, real(a(12), c_double), &
+              real(a(13), c_double), cells(1), cell_count, shade, detail)
           if (code == 0) then
-            call put(real(out, c_double))
-            call put(real(out, c_double))
+            do g = 1, int(cell_count)
+              call put(real(cells(g), c_double))
+            end do
+            call put(real(shade, c_double))
           end if
         end block
       else
         block
-          type(rm_archgeom_finite_overhang_f32) :: in
-          type(rm_archgeom_window_grid_f32) :: in
-          real(c_float) :: out
-          real(c_float) :: out
-          in%projection = real(a(1), c_float)
-          in%gap = real(a(2), c_float)
-          in%left = real(a(3), c_float)
-          in%right = real(a(4), c_float)
-          in%window_width = real(a(6), c_float)
-          in%window_height = real(a(7), c_float)
-          in%spacing_x = real(a(8), c_float)
-          in%spacing_y = real(a(9), c_float)
-          in%columns = real(a(10), c_float)
-          in%rows = real(a(11), c_float)
-          code = rm_archgeom_window_grid_shade_f32(in, real(a(5), c_float), in, real(a(12), c_float), &
-              real(a(13), c_float), out, real(a(14), c_float), out, detail)
+          type(rm_archgeom_finite_overhang_f32) :: ov
+          type(rm_archgeom_window_grid_f32) :: grid
+          real(c_float), allocatable :: cells(:)
+          real(c_float) :: shade
+          integer(c_size_t) :: cell_count
+          integer :: g
+          ov%projection = real(a(1), c_float)
+          ov%gap = real(a(2), c_float)
+          ov%left = real(a(3), c_float)
+          ov%right = real(a(4), c_float)
+          grid%window_width = real(a(6), c_float)
+          grid%window_height = real(a(7), c_float)
+          grid%spacing_x = real(a(8), c_float)
+          grid%spacing_y = real(a(9), c_float)
+          grid%columns = int(nint(a(10)), c_int32_t)
+          grid%rows = int(nint(a(11)), c_int32_t)
+          cell_count = int(grid%columns, c_size_t) * int(grid%rows, c_size_t)
+          allocate(cells(max(cell_count, 1_c_size_t)))
+          cells = 0
+          shade = 0
+          code = rm_archgeom_window_grid_shade_f32(ov, real(a(5), c_float), grid, real(a(12), c_float), &
+              real(a(13), c_float), cells(1), cell_count, shade, detail)
           if (code == 0) then
-            call put(real(out, c_double))
-            call put(real(out, c_double))
+            do g = 1, int(cell_count)
+              call put(real(cells(g), c_double))
+            end do
+            call put(real(shade, c_double))
           end if
         end block
       end if
