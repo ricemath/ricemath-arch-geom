@@ -135,6 +135,19 @@ Each term links to its English Wikipedia article where one exists. A term with a
 - A [<abbr title="A slice is a view of a list of values stored one after the other.">slice</abbr>](https://en.wikipedia.org/wiki/Array_slicing) is a list of values; a [<abbr title="A buffer is a block of memory that you supply and the function fills in.">buffer</abbr>](https://en.wikipedia.org/wiki/Data_buffer) is memory that you give to a function to fill.
 - A [<abbr title="A lane is one position in a batch call. It takes one value from each input slice and gives one result.">lane</abbr>](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) is one position in a batch call.
 - A [<abbr title="The miter limit caps how far a sharp corner of an offset may stick out. It is a multiple of the offset distance.">miter limit</abbr>](https://en.wikipedia.org/wiki/Miter_joint) caps how far a sharp corner sticks out when a polygon is offset.
+- [<abbr title="A cross product measures the signed area spanned by two directions.">cross product</abbr>](https://en.wikipedia.org/wiki/Cross_product) A cross product measures the signed area spanned by two directions.
+- [<abbr title="A dot product multiplies matching coordinates and adds the products.">dot product</abbr>](https://en.wikipedia.org/wiki/Dot_product) A dot product multiplies matching coordinates and adds the products.
+- [<abbr title="A determinant is a signed scale factor used here to test which side of a line contains a point.">determinant</abbr>](https://en.wikipedia.org/wiki/Determinant) A determinant is a signed scale factor used here to test which side of a line contains a point.
+- [<abbr title="A unit normal has length one and points at a right angle to a line or surface.">unit normal</abbr>](https://en.wikipedia.org/wiki/Normal_(geometry)) A unit normal has length one and points at a right angle to a line or surface.
+- [<abbr title="A half-plane is one side of an infinitely long straight line.">half-plane</abbr>](https://en.wikipedia.org/wiki/Half-plane) A half-plane is one side of an infinitely long straight line.
+- [<abbr title="A mitre is the corner where two shifted edge lines meet.">mitre</abbr>](https://en.wikipedia.org/wiki/Miter_joint) A mitre is the corner where two shifted edge lines meet.
+- [<abbr title="A bevel replaces a sharp corner with a short straight edge.">bevel</abbr>](https://en.wikipedia.org/wiki/Bevel) A bevel replaces a sharp corner with a short straight edge.
+- [<abbr title="Ear clipping removes one triangle at a time from a simple polygon.">ear clipping</abbr>](https://en.wikipedia.org/wiki/Polygon_triangulation) Ear clipping removes one triangle at a time from a simple polygon.
+- [<abbr title="A kernel is the part of the program that carries out a calculation.">kernel</abbr>](https://en.wikipedia.org/wiki/Computational_kernel) A kernel is the part of the program that carries out a calculation.
+- [<abbr title="SIMD applies one instruction to several numbers at once.">SIMD</abbr>](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data) SIMD applies one instruction to several numbers at once.
+- [<abbr title="Underflow occurs when a result is too small in magnitude to keep full precision in the chosen number type.">underflow</abbr>](https://en.wikipedia.org/wiki/Arithmetic_underflow) Underflow occurs when a result is too small in magnitude to keep full precision in the chosen number type.
+- [<abbr title="Cancellation loses significant digits when nearly equal numbers are subtracted.">cancellation</abbr>](https://en.wikipedia.org/wiki/Catastrophic_cancellation) Cancellation loses significant digits when nearly equal numbers are subtracted.
+
 Use one length unit throughout a call.
 Below, L means that length unit, L² means its square and L³ means its cube.
 Angles use radians, never degrees.
