@@ -212,7 +212,7 @@ pub fn stair_layout<T: Float>(
 ///
 /// Take the riser and the tread from [`stair_layout`]. Use
 /// [`StairCheck::all_ok`](crate::StairCheck::all_ok) to join the three flags into one answer.
-/// For the method, see [comparison](https://en.wikipedia.org/wiki/Inequality_(mathematics).
+/// For the method, see [comparison](https://en.wikipedia.org/wiki/Inequality_(mathematics)).
 ///
 /// # See also
 ///

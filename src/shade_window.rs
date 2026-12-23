@@ -134,7 +134,7 @@ fn check_common<T: Float>(
 ///
 /// It extends [`finite_overhang_shade`](crate::shade::finite_overhang_shade).
 /// [`window_grid_shade`] repeats it for a grid of windows. For the
-/// method, see [union](https://en.wikipedia.org/wiki/Union_(set_theory).
+/// method, see [union](https://en.wikipedia.org/wiki/Union_(set_theory)).
 ///
 /// # See also
 ///

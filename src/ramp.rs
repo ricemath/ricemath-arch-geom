@@ -308,7 +308,7 @@ pub fn ramp_layout<T: Float>(
 ///
 /// Join the two flags with [`RampCheck::all_ok`](crate::RampCheck::all_ok).
 /// [`ramp_layout`] plans the runs of a whole ramp. For the method, see
-/// [comparisons](https://en.wikipedia.org/wiki/Inequality_(mathematics).
+/// [comparisons](https://en.wikipedia.org/wiki/Inequality_(mathematics)).
 ///
 /// # See also
 ///

@@ -145,7 +145,7 @@ pub fn flight_clear_height<T: Float>(
 ///
 /// [`flight_clear_height`] does the same for a straight flight.
 /// [`winder_tread`](crate::stair_winder::winder_tread) gives the tread widths of a winder turn. For the
-/// method, see [proportional](https://en.wikipedia.org/wiki/Proportionality_(mathematics).
+/// method, see [proportional](https://en.wikipedia.org/wiki/Proportionality_(mathematics)).
 ///
 /// # See also
 ///

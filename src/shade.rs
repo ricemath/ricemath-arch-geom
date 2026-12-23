@@ -139,7 +139,7 @@ pub fn shadow_angles<T: Float>(
 /// Take the vertical angle from [`shadow_angles`].
 /// [`overhang_projection`] answers the reverse question. For an
 /// overhang of limited width use [`finite_overhang_shade`]. For
-/// the method, see [overhang](https://en.wikipedia.org/wiki/Overhang_(architecture).
+/// the method, see [overhang](https://en.wikipedia.org/wiki/Overhang_(architecture)).
 ///
 /// # See also
 ///
