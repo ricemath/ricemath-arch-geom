@@ -236,15 +236,21 @@ def test_every_function_covered() -> None:
     c_names = {
         name
         for name in re.findall(r"^int32_t rm_archgeom_(\w+)\(", header, re.MULTILINE)
-        if not name.endswith("_f32")
+        if not name.endswith("_f32") and name != "error_kind"
     }
     # Python coverage follows the C API: no C function may lack a Python wrapper.
-    assert c_names - set(NAMES) == set(), "C API functions without a Python wrapper"
+    assert c_names == set(NAMES), "C API and Python wrapper functions differ"
     source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
     )
     wasm_names = [name for _, name in numbered]
+    assert WAITING_FOR_C_BINDINGS == {
+        "polygon_offset",
+        "polygon_clip_half_plane",
+        "polygon_clip_convex",
+        "polygon_triangulate",
+    }, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
     # The polygon tools reach Python with ARCHGEOM-POLYGON-TOOLS-C-BINDINGS. Any other
     # WebAssembly function missing from the C API fails here, and so does a changed list.
     assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
@@ -254,6 +260,28 @@ def test_every_function_covered() -> None:
     for name, (function, _) in FUNCTIONS.items():
         assert function is getattr(ag, name)
         assert callable(getattr(ag, name + "_f32"))
+
+
+@pytest.mark.parametrize(
+    "waiting",
+    [WAITING_FOR_C_BINDINGS - {"polygon_offset"}, WAITING_FOR_C_BINDINGS | {"unexpected"}],
+)
+def test_coverage_rejects_changed_waiting_list(waiting: frozenset[str]) -> None:
+    """Given a changed waiting list, when coverage runs, then it rejects the change."""
+    with (
+        patch(__name__ + ".WAITING_FOR_C_BINDINGS", waiting),
+        pytest.raises(AssertionError, match="waiting list changed"),
+    ):
+        test_every_function_covered()
+
+
+def test_coverage_rejects_missing_python_wrapper() -> None:
+    """Given an unlisted C function, when coverage runs, then it rejects the gap."""
+    with (
+        patch(__name__ + ".NAMES", NAMES[:-1]),
+        pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
+    ):
+        test_every_function_covered()
 
 
 def test_results_environment_required() -> None:
