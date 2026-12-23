@@ -193,6 +193,13 @@ static double triangle_area(const XLOPER12 *value, const double *v, size_t lengt
     }
     return area;
 }
+static int polygon_invalid(FARPROC address, const ReplayRow *row, const Inputs *valid) {
+    const double line[] = {0,0,1,1,2,2};
+    Inputs invalid = *valid; invalid.first = operand(line, 6);
+    const XLOPER12 *value = row->invoke(address, &invalid);
+    int ok = value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum;
+    free(invalid.first.val.array.lparray); return ok;
+}
 static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
     char *params = strchr(f[3], ';'); if (params != NULL) { *params++ = '\0'; }
     double vertices[8192] = {0}; double p[8192] = {0};
@@ -208,6 +215,7 @@ static int polygon_row(HMODULE module, ReplayRow *row, char **f) {
     else if (ok && index < (size_t)value->val.array.columns) { got = value->val.array.lparray[index].val.num; }
     double expected = strtod(f[6], NULL), bound = strtod(f[8], NULL)*2.220446049250313e-16*strtod(f[7], NULL);
     ok = ok && got-expected <= bound && expected-got <= bound;
+    if (ok) { ok = polygon_invalid(address, row, &in); }
     free(in.first.val.array.lparray); free(in.second.val.array.lparray);
     if (ok) { ++row->good; } return ok;
 }
