@@ -4,85 +4,140 @@
 
 ## In plain words
 
-This library is a set of calculations for computer programs that work with building shapes.
-It works out lengths, areas and volumes from numbers that you give.
-Builders, designers and people who write calculation tools can use it.
-For example, you can find the length of a sloping roof beam from its horizontal reach and roof steepness.
-You can also find how much a roof shade covers a window.
-You choose the units and the limits for each check.
+This library does the sums behind building shapes, such as roofs, stairs and ramps.
+You give it measurements, and it gives back lengths, areas, volumes and angles.
+It does not draw anything and it has no screen.
+
+![A right triangle with a run of 4, a rise of 3 and a rafter of 5.](../images/roof-triangle.svg)
+
+*Roof triangle: illustration, not to scale. The pitch is 3 / 4 = 0.75.*
+
+### What you can do with it
+
+- Find the length of a roof beam: [`rafter_length`](#rafter_length).
+- Find the angle of a roof: [`pitch_angle`](#pitch_angle).
+- Split a floor-to-floor height into equal steps: [`stair_layout`](#stair_layout).
+- Plan a ramp and check its slope: [`ramp_layout`](#ramp_layout).
+- Find the area and balance point of a flat shape: [`polygon_props`](#polygon_props).
+- Find the volume of earth between two cross-sections: [`average_end_area_volume`](#average_end_area_volume).
+- Find the area of a roof surface: [`roof_surface_area`](#roof_surface_area).
+- Find how much a roof shade covers a window: [`overhang_shade`](#overhang_shade).
+
+### Who uses it
+
+- A carpenter cuts rafters to the right length and needs the beam length before cutting.
+- A stair designer needs whole numbers of equal steps that fit one floor height.
+- A site engineer estimates the earth to move between two cross-sections.
+- A tool author adds these checks to a calculator or a spreadsheet.
+
+### Main topics
+
+- [Roof pitch](https://en.wikipedia.org/wiki/Pitch_(roof)) is the steepness of a roof; the first section gives its angle, factor and beam length.
+- [Stairs](https://en.wikipedia.org/wiki/Stairs) need equal steps; the Stairs section lays out risers and treads.
+- [Wheelchair ramps](https://en.wikipedia.org/wiki/Wheelchair_ramp) need gentle slopes; the Ramps section checks slope and landings.
+- [Polygons](https://en.wikipedia.org/wiki/Polygon) are flat shapes; the flat shapes section gives area, perimeter and balance point.
+- [Volume](https://en.wikipedia.org/wiki/Volume) measures space; the volume sections cover solids, cut and fill and spherical caps.
+- [Roof surfaces](https://en.wikipedia.org/wiki/Roof) include hips and valleys; that section gives their lengths and areas.
+- [Solar shading](https://en.wikipedia.org/wiki/Solar_shading) uses the sun's angles; the shade section finds the part of a window in shadow.
+- [Circular arcs](https://en.wikipedia.org/wiki/Circular_arc) are curved edges; the last geometry section converts between chord, rise, radius and angle.
+
+### A worked example
+
+A roof has a run of 4 and a pitch of 0.75.
+The slope factor is the square root of 1 + 0.75 × 0.75, which is 1.25.
+The rafter length is 4 × 1.25, which is exactly 5.
+Call `rafter_length(4.0, 0.75)` and it gives 5.
+
+For stairs, `stair_layout(3.0, 0.25, 0.25)` with a total rise of 3 and a largest riser of 0.25 gives 12 risers of height 0.25.
+
+![Side view of stair steps with a riser, a tread and the step sum formula.](../images/stair-step.svg)
+
+*Stair steps: illustration, not to scale.*
 
 ## Words to know
 
-- Geometry means the sizes and shapes of lines, surfaces and solids.
+- [Geometry](https://en.wikipedia.org/wiki/Geometry) means the sizes and shapes of lines, surfaces and solids.
 - A function is a named calculation that you call with input values.
 - A method is a function that belongs to a type or a value.
 - A crate is a Rust library package.
-- A plane is a flat surface that can extend without an edge.
+- A [plane](https://en.wikipedia.org/wiki/Plane_(geometry)) is a flat surface that can extend without an edge.
 - A plan is a view from directly above.
 - Rise is vertical height; run is horizontal distance.
 - Pitch or slope is rise divided by run, with no unit.
-- A ratio compares two numbers by division.
-- A radian is an angle unit; pi radians is half a turn.
-- Pi is the circle circumference divided by its diameter; TAU is twice pi.
-- A rafter is a roof beam that follows the roof slope.
-- A riser is the vertical part of a stair step.
+- A [ratio](https://en.wikipedia.org/wiki/Ratio) compares two numbers by division.
+- A [radian](https://en.wikipedia.org/wiki/Radian) is an angle unit; pi radians is half a turn.
+- [Pi](https://en.wikipedia.org/wiki/Pi) is the circle circumference divided by its diameter; TAU is twice pi.
+- A [rafter](https://en.wikipedia.org/wiki/Rafter) is a roof beam that follows the roof slope.
+- A [riser](https://en.wikipedia.org/wiki/Stair_riser) is the vertical part of a stair step.
 - A tread is the horizontal part of a stair step.
 - A nosing is the front edge of a tread.
 - The step sum is twice the riser height plus the tread depth.
-- A landing is a level part between ramp runs.
+- A [landing](https://en.wikipedia.org/wiki/Landing_(architecture)) is a level part between ramp runs.
 - A walkline is the path used to measure stair treads.
 - Cross slope is steepness across a path rather than along it.
-- A polygon is a flat shape with straight sides.
-- A vertex is a corner point of a shape; vertices means more than one vertex.
+- A [polygon](https://en.wikipedia.org/wiki/Polygon) is a flat shape with straight sides.
+- A [vertex](https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner point of a shape; vertices means more than one vertex.
 - Coordinates give a point's position along the x and y directions.
-- A perimeter is the length around a shape.
-- A centroid is the balance point of a flat shape with even thickness.
+- A [perimeter](https://en.wikipedia.org/wiki/Perimeter) is the length around a shape.
+- A [centroid](https://en.wikipedia.org/wiki/Centroid) is the balance point of a flat shape with even thickness.
 - Signed area records the direction in which vertices go around a shape.
-- A datum is a chosen height from which other heights are measured.
-- A cross-section is a flat slice through a solid.
-- A prismoid is a solid whose corner points all lie in two parallel planes.
-- A frustum is the part of a cone or pyramid left after a parallel cut removes its tip.
-- A spherical cap is the part of a sphere cut off by a plane.
-- A hip is an outward roof ridge; a valley is an inward roof join.
-- A gable is the triangular wall below a roof with two equal slopes.
-- A normal is a line at a right angle to a plane.
+- A [datum](https://en.wikipedia.org/wiki/Datum_(geodesy)) is a chosen height from which other heights are measured.
+- A [cross-section](https://en.wikipedia.org/wiki/Cross_section_(geometry)) is a flat slice through a solid.
+- A [prismoid](https://en.wikipedia.org/wiki/Prismatoid) is a solid whose corner points all lie in two parallel planes.
+- A [frustum](https://en.wikipedia.org/wiki/Frustum) is the part of a cone or pyramid left after a parallel cut removes its tip.
+- A [spherical cap](https://en.wikipedia.org/wiki/Spherical_cap) is the part of a sphere cut off by a plane.
+- A [hip](https://en.wikipedia.org/wiki/Hip_roof) is an outward roof ridge; a valley is an inward roof join.
+- A [gable](https://en.wikipedia.org/wiki/Gable) is the triangular wall below a roof with two equal slopes.
+- A [normal](https://en.wikipedia.org/wiki/Normal_(geometry)) is a line at a right angle to a plane.
 - A dihedral here is the angle between the normals of two roof planes.
-- Altitude is the sun's angle above the horizon.
-- Azimuth is a direction angle measured around the horizon.
+- [Altitude](https://en.wikipedia.org/wiki/Solar_zenith_angle) is the sun's angle above the horizon.
+- [Azimuth](https://en.wikipedia.org/wiki/Azimuth) is a direction angle measured around the horizon.
 - A shadow angle describes the sun's direction relative to a wall.
 - An overhang is a horizontal shade above a window.
 - A fin is a vertical shade beside a window.
 - Projection is the distance a shade extends out from the wall.
 - A fraction is a part of a whole; 0 means none and 1 means all.
-- An arc is part of a circle's edge.
-- A chord is the straight line between an arc's ends.
+- An [arc](https://en.wikipedia.org/wiki/Circular_arc) is part of a circle's edge.
+- A [chord](https://en.wikipedia.org/wiki/Chord_(geometry)) is the straight line between an arc's ends.
 - Arc rise is the greatest distance from the chord to the arc.
 - A circular segment is the region between a chord and its arc.
-- A radius is the distance from a circle's centre to its edge.
-- A central angle is the angle between the radii to an arc's ends.
+- A [radius](https://en.wikipedia.org/wiki/Radius) is the distance from a circle's centre to its edge.
+- A [central angle](https://en.wikipedia.org/wiki/Central_angle) is the angle between the radii to an arc's ends.
 - A finite number is neither infinity nor NaN, the value that means “not a number”.
-- A floating-point type stores numbers with limited precision; Rust offers f32 and f64 here.
+- A [floating-point type](https://en.wikipedia.org/wiki/Floating-point_arithmetic) stores numbers with limited precision; Rust offers f32 and f64 here.
 - Overflow means a number is too large for the chosen number type.
 - A flag is a true or false result.
 - libm is the maths library used for roots and angle calculations.
-- A square root is a number that gives the original value when multiplied by itself.
+- A [square root](https://en.wikipedia.org/wiki/Square_root) is a number that gives the original value when multiplied by itself.
 - Sine and cosine give the vertical and horizontal parts of a line of length one at an angle.
-- Tangent is sine divided by cosine; for a slope angle it gives rise divided by run.
-- Inverse tangent converts that ratio back to an angle.
-- A geometric mean of two nonnegative values is the square root of their product.
-- A weighted average gives some values more influence than others.
-- A series adds a sequence of terms to calculate a value.
-- Integration adds small contributions across a length, area or volume.
+- [Tangent](https://en.wikipedia.org/wiki/Trigonometric_functions) is sine divided by cosine; for a slope angle it gives rise divided by run.
+- [Inverse tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) converts that ratio back to an angle.
+- A [geometric mean](https://en.wikipedia.org/wiki/Geometric_mean) of two nonnegative values is the square root of their product.
+- A [weighted average](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean) gives some values more influence than others.
+- A [series](https://en.wikipedia.org/wiki/Series_(mathematics)) adds a sequence of terms to calculate a value.
+- [Integration](https://en.wikipedia.org/wiki/Integral) adds small contributions across a length, area or volume.
 - Clipping limits a value or shape to a chosen boundary.
 - Inclusive limits accept values on the limits.
-- Counterclockwise means the direction opposite to a clock's hands.
-- Perpendicular lines meet at a right angle; parallel lines stay the same distance apart.
-- Logical AND is true only when every input flag is true.
-- A bit is one binary digit; f32 uses 32 bits and f64 uses 64 bits.
-- An unsigned integer is a whole number with no negative values.
-- Rounding selects a nearby value that the number type can store.
+- [Counterclockwise](https://en.wikipedia.org/wiki/Clockwise) means the direction opposite to a clock's hands.
+- [Perpendicular lines](https://en.wikipedia.org/wiki/Perpendicular) meet at a right angle; parallel lines stay the same distance apart.
+- [Logical AND](https://en.wikipedia.org/wiki/Logical_conjunction) is true only when every input flag is true.
+- A [bit](https://en.wikipedia.org/wiki/Bit) is one binary digit; f32 uses 32 bits and f64 uses 64 bits.
+- An [unsigned integer](https://en.wikipedia.org/wiki/Integer_(computer_science)) is a whole number with no negative values.
+- [Rounding](https://en.wikipedia.org/wiki/Rounding) selects a nearby value that the number type can store.
 - A conversion changes the type used to store a value.
 - Some holds a value in Rust; None means that no value was returned.
+
+## How the parts fit together
+
+- Roof pitch functions form a chain: `pitch_angle` or `pitch_from_angle` gives a pitch, `slope_factor` turns the pitch into a length multiplier and `rafter_length` uses that factor.
+- Use `stair_layout` first for a straight stair; it gives the riser and tread counts that `stair_check` and `stair_landings` then use.
+- Alternatives for stairs: `spiral_stair_layout` for a spiral and `winder_tread` for turning steps.
+- Use `ramp_layout` first for a ramp; pass its result to `ramp_check`. Use `curved_ramp_slopes` for a curved ramp.
+- Pass the vertices of a polygon to `polygon_props`; use `polygon_with_holes_props` when the shape has holes.
+- For volume, use `average_end_area_volume` for a quick estimate and `prismoidal_volume` for more exact results; the batch functions repeat one calculation over many inputs.
+- Roof surface functions take the pitch from the first section: `roof_surface_area` and `gable_end_area` use it directly.
+- Shade functions start with `shadow_angles`; pass its angles to `overhang_shade`, `fin_shade` or `overhang_fins_shade`.
+- Every function returns a value or an `Error`; handle the error before you pass a result to the next call.
 
 Use one length unit throughout a call.
 Below, L means that length unit, L² means its square and L³ means its cube.
