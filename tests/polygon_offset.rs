@@ -98,7 +98,7 @@ fn sharp_corner_beyond_limit_is_cut() {
     assert_eq!(polygon_offset(&tri, 1.0, 3.0, &mut out), Ok(4));
     assert_eq!(out[1], [4.0, -1.0]);
     assert_eq!(polygon_offset(&tri, 1.0, 3.17, &mut out), Ok(3));
-    assert_eq!(polygon_offset(&tri, 1.0, 1.0, &mut out), Ok(5));
+    assert_eq!(polygon_offset(&tri, 1.0, 1.0, &mut out), Ok(6));
     // A limit of exactly the ratio keeps the mitre; the L reflex corner inward has ratio sqrt(2).
     assert_eq!(polygon_offset(&ELL, -0.25, 1.0, &mut [[0.0; 2]; 12]), Ok(7));
     assert_eq!(polygon_offset(&ELL, -0.25, 2.0, &mut [[0.0; 2]; 12]), Ok(6));
@@ -151,7 +151,27 @@ fn splitting_and_self_crossing_cases() {
         polygon_offset(&dumbbell, -0.5, 2.0, &mut out),
         Err(PolygonOffsetError::SelfIntersecting)
     );
-    // Outward a narrow notch closes: the offset ring crosses itself.
+    // Outward the jaws of a C shape (opening 1 wide) meet: the offset ring crosses itself.
+    let jaws = [
+        [0.0, 0.0],
+        [6.0, 0.0],
+        [6.0, 6.0],
+        [0.0, 6.0],
+        [0.0, 3.5],
+        [1.0, 3.5],
+        [1.0, 5.0],
+        [5.0, 5.0],
+        [5.0, 1.0],
+        [1.0, 1.0],
+        [1.0, 2.5],
+        [0.0, 2.5],
+    ];
+    assert!(polygon_offset(&jaws, 0.25, 2.0, &mut out).is_ok());
+    assert_eq!(
+        polygon_offset(&jaws, 0.75, 2.0, &mut out),
+        Err(PolygonOffsetError::SelfIntersecting)
+    );
+    // A notch 1 wide closes outward: its bottom edge reverses, so it is reported as vanished.
     let notch = [
         [0.0, 0.0],
         [3.0, 0.0],
@@ -165,7 +185,7 @@ fn splitting_and_self_crossing_cases() {
     assert!(polygon_offset(&notch, 0.25, 2.0, &mut out).is_ok());
     assert_eq!(
         polygon_offset(&notch, 0.75, 2.0, &mut out),
-        Err(PolygonOffsetError::SelfIntersecting)
+        Err(PolygonOffsetError::Vanished)
     );
 }
 
@@ -182,7 +202,7 @@ fn input_and_buffer_errors() {
     let tri = [[0.0, 0.0], [4.0, 0.0], [0.0, 3.0]];
     assert_eq!(
         polygon_offset(&tri, 1.0, 1.0, &mut [[0.0; 2]; 4]),
-        Err(PolygonOffsetError::BufferTooSmall { needed: 5 })
+        Err(PolygonOffsetError::BufferTooSmall { needed: 6 })
     );
     for (d, l) in [(f64::NAN, 2.0), (1.0, f64::INFINITY), (1.0, 0.5), (f64::INFINITY, 2.0)] {
         assert!(matches!(
