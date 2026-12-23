@@ -64,6 +64,11 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
     "window_grid_shade": (ag.window_grid_shade, (9, 10)),
 }
 NAMES = tuple(FUNCTIONS)
+# The C polygon buffer APIs are implemented; their Python wrappers are still pending:
+# offset, clipping (half-plane and convex) and triangulation.
+WAITING_FOR_C_BINDINGS = frozenset(
+    {"polygon_offset", "polygon_clip_half_plane", "polygon_clip_convex", "polygon_triangulate"}
+)
 
 
 class Record(NamedTuple):
@@ -226,16 +231,58 @@ def test_every_function_covered() -> None:
     """Given native rows, when counted, then every function and precision has an entry."""
     records, count = read_records()
     assert len(records) == count, "END count differs"
-    source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
+    root = Path(__file__).resolve().parents[2]
+    header = (root / "capi/include/ricemath_archgeom.h").read_text(encoding="utf-8")
+    c_names = {
+        name
+        for name in re.findall(r"^int32_t rm_archgeom_(\w+)\(", header, re.MULTILINE)
+        if not name.endswith("_f32") and name != "error_kind"
+    }
+    source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
     )
-    assert [(int(i), name) for i, name in numbered] == list(enumerate(NAMES))
+    wasm_names = [name for _, name in numbered]
+    assert {
+        "polygon_offset",
+        "polygon_clip_half_plane",
+        "polygon_clip_convex",
+        "polygon_triangulate",
+    } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
+    # Only the four pending polygon wrappers may be absent from Python. Every other
+    # C export must be covered, even when it has no numbered WebAssembly call.
+    assert c_names - WAITING_FOR_C_BINDINGS == set(NAMES), (
+        "C API and Python wrapper functions differ"
+    )
+    assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
+    assert [(int(i), name) for i, name in numbered][: len(NAMES)] == list(enumerate(NAMES))
     seen = {(row.precision, row.identifier) for row in records}
     assert seen == {(precision, i) for precision in ("f64", "f32") for i in range(len(NAMES))}
     for name, (function, _) in FUNCTIONS.items():
         assert function is getattr(ag, name)
         assert callable(getattr(ag, name + "_f32"))
+
+
+@pytest.mark.parametrize(
+    "waiting",
+    [WAITING_FOR_C_BINDINGS - {"polygon_offset"}, WAITING_FOR_C_BINDINGS | {"unexpected"}],
+)
+def test_coverage_rejects_changed_waiting_list(waiting: frozenset[str]) -> None:
+    """Given a changed waiting list, when coverage runs, then it rejects the change."""
+    with (
+        patch(__name__ + ".WAITING_FOR_C_BINDINGS", waiting),
+        pytest.raises(AssertionError, match="waiting list changed"),
+    ):
+        test_every_function_covered()
+
+
+def test_coverage_rejects_missing_python_wrapper() -> None:
+    """Given an unlisted C function, when coverage runs, then it rejects the gap."""
+    with (
+        patch(__name__ + ".NAMES", NAMES[:-1]),
+        pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
+    ):
+        test_every_function_covered()
 
 
 def test_results_environment_required() -> None:

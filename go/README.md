@@ -111,6 +111,10 @@ Every function is generic over `Float` (`~float32 | ~float64`). Lengths share on
 | [`ResultantSlope`](#resultantslope) | Combines steepness along a path with steepness across it. |
 | [`NewPolygonProps`](#newpolygonprops) | Finds the area, edge length and balance point of a flat shape with straight sides. |
 | [`PolygonVolumeUnderPlane`](#polygonvolumeunderplane) | Finds how much space lies between a flat base shape and a sloping surface. |
+| [`PolygonOffset`](#polygonoffset) | Moves every edge of a flat shape out or in by a set distance. |
+| [`PolygonClipHalfPlane`](#polygoncliphalfplane) | Keeps the part of a flat shape on the left of a directed line. |
+| [`PolygonClipConvex`](#polygonclipconvex) | Keeps the part of a flat shape inside a convex shape. |
+| [`PolygonTriangulate`](#polygontriangulate) | Splits a flat shape into triangles. |
 | [`PolygonWithHolesProps`](#polygonwithholesprops) | Finds the usable area and balance point of a flat shape with openings. |
 | [`GridVolume`](#gridvolume) | Finds the volume above or below a chosen height from a grid of measured heights. |
 | [`TruncatedPrismVolume`](#truncatedprismvolume) | Finds the volume over a triangular base with a height at each corner. |
@@ -649,6 +653,126 @@ The library supplies no building or design limits.
   ```
 
 - **Method:** Multiplies the polygon area by the plane height at its centroid.
+
+### `PolygonOffset`
+
+- **In plain words:** Moves every edge of a flat shape out or in by a set distance. Use it for a wall thickness or a setback.
+
+- **Call:** `archgeom.PolygonOffset(...)`. Signature: `func PolygonOffset[T Float](vertices [][2]T, distance, miterLimit T) ([][2]T, error)`. Single precision: `archgeom.PolygonOffset[float32](...)`, or pass `float32` values.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+| `vertices` | `[][2]T` | coordinate pairs, L | the ring, either direction, no repeated closing point | at least 3 points, no crossing edges |
+  | `distance` | `T` | L | positive grows the shape, negative shrinks it | finite |
+  | `miterLimit` | `T` | none | longest corner tip, as a multiple of the distance | at least 1 |
+
+- **Result:** `[][2]T`. The new ring, with the same direction, of `len(vertices)` to `2*len(vertices)` points (L).
+
+- **Errors:** the function returns an `error` as its last value. `*archgeom.InvalidInputError` for bad input or a limit below 1. `archgeom.ErrVanished` when an edge reverses or shrinks to a point. `archgeom.ErrSelfIntersecting` when the result crosses itself or splits. `*archgeom.NotFiniteError` on overflow. The Go function allocates its result, so it has no buffer-too-small error.
+
+- **Example:**
+
+  ```go
+  ring, err := archgeom.PolygonOffset([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}, -1.0, 2.0)
+  fmt.Printf("ring=%v err=%v\n", ring, err)
+  ```
+
+  ```text
+  ring=[[1 1] [3 1] [3 3] [1 3]] err=<nil>
+  ```
+
+- **Method:** Shifts each edge and joins neighbours at the mitre tip, or at two bevel points when the tip is beyond the limit.
+
+### `PolygonClipHalfPlane`
+
+- **In plain words:** Keeps the part of a flat shape on the left of a directed line. Use it to cut a shape at a boundary.
+
+- **Call:** `archgeom.PolygonClipHalfPlane(...)`. Signature: `func PolygonClipHalfPlane[T Float](vertices [][2]T, lineStart, lineEnd [2]T) ([][2]T, error)`. Single precision: `archgeom.PolygonClipHalfPlane[float32](...)`, or pass `float32` values.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+| `vertices` | `[][2]T` | coordinate pairs, L | the ring, either direction, no repeated closing point | at least 3 points, no crossing edges |
+  | `lineStart`, `lineEnd` | `[2]T` | point, L | the directed line; the kept side is on its left, the line is kept | finite, different |
+
+- **Result:** `[][2]T`. The kept ring (L), empty when the shape only touches the line.
+
+- **Errors:** the function returns an `error` as its last value. `*archgeom.InvalidInputError` for bad input. `archgeom.ErrDisconnected` when the cut leaves several pieces. `*archgeom.NotFiniteError` on overflow. The Go function allocates its result, so it has no buffer-too-small error.
+
+- **Example:**
+
+  ```go
+  ring, err := archgeom.PolygonClipHalfPlane([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}, [2]float64{2, -1}, [2]float64{2, 5})
+  fmt.Printf("ring=%v err=%v\n", ring, err)
+  ```
+
+  ```text
+  ring=[[0 0] [2 0] [2 4] [0 4]] err=<nil>
+  ```
+
+- **Method:** Uses the signed distance of each vertex to the line and finds the crossing of each edge that changes side.
+
+### `PolygonClipConvex`
+
+- **In plain words:** Keeps the part of a flat shape inside a convex shape. Use it to cut a shape to a window.
+
+- **Call:** `archgeom.PolygonClipConvex(...)`. Signature: `func PolygonClipConvex[T Float](vertices, clip [][2]T) ([][2]T, error)`. Single precision: `archgeom.PolygonClipConvex[float32](...)`, or pass `float32` values.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+| `vertices` | `[][2]T` | coordinate pairs, L | the ring, either direction, no repeated closing point | at least 3 points, no crossing edges |
+  | `clip` | `[][2]T` | coordinate pairs, L | the convex window, either direction | strictly convex |
+
+- **Result:** `[][2]T`. The kept ring (L), empty when nothing is inside.
+
+- **Errors:** the function returns an `error` as its last value. `*archgeom.InvalidInputError` for bad input or a window that is not strictly convex. `archgeom.ErrDisconnected` when a cut leaves several pieces. `*archgeom.NotFiniteError` on overflow. The Go function allocates its result, so it has no buffer-too-small error.
+
+- **Example:**
+
+  ```go
+  ring, err := archgeom.PolygonClipConvex([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}}, [][2]float64{{1, 1}, {5, 1}, {5, 5}, {1, 5}})
+  fmt.Printf("ring=%v err=%v\n", ring, err)
+  ```
+
+  ```text
+  ring=[[4 1] [4 4] [1 4] [1 1]] err=<nil>
+  ```
+
+- **Method:** Cuts the shape in turn by the left side of each window edge.
+
+### `PolygonTriangulate`
+
+- **In plain words:** Splits a flat shape into triangles. Use it for a shape with a corner that points inward.
+
+- **Call:** `archgeom.PolygonTriangulate(...)`. Signature: `func PolygonTriangulate[T Float](vertices [][2]T) ([][3]int, error)`. Single precision: `archgeom.PolygonTriangulate[float32](...)`, or pass `float32` values.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+| `vertices` | `[][2]T` | coordinate pairs, L | the ring, either direction, no repeated closing point | at least 3 points, no crossing edges |
+
+- **Result:** `[][3]int`. `len(vertices)-2` triangles; each holds three indices into `vertices` (counts, no unit).
+
+- **Errors:** the function returns an `error` as its last value. `*archgeom.InvalidInputError` for bad input. `*archgeom.NotFiniteError` on overflow. The Go function allocates its result, so it has no buffer-too-small error.
+
+- **Example:**
+
+  ```go
+  tris, err := archgeom.PolygonTriangulate([][2]float64{{0, 0}, {4, 0}, {4, 4}, {0, 4}})
+  fmt.Printf("triangles=%v err=%v\n", tris, err)
+  ```
+
+  ```text
+  triangles=[[3 0 1] [1 2 3]] err=<nil>
+  ```
+
+- **Method:** Removes one ear (a corner triangle with no other point inside) at a time.
 
 ### `PolygonWithHolesProps`
 
