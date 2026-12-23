@@ -8,12 +8,9 @@ fn root() -> PathBuf {
 }
 
 fn target_dir() -> PathBuf {
-    let exe = std::env::current_exe().expect("test path");
-    // target/<profile>/deps/<test>
-    exe.parent()
-        .and_then(|p| p.parent())
-        .expect("profile directory")
-        .to_path_buf()
+    let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
+    let profile = if cfg!(debug_assertions) { "debug" } else { "release" };
+    tmp.parent().expect("target directory").join(profile)
 }
 
 #[test]
@@ -23,12 +20,12 @@ fn c99_caller_checks_measured_calls() {
     if !lib.is_file() {
         let mut build = Command::new(env!("CARGO"));
         build.args(["build", "--offline", "-p", "ricemath-arch-geom-capi"]);
-        if profile.ends_with("release") {
+        if !cfg!(debug_assertions) {
             build.arg("--release");
         }
         assert!(build.current_dir(root()).status().expect("cargo").success());
     }
-    let exe = profile.join("uncertain_measured_c");
+    let exe = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("uncertain_measured_c");
     let cc = Command::new("cc")
         .current_dir(root())
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
