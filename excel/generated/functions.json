@@ -915,6 +915,399 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "WINDER_TREAD",
+      "name": "WINDER_TREAD",
+      "description": "winder tread.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_distance",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stair_width",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkline_distance",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLIGHT_CLEAR_HEIGHT",
+      "name": "FLIGHT_CLEAR_HEIGHT",
+      "description": "flight clear height.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_run",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_start",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WINDER_CLEAR_HEIGHT",
+      "name": "WINDER_CLEAR_HEIGHT",
+      "description": "winder clear height.",
+      "parameters": [
+        {
+          "name": "turn",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "winder_rise",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_angle",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEADROOM_OPENING_START",
+      "name": "HEADROOM_OPENING_START",
+      "description": "headroom opening start.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_run",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_clear",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STAIR_LANDINGS",
+      "name": "STAIR_LANDINGS",
+      "description": "stair landings.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_flight_rise",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread_depth",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "landing_depth",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAFTER_CUTS",
+      "name": "RAFTER_CUTS",
+      "description": "rafter cuts.",
+      "parameters": [
+        {
+          "name": "pitch_a",
+          "description": "Finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b",
+          "description": "Finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HIP_ROOF_FRAMING",
+      "name": "HIP_ROOF_FRAMING",
+      "description": "hip roof framing.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "Finite rise/run ratio.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "spacing",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERHANG_FINS_SHADE",
+      "name": "OVERHANG_FINS_SHADE",
+      "description": "overhang fins shade.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_projection",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WINDOW_GRID_SHADE",
+      "name": "WINDOW_GRID_SHADE",
+      "description": "window grid shade.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_projection",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window_width",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "window_height",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "spacing_x",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "spacing_y",
+          "description": "Finite length in the caller unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "columns",
+          "description": "Finite count.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rows",
+          "description": "Finite count.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "Finite angle in radians.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

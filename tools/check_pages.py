@@ -2,6 +2,7 @@
 
 import re
 import sys
+from html import unescape
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-arch-geom/blob/main/"
@@ -133,9 +134,72 @@ def catalog_for_page(reference: str, path: str) -> dict[str, str]:
     catalog = paragraphs(reference)
     if path in ("README.md", "docs/pages/functions.md"):
         return catalog
-    rust_only = {normalize(name) for name, block in sections(reference)
-                 if "**Availability:** Rust only." in block}
-    return {name: paragraph for name, paragraph in catalog.items() if name not in rust_only}
+    language = "Go" if path.startswith("go/") else "Ada" if path == "docs/ada.md" else ""
+    unavailable = set()
+    for name, block in sections(reference):
+        availability = re.search(r"\*\*Availability:\*\* ([^\n]+)", block)
+        if availability and (not language or language not in availability[1]):
+            unavailable.add(normalize(name))
+    return {name: paragraph for name, paragraph in catalog.items() if name not in unavailable}
+
+
+def check_explanations(path: str, text: str) -> list[str]:
+    """Require ordered explanations, short paragraphs and valid related-call links."""
+    blocks = sections(text)
+    anchors = {name.lower().replace(":", "") for name, _ in blocks}
+    errors = []
+    for name, block in blocks:
+        labels = re.findall(r"\*\*([^*\n]+):\*\*", block)
+        if labels[:3] != ["In plain words", "More detail", "How it fits"]:
+            errors.append(f"{path}: {name}: order must be In plain words, More detail, How it fits")
+        for label, minimum, maximum in (("More detail", 2, 6), ("How it fits", 1, 3)):
+            matches = re.findall(rf"\*\*{label}:\*\* ([^\n]+)", block)
+            if len(matches) != 1:
+                errors.append(f"{path}: {name}: needs exactly one {label} paragraph")
+                continue
+            paragraph = matches[0]
+            plain = re.sub(r"`[^`]+`|<[^>]+>|\[[^]]+\]\(\S+\)", "term", paragraph)
+            count = len([s for s in re.split(r"[.!?](?:\s+|$)", plain) if s.strip()])
+            if not minimum <= count <= maximum:
+                errors.append(f"{path}: {name}: {label} needs {minimum} to {maximum} sentences")
+            if label == "More detail":
+                if not re.search(r"\]\(https://en\.wikipedia\.org/wiki/\S+\)", paragraph):
+                    errors.append(f"{path}: {name}: More detail needs a Wikipedia method link")
+            else:
+                links = re.findall(r"\]\(#([^)]*)\)", paragraph)
+                if any(link not in anchors for link in links):
+                    errors.append(f"{path}: {name}: invalid function link in How it fits")
+                own = name.lower().replace(":", "")
+                if len(anchors) > 1 and not any(link in anchors - {own} for link in links):
+                    errors.append(f"{path}: {name}: How it fits needs another function link")
+    return errors
+
+
+def check_glossary(path: str, text: str) -> list[str]:
+    """Require glossary hover definitions and define terms at their first prose use."""
+    errors = []
+    glossary = re.search(r"^## Words to know\n(.*?)(?=^## |\Z)", text, re.DOTALL | re.MULTILINE)
+    if not glossary:
+        return [f"{path}: missing Words to know"]
+    abbr = r'<abbr title="([^"<>]+)">([^<>]+)</abbr>'
+    if text.count("<abbr") != len(re.findall(abbr, text)):
+        errors.append(f"{path}: malformed hover definition")
+    terms = {label for _, label in re.findall(abbr, glossary[1])}
+    errors.extend(f"{path}: glossary link needs a hover definition: {label}"
+                  for label in re.findall(
+                      r"\[([^]]+)\]\(https://en\.wikipedia\.org/wiki/\S+\)", glossary[1])
+                  if not re.fullmatch(abbr, label))
+    introduction = text[:glossary.start()]
+    introduction = re.sub(r"^\*\*Languages:\*\*[^\n]*", "", introduction, flags=re.MULTILINE)
+    prose = re.sub(r"```.*?```|`[^`]*`|^#+[^\n]*", "", introduction, flags=re.DOTALL | re.MULTILINE)
+    prose = re.sub(abbr, lambda m: "\0" + m[2] + "\0", prose)
+    prose = re.sub(r"\[([^]]+)\]\(\S+\)", r"\1", prose)
+    for term in sorted(terms):
+        first = re.search(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", prose, re.IGNORECASE)
+        if first and (first.start() == 0 or prose[first.start() - 1] != "\0"
+                      or prose[first.end():first.end() + 1] != "\0"):
+            errors.append(f"{path}: first use needs a hover definition: {unescape(term)}")
+    return errors
 
 
 def self_test() -> None:
@@ -177,8 +241,40 @@ def self_test() -> None:
     assert catalog_for_page(rust_reference, "docs/pages/functions.md") == catalog
     assert not catalog_for_page(rust_reference, "go/README.md")
     assert catalog_for_page(reference, "go/README.md") == catalog
+    native_reference = reference + "\n**Availability:** Rust, Go and Ada.\n"
+    assert catalog_for_page(native_reference, "go/README.md") == catalog
+    assert catalog_for_page(native_reference, "docs/ada.md") == catalog
+    assert not catalog_for_page(native_reference, "docs/excel.md")
     assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
+    # Given two related calls, when their explanations break, then identify the fault.
+    explained = reference.replace(
+        "**Inputs:**",
+        "**More detail:** Returns a length. Uses the "
+        "[Pythagorean theorem](https://en.wikipedia.org/wiki/Pythagorean_theorem).\n\n"
+        "**How it fits:** Use [slope_factor](#slope_factor) first.\n\n**Inputs:**")
+    explained += explained.replace("rafter_length", "slope_factor").replace(
+        "[slope_factor](#slope_factor)", "[rafter_length](#rafter_length)")
+    assert not check_explanations("functions.md", explained)
+    for before, after, fault in (
+        ("**More detail:**", "**Details:**", "More detail"),
+        ("**How it fits:**", "**Related:**", "How it fits"),
+        ("Returns a length. Uses the", "Uses the", "2 to 6 sentences"),
+        ("https://en.wikipedia.org/wiki/", "https://example.org/", "Wikipedia"),
+        ("#slope_factor", "#missing", "function link"),
+        ("#slope_factor", "#rafter_length", "other function"),
+    ):
+        errors = check_explanations("functions.md", explained.replace(before, after))
+        assert any(fault in error for error in errors), errors
+    glossary = ('## Words to know\n\n- A [<abbr title="A corner point.">vertex</abbr>]'
+                '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
+    assert not check_glossary("functions.md", glossary)
+    assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
+    assert not check_glossary("functions.md", "`vertex`\n\n" + glossary)
+    assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
+    assert check_glossary("functions.md", glossary.replace(
+        '<abbr title="A corner point.">vertex</abbr>', "vertex"))
+    assert check_glossary("functions.md", "")
     print("check_pages self-test: OK")
 
 
@@ -193,6 +289,8 @@ def main() -> int:
     reference = root / "docs/pages/functions.md"
     text = reference.read_text()
     errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
+    errors.extend(check_explanations(str(reference.relative_to(root)), text))
+    errors.extend(check_glossary(str(reference.relative_to(root)), text))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]

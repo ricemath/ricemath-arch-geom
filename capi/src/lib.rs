@@ -1,7 +1,10 @@
 //! Stateless C interface for architectural geometry; lengths use one caller-selected unit.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
-use ricemath_arch_geom::{Error, arc, pitch, polygon, ramp, roof, shade, stair, volume};
+use ricemath_arch_geom::{
+    Error, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
+    stair_headroom, stair_winder, volume,
+};
 // Core functions return errors. A static library is the last Rust artifact of a firmware
 // image and must hold the panic handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -62,6 +65,7 @@ pub struct Fault {
     code: i32,
     field: &'static str,
     reason: &'static str,
+    needed: usize,
 }
 impl Fault {
     /// Converts this failure to zero-filled caller details with bounded UTF-8 text.
@@ -78,6 +82,10 @@ impl Fault {
             field: [0; 32],
             reason: [0; 128],
         };
+        if self.needed > 0 {
+            d.set = RM_ARCHGEOM_DETAIL_EXPECTED;
+            d.expected = self.needed as u64;
+        }
         copy_text(self.field, &mut d.field);
         copy_text(self.reason, &mut d.reason);
         d
@@ -95,6 +103,18 @@ fn copy_text(text: &str, dst: &mut [c_char]) {
 /// Gives a compact fault, retaining the core field name and reason when available.
 #[must_use]
 pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
+    if let Error::BufferTooSmall { needed } = e {
+        // The caller's output length is too short: invalid input at the `out_len` parameter.
+        return Fault {
+            code: at(
+                RM_ARCHGEOM_INVALID_INPUT,
+                params.iter().position(|names| names.contains(&"out_len")),
+            ),
+            field: "out_len",
+            reason: "output buffer too small",
+            needed: *needed,
+        };
+    }
     let (field, reason) = match e {
         Error::InvalidInput { name, reason } => (*name, *reason),
         _ => ("", ""),
@@ -103,6 +123,7 @@ pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
         code: error_code(e, params),
         field,
         reason,
+        needed: 0,
     }
 }
 /// Returns the low-byte error kind of a full code.
@@ -170,6 +191,7 @@ fn guard(f: impl FnOnce() -> Result<(), Fault>) -> Result<(), Fault> {
             code: RM_ARCHGEOM_PANIC,
             field: "",
             reason: "the library had an internal error",
+            needed: 0,
         }))
     }
     #[cfg(not(feature = "std"))]
@@ -191,6 +213,7 @@ fn run(
                 .copied()
                 .unwrap_or(""),
             reason: "the pointer is null",
+            needed: 0,
         });
     }
     guard(|| f().map_err(|e| fault_of(&e, params)))
@@ -200,6 +223,7 @@ fn finish(result: Result<(), Fault>, detail: *mut RmArchgeomErrorDetail) -> i32 
         code: 0,
         field: "",
         reason: "",
+        needed: 0,
     });
     if !detail.is_null() {
         // SAFETY: the C caller guarantees aligned, exclusive writable detail storage.
@@ -394,6 +418,138 @@ impl<T> From<RmArchgeomFiniteOverhang<T>> for shade::FiniteOverhang<T> {
         }
     }
 }
+c_result!(RmArchgeomWinderTreadResult<T>, stair_winder::WinderTread<T>, v, "C winder tread widths and area, in the caller's unit.", {
+    narrow_width: T => v.narrow_width, "Width at the inner end.";
+    walkline_width: T => v.walkline_width, "Width at the walkline.";
+    wide_width: T => v.wide_width, "Width at the outer end.";
+    area: T => v.area, "Plan area of the tread.";
+});
+c_result!(RmArchgeomFlightClearanceResult<T>, stair_headroom::FlightClearance<T>, v, "C clear heights over a flight, in the caller's unit.", {
+    vertical: T => v.vertical, "Clear height measured vertically.";
+    normal: T => v.normal, "Clear height measured normal to the flight.";
+});
+c_result!(RmArchgeomLandingLayoutResult<T>, stair_headroom::LandingLayout<T>, v, "C stair layout with landings.", {
+    risers: u32 => v.risers, "Number of risers.";
+    flights: u32 => v.flights, "Number of flights.";
+    landings: u32 => v.landings, "Number of landings.";
+    risers_longest: u32 => v.risers_longest, "Risers of the longest flight.";
+    risers_shortest: u32 => v.risers_shortest, "Risers of the shortest flight.";
+    riser: T => v.riser, "Height of each riser.";
+    landing_height: T => v.landing_height, "Height of one landing step.";
+    total_run: T => v.total_run, "Horizontal length of treads and landings.";
+});
+c_result!(RmArchgeomRafterCutsResult<T>, rafter_cuts::RafterCuts<T>, v, "C rafter cut angles, in radians.", {
+    backing_a: T => v.backing_a, "Backing angle against the plane of pitch a.";
+    backing_b: T => v.backing_b, "Backing angle against the plane of pitch b.";
+    side_cut_a: T => v.side_cut_a, "Side cut of a jack rafter in the plane of pitch a.";
+    side_cut_b: T => v.side_cut_b, "Side cut of a jack rafter in the plane of pitch b.";
+});
+/// C layout of a grid of identical windows, in the caller's length unit.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomWindowGrid<T> {
+    /// Window width.
+    pub window_width: T,
+    /// Window height.
+    pub window_height: T,
+    /// Clear width between windows of a row.
+    pub spacing_x: T,
+    /// Clear height between rows.
+    pub spacing_y: T,
+    /// Windows in a row.
+    pub columns: u32,
+    /// Number of rows.
+    pub rows: u32,
+}
+/// One group of rafters of the same length; kind is 0 common, 1 hip, 2 jack.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomRafterGroup<T> {
+    /// Kind of the rafters: 0 common, 1 hip, 2 jack.
+    pub kind: u32,
+    /// Number of rafters.
+    pub count: u32,
+    /// True length of each rafter.
+    pub length: T,
+}
+/// Most groups that the C function lists; a longer list is an invalid `spacing`.
+const MAX_GROUPS: usize = 1024;
+unsafe fn framing_list<T: ricemath_arch_geom::Float>(
+    length: T,
+    width: T,
+    pitch: T,
+    spacing: T,
+    out: *mut RmArchgeomRafterGroup<T>,
+    out_len: usize,
+) -> Result<usize, Error> {
+    let blank = framing::RafterGroup {
+        kind: framing::RafterKind::Common,
+        count: 0,
+        length: T::ZERO,
+    };
+    let mut buffer = [blank; MAX_GROUPS];
+    let n = match framing::hip_roof_framing(length, width, pitch, spacing, &mut buffer) {
+        Err(Error::BufferTooSmall { .. }) => {
+            return Err(Error::InvalidInput {
+                name: "spacing",
+                reason: "too small: over 1024 groups are needed",
+            });
+        }
+        other => other?,
+    };
+    if n > out_len {
+        return Err(Error::BufferTooSmall { needed: n });
+    }
+    // SAFETY: the caller supplies out_len writable, aligned groups; n <= out_len.
+    let dst = unsafe { core::slice::from_raw_parts_mut(out, n) };
+    for (d, s) in dst.iter_mut().zip(buffer.iter()) {
+        *d = RmArchgeomRafterGroup {
+            kind: match s.kind {
+                framing::RafterKind::Common => 0,
+                framing::RafterKind::Hip => 1,
+                _ => 2,
+            },
+            count: s.count,
+            length: s.length,
+        };
+    }
+    Ok(n)
+}
+unsafe fn grid_shade<T: ricemath_arch_geom::Float>(
+    overhang: *const RmArchgeomFiniteOverhang<T>,
+    fin_projection: T,
+    grid: *const RmArchgeomWindowGrid<T>,
+    vertical_angle: T,
+    horizontal_angle: T,
+    out: *mut T,
+    out_len: usize,
+) -> Result<T, Error> {
+    // SAFETY: the caller supplies readable overhang and grid structs; run rejected nulls.
+    // SAFETY: as above, for the grid.
+    let (overhang, grid) = (unsafe { overhang.read() }, unsafe { grid.read() });
+    let grid = shade_window::WindowGrid {
+        window_width: grid.window_width,
+        window_height: grid.window_height,
+        spacing_x: grid.spacing_x,
+        spacing_y: grid.spacing_y,
+        columns: grid.columns,
+        rows: grid.rows,
+    };
+    let cells: &mut [T] = if out_len == 0 {
+        &mut []
+    } else {
+        // SAFETY: the caller supplies out_len writable, aligned numbers; run rejected a null.
+        unsafe { core::slice::from_raw_parts_mut(out, out_len) }
+    };
+    shade_window::window_grid_shade(
+        &shade::FiniteOverhang::from(overhang),
+        fin_projection,
+        &grid,
+        vertical_angle,
+        horizontal_angle,
+        cells,
+    )
+}
 const MAX_HOLES: usize = 64;
 unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
     if n == 0 {
@@ -573,6 +729,13 @@ macro_rules! abi {
     (out_count, $t:ty) => { *mut usize };
     (out_hip, $t:ty) => { *mut RmArchgeomHipValleyResult<$t> };
     (out_arc, $t:ty) => { *mut RmArchgeomArcSegment<$t> };
+    (grid, $t:ty) => { *const RmArchgeomWindowGrid<$t> };
+    (groups, $t:ty) => { *mut RmArchgeomRafterGroup<$t> };
+    (out_winder, $t:ty) => { *mut RmArchgeomWinderTreadResult<$t> };
+    (out_clearance, $t:ty) => { *mut RmArchgeomFlightClearanceResult<$t> };
+    (out_landing, $t:ty) => { *mut RmArchgeomLandingLayoutResult<$t> };
+    (out_cuts, $t:ty) => { *mut RmArchgeomRafterCutsResult<$t> };
+    (out_count, $t:ty) => { *mut usize };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -583,6 +746,8 @@ macro_rules! null {
 #[rustfmt::skip]
 macro_rules! names {
     (overhang, $a:ident) => { &[stringify!($a), "projection", "gap", "left", "right"] };
+    (grid, $a:ident) => { &[stringify!($a), "window_width", "window_height", "spacing_x", "spacing_y", "columns", "rows"] };
+    (len, out_len) => { &["out_len"] };
     (limits, $a:ident) => { &[stringify!($a), "riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"] };
     ($kind:ident, $a:ident) => { &[stringify!($a)] };
 }
@@ -670,6 +835,15 @@ export!("Clips a ring to the left of the line from `line_start` to `line_end` (t
 export!("Clips a ring to a strictly convex ring; each buffer holds twice its length in numbers, `count` gets the vertex count. On a buffer error `count` gets the needed length.", rm_archgeom_polygon_clip_convex, rm_archgeom_polygon_clip_convex_f32, (vertices: arr, vertices_len: len, clip: arr, clip_len: len, output: out, output_len: len, scratch_a: out, scratch_a_len: len, scratch_b: out, scratch_b_len: len, count: out_count), clip_convex(vertices, vertices_len, clip, clip_len, [(output, output_len), (scratch_a, scratch_a_len), (scratch_b, scratch_b_len)], count));
 export!("Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row.", rm_archgeom_grid_volume, rm_archgeom_grid_volume_f32, (heights: arr, heights_len: len, columns: len, dx: val, dy: val, datum: val, out: out), put(out, volume::grid_volume(slice(heights, heights_len), columns, dx, dy, datum)));
 export!("Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers.", rm_archgeom_truncated_prism_volume, rm_archgeom_truncated_prism_volume_f32, (vertices: arr, heights: arr, out: out), put(out, prism(vertices, heights)));
+export!("A winder tread: widths at three lines and the plan area, in length units.", rm_archgeom_winder_tread, rm_archgeom_winder_tread_f32, (angle: val, inner_distance: val, stair_width: val, walkline_distance: val, out: out_winder), put(out, stair_winder::winder_tread(angle, inner_distance, stair_width, walkline_distance)));
+export!("Clear heights over a straight flight, in length units.", rm_archgeom_flight_clear_height, rm_archgeom_flight_clear_height_f32, (total_rise: val, total_run: val, opening_start: val, opening_height: val, out: out_clearance), put(out, stair_headroom::flight_clear_height(total_rise, total_run, opening_start, opening_height)));
+export!("Clear height over a winder, in length units.", rm_archgeom_winder_clear_height, rm_archgeom_winder_clear_height_f32, (turn: val, winder_rise: val, opening_angle: val, opening_height: val, out: out), put(out, stair_headroom::winder_clear_height(turn, winder_rise, opening_angle, opening_height)));
+export!("Start of a floor opening that keeps a minimum clear height, in length units.", rm_archgeom_headroom_opening_start, rm_archgeom_headroom_opening_start_f32, (total_rise: val, total_run: val, opening_height: val, min_clear: val, out: out), put(out, stair_headroom::headroom_opening_start(total_rise, total_run, opening_height, min_clear)));
+export!("A stair layout with landings, in length units.", rm_archgeom_stair_landings, rm_archgeom_stair_landings_f32, (total_rise: val, max_riser: val, max_flight_rise: val, tread_depth: val, landing_depth: val, out: out_landing), put(out, stair_headroom::stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)));
+export!("Backing and side cut angles of a hip or valley rafter, in radians.", rm_archgeom_rafter_cuts, rm_archgeom_rafter_cuts_f32, (pitch_a: val, pitch_b: val, out: out_cuts), put(out, rafter_cuts(pitch_a, pitch_b)));
+export!("Rafter groups of a hip roof over a rectangle; `groups` holds `out_len` groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at `out_len` with the needed count in expected.", rm_archgeom_hip_roof_framing, rm_archgeom_hip_roof_framing_f32, (length: val, width: val, pitch: val, spacing: val, groups: groups, out_len: len, written: out_count), put(written, framing_list(length, width, pitch, spacing, groups, out_len)));
+export!("Fraction of a window shaded by an overhang and a fin on each side.", rm_archgeom_overhang_fins_shade, rm_archgeom_overhang_fins_shade_f32, (overhang: overhang, fin_projection: val, width: val, height: val, vertical_angle: val, horizontal_angle: val, out: out), put(out, shade_window::overhang_fins_shade(&shade::FiniteOverhang::from(overhang.read()), fin_projection, width, height, vertical_angle, horizontal_angle)));
+export!("Shaded areas of a window grid, in squared length units; `cells` holds `out_len` numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at `out_len` with the needed count in expected.", rm_archgeom_window_grid_shade, rm_archgeom_window_grid_shade_f32, (overhang: overhang, fin_projection: val, grid: grid, vertical_angle: val, horizontal_angle: val, cells: out, out_len: len, out: out), put(out, grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len)));
 
 #[cfg(test)]
 mod tests {
@@ -963,6 +1137,7 @@ mod tests {
                 code: 1,
                 field: text,
                 reason: "",
+                needed: 0,
             }
             .detail();
             check_detail(&d, 1, expected, "");

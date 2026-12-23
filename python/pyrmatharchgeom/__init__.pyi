@@ -322,3 +322,144 @@ __all__ += ["prismoidal_volume_f32", "shadow_angles", "shadow_angles_f32", "sphe
 __all__ += ["spherical_cap_volume_f32", "spiral_stair_layout", "spiral_stair_layout_f32"]
 __all__ += ["stair_check", "stair_check_f32", "stair_layout", "stair_layout_f32"]
 __all__ += ["truncated_prism_volume", "truncated_prism_volume_f32"]
+
+@dataclass(frozen=True)
+class WinderTread:
+    narrow_width: _F
+    walkline_width: _F
+    wide_width: _F
+    area: _F
+
+@dataclass(frozen=True)
+class FlightClearance:
+    vertical: _F
+    normal: _F
+
+@dataclass(frozen=True)
+class LandingLayout:
+    risers: int
+    flights: int
+    landings: int
+    risers_longest: int
+    risers_shortest: int
+    riser: _F
+    landing_height: _F
+    total_run: _F
+
+@dataclass(frozen=True)
+class RafterCuts:
+    backing_a: _F
+    backing_b: _F
+    side_cut_a: _F
+    side_cut_b: _F
+
+@dataclass(frozen=True)
+class WindowGrid:
+    window_width: _F
+    window_height: _F
+    spacing_x: _F
+    spacing_y: _F
+    columns: int
+    rows: int
+
+@dataclass(frozen=True)
+class RafterGroup:
+    kind: int
+    count: int
+    length: _F
+
+@dataclass(frozen=True)
+class WindowGridShade:
+    cells: tuple[_F, ...]
+    total: _F
+
+def winder_tread(
+    angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F
+) -> WinderTread: ...
+def winder_tread_f32(
+    angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F
+) -> WinderTread: ...
+def flight_clear_height(
+    total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F
+) -> FlightClearance: ...
+def flight_clear_height_f32(
+    total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F
+) -> FlightClearance: ...
+def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
+def winder_clear_height_f32(
+    turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F
+) -> _F: ...
+def headroom_opening_start(
+    total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F
+) -> _F: ...
+def headroom_opening_start_f32(
+    total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F
+) -> _F: ...
+def stair_landings(
+    total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F
+) -> LandingLayout: ...
+def stair_landings_f32(
+    total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F
+) -> LandingLayout: ...
+def rafter_cuts(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+def rafter_cuts_f32(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+def hip_roof_framing(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
+def hip_roof_framing_f32(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
+def overhang_fins_shade(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    width: _F,
+    height: _F,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> _F: ...
+def overhang_fins_shade_f32(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    width: _F,
+    height: _F,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> _F: ...
+def window_grid_shade(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    grid: WindowGrid,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> WindowGridShade: ...
+def window_grid_shade_f32(
+    overhang: FiniteOverhang,
+    fin_projection: _F,
+    grid: WindowGrid,
+    vertical_angle: _F,
+    horizontal_angle: _F,
+) -> WindowGridShade: ...
+
+__all__ += [
+    "FlightClearance",
+    "LandingLayout",
+    "RafterCuts",
+    "RafterGroup",
+    "WinderTread",
+    "WindowGrid",
+    "WindowGridShade",
+    "flight_clear_height",
+    "flight_clear_height_f32",
+    "headroom_opening_start",
+    "headroom_opening_start_f32",
+    "hip_roof_framing",
+    "hip_roof_framing_f32",
+    "overhang_fins_shade",
+    "overhang_fins_shade_f32",
+    "rafter_cuts",
+    "rafter_cuts_f32",
+    "stair_landings",
+    "stair_landings_f32",
+    "winder_clear_height",
+    "winder_clear_height_f32",
+    "winder_tread",
+    "winder_tread_f32",
+    "window_grid_shade",
+    "window_grid_shade_f32",
+]

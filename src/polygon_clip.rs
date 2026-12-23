@@ -26,6 +26,10 @@ use crate::{Float, PolygonToolsError};
 /// Geometry errors reject invalid inputs or nonfinite arithmetic. Buffer errors give the
 /// exact needed vertex count and write nothing. A disconnected cut returns `Disconnected`;
 /// other errors may leave partial output. Only the returned prefix is a result.
+/// # How it fits
+///
+/// Call [`polygon_clip_convex`] instead to clip against a convex ring. Call [`polygon_triangulate`](crate::polygon_triangulate()) after it to split the result into triangles.
+///
 /// # See also
 /// [`polygon_clip_convex`], [`crate::polygon_triangulate()`].
 pub fn polygon_clip_half_plane<T: Float>(
@@ -118,6 +122,10 @@ fn cut<T: Float>(
 /// Scratch buffer errors give the required count at the current cut; output errors give
 /// the final count. Output is written only on success. Scratch can change on errors.
 /// A disconnected intermediate cut is rejected, even if later cuts would discard a component.
+/// # How it fits
+///
+/// Call [`polygon_clip_half_plane`] instead to clip against one line. Call [`polygon_props`](crate::polygon_props) after it to find the area of the result.
+///
 /// # See also
 /// [`polygon_clip_half_plane`], [`crate::polygon_props`].
 pub fn polygon_clip_convex<T: Float>(

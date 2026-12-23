@@ -50,7 +50,16 @@ SHAPES = {
     "grid_volume": (["heights", "columns", "dx", "dy", "datum"], "double"),
     "truncated_prism_volume": (["vertices", "heights"], "double"),
 }
+BUFFERS = {
+    "hip_roof_framing": ["length", "width", "pitch", "spacing"],
+    "window_grid_shade": [
+        "projection", "gap", "left", "right", "fin_projection", "window_width",
+        "window_height", "spacing_x", "spacing_y", "columns", "rows",
+        "vertical_angle", "horizontal_angle",
+    ],
+}
 STRUCT_INPUTS = {
+    "overhang_fins_shade": (0, "rm_archgeom_finite_overhang"),
     "stair_check": (2, "rm_archgeom_stair_limits"),
     "finite_overhang_shade": (0, "rm_archgeom_finite_overhang"),
 }
@@ -201,6 +210,9 @@ def build_table(structs: Structs, bound: Bound) -> str:
     for func, inputs, out_type in bound:
         fields = structs.get(out_type)
         name = func.name
+        if name in BUFFERS:
+            rows.append(f'    {{"{name}", {len(inputs)}, 1, 0, 0, NULL, NULL, NULL}},')
+            continue
         if fields is not None:
             names = ", ".join(f'"{fname}"' for _, fname in fields)
             lines.append(f"static const char *const rm_mex_fields_{name}[] = {{{names}}};")
@@ -294,7 +306,9 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     bound, skipped = [], []
     for func in funcs:
         split = split_params(func.params)
-        if func.name in SHAPES:
+        if func.name in BUFFERS:
+            split = (BUFFERS[func.name], "double")
+        elif func.name in SHAPES:
             split = SHAPES[func.name]
         elif func.name in STRUCT_INPUTS:
             _, itype = STRUCT_INPUTS[func.name]

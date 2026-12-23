@@ -91,6 +91,13 @@ fn angle<T: Float>(u: V<T>, v: V<T>) -> T {
 /// assert!((c.side_cut_a - c.side_cut_b).abs() < 1e-15);
 /// ```
 ///
+/// # How it fits
+///
+/// Use the same pitches as for [`hip_valley`](crate::hip_valley).
+/// [`hip_roof_framing`](crate::hip_roof_framing) lists the rafters of a whole hip roof with
+/// their lengths. For the method, see [cross
+/// product](https://en.wikipedia.org/wiki/Cross_product).
+///
 /// # See also
 ///
 /// [`hip_valley`](crate::hip_valley): the length and plan angle of the same line.

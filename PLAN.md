@@ -45,7 +45,7 @@ Adjustments to the plan row STRUCT-9 (2026-12-01). The owner can change each one
    headroom, guard heights) is in the crate, its docs, its specs or its fixtures. The checks compare with
    limits that the caller gives; the fixture limits are arbitrary test numbers, not code values.
 2. Stairs: straight flights with equal risers (the count is the ceiling of the total rise over the largest
-   riser). Spiral stairs are implemented (`spec/spiral_stair.yaml`); winders, headroom and landings of stairs are later.
+   riser). Spiral stairs are implemented (`spec/spiral_stair.yaml`); winders, headroom and landings of stairs are implemented (`spec/stair_winder.yaml`, `spec/stair_headroom.yaml`).
 3. Ramps: equal runs at the largest slope with level landings between them. Curved ramps are implemented (`spec/curved_ramp.yaml`); cross slopes are later.
 4. Polygon takeoffs: simple polygons (no self-crossing; not checked), either orientation; area, perimeter,
    centroid and the volume between the polygon and a sloped plane. Polygons with holes and grid volumes are implemented (`spec/polygon_holes.yaml`,
@@ -124,7 +124,7 @@ rows without a dependency run in parallel without conflicts.
 
 ## Later (not 0.1)
 
-Winders, stair headroom, cross slopes, wall offsets (see the X50 expansion note), rafter cuts, combined shading
+Cross slopes, wall offsets (see the X50 expansion note), rafter cuts, combined shading
 devices, shaded areas of windows, units, the Python package, calculator pages,
 WebAssembly, the platform matrix. Building-code limits stay out (owner decision D13): a later, separate
 crate may hold them after the legal check R4-7.

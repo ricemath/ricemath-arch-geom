@@ -540,3 +540,64 @@ The source of this package is in the [r folder](https://github.com/ricemath/rice
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `winder_tread(1, 1, 3, 1.5)` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | narrow_width, walkline_width and wide_width are L; area is L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `flight_clear_height(3, 4, 2, 5)` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `winder_clear_height(2, 3, 1, 5)` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Vertical clear height in L. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `headroom_opening_start(3, 4, 5, 2)` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Distance from the first riser in L; it can exceed total_run. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `stair_landings(3, 0.2, 1.6, 0.3, 1)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `rafter_cuts(0.5, 0.75)` | pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `hip_roof_framing(10, 6, 0.75, 2)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)` | Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Shaded fraction in [0, 1], including overlap only once. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)` | Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### Examples
+
+```r
+print(unlist(winder_tread(1, 1, 3, 1.5)), use.names = FALSE)
+print(unlist(flight_clear_height(3, 4, 2, 5)), use.names = FALSE)
+print(unlist(winder_clear_height(2, 3, 1, 5)), use.names = FALSE)
+print(unlist(headroom_opening_start(3, 4, 5, 2)), use.names = FALSE)
+print(unlist(stair_landings(3, 0.2, 1.6, 0.3, 1)), use.names = FALSE)
+print(unlist(rafter_cuts(0.5, 0.75)), use.names = FALSE)
+print(unlist(hip_roof_framing(10, 6, 0.75, 2)), use.names = FALSE)
+print(unlist(overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)), use.names = FALSE)
+print(unlist(window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)), use.names = FALSE)
+```
+
+```text
+  narrow_width walkline_width     wide_width           area 
+      1.092605       2.731512       4.370420       8.194537
+vertical   normal 
+     3.5      2.8
+[1] 3.5
+[1] 4
+         risers         flights        landings  risers_longest risers_shortest 
+           15.0             2.0             1.0             8.0             7.0 
+          riser  landing_height       total_run 
+            0.2             1.6             4.9
+ backing_a  backing_b side_cut_a side_cut_b 
+ 0.2506869  0.5227101  1.0331131  0.6947383
+    kind    count   length     kind    count   length     kind    count 
+0.000000 4.000000 3.750000 1.000000 4.000000 4.802343 2.000000 8.000000 
+  length 
+2.500000
+[1] 0.2212428
+  cells1   cells2    total 
+1.092605 1.327457 2.420062
+```
+
+
+
+
+
+
+
+
+

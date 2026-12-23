@@ -181,7 +181,7 @@ int32_t rm_archgeom_pitch_angle(
 ```c
 double out;
 int32_t status = rm_archgeom_pitch_angle(6.0, 12.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -223,7 +223,7 @@ int32_t rm_archgeom_pitch_from_angle(
 ```c
 double out;
 int32_t status = rm_archgeom_pitch_from_angle(0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -265,7 +265,7 @@ int32_t rm_archgeom_slope_factor(
 ```c
 double out;
 int32_t status = rm_archgeom_slope_factor(0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -309,7 +309,7 @@ int32_t rm_archgeom_rafter_length(
 ```c
 double out;
 int32_t status = rm_archgeom_rafter_length(12.0, 0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -353,7 +353,7 @@ int32_t rm_archgeom_roof_surface_area(
 ```c
 double out;
 int32_t status = rm_archgeom_roof_surface_area(100.0, 0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -397,7 +397,7 @@ int32_t rm_archgeom_gable_end_area(
 ```c
 double out;
 int32_t status = rm_archgeom_gable_end_area(8.0, 0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -451,7 +451,7 @@ int32_t rm_archgeom_hip_valley(
 ```c
 rm_archgeom_hip_valley_result out;
 int32_t status = rm_archgeom_hip_valley(6.0, 0.5, 0.75, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("plan_length %.15g\n", out.plan_length);
 printf("length %.15g\n", out.length);
 printf("pitch %.15g\n", out.pitch);
@@ -515,7 +515,7 @@ int32_t rm_archgeom_hip_valley_at_corner(
 ```c
 rm_archgeom_hip_valley_result out;
 int32_t status = rm_archgeom_hip_valley_at_corner(6.0, 0.5, 0.75, 1.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("plan_length %.15g\n", out.plan_length);
 printf("length %.15g\n", out.length);
 printf("pitch %.15g\n", out.pitch);
@@ -571,7 +571,7 @@ int32_t rm_archgeom_prismoidal_volume(
 ```c
 double out;
 int32_t status = rm_archgeom_prismoidal_volume(10.0, 12.0, 14.0, 6.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -617,7 +617,7 @@ int32_t rm_archgeom_average_end_area_volume(
 ```c
 double out;
 int32_t status = rm_archgeom_average_end_area_volume(10.0, 14.0, 6.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -663,7 +663,7 @@ int32_t rm_archgeom_frustum_volume(
 ```c
 double out;
 int32_t status = rm_archgeom_frustum_volume(4.0, 9.0, 3.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -709,7 +709,7 @@ int32_t rm_archgeom_cone_frustum_volume(
 ```c
 double out;
 int32_t status = rm_archgeom_cone_frustum_volume(1.0, 2.0, 3.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -753,7 +753,7 @@ int32_t rm_archgeom_spherical_cap_volume(
 ```c
 double out;
 int32_t status = rm_archgeom_spherical_cap_volume(2.0, 1.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -806,7 +806,7 @@ int32_t rm_archgeom_arc_from_chord_rise(
 ```c
 rm_archgeom_arc_segment out;
 int32_t status = rm_archgeom_arc_from_chord_rise(10.0, 2.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("radius %.15g\n", out.radius);
 printf("angle %.15g\n", out.angle);
 printf("chord %.15g\n", out.chord);
@@ -869,7 +869,7 @@ int32_t rm_archgeom_arc_from_radius_angle(
 ```c
 rm_archgeom_arc_segment out;
 int32_t status = rm_archgeom_arc_from_radius_angle(5.0, 1.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("radius %.15g\n", out.radius);
 printf("angle %.15g\n", out.angle);
 printf("chord %.15g\n", out.chord);
@@ -935,7 +935,7 @@ int32_t rm_archgeom_stair_layout(
 ```c
 rm_archgeom_stair_layout_result out;
 int32_t status = rm_archgeom_stair_layout(3.0, 0.25, 0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("risers %u\n", (unsigned)out.risers);
 printf("riser %.15g\n", out.riser);
 printf("treads %u\n", (unsigned)out.treads);
@@ -1001,7 +1001,7 @@ int32_t rm_archgeom_stair_check(
 const rm_archgeom_stair_limits limits = {0.1, 0.25, 0.25, 0.35, 0.5, 0.9};
 rm_archgeom_stair_check_result out;
 int32_t status = rm_archgeom_stair_check(0.2, 0.3, &limits, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("riser_ok %d\n", (int)out.riser_ok);
 printf("tread_ok %d\n", (int)out.tread_ok);
 printf("step_sum_ok %d\n", (int)out.step_sum_ok);
@@ -1065,7 +1065,7 @@ int32_t rm_archgeom_spiral_stair_layout(
 ```c
 rm_archgeom_spiral_stair_layout_result out;
 int32_t status = rm_archgeom_spiral_stair_layout(3.0, 0.2, 6.0, 1.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("risers %u\n", (unsigned)out.risers);
 printf("riser %.15g\n", out.riser);
 printf("treads %u\n", (unsigned)out.treads);
@@ -1134,7 +1134,7 @@ int32_t rm_archgeom_ramp_layout(
 ```c
 rm_archgeom_ramp_layout_result out;
 int32_t status = rm_archgeom_ramp_layout(1.2, 0.08, 0.7, 1.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("runs %u\n", (unsigned)out.runs);
 printf("run_rise %.15g\n", out.run_rise);
 printf("run_length %.15g\n", out.run_length);
@@ -1198,7 +1198,7 @@ int32_t rm_archgeom_ramp_check(
 ```c
 rm_archgeom_ramp_check_result out;
 int32_t status = rm_archgeom_ramp_check(0.5, 6.0, 0.1, 0.7, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("slope_ok %d\n", (int)out.slope_ok);
 printf("rise_ok %d\n", (int)out.rise_ok);
 printf("all_ok %d\n", (int)out.all_ok);
@@ -1257,7 +1257,7 @@ int32_t rm_archgeom_curved_ramp_slopes(
 ```c
 rm_archgeom_curved_ramp_slopes_result out;
 int32_t status = rm_archgeom_curved_ramp_slopes(1.0, 3.0, 4.0, 1.2, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("inner %.15g\n", out.inner);
 printf("centre %.15g\n", out.centre);
 printf("outer %.15g\n", out.outer);
@@ -1307,7 +1307,7 @@ int32_t rm_archgeom_resultant_slope(
 ```c
 double out;
 int32_t status = rm_archgeom_resultant_slope(0.05, 0.03, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1360,7 +1360,7 @@ int32_t rm_archgeom_polygon_props(
 const double vertices[8] = {0.0, 0.0, 4.0, 0.0, 4.0, 3.0, 0.0, 3.0};
 rm_archgeom_polygon_props_result out;
 int32_t status = rm_archgeom_polygon_props(vertices, 4, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("area %.15g\n", out.area);
 printf("signed_area %.15g\n", out.signed_area);
 printf("perimeter %.15g\n", out.perimeter);
@@ -1430,7 +1430,7 @@ const double *const holes[1] = {hole};
 const size_t hole_lens[1] = {4};
 rm_archgeom_polygon_props_result out;
 int32_t status = rm_archgeom_polygon_with_holes_props(outer, 4, holes, hole_lens, 1, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("area %.15g\n", out.area);
 printf("signed_area %.15g\n", out.signed_area);
 printf("perimeter %.15g\n", out.perimeter);
@@ -1489,7 +1489,7 @@ int32_t rm_archgeom_polygon_volume_under_plane(
 const double vertices[8] = {0.0, 0.0, 2.0, 0.0, 2.0, 2.0, 0.0, 2.0};
 double out;
 int32_t status = rm_archgeom_polygon_volume_under_plane(vertices, 4, 1.0, 0.0, 0.1, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1542,7 +1542,7 @@ int32_t rm_archgeom_grid_volume(
 const double heights[6] = {1.0, 2.0, 3.0, 2.0, 3.0, 4.0};
 double out;
 int32_t status = rm_archgeom_grid_volume(heights, 6, 3, 1.0, 1.0, 0.0, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1588,7 +1588,7 @@ const double vertices[6] = {0.0, 0.0, 4.0, 0.0, 0.0, 3.0};
 const double heights[3] = {1.0, 2.0, 3.0};
 double out;
 int32_t status = rm_archgeom_truncated_prism_volume(vertices, heights, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1640,7 +1640,7 @@ int32_t rm_archgeom_shadow_angles(
 ```c
 rm_archgeom_shadow_angles_result out;
 int32_t status = rm_archgeom_shadow_angles(0.6, 1.0, 0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("horizontal %.15g\n", out.horizontal);
 printf("vertical %.15g\n", out.vertical);
 printf("facing %d\n", (int)out.facing);
@@ -1692,7 +1692,7 @@ int32_t rm_archgeom_overhang_shade(
 ```c
 double out;
 int32_t status = rm_archgeom_overhang_shade(0.5, 0.2, 2.0, 0.8, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1740,7 +1740,7 @@ int32_t rm_archgeom_overhang_projection(
 ```c
 double out;
 int32_t status = rm_archgeom_overhang_projection(0.2, 2.0, 0.8, 0.5, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1788,7 +1788,7 @@ int32_t rm_archgeom_fin_shade(
 ```c
 double out;
 int32_t status = rm_archgeom_fin_shade(0.3, 0.1, 1.5, 0.7, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1839,7 +1839,7 @@ int32_t rm_archgeom_finite_overhang_shade(
 const rm_archgeom_finite_overhang overhang = {0.5, 0.2, 0.3, 0.3};
 double out;
 int32_t status = rm_archgeom_finite_overhang_shade(&overhang, 2.0, 1.5, 0.8, 0.7, &out, NULL);
-if (status != RM_ARCHGEOM_OK) return 1;
+if (status != RM_ARCHGEOM_OK) { return 1; }
 printf("%.15g\n", out);
 ```
 
@@ -1949,6 +1949,73 @@ Read the [full change log](https://github.com/ricemath/ricemath-arch-geom/blob/m
 ## Help
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
+
+## Stair openings, framing and window grids
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `int32_t rm_archgeom_winder_tread(double angle, double inner_distance, double stair_width, double walkline_distance, rm_archgeom_winder_tread_result *out, rm_archgeom_error_detail *detail);` | angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. | narrow_width, walkline_width and wide_width are L; area is L². Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_flight_clear_height(double total_rise, double total_run, double opening_start, double opening_height, rm_archgeom_flight_clearance_result *out, rm_archgeom_error_detail *detail);` | total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_winder_clear_height(double turn, double winder_rise, double opening_angle, double opening_height, double *out, rm_archgeom_error_detail *detail);` | turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. | Vertical clear height in L. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_headroom_opening_start(double total_rise, double total_run, double opening_height, double min_clear, double *out, rm_archgeom_error_detail *detail);` | total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. | Distance from the first riser in L; it can exceed total_run. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_stair_landings(double total_rise, double max_riser, double max_flight_rise, double tread_depth, double landing_depth, rm_archgeom_landing_layout_result *out, rm_archgeom_error_detail *detail);` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_rafter_cuts(double pitch_a, double pitch_b, rm_archgeom_rafter_cuts_result *out, rm_archgeom_error_detail *detail);` | pitch_a and pitch_b are positive rise/run ratios. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_hip_roof_framing(double length, double width, double pitch, double spacing, rm_archgeom_rafter_group *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_overhang_fins_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);` | overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. | Shaded fraction in [0, 1], including overlap only once. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+| `int32_t rm_archgeom_window_grid_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, const rm_archgeom_window_grid *grid, double vertical_angle, double horizontal_angle, double *cells, size_t out_len, double *out, rm_archgeom_error_detail *detail);` | overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. | cells is the caller array of shaded areas in row-major order, in L². The separate out value is their sum in L². Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. C and Fortran calls also report null pointers and short buffers. The single precision forms take the same inputs and return the same fields.
+
+
+The following example runs all nine calls.
+
+```c
+#include "ricemath_archgeom.h"
+#include <stdio.h>
+int main(void) {
+    rm_archgeom_error_detail detail = {0};
+    rm_archgeom_winder_tread_result w;
+    rm_archgeom_flight_clearance_result h;
+    rm_archgeom_landing_layout_result l;
+    rm_archgeom_rafter_cuts_result r;
+    rm_archgeom_rafter_group groups[1024]; size_t written = 0;
+    rm_archgeom_finite_overhang plate = {1,0,0,0};
+    rm_archgeom_window_grid grid = {2,3,0.2,0.2,2,1};
+    double value = 0; double cells[2];
+    if (rm_archgeom_winder_tread(1,1,3,1.5,&w,&detail)) { return 1; }
+    printf("winder_tread narrow_width: %.12g\n", w.narrow_width);
+    if (rm_archgeom_flight_clear_height(3,4,2,5,&h,&detail)) { return 1; }
+    printf("flight_clear_height vertical: %.12g\n", h.vertical);
+    if (rm_archgeom_winder_clear_height(2,3,1,5,&value,&detail)) { return 1; }
+    printf("winder_clear_height: %.12g\n", value);
+    if (rm_archgeom_headroom_opening_start(3,4,5,2,&value,&detail)) { return 1; }
+    printf("headroom_opening_start: %.12g\n", value);
+    if (rm_archgeom_stair_landings(3,0.2,1.6,0.3,1,&l,&detail)) { return 1; }
+    printf("stair_landings total_run: %.12g\n", l.total_run);
+    if (rm_archgeom_rafter_cuts(0.5,0.75,&r,&detail)) { return 1; }
+    printf("rafter_cuts backing_a: %.12g\n", r.backing_a);
+    if (rm_archgeom_hip_roof_framing(10,6,0.75,2,groups,1024,&written,&detail)) { return 1; }
+    printf("hip_roof_framing groups: %zu\n", written);
+    if (rm_archgeom_overhang_fins_shade(&plate,0.5,2,3,0.5,0.2,&value,&detail)) { return 1; }
+    printf("overhang_fins_shade fraction: %.12g\n", value);
+    if (rm_archgeom_window_grid_shade(&plate,0.5,&grid,0.5,0.2,cells,2,&value,&detail)) { return 1; }
+    printf("window_grid_shade total: %.12g\n", value);
+    return 0;
+}
+```
+
+```text
+winder_tread narrow_width: 1.09260497969
+flight_clear_height vertical: 3.5
+winder_clear_height: 3.5
+headroom_opening_start: 4
+stair_landings total_run: 4.9
+rafter_cuts backing_a: 0.250686923123
+hip_roof_framing groups: 3
+overhang_fins_shade fraction: 0.221242818292
+window_grid_shade total: 2.42006188944
+```
+
 
 ## Technical notes
 

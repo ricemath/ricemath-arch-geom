@@ -13,7 +13,8 @@ my @names = qw(pitch_angle pitch_from_angle slope_factor rafter_length hip_valle
     polygon_props polygon_volume_under_plane shadow_angles overhang_shade
     overhang_projection fin_shade polygon_with_holes_props curved_ramp_slopes
     resultant_slope hip_valley_at_corner finite_overhang_shade spiral_stair_layout
-    grid_volume truncated_prism_volume);
+    grid_volume truncated_prism_volume winder_tread flight_clear_height winder_clear_height
+    headroom_opening_start stair_landings rafter_cuts hip_roof_framing overhang_fins_shade window_grid_shade);
 my %functions = map {
     $_ => {
         f64      => Math::RiceMath::ArchGeom->can($_),
@@ -22,6 +23,11 @@ my %functions = map {
     }
 } @names;
 my %fields = (
+    winder_tread        => [qw(narrow_width walkline_width wide_width area)],
+    flight_clear_height => [qw(vertical normal)],
+    stair_landings      =>
+        [qw(risers flights landings risers_longest risers_shortest riser landing_height total_run)],
+    rafter_cuts         => [qw(backing_a backing_b side_cut_a side_cut_b)],
     hip_valley          => [qw(plan_length length pitch plan_angle dihedral)],
     arc_from_chord_rise => [qw(radius angle chord rise arc_length area)],
     stair_layout        => [qw(risers riser treads total_run angle nosing_line step_sum)],
@@ -79,7 +85,17 @@ sub arguments {
         }
         return ( shift @rings, \@rings );
     }
-    if ( $name eq 'stair_check' || $name eq 'finite_overhang_shade' ) {
+    if ( $name eq 'window_grid_shade' ) {
+        my %overhang;
+        @overhang{qw(projection gap left right)} = splice @args, 0, 4;
+        my %grid;
+        @grid{qw(window_width window_height spacing_x spacing_y columns rows)} = splice @args, 1, 6;
+        return ( \%overhang, $args[0], \%grid, @args[ 1, 2 ] );
+    }
+    if (   $name eq 'stair_check'
+        || $name eq 'finite_overhang_shade'
+        || $name eq 'overhang_fins_shade' )
+    {
         my @keys
             = $name eq 'stair_check'
             ? qw(riser_min riser_max tread_min tread_max step_sum_min step_sum_max)
@@ -100,6 +116,12 @@ sub expected_status {
     return $status + 256
         if ( $name eq 'polygon_with_holes_props' && $field eq 'holes' )
         || ( $name eq 'grid_volume' && $status >= 512 );
+    my %positions = (
+        overhang_fins_shade => [ 0, 0, 0, 0, 1, 2, 3, 4, 5 ],
+        window_grid_shade   => [ 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 3, 4 ],
+    );
+    return ( $status & 255 ) + 256 * ( $positions{$name}[ int( $status / 256 ) - 1 ] + 1 )
+        if $status >= 256 && exists $positions{$name};
     return 0 + $status;
 }
 
@@ -116,6 +138,9 @@ sub outcome {
         return ( '-', $error->status, $error->field || '-' );
     }
     my @values = $fields{$name} ? @{$result}{ @{ $fields{$name} } } : ($result);
+
+    @values = map { @{$_}{qw(kind count length)} } @{$result} if $name eq 'hip_roof_framing';
+    @values = ( @{ $result->{cells} }, $result->{total} )     if $name eq 'window_grid_shade';
 
     # Native f32 results are widened to f64 in the R format. Compare all 64 bits.
     return ( join( q{,}, map { to_bits($_) } @values ) || '-', 0, '-' );

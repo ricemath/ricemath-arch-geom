@@ -188,6 +188,96 @@ static int DISPATCH(int id, const double *in, size_t n, double *out, size_t *nou
         st = F(truncated_prism_volume)(a, a + 6, &s, d);
         ONE(s);
         break;
+    case 32: {
+        NEED(4);
+        SR(winder_tread_result) r;
+        st = F(winder_tread)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) {
+            out[0] = r.narrow_width;
+            out[1] = r.walkline_width;
+            out[2] = r.wide_width;
+            out[3] = r.area;
+            *nout = 4;
+        }
+        break;
+    }
+    case 33: {
+        NEED(4);
+        SR(flight_clearance_result) r;
+        st = F(flight_clear_height)(a[0], a[1], a[2], a[3], &r, d);
+        if (st == 0) {
+            out[0] = r.vertical;
+            out[1] = r.normal;
+            *nout = 2;
+        }
+        break;
+    }
+    case 34: {
+        NEED(4);
+        st = F(winder_clear_height)(a[0], a[1], a[2], a[3], &s, d); ONE(s);
+        break;
+    }
+    case 35: {
+        NEED(4);
+        st = F(headroom_opening_start)(a[0], a[1], a[2], a[3], &s, d); ONE(s);
+        break;
+    }
+    case 36: {
+        NEED(5);
+        SR(landing_layout_result) r;
+        st = F(stair_landings)(a[0], a[1], a[2], a[3], a[4], &r, d);
+        if (st == 0) {
+            out[0] = r.risers;
+            out[1] = r.flights;
+            out[2] = r.landings;
+            out[3] = r.risers_longest;
+            out[4] = r.risers_shortest;
+            out[5] = r.riser;
+            out[6] = r.landing_height;
+            out[7] = r.total_run;
+            *nout = 8;
+        }
+        break;
+    }
+    case 37: {
+        NEED(2);
+        SR(rafter_cuts_result) r;
+        st = F(rafter_cuts)(a[0], a[1], &r, d);
+        if (st == 0) {
+            out[0] = r.backing_a;
+            out[1] = r.backing_b;
+            out[2] = r.side_cut_a;
+            out[3] = r.side_cut_b;
+            *nout = 4;
+        }
+        break;
+    }
+    case 38: {
+        NEED(4); SR(rafter_group) groups[1024]; size_t written = 0;
+        st = F(hip_roof_framing)(a[0],a[1],a[2],a[3],groups,1024,&written,d);
+        if (st == 0) {
+            for (i=0; i<written; i++) { out[3*i]=groups[i].kind; out[3*i+1]=groups[i].count; out[3*i+2]=groups[i].length; }
+            *nout=3*written;
+        }
+        break;
+    }
+    case 39: {
+        NEED(9); SR(finite_overhang) plate = {a[0],a[1],a[2],a[3]};
+        st = F(overhang_fins_shade)(&plate,a[4],a[5],a[6],a[7],a[8],&s,d); ONE(s); break;
+    }
+    case 40: {
+        NEED(13);
+        if (!isfinite(in[9]) || !isfinite(in[10]) || in[9]<0 || in[10]<0 || in[9]>4294967295.0 || in[10]>4294967295.0 || floor(in[9])!=in[9] || floor(in[10])!=in[10]) { return -1; }
+        uint32_t columns=(uint32_t)in[9]; uint32_t rows=(uint32_t)in[10];
+        uint64_t count=(uint64_t)columns*rows;
+        if (count>8191) { return -1; }
+        SR(finite_overhang) plate={a[0],a[1],a[2],a[3]};
+        SR(window_grid) grid={a[5],a[6],a[7],a[8],columns,rows};
+        T cells[8192];
+        st=F(window_grid_shade)(&plate,a[4],&grid,a[11],a[12],cells,(size_t)count,&s,d);
+        if (st==0) { for(i=0;i<count;i++) {out[i]=cells[i];} out[count]=s; *nout=(size_t)count+1; }
+        break;
+    }
     default:
         return -1;
     }

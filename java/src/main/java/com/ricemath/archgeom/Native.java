@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -65,12 +66,11 @@ final class Native {
                 throw failure(file, "the file " + named + " did not load", e);
             }
         }
-        try (InputStream in = Native.class.getResourceAsStream("/native/" + file)) {
-            if (in != null) {
-                Path copy = Files.createTempFile("ricemath-arch-geom-", "-" + file);
-                copy.toFile().deleteOnExit();
-                Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(copy, Arena.global());
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        try {
+            SymbolLookup packed = fromJar(platform, file);
+            if (packed != null) {
+                return packed;
             }
         } catch (IOException | IllegalArgumentException e) {
             throw failure(file, "the library in the jar did not load", e);
@@ -78,8 +78,48 @@ final class Native {
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
         } catch (IllegalArgumentException e) {
-            throw failure(file, "no library on the system library path", e);
+            throw missingPlatform(platform, file, e);
         }
+    }
+
+    /** Names the platform as os-arch, for example linux-x86_64. Other systems give their raw names. */
+    static String platform(String osName, String osArch) {
+        String name = osName.toLowerCase(Locale.ROOT);
+        String os = name.startsWith("linux") ? "linux"
+                : name.startsWith("mac") || name.startsWith("darwin") ? "macos"
+                : name.startsWith("windows") ? "windows" : name.trim();
+        String arch = osArch.toLowerCase(Locale.ROOT);
+        String cpu = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch.trim();
+        return os + "-" + cpu;
+    }
+
+    /** Copies native/platform/file from the jar to a private temporary folder and loads it. */
+    static SymbolLookup fromJar(String platform, String file) throws IOException {
+        try (InputStream in = Native.class.getResourceAsStream("/native/" + platform + "/" + file)) {
+            if (in == null) {
+                return null;
+            }
+            Path folder = Files.createTempDirectory("ricemath-arch-geom-");
+            Path copy = folder.resolve(file);
+            Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Files.deleteIfExists(copy);
+                    Files.deleteIfExists(folder);
+                } catch (IOException e) {
+                    copy.toFile().deleteOnExit();
+                    folder.toFile().deleteOnExit();
+                }
+            }));
+            return SymbolLookup.libraryLookup(copy, Arena.global());
+        }
+    }
+
+    /** The error for a platform that the jar does not hold. It names the platform and the property. */
+    static UnsatisfiedLinkError missingPlatform(String platform, String file, Throwable cause) {
+        return failure(file, "this jar holds no library for the platform " + platform
+                + " and none is on the system library path", cause);
     }
 
     private static UnsatisfiedLinkError failure(String file, String why, Throwable cause) {
@@ -181,6 +221,45 @@ final class Native {
         }
         double[] values = new double[shape.length()];
         walk(shape, f32, out, values);
+        return values;
+    }
+
+    static MemorySegment grid(Arena arena, ArchGeom.WindowGrid grid, boolean f32) {
+        double[] values = {grid.windowWidth(),grid.windowHeight(),grid.spacingX(),grid.spacingY()};
+        MemorySegment out = arena.allocate(f32 ? 24L : 40L, 8L);
+        for (int i=0; i<4; i++) {
+            if (f32) { out.setAtIndex(ValueLayout.JAVA_FLOAT,i,(float)values[i]); }
+            else { out.setAtIndex(ValueLayout.JAVA_DOUBLE,i,values[i]); }
+        }
+        long offset = f32 ? 16L : 32L;
+        out.set(ValueLayout.JAVA_INT,offset,grid.columns());
+        out.set(ValueLayout.JAVA_INT,offset+4L,grid.rows());
+        return out;
+    }
+
+    static double[] buffer(Arena arena, String name, boolean f32, boolean framing, long count, Object... in) {
+        long size = framing ? (f32 ? 12L : 16L) : (f32 ? 4L : 8L);
+        MemorySegment out = arena.allocate(Math.max(8L,size*count),8L);
+        MemorySegment extra = arena.allocate(8L,8L);
+        MemorySegment detail = arena.allocate(DETAIL_SIZE,8L);
+        Object[] all = Arrays.copyOf(in,in.length+4);
+        all[in.length]=out; all[in.length+1]=count; all[in.length+2]=extra; all[in.length+3]=detail;
+        int code = (Integer)invoke(name,false,all);
+        if (code != 0) { throw exception(code,detail); }
+        int length = Math.toIntExact(framing ? extra.get(ValueLayout.JAVA_LONG,0L) : count);
+        double[] values = new double[framing ? length*3 : length+1];
+        if (framing) {
+            for (int i=0; i<length; i++) {
+                double[] group = new double[3];
+                walk("uud",f32,out.asSlice(i*size,size),group);
+                System.arraycopy(group,0,values,i*3,3);
+            }
+        } else {
+            for (int i=0; i<length; i++) {
+                values[i] = f32 ? out.getAtIndex(ValueLayout.JAVA_FLOAT,i) : out.getAtIndex(ValueLayout.JAVA_DOUBLE,i);
+            }
+            values[length] = f32 ? extra.get(ValueLayout.JAVA_FLOAT,0L) : extra.get(ValueLayout.JAVA_DOUBLE,0L);
+        }
         return values;
     }
 

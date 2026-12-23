@@ -25,6 +25,10 @@ use crate::{Float, PolygonToolsError};
 /// # Errors
 /// Geometry errors reject invalid rings or nonfinite determinants. Buffer errors give exact
 /// needed lengths and write nothing. On arithmetic failure scratch/output may be partly written.
+/// # How it fits
+///
+/// Call [`polygon_props`](crate::polygon_props) before it to check the ring. Call [`polygon_clip_half_plane`](crate::polygon_clip_half_plane) before it to trim the ring first.
+///
 /// # See also
 /// [`crate::polygon_props`], [`crate::polygon_clip_half_plane`].
 pub fn polygon_triangulate<T: Float>(

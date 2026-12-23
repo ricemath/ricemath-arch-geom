@@ -242,3 +242,57 @@ truncated_prism_volume <- function(vertices, heights, single = FALSE) {
 .replay_call <- function(id, args, single) {
   .Call(ag_call, as.integer(id), as.double(args), single)
 }
+
+#' @export
+winder_tread <- function(angle, inner_distance, stair_width, walkline_distance, single = FALSE) {
+  .named(32L, "winder_tread", single, c(angle, inner_distance, stair_width, walkline_distance), c("narrow_width", "walkline_width", "wide_width", "area"))
+}
+
+#' @export
+flight_clear_height <- function(total_rise, total_run, opening_start, opening_height, single = FALSE) {
+  .named(33L, "flight_clear_height", single, c(total_rise, total_run, opening_start, opening_height), c("vertical", "normal"))
+}
+
+#' @export
+winder_clear_height <- function(turn, winder_rise, opening_angle, opening_height, single = FALSE) {
+  .scalar(34L, "winder_clear_height", single, turn, winder_rise, opening_angle, opening_height)
+}
+
+#' @export
+headroom_opening_start <- function(total_rise, total_run, opening_height, min_clear, single = FALSE) {
+  .scalar(35L, "headroom_opening_start", single, total_rise, total_run, opening_height, min_clear)
+}
+
+#' @export
+stair_landings <- function(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth, single = FALSE) {
+  .named(36L, "stair_landings", single, c(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth), c("risers", "flights", "landings", "risers_longest", "risers_shortest", "riser", "landing_height", "total_run"))
+}
+
+#' @export
+rafter_cuts <- function(pitch_a, pitch_b, single = FALSE) {
+  .named(37L, "rafter_cuts", single, c(pitch_a, pitch_b), c("backing_a", "backing_b", "side_cut_a", "side_cut_b"))
+}
+
+#' @export
+hip_roof_framing <- function(length, width, pitch, spacing, single = FALSE) {
+  values <- .run(38L, c(length, width, pitch, spacing), single, "hip_roof_framing")
+  groups <- matrix(values, ncol = 3, byrow = TRUE)
+  lapply(seq_len(nrow(groups)), function(i) {
+    stats::setNames(as.list(groups[i, ]), c("kind", "count", "length"))
+  })
+}
+#' @export
+overhang_fins_shade <- function(projection, gap, left, right, fin_projection, width, height,
+                                vertical_angle, horizontal_angle, single = FALSE) {
+  .scalar(39L, "overhang_fins_shade", single, projection, gap, left, right, fin_projection,
+          width, height, vertical_angle, horizontal_angle)
+}
+#' @export
+window_grid_shade <- function(projection, gap, left, right, fin_projection, window_width,
+                              window_height, spacing_x, spacing_y, columns, rows,
+                              vertical_angle, horizontal_angle, single = FALSE) {
+  values <- .run(40L, c(projection, gap, left, right, fin_projection, window_width,
+                        window_height, spacing_x, spacing_y, columns, rows,
+                        vertical_angle, horizontal_angle), single, "window_grid_shade")
+  list(cells = head(values, -1), total = tail(values, 1))
+}

@@ -19,6 +19,9 @@ export async function fixtures(): Promise<string[]> {
   const root = new URL("../../../tests/", import.meta.url);
   const files = [
     "fixtures/cases.tsv",
+    ...(await readdir(new URL("data/rust/", root)))
+      .filter((name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"))
+      .map((name) => `data/rust/${name}`),
     ...(await readdir(new URL("data/", root)))
       .filter((name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"))
       .map((name) => `data/${name}`),

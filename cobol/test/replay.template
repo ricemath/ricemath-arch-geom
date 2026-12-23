@@ -12,7 +12,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD RESULTS.
-       01 RESULT-LINE PIC X(16384).
+       01 RESULT-LINE PIC X(262144).
        WORKING-STORAGE SECTION.
 @COPIES@
        01 RESULTS-PATH PIC X(4096).
@@ -21,7 +21,7 @@
        01 F-ID PIC X(8).
        01 F-NAME PIC X(64).
        01 F-ARGS PIC X(16384).
-       01 F-EXPECTED PIC X(1024).
+       01 F-EXPECTED PIC X(139264).
        01 F-STATUS PIC X(16).
        01 F-FIELD PIC X(32).
        01 L-ARGS PIC 9(9) COMP-5.
@@ -31,10 +31,10 @@
                10 A-RAW PIC X(8).
                10 A-VAL REDEFINES A-RAW COMP-2.
        01 E-TAB.
-           05 E-ENT OCCURS 16.
+           05 E-ENT OCCURS 8192.
                10 E-RAW PIC X(8).
        01 G-TAB.
-           05 G-ENT OCCURS 16.
+           05 G-ENT OCCURS 8192.
                10 G-RAW PIC X(8).
                10 G-VAL REDEFINES G-RAW COMP-2.
        01 F-TAB.
@@ -43,6 +43,20 @@
            05 HOLE-PTR USAGE POINTER OCCURS 1000.
        01 HOLE-LENS.
            05 HOLE-LEN PIC 9(18) COMP-5 OCCURS 1000.
+       01 GROUP-BUFFER-D.
+           05 GROUP-D OCCURS 1024.
+               10 GROUP-KIND-D PIC 9(9) COMP-5.
+               10 GROUP-COUNT-D PIC 9(9) COMP-5.
+               10 GROUP-LENGTH-D COMP-2.
+       01 GROUP-BUFFER-F.
+           05 GROUP-F OCCURS 1024.
+               10 GROUP-KIND-F PIC 9(9) COMP-5.
+               10 GROUP-COUNT-F PIC 9(9) COMP-5.
+               10 GROUP-LENGTH-F COMP-1.
+       01 CELL-BUFFER-D.
+           05 CELL-D COMP-2 OCCURS 8192.
+       01 CELL-BUFFER-F.
+           05 CELL-F COMP-1 OCCURS 8192.
        01 SEEN-TAB.
            05 SEEN-ID OCCURS @COUNT@.
                10 SEEN-P PIC 9 OCCURS 2.
@@ -218,6 +232,23 @@
       *> position of the status to the C place.
        MAP-STATUS.
            COMPUTE ES = FUNCTION NUMVAL(F-STATUS)
+           IF ES >= 256 AND (ID-V = 39 OR ID-V = 40)
+               COMPUTE POS = FUNCTION INTEGER(ES / 256)
+               IF ID-V = 39
+                   EVALUATE TRUE
+                       WHEN POS <= 4 MOVE 1 TO POS
+                       WHEN OTHER SUBTRACT 3 FROM POS
+                   END-EVALUATE
+               ELSE
+                   EVALUATE TRUE
+                       WHEN POS <= 4 MOVE 1 TO POS
+                       WHEN POS = 5 MOVE 2 TO POS
+                       WHEN POS <= 11 MOVE 3 TO POS
+                       WHEN OTHER SUBTRACT 8 FROM POS
+                   END-EVALUATE
+               END-IF
+               COMPUTE ES = FUNCTION MOD(ES, 256) + 256 * POS
+           END-IF
            MOVE ES TO EXPECTED-C
            IF ES >= 256
                COMPUTE POS = ES / 256 - 1

@@ -54,9 +54,23 @@ const MEMBERS = [
   ["spiralStairLayout", "spiral_stair_layout", "total_rise max_riser turn walkline_radius"],
   ["gridVolume", "grid_volume", "columns dx dy datum ..heights"],
   ["truncatedPrismVolume", "truncated_prism_volume", "x1 y1 x2 y2 x3 y3 h1 h2 h3"],
+  ["winderTread", "winder_tread", "angle inner_distance stair_width walkline_distance"],
+  ["flightClearHeight", "flight_clear_height", "total_rise total_run opening_start opening_height"],
+  ["winderClearHeight", "winder_clear_height", "turn winder_rise opening_angle opening_height"],
+  ["headroomOpeningStart", "headroom_opening_start", "total_rise total_run opening_height min_clear"],
+  ["stairLandings", "stair_landings", "total_rise max_riser max_flight_rise tread_depth landing_depth"],
+  ["rafterCuts", "rafter_cuts", "pitch_a pitch_b"],
+  ["hipRoofFraming", "hip_roof_framing", "length width pitch spacing"],
+  ["overhangFinsShade", "overhang_fins_shade", "projection gap left right fin_projection width height vertical_angle horizontal_angle"],
+  ["windowGridShade", "window_grid_shade", "projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle"],
 ];
 /** @type {Record<string, string>} */
 const FIELDS = {
+  winder_tread: "narrow_width walkline_width wide_width area",
+  flight_clear_height: "vertical normal",
+  stair_landings: "risers flights landings risers_longest risers_shortest riser landing_height total_run",
+  rafter_cuts: "backing_a backing_b side_cut_a side_cut_b",
+
   hip_valley: "plan_length length pitch plan_angle dihedral",
   hip_valley_at_corner: "plan_length length pitch plan_angle dihedral",
   arc_from_chord_rise: "radius angle chord rise arc_length area",
@@ -158,6 +172,14 @@ export async function load(source) {
           return [value];
         });
         const values = call(name, packed);
+        if (name === "hip_roof_framing") return Object.freeze(
+          Array.from({ length: values.length / 3 }, (_, i) => Object.freeze({
+            kind: values[i * 3], count: values[i * 3 + 1], length: values[i * 3 + 2],
+          })),
+        );
+        if (name === "window_grid_shade") return Object.freeze({
+          cells: Object.freeze(values.slice(0, -1)), total: values.at(-1),
+        });
         const fields = FIELDS[name];
         if (!fields) return values[0];
         return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>

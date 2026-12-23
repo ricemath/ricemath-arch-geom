@@ -45,7 +45,8 @@ static int slice(const XLOPER12 *input, Slice *out) {
     XLOPER12 *release[] = {&converted}; (void)callback(xlFree, 1, release, NULL); return ok;
 }
 static XLOPER12 *vector(int32_t code, const double *values, size_t count) {
-    static _Thread_local XLOPER12 cells[7];
+    static _Thread_local XLOPER12 cells[8192];
+    if (count > 8192) { return finish(RM_ARCHGEOM_INVALID_INPUT, 0); }
     if (code != 0 || count == 1) { return finish(code, values[0]); }
     for (size_t i = 0; i < count; ++i) { cells[i] = (XLOPER12){.xltype = xltypeNum}; cells[i].val.num = values[i]; }
     result = (XLOPER12){.xltype = xltypeMulti}; result.val.array.lparray = cells;
@@ -83,6 +84,10 @@ RESULT_CALL(CHECK, rm_archgeom_ramp_check_result, r.slope_ok, r.rise_ok, r.all_o
 RESULT_CALL(CURVED, rm_archgeom_curved_ramp_slopes_result, r.inner, r.centre, r.outer, r.centre_length)
 RESULT_CALL(SPIRAL, rm_archgeom_spiral_stair_layout_result, r.risers, r.riser, r.treads, r.tread_angle, r.walkline_tread, r.walkline_angle, r.rise_per_turn)
 RESULT_CALL(SHADOW, rm_archgeom_shadow_angles_result, r.horizontal, r.vertical, r.facing)
+RESULT_CALL(WINDER, rm_archgeom_winder_tread_result, r.narrow_width, r.walkline_width, r.wide_width, r.area)
+RESULT_CALL(CLEAR, rm_archgeom_flight_clearance_result, r.vertical, r.normal)
+RESULT_CALL(CUTS, rm_archgeom_rafter_cuts_result, r.backing_a, r.backing_b, r.side_cut_a, r.side_cut_b)
+RESULT_CALL(LANDINGS, rm_archgeom_landing_layout_result, r.risers, r.flights, r.landings, r.risers_longest, r.risers_shortest, r.riser, r.landing_height, r.total_run)
 #undef RESULT_CALL
 typedef int32_t (*Core_POLYGON)(const double *, size_t, rm_archgeom_polygon_props_result *, rm_archgeom_error_detail *);
 static XLOPER12 *call_POLYGON(Core_POLYGON function, const XLOPER12 *a) {
@@ -111,6 +116,40 @@ static XLOPER12 *call_GRID(Core_GRID function, const XLOPER12 *a, double b, doub
 typedef int32_t (*Core_PRISM)(const double *, const double *, double *, rm_archgeom_error_detail *);
 static XLOPER12 *call_PRISM(Core_PRISM function, const XLOPER12 *a, const XLOPER12 *b) {
     Slice first = {0}; Slice second = {0}; int ok = slice(a, &first); ok = slice(b, &second) && ok; ok = ok && first.length == 6 && second.length == 3; double r = {0}; int32_t code = ok ? function(first.data, second.data, &r, NULL) : RM_ARCHGEOM_INVALID_INPUT; free(first.data); free(second.data); double values[] = {r}; return vector(code, values, sizeof values / sizeof values[0]);
+}
+typedef int32_t (*Core_FRAMING)(double, double, double, double, rm_archgeom_rafter_group *, size_t, size_t *, rm_archgeom_error_detail *);
+static XLOPER12 *call_FRAMING(Core_FRAMING function, PARAMS_FRAMING) {
+    rm_archgeom_rafter_group groups[1024] = {{0}}; size_t count = 0;
+    int32_t code = function(a, b, c, d, groups, 1024, &count, NULL);
+    double values[3072] = {0};
+    if (code == 0) { for (size_t i = 0; i < count; ++i) {
+        values[3*i] = groups[i].kind; values[3*i+1] = groups[i].count; values[3*i+2] = groups[i].length;
+    } }
+    return vector(code, values, code == 0 ? 3*count : 1);
+}
+typedef int32_t (*Core_FINS)(const rm_archgeom_finite_overhang *, double, double, double, double, double, double *, rm_archgeom_error_detail *);
+static XLOPER12 *call_FINS(Core_FINS function, PARAMS_FINS) {
+    Slice first = {0}; int ok = slice(a, &first) && first.length == 4;
+    rm_archgeom_finite_overhang plate = {0};
+    if (ok) { plate = (rm_archgeom_finite_overhang){first.data[0], first.data[1], first.data[2], first.data[3]}; }
+    double value = 0; int32_t code = ok ? function(&plate,b,c,d,e,f,&value,NULL) : RM_ARCHGEOM_INVALID_INPUT;
+    free(first.data); return finish(code,value);
+}
+typedef int32_t (*Core_WINDOWS)(const rm_archgeom_finite_overhang *, double, const rm_archgeom_window_grid *, double, double, double *, size_t, double *, rm_archgeom_error_detail *);
+static XLOPER12 *call_WINDOWS(Core_WINDOWS function, PARAMS_WINDOWS) {
+    Slice first = {0}; Slice second = {0}; int ok = slice(a,&first); ok = slice(c,&second) && ok;
+    ok = ok && first.length == 4 && second.length == 6;
+    rm_archgeom_finite_overhang plate = {0}; rm_archgeom_window_grid grid = {0};
+    size_t columns = 0; size_t rows = 0;
+    if (ok) {
+        plate = (rm_archgeom_finite_overhang){first.data[0],first.data[1],first.data[2],first.data[3]};
+        ok = integer(second.data[4],&columns) && integer(second.data[5],&rows);
+        if (ok) { grid = (rm_archgeom_window_grid){second.data[0],second.data[1],second.data[2],second.data[3],(uint32_t)columns,(uint32_t)rows}; }
+    }
+    ok = ok && columns <= 8191 && rows <= 8191 && (columns == 0 || rows <= 8191/columns);
+    size_t count = ok ? rows*columns : 0; double values[8192] = {0};
+    int32_t code = ok ? function(&plate,b,&grid,d,e,values,count,values+count,NULL) : RM_ARCHGEOM_INVALID_INPUT;
+    free(first.data); free(second.data); return vector(code,values,code == 0 ? count+1 : 1);
 }
 #define UDF(name, id, shape, help) __declspec(dllexport) XLOPER12 *xll_##name(PARAMS_##shape); \
     XLOPER12 *xll_##name(PARAMS_##shape) { return call_##shape(rm_archgeom_##name, FORWARD_##shape); }

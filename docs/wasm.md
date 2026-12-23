@@ -132,6 +132,16 @@ Call `args(count)`, refresh the memory view, fill every slot, then call either p
 The detail record is the C library's 208-byte layout, shared by both precisions: code i32 at 0; set u32 at 4; expected/found/index u64 at 8/16/24; expected_value/found_value f64 at 32/40; field C UTF-8 char[32] at 48; reason C UTF-8 char[128] at 80. Success zeroes the entire record. Current errors have set=0 and zero numeric fields; core field/reason text is retained. Codes use C argument positions, including vertices_len at polygon position 1 and limits at stair_check position 2. For appended functions, positions follow their Rust parameters, grouping each struct or slice as one parameter.
 
 Storage belongs to the instance; do not free, resize, or write result/detail/string storage. Argument storage remains valid until the next `args`; results until the next allocation/call; detail until the next allocation/call. Refresh all memory views after an export that may allocate, since memory growth detaches old views. Strings are static, null-terminated UTF-8. Use one call at a time per instance. Native state is thread-local. Numbers 0–23 preserve C export order; 24–31 append core-only functions by module order because they have no root re-export yet. The crate requires std for its buffers; the geometry core remains allocation-free.
+| 32 | `winder_tread` | `angle inner_distance stair_width walkline_distance` | narrow_width, walkline_width and wide_width are L; area is L². |
+| 33 | `flight_clear_height` | `total_rise total_run opening_start opening_height` | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. |
+| 34 | `winder_clear_height` | `turn winder_rise opening_angle opening_height` | Vertical clear height in L. |
+| 35 | `headroom_opening_start` | `total_rise total_run opening_height min_clear` | Distance from the first riser in L; it can exceed total_run. |
+| 36 | `stair_landings` | `total_rise max_riser max_flight_rise tread_depth landing_depth` | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. |
+| 37 | `rafter_cuts` | `pitch_a pitch_b` | backing_a, backing_b, side_cut_a and side_cut_b are radians. |
+| 38 | `hip_roof_framing` | `length width pitch spacing` | kind, count, length triples |
+| 39 | `overhang_fins_shade` | `projection gap left right fin_projection width height vertical_angle horizontal_angle` | Shaded fraction in [0, 1], including overlap only once. |
+| 40 | `window_grid_shade` | `projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle` | cell areas then total |
+
 ## JavaScript wrapper
 
 `wasm/js/arch-geom.js` is an ES module for Node 22 and browsers. It exports
@@ -288,6 +298,51 @@ JS
 
 Given the current checkout, run `nice -n 10 tools/gate.sh`; success requires exit 0
 and the final line `GATE GREEN`. Gate integration of wrapper fixture replay remains part 3.
+
+## Stair, framing and shading calls
+
+| Plain call | Inputs and units | Result |
+|---|---|---|
+| `geometry.f64.winderTread(1, 1, 3, 1.5)` | `angle inner_distance stair_width walkline_distance`. angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. | narrow_width, walkline_width and wide_width are L; area is L². The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.flightClearHeight(3, 4, 2, 5)` | `total_rise total_run opening_start opening_height`. total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. | vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.winderClearHeight(2, 3, 1, 5)` | `turn winder_rise opening_angle opening_height`. turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. | Vertical clear height in L. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.headroomOpeningStart(3, 4, 5, 2)` | `total_rise total_run opening_height min_clear`. total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. | Distance from the first riser in L; it can exceed total_run. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.stairLandings(3, 0.2, 1.6, 0.3, 1)` | `total_rise max_riser max_flight_rise tread_depth landing_depth`. total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.rafterCuts(0.5, 0.75)` | `pitch_a pitch_b`. pitch_a and pitch_b are positive rise/run ratios. | backing_a, backing_b, side_cut_a and side_cut_b are radians. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.hipRoofFraming(10, 6, 0.75, 2)` | `length width pitch spacing`. length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.overhangFinsShade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)` | `projection gap left right fin_projection width height vertical_angle horizontal_angle`. projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. | Shaded fraction in [0, 1], including overlap only once. The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+| `geometry.f64.windowGridShade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)` | `projection gap left right fin_projection window_width window_height spacing_x spacing_y columns rows vertical_angle horizontal_angle`. projection is positive L; gap, left, right and fin_projection are nonnegative L. Window dimensions are positive L; grid gaps are nonnegative L. Grid counts are positive integers at most 2**24. vertical_angle is in [0, pi/2) and abs(horizontal_angle) is less than pi/2 radians. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². The f32 member has the same shape. Framing returns an array of group records; grid shading returns cells and total. |
+
+All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
+
+### Examples
+
+```js
+import { readFile } from "node:fs/promises";
+import { load } from "./wasm/js/arch-geom.js";
+const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
+console.log(JSON.stringify(geometry.f64.winderTread(1, 1, 3, 1.5)));
+console.log(JSON.stringify(geometry.f64.flightClearHeight(3, 4, 2, 5)));
+console.log(JSON.stringify(geometry.f64.winderClearHeight(2, 3, 1, 5)));
+console.log(JSON.stringify(geometry.f64.headroomOpeningStart(3, 4, 5, 2)));
+console.log(JSON.stringify(geometry.f64.stairLandings(3, 0.2, 1.6, 0.3, 1)));
+console.log(JSON.stringify(geometry.f64.rafterCuts(0.5, 0.75)));
+console.log(JSON.stringify(geometry.f64.hipRoofFraming(10, 6, 0.75, 2)));
+console.log(JSON.stringify(geometry.f64.overhangFinsShade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)));
+console.log(JSON.stringify(geometry.f64.windowGridShade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)));
+```
+
+```text
+{"narrow_width":1.092604979687581,"walkline_width":2.731512449218952,"wide_width":4.370419918750324,"area":8.194537347656857}
+{"vertical":3.5,"normal":2.8}
+3.5
+4
+{"risers":15,"flights":2,"landings":1,"risers_longest":8,"risers_shortest":7,"riser":0.2,"landing_height":1.6,"total_run":4.9}
+{"backing_a":0.25068692312303453,"backing_b":0.522710087975713,"side_cut_a":1.0331130737016903,"side_cut_b":0.6947382761967031}
+[{"kind":0,"count":4,"length":3.75},{"kind":1,"count":4,"length":4.802343178074636},{"kind":2,"count":8,"length":2.5}]
+0.22124281829231593
+{"cells":[1.092604979687581,1.3274569097538955],"total":2.4200618894414765}
+```
 
 ## Tests and proof of equal bits
 

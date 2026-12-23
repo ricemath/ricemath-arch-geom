@@ -1256,6 +1256,229 @@ The Go functions take the same steps as the Rust code of this library. The `math
 
 What was compared: the Go tests replay the shared case files of this library, `float64` and `float32` rows with their expected results, and fail if one result leaves the tolerance of its row. These are the same bounds as the Rust tests. A product that feeds a sum is written `T(x*y) + z`, so that no processor fuses it into one step with a different rounding.
 
+## Winders, headroom, landings, framing and window shading
+
+### NewWinderTread
+
+```go
+v, err := archgeom.NewWinderTread(1.5707963267948966, 1.0, 3.0, 1.5)
+fmt.Printf("%.1f %.1f %.1f %.1f %v\n", v.NarrowWidth, v.WalklineWidth, v.WideWidth, v.Area, err)
+```
+
+```text
+2.0 5.0 8.0 15.0 <nil>
+```
+
+**In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+**Inputs:** `angle` (radians), turn of the tread, above 0 and below PI; `inner_distance` (L), pivot to narrow end, not negative; `stair_width` (L), narrow end to wide end, positive; `walkline_distance` (L), narrow end to walking line, from 0 to `stair_width`.
+
+**Result:** `WinderTread`: narrow, walkline and wide widths (L); tread area (L squared).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** The width at a distance d from the pivot is 2 d tan(angle / 2).
+
+
+
+
+### FlightClearHeight
+
+```go
+v, err := archgeom.FlightClearHeight(3.0, 4.0, 2.0, 5.0)
+fmt.Printf("%.1f %.1f %v\n", v.Vertical, v.Normal, err)
+```
+
+```text
+3.5 2.8 <nil>
+```
+
+**In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+**Inputs:** `total_rise` (L), positive; `total_run` (L), positive; `opening_start` (L), distance from the first riser to the opening edge, from 0 to `total_run`; `opening_height` (L), height of the edge above the lower floor, positive.
+
+**Result:** `FlightClearance`: clear height straight up (L), and square to the nosing line (L).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** Height of the edge minus the height of the nosing line at that distance.
+
+
+
+
+### WinderClearHeight
+
+```go
+v, err := archgeom.WinderClearHeight(1.5, 1.0, 0.75, 4.0)
+fmt.Printf("%.1f %v\n", v, err)
+```
+
+```text
+3.5 <nil>
+```
+
+**In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+**Inputs:** `turn` (radians), positive; `winder_rise` (L), positive; `opening_angle` (radians), from 0 to `turn`; `opening_height` (L), positive.
+
+**Result:** Clear height (L).
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows.
+
+**Method:** Nosing height is taken as proportional to the turn angle.
+
+
+
+
+### HeadroomOpeningStart
+
+```go
+v, err := archgeom.HeadroomOpeningStart(3.0, 4.0, 5.0, 3.5)
+fmt.Printf("%.1f %v\n", v, err)
+```
+
+```text
+2.0 <nil>
+```
+
+**In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+**Inputs:** `total_rise` (L), `total_run` (L), `opening_height` (L) and `min_clear` (L), all positive; `min_clear` not above `opening_height`.
+
+**Result:** Distance (L). It can exceed `total_run`.
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows.
+
+**Method:** Solves the clear-height line for the distance.
+
+
+
+
+### StairLandings
+
+```go
+v, err := archgeom.StairLandings(3.0, 0.25, 1.5, 0.25, 1.0)
+fmt.Printf("%d %d %d %.1f %v\n", v.Risers, v.Flights, v.Landings, v.TotalRun, err)
+```
+
+```text
+12 2 1 3.5 <nil>
+```
+
+**In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+**Inputs:** `total_rise` (L), `max_riser` (L), `max_flight_rise` (L) and `tread_depth` (L), positive; `landing_depth` (L), not negative.
+
+**Result:** `LandingLayout`: counts of risers, flights, landings, risers of the longest and the shortest flight; riser height (L); height of the first landing (L); total horizontal length (L).
+
+**It fails when:** An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows.
+
+**Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
+
+
+
+
+### NewRafterCuts
+
+```go
+v, err := archgeom.NewRafterCuts(1.0, 1.0)
+fmt.Printf("%.6f %.6f %.6f %.6f %v\n", v.BackingA, v.BackingB, v.SideCutA, v.SideCutB, err)
+```
+
+```text
+0.523599 0.523599 0.955317 0.955317 <nil>
+```
+
+**In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+
+**Inputs:** `pitch_a`, `pitch_b` (rise over run, no unit), each finite and greater than 0.
+
+**Result:** `RafterCuts`: backing angles and side-cut angles for both roof planes (radians).
+
+**It fails when:** A pitch is not finite or not greater than 0, or a result is not finite.
+
+**Method:** Measures the angles between the plane normals and the hip line direction.
+
+
+### HipRoofFraming
+
+```go
+out := make([]archgeom.RafterGroup[float64], 3)
+n, err := archgeom.HipRoofFraming(10.0, 6.0, 0.75, 2.0, out)
+fmt.Printf("%d %d %.2f %v\n", n, out[0].Count, out[0].Length, err)
+```
+
+```text
+3 4 3.75 <nil>
+```
+
+**In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+
+**Inputs:** `length`, `width` (L), plan size with width not above length; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive; `out`, a buffer of rafter groups.
+
+**Result:** The number of groups written. Each group has a kind, a count and a length (L).
+
+**It fails when:** An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length.
+
+**Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
+
+
+### OverhangFinsShade
+
+```go
+p := &archgeom.FiniteOverhang[float64]{Projection: 1}
+v, err := archgeom.OverhangFinsShade(p, 0.5, 2.0, 3.0, 0.0, 0.7853981633974483)
+fmt.Printf("%.2f %v\n", v, err)
+```
+
+```text
+0.25 <nil>
+```
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+
+**Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2.
+
+**Result:** Shaded window area fraction, from 0 through 1, with no unit.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows.
+
+**Method:** Takes the exact union of the overhang shadow and the fin shadow on the window plane.
+
+
+### WindowGridShade
+
+```go
+p := &archgeom.FiniteOverhang[float64]{Projection: 1}
+g := &archgeom.WindowGrid[float64]{WindowWidth: 2, WindowHeight: 3, Columns: 1, Rows: 1}
+out := make([]float64, 1)
+v, err := archgeom.WindowGridShade(p, 0.5, g, 0.0, 0.7853981633974483, out)
+fmt.Printf("%.2f %.2f %v\n", v, out[0], err)
+```
+
+```text
+1.50 1.50 <nil>
+```
+
+**In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+
+**Inputs:** `overhang` (`FiniteOverhang`); `fin_projection` (L), not negative; `grid` (`WindowGrid`): window size, spacings and the number of columns and rows; `vertical_angle`, `horizontal_angle` (radians), as for `overhang_fins_shade`; `out`, a buffer with one slot per window.
+
+**Result:** Total shaded area (L squared). Each slot of `out` holds the shaded area of one window.
+
+**It fails when:** An input is outside its range, the buffer is too small (the error holds the needed length and nothing is written), or a result overflows.
+
+**Method:** Moves the window across the grid and sums the shaded area of each window.
+
+
+A short output slice returns `*BufferTooSmallError`; `Needed` gives the required length.
+Use `errors.Is(err, archgeom.ErrBufferTooSmall)` to check its kind.
+No output is written for a short slice. Other errors can leave a partial result.
+
 ## Release notes
 
 Newest first. These are the notes that a Go user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
