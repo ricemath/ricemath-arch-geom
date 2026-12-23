@@ -18,6 +18,10 @@ static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 /// ricemath_arch_geom::batch::force_scalar(true);
 /// assert_eq!(ricemath_arch_geom::batch_kernel(), "scalar");
 /// ```
+/// # How it fits
+///
+/// Call [`batch_kernel`](crate::batch_kernel) after it to read which kernel runs.
+///
 /// # See also
 /// [`crate::batch_kernel`].
 #[doc(hidden)]

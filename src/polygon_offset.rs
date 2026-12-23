@@ -143,6 +143,10 @@ fn inside<T: Float>(ring: &[[T; 2]], p: [T; 2]) -> Result<bool, Error> {
 /// touches itself (this includes an inward split into several polygons, which is not
 /// returned as a list) or is not inside (inward) or around (outward) the input. Other errors
 /// may leave partial output. Only the returned prefix is a result.
+/// # How it fits
+///
+/// Call [`polygon_props`](crate::polygon_props) before it to check the ring and after it to measure the new ring. Use [`polygon_clip_convex`](crate::polygon_clip_convex) instead to cut a ring to a convex shape.
+///
 /// # See also
 /// [`polygon_clip_convex`](crate::polygon_clip_convex), [`crate::polygon_props`].
 pub fn polygon_offset<T: Float>(

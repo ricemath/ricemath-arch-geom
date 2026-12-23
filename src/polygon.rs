@@ -146,6 +146,14 @@ fn shoelace<T: Float>(vertices: &[[T; 2]], name: &'static str) -> Result<Sums<T>
 /// assert!((p.area - 6.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`polygon_with_holes_props`] when the shape has
+/// openings. [`polygon_volume_under_plane`] uses the same
+/// area and centroid to find a volume. [`polygon_triangulate`](crate::polygon_triangulate())
+/// splits the same shape into triangles. For the method, see [shoelace
+/// formula](https://en.wikipedia.org/wiki/Shoelace_formula).
+///
 /// # See also
 ///
 /// - [`polygon_volume_under_plane`]: volume under a plane over the polygon.
@@ -209,6 +217,13 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 /// assert!((v - 12.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// For heights that you measured on a grid use [`grid_volume`](crate::volume::grid_volume). For a
+/// triangle with a height at each corner use
+/// [`truncated_prism_volume`](crate::volume::truncated_prism_volume). For the method, see
+/// [shoelace](https://en.wikipedia.org/wiki/Shoelace_formula).
+///
 /// # See also
 ///
 /// - [`polygon_props`]: area and centroid of the outline.
@@ -257,6 +272,12 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// let p = polygon_with_holes_props(&outer, &[&hole]).unwrap();
 /// assert!((p.area - 60.0).abs() < 1e-12);
 /// ```
+/// # How it fits
+///
+/// It extends [`polygon_props`] to shapes with openings. Use
+/// [`polygon_props`] when there are no holes. For the method, see
+/// [centroid](https://en.wikipedia.org/wiki/Centroid).
+///
 /// # See also
 /// - [`polygon_props`]: properties of one ring.
 ///
