@@ -116,6 +116,28 @@ sub tool_buffer {
     return ($pointer);
 }
 
+# Convert the arguments of a polygon tool into C arguments; return the two ring sizes.
+sub tool_inputs {
+    my ( $names, $values, $single, $keep, $args ) = @_;
+    my ( $vertex_count, $clip_count );
+    for my $index ( 0 .. $#{$names} ) {
+        my ( $name, $value ) = ( $names->[$index], $values->[$index] );
+        if ( $name eq 'vertices' || $name eq 'clip' ) {
+            my ( $pointer, $count ) = ring( $value, $single, $keep );
+            $vertex_count = $count if $name eq 'vertices';
+            $clip_count   = $count if $name eq 'clip';
+            push @{$args}, $pointer, $count;
+        }
+        elsif ( $name eq 'line_start' || $name eq 'line_end' ) {
+            push @{$args}, point_arg( $value, $name, $single, $keep );
+        }
+        else {
+            push @{$args}, $value;
+        }
+    }
+    return ( $vertex_count, $clip_count );
+}
+
 sub make_tool {
     my ( $cname, $names, $kind, $single ) = @_;
     my $scalar       = $single ? 'float' : 'double';
@@ -138,22 +160,8 @@ sub make_tool {
     return sub {
         $function //= library()->function( $cname, [ @types, @tail, "record($detail_class)*" ], 'sint32' );
         croak 'wrong number of arguments' if @_ != @{$names};
-        my ( @keep, @args, $vertex_count, $clip_count );
-        for my $index ( 0 .. $#{$names} ) {
-            my ( $name, $value ) = ( $names->[$index], $_[$index] );
-            if ( $name eq 'vertices' || $name eq 'clip' ) {
-                my ( $pointer, $count ) = ring( $value, $single, \@keep );
-                $vertex_count = $count if $name eq 'vertices';
-                $clip_count   = $count if $name eq 'clip';
-                push @args, $pointer, $count;
-            }
-            elsif ( $name eq 'line_start' || $name eq 'line_end' ) {
-                push @args, point_arg( $value, $name, $single, \@keep );
-            }
-            else {
-                push @args, $value;
-            }
-        }
+        my ( @keep, @args );
+        my ( $vertex_count, $clip_count ) = tool_inputs( $names, [@_], $single, \@keep, \@args );
         my $detail = $detail_class->new();
         my $count  = 0;
         my ( $format_out, $slot, @extra );
@@ -188,7 +196,10 @@ sub make_tool {
 
 sub make {
     my ( $cname, $names, $result, $single ) = @_;
-    return make_tool( $cname, $names, $1, $single ) if $result =~ /\ATool:(\w+)\z/xms;
+    if ( $result =~ /\ATool:(\w+)\z/xms ) {
+        my $kind = $1;
+        return make_tool( $cname, $names, $kind, $single );
+    }
     return make_buffer( $cname, $names, $result, $single )
         if $result eq 'FramingBuffer' || $result eq 'GridBuffer';
     my $scalar       = $single ? 'float' : 'double';

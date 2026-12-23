@@ -25,10 +25,10 @@ sub case_values {
     my $suffix = $single ? '_f32' : q{};
     my @parts  = split /;/xms, $args;
     my $ring   = ring_of( $parts[0] );
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Call by table name.
+    my $call = sub { Math::RiceMath::ArchGeom->can( $_[0] . $suffix )->( @_[ 1 .. $#_ ] ) };
     if ( $name eq 'polygon_triangulate' ) {
-        my $rows  = &{ 'polygon_triangulate' . $suffix }($ring);
-        my $props = \&{ 'polygon_props' . $suffix };
+        my $rows  = $call->( 'polygon_triangulate', $ring );
+        my $props = Math::RiceMath::ArchGeom->can( 'polygon_props' . $suffix );
         my $total = 0;
         $total += $props->( [ map { $ring->[$_] } @{$_} ] )->{area} for @{$rows};
         return ( scalar @{$rows}, $total );
@@ -36,21 +36,22 @@ sub case_values {
     my $rows;
     if ( $name eq 'polygon_clip_half_plane' ) {
         my $line = ring_of( $parts[1] );
-        $rows = &{ $name . $suffix }( $ring, @{$line} );
+        $rows = $call->( $name, $ring, @{$line} );
     }
     elsif ( $name eq 'polygon_clip_convex' ) {
-        $rows = &{ $name . $suffix }( $ring, ring_of( $parts[1] ) );
+        $rows = $call->( $name, $ring, ring_of( $parts[1] ) );
     }
     else {
         my ( $distance, $limit ) = split /,/xms, $parts[1];
-        $rows = &{ $name . $suffix }( $ring, $distance, $limit );
+        $rows = $call->( $name, $ring, $distance, $limit );
     }
     return ( scalar @{$rows}, map { @{$_} } @{$rows} );
 }
 
 for my $name (qw(polygon_clip_half_plane polygon_clip_convex polygon_offset polygon_triangulate)) {
     open my $fh, '<', "$dir/$name.tsv" or croak "Cannot read $name.tsv: $!";
-    my @lines = grep { !/\A\#/xms } map { chomp; $_ } <$fh>;
+    my @lines = grep { !/\A\#/xms } <$fh>;
+    chomp @lines;
     close $fh or croak "Cannot close $name.tsv: $!";
     shift @lines;
     for my $single ( 0, 1 ) {
