@@ -17,7 +17,7 @@ static void check(int ok, int line) {
         failures++;
     }
 }
-#define CHECK(cond) check((cond) ? 1 : 0, __LINE__)
+#define CHECK(cond) check(cond, __LINE__)
 
 static rm_measured m(double v) {
     rm_measured r;
