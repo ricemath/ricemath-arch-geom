@@ -68,9 +68,13 @@ fn count<T, const N: usize>(n: u32) -> Slot<T, N> {
     Slot::Count(n)
 }
 fn note_of<const N: usize>(kind: i32, text: &str, names: &[&str; N], contains: bool) -> i32 {
-    let place = names
-        .iter()
-        .position(|n| if contains { text.contains(n) } else { *n == text });
+    let place = names.iter().position(|n| {
+        if contains {
+            text.contains(n)
+        } else {
+            *n == text
+        }
+    });
     at(kind, place)
 }
 fn fault_of_uncertain<const N: usize>(e: UncertainError, names: &[&'static str; N]) -> Fault {

@@ -2066,6 +2066,10 @@ int32_t status = rm_archgeom_polygon_offset(square, 4, 1.0, 2.0,
 `capi/tests/polygon_tools.rs` checks clipping and triangulation reference rows in place.
 
 
+## Uncertainty calls
+
+The optional header `ricemath_arch_geom_uncertain.h` includes the plain header and adds one `rm_arch_geom_<function>_propagate` export (and `_f32`) for each function in scope of `docs/uncertainty-scope.md`. Each takes `inputs` (one `rm_measured` for each real input, in the order of the plain call), `correlation` (row-major, or NULL for the identity), `out` (one `rm_measured_out` for each output), `gradient` (NULL, or row-major outputs by inputs) and `detail`. Counts and flags are exact outputs. A note of 0 is nothing to report; otherwise it is kind + 256 * (input position + 1), with kind 1 near_limit and kind 2 unavailable (value and std_dev are NaN); `rm_arch_geom_note_text` gives a static text. New error kinds: 6 bad std_dev, 7 bad correlation, 8 no usable uncertainty. A complete failure leaves every output unchanged. The types are guarded by `RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED` and `RM_MEASURED_OUT_F32_DEFINED`, so two headers that define them can be included in any order.
+
 ## Technical notes
 
 This section is for maintainers.
