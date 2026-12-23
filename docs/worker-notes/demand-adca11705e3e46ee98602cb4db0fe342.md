@@ -2,3 +2,4 @@ I will inspect the retained documentation work and the reported source-file scop
 I will preserve required documentation and tests, and undo only source changes unnecessary for this documentation row.
 I will run the focused page checks and the declared project gate, then record concrete criterion evidence.
 Read-only git output was capped by the launcher shim; the full patch passed reverse-check and removed only the retained source-comment additions. Focused page checks pass.
+Added failing mutation checks before implementing ordered explanation and valid related-call validation; the original contracts and all 71 plain-words paragraphs remain unchanged.

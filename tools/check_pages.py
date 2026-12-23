@@ -142,6 +142,38 @@ def catalog_for_page(reference: str, path: str) -> dict[str, str]:
     return {name: paragraph for name, paragraph in catalog.items() if name not in unavailable}
 
 
+def check_explanations(path: str, text: str) -> list[str]:
+    """Require ordered explanations, short paragraphs and valid related-call links."""
+    blocks = sections(text)
+    anchors = {name.lower().replace(":", "") for name, _ in blocks}
+    errors = []
+    for name, block in blocks:
+        labels = re.findall(r"\*\*([^*\n]+):\*\*", block)
+        if labels[:3] != ["In plain words", "More detail", "How it fits"]:
+            errors.append(f"{path}: {name}: order must be In plain words, More detail, How it fits")
+        for label, minimum, maximum in (("More detail", 2, 6), ("How it fits", 1, 3)):
+            matches = re.findall(rf"\*\*{label}:\*\* ([^\n]+)", block)
+            if len(matches) != 1:
+                errors.append(f"{path}: {name}: needs exactly one {label} paragraph")
+                continue
+            paragraph = matches[0]
+            plain = re.sub(r"`[^`]+`|<[^>]+>|\[[^]]+\]\(\S+\)", "term", paragraph)
+            count = len([s for s in re.split(r"[.!?](?:\s+|$)", plain) if s.strip()])
+            if not minimum <= count <= maximum:
+                errors.append(f"{path}: {name}: {label} needs {minimum} to {maximum} sentences")
+            if label == "More detail":
+                if not re.search(r"\]\(https://en\.wikipedia\.org/wiki/\S+\)", paragraph):
+                    errors.append(f"{path}: {name}: More detail needs a Wikipedia method link")
+            else:
+                links = re.findall(r"\]\(#([^)]*)\)", paragraph)
+                if any(link not in anchors for link in links):
+                    errors.append(f"{path}: {name}: invalid function link in How it fits")
+                own = name.lower().replace(":", "")
+                if len(anchors) > 1 and not any(link in anchors - {own} for link in links):
+                    errors.append(f"{path}: {name}: How it fits needs another function link")
+    return errors
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -220,6 +252,7 @@ def main() -> int:
     reference = root / "docs/pages/functions.md"
     text = reference.read_text()
     errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
+    errors.extend(check_explanations(str(reference.relative_to(root)), text))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
