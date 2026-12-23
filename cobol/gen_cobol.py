@@ -51,6 +51,8 @@ def parse() -> tuple[list, dict, list]:
         parsed = []
         for param in params.split(", "):
             match = re.fullmatch(r"(const )?(\w+) (\*const \*|\*)?(\w+)", param)
+            if match is None:
+                raise ValueError(f"Unsupported C parameter: {param}")
             parsed.append((bool(match[1]), match[2], match[3] or "", match[4]))
         functions.append((name, parsed))
     return constants, structs, functions
