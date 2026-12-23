@@ -144,6 +144,16 @@ fn replay<T: Float>(text: &str, precision: &str, out: &mut impl Write) -> Result
             .position(|n| n.to_bytes() == name.as_bytes())
             .ok_or_else(|| format!("unknown fixture function {name}"))?;
         let args = arguments(name, args)?;
+        let renamed;
+        let error = if *name == "overhang_fins_shade" {
+            // The single window call names its fields width and height.
+            renamed = error
+                .replace(":window_width", ":width")
+                .replace(":window_height", ":height");
+            renamed.as_str()
+        } else {
+            error
+        };
         let mut values = Vec::new();
         let result = call::<T>(u32::try_from(id)?, &args, &mut values);
         let (status, field) =
