@@ -130,14 +130,16 @@ For stairs, `stair_layout(3.0, 0.25, 0.25)` with a total rise of 3 and a largest
 ## How the parts fit together
 
 - Roof pitch functions form a chain: `pitch_angle` or `pitch_from_angle` gives a pitch, `slope_factor` turns the pitch into a length multiplier and `rafter_length` uses that factor.
-- Use `stair_layout` first for a straight stair; it gives the riser and tread counts that `stair_check` and `stair_landings` then use.
+- Use `stair_layout` first for a straight stair; it gives the riser count and height. Use `stair_check` to test a stair you already have and `stair_landings` to place landings.
 - Alternatives for stairs: `spiral_stair_layout` for a spiral and `winder_tread` for turning steps.
-- Use `ramp_layout` first for a ramp; pass its result to `ramp_check`. Use `curved_ramp_slopes` for a curved ramp.
+- Use `ramp_layout` first for a ramp. Use `ramp_check` to test a rise and run you already have, and `curved_ramp_slopes` for a curved ramp.
 - Pass the vertices of a polygon to `polygon_props`; use `polygon_with_holes_props` when the shape has holes.
 - For volume, use `average_end_area_volume` for a quick estimate and `prismoidal_volume` for more exact results; the batch functions repeat one calculation over many inputs.
-- Roof surface functions take the pitch from the first section: `roof_surface_area` and `gable_end_area` use it directly.
-- Shade functions start with `shadow_angles`; pass its angles to `overhang_shade`, `fin_shade` or `overhang_fins_shade`.
+- Roof surface functions, `roof_surface_area` and `gable_end_area`, take the pitch that `pitch_from_angle` or your own rise and run give.
+- Shade functions start with `shadow_angles`; pass its vertical angle to `overhang_shade` and its horizontal angle to `fin_shade`. Use `overhang_fins_shade` when a window has both.
 - Every function returns a value or an `Error`; handle the error before you pass a result to the next call.
+
+## Units and results
 
 Use one length unit throughout a call.
 Below, L means that length unit, L² means its square and L³ means its cube.
