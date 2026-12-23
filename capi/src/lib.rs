@@ -525,7 +525,8 @@ unsafe fn grid_shade<T: ricemath_arch_geom::Float>(
     out_len: usize,
 ) -> Result<T, Error> {
     // SAFETY: the caller supplies readable overhang and grid structs; run rejected nulls.
-    let (overhang, grid) = unsafe { (overhang.read(), grid.read()) };
+    // SAFETY: as above, for the grid.
+    let (overhang, grid) = (unsafe { overhang.read() }, unsafe { grid.read() });
     let grid = shade_window::WindowGrid {
         window_width: grid.window_width,
         window_height: grid.window_height,
@@ -730,9 +731,9 @@ export!("Clear height over a winder, in length units.", rm_archgeom_winder_clear
 export!("Start of a floor opening that keeps a minimum clear height, in length units.", rm_archgeom_headroom_opening_start, rm_archgeom_headroom_opening_start_f32, (total_rise: val, total_run: val, opening_height: val, min_clear: val, out: out), put(out, stair_headroom::headroom_opening_start(total_rise, total_run, opening_height, min_clear)));
 export!("A stair layout with landings, in length units.", rm_archgeom_stair_landings, rm_archgeom_stair_landings_f32, (total_rise: val, max_riser: val, max_flight_rise: val, tread_depth: val, landing_depth: val, out: out_landing), put(out, stair_headroom::stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)));
 export!("Backing and side cut angles of a hip or valley rafter, in radians.", rm_archgeom_rafter_cuts, rm_archgeom_rafter_cuts_f32, (pitch_a: val, pitch_b: val, out: out_cuts), put(out, rafter_cuts(pitch_a, pitch_b)));
-export!("Rafter groups of a hip roof over a rectangle; groups holds out_len groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at out_len with the needed count in expected.", rm_archgeom_hip_roof_framing, rm_archgeom_hip_roof_framing_f32, (length: val, width: val, pitch: val, spacing: val, groups: groups, out_len: len, written: out_count), put(written, framing_list(length, width, pitch, spacing, groups, out_len)));
+export!("Rafter groups of a hip roof over a rectangle; `groups` holds `out_len` groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at `out_len` with the needed count in expected.", rm_archgeom_hip_roof_framing, rm_archgeom_hip_roof_framing_f32, (length: val, width: val, pitch: val, spacing: val, groups: groups, out_len: len, written: out_count), put(written, framing_list(length, width, pitch, spacing, groups, out_len)));
 export!("Fraction of a window shaded by an overhang and a fin on each side.", rm_archgeom_overhang_fins_shade, rm_archgeom_overhang_fins_shade_f32, (overhang: overhang, fin_projection: val, width: val, height: val, vertical_angle: val, horizontal_angle: val, out: out), put(out, shade_window::overhang_fins_shade(&shade::FiniteOverhang::from(overhang.read()), fin_projection, width, height, vertical_angle, horizontal_angle)));
-export!("Shaded areas of a window grid, in squared length units; cells holds out_len numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at out_len with the needed count in expected.", rm_archgeom_window_grid_shade, rm_archgeom_window_grid_shade_f32, (overhang: overhang, fin_projection: val, grid: grid, vertical_angle: val, horizontal_angle: val, cells: out, out_len: len, out: out), put(out, grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len)));
+export!("Shaded areas of a window grid, in squared length units; `cells` holds `out_len` numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at `out_len` with the needed count in expected.", rm_archgeom_window_grid_shade, rm_archgeom_window_grid_shade_f32, (overhang: overhang, fin_projection: val, grid: grid, vertical_angle: val, horizontal_angle: val, cells: out, out_len: len, out: out), put(out, grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len)));
 
 #[cfg(test)]
 mod tests {

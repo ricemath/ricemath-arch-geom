@@ -197,13 +197,13 @@ int32_t rm_archgeom_stair_landings_f32(float total_rise, float max_riser, float 
 /* Backing and side cut angles of a hip or valley rafter, in radians. */
 int32_t rm_archgeom_rafter_cuts(double pitch_a, double pitch_b, rm_archgeom_rafter_cuts_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_rafter_cuts_f32(float pitch_a, float pitch_b, rm_archgeom_rafter_cuts_result_f32 *out, rm_archgeom_error_detail *detail);
-/* Rafter groups of a hip roof over a rectangle; groups holds out_len groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at out_len with the needed count in expected. */
+/* Rafter groups of a hip roof over a rectangle; `groups` holds `out_len` groups (at most 1024 are listed), written gets the count; kind is 0 common, 1 hip, 2 jack. A short buffer gives invalid input at `out_len` with the needed count in expected. */
 int32_t rm_archgeom_hip_roof_framing(double length, double width, double pitch, double spacing, rm_archgeom_rafter_group *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_hip_roof_framing_f32(float length, float width, float pitch, float spacing, rm_archgeom_rafter_group_f32 *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
 /* Fraction of a window shaded by an overhang and a fin on each side. */
 int32_t rm_archgeom_overhang_fins_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_overhang_fins_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, float width, float height, float vertical_angle, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
-/* Shaded areas of a window grid, in squared length units; cells holds out_len numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at out_len with the needed count in expected. */
+/* Shaded areas of a window grid, in squared length units; `cells` holds `out_len` numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at `out_len` with the needed count in expected. */
 int32_t rm_archgeom_window_grid_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, const rm_archgeom_window_grid *grid, double vertical_angle, double horizontal_angle, double *cells, size_t out_len, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_window_grid_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, const rm_archgeom_window_grid_f32 *grid, float vertical_angle, float horizontal_angle, float *cells, size_t out_len, float *out, rm_archgeom_error_detail *detail);
 #ifdef __cplusplus
