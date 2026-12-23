@@ -394,7 +394,7 @@ pub struct RampLayoutU<F> {
 /// Shared tail of the `_u` and `_propagate` forms of one-output functions.
 /// With `strict` (the `_propagate` form) any non-finite partial derivative makes the output
 /// unavailable. Without it (the `_u` form) a non-finite partial of an exact input is not used,
-/// and one of an input with a positive std_dev gives the reason of that input.
+/// and one of an input with a positive `std_dev` gives the reason of that input.
 pub(crate) struct Plan<T, const N: usize> {
     pub(crate) nominal: T,
     pub(crate) values: [T; N],

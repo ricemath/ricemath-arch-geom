@@ -522,7 +522,7 @@ mod uncertain_forms {
         let [a1, a2, length] = values;
         let nominal = average_end_area_volume(a1, a2, length)?;
         let [a1, a2, length] = values.map(Float::to_f64);
-        let gradient = [length / 2.0, length / 2.0, (a1 + a2) / 2.0];
+        let gradient = [length / 2.0, length / 2.0, f64::midpoint(a1, a2)];
         Plan {
             nominal,
             values,

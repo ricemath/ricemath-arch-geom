@@ -146,7 +146,7 @@ mod uncertain_forms {
         let context = Context::new(values, std_dev, correlation, names, bounds)?;
         let [a, d, w, k] = values.map(Float::to_f64);
         let t = libm::tan(a / 2.0);
-        let dt = 0.5 * (1.0 + t * t);
+        let dt = f64::midpoint(1.0, t * t);
         // The walking line cannot pass the wide end: compare with the spread of walkline - width.
         let spread = 2.0 * context.sigma([0.0, 0.0, -1.0, 1.0]);
         let extra = (spread > 0.0 && k - w + spread >= 0.0).then_some("walkline_distance");

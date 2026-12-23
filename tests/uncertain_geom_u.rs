@@ -1,4 +1,4 @@
-//! Bits, exact inputs, near_limit and no-slope cases of the `_u` forms of part 2.
+//! Bits, exact inputs, `near_limit` and no-slope cases of the `_u` forms of part 2.
 
 use ricemath_arch_geom::shade::{fin_shade_u, overhang_projection_u};
 use ricemath_arch_geom::uncertain::{Measured, UncertainError};
