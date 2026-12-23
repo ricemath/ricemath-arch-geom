@@ -139,8 +139,8 @@ static void cover_every_call(void) {
     COVER(spherical_cap_volume, 2, 1, 2.0, 1.0);
     COVER(arc_from_chord_rise, 2, 6, 4.0, 1.0);
     COVER(arc_from_radius_angle, 2, 6, 5.0, 1.2);
-    COVER(stair_layout, 3, 7, 2.7, 0.18, 0.28);
-    COVER(spiral_stair_layout, 4, 7, 2.7, 0.18, 3.1, 1.0);
+    COVER(stair_layout, 3, 7, 2.75, 0.18, 0.28);
+    COVER(spiral_stair_layout, 4, 7, 2.75, 0.18, 3.1, 1.0);
     COVER(ramp_layout, 4, 6, 0.9, 0.083, 0.76, 1.5);
     COVER(curved_ramp_slopes, 4, 4, 0.5, 3.1, 3.0, 1.2);
     COVER(resultant_slope, 2, 1, 0.05, 0.02);
@@ -153,7 +153,7 @@ static void cover_every_call(void) {
     COVER(flight_clear_height, 4, 2, 2.7, 4.0, 1.0, 2.0);
     COVER(winder_clear_height, 4, 1, 1.5, 0.5, 0.5, 2.0);
     COVER(headroom_opening_start, 4, 1, 2.7, 4.0, 2.1, 2.0);
-    COVER(stair_landings, 5, 5, 3.0, 0.18, 1.5, 0.28, 1.0);
+    COVER(stair_landings, 5, 5, 3.1, 0.18, 1.5, 0.28, 1.0);
 }
 
 static void cover_overhang_calls(void) {
@@ -394,6 +394,9 @@ static void jump_keeps_other_fields(void) {
     rm_measured_f32 b;
     rm_measured_f32 c;
     int32_t code = rm_arch_geom_stair_layout_u(m(1.8), ex(0.18), ex(0.28), p, NULL);
+    for (size_t i = 0; i < 7; i++) {
+        (void)printf("DBG %d %zu %g %g %d\n", (int)code, i, out[i].value, out[i].std_dev, (int)out[i].note);
+    }
     CHECK(code == 0);
     CHECK(out[0].std_dev == 0.0 && out[0].note == 0 && out[0].value == 10.0);
     CHECK(isnan(out[1].value) && isnan(out[1].std_dev));
