@@ -11,7 +11,7 @@ func curvedRampCalc[T Float](m []Measured[T], corr [][]T) (CurvedRampSlopesUncer
 		return CurvedRampSlopesUncertainty[T]{}, err
 	}
 	names, b := []string{"rise", "turn", "centre_radius", "width"}, positive4()
-	f, err := context(names, m, corr, b)
+	f, err := newContext(names, m, corr, b)
 	if err != nil {
 		return CurvedRampSlopesUncertainty[T]{}, err
 	}
@@ -66,7 +66,7 @@ func resultantSlopeCalc[T Float](m []Measured[T], corr [][]T) (Uncertain[T], err
 		return Uncertain[T]{}, err
 	}
 	names, b := []string{"running", "cross"}, [][2]float64{{math.Inf(-1), math.Inf(1)}, {math.Inf(-1), math.Inf(1)}}
-	f, err := context(names, m, corr, b)
+	f, err := newContext(names, m, corr, b)
 	if err != nil {
 		return Uncertain[T]{}, err
 	}

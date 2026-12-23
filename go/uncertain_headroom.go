@@ -1,8 +1,8 @@
 package archgeom
 
-// context builds the correlation factor after the standard deviation checks, as the
+// newContext builds the correlation factor after the standard deviation checks, as the
 // shared Rust context does, so that a branch warning can use a spread.
-func context[T Float](names []string, m []Measured[T], corr [][]T, bounds [][2]float64) (*factorSet, error) {
+func newContext[T Float](names []string, m []Measured[T], corr [][]T, bounds [][2]float64) (*factorSet, error) {
 	in := make([]Input[T], len(m))
 	for i := range in {
 		in[i] = Input[T]{Name: names[i], Value: m[i], Lo: bounds[i][0], Hi: bounds[i][1]}
@@ -33,7 +33,7 @@ func flightClearCalc[T Float](m []Measured[T], corr [][]T, strict bool) (FlightC
 		return FlightClearanceUncertainty[T]{}, err
 	}
 	names, b := []string{"total_rise", "total_run", "opening_start", "opening_height"}, positive4()
-	f, err := context(names, m, corr, b)
+	f, err := newContext(names, m, corr, b)
 	if err != nil {
 		return FlightClearanceUncertainty[T]{}, err
 	}
@@ -72,7 +72,7 @@ func winderClearCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncerta
 		return Uncertain[T]{}, err
 	}
 	names, b := []string{"turn", "winder_rise", "opening_angle", "opening_height"}, positive4()
-	f, err := context(names, m, corr, b)
+	f, err := newContext(names, m, corr, b)
 	if err != nil {
 		return Uncertain[T]{}, err
 	}
@@ -102,7 +102,7 @@ func headroomStartCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Uncer
 		return Uncertain[T]{}, err
 	}
 	names, b := []string{"total_rise", "total_run", "opening_height", "min_clear"}, positive4()
-	f, err := context(names, m, corr, b)
+	f, err := newContext(names, m, corr, b)
 	if err != nil {
 		return Uncertain[T]{}, err
 	}
