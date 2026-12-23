@@ -81,5 +81,5 @@ if ( -f $workflow ) {
     like( $publish, qr/cpan-upload/xms, 'publish uploads with cpan-upload' );
     unlike( $before, qr/cpan-upload/xms, 'the test job never uploads' );
 }
-is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 64, 'both precisions of 32 functions exported' );
+is( scalar @Math::RiceMath::ArchGeom::EXPORT_OK, 82, 'both precisions of 41 functions exported' );
 done_testing();

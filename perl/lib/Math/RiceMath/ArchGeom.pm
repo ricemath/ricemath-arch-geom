@@ -95,14 +95,22 @@ our @EXPORT_OK;
 my @functions
     = map { [ $_->[0], 'rm_archgeom_' . $_->[0], [ split /[ ]/xms, $_->[1] ], $_->[2] ] } (
     [ 'winder_tread', 'angle inner_distance stair_width walkline_distance', 'WinderTread' ],
-    [ 'flight_clear_height', 'total_rise total_run opening_start opening_height', 'FlightClearance' ],
-    [ 'winder_clear_height', 'turn winder_rise opening_angle opening_height', '' ],
+    [   'flight_clear_height', 'total_rise total_run opening_start opening_height',
+        'FlightClearance'
+    ],
+    [ 'winder_clear_height',    'turn winder_rise opening_angle opening_height', '' ],
     [ 'headroom_opening_start', 'total_rise total_run opening_height min_clear', '' ],
-    [ 'stair_landings', 'total_rise max_riser max_flight_rise tread_depth landing_depth', 'LandingLayout' ],
+    [   'stair_landings', 'total_rise max_riser max_flight_rise tread_depth landing_depth',
+        'LandingLayout'
+    ],
     [ 'rafter_cuts', 'pitch_a pitch_b', 'RafterCuts' ],
-    [ 'overhang_fins_shade', 'overhang fin_projection width height vertical_angle horizontal_angle', '' ],
+    [   'overhang_fins_shade',
+        'overhang fin_projection width height vertical_angle horizontal_angle', ''
+    ],
     [ 'hip_roof_framing', 'length width pitch spacing', 'FramingBuffer' ],
-    [ 'window_grid_shade', 'overhang fin_projection grid vertical_angle horizontal_angle', 'GridBuffer' ],
+    [   'window_grid_shade', 'overhang fin_projection grid vertical_angle horizontal_angle',
+        'GridBuffer'
+    ],
     [ 'pitch_angle',                'rise run',                      '' ],
     [ 'pitch_from_angle',           'angle',                         '' ],
     [ 'slope_factor',               'pitch',                         '' ],
@@ -1809,6 +1817,402 @@ Example:
 
     use Math::RiceMath::ArchGeom qw(truncated_prism_volume_f32);
     my $value = truncated_prism_volume_f32( [ [ 0, 0 ], [ 4, 0 ], [ 0, 3 ] ], [ 1, 2, 3 ] );
+
+=head2 winder_tread
+
+    winder_tread(1.0, 1.0, 3.0, 1.5)
+
+The widths and area of a wedge-shaped stair tread.
+
+Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite.
+
+Returns: A hash reference. narrow_width, walkline_width and wide_width are L; area is L².
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(winder_tread);
+    my $result = winder_tread(1.0, 1.0, 3.0, 1.5);
+    printf "%.6f\n", $result->{narrow_width};
+
+    # Output: 1.092605
+
+=head2 winder_tread_f32
+
+    winder_tread_f32(1.0, 1.0, 3.0, 1.5)
+
+The widths and area of a wedge-shaped stair tread.
+
+Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L. All numbers must be finite.
+
+Returns: A hash reference. narrow_width, walkline_width and wide_width are L; area is L².
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(winder_tread_f32);
+    my $result = winder_tread_f32(1.0, 1.0, 3.0, 1.5);
+    printf "%.6f\n", $result->{narrow_width};
+
+    # Output: 1.092605
+
+=head2 flight_clear_height
+
+    flight_clear_height(3.0, 4.0, 2.0, 5.0)
+
+Clear height above a straight flight at an opening edge.
+
+Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite.
+
+Returns: A hash reference. vertical and normal are clear heights in L; a negative value means the edge is below the nosing line.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(flight_clear_height);
+    my $result = flight_clear_height(3.0, 4.0, 2.0, 5.0);
+    printf "%.6f\n", $result->{vertical};
+
+    # Output: 3.500000
+
+=head2 flight_clear_height_f32
+
+    flight_clear_height_f32(3.0, 4.0, 2.0, 5.0)
+
+Clear height above a straight flight at an opening edge.
+
+Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L. All numbers must be finite.
+
+Returns: A hash reference. vertical and normal are clear heights in L; a negative value means the edge is below the nosing line.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(flight_clear_height_f32);
+    my $result = flight_clear_height_f32(3.0, 4.0, 2.0, 5.0);
+    printf "%.6f\n", $result->{vertical};
+
+    # Output: 3.500000
+
+=head2 winder_clear_height
+
+    winder_clear_height(2.0, 3.0, 1.0, 5.0)
+
+Clear height above a winder flight at an opening angle.
+
+Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite.
+
+Returns: A number. Vertical clear height in L.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(winder_clear_height);
+    my $result = winder_clear_height(2.0, 3.0, 1.0, 5.0);
+    printf "%.6f\n", $result;
+
+    # Output: 3.500000
+
+=head2 winder_clear_height_f32
+
+    winder_clear_height_f32(2.0, 3.0, 1.0, 5.0)
+
+Clear height above a winder flight at an opening angle.
+
+Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L. All numbers must be finite.
+
+Returns: A number. Vertical clear height in L.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(winder_clear_height_f32);
+    my $result = winder_clear_height_f32(2.0, 3.0, 1.0, 5.0);
+    printf "%.6f\n", $result;
+
+    # Output: 3.500000
+
+=head2 headroom_opening_start
+
+    headroom_opening_start(3.0, 4.0, 5.0, 2.0)
+
+The latest opening edge that gives your requested clear height.
+
+Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite.
+
+Returns: A number. Distance from the first riser in L; it can exceed total_run.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(headroom_opening_start);
+    my $result = headroom_opening_start(3.0, 4.0, 5.0, 2.0);
+    printf "%.6f\n", $result;
+
+    # Output: 4.000000
+
+=head2 headroom_opening_start_f32
+
+    headroom_opening_start_f32(3.0, 4.0, 5.0, 2.0)
+
+The latest opening edge that gives your requested clear height.
+
+Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height. All numbers must be finite.
+
+Returns: A number. Distance from the first riser in L; it can exceed total_run.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(headroom_opening_start_f32);
+    my $result = headroom_opening_start_f32(3.0, 4.0, 5.0, 2.0);
+    printf "%.6f\n", $result;
+
+    # Output: 4.000000
+
+=head2 stair_landings
+
+    stair_landings(3.0, 0.2, 1.6, 0.3, 1.0)
+
+Splits equal risers into flights with landings.
+
+Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite.
+
+Returns: A hash reference. risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(stair_landings);
+    my $result = stair_landings(3.0, 0.2, 1.6, 0.3, 1.0);
+    printf "%.6f\n", $result->{total_run};
+
+    # Output: 4.900000
+
+=head2 stair_landings_f32
+
+    stair_landings_f32(3.0, 0.2, 1.6, 0.3, 1.0)
+
+Splits equal risers into flights with landings.
+
+Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite.
+
+Returns: A hash reference. risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(stair_landings_f32);
+    my $result = stair_landings_f32(3.0, 0.2, 1.6, 0.3, 1.0);
+    printf "%.6f\n", $result->{total_run};
+
+    # Output: 4.900000
+
+=head2 rafter_cuts
+
+    rafter_cuts(0.5, 0.75)
+
+Backing and side-cut angles at a right-angle roof corner.
+
+Inputs: pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite.
+
+Returns: A hash reference. backing_a, backing_b, side_cut_a and side_cut_b are radians.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(rafter_cuts);
+    my $result = rafter_cuts(0.5, 0.75);
+    printf "%.6f\n", $result->{backing_a};
+
+    # Output: 0.250687
+
+=head2 rafter_cuts_f32
+
+    rafter_cuts_f32(0.5, 0.75)
+
+Backing and side-cut angles at a right-angle roof corner.
+
+Inputs: pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite.
+
+Returns: A hash reference. backing_a, backing_b, side_cut_a and side_cut_b are radians.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(rafter_cuts_f32);
+    my $result = rafter_cuts_f32(0.5, 0.75);
+    printf "%.6f\n", $result->{backing_a};
+
+    # Output: 0.250687
+
+=head2 hip_roof_framing
+
+    hip_roof_framing(10.0, 6.0, 0.75, 2.0)
+
+Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+
+Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite.
+
+Returns: A array reference of group hashes. Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow. The buffer holds at most 1024 framing groups.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(hip_roof_framing);
+    my $result = hip_roof_framing(10.0, 6.0, 0.75, 2.0);
+    printf "%.6f\n", scalar @{$result};
+
+    # Output: 3.000000
+
+=head2 hip_roof_framing_f32
+
+    hip_roof_framing_f32(10.0, 6.0, 0.75, 2.0)
+
+Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+
+Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite.
+
+Returns: A array reference of group hashes. Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow. The buffer holds at most 1024 framing groups.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(hip_roof_framing_f32);
+    my $result = hip_roof_framing_f32(10.0, 6.0, 0.75, 2.0);
+    printf "%.6f\n", scalar @{$result};
+
+    # Output: 3.000000
+
+=head2 overhang_fins_shade
+
+    overhang_fins_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2)
+
+The fraction of a window shaded by an overhang and side fins.
+
+Inputs: overhang is a hash with projection, gap, left and right, in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. All numbers must be finite.
+
+Returns: A number. Shaded fraction in [0, 1], including overlap only once.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(overhang_fins_shade);
+    my $result = overhang_fins_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2);
+    printf "%.6f\n", $result;
+
+    # Output: 0.221243
+
+=head2 overhang_fins_shade_f32
+
+    overhang_fins_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2)
+
+The fraction of a window shaded by an overhang and side fins.
+
+Inputs: overhang is a hash with projection, gap, left and right, in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2. All numbers must be finite.
+
+Returns: A number. Shaded fraction in [0, 1], including overlap only once.
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(overhang_fins_shade_f32);
+    my $result = overhang_fins_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, 2, 3, 0.5, 0.2);
+    printf "%.6f\n", $result;
+
+    # Output: 0.221243
+
+=head2 window_grid_shade
+
+    window_grid_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2)
+
+The shaded area of each window in a rectangular grid.
+
+Inputs: overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is a hash with window_width, window_height, spacing_x, spacing_y, columns and rows: positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. All numbers must be finite.
+
+Returns: A hash reference. cells is a array reference of shaded areas in row-major order, in L². total is their sum in L².
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(window_grid_shade);
+    my $result = window_grid_shade({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2);
+    printf "%.6f\n", $result->{total};
+
+    # Output: 2.420062
+
+=head2 window_grid_shade_f32
+
+    window_grid_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2)
+
+The shaded area of each window in a rectangular grid.
+
+Inputs: overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is a hash with window_width, window_height, spacing_x, spacing_y, columns and rows: positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade. All numbers must be finite.
+
+Returns: A hash reference. cells is a array reference of shaded areas in row-major order, in L². total is their sum in L².
+
+Errors: InvalidInput names an input outside its range; NotFinite means overflow.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::ArchGeom qw(window_grid_shade_f32);
+    my $result = window_grid_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2);
+    printf "%.6f\n", $result->{total};
+
+    # Output: 2.420062
 
 =head1 ERRORS
 

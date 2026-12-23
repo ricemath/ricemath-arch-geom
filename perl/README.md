@@ -19,3 +19,6 @@ printf "Length: %.3f; volume: %.3f\n", rafter_length(4, 0.75), average_end_area_
 
 Read the [Perl guide](https://github.com/ricemath/ricemath-arch-geom/blob/HEAD/docs/perl.md).
 See LICENSE for full license texts and notices.
+
+Stair winders, headroom, landings, rafter cuts, framing lists and window grids
+are available in both precisions. See the examples and input ranges in the Perl guide.

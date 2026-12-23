@@ -60,7 +60,7 @@ sub array_arg {
 sub marshal {
     my ( $name, $value, $single, $keep ) = @_;
     return ring( $value, $single, $keep ) if $name eq 'vertices' || $name eq 'outer';
-    return record_arg( $value, 'WindowGrid', $single ) if $name eq 'grid';
+    return record_arg( $value, 'WindowGrid',     $single ) if $name eq 'grid';
     return record_arg( $value, 'StairLimits',    $single ) if $name eq 'limits';
     return record_arg( $value, 'FiniteOverhang', $single ) if $name eq 'overhang';
     return array_arg( $name, $value, $single, $keep )
@@ -92,8 +92,9 @@ sub arg_types {
     return ( 'opaque', 'size_t' ) if $name eq 'heights'  || $name eq 'vertices' || $name eq 'outer';
     return 'opaque'               if $name eq 'triangle' || $name eq 'elevations';
     return ( 'opaque[]', 'size_t[]', 'size_t' ) if $name eq 'holes';
-    return $scalar                              if $name ne 'limits' && $name ne 'overhang' && $name ne 'grid';
-    my $class = $name eq 'limits' ? 'StairLimits' : $name eq 'grid' ? 'WindowGrid' : 'FiniteOverhang';
+    return $scalar if $name ne 'limits' && $name ne 'overhang' && $name ne 'grid';
+    my $class
+        = $name eq 'limits' ? 'StairLimits' : $name eq 'grid' ? 'WindowGrid' : 'FiniteOverhang';
     return 'record(' . __PACKAGE__ . '::' . $class . ( $single ? '32' : '64' ) . ')*';
 }
 
@@ -127,39 +128,43 @@ sub check_status {
     my %data = map { $_ => $detail->$_() }
         qw(set expected found index expected_value found_value field reason);
     $data{$_} =~ s/\x00.*\z//xms for qw(field reason);
-    $data{kind_name} = library()->function(
-        'rm_archgeom_error_kind_name', ['sint32'], 'string' )->call($status);
+    $data{kind_name}
+        = library()->function( 'rm_archgeom_error_kind_name', ['sint32'], 'string' )->call($status);
     Math::RiceMath::ArchGeom::Error->throw( $status, \%data );
     return;
 }
 
 sub make_buffer {
     my ( $cname, $names, $result, $single ) = @_;
-    my $scalar = $single ? 'float' : 'double';
-    my $format = $single ? 'f' : 'd';
+    my $scalar       = $single ? 'float' : 'double';
+    my $format       = $single ? 'f'     : 'd';
     my $group_format = 'L L ' . $format;
-    my $framing = $result eq 'FramingBuffer';
+    my $framing      = $result eq 'FramingBuffer';
     my $detail_class = __PACKAGE__ . '::Detail';
-    my @types = map { arg_types( $_, $scalar, $single ) } @{$names};
-    my @outputs = $framing ? ('size_t*') : ("$scalar*");
+    my @types        = map { arg_types( $_, $scalar, $single ) } @{$names};
+    my @outputs      = $framing ? ('size_t*') : ("$scalar*");
     my $function;
     return sub {
-        $function //= library()->function( $cname,
-            [@types, 'opaque', 'size_t', @outputs, "record($detail_class)*"], 'sint32' );
+        $function
+            //= library()
+            ->function( $cname,
+            [ @types, 'opaque', 'size_t', @outputs, "record($detail_class)*" ], 'sint32' );
         my $length = $framing ? 1024 : $_[2]{columns} * $_[2]{rows};
         croak 'the grid is too large' if !$framing && $length >= 2**24;
-        my $item_size = length pack( $framing ? $group_format : $format, $framing ? (0,0,0) : (0) );
-        my $buffer = pack 'x' . ($item_size * ($length || 1));
+        my $item_size
+            = length pack( $framing ? $group_format : $format, $framing ? ( 0, 0, 0 ) : (0) );
+        my $buffer = pack 'x' . ( $item_size * ( $length || 1 ) );
         my ($pointer) = scalar_to_buffer($buffer);
         my @keep;
-        my @args = arguments( $names, [@_], $single, \@keep );
+        my @args   = arguments( $names, [@_], $single, \@keep );
         my $detail = $detail_class->new();
-        my $out = 0;
+        my $out    = 0;
         my $status = $function->call( @args, $pointer, $length, \$out, $detail );
         check_status( $status, $detail );
+
         if ($framing) {
             my @groups;
-            for my $index (0 .. $out - 1) {
+            for my $index ( 0 .. $out - 1 ) {
                 my @values = unpack $group_format, substr $buffer, $index * $item_size, $item_size;
                 push @groups, { kind => $values[0], count => $values[1], length => $values[2] };
             }
@@ -196,18 +201,21 @@ sub initialize_layouts {
         CurvedRampSlopes => 'inner centre outer centre_length',
         RampLayout       => 'runs run_rise run_length slope_length total_length angle',
         RampCheck        => 'slope_ok rise_ok all_ok',
-        WinderTread => 'narrow_width walkline_width wide_width area',
-        FlightClearance => 'vertical normal',
-        LandingLayout => 'risers flights landings risers_longest risers_shortest riser landing_height total_run',
+        WinderTread      => 'narrow_width walkline_width wide_width area',
+        FlightClearance  => 'vertical normal',
+        LandingLayout    =>
+            'risers flights landings risers_longest risers_shortest riser landing_height total_run',
         RafterCuts => 'backing_a backing_b side_cut_a side_cut_b',
         WindowGrid => 'window_width window_height spacing_x spacing_y columns rows'
     );
+    my %integers = map { $_ => 1 }
+        qw(runs risers treads flights landings risers_longest risers_shortest columns rows);
     for my $name ( sort keys %layouts ) {
         $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
         for my $single ( 0, 1 ) {
             my @layout = map {
                 (     $name eq 'RampCheck' || $name eq 'StairCheck' || $_ eq 'facing' ? 'sint32'
-                    : $_ =~ /\A(?:runs|risers|treads|flights|landings|risers_longest|risers_shortest|columns|rows)\z/xms                ? 'uint32'
+                    : exists $integers{$_}                                            ? 'uint32'
                     : $single                                                         ? 'float'
                     :                                                                   'double'
                 ) => $_
