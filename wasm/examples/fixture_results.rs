@@ -48,9 +48,8 @@ fn tool_arguments(name: &str, text: &str) -> Result<Vec<f64>> {
         Ok(packed)
     };
     Ok(match name {
-        "polygon_clip_half_plane" => [other, ring].concat(),
+        "polygon_clip_half_plane" | "polygon_offset" => [other, ring].concat(),
         "polygon_clip_convex" => [counted(&ring)?, counted(&other)?].concat(),
-        "polygon_offset" => [other, ring].concat(),
         _ => ring,
     })
 }

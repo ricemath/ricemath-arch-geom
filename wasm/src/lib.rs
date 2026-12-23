@@ -138,7 +138,7 @@ fn grown<T: Float>(
             Err(ricemath_arch_geom::PolygonToolsError::BufferTooSmall { needed, .. })
                 if needed > cap =>
             {
-                cap = needed
+                cap = needed;
             }
             other => return other,
         }
