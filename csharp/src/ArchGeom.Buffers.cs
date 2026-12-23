@@ -286,7 +286,7 @@ public static unsafe partial class ArchGeom
             fixed (float** holes_p = pointers)
             fixed (nuint* lens_p = lengths)
             {
-                code = Native.PolygonWithHolesProps_f32(outer_p, Helpers.Pairs(outer, "outer"), holes_p, lens_p, (nuint)n, &result, &detail);
+                code = Native.PolygonWithHolesPropsF32(outer_p, Helpers.Pairs(outer, "outer"), holes_p, lens_p, (nuint)n, &result, &detail);
             }
         }
         finally
@@ -318,7 +318,7 @@ public static unsafe partial class ArchGeom
             fixed (float* vertices_p = Helpers.NonEmpty(vertices))
             fixed (float* output_p = output)
             {
-                code = Native.PolygonOffset_f32(vertices_p, n, distance, miterLimit, output_p, capacity, &count, &detail);
+                code = Native.PolygonOffsetF32(vertices_p, n, distance, miterLimit, output_p, capacity, &count, &detail);
             }
 
             if (Helpers.Grow(code, in detail, count, ref capacity))
@@ -347,7 +347,7 @@ public static unsafe partial class ArchGeom
             fixed (nuint* output_p = output)
             fixed (nuint* scratch_p = scratch)
             {
-                code = Native.PolygonTriangulate_f32(vertices_p, n, output_p, capacity, scratch_p, n, &count, &detail);
+                code = Native.PolygonTriangulateF32(vertices_p, n, output_p, capacity, scratch_p, n, &count, &detail);
             }
 
             if (Helpers.Grow(code, in detail, count, ref capacity))
@@ -387,7 +387,7 @@ public static unsafe partial class ArchGeom
             fixed (float* end_p = lineEnd)
             fixed (float* output_p = output)
             {
-                code = Native.PolygonClipHalfPlane_f32(vertices_p, n, start_p, end_p, output_p, capacity, &count, &detail);
+                code = Native.PolygonClipHalfPlaneF32(vertices_p, n, start_p, end_p, output_p, capacity, &count, &detail);
             }
 
             if (Helpers.Grow(code, in detail, count, ref capacity))
@@ -420,7 +420,7 @@ public static unsafe partial class ArchGeom
             fixed (float* a_p = scratchA)
             fixed (float* b_p = scratchB)
             {
-                code = Native.PolygonClipConvex_f32(vertices_p, n, clip_p, m, output_p, capacity, a_p, capacity, b_p, capacity, &count, &detail);
+                code = Native.PolygonClipConvexF32(vertices_p, n, clip_p, m, output_p, capacity, a_p, capacity, b_p, capacity, &count, &detail);
             }
 
             if (Helpers.Grow(code, in detail, count, ref capacity))
@@ -442,7 +442,7 @@ public static unsafe partial class ArchGeom
         int code;
         fixed (float* heights_p = Helpers.NonEmpty(heights))
         {
-            code = Native.GridVolume_f32(heights_p, (nuint)heights.Length, (nuint)columns, dx, dy, datum, &result, &detail);
+            code = Native.GridVolumeF32(heights_p, (nuint)heights.Length, (nuint)columns, dx, dy, datum, &result, &detail);
         }
 
         ArchGeomException.ThrowIfFailed(code, in detail);
@@ -463,7 +463,7 @@ public static unsafe partial class ArchGeom
         fixed (float* vertices_p = vertices)
         fixed (float* heights_p = heights)
         {
-            code = Native.TruncatedPrismVolume_f32(vertices_p, heights_p, &result, &detail);
+            code = Native.TruncatedPrismVolumeF32(vertices_p, heights_p, &result, &detail);
         }
 
         ArchGeomException.ThrowIfFailed(code, in detail);
@@ -479,7 +479,7 @@ public static unsafe partial class ArchGeom
         int code;
         fixed (RafterGroupF32* groups_p = groups)
         {
-            code = Native.HipRoofFraming_f32(length, width, pitch, spacing, groups_p, (nuint)groups.Length, &written, &detail);
+            code = Native.HipRoofFramingF32(length, width, pitch, spacing, groups_p, (nuint)groups.Length, &written, &detail);
         }
 
         ArchGeomException.ThrowIfFailed(code, in detail);
@@ -501,7 +501,7 @@ public static unsafe partial class ArchGeom
         int code;
         fixed (float* cells_p = cells)
         {
-            code = Native.WindowGridShade_f32(&overhang, finProjection, &grid, verticalAngle, horizontalAngle, cells_p, (nuint)count, &total, &detail);
+            code = Native.WindowGridShadeF32(&overhang, finProjection, &grid, verticalAngle, horizontalAngle, cells_p, (nuint)count, &total, &detail);
         }
 
         ArchGeomException.ThrowIfFailed(code, in detail);

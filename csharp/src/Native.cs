@@ -97,11 +97,14 @@ internal static class Loader
 {
     internal const string Variable = "RICEMATH_ARCH_GEOM_LIB";
 
+    // A library that installs its own native resolver at load needs a module initializer.
+#pragma warning disable CA2255
     [ModuleInitializer]
     internal static void Install()
     {
         NativeLibrary.SetDllImportResolver(typeof(Loader).Assembly, Resolve);
     }
+#pragma warning restore CA2255
 
     internal static string FileName()
     {
