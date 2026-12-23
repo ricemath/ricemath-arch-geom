@@ -16,7 +16,7 @@ pub const RM_ARCH_GEOM_BAD_CORRELATION: i32 = 7;
 pub const RM_ARCH_GEOM_UNAVAILABLE: i32 = 8;
 /// Note kind: an input range boundary or a seam is within two standard deviations.
 pub const RM_ARCH_GEOM_NOTE_NEAR_LIMIT: i32 = 1;
-/// Note kind: the uncertainty is unavailable and value and std_dev are NaN.
+/// Note kind: the uncertainty is unavailable and value and `std_dev` are NaN.
 pub const RM_ARCH_GEOM_NOTE_UNAVAILABLE: i32 = 2;
 
 /// A nominal input and its standard deviation.
