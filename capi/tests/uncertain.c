@@ -186,7 +186,7 @@ static void linked_covariance(void) {
     rm_measured in[2] = {{1.0, 0.01}, {2.0, 0.02}};
     rm_measured_out c;
     double grad[2];
-    double rho[4] = {1, 0.5, 0.5, 1};
+    const double rho[4] = {1, 0.5, 0.5, 1};
     double var;
     CHECK(rm_arch_geom_pitch_angle_propagate(in, rho, &c, grad, NULL) == 0);
     var = (grad[0] * grad[0] * 1e-4) + (grad[1] * grad[1] * 4e-4) +
@@ -220,7 +220,7 @@ static void bad_nominal_and_correlation(void) {
     rm_measured in[2] = {{1.0, 0.01}, {-2.0, 0.02}};
     rm_measured_out out = {7.0, 8.0, 9};
     rm_measured_out keep = {7.0, 8.0, 9};
-    double bad[4] = {1, 0.5, 0.4, 1};
+    const double bad[4] = {1, 0.5, 0.4, 1};
     int32_t code = rm_arch_geom_pitch_angle_propagate(in, NULL, &out, NULL, NULL);
     CHECK((code & 255) == RM_ARCHGEOM_INVALID_INPUT && same_out(&out, &keep));
     in[1].value = 2.0;
