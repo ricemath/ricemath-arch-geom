@@ -80,9 +80,12 @@ fn arguments(name: &str, text: &str) -> Result<Vec<f64>> {
             *horizontal,
         ]);
     }
-    if name == "overhang_fins_shade" && values.len() == 13 {
+    if name == "overhang_fins_shade" {
         // The fixture row has the window grid layout: keep the nine arguments of the call.
-        values = [&values[..7], &values[11..]].concat();
+        let [a, b, c, d, e, f, g, _, _, _, _, h, i] = values.as_slice() else {
+            return Err("invalid fins fixture arguments".into());
+        };
+        return Ok(vec![*a, *b, *c, *d, *e, *f, *g, *h, *i]);
     }
     Ok(values)
 }
