@@ -6,6 +6,7 @@ use crate::{Error, Float};
 use core::fmt;
 
 /// A nominal number and its nonnegative standard deviation, in the same units.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
     value: T,
@@ -27,6 +28,7 @@ impl<T: Float> Measured<T> {
     /// Build one [`Measured`] for each input of a `_u` function.
     /// # See also
     /// [`Self::exact`] constructs an exact input. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if !std_dev.is_finite() || std_dev < T::ZERO {
             return Err(UncertainError::BadStdDev { input: "" });
@@ -45,6 +47,7 @@ impl<T: Float> Measured<T> {
     /// Use it for an input with no uncertainty; see [`Measured`].
     /// # See also
     /// [`Self::new`]. Citation: none cited; units are those of the input.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -64,6 +67,7 @@ impl<T: Float> Measured<T> {
     /// Read back what [`Measured::new`] stored.
     /// # See also
     /// [`Self::std_dev`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     #[must_use]
     pub fn value(self) -> T {
         self.value
@@ -80,6 +84,7 @@ impl<T: Float> Measured<T> {
     /// Read back what [`Measured::new`] stored.
     /// # See also
     /// [`Self::value`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     #[must_use]
     pub fn std_dev(self) -> T {
         self.std_dev
@@ -87,6 +92,7 @@ impl<T: Float> Measured<T> {
 }
 
 /// A condition that does not prevent returning an uncertain number.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WarningKind {
@@ -94,11 +100,14 @@ pub enum WarningKind {
     NearLimit,
 }
 /// Identifies the input responsible for a warning.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Warning {
     /// The warning classification.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub kind: WarningKind,
     /// The plain argument name, or the quantity that decides a branch.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub input: &'static str,
 }
 impl fmt::Display for Warning {
@@ -107,14 +116,18 @@ impl fmt::Display for Warning {
     }
 }
 /// A nominal output and its standard deviation, in the units of that output.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[must_use]
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Uncertain<T> {
     /// The unmodified plain result.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub value: T,
     /// Propagated standard deviation.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub std_dev: T,
     /// A limit or corner warning, if present.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub warning: Option<Warning>,
 }
 impl<T: fmt::Display> fmt::Display for Uncertain<T> {
@@ -127,9 +140,11 @@ impl<T: fmt::Display> fmt::Display for Uncertain<T> {
     }
 }
 /// The reason an individual output has no meaningful first-order uncertainty.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unavailable {
     /// Names the input or seam that prevents propagation.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub reason: &'static str,
 }
 impl fmt::Display for Unavailable {
@@ -138,16 +153,21 @@ impl fmt::Display for Unavailable {
     }
 }
 /// One independently available output of a multi-output call.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 /// An uncertain output and all partial derivatives, including exact inputs.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Propagated<T, const N: usize> {
     /// Value, standard deviation, and warning.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub output: Uncertain<T>,
     /// Partials in the plain argument order; units are output units / input units.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub gradient: [T; N],
 }
 /// Errors specific to propagation; the plain error type remains unchanged.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[non_exhaustive]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UncertainError {
@@ -333,29 +353,40 @@ pub(crate) fn field<T: Float, const N: usize>(
 }
 
 /// The shadow angles of [`shadow_angles`] with an uncertain field for each angle.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShadowAnglesU<F> {
     /// Azimuth difference in radians, reduced to `(-pi, pi]`.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub horizontal: F,
     /// Profile angle in radians.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub vertical: F,
     /// True when the sun is above the horizon and in front of the wall (a flag, never uncertain).
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub facing: bool,
 }
 
 /// The layout of [`ramp_layout`] with one uncertain field for each real output.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RampLayoutU<F> {
     /// The number of equal runs (an integer, never uncertain).
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub runs: u32,
     /// Rise of one run.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub run_rise: F,
     /// Horizontal length of one run.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub run_length: F,
     /// Length of one run along the slope.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub slope_length: F,
     /// Horizontal length of the runs and landings.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub total_length: F,
     /// Angle of the maximum slope in radians.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub angle: F,
 }

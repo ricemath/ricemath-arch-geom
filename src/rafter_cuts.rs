@@ -137,6 +137,7 @@ use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, fie
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn rafter_cuts_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -201,6 +202,7 @@ pub fn rafter_cuts_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn rafter_cuts_u<T: Float>(
     pitch_a: Measured<T>,
     pitch_b: Measured<T>,

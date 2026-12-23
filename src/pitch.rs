@@ -203,6 +203,7 @@ use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError}
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn pitch_angle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -242,6 +243,7 @@ pub fn pitch_angle_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn pitch_angle_u<T: Float>(
     rise: Measured<T>,
     run: Measured<T>,
@@ -270,6 +272,7 @@ pub fn pitch_angle_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn pitch_from_angle_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -304,6 +307,7 @@ pub fn pitch_from_angle_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn pitch_from_angle_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(pitch_from_angle_propagate([angle.value()], [angle.std_dev()], None)?.output)
 }
@@ -324,6 +328,7 @@ pub fn pitch_from_angle_u<T: Float>(angle: Measured<T>) -> Result<Uncertain<T>, 
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn slope_factor_propagate<T: Float>(
     values: [T; 1],
     std_dev: [T; 1],
@@ -358,6 +363,7 @@ pub fn slope_factor_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     Ok(slope_factor_propagate([pitch.value()], [pitch.std_dev()], None)?.output)
 }
@@ -378,6 +384,7 @@ pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, Unce
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn rafter_length_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -418,6 +425,7 @@ pub fn rafter_length_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn rafter_length_u<T: Float>(
     run: Measured<T>,
     pitch: Measured<T>,

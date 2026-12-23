@@ -196,6 +196,7 @@ use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, fie
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn arc_from_radius_angle_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -258,6 +259,7 @@ pub fn arc_from_radius_angle_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn arc_from_radius_angle_u<T: Float>(
     radius: Measured<T>,
     angle: Measured<T>,
@@ -293,6 +295,7 @@ pub fn arc_from_radius_angle_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn arc_from_chord_rise_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -355,6 +358,7 @@ pub fn arc_from_chord_rise_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn arc_from_chord_rise_u<T: Float>(
     chord: Measured<T>,
     rise: Measured<T>,

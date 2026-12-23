@@ -351,6 +351,7 @@ use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, Uncertai
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn curved_ramp_slopes_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -420,6 +421,7 @@ pub fn curved_ramp_slopes_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`curved_ramp_slopes`], [`curved_ramp_slopes_u`], [`curved_ramp_slopes_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn curved_ramp_slopes_u<T: Float>(
     rise: Measured<T>,
     turn: Measured<T>,
@@ -464,6 +466,7 @@ pub fn curved_ramp_slopes_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`resultant_slope`], [`resultant_slope_u`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn resultant_slope_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -503,6 +506,7 @@ pub fn resultant_slope_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`resultant_slope`], [`resultant_slope_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn resultant_slope_u<T: Float>(
     running: Measured<T>,
     cross: Measured<T>,
@@ -539,6 +543,7 @@ pub fn resultant_slope_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`ramp_layout`], [`ramp_layout_u`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn ramp_layout_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -597,6 +602,7 @@ pub fn ramp_layout_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`ramp_layout`], [`ramp_layout_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn ramp_layout_u<T: Float>(
     total_rise: Measured<T>,
     max_slope: Measured<T>,

@@ -311,6 +311,7 @@ use crate::uncertain::{Context, Field, Measured, Propagated, Uncertain, Uncertai
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn roof_surface_area_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -348,6 +349,7 @@ pub fn roof_surface_area_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn roof_surface_area_u<T: Float>(
     plan_area: Measured<T>,
     pitch: Measured<T>,
@@ -376,6 +378,7 @@ pub fn roof_surface_area_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn gable_end_area_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -413,6 +416,7 @@ pub fn gable_end_area_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn gable_end_area_u<T: Float>(
     span: Measured<T>,
     pitch: Measured<T>,
@@ -441,6 +445,7 @@ pub fn gable_end_area_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn hip_valley_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -502,6 +507,7 @@ pub fn hip_valley_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn hip_valley_u<T: Float>(
     rise: Measured<T>,
     pitch_a: Measured<T>,
@@ -537,6 +543,7 @@ pub fn hip_valley_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn hip_valley_at_corner_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -604,6 +611,7 @@ pub fn hip_valley_at_corner_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn hip_valley_at_corner_u<T: Float>(
     rise: Measured<T>,
     pitch_a: Measured<T>,

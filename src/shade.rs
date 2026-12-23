@@ -411,6 +411,7 @@ use crate::uncertain::{
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`shadow_angles`], [`shadow_angles_u`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn shadow_angles_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -478,6 +479,7 @@ pub fn shadow_angles_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`shadow_angles`], [`shadow_angles_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn shadow_angles_u<T: Float>(
     altitude: Measured<T>,
     azimuth: Measured<T>,
@@ -533,6 +535,7 @@ pub fn shadow_angles_u<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`], [`overhang_shade_u`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn overhang_shade_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -584,6 +587,7 @@ pub fn overhang_shade_propagate<T: Float>(
 /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
 /// # See also
 /// [`overhang_shade`], [`overhang_shade_propagate`]. Citation: none cited.
+/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 pub fn overhang_shade_u<T: Float>(
     projection: Measured<T>,
     gap: Measured<T>,
