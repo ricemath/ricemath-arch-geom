@@ -390,3 +390,56 @@ pub struct RampLayoutU<F> {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     pub angle: F,
 }
+
+/// Shared tail of the `_u` and `_propagate` forms of one-output functions.
+/// With `strict` (the `_propagate` form) any non-finite partial derivative makes the output
+/// unavailable. Without it (the `_u` form) a non-finite partial of an exact input is not used,
+/// and one of an input with a positive std_dev gives the reason of that input.
+pub(crate) struct Plan<T, const N: usize> {
+    pub(crate) nominal: T,
+    pub(crate) values: [T; N],
+    pub(crate) std_dev: [T; N],
+    pub(crate) correlation: Option<[[T; N]; N]>,
+    pub(crate) names: [&'static str; N],
+    pub(crate) bounds: [(f64, f64); N],
+    pub(crate) gradient: [f64; N],
+    pub(crate) extra_warning: Option<&'static str>,
+    pub(crate) reasons: [&'static str; N],
+    pub(crate) strict: bool,
+}
+impl<T: Float, const N: usize> Plan<T, N> {
+    pub(crate) fn run(self) -> Result<Propagated<T, N>, UncertainError> {
+        let mut context = Context::new(
+            self.values,
+            self.std_dev,
+            self.correlation,
+            self.names,
+            self.bounds,
+        )?;
+        if let Some(name) = self.extra_warning {
+            context.warning = context.warning.or(Some(warning(name)));
+        }
+        let mut used = self.gradient;
+        if !self.strict {
+            for ((g, u), reason) in used.iter_mut().zip(self.std_dev).zip(self.reasons) {
+                if !g.is_finite() {
+                    if u == T::ZERO {
+                        *g = 0.0;
+                    } else {
+                        return Err(UncertainError::Unavailable(Unavailable { reason }));
+                    }
+                }
+            }
+            let mut result = context.finish(self.nominal, used)?;
+            result.gradient = self.gradient.map(|g| {
+                if g.is_finite() {
+                    T::from_f64(g)
+                } else {
+                    T::ZERO
+                }
+            });
+            return Ok(result);
+        }
+        context.finish(self.nominal, used)
+    }
+}
