@@ -178,21 +178,24 @@ def check_explanations(path: str, text: str) -> list[str]:
 def check_glossary(path: str, text: str) -> list[str]:
     """Require glossary hover definitions and define terms at their first prose use."""
     errors = []
-    glossary = re.search(r"^## Words to know\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    glossary = re.search(r"^## Words to know\n(.*?)(?=^## |\Z)", text, re.DOTALL | re.MULTILINE)
     if not glossary:
         return [f"{path}: missing Words to know"]
     abbr = r'<abbr title="([^"<>]+)">([^<>]+)</abbr>'
     if text.count("<abbr") != len(re.findall(abbr, text)):
         errors.append(f"{path}: malformed hover definition")
     terms = {label for _, label in re.findall(abbr, glossary[1])}
-    for label in re.findall(r"\[([^]]+)\]\(https://en\.wikipedia\.org/wiki/\S+\)", glossary[1]):
-        if not re.fullmatch(abbr, label):
-            errors.append(f"{path}: glossary link needs a hover definition: {label}")
-    prose = re.sub(r"```.*?```|`[^`]*`|^#+[^\n]*", "", text, flags=re.S | re.M)
+    errors.extend(f"{path}: glossary link needs a hover definition: {label}"
+                  for label in re.findall(
+                      r"\[([^]]+)\]\(https://en\.wikipedia\.org/wiki/\S+\)", glossary[1])
+                  if not re.fullmatch(abbr, label))
+    introduction = text[:glossary.start()]
+    introduction = re.sub(r"^\*\*Languages:\*\*[^\n]*", "", introduction, flags=re.MULTILINE)
+    prose = re.sub(r"```.*?```|`[^`]*`|^#+[^\n]*", "", introduction, flags=re.DOTALL | re.MULTILINE)
     prose = re.sub(abbr, lambda m: "\0" + m[2] + "\0", prose)
     prose = re.sub(r"\[([^]]+)\]\(\S+\)", r"\1", prose)
     for term in sorted(terms):
-        first = re.search(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", prose, re.I)
+        first = re.search(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", prose, re.IGNORECASE)
         if first and (first.start() == 0 or prose[first.start() - 1] != "\0"
                       or prose[first.end():first.end() + 1] != "\0"):
             errors.append(f"{path}: first use needs a hover definition: {unescape(term)}")
@@ -267,10 +270,10 @@ def self_test() -> None:
                 '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
     assert not check_glossary("functions.md", glossary)
     assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
-    assert not check_glossary("functions.md", '`vertex`\n\n' + glossary)
+    assert not check_glossary("functions.md", "`vertex`\n\n" + glossary)
     assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
     assert check_glossary("functions.md", glossary.replace(
-        '<abbr title="A corner point.">vertex</abbr>', 'vertex'))
+        '<abbr title="A corner point.">vertex</abbr>', "vertex"))
     assert check_glossary("functions.md", "")
     print("check_pages self-test: OK")
 
