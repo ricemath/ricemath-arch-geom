@@ -375,6 +375,8 @@ ada_before=$(git status --porcelain --ignored=no -- ada)
 step "Ada: build with warnings as errors (ada/)"
 if command -v gprbuild >/dev/null 2>&1; then
   (cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
+  gprbuild -q -j2 -P ada/ricemath_arch_geom_tests.gpr -p run_expansion_tests.adb
+  "$ADA_OBJ/tests/run_expansion_tests"
 else
   echo "SKIPPED: gprbuild"
 fi
@@ -654,11 +656,26 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/archgeom/*.java \
   java/src/test/java/com/ricemath/archgeom/*.java
 step "Java: header coverage, fixture replay, errors and four threads"
-for test in CoverageTest ReplayTest ErrorTest ThreadTest; do
+for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest; do
   java --enable-native-access=ALL-UNNAMED \
     -Dricemath.arch-geom.lib="$PWD/target/release/libricemath_arch_geom_capi.so" \
     -cp target/java/classes "com.ricemath.archgeom.$test"
 done
+step "Java: jar for this platform, replay from the jar with no library property and no library path"
+java_arch=$(uname -m)
+case "$java_arch" in aarch64|arm64) java_arch=aarch64 ;; *) java_arch=x86_64 ;; esac
+java_platform="linux-$java_arch"
+mkdir -p "target/java/jar/native/$java_platform" target/java/jar-tests
+cp target/release/libricemath_arch_geom_capi.so "target/java/jar/native/$java_platform/"
+jar --create --file target/java/ricemath-arch-geom.jar -C target/java/classes . -C target/java/jar native
+javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-arch-geom.jar -d target/java/jar-tests \
+  java/src/test/java/com/ricemath/archgeom/*.java
+for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest; do
+  env -u RICEMATH_ARCH_GEOM_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
+    -cp "target/java/ricemath-arch-geom.jar:target/java/jar-tests" "com.ricemath.archgeom.$test"
+done
+step "Java: pom.xml and maven.yml"
+python3 -I java/check_release.py
 step "Java: documentation with no warnings"
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
   java/src/main/java/com/ricemath/archgeom/*.java

@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -65,12 +66,11 @@ final class Native {
                 throw failure(file, "the file " + named + " did not load", e);
             }
         }
-        try (InputStream in = Native.class.getResourceAsStream("/native/" + file)) {
-            if (in != null) {
-                Path copy = Files.createTempFile("ricemath-arch-geom-", "-" + file);
-                copy.toFile().deleteOnExit();
-                Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
-                return SymbolLookup.libraryLookup(copy, Arena.global());
+        String platform = platform(System.getProperty("os.name", ""), System.getProperty("os.arch", ""));
+        try {
+            SymbolLookup packed = fromJar(platform, file);
+            if (packed != null) {
+                return packed;
             }
         } catch (IOException | IllegalArgumentException e) {
             throw failure(file, "the library in the jar did not load", e);
@@ -78,8 +78,48 @@ final class Native {
         try {
             return SymbolLookup.libraryLookup(file, Arena.global());
         } catch (IllegalArgumentException e) {
-            throw failure(file, "no library on the system library path", e);
+            throw missingPlatform(platform, file, e);
         }
+    }
+
+    /** Names the platform as os-arch, for example linux-x86_64. Other systems give their raw names. */
+    static String platform(String osName, String osArch) {
+        String name = osName.toLowerCase(Locale.ROOT);
+        String os = name.startsWith("linux") ? "linux"
+                : name.startsWith("mac") || name.startsWith("darwin") ? "macos"
+                : name.startsWith("windows") ? "windows" : name.trim();
+        String arch = osArch.toLowerCase(Locale.ROOT);
+        String cpu = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch.trim();
+        return os + "-" + cpu;
+    }
+
+    /** Copies native/platform/file from the jar to a private temporary folder and loads it. */
+    static SymbolLookup fromJar(String platform, String file) throws IOException {
+        try (InputStream in = Native.class.getResourceAsStream("/native/" + platform + "/" + file)) {
+            if (in == null) {
+                return null;
+            }
+            Path folder = Files.createTempDirectory("ricemath-arch-geom-");
+            Path copy = folder.resolve(file);
+            Files.copy(in, copy, StandardCopyOption.REPLACE_EXISTING);
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                try {
+                    Files.deleteIfExists(copy);
+                    Files.deleteIfExists(folder);
+                } catch (IOException e) {
+                    copy.toFile().deleteOnExit();
+                    folder.toFile().deleteOnExit();
+                }
+            }));
+            return SymbolLookup.libraryLookup(copy, Arena.global());
+        }
+    }
+
+    /** The error for a platform that the jar does not hold. It names the platform and the property. */
+    static UnsatisfiedLinkError missingPlatform(String platform, String file, Throwable cause) {
+        return failure(file, "this jar holds no library for the platform " + platform
+                + " and none is on the system library path", cause);
     }
 
     private static UnsatisfiedLinkError failure(String file, String why, Throwable cause) {
