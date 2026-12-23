@@ -131,7 +131,12 @@ mod uncertain_forms {
     ) -> Result<Fields<T>, UncertainError> {
         let [angle, inner_distance, stair_width, walkline_distance] = values;
         let nominal = winder_tread(angle, inner_distance, stair_width, walkline_distance)?;
-        let names = ["angle", "inner_distance", "stair_width", "walkline_distance"];
+        let names = [
+            "angle",
+            "inner_distance",
+            "stair_width",
+            "walkline_distance",
+        ];
         let bounds = [
             (0.0, core::f64::consts::PI),
             (0.0, f64::INFINITY),

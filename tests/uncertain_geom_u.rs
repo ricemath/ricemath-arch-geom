@@ -103,3 +103,19 @@ fn bad_std_dev_is_an_error() {
     assert!(Measured::new(1.0, -1.0).is_err());
     assert!(Measured::new(1.0, f64::NAN).is_err());
 }
+
+#[test]
+fn winder_tread_bits_and_exact_zero() {
+    use ricemath_arch_geom::stair_winder::{winder_tread, winder_tread_u};
+    let want = winder_tread::<f64>(1.0, 0.1, 0.9, 0.5).unwrap();
+    let u = winder_tread_u(m(1.0), m(0.1), m(0.9), m(0.5)).unwrap();
+    assert_eq!(u.area.unwrap().value.to_bits(), want.area.to_bits());
+    assert_eq!(
+        u.wide_width.unwrap().value.to_bits(),
+        want.wide_width.to_bits()
+    );
+    let z = winder_tread_u(e(1.0), e(0.1), e(0.9), e(0.5)).unwrap();
+    assert_eq!(z.narrow_width.unwrap().std_dev, 0.0);
+    let n = winder_tread_u(m(1.0), m(0.1), m(0.9), Measured::new(0.89, 0.01).unwrap()).unwrap();
+    assert_eq!(n.area.unwrap().warning.unwrap().input, "walkline_distance");
+}
