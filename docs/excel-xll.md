@@ -317,6 +317,27 @@ The prefix stays in `target/xll/wine`. The DLL overrides disable `mscoree` and
 the XLL interface without installing Excel; the owner still checks loading
 and worksheet behavior in Excel on Windows.
 
+## Polygon tools
+
+| Function | Inputs | Result |
+|---|---|---|
+| `ARCHGEOM.POLYGON_TRIANGULATE` | Ring as flat x,y pairs | Triangle count then zero-based index triples |
+| `ARCHGEOM.POLYGON_CLIP_HALF_PLANE` | Ring; four line coordinates x0,y0,x1,y1 | Vertex count then clipped x,y pairs |
+| `ARCHGEOM.POLYGON_CLIP_CONVEX` | Ring; strictly convex clip ring | Vertex count then clipped x,y pairs |
+| `ARCHGEOM.POLYGON_OFFSET` | Ring; signed distance; positive miter limit | Vertex count then offset x,y pairs |
+
+Call `=ARCHGEOM.POLYGON_OFFSET(A1:H1,1,2)` for the square
+`0,0,4,0,4,4,0,4`. It spills `4,-1,-1,5,-1,5,5,-1,5`.
+Coordinates and distance use one length unit. Counts, indices and the miter limit
+have no unit. Positive distance grows the ring; negative distance shrinks it.
+The directed line keeps its left side, including its boundary. An empty clip returns 0.
+All calculations use double precision. Rings must be simple, finite, nonzero-area rings
+with no repeated closing point or consecutive collinear corners. Either orientation works.
+Invalid, disconnected, vanished or self-intersecting geometry returns `#NUM!`.
+A range that cannot be read returns `#NUM!`. Results above 4095 coordinate pairs
+or 2730 triangles return `#NUM!`; convex scratch capacity is also 4095 pairs.
+Reference rows are read in place by `excel-xll/tests/replay.c`, including the square example.
+
 ## Example
 
 Enter the three successful formulas below with a leading `=` in Excel. They
