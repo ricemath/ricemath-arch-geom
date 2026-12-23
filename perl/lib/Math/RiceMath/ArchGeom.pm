@@ -94,6 +94,15 @@ sub library_path {
 our @EXPORT_OK;
 my @functions
     = map { [ $_->[0], 'rm_archgeom_' . $_->[0], [ split /[ ]/xms, $_->[1] ], $_->[2] ] } (
+    [ 'winder_tread', 'angle inner_distance stair_width walkline_distance', 'WinderTread' ],
+    [ 'flight_clear_height', 'total_rise total_run opening_start opening_height', 'FlightClearance' ],
+    [ 'winder_clear_height', 'turn winder_rise opening_angle opening_height', '' ],
+    [ 'headroom_opening_start', 'total_rise total_run opening_height min_clear', '' ],
+    [ 'stair_landings', 'total_rise max_riser max_flight_rise tread_depth landing_depth', 'LandingLayout' ],
+    [ 'rafter_cuts', 'pitch_a pitch_b', 'RafterCuts' ],
+    [ 'overhang_fins_shade', 'overhang fin_projection width height vertical_angle horizontal_angle', '' ],
+    [ 'hip_roof_framing', 'length width pitch spacing', 'FramingBuffer' ],
+    [ 'window_grid_shade', 'overhang fin_projection grid vertical_angle horizontal_angle', 'GridBuffer' ],
     [ 'pitch_angle',                'rise run',                      '' ],
     [ 'pitch_from_angle',           'angle',                         '' ],
     [ 'slope_factor',               'pitch',                         '' ],
