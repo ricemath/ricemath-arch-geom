@@ -5,3 +5,4 @@ Read-only git output was capped by the launcher shim; the full patch passed reve
 Added failing mutation checks before implementing ordered explanation and valid related-call validation; the original contracts and all 71 plain-words paragraphs remain unchanged.
 The strengthened checker found 33 missing detail links; added links on the existing method words without changing contracts, numbers, formulas or plain-words paragraphs. Page validation now passes.
 Added hover definitions to linked glossary terms and their introductory uses. Corrected an overlapping-markup draft before validation; the language navigation and all shared paragraphs are preserved.
+Added glossary validation for malformed hover markup, missing hover definitions on glossary links, and first prose use; regression cases include code spans and missing or empty definitions. The first gate attempt encountered the transient red-test draft; a final gate run follows the completed checks.

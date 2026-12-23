@@ -2,6 +2,7 @@
 
 import re
 import sys
+from html import unescape
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-arch-geom/blob/main/"
@@ -174,6 +175,30 @@ def check_explanations(path: str, text: str) -> list[str]:
     return errors
 
 
+def check_glossary(path: str, text: str) -> list[str]:
+    """Require glossary hover definitions and define terms at their first prose use."""
+    errors = []
+    glossary = re.search(r"^## Words to know\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    if not glossary:
+        return [f"{path}: missing Words to know"]
+    abbr = r'<abbr title="([^"<>]+)">([^<>]+)</abbr>'
+    if text.count("<abbr") != len(re.findall(abbr, text)):
+        errors.append(f"{path}: malformed hover definition")
+    terms = {label for _, label in re.findall(abbr, glossary[1])}
+    for label in re.findall(r"\[([^]]+)\]\(https://en\.wikipedia\.org/wiki/\S+\)", glossary[1]):
+        if not re.fullmatch(abbr, label):
+            errors.append(f"{path}: glossary link needs a hover definition: {label}")
+    prose = re.sub(r"```.*?```|`[^`]*`|^#+[^\n]*", "", text, flags=re.S | re.M)
+    prose = re.sub(abbr, lambda m: "\0" + m[2] + "\0", prose)
+    prose = re.sub(r"\[([^]]+)\]\(\S+\)", r"\1", prose)
+    for term in sorted(terms):
+        first = re.search(r"(?<![\w-])" + re.escape(term) + r"(?![\w-])", prose, re.I)
+        if first and (first.start() == 0 or prose[first.start() - 1] != "\0"
+                      or prose[first.end():first.end() + 1] != "\0"):
+            errors.append(f"{path}: first use needs a hover definition: {unescape(term)}")
+    return errors
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -238,6 +263,15 @@ def self_test() -> None:
     ):
         errors = check_explanations("functions.md", explained.replace(before, after))
         assert any(fault in error for error in errors), errors
+    glossary = ('## Words to know\n\n- A [<abbr title="A corner point.">vertex</abbr>]'
+                '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
+    assert not check_glossary("functions.md", glossary)
+    assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
+    assert not check_glossary("functions.md", '`vertex`\n\n' + glossary)
+    assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
+    assert check_glossary("functions.md", glossary.replace(
+        '<abbr title="A corner point.">vertex</abbr>', 'vertex'))
+    assert check_glossary("functions.md", "")
     print("check_pages self-test: OK")
 
 
@@ -253,6 +287,7 @@ def main() -> int:
     text = reference.read_text()
     errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
     errors.extend(check_explanations(str(reference.relative_to(root)), text))
+    errors.extend(check_glossary(str(reference.relative_to(root)), text))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "java/README.md")]
