@@ -12,7 +12,7 @@ program replay
   character(len=:), allocatable :: precision, field, expected
   character(len=1), parameter :: tab = achar(9)
   real(c_double), allocatable :: a(:)
-  real(c_double) :: got(16)
+  real(c_double) :: got(4096)
   type(rm_archgeom_error_detail) :: detail
   integer(c_int32_t) :: code, status
   integer :: unit, io, id, n, count, rows, failures, total, columns(9), i
