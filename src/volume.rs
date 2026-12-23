@@ -49,11 +49,6 @@ use crate::float::Float;
 /// assert_eq!(v, 12.0);
 /// ```
 ///
-/// # How it fits
-///
-/// Use [`average_end_area_volume`] when you have no middle area. [`frustum_volume`] and [`cone_frustum_volume`] cover solids with similar parallel ends.
-/// For the idea behind it, see [prismatoid](https://en.wikipedia.org/wiki/Prismatoid).
-///
 /// # See also
 ///
 /// [`average_end_area_volume`] uses only the two end areas.
@@ -96,11 +91,6 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 /// let v = average_end_area_volume(10.0_f64, 16.0, 20.0).unwrap();
 /// assert_eq!(v, 260.0);
 /// ```
-///
-/// # How it fits
-///
-/// [`prismoidal_volume`] is more accurate when you also know the middle area. [`frustum_volume`] is exact for similar ends.
-/// For the idea behind it, see [earthworks](https://en.wikipedia.org/wiki/Earthworks_(engineering)).
 ///
 /// # See also
 ///
@@ -145,11 +135,6 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 /// assert_eq!(v, 28.0);
 /// ```
 ///
-/// # How it fits
-///
-/// For round ends use [`cone_frustum_volume`], which takes radii. Use [`prismoidal_volume`] when the ends differ in shape. [`average_end_area_volume`] gives a quick estimate.
-/// For the idea behind it, see [frustum](https://en.wikipedia.org/wiki/Frustum).
-///
 /// # See also
 ///
 /// [`cone_frustum_volume`] accepts circular end radii instead of areas.
@@ -191,11 +176,6 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 /// let expected = 8.0 * core::f64::consts::PI;
 /// assert!((v - expected).abs() <= 4.0 * f64::EPSILON * expected);
 /// ```
-///
-/// # How it fits
-///
-/// For ends that are not circles use [`frustum_volume`], which takes areas. [`prismoidal_volume`] also uses a middle area.
-/// For the idea behind it, see [frustum](https://en.wikipedia.org/wiki/Frustum).
 ///
 /// # See also
 ///
@@ -240,11 +220,6 @@ pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error
 /// let expected = 2.0 * core::f64::consts::PI / 3.0;
 /// assert!((v - expected).abs() <= 4.0 * f64::EPSILON * expected);
 /// ```
-///
-/// # How it fits
-///
-/// The other solid functions take areas or two radii. This one takes one radius and a height. In a side view, [`arc_from_chord_rise`](crate::arc::arc_from_chord_rise) finds the radius of a cap that you measure by its width and height.
-/// For the idea behind it, see [spherical cap](https://en.wikipedia.org/wiki/Spherical_cap).
 ///
 /// # See also
 ///
@@ -292,11 +267,6 @@ pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> 
 /// let v = grid_volume(&[3.0_f64; 4], 2, 2.0, 5.0, 1.0).unwrap();
 /// assert_eq!(v, 20.0);
 /// ```
-///
-/// # How it fits
-///
-/// Use [`polygon_volume_under_plane`](crate::polygon::polygon_volume_under_plane) when the ground is one tilted plane. Use [`truncated_prism_volume`] for a triangle with heights at its corners.
-/// For the idea behind it, see [trapezoidal rule](https://en.wikipedia.org/wiki/Trapezoidal_rule).
 ///
 /// # See also
 ///
@@ -373,11 +343,6 @@ pub fn grid_volume<T: Float>(
 ///     .unwrap();
 /// assert_eq!(v, 4.0);
 /// ```
-///
-/// # How it fits
-///
-/// Split a ground surface into triangles and add up their volumes. For a grid of heights use [`grid_volume`]. For a polygon over a tilted plane use [`polygon_volume_under_plane`](crate::polygon::polygon_volume_under_plane).
-/// For the idea behind it, see [prism](https://en.wikipedia.org/wiki/Prism_(geometry)).
 ///
 /// # See also
 ///

@@ -60,11 +60,6 @@ pub struct WinderTread<T> {
 /// assert!((t.wide_width - 8.0).abs() < 1e-12);
 /// ```
 ///
-/// # How it fits
-///
-/// Compare the three widths with limits that you choose. [`winder_clear_height`](crate::stair_headroom::winder_clear_height) gives the clear height above a winder flight. [`spiral_stair_layout`](crate::stair::spiral_stair_layout) covers a stair that turns all the way.
-/// For the idea behind it, see [stairs](https://en.wikipedia.org/wiki/Stairs).
-///
 /// # See also
 ///
 /// [`crate::stair::stair_check`] checks a width against a limit. `flight_clear_height` is in

@@ -25,11 +25,6 @@ use crate::{Float, PolygonToolsError};
 /// # Errors
 /// Geometry errors reject invalid rings or nonfinite determinants. Buffer errors give exact
 /// needed lengths and write nothing. On arithmetic failure scratch/output may be partly written.
-/// # How it fits
-///
-/// The ring rules are the same as for [`polygon_clip_half_plane`](crate::polygon_clip::polygon_clip_half_plane). [`polygon_props`](crate::polygon::polygon_props) gives the area of the same shape. The corners of each triangle refer to your vertex list.
-/// For the idea behind it, see [polygon triangulation](https://en.wikipedia.org/wiki/Polygon_triangulation).
-///
 /// # See also
 /// [`crate::polygon_props`], [`crate::polygon_clip_half_plane`].
 pub fn polygon_triangulate<T: Float>(

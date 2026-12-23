@@ -95,11 +95,6 @@ pub struct HipValley<T> {
 /// assert!((h.plan_angle - core::f64::consts::FRAC_PI_4).abs() < 1e-12);
 /// ```
 ///
-/// # How it fits
-///
-/// For a corner that is not a right angle use [`hip_valley_at_corner`]. [`rafter_cuts`](crate::rafter_cuts::rafter_cuts) gives the saw angles for the same hip or valley. [`hip_roof_framing`](crate::framing::hip_roof_framing) lists all the rafters of a hip roof.
-/// For the idea behind it, see [hip roof](https://en.wikipedia.org/wiki/Hip_roof).
-///
 /// # See also
 ///
 /// - [`rafter_length`](crate::rafter_length): a common rafter.
@@ -154,11 +149,6 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 /// let h = hip_valley_at_corner(2.0_f64, 0.5, 0.5, 1.0).unwrap();
 /// assert!((h.plan_angle - 0.5).abs() < 1e-12);
 /// ```
-///
-/// # How it fits
-///
-/// [`hip_valley`] is the right-angle case. The result has the same fields.
-/// For the idea behind it, see [hip roof](https://en.wikipedia.org/wiki/Hip_roof).
 ///
 /// # See also
 ///
@@ -224,11 +214,6 @@ pub fn hip_valley_at_corner<T: Float>(
 /// assert!((a - 5.0).abs() < 1e-12);
 /// ```
 ///
-/// # How it fits
-///
-/// [`slope_factor`](crate::pitch::slope_factor) gives the multiplier alone. [`gable_end_area`] gives the wall area under the same roof.
-/// For the idea behind it, see [roof pitch](https://en.wikipedia.org/wiki/Roof_pitch).
-///
 /// # See also
 ///
 /// - [`slope_factor`](crate::slope_factor): the factor alone.
@@ -267,11 +252,6 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 /// let a = gable_end_area(8.0_f64, 0.5).unwrap();
 /// assert!((a - 8.0).abs() < 1e-12);
 /// ```
-///
-/// # How it fits
-///
-/// Use [`roof_surface_area`] for the roof planes above it. [`pitch_angle`](crate::pitch::pitch_angle) and [`pitch_from_angle`](crate::pitch::pitch_from_angle) convert between a pitch and an angle.
-/// For the idea behind it, see [gable](https://en.wikipedia.org/wiki/Gable).
 ///
 /// # See also
 ///

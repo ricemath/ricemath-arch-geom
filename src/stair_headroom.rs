@@ -83,11 +83,6 @@ pub struct LandingLayout<T> {
 /// assert!((c.normal - 2.8).abs() < 1e-12);
 /// ```
 ///
-/// # How it fits
-///
-/// Use [`headroom_opening_start`] to find where an opening may start for a clear height that you need. For a turning flight use [`winder_clear_height`]. Take the total rise and run from [`stair_layout`](crate::stair::stair_layout).
-/// For the idea behind it, see [stairs](https://en.wikipedia.org/wiki/Stairs).
-///
 /// # See also
 ///
 /// [`winder_clear_height`] for a winder. [`headroom_opening_start`] asks the opposite question.
@@ -138,11 +133,6 @@ pub fn flight_clear_height<T: Float>(
 /// assert!((h - 3.5).abs() < 1e-12);
 /// ```
 ///
-/// # How it fits
-///
-/// [`flight_clear_height`] does the same for a straight flight. [`winder_tread`](crate::stair_winder::winder_tread) gives the tread widths of a winder turn.
-/// For the idea behind it, see [stairs](https://en.wikipedia.org/wiki/Stairs).
-///
 /// # See also
 ///
 /// [`flight_clear_height`] for a straight flight.
@@ -187,11 +177,6 @@ pub fn winder_clear_height<T: Float>(
 /// let x = headroom_opening_start(3.0_f64, 4.0, 5.0, 3.5).unwrap();
 /// assert!((x - 2.0).abs() < 1e-12);
 /// ```
-///
-/// # How it fits
-///
-/// It is the reverse of [`flight_clear_height`]. That function gives the clear height at a known distance. This one gives the distance for a known clear height.
-/// For the idea behind it, see [stairs](https://en.wikipedia.org/wiki/Stairs).
 ///
 /// # See also
 ///
@@ -240,11 +225,6 @@ pub fn headroom_opening_start<T: Float>(
 /// let s = stair_landings(3.0_f64, 0.25, 1.5, 0.25, 1.0).unwrap();
 /// assert_eq!((s.risers, s.flights, s.landings), (12, 2, 1));
 /// ```
-///
-/// # How it fits
-///
-/// [`stair_layout`](crate::stair::stair_layout) gives one flight with no landing. Use [`flight_clear_height`] on each flight when you check headroom.
-/// For the idea behind it, see [stairs](https://en.wikipedia.org/wiki/Stairs).
 ///
 /// # See also
 ///
