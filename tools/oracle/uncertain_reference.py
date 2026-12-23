@@ -9,10 +9,10 @@ import importlib
 import pathlib
 
 mp = importlib.import_module("mpmath")
-mp.mp.dps = 50
+mp.mp.prec = 170
 
 FUNCTIONS = {
-    "pitch_angle": (2, lambda rise, run: mp.atan2(rise, run), [(1.0, 2.0, 0.01, 0.02), (3.5, 0.75, 0.1, 0.05)]),
+    "pitch_angle": (2, mp.atan2, [(1.0, 2.0, 0.01, 0.02), (3.5, 0.75, 0.1, 0.05)]),
     "slope_factor": (1, lambda p: mp.sqrt(1 + p * p), [(0.5, 0.01), (1.75, 0.2)]),
     "rafter_length": (
         2,
@@ -28,15 +28,7 @@ def main() -> None:
         for point in points:
             xs = [mp.mpf(v) for v in point[:n]]
             us = [mp.mpf(v) for v in point[n:]]
-            grad = []
-            for i in range(n):
-
-                def g(t, i=i):
-                    ys = list(xs)
-                    ys[i] = t
-                    return f(*ys)
-
-                grad.append(mp.diff(g, xs[i]))
+            grad = [mp.diff(f, xs, tuple(int(i == j) for j in range(n))) for i in range(n)]
             sd = mp.sqrt(sum((a * b) ** 2 for a, b in zip(grad, us)))
             rows.append(
                 "\t".join(
