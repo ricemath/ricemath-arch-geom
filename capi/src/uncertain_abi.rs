@@ -151,6 +151,22 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
                 core::array::from_fn(|j| unsafe { correlation.wrapping_add(i * N + j).read() })
             })
         });
+        // SAFETY: the caller guarantees the output and gradient storage.
+        unsafe { emit(list, corr, &names, call, extract, out, gradient) }
+    })
+}
+
+/// Propagates, then writes every output (and the gradient when not null) once after success.
+unsafe fn emit<T: Float, const N: usize, const K: usize, R>(
+    list: [RmMeasured<T>; N],
+    corr: Option<[[T; N]; N]>,
+    names: &[&'static str; N],
+    call: Call<T, N, R>,
+    extract: fn(R) -> [Slot<T, N>; K],
+    out: *mut RmMeasuredOut<T>,
+    gradient: *mut T,
+) -> Result<(), Fault> {
+    {
         let result = call(list.map(|m| m.value), list.map(|m| m.std_dev), corr)
             .map_err(|e| fault_of_uncertain(e, &names))?;
         let nan = T::NAN;
@@ -193,7 +209,7 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
             }
         }
         Ok(())
-    })
+    }
 }
 
 macro_rules! propagate {
