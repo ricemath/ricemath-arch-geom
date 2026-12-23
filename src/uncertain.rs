@@ -1,0 +1,227 @@
+//! First-order propagation of standard deviations. Inputs retain their physical units.
+//! Nominal values use the plain functions; derivatives and covariance use f64, including
+//! for f32 callers. No source text was read; the chain rule and covariance identity suffice.
+
+use core::fmt;
+use crate::{Error, Float};
+
+/// A nominal number and its nonnegative standard deviation, in the same units.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Measured<T> { value: T, std_dev: T }
+
+impl<T: Float> Measured<T> {
+    /// Check a standard deviation; the receiving calculation checks the nominal value.
+    /// # Usage
+    /// Supply a finite, nonnegative standard deviation in the units of `value`.
+    /// # Errors
+    /// Returns `BadStdDev` for negative or nonfinite standard deviations.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::uncertain::Measured;
+    /// assert_eq!(Measured::new(2.0, 0.1).unwrap().value(), 2.0);
+    /// ```
+    /// # See also
+    /// [`Self::exact`] constructs an exact input. Citation: none cited.
+    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
+        if !std_dev.is_finite() || std_dev < T::ZERO {
+            return Err(UncertainError::BadStdDev { input: "" });
+        }
+        Ok(Self { value, std_dev })
+    }
+    /// Construct a number with zero standard deviation.
+    /// # Usage
+    /// The receiving calculation checks the nominal range.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::new`]. Citation: none cited; units are those of the input.
+    #[must_use]
+    pub fn exact(value: T) -> Self { Self { value, std_dev: T::ZERO } }
+    /// Read the nominal number.
+    /// # Usage
+    /// Returns the original value without conversion, in its original units.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0).value(), 2.0);
+    /// ```
+    /// # See also
+    /// [`Self::std_dev`]. Citation: none cited.
+    #[must_use]
+    pub fn value(self) -> T { self.value }
+    /// Read the standard deviation.
+    /// # Usage
+    /// Zero denotes an exact input; units are those of the nominal value.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::uncertain::Measured;
+    /// assert_eq!(Measured::exact(2.0).std_dev(), 0.0);
+    /// ```
+    /// # See also
+    /// [`Self::value`]. Citation: none cited.
+    #[must_use]
+    pub fn std_dev(self) -> T { self.std_dev }
+}
+
+/// A condition that does not prevent returning an uncertain number.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WarningKind {
+    /// An input's two-standard-deviation interval reaches a limit or a corner.
+    NearLimit,
+}
+/// Identifies the input responsible for a warning.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Warning {
+    /// The warning classification.
+    pub kind: WarningKind,
+    /// The plain argument name, or the quantity that decides a branch.
+    pub input: &'static str,
+}
+impl fmt::Display for Warning {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "near_limit: {}", self.input) }
+}
+/// A nominal output and its standard deviation, in the units of that output.
+#[must_use]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Uncertain<T> {
+    /// The unmodified plain result.
+    pub value: T,
+    /// Propagated standard deviation.
+    pub std_dev: T,
+    /// A limit or corner warning, if present.
+    pub warning: Option<Warning>,
+}
+impl<T: fmt::Display> fmt::Display for Uncertain<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{} +/- {}", self.value, self.std_dev)?;
+        if let Some(warning) = self.warning { write!(f, " (warning: {warning})")?; }
+        Ok(())
+    }
+}
+/// The reason an individual output has no meaningful first-order uncertainty.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Unavailable {
+    /// Names the input or seam that prevents propagation.
+    pub reason: &'static str,
+}
+impl fmt::Display for Unavailable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "unavailable: {}", self.reason) }
+}
+/// One independently available output of a multi-output call.
+pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+/// An uncertain output and all partial derivatives, including exact inputs.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Propagated<T, const N: usize> {
+    /// Value, standard deviation, and warning.
+    pub output: Uncertain<T>,
+    /// Partials in the plain argument order; units are output units / input units.
+    pub gradient: [T; N],
+}
+/// Errors specific to propagation; the plain error type remains unchanged.
+#[non_exhaustive]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UncertainError {
+    /// A standard deviation is negative or nonfinite.
+    BadStdDev { /// The input name, or empty for a standalone constructor.
+        input: &'static str },
+    /// The correlation matrix is invalid.
+    BadCorrelation { /// Explains the failed matrix property.
+        reason: &'static str },
+    /// No output is available.
+    Unavailable(Unavailable),
+    /// The nominal plain call failed.
+    Plain(Error),
+}
+impl From<Error> for UncertainError {
+    fn from(value: Error) -> Self { Self::Plain(value) }
+}
+impl fmt::Display for UncertainError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::BadStdDev { input: "" } => f.write_str("std_dev is negative, infinite or NaN"),
+            Self::BadStdDev { input } => write!(f, "std_dev of input `{input}` is negative, infinite or NaN"),
+            Self::BadCorrelation { reason } => write!(f, "correlation matrix {reason}"),
+            Self::Unavailable(value) => value.fmt(f),
+            Self::Plain(value) => value.fmt(f),
+        }
+    }
+}
+impl core::error::Error for UncertainError {}
+
+pub(crate) fn warning(input: &'static str) -> Option<Warning> {
+    Some(Warning { kind: WarningKind::NearLimit, input })
+}
+
+// Cholesky factors allow a stable norm evaluation even for singular correlations.
+// A zero pivot requires a zero residual; roundoff tolerance is scaled to the dimension.
+pub(crate) struct Context<const N: usize> {
+    pub(crate) std: [f64; N],
+    factor: [[f64; N]; N],
+    pub(crate) warning: Option<Warning>,
+}
+impl<const N: usize> Context<N> {
+    pub(crate) fn new<T: Float>(
+        values: [T; N], std: [T; N], correlation: Option<[[T; N]; N]>,
+        names: [&'static str; N], bounds: [(f64, f64); N],
+    ) -> Result<Self, UncertainError> {
+        let mut result = Self { std: std.map(Float::to_f64), factor: [[0.0; N]; N], warning: None };
+        for (((v, u), name), (lo, hi)) in values.into_iter().zip(std).zip(names).zip(bounds) {
+            if !u.is_finite() || u < T::ZERO { return Err(UncertainError::BadStdDev { input: name }); }
+            if u > T::ZERO && (v.to_f64() - 2.0*u.to_f64() <= lo || v.to_f64() + 2.0*u.to_f64() >= hi) {
+                result.warning = result.warning.or(warning(name));
+            }
+        }
+        let matrix = correlation.map_or_else(
+            || core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })),
+            |m| m.map(|r| r.map(Float::to_f64)),
+        );
+        let tolerance = 64.0 * f64::EPSILON;
+        for (i, row) in matrix.iter().enumerate() {
+            for (j, entry) in row.iter().copied().enumerate() {
+                if !entry.is_finite() || entry.abs() > 1.0 || matrix.get(j).and_then(|r| r.get(i)).copied() != Some(entry) {
+                    return Err(UncertainError::BadCorrelation { reason: "must be finite, symmetric, with entries in [-1, 1]" });
+                }
+                if i == j && entry != 1.0 {
+                    return Err(UncertainError::BadCorrelation { reason: "must have diagonal 1" });
+                }
+                if j > i { continue; }
+                let a = result.factor.get(i).copied().unwrap_or([0.0; N]);
+                let b = result.factor.get(j).copied().unwrap_or([0.0; N]);
+                let residual = entry - a.iter().zip(b).take(j).map(|(x,y)| x*y).sum::<f64>();
+                let pivot = b.get(j).copied().unwrap_or(0.0);
+                let value = if i == j {
+                    if residual < -tolerance { return Err(UncertainError::BadCorrelation { reason: "must be positive semidefinite" }); }
+                    libm::sqrt(residual.max(0.0))
+                } else if pivot == 0.0 {
+                    if residual.abs() > tolerance { return Err(UncertainError::BadCorrelation { reason: "must be positive semidefinite" }); }
+                    0.0
+                } else { residual / pivot };
+                if let Some(slot) = result.factor.get_mut(i).and_then(|r| r.get_mut(j)) { *slot = value; }
+            }
+        }
+        Ok(result)
+    }
+    pub(crate) fn sigma(&self, gradient: [f64; N]) -> f64 {
+        (0..N).fold(0.0, |norm, j| {
+            let component = gradient.iter().zip(self.std).zip(self.factor).map(|((g,u),r)| {
+                if u == 0.0 { 0.0 } else { g * u * r.get(j).copied().unwrap_or(0.0) }
+            }).sum::<f64>();
+            libm::hypot(norm, component)
+        })
+    }
+    pub(crate) fn finish<T: Float>(&self, value: T, gradient: [f64; N]) -> Result<Propagated<T,N>, UncertainError> {
+        if gradient.iter().any(|g| !g.is_finite()) {
+            return Err(UncertainError::Unavailable(Unavailable { reason: "input has no finite single derivative" }));
+        }
+        let std_dev = T::from_f64(self.sigma(gradient));
+        let gradient = gradient.map(T::from_f64);
+        if !std_dev.is_finite() || gradient.iter().any(|g| !g.is_finite()) {
+            return Err(UncertainError::Unavailable(Unavailable { reason: "propagated uncertainty or gradient overflows" }));
+        }
+        Ok(Propagated { output: Uncertain { value, std_dev, warning: self.warning }, gradient })
+    }
+}
