@@ -1950,6 +1950,184 @@ Read the [full change log](https://github.com/ricemath/ricemath-arch-geom/blob/m
 
 Report a problem or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
 
+## Stair openings, framing and window grids
+
+### `rm_archgeom_winder_tread`
+
+```c
+int32_t rm_archgeom_winder_tread(double angle, double inner_distance, double stair_width, double walkline_distance, rm_archgeom_winder_tread_result *out, rm_archgeom_error_detail *detail);
+```
+
+The widths and area of a wedge-shaped stair tread.
+
+Inputs: angle is in (0, pi) radians. inner_distance is nonnegative; stair_width is positive; walkline_distance is between zero and stair_width. Distances are L.
+
+Result: narrow_width, walkline_width and wide_width are L; area is L². Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_flight_clear_height`
+
+```c
+int32_t rm_archgeom_flight_clear_height(double total_rise, double total_run, double opening_start, double opening_height, rm_archgeom_flight_clearance_result *out, rm_archgeom_error_detail *detail);
+```
+
+Clear height above a straight flight at an opening edge.
+
+Inputs: total_rise and total_run are positive L. opening_start is in [0, total_run] L; opening_height is positive L.
+
+Result: vertical and normal are clear heights in L; a negative value means the edge is below the nosing line. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_winder_clear_height`
+
+```c
+int32_t rm_archgeom_winder_clear_height(double turn, double winder_rise, double opening_angle, double opening_height, double *out, rm_archgeom_error_detail *detail);
+```
+
+Clear height above a winder flight at an opening angle.
+
+Inputs: turn is positive radians; opening_angle is in [0, turn] radians. winder_rise and opening_height are positive L.
+
+Result: Vertical clear height in L. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_headroom_opening_start`
+
+```c
+int32_t rm_archgeom_headroom_opening_start(double total_rise, double total_run, double opening_height, double min_clear, double *out, rm_archgeom_error_detail *detail);
+```
+
+The latest opening edge that gives your requested clear height.
+
+Inputs: total_rise, total_run and opening_height are positive L; min_clear is positive L and must not exceed opening_height.
+
+Result: Distance from the first riser in L; it can exceed total_run. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_stair_landings`
+
+```c
+int32_t rm_archgeom_stair_landings(double total_rise, double max_riser, double max_flight_rise, double tread_depth, double landing_depth, rm_archgeom_landing_layout_result *out, rm_archgeom_error_detail *detail);
+```
+
+Splits equal risers into flights with landings.
+
+Inputs: total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser.
+
+Result: risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_rafter_cuts`
+
+```c
+int32_t rm_archgeom_rafter_cuts(double pitch_a, double pitch_b, rm_archgeom_rafter_cuts_result *out, rm_archgeom_error_detail *detail);
+```
+
+Backing and side-cut angles at a right-angle roof corner.
+
+Inputs: pitch_a and pitch_b are positive rise/run ratios.
+
+Result: backing_a, backing_b, side_cut_a and side_cut_b are radians. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_hip_roof_framing`
+
+```c
+int32_t rm_archgeom_hip_roof_framing(double length, double width, double pitch, double spacing, rm_archgeom_rafter_group *groups, size_t out_len, size_t *written, rm_archgeom_error_detail *detail);
+```
+
+Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+
+Inputs: length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio.
+
+Result: Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_overhang_fins_shade`
+
+```c
+int32_t rm_archgeom_overhang_fins_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, double width, double height, double vertical_angle, double horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+```
+
+The fraction of a window shaded by an overhang and side fins.
+
+Inputs: overhang is FiniteOverhang(projection, gap, left, right), in L, with positive projection and nonnegative other fields. fin_projection is nonnegative L. width and height are positive L. vertical_angle is in [0, pi/2) radians; abs(horizontal_angle) is less than pi/2.
+
+Result: Shaded fraction in [0, 1], including overlap only once. Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+### `rm_archgeom_window_grid_shade`
+
+```c
+int32_t rm_archgeom_window_grid_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, const rm_archgeom_window_grid *grid, double vertical_angle, double horizontal_angle, double *cells, size_t out_len, double *out, rm_archgeom_error_detail *detail);
+```
+
+The shaded area of each window in a rectangular grid.
+
+Inputs: overhang and fin_projection have the same units and ranges as overhang_fins_shade. grid is WindowGrid(window_width, window_height, spacing_x, spacing_y, columns, rows): positive window dimensions in L, nonnegative gaps in L, positive integer counts. Angles have the ranges of overhang_fins_shade.
+
+Result: cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Use caller buffers for framing groups and row-major grid cells. The grid total is a separate output.
+
+Errors: the status and caller-owned detail report invalid inputs, overflow, null pointers or a short buffer. The `_f32` form has the same fields and rounds in float precision.
+
+The following example runs all nine calls.
+
+```c
+#include "ricemath_archgeom.h"
+#include <stdio.h>
+int main(void) {
+    rm_archgeom_error_detail detail = {0};
+    rm_archgeom_winder_tread_result w;
+    rm_archgeom_flight_clearance_result h;
+    rm_archgeom_landing_layout_result l;
+    rm_archgeom_rafter_cuts_result r;
+    rm_archgeom_rafter_group groups[1024]; size_t written = 0;
+    rm_archgeom_finite_overhang plate = {1,0,0,0};
+    rm_archgeom_window_grid grid = {2,3,0.2,0.2,2,1};
+    double value = 0; double cells[2];
+    if (rm_archgeom_winder_tread(1,1,3,1.5,&w,&detail)) return 1;
+    printf("winder_tread narrow_width: %.12g\n", w.narrow_width);
+    if (rm_archgeom_flight_clear_height(3,4,2,5,&h,&detail)) return 1;
+    printf("flight_clear_height vertical: %.12g\n", h.vertical);
+    if (rm_archgeom_winder_clear_height(2,3,1,5,&value,&detail)) return 1;
+    printf("winder_clear_height: %.12g\n", value);
+    if (rm_archgeom_headroom_opening_start(3,4,5,2,&value,&detail)) return 1;
+    printf("headroom_opening_start: %.12g\n", value);
+    if (rm_archgeom_stair_landings(3,0.2,1.6,0.3,1,&l,&detail)) return 1;
+    printf("stair_landings total_run: %.12g\n", l.total_run);
+    if (rm_archgeom_rafter_cuts(0.5,0.75,&r,&detail)) return 1;
+    printf("rafter_cuts backing_a: %.12g\n", r.backing_a);
+    if (rm_archgeom_hip_roof_framing(10,6,0.75,2,groups,1024,&written,&detail)) return 1;
+    printf("hip_roof_framing groups: %zu\n", written);
+    if (rm_archgeom_overhang_fins_shade(&plate,0.5,2,3,0.5,0.2,&value,&detail)) return 1;
+    printf("overhang_fins_shade fraction: %.12g\n", value);
+    if (rm_archgeom_window_grid_shade(&plate,0.5,&grid,0.5,0.2,cells,2,&value,&detail)) return 1;
+    printf("window_grid_shade total: %.12g\n", value);
+    return 0;
+}
+```
+
+```text
+winder_tread narrow_width: 1.09260497969
+flight_clear_height vertical: 3.5
+winder_clear_height: 3.5
+headroom_opening_start: 4
+stair_landings total_run: 4.9
+rafter_cuts backing_a: 0.250686923123
+hip_roof_framing groups: 3
+overhang_fins_shade fraction: 0.221242818292
+window_grid_shade total: 2.42006188944
+```
+
+
 ## Technical notes
 
 This section is for maintainers.

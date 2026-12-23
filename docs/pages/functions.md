@@ -1048,3 +1048,15 @@ the clipping functions. Buffer errors leave the output unchanged.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Stair openings, framing and window grids
+
+- `winder_tread`: The widths and area of a wedge-shaped stair tread.
+- `flight_clear_height`: Clear height above a straight flight at an opening edge.
+- `winder_clear_height`: Clear height above a winder flight at an opening angle.
+- `headroom_opening_start`: The latest opening edge that gives your requested clear height.
+- `stair_landings`: Splits equal risers into flights with landings.
+- `rafter_cuts`: Backing and side-cut angles at a right-angle roof corner.
+- `hip_roof_framing`: Lists common, hip and jack rafters for an equal-pitch rectangular roof.
+- `overhang_fins_shade`: The fraction of a window shaded by an overhang and side fins.
+- `window_grid_shade`: The shaded area of each window in a rectangular grid.

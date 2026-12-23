@@ -59,3 +59,6 @@ and Excel ports remain for the continuation.
 C, Java, Python and Fortran expose the nine functions. Perl now exposes both precisions
 with exact reference replay. The named WebAssembly methods and Excel Office add-in
 provide all nine functions, including framing lists and window-grid areas.
+
+Java, MATLAB/Octave, R and COBOL now include the nine C binding functions and reference replay.
+The XLL also provides all nine functions with strict header coverage.

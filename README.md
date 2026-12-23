@@ -2909,3 +2909,7 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Stair winders, clear heights, landings, rafter cuts, framing lists and window-grid shading
+are available through the C library and its language bindings. See the
+[C examples](docs/c-api.md#stair-openings-framing-and-window-grids).
