@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { test } from "node:test";
 import { load } from "../../wasm/js/arch-geom.js";
 import { setEngine, setErrorFactory } from "../src/engine.ts";
@@ -97,7 +97,14 @@ await test("every f64 member and fixture replays through Excel", async (): Promi
     }
     seen.push(`${name}\t${label}`);
   }
-  assert.deepEqual(seen.sort(), (await fixtures()).sort());
+  const toolsFolder = new URL("../../tests/data/polygon_tools/", import.meta.url);
+  const toolRows: string[] = [];
+  for (const file of (await readdir(toolsFolder)).filter((f) => f.endsWith(".tsv"))) {
+    const text = await readFile(new URL(file, toolsFolder), "utf8");
+    for (const m of text.matchAll(/^(?!#|function\t)([^\t\n]+)\t[^\t]*\t([^\t]*)/gm))
+      toolRows.push(`${String(m[1])}\t${String(m[2])}`);
+  }
+  assert.deepEqual(seen.sort(), [...(await fixtures()), ...toolRows].sort());
   for (const name of module.functionNames)
     assert.ok(
       seen.some((key) => key.startsWith(`${name}\t`)),
