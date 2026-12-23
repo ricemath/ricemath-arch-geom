@@ -402,7 +402,7 @@ export const rafterCuts = (pitch_a: N, pitch_b: N): Row =>
  * @param pitch Finite rise/run ratio.
  * @param spacing Finite length in the caller unit.
  * @returns Result values in field order; lengths in caller units and angles in radians. */
-export const hipRoofFraming = (length: N, width: N, pitch: N, spacing: N): N[][] =>
+export const hipRoofFraming = (length: N, width: N, pitch: N, spacing: N): Row =>
   call(() =>
     engine()
       .f64.hipRoofFraming(length, width, pitch, spacing)
@@ -476,7 +476,7 @@ export const windowGridShade = (
   rows: N,
   vertical_angle: N,
   horizontal_angle: N,
-): N[][] =>
+): Row =>
   call(() => {
     const result = engine().f64.windowGridShade(
       projection,

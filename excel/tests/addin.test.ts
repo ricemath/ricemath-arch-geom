@@ -17,12 +17,12 @@ function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync> {
     encoding: "utf8",
   });
 }
-await test("Given JSDoc, when checked, then metadata has all 32 ids and registration matches", (): void => {
+await test("Given JSDoc, when checked, then metadata has all 41 ids and registration matches", (): void => {
   assert.equal(run(root, "functions-json", "--check").status, 0);
   const metadata = JSON.parse(read(join(root, "excel/generated/functions.json"))) as {
     functions: { id: string; parameters: { dimensionality: string }[]; result: { type: string } }[];
   };
-  assert.equal(metadata.functions.length, 32);
+  assert.equal(metadata.functions.length, 41);
   const register = read(join(root, "excel/src/register.ts"));
   const ids = [...register.matchAll(/^  ([A-Z_]+): functions\./gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), metadata.functions.map((f) => f.id).sort());

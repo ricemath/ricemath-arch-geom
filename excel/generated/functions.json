@@ -1151,8 +1151,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "scalar"
+        "type": "any",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1305,8 +1305,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "scalar"
+        "type": "any",
+        "dimensionality": "matrix"
       }
     }
   ]
