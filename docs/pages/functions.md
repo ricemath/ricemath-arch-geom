@@ -1,22 +1,22 @@
 # ricemath-arch-geom
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-arch-geom/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-arch-geom/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [<abbr title="A crate is a Rust library package.">Rust</abbr>](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-arch-geom/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-arch-geom/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-This library does the basic geometry of buildings: roofs, stairs, ramps, floor outlines, earth volumes and window shade.
+This library does the basic <abbr title="Geometry means the sizes and shapes of lines, surfaces and solids.">geometry</abbr> of buildings: roofs, stairs, ramps, floor outlines, earth volumes and window shade.
 You give it lengths and angles, and it gives back sizes, areas, volumes and yes-or-no checks.
 
 **What you can do with it:**
 
-- Find the angle and the length of a roof [rafter](https://en.wikipedia.org/wiki/Rafter) from its <abbr title="Rise is the height gained.">rise</abbr> and <abbr title="Run is the horizontal distance covered.">run</abbr>: [pitch_angle](#pitch_angle), [rafter_length](#rafter_length).
+- Find the angle and the length of a roof [<abbr title="A rafter is a roof beam that follows the roof <abbr title="Pitch or slope is <abbr title="Rise is the height gained.">rise</abbr> divided by <abbr title="Run is the horizontal distance covered.">run</abbr>, with no unit.">slope</abbr>.">rafter</abbr>](https://en.wikipedia.org/wiki/Rafter) from its <abbr title="Rise is the height gained.">rise</abbr> and <abbr title="Run is the horizontal distance covered.">run</abbr>: [pitch_angle](#pitch_angle), [rafter_length](#rafter_length).
 - Split a floor-to-floor height into equal [stair](https://en.wikipedia.org/wiki/Stairs) steps with [stair_layout](#stair_layout). Then test one step against your own limits with [stair_check](#stair_check).
-- Plan a [ramp](https://en.wikipedia.org/wiki/Inclined_plane) in equal runs with level <abbr title="A landing is a flat resting place between two runs of a ramp or stair.">landings</abbr>: [ramp_layout](#ramp_layout).
+- <abbr title="A plan is a drawing of a building seen from directly above.">Plan</abbr> a [ramp](https://en.wikipedia.org/wiki/Inclined_plane) in equal runs with level <abbr title="A landing is a flat resting place between two runs of a ramp or stair.">landings</abbr>: [ramp_layout](#ramp_layout).
 - Find the area, edge length and centre of a floor plan, with or without openings: [polygon_props](#polygon_props), [polygon_with_holes_props](#polygon_with_holes_props).
 - Estimate the volume of earth to move from a grid of surveyed heights ([grid_volume](#grid_volume)) or from [cross-sections](https://en.wikipedia.org/wiki/Cross-section_(geometry)) ([prismoidal_volume](#prismoidal_volume)).
-- Find the length of a [hip](https://en.wikipedia.org/wiki/Hip_roof) or valley rafter and its saw angles: [hip_valley](#hip_valley), [rafter_cuts](#rafter_cuts).
-- Find how much of a window an [overhang](https://en.wikipedia.org/wiki/Overhang_(architecture)) or a side <abbr title="A fin is a vertical plate beside a window that shades it from low sun at the side.">fin</abbr> keeps in shade: [shadow_angles](#shadow_angles), [overhang_shade](#overhang_shade), [overhang_fins_shade](#overhang_fins_shade).
-- Find the radius, the curved length and the area of an arch from its width and height: [arc_from_chord_rise](#arc_from_chord_rise).
+- Find the length of a [<abbr title="A hip is an outward roof ridge; a valley is an inward roof join.">hip</abbr>](https://en.wikipedia.org/wiki/Hip_roof) or <abbr title="A valley is an inward line where two roof planes meet.">valley</abbr> rafter and its saw angles: [hip_valley](#hip_valley), [rafter_cuts](#rafter_cuts).
+- Find how much of a window an [<abbr title="An overhang is a horizontal shade above a window.">overhang</abbr>](https://en.wikipedia.org/wiki/Overhang_(architecture)) or a side <abbr title="A fin is a vertical plate beside a window that shades it from low sun at the side.">fin</abbr> keeps in shade: [shadow_angles](#shadow_angles), [overhang_shade](#overhang_shade), [overhang_fins_shade](#overhang_fins_shade).
+- Find the <abbr title="The radius is the distance from the centre of a circle to its edge.">radius</abbr>, the curved length and the area of an arch from its width and height: [arc_from_chord_rise](#arc_from_chord_rise).
 
 **Who uses it:**
 
@@ -28,14 +28,14 @@ You give it lengths and angles, and it gives back sizes, areas, volumes and yes-
 
 **Main topics:**
 
-- [Roof pitch](https://en.wikipedia.org/wiki/Roof_pitch): how steep a roof is, as rise over run, and the length of a [rafter](https://en.wikipedia.org/wiki/Rafter).
-- [Stairs](https://en.wikipedia.org/wiki/Stairs) and ramps (an [inclined plane](https://en.wikipedia.org/wiki/Inclined_plane)): equal steps, landings, clear height and slope.
-- [Polygons](https://en.wikipedia.org/wiki/Polygon): area, perimeter and [centroid](https://en.wikipedia.org/wiki/Centroid) with the [shoelace formula](https://en.wikipedia.org/wiki/Shoelace_formula), and tools to split, clip and offset them.
-- [Earthworks](https://en.wikipedia.org/wiki/Earthworks_(engineering)): the volume of ground and of solids such as a [prismatoid](https://en.wikipedia.org/wiki/Prismatoid), a [frustum](https://en.wikipedia.org/wiki/Frustum) and a [spherical cap](https://en.wikipedia.org/wiki/Spherical_cap).
+- [Roof <abbr title="Pitch or slope is rise divided by run, with no unit.">pitch</abbr>](https://en.wikipedia.org/wiki/Roof_pitch): how steep a roof is, as rise over run, and the length of a [rafter](https://en.wikipedia.org/wiki/Rafter).
+- [Stairs](https://en.wikipedia.org/wiki/Stairs) and ramps (an [inclined <abbr title="A plane is a flat surface that can extend without an edge.">plane</abbr>](https://en.wikipedia.org/wiki/Inclined_plane)): equal steps, landings, clear height and slope.
+- [Polygons](https://en.wikipedia.org/wiki/Polygon): area, <abbr title="A perimeter is the length around a shape.">perimeter</abbr> and [<abbr title="A centroid is the balance point of a flat shape with even thickness.">centroid</abbr>](https://en.wikipedia.org/wiki/Centroid) with the [<abbr title="<abbr title="Signed area is an area with a sign. It is positive when the corners go counterclockwise and negative when they go clockwise.">Signed area</abbr> records the direction in which vertices go around a shape (see the shoelace formula.">shoelace formula</abbr>](https://en.wikipedia.org/wiki/Shoelace_formula), and tools to split, clip and offset them.
+- [Earthworks](https://en.wikipedia.org/wiki/Earthworks_(engineering)): the volume of ground and of solids such as a [prismatoid](https://en.wikipedia.org/wiki/Prismatoid), a [<abbr title="A frustum is the part of a cone or pyramid left after a parallel cut removes its tip.">frustum</abbr>](https://en.wikipedia.org/wiki/Frustum) and a [<abbr title="A spherical cap is the part of a sphere cut off by a plane.">spherical cap</abbr>](https://en.wikipedia.org/wiki/Spherical_cap).
 - [Hip roofs](https://en.wikipedia.org/wiki/Hip_roof): the line where two roof planes meet, the saw angles and the list of rafters.
-- [Overhangs](https://en.wikipedia.org/wiki/Overhang_(architecture)) and fins: the part of a window that stays in shade, from the sun's altitude and azimuth in the [horizontal coordinate system](https://en.wikipedia.org/wiki/Horizontal_coordinate_system).
-- [Circular segments](https://en.wikipedia.org/wiki/Circular_segment): radius, arc length and area from a chord and a rise.
-- [Floating-point arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic): every function works with the number types f32 and f64.
+- [Overhangs](https://en.wikipedia.org/wiki/Overhang_(architecture)) and fins: the part of a window that stays in shade, from the sun's <abbr title="Altitude is the sun&#x27;s angle above the horizon.">altitude</abbr> and <abbr title="Azimuth is a direction angle measured around the horizon.">azimuth</abbr> in the [horizontal coordinate system](https://en.wikipedia.org/wiki/Horizontal_coordinate_system).
+- [Circular segments](https://en.wikipedia.org/wiki/Circular_segment): radius, <abbr title="An arc is part of a circle&#x27;s edge.">arc</abbr> length and area from a <abbr title="A chord is the straight line between an arc&#x27;s ends.">chord</abbr> and a rise.
+- [<abbr title="A floating-point type stores numbers with limited precision; Rust offers <abbr title="A floating-point type stores numbers with limited precision; Rust offers f32 and <abbr title="A floating-point type stores numbers with limited precision; Rust offers f32 and f64 here.">f64</abbr> here.">f32</abbr> and f64 here.">Floating-point</abbr> arithmetic](https://en.wikipedia.org/wiki/Floating-point_arithmetic): every <abbr title="A function is a named calculation that you call with input values.">function</abbr> works with the number types f32 and f64.
 
 **Example:** A "6 in 12" roof rises 6 units over a run of 12 units. Its pitch is 0.5. The rafter over a run of 12 at that pitch is 13.416 units long.
 A rectangle that is 4 wide and 3 high has area 12, perimeter 14 and centroid (2, 1.5).
@@ -55,19 +55,19 @@ let p = polygon_props(&corners).unwrap();           // area 12, perimeter 14, ce
 
 Each term links to its English Wikipedia article where one exists. A term with a hover definition shows a short definition when you point at it.
 
-- [Geometry](https://en.wikipedia.org/wiki/Geometry) means the sizes and shapes of lines, surfaces and solids.
-- A [function](https://en.wikipedia.org/wiki/Function_(mathematics)) is a named calculation that you call with input values.
-- A [method](https://en.wikipedia.org/wiki/Method_(computer_programming)) is a function that belongs to a type or a value.
-- A <abbr title="A crate is a package of Rust code that other programs can use.">crate</abbr> is a [Rust](https://en.wikipedia.org/wiki/Rust_(programming_language)) library package.
-- A [plane](https://en.wikipedia.org/wiki/Plane_(geometry)) is a flat surface that can extend without an edge.
+- [<abbr title="Geometry means the sizes and shapes of lines, surfaces and solids.">Geometry</abbr>](https://en.wikipedia.org/wiki/Geometry) means the sizes and shapes of lines, surfaces and solids.
+- A [<abbr title="A function is a named calculation that you call with input values.">function</abbr>](https://en.wikipedia.org/wiki/Function_(mathematics)) is a named calculation that you call with input values.
+- A [<abbr title="A method is a function that belongs to a type or a value.">method</abbr>](https://en.wikipedia.org/wiki/Method_(computer_programming)) is a function that belongs to a type or a value.
+- A <abbr title="A crate is a package of Rust code that other programs can use.">crate</abbr> is a [<abbr title="A crate is a Rust library package.">Rust</abbr>](https://en.wikipedia.org/wiki/Rust_(programming_language)) library package.
+- A [<abbr title="A plane is a flat surface that can extend without an edge.">plane</abbr>](https://en.wikipedia.org/wiki/Plane_(geometry)) is a flat surface that can extend without an edge.
 - A <abbr title="A plan is a drawing of a building seen from directly above.">plan</abbr> is a view from directly above.
 - <abbr title="Rise is the height gained.">Rise</abbr> is vertical height; <abbr title="Run is the horizontal distance covered.">run</abbr> is horizontal distance.
-- [Pitch](https://en.wikipedia.org/wiki/Roof_pitch) or [slope](https://en.wikipedia.org/wiki/Slope) is rise divided by run, with no unit.
-- A [ratio](https://en.wikipedia.org/wiki/Ratio) compares two numbers by division.
-- A [radian](https://en.wikipedia.org/wiki/Radian) is an angle unit; pi radians is half a turn.
-- [Pi](https://en.wikipedia.org/wiki/Pi) is the circle circumference divided by its diameter; [TAU](https://en.wikipedia.org/wiki/Tau_(mathematical_constant)) is twice pi.
+- [<abbr title="Pitch or slope is rise divided by run, with no unit.">Pitch</abbr>](https://en.wikipedia.org/wiki/Roof_pitch) or [<abbr title="Pitch or slope is rise divided by run, with no unit.">slope</abbr>](https://en.wikipedia.org/wiki/Slope) is rise divided by run, with no unit.
+- A [<abbr title="A ratio compares two numbers by division.">ratio</abbr>](https://en.wikipedia.org/wiki/Ratio) compares two numbers by division.
+- A [<abbr title="A radian is an angle unit; pi radians is half a turn.">radian</abbr>](https://en.wikipedia.org/wiki/Radian) is an angle unit; pi radians is half a turn.
+- [<abbr title="Pi is the circle circumference divided by its diameter; TAU is twice pi.">Pi</abbr>](https://en.wikipedia.org/wiki/Pi) is the circle circumference divided by its diameter; [<abbr title="Pi is the circle circumference divided by its diameter; TAU is twice pi.">TAU</abbr>](https://en.wikipedia.org/wiki/Tau_(mathematical_constant)) is twice pi.
 - The <abbr title="The slope factor is the length along a slope for each unit of horizontal run. It equals the square root of 1 plus the pitch squared.">slope factor</abbr> turns a horizontal length into a length along the slope.
-- A [rafter](https://en.wikipedia.org/wiki/Rafter) is a roof beam that follows the roof slope.
+- A [<abbr title="A rafter is a roof beam that follows the roof slope.">rafter</abbr>](https://en.wikipedia.org/wiki/Rafter) is a roof beam that follows the roof slope.
 - A <abbr title="A common rafter runs straight from the top of a wall to the ridge, square to the wall.">common rafter</abbr> runs from the wall straight up to the ridge.
 - A <abbr title="A jack rafter is a short rafter between a hip or valley and a wall or the ridge.">jack rafter</abbr> is a short rafter between a hip or valley and a wall.
 - A <abbr title="A riser is the vertical part of a stair step.">riser</abbr> is the vertical part of a stair step.
@@ -78,64 +78,63 @@ Each term links to its English Wikipedia article where one exists. A term with a
 - A <abbr title="A winder is a wedge-shaped tread that turns a stair around a corner.">winder</abbr> is a wedge-shaped tread in a stair that turns.
 - A <abbr title="The walkline is the path along which a person walks on a turning stair. Tread depth is measured on it.">walkline</abbr> is the path used to measure stair treads.
 - <abbr title="Cross slope is the steepness across a path, at a right angle to the direction of travel.">Cross slope</abbr> is steepness across a path rather than along it.
-- A [polygon](https://en.wikipedia.org/wiki/Polygon) is a flat shape with straight sides.
+- A [<abbr title="A polygon is a flat shape with straight sides.">polygon</abbr>](https://en.wikipedia.org/wiki/Polygon) is a flat shape with straight sides.
 - A <abbr title="A ring is the closed outline of a polygon, given as a list of corner points.">ring</abbr> is the closed outline of a polygon, as a list of corners.
-- A [convex](https://en.wikipedia.org/wiki/Convex_polygon) polygon has no corner that points inward.
-- A [vertex](https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner point of a shape; vertices means more than one vertex.
-- [Coordinates](https://en.wikipedia.org/wiki/Coordinate_system) give a point's position along the x and y directions.
-- A [perimeter](https://en.wikipedia.org/wiki/Perimeter) is the length around a shape.
-- A [centroid](https://en.wikipedia.org/wiki/Centroid) is the balance point of a flat shape with even thickness.
-- <abbr title="Signed area is an area with a sign. It is positive when the corners go counterclockwise and negative when they go clockwise.">Signed area</abbr> records the direction in which vertices go around a shape (see the [shoelace formula](https://en.wikipedia.org/wiki/Shoelace_formula)).
+- A [<abbr title="A convex polygon has no corner that points inward.">convex</abbr>](https://en.wikipedia.org/wiki/Convex_polygon) polygon has no corner that points inward.
+- A [<abbr title="A vertex is a corner point of a shape; vertices means more than one vertex.">vertex</abbr>](https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner point of a shape; vertices means more than one vertex.
+- [<abbr title="Coordinates give a point&#x27;s position along the x and y directions.">Coordinates</abbr>](https://en.wikipedia.org/wiki/Coordinate_system) give a point's position along the x and y directions.
+- A [<abbr title="A perimeter is the length around a shape.">perimeter</abbr>](https://en.wikipedia.org/wiki/Perimeter) is the length around a shape.
+- A [<abbr title="A centroid is the balance point of a flat shape with even thickness.">centroid</abbr>](https://en.wikipedia.org/wiki/Centroid) is the balance point of a flat shape with even thickness.
+- <abbr title="Signed area is an area with a sign. It is positive when the corners go counterclockwise and negative when they go clockwise.">Signed area</abbr> records the direction in which vertices go around a shape (see the [<abbr title="Signed area records the direction in which vertices go around a shape (see the shoelace formula.">shoelace formula</abbr>](https://en.wikipedia.org/wiki/Shoelace_formula)).
 - A <abbr title="A datum is a chosen height from which other heights are measured.">datum</abbr> is a chosen height from which other heights are measured.
-- A [cross-section](https://en.wikipedia.org/wiki/Cross-section_(geometry)) is a flat slice through a solid.
-- A [prismoid](https://en.wikipedia.org/wiki/Prismoid) is a solid whose corner points all lie in two parallel planes.
-- A [frustum](https://en.wikipedia.org/wiki/Frustum) is the part of a cone or pyramid left after a parallel cut removes its tip.
-- A [spherical cap](https://en.wikipedia.org/wiki/Spherical_cap) is the part of a sphere cut off by a plane.
-- A [hip](https://en.wikipedia.org/wiki/Hip_roof) is an outward roof ridge; a <abbr title="A valley is an inward line where two roof planes meet.">valley</abbr> is an inward roof join.
-- A [gable](https://en.wikipedia.org/wiki/Gable) is the triangular wall below a roof with two equal slopes.
-- A [normal](https://en.wikipedia.org/wiki/Normal_(geometry)) is a line at a right angle to a plane.
-- A [dihedral](https://en.wikipedia.org/wiki/Dihedral_angle) here is the angle between the normals of two roof planes.
+- A [<abbr title="A cross-section is a flat slice through a solid.">cross-section</abbr>](https://en.wikipedia.org/wiki/Cross-section_(geometry)) is a flat slice through a solid.
+- A [<abbr title="A prismoid is a solid whose corner points all lie in two parallel planes.">prismoid</abbr>](https://en.wikipedia.org/wiki/Prismoid) is a solid whose corner points all lie in two parallel planes.
+- A [<abbr title="A frustum is the part of a cone or pyramid left after a parallel cut removes its tip.">frustum</abbr>](https://en.wikipedia.org/wiki/Frustum) is the part of a cone or pyramid left after a parallel cut removes its tip.
+- A [<abbr title="A spherical cap is the part of a sphere cut off by a plane.">spherical cap</abbr>](https://en.wikipedia.org/wiki/Spherical_cap) is the part of a sphere cut off by a plane.
+- A [<abbr title="A hip is an outward roof ridge; a valley is an inward roof join.">hip</abbr>](https://en.wikipedia.org/wiki/Hip_roof) is an outward roof ridge; a <abbr title="A valley is an inward line where two roof planes meet.">valley</abbr> is an inward roof join.
+- A [<abbr title="A gable is the triangular wall below a roof with two equal slopes.">gable</abbr>](https://en.wikipedia.org/wiki/Gable) is the triangular wall below a roof with two equal slopes.
+- A [<abbr title="A normal is a line at a right angle to a plane.">normal</abbr>](https://en.wikipedia.org/wiki/Normal_(geometry)) is a line at a right angle to a plane.
+- A [<abbr title="A dihedral here is the angle between the normals of two roof planes.">dihedral</abbr>](https://en.wikipedia.org/wiki/Dihedral_angle) here is the angle between the normals of two roof planes.
 - <abbr title="The backing angle is the bevel that you cut on the top edge of a hip rafter so that it lies in a roof plane.">Backing angle</abbr> and <abbr title="The side cut is the angle from a square cut at the end of a jack rafter, so that it fits against the hip.">side cut</abbr> are the saw angles of a hip rafter and a jack rafter.
-- [Altitude](https://en.wikipedia.org/wiki/Altitude_(astronomy)) is the sun's angle above the horizon.
-- [Azimuth](https://en.wikipedia.org/wiki/Azimuth) is a direction angle measured around the horizon.
+- [<abbr title="Altitude is the sun&#x27;s angle above the horizon.">Altitude</abbr>](https://en.wikipedia.org/wiki/Altitude_(astronomy)) is the sun's angle above the horizon.
+- [<abbr title="Azimuth is a direction angle measured around the horizon.">Azimuth</abbr>](https://en.wikipedia.org/wiki/Azimuth) is a direction angle measured around the horizon.
 - A <abbr title="A shadow angle describes the direction of the sun's rays relative to a wall, seen in plan or in a vertical plane.">shadow angle</abbr> describes the sun's direction relative to a wall.
-- An [overhang](https://en.wikipedia.org/wiki/Overhang_(architecture)) is a horizontal shade above a window.
+- An [<abbr title="An overhang is a horizontal shade above a window.">overhang</abbr>](https://en.wikipedia.org/wiki/Overhang_(architecture)) is a horizontal shade above a window.
 - A <abbr title="A fin is a vertical plate beside a window that shades it from low sun at the side.">fin</abbr> is a vertical shade beside a window.
 - <abbr title="Projection is how far a shade sticks out from the wall.">Projection</abbr> is the distance a shade extends out from the wall.
 - A <abbr title="A fraction is a part of a whole. 0 means none of it and 1 means all of it.">fraction</abbr> is a part of a whole; 0 means none and 1 means all.
-- An [arc](https://en.wikipedia.org/wiki/Circular_arc) is part of a circle's edge.
-- A [chord](https://en.wikipedia.org/wiki/Chord_(geometry)) is the straight line between an arc's ends.
-- Arc <abbr title="The rise of an arc is the greatest distance from the chord to the arc.">rise</abbr> is the greatest distance from the chord to the arc (the [sagitta](https://en.wikipedia.org/wiki/Sagitta_(geometry))).
-- A [circular segment](https://en.wikipedia.org/wiki/Circular_segment) is the region between a chord and its arc.
+- An [<abbr title="An arc is part of a circle&#x27;s edge.">arc</abbr>](https://en.wikipedia.org/wiki/Circular_arc) is part of a circle's edge.
+- A [<abbr title="A chord is the straight line between an arc&#x27;s ends.">chord</abbr>](https://en.wikipedia.org/wiki/Chord_(geometry)) is the straight line between an arc's ends.
+- Arc <abbr title="The rise of an arc is the greatest distance from the chord to the arc.">rise</abbr> is the greatest distance from the chord to the arc (the [<abbr title="Arc rise is the greatest distance from the chord to the arc (the sagitta.">sagitta</abbr>](https://en.wikipedia.org/wiki/Sagitta_(geometry))).
+- A [<abbr title="A circular segment is the region between a chord and its arc.">circular segment</abbr>](https://en.wikipedia.org/wiki/Circular_segment) is the region between a chord and its arc.
 - A <abbr title="The radius is the distance from the centre of a circle to its edge.">radius</abbr> is the distance from a circle's centre to its edge.
-- A [central angle](https://en.wikipedia.org/wiki/Central_angle) is the angle between the radii to an arc's ends.
-- A <abbr title="A finite number is an ordinary number: it is neither infinity nor NaN.">finite</abbr> number is neither infinity nor [NaN](https://en.wikipedia.org/wiki/NaN), the value that means "not a number".
-- A [floating-point](https://en.wikipedia.org/wiki/Floating-point_arithmetic) type stores numbers with limited precision; Rust offers [f32](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [f64](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) here.
+- A [<abbr title="A central angle is the angle between the radii to an arc&#x27;s ends.">central angle</abbr>](https://en.wikipedia.org/wiki/Central_angle) is the angle between the radii to an arc's ends.
+- A <abbr title="A finite number is an ordinary number: it is neither infinity nor NaN.">finite</abbr> number is neither infinity nor [<abbr title="A finite number is neither infinity nor NaN, the value that means &quot;not a number&quot;.">NaN</abbr>](https://en.wikipedia.org/wiki/NaN), the value that means "not a number".
+- A [<abbr title="A floating-point type stores numbers with limited precision; Rust offers f32 and f64 here.">floating-point</abbr>](https://en.wikipedia.org/wiki/Floating-point_arithmetic) type stores numbers with limited precision; Rust offers [<abbr title="A floating-point type stores numbers with limited precision; Rust offers f32 and f64 here.">f32</abbr>](https://en.wikipedia.org/wiki/Single-precision_floating-point_format) and [<abbr title="A floating-point type stores numbers with limited precision; Rust offers f32 and f64 here.">f64</abbr>](https://en.wikipedia.org/wiki/Double-precision_floating-point_format) here.
 - <abbr title="Overflow means that a number is too large for the number type that you chose.">Overflow</abbr> means a number is too large for the chosen number type.
 - A <abbr title="A flag is a value that is either true or false.">flag</abbr> is a true or false result.
-- <abbr title="libm is a standard library of maths routines, such as square root, sine and tangent.">libm</abbr> is the maths library used for roots and angle calculations (see [C mathematical functions](https://en.wikipedia.org/wiki/C_mathematical_functions)).
-- A [square root](https://en.wikipedia.org/wiki/Square_root) is a number that gives the original value when multiplied by itself.
-- [Sine and cosine](https://en.wikipedia.org/wiki/Sine_and_cosine) give the vertical and horizontal parts of a line of length one at an angle.
-- [Tangent](https://en.wikipedia.org/wiki/Trigonometric_functions) is sine divided by cosine; for a slope angle it gives rise divided by run.
-- [Inverse tangent](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) converts that ratio back to an angle.
-- A [geometric mean](https://en.wikipedia.org/wiki/Geometric_mean) of two nonnegative values is the square root of their product.
-- A [weighted average](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean) gives some values more influence than others.
-- A [series](https://en.wikipedia.org/wiki/Series_(mathematics)) adds a sequence of terms to calculate a value.
-- [Integration](https://en.wikipedia.org/wiki/Integral) adds small contributions across a length, area or volume.
-- [Clipping](https://en.wikipedia.org/wiki/Clipping_(computer_graphics)) limits a value or shape to a chosen boundary.
+- <abbr title="libm is a standard library of maths routines, such as square root, sine and tangent.">libm</abbr> is the maths library used for roots and angle calculations (see [<abbr title="libm is the maths library used for roots and angle calculations (see C mathematical functions.">C mathematical functions</abbr>](https://en.wikipedia.org/wiki/C_mathematical_functions)).
+- A [<abbr title="A square root is a number that gives the original value when multiplied by itself.">square root</abbr>](https://en.wikipedia.org/wiki/Square_root) is a number that gives the original value when multiplied by itself.
+- [<abbr title="Sine and cosine give the vertical and horizontal parts of a line of length one at an angle.">Sine and cosine</abbr>](https://en.wikipedia.org/wiki/Sine_and_cosine) give the vertical and horizontal parts of a line of length one at an angle.
+- [<abbr title="Tangent is sine divided by cosine; for a slope angle it gives rise divided by run.">Tangent</abbr>](https://en.wikipedia.org/wiki/Trigonometric_functions) is sine divided by cosine; for a slope angle it gives rise divided by run.
+- [<abbr title="Inverse tangent converts that ratio back to an angle.">Inverse tangent</abbr>](https://en.wikipedia.org/wiki/Inverse_trigonometric_functions) converts that ratio back to an angle.
+- A [<abbr title="A geometric mean of two nonnegative values is the square root of their product.">geometric mean</abbr>](https://en.wikipedia.org/wiki/Geometric_mean) of two nonnegative values is the square root of their product.
+- A [<abbr title="A weighted average gives some values more influence than others.">weighted average</abbr>](https://en.wikipedia.org/wiki/Weighted_arithmetic_mean) gives some values more influence than others.
+- A [<abbr title="A series adds a sequence of terms to calculate a value.">series</abbr>](https://en.wikipedia.org/wiki/Series_(mathematics)) adds a sequence of terms to calculate a value.
+- [<abbr title="Integration adds small contributions across a length, area or volume.">Integration</abbr>](https://en.wikipedia.org/wiki/Integral) adds small contributions across a length, area or volume.
+- [<abbr title="Clipping limits a value or shape to a chosen boundary.">Clipping</abbr>](https://en.wikipedia.org/wiki/Clipping_(computer_graphics)) limits a value or shape to a chosen boundary.
 - <abbr title="Inclusive limits accept a value that is exactly equal to the limit.">Inclusive</abbr> limits accept values on the limits.
 - <abbr title="Counterclockwise means the direction opposite to the way the hands of a clock turn.">Counterclockwise</abbr> means the direction opposite to a clock's hands.
-- [Perpendicular](https://en.wikipedia.org/wiki/Perpendicular) lines meet at a right angle; [parallel](https://en.wikipedia.org/wiki/Parallel_(geometry)) lines stay the same distance apart.
-- [Logical AND](https://en.wikipedia.org/wiki/Logical_conjunction) is true only when every input flag is true.
-- A [bit](https://en.wikipedia.org/wiki/Bit) is one binary digit; f32 uses 32 bits and f64 uses 64 bits.
+- [<abbr title="Perpendicular lines meet at a right angle; parallel lines stay the same distance apart.">Perpendicular</abbr>](https://en.wikipedia.org/wiki/Perpendicular) lines meet at a right angle; [<abbr title="Perpendicular lines meet at a right angle; parallel lines stay the same distance apart.">parallel</abbr>](https://en.wikipedia.org/wiki/Parallel_(geometry)) lines stay the same distance apart.
+- [<abbr title="Logical AND is true only when every input flag is true.">Logical AND</abbr>](https://en.wikipedia.org/wiki/Logical_conjunction) is true only when every input flag is true.
+- A [<abbr title="A bit is one binary digit; f32 uses 32 bits and f64 uses 64 bits.">bit</abbr>](https://en.wikipedia.org/wiki/Bit) is one binary digit; f32 uses 32 bits and f64 uses 64 bits.
 - An <abbr title="An unsigned integer is a whole number that cannot be negative.">unsigned integer</abbr> is a whole number with no negative values.
-- [Rounding](https://en.wikipedia.org/wiki/Rounding) selects a nearby value that the number type can store.
+- [<abbr title="Rounding selects a nearby value that the number type can store.">Rounding</abbr>](https://en.wikipedia.org/wiki/Rounding) selects a nearby value that the number type can store.
 - A <abbr title="A conversion changes the type that stores a value, for example from f64 to f32.">conversion</abbr> changes the type used to store a value.
 - <abbr title="Some and None are the two outcomes of an optional value in Rust. Some holds a value. None means that there is no value.">Some</abbr> holds a value in Rust; None means that no value was returned.
 - A <abbr title="A slice is a view of a list of values stored one after the other.">slice</abbr> is a list of values; a <abbr title="A buffer is a block of memory that you supply and the function fills in.">buffer</abbr> is memory that you give to a function to fill.
 - A <abbr title="A lane is one position in a batch call. It takes one value from each input slice and gives one result.">lane</abbr> is one position in a batch call.
 - A <abbr title="The miter limit caps how far a sharp corner of an offset may stick out. It is a multiple of the offset distance.">miter limit</abbr> caps how far a sharp corner sticks out when a polygon is offset.
-
 Use one length unit throughout a call.
 Below, L means that length unit, L² means its square and L³ means its cube.
 Angles use radians, never degrees.
