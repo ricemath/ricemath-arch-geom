@@ -352,7 +352,7 @@ pub(crate) fn field<T: Float, const N: usize>(
     })
 }
 
-/// The shadow angles of [`shadow_angles`] with an uncertain field for each angle.
+/// The shadow angles of [`crate::shade::shadow_angles`] with an uncertain field for each angle.
 /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShadowAnglesU<F> {
@@ -367,7 +367,7 @@ pub struct ShadowAnglesU<F> {
     pub facing: bool,
 }
 
-/// The layout of [`ramp_layout`] with one uncertain field for each real output.
+/// The layout of [`crate::ramp::ramp_layout`] with one uncertain field for each real output.
 /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RampLayoutU<F> {
