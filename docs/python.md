@@ -278,113 +278,41 @@ arrays of the wrong length raise `ValueError`. These are not native statuses.
 
 All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
 
-### winder_tread example
+### Examples
 
 ```python
 import pyrmatharchgeom as ag
 
 print(ag.winder_tread(1.0, 1.0, 3.0, 1.5))
-```
-
-```text
-WinderTread(narrow_width=1.092604979687581, walkline_width=2.731512449218952, wide_width=4.370419918750324, area=8.194537347656857)
-```
-
-### flight_clear_height example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.flight_clear_height(3.0, 4.0, 2.0, 5.0))
-```
-
-```text
-FlightClearance(vertical=3.5, normal=2.8)
-```
-
-### winder_clear_height example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.winder_clear_height(2.0, 3.0, 1.0, 5.0))
-```
-
-```text
-3.5
-```
-
-### headroom_opening_start example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.headroom_opening_start(3.0, 4.0, 5.0, 2.0))
-```
-
-```text
-4.0
-```
-
-### stair_landings example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.stair_landings(3.0, 0.2, 1.6, 0.3, 1.0))
-```
-
-```text
-LandingLayout(risers=15, flights=2, landings=1, risers_longest=8, risers_shortest=7, riser=0.2, landing_height=1.6, total_run=4.9)
-```
-
-### rafter_cuts example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.rafter_cuts(0.5, 0.75))
-```
-
-```text
-RafterCuts(backing_a=0.25068692312303453, backing_b=0.522710087975713, side_cut_a=1.0331130737016903, side_cut_b=0.6947382761967031)
-```
-
-### hip_roof_framing example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.hip_roof_framing(10.0, 6.0, 0.75, 2.0))
-```
-
-```text
-[RafterGroup(kind=0, count=4, length=3.75), RafterGroup(kind=1, count=4, length=4.802343178074636), RafterGroup(kind=2, count=8, length=2.5)]
-```
-
-### overhang_fins_shade example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.overhang_fins_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.0, 0.5, 0.2))
-```
-
-```text
-0.22124281829231593
-```
-
-### window_grid_shade example
-
-```python
-import pyrmatharchgeom as ag
-
 print(ag.window_grid_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, ag.WindowGrid(2.0, 3.0, 0.2, 0.2, 2, 1), 0.5, 0.2))
 ```
 
 ```text
+WinderTread(narrow_width=1.092604979687581, walkline_width=2.731512449218952, wide_width=4.370419918750324, area=8.194537347656857)
+FlightClearance(vertical=3.5, normal=2.8)
+3.5
+4.0
+LandingLayout(risers=15, flights=2, landings=1, risers_longest=8, risers_shortest=7, riser=0.2, landing_height=1.6, total_run=4.9)
+RafterCuts(backing_a=0.25068692312303453, backing_b=0.522710087975713, side_cut_a=1.0331130737016903, side_cut_b=0.6947382761967031)
+[RafterGroup(kind=0, count=4, length=3.75), RafterGroup(kind=1, count=4, length=4.802343178074636), RafterGroup(kind=2, count=8, length=2.5)]
+0.22124281829231593
 WindowGridShade(cells=(1.092604979687581, 1.3274569097538955), total=2.4200618894414765)
 ```
+
+
+
+
+
+
+
+
 
 ## Threads
 

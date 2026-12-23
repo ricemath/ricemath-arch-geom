@@ -96,95 +96,39 @@ Rafter length: 5.0
 
 All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
 
-### winderTread example
+### Examples
 
 ```java
 System.out.println(java.util.Arrays.toString(ArchGeom.winderTread(1.0,1.0,3.0,1.5).toArray()));
-```
-
-```text
-[1.092604979687581, 2.731512449218952, 4.370419918750324, 8.194537347656857]
-```
-
-### flightClearHeight example
-
-```java
 System.out.println(java.util.Arrays.toString(ArchGeom.flightClearHeight(3.0,4.0,2.0,5.0).toArray()));
-```
-
-```text
-[3.5, 2.8]
-```
-
-### winderClearHeight example
-
-```java
 System.out.println(ArchGeom.winderClearHeight(2.0,3.0,1.0,5.0));
-```
-
-```text
-3.5
-```
-
-### headroomOpeningStart example
-
-```java
 System.out.println(ArchGeom.headroomOpeningStart(3.0,4.0,5.0,2.0));
-```
-
-```text
-4.0
-```
-
-### stairLandings example
-
-```java
 System.out.println(java.util.Arrays.toString(ArchGeom.stairLandings(3.0,0.2,1.6,0.3,1.0).toArray()));
-```
-
-```text
-[15.0, 2.0, 1.0, 8.0, 7.0, 0.2, 1.6, 4.9]
-```
-
-### rafterCuts example
-
-```java
 System.out.println(java.util.Arrays.toString(ArchGeom.rafterCuts(0.5,0.75).toArray()));
-```
-
-```text
-[0.25068692312303453, 0.522710087975713, 1.0331130737016903, 0.6947382761967031]
-```
-
-### hipRoofFraming example
-
-```java
 System.out.println(java.util.Arrays.toString(ArchGeom.hipRoofFraming(10.0,6.0,0.75,2.0).toArray()));
-```
-
-```text
-[0.0, 4.0, 3.75, 1.0, 4.0, 4.802343178074636, 2.0, 8.0, 2.5]
-```
-
-### overhangFinsShade example
-
-```java
 System.out.println(ArchGeom.overhangFinsShade(new ArchGeom.FiniteOverhang(1.0,0.0,0.0,0.0),0.5,2.0,3.0,0.5,0.2));
-```
-
-```text
-0.22124281829231593
-```
-
-### windowGridShade example
-
-```java
 System.out.println(java.util.Arrays.toString(ArchGeom.windowGridShade(new ArchGeom.FiniteOverhang(1.0,0.0,0.0,0.0),0.5,new ArchGeom.WindowGrid(2.0,3.0,0.2,0.2,2,1),0.5,0.2).toArray()));
 ```
 
 ```text
+[1.092604979687581, 2.731512449218952, 4.370419918750324, 8.194537347656857]
+[3.5, 2.8]
+3.5
+4.0
+[15.0, 2.0, 1.0, 8.0, 7.0, 0.2, 1.6, 4.9]
+[0.25068692312303453, 0.522710087975713, 1.0331130737016903, 0.6947382761967031]
+[0.0, 4.0, 3.75, 1.0, 4.0, 4.802343178074636, 2.0, 8.0, 2.5]
+0.22124281829231593
 [1.092604979687581, 1.3274569097538955, 2.4200618894414765]
 ```
+
+
+
+
+
+
+
+
 
 ## Errors
 

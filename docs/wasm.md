@@ -315,122 +315,42 @@ and the final line `GATE GREEN`. Gate integration of wrapper fixture replay rema
 
 All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
 
-### winderTread example
+### Examples
 
 ```js
 import { readFile } from "node:fs/promises";
 import { load } from "./wasm/js/arch-geom.js";
 const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.winderTread(1, 1, 3, 1.5)));
-```
-
-```text
-{"narrow_width":1.092604979687581,"walkline_width":2.731512449218952,"wide_width":4.370419918750324,"area":8.194537347656857}
-```
-
-### flightClearHeight example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.flightClearHeight(3, 4, 2, 5)));
-```
-
-```text
-{"vertical":3.5,"normal":2.8}
-```
-
-### winderClearHeight example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.winderClearHeight(2, 3, 1, 5)));
-```
-
-```text
-3.5
-```
-
-### headroomOpeningStart example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.headroomOpeningStart(3, 4, 5, 2)));
-```
-
-```text
-4
-```
-
-### stairLandings example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.stairLandings(3, 0.2, 1.6, 0.3, 1)));
-```
-
-```text
-{"risers":15,"flights":2,"landings":1,"risers_longest":8,"risers_shortest":7,"riser":0.2,"landing_height":1.6,"total_run":4.9}
-```
-
-### rafterCuts example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.rafterCuts(0.5, 0.75)));
-```
-
-```text
-{"backing_a":0.25068692312303453,"backing_b":0.522710087975713,"side_cut_a":1.0331130737016903,"side_cut_b":0.6947382761967031}
-```
-
-### hipRoofFraming example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.hipRoofFraming(10, 6, 0.75, 2)));
-```
-
-```text
-[{"kind":0,"count":4,"length":3.75},{"kind":1,"count":4,"length":4.802343178074636},{"kind":2,"count":8,"length":2.5}]
-```
-
-### overhangFinsShade example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.overhangFinsShade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)));
-```
-
-```text
-0.22124281829231593
-```
-
-### windowGridShade example
-
-```js
-import { readFile } from "node:fs/promises";
-import { load } from "./wasm/js/arch-geom.js";
-const geometry = await load(await readFile("target/wasm/arch-geom.wasm"));
 console.log(JSON.stringify(geometry.f64.windowGridShade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)));
 ```
 
 ```text
+{"narrow_width":1.092604979687581,"walkline_width":2.731512449218952,"wide_width":4.370419918750324,"area":8.194537347656857}
+{"vertical":3.5,"normal":2.8}
+3.5
+4
+{"risers":15,"flights":2,"landings":1,"risers_longest":8,"risers_shortest":7,"riser":0.2,"landing_height":1.6,"total_run":4.9}
+{"backing_a":0.25068692312303453,"backing_b":0.522710087975713,"side_cut_a":1.0331130737016903,"side_cut_b":0.6947382761967031}
+[{"kind":0,"count":4,"length":3.75},{"kind":1,"count":4,"length":4.802343178074636},{"kind":2,"count":8,"length":2.5}]
+0.22124281829231593
 {"cells":[1.092604979687581,1.3274569097538955],"total":2.4200618894414765}
 ```
+
+
+
+
+
+
+
+
 
 ## Tests and proof of equal bits
 
