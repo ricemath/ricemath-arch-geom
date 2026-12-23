@@ -177,206 +177,216 @@ pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment
     segment(radius, angle, chord, rise)
 }
 
-use crate::uncertain::dual::D;
-use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
+/// The uncertain forms of this module, in a module so that the plain functions stay together.
+mod uncertain_forms {
+    use super::*;
+    use crate::uncertain::dual::D;
+    use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
 
-/// Full gradient and covariance propagation for [`arc_from_radius_angle`].
-/// # Usage
-/// Input and output units and nominal ranges match the plain call. Derivatives and
-/// covariance use f64; the nominal value retains the plain result bits. Near limits
-/// return a warning; individual unavailable outputs carry a reason.
-/// # Errors
-/// Plain input errors, invalid standard deviations or correlations, or no available output.
-/// # Examples
-/// ```
-/// use ricemath_arch_geom::{arc::arc_from_radius_angle_propagate, uncertain::Measured};
-/// assert!(arc_from_radius_angle_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
-/// ```
-/// # How it fits
-/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
-/// # See also
-/// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-pub fn arc_from_radius_angle_propagate<T: Float>(
-    values: [T; 2],
-    std_dev: [T; 2],
-    correlation: Option<[[T; 2]; 2]>,
-) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError> {
-    let [radius, angle] = values;
-    let nominal = arc_from_radius_angle(radius, angle)?;
-    let context = Context::new(
-        values,
-        std_dev,
-        correlation,
-        ["radius", "angle"],
-        [(0.0, f64::INFINITY), (0.0, core::f64::consts::TAU)],
-    )?;
-    let [radius, angle] = D::inputs(values.map(Float::to_f64));
-    let chord = ((D::c(2.0)).times(radius)).times(((angle).over(D::c(2.0))).sin());
-    let rise = (((D::c(2.0)).times(radius)).times(((angle).over(D::c(4.0))).sin()))
-        .times(((angle).over(D::c(4.0))).sin());
-    let result = ArcSegment {
-        radius: field(context.finish(nominal.radius, (radius).gradient)),
-        angle: field(context.finish(nominal.angle, (angle).gradient)),
-        chord: field(context.finish(nominal.chord, (chord).gradient)),
-        rise: field(context.finish(nominal.rise, (rise).gradient)),
-        arc_length: field(context.finish(nominal.arc_length, ((radius).times(angle)).gradient)),
-        area: field(
-            context.finish(
-                nominal.area,
-                ((((radius).times(radius)).times((angle).minus((angle).sin()))).over(D::c(2.0)))
-                    .gradient,
-            ),
-        ),
-    };
-    if result.radius.is_err()
-        && result.angle.is_err()
-        && result.chord.is_err()
-        && result.rise.is_err()
-        && result.arc_length.is_err()
-        && result.area.is_err()
+    /// Full gradient and covariance propagation for [`arc_from_radius_angle`].
+    /// # Usage
+    /// Input and output units and nominal ranges match the plain call. Derivatives and
+    /// covariance use f64; the nominal value retains the plain result bits. Near limits
+    /// return a warning; individual unavailable outputs carry a reason.
+    /// # Errors
+    /// Plain input errors, invalid standard deviations or correlations, or no available output.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{arc::arc_from_radius_angle_propagate, uncertain::Measured};
+    /// assert!(arc_from_radius_angle_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn arc_from_radius_angle_propagate<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+    ) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError>
     {
-        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
-            reason: "no output has a representable uncertainty",
-        }));
-    }
-    Ok(result)
-}
-
-/// Independent measured inputs for [`arc_from_radius_angle`].
-/// # Usage
-/// Input and output units and nominal ranges match the plain call. Derivatives and
-/// covariance use f64; the nominal value retains the plain result bits. Near limits
-/// return a warning; individual unavailable outputs carry a reason.
-/// # Errors
-/// Plain input errors, invalid standard deviations or correlations, or no available output.
-/// # Examples
-/// ```
-/// use ricemath_arch_geom::{arc::arc_from_radius_angle_u, uncertain::Measured};
-/// assert!(arc_from_radius_angle_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
-/// ```
-/// # How it fits
-/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
-/// # See also
-/// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-pub fn arc_from_radius_angle_u<T: Float>(
-    radius: Measured<T>,
-    angle: Measured<T>,
-) -> Result<ArcSegment<Field<T>>, UncertainError> {
-    let result = arc_from_radius_angle_propagate(
-        [radius.value(), angle.value()],
-        [radius.std_dev(), angle.std_dev()],
-        None,
-    )?;
-    Ok(ArcSegment {
-        radius: result.radius.map(|p| p.output),
-        angle: result.angle.map(|p| p.output),
-        chord: result.chord.map(|p| p.output),
-        rise: result.rise.map(|p| p.output),
-        arc_length: result.arc_length.map(|p| p.output),
-        area: result.area.map(|p| p.output),
-    })
-}
-
-/// Full gradient and covariance propagation for [`arc_from_chord_rise`].
-/// # Usage
-/// Input and output units and nominal ranges match the plain call. Derivatives and
-/// covariance use f64; the nominal value retains the plain result bits. Near limits
-/// return a warning; individual unavailable outputs carry a reason.
-/// # Errors
-/// Plain input errors, invalid standard deviations or correlations, or no available output.
-/// # Examples
-/// ```
-/// use ricemath_arch_geom::{arc::arc_from_chord_rise_propagate, uncertain::Measured};
-/// assert!(arc_from_chord_rise_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
-/// ```
-/// # How it fits
-/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
-/// # See also
-/// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-pub fn arc_from_chord_rise_propagate<T: Float>(
-    values: [T; 2],
-    std_dev: [T; 2],
-    correlation: Option<[[T; 2]; 2]>,
-) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError> {
-    let [chord, rise] = values;
-    let nominal = arc_from_chord_rise(chord, rise)?;
-    let context = Context::new(
-        values,
-        std_dev,
-        correlation,
-        ["chord", "rise"],
-        [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
-    )?;
-    let [chord, rise] = D::inputs(values.map(Float::to_f64));
-    let radius =
-        ((((chord).times(chord)).over((D::c(4.0)).times(rise))).plus(rise)).over(D::c(2.0));
-    let angle = (D::c(4.0)).times((((D::c(2.0)).times(rise)).over(chord)).atan());
-    let result = ArcSegment {
-        radius: field(context.finish(nominal.radius, (radius).gradient)),
-        angle: field(context.finish(nominal.angle, (angle).gradient)),
-        chord: field(context.finish(nominal.chord, (chord).gradient)),
-        rise: field(context.finish(nominal.rise, (rise).gradient)),
-        arc_length: field(context.finish(nominal.arc_length, ((radius).times(angle)).gradient)),
-        area: field(
-            context.finish(
-                nominal.area,
-                ((((radius).times(radius)).times((angle).minus((angle).sin()))).over(D::c(2.0)))
+        let [radius, angle] = values;
+        let nominal = arc_from_radius_angle(radius, angle)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["radius", "angle"],
+            [(0.0, f64::INFINITY), (0.0, core::f64::consts::TAU)],
+        )?;
+        let [radius, angle] = D::inputs(values.map(Float::to_f64));
+        let chord = ((D::c(2.0)).times(radius)).times(((angle).over(D::c(2.0))).sin());
+        let rise = (((D::c(2.0)).times(radius)).times(((angle).over(D::c(4.0))).sin()))
+            .times(((angle).over(D::c(4.0))).sin());
+        let result = ArcSegment {
+            radius: field(context.finish(nominal.radius, (radius).gradient)),
+            angle: field(context.finish(nominal.angle, (angle).gradient)),
+            chord: field(context.finish(nominal.chord, (chord).gradient)),
+            rise: field(context.finish(nominal.rise, (rise).gradient)),
+            arc_length: field(context.finish(nominal.arc_length, ((radius).times(angle)).gradient)),
+            area: field(
+                context.finish(
+                    nominal.area,
+                    ((((radius).times(radius)).times((angle).minus((angle).sin())))
+                        .over(D::c(2.0)))
                     .gradient,
+                ),
             ),
-        ),
-    };
-    if result.radius.is_err()
-        && result.angle.is_err()
-        && result.chord.is_err()
-        && result.rise.is_err()
-        && result.arc_length.is_err()
-        && result.area.is_err()
-    {
-        return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
-            reason: "no output has a representable uncertainty",
-        }));
+        };
+        if result.radius.is_err()
+            && result.angle.is_err()
+            && result.chord.is_err()
+            && result.rise.is_err()
+            && result.arc_length.is_err()
+            && result.area.is_err()
+        {
+            return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+                reason: "no output has a representable uncertainty",
+            }));
+        }
+        Ok(result)
     }
-    Ok(result)
+
+    /// Independent measured inputs for [`arc_from_radius_angle`].
+    /// # Usage
+    /// Input and output units and nominal ranges match the plain call. Derivatives and
+    /// covariance use f64; the nominal value retains the plain result bits. Near limits
+    /// return a warning; individual unavailable outputs carry a reason.
+    /// # Errors
+    /// Plain input errors, invalid standard deviations or correlations, or no available output.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{arc::arc_from_radius_angle_u, uncertain::Measured};
+    /// assert!(arc_from_radius_angle_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`arc_from_radius_angle`], [`arc_from_radius_angle_u`], [`arc_from_radius_angle_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn arc_from_radius_angle_u<T: Float>(
+        radius: Measured<T>,
+        angle: Measured<T>,
+    ) -> Result<ArcSegment<Field<T>>, UncertainError> {
+        let result = arc_from_radius_angle_propagate(
+            [radius.value(), angle.value()],
+            [radius.std_dev(), angle.std_dev()],
+            None,
+        )?;
+        Ok(ArcSegment {
+            radius: result.radius.map(|p| p.output),
+            angle: result.angle.map(|p| p.output),
+            chord: result.chord.map(|p| p.output),
+            rise: result.rise.map(|p| p.output),
+            arc_length: result.arc_length.map(|p| p.output),
+            area: result.area.map(|p| p.output),
+        })
+    }
+
+    /// Full gradient and covariance propagation for [`arc_from_chord_rise`].
+    /// # Usage
+    /// Input and output units and nominal ranges match the plain call. Derivatives and
+    /// covariance use f64; the nominal value retains the plain result bits. Near limits
+    /// return a warning; individual unavailable outputs carry a reason.
+    /// # Errors
+    /// Plain input errors, invalid standard deviations or correlations, or no available output.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{arc::arc_from_chord_rise_propagate, uncertain::Measured};
+    /// assert!(arc_from_chord_rise_propagate([1.0_f64, 1.0_f64], [0.01; 2], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn arc_from_chord_rise_propagate<T: Float>(
+        values: [T; 2],
+        std_dev: [T; 2],
+        correlation: Option<[[T; 2]; 2]>,
+    ) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError>
+    {
+        let [chord, rise] = values;
+        let nominal = arc_from_chord_rise(chord, rise)?;
+        let context = Context::new(
+            values,
+            std_dev,
+            correlation,
+            ["chord", "rise"],
+            [(0.0, f64::INFINITY), (0.0, f64::INFINITY)],
+        )?;
+        let [chord, rise] = D::inputs(values.map(Float::to_f64));
+        let radius =
+            ((((chord).times(chord)).over((D::c(4.0)).times(rise))).plus(rise)).over(D::c(2.0));
+        let angle = (D::c(4.0)).times((((D::c(2.0)).times(rise)).over(chord)).atan());
+        let result = ArcSegment {
+            radius: field(context.finish(nominal.radius, (radius).gradient)),
+            angle: field(context.finish(nominal.angle, (angle).gradient)),
+            chord: field(context.finish(nominal.chord, (chord).gradient)),
+            rise: field(context.finish(nominal.rise, (rise).gradient)),
+            arc_length: field(context.finish(nominal.arc_length, ((radius).times(angle)).gradient)),
+            area: field(
+                context.finish(
+                    nominal.area,
+                    ((((radius).times(radius)).times((angle).minus((angle).sin())))
+                        .over(D::c(2.0)))
+                    .gradient,
+                ),
+            ),
+        };
+        if result.radius.is_err()
+            && result.angle.is_err()
+            && result.chord.is_err()
+            && result.rise.is_err()
+            && result.arc_length.is_err()
+            && result.area.is_err()
+        {
+            return Err(UncertainError::Unavailable(crate::uncertain::Unavailable {
+                reason: "no output has a representable uncertainty",
+            }));
+        }
+        Ok(result)
+    }
+
+    /// Independent measured inputs for [`arc_from_chord_rise`].
+    /// # Usage
+    /// Input and output units and nominal ranges match the plain call. Derivatives and
+    /// covariance use f64; the nominal value retains the plain result bits. Near limits
+    /// return a warning; individual unavailable outputs carry a reason.
+    /// # Errors
+    /// Plain input errors, invalid standard deviations or correlations, or no available output.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{arc::arc_from_chord_rise_u, uncertain::Measured};
+    /// assert!(arc_from_chord_rise_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn arc_from_chord_rise_u<T: Float>(
+        chord: Measured<T>,
+        rise: Measured<T>,
+    ) -> Result<ArcSegment<Field<T>>, UncertainError> {
+        let result = arc_from_chord_rise_propagate(
+            [chord.value(), rise.value()],
+            [chord.std_dev(), rise.std_dev()],
+            None,
+        )?;
+        Ok(ArcSegment {
+            radius: result.radius.map(|p| p.output),
+            angle: result.angle.map(|p| p.output),
+            chord: result.chord.map(|p| p.output),
+            rise: result.rise.map(|p| p.output),
+            arc_length: result.arc_length.map(|p| p.output),
+            area: result.area.map(|p| p.output),
+        })
+    }
 }
 
-/// Independent measured inputs for [`arc_from_chord_rise`].
-/// # Usage
-/// Input and output units and nominal ranges match the plain call. Derivatives and
-/// covariance use f64; the nominal value retains the plain result bits. Near limits
-/// return a warning; individual unavailable outputs carry a reason.
-/// # Errors
-/// Plain input errors, invalid standard deviations or correlations, or no available output.
-/// # Examples
-/// ```
-/// use ricemath_arch_geom::{arc::arc_from_chord_rise_u, uncertain::Measured};
-/// assert!(arc_from_chord_rise_u(Measured::exact(1.0_f64), Measured::exact(1.0_f64)).is_ok());
-/// ```
-/// # How it fits
-/// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
-/// # See also
-/// [`arc_from_chord_rise`], [`arc_from_chord_rise_u`], [`arc_from_chord_rise_propagate`]. Citation: none cited.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-pub fn arc_from_chord_rise_u<T: Float>(
-    chord: Measured<T>,
-    rise: Measured<T>,
-) -> Result<ArcSegment<Field<T>>, UncertainError> {
-    let result = arc_from_chord_rise_propagate(
-        [chord.value(), rise.value()],
-        [chord.std_dev(), rise.std_dev()],
-        None,
-    )?;
-    Ok(ArcSegment {
-        radius: result.radius.map(|p| p.output),
-        angle: result.angle.map(|p| p.output),
-        chord: result.chord.map(|p| p.output),
-        rise: result.rise.map(|p| p.output),
-        arc_length: result.arc_length.map(|p| p.output),
-        area: result.area.map(|p| p.output),
-    })
-}
+pub use uncertain_forms::*;
 
 #[cfg(test)]
 mod tests {
