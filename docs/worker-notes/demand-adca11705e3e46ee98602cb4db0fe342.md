@@ -16,3 +16,4 @@ The gate passed Rust, SIMD, ARM64, no_std, C and Fortran, then staticcheck faile
 The sandbox-compatible final gate run is underway with only its cache redirected. Documentation and checker remain unchanged after their passing focused checks.
 The cache-adjusted gate has repeated the page, lint and Rust checks successfully and is proceeding through the platform and binding checks.
 The writable-cache run passed Go staticcheck and golangci-lint (0 issues), race tests and benchmarks; the gate continues through cross builds and the remaining bindings.
+Go cross builds and the standalone module check passed. Ada builds are now running; documentation files remain at the verified final content.
