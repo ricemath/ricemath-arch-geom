@@ -100,6 +100,9 @@ public final class PolygonToolsTest {
         Check.that(Arrays.equals(ArchGeom.polygonTriangulate(new double[] {0,0,4,0,0,3}), new long[] {0,1,2}), "documented triangle");
         Check.that(Arrays.equals(ArchGeom.polygonOffset(new double[] {0,0,4,0,4,4,0,4}, 1.0, 2.0),
                 new double[] {-1,-1,5,-1,5,5,-1,5}), "documented offset");
+        double[] triangle = {0,0,4,0,0,3};
+        Check.that(Arrays.equals(ArchGeom.polygonClipHalfPlane(triangle, new double[] {0,0}, new double[] {4,0}), triangle), "documented half plane");
+        Check.that(Arrays.equals(ArchGeom.polygonClipConvex(triangle, triangle), triangle), "documented convex clip");
         Check.finish("PolygonToolsTest");
     }
 }

@@ -52,3 +52,51 @@ fn offset_buffers_and_invalid_input() {
         );
     }
 }
+
+macro_rules! replay_offset {
+    ($test:ident, $t:ty, $export:ident) => {
+        // Given reference rows, when the C export runs, then every coordinate meets the Rust bound.
+        #[test]
+        fn $test() {
+            let data = include_str!("../../tests/data/polygon_tools/polygon_offset.tsv");
+            let mut checked = 0;
+            for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
+                let f: Vec<_> = line.split('\t').collect();
+                let (vertices, params) = f[3].split_once(';').unwrap();
+                let v: Vec<$t> = vertices.split(',').map(|v| v.parse().unwrap()).collect();
+                let p: Vec<$t> = params.split(',').map(|v| v.parse().unwrap()).collect();
+                let mut out = vec![<$t>::default(); 4 * v.len()];
+                let mut count = 0;
+                // SAFETY: buffers are initialized, separate and sized as documented.
+                let code = unsafe {
+                    c::$export(
+                        v.as_ptr(),
+                        v.len() / 2,
+                        p[0],
+                        p[1],
+                        out.as_mut_ptr(),
+                        out.len() / 2,
+                        &raw mut count,
+                        core::ptr::null_mut(),
+                    )
+                };
+                assert_eq!(code, 0, "{line}");
+                let index: usize = f[4].parse().unwrap();
+                let got = if index == 0 {
+                    f64::from(u32::try_from(count).unwrap())
+                } else {
+                    f64::from(out[index - 1])
+                };
+                let oracle: f64 = f[6].parse().unwrap();
+                let bound = f[8].parse::<f64>().unwrap()
+                    * f64::from(<$t>::EPSILON)
+                    * f[7].parse::<f64>().unwrap();
+                assert!((got - oracle).abs() <= bound, "{line}: {got}");
+                checked += 1;
+            }
+            assert!(checked > 80);
+        }
+    };
+}
+replay_offset!(offset_reference_f64, f64, rm_archgeom_polygon_offset);
+replay_offset!(offset_reference_f32, f32, rm_archgeom_polygon_offset_f32);

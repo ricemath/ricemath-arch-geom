@@ -692,3 +692,35 @@ and call the library from 4 threads. Run them with `--enable-native-access=ALL-U
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Polygon tools
+
+`ArchGeom.polygonTriangulate(vertices)` returns flat zero-based index triples.
+`ArchGeom.polygonClipHalfPlane(vertices, lineStart, lineEnd)` returns flat x,y pairs
+on the left of the directed line, including its boundary.
+`ArchGeom.polygonClipConvex(vertices, clip)` returns the intersection with a strictly
+convex clip ring. An empty intersection gives an empty array.
+`ArchGeom.polygonOffset(vertices, distance, miterLimit)` returns a mitred or bevelled ring.
+Positive distance grows the ring; negative distance shrinks it. The miter limit is positive.
+
+Coordinates and distance use one length unit. Indices and the miter limit have no unit.
+Each method also accepts float arrays (and float distance and limit), evaluating in float.
+Java manages output and scratch buffers. Rings have at least three finite vertices, nonzero
+area, no crossings, touches, repeated closing point or consecutive collinear corners.
+Either orientation is accepted. Invalid rings, disconnected cuts, vanished offsets and
+self-intersecting offsets raise `ArchGeomException`, with the C argument and error detail.
+
+```java
+long[] triangles = ArchGeom.polygonTriangulate(new double[] {0, 0, 4, 0, 0, 3});
+// [0, 1, 2]
+double[] grown = ArchGeom.polygonOffset(new double[] {0, 0, 4, 0, 4, 4, 0, 4}, 1.0, 2.0);
+// [-1, -1, 5, -1, 5, 5, -1, 5]
+double[] clipped = ArchGeom.polygonClipHalfPlane(new double[] {0, 0, 4, 0, 0, 3},
+    new double[] {0, 0}, new double[] {4, 0});
+// [0, 0, 4, 0, 0, 3]
+double[] overlap = ArchGeom.polygonClipConvex(new double[] {0, 0, 4, 0, 0, 3},
+    new double[] {0, 0, 4, 0, 0, 3});
+// [0, 0, 4, 0, 0, 3]
+```
+
+`PolygonToolsTest` checks these examples and all four reference files in place.
