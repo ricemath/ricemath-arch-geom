@@ -7,6 +7,41 @@ is
 
    subtype Vertex is P.Vertex;
 
+   type Index_List is array (Positive range <>) of Positive;
+
+   type Validation is record
+      Failure : Error := No_Error;
+      Sign    : Real := 0.0;
+   end record;
+
+   type Corner_Result is record
+      Failure    : Error := No_Error;
+      Has_Second : Boolean := False;
+      First      : Vertex;
+      Second     : Vertex;
+   end record;
+
+   function Validate (V : P.Vertices; Name : String) return Validation;
+   function Intersects (A, B, C, D : Vertex) return Boolean;
+   function Edges_Cross (V : P.Vertices; I : Positive) return Boolean;
+   function Cut (V : P.Vertices; A, B : Vertex) return Ring_Result;
+   function Convex_Failure (Clip : P.Vertices; Sign : Real) return Error;
+   function Unit
+     (A, B : Vertex; Sign : Real; Failed : out Boolean) return Vertex;
+   function Inside (Ring : P.Vertices; Pt : Vertex) return Boolean;
+   function All_Inside (Ring, Of_Points : P.Vertices) return Boolean;
+   function Edge_Vanishes
+     (V : P.Vertices; Sign, D, Limit : Real; I : Positive) return Boolean;
+   function Offset_Ring_Check
+     (Points, Ring : P.Vertices; Sign, Distance : Real) return Ring_Result;
+   function Is_Ear
+     (V      : P.Vertices;
+      Active : Index_List;
+      Ear    : Triangle;
+      Sign   : Real;
+      Failed : out Boolean) return Boolean;
+
+
    function Bad (V : Real) return Boolean
    is (not F.Is_Finite (V));
 
@@ -45,11 +80,6 @@ is
            and then Ra /= 0.0
            and then Sa /= 0.0);
    end Intersects;
-
-   type Validation is record
-      Failure : Error := No_Error;
-      Sign    : Real := 0.0;
-   end record;
 
    function Edges_Cross (V : P.Vertices; I : Positive) return Boolean is
       N : constant Positive := V'Length;
@@ -121,6 +151,8 @@ is
       N     : constant Natural := V'Length;
       Buf   : P.Vertices (1 .. 2 * N);
       Count : Natural := 0;
+
+      procedure Emit (Q : Vertex);
 
       procedure Emit (Q : Vertex) is
       begin
@@ -232,44 +264,42 @@ is
       declare
          Shape : constant Error := Convex_Failure (Clip, C.Sign);
          M     : constant Natural := Clip'Length;
-         Now   : Ring_Result :=
-           (Count   => Points'Length,
-            Kind    => None,
-            Failure => No_Error,
-            Ring    => Points);
+         Work  : P.Vertices (1 .. Points'Length + M);
+         Count : Natural := Points'Length;
       begin
          if Shape.Kind /= Ok then
             return Geometry_Failure (Shape);
          end if;
+         Work (1 .. Count) := Points;
          for I in 1 .. M loop
-            if Now.Count = 0 then
-               return Now;
-            end if;
+            exit when Count = 0;
             declare
                A : constant Vertex := Clip (Clip'First + I - 1);
                B : constant Vertex := Clip (Clip'First + Next (I, M) - 1);
-            begin
-               Now :=
+               R : constant Ring_Result :=
                  (if C.Sign > 0.0
-                  then Cut (Now.Ring, A, B)
-                  else Cut (Now.Ring, B, A));
-               if Now.Kind /= None then
-                  return Now;
+                  then Cut (Work (1 .. Count), A, B)
+                  else Cut (Work (1 .. Count), B, A));
+            begin
+               if R.Kind /= None or else R.Count > Work'Length then
+                  return
+                    (if R.Kind /= None
+                     then R
+                     else Ring_Failure (Disconnected));
                end if;
+               Count := R.Count;
+               Work (1 .. Count) := R.Ring;
             end;
          end loop;
-         return Now;
+         return
+           (Count   => Count,
+            Kind    => None,
+            Failure => No_Error,
+            Ring    => Work (1 .. Count));
       end;
    end Polygon_Clip_Convex;
 
    --  Offset ---------------------------------------------------------------
-
-   type Corner_Result is record
-      Failure    : Error := No_Error;
-      Has_Second : Boolean := False;
-      First      : Vertex;
-      Second     : Vertex;
-   end record;
 
    function Unit
      (A, B : Vertex; Sign : Real; Failed : out Boolean) return Vertex
@@ -284,6 +314,10 @@ is
         or else Bad (R.X) or else Bad (R.Y);
       return R;
    end Unit;
+
+   function Corner
+     (V : P.Vertices; I : Positive; Sign, D, Limit : Real)
+      return Corner_Result;
 
    function Corner
      (V : P.Vertices; I : Positive; Sign, D, Limit : Real)
@@ -446,8 +480,6 @@ is
    end Polygon_Offset;
 
    --  Triangulation --------------------------------------------------------
-
-   type Index_List is array (Positive range <>) of Positive;
 
    function Is_Ear
      (V      : P.Vertices;

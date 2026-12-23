@@ -19,7 +19,7 @@ package Ricemath_Arch_Geom.Polygon_Tools with SPARK_Mode => Off is
    --  or Not_Finite). Disconnected: a clip cut has several components.
    --  Vanished and Self_Intersecting: the offset failures of the Rust enum.
 
-   type Ring_Result (Count : Natural := 0) is record
+   type Ring_Result (Count : Natural) is record
       Kind    : Failure_Kind := None;
       Failure : Error := No_Error;
       Ring    : P.Vertices (1 .. Count);
@@ -30,7 +30,7 @@ package Ricemath_Arch_Geom.Polygon_Tools with SPARK_Mode => Off is
    type Triangle is array (1 .. 3) of Positive;
    type Triangle_List is array (Positive range <>) of Triangle;
 
-   type Triangle_Result (Count : Natural := 0) is record
+   type Triangle_Result (Count : Natural) is record
       Kind    : Failure_Kind := None;
       Failure : Error := No_Error;
       Items   : Triangle_List (1 .. Count);
