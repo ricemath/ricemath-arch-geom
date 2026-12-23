@@ -699,11 +699,21 @@ mod landings_forms {
     }
 
     // The other count pairs that a point within two standard deviations gives.
-    fn other_counts(raw: [f64; 5], sd: [f64; 5], pair: (f64, f64)) -> Vec<(f64, f64)> {
-        let moving: Vec<usize> = (0..5)
-            .filter(|&i| sd.get(i).copied().unwrap_or(0.0) > 0.0)
-            .collect();
-        let mut sides: Vec<(f64, f64)> = Vec::new();
+    fn other_counts(raw: [f64; 5], sd: [f64; 5], pair: (f64, f64)) -> ([(f64, f64); 32], usize) {
+        // At most 2^5 corner points, so a fixed array holds every distinct pair.
+        let mut moving = [0_usize; 5];
+        let mut count = 0;
+        for i in 0..5 {
+            if sd.get(i).copied().unwrap_or(0.0) > 0.0 {
+                if let Some(cell) = moving.get_mut(count) {
+                    *cell = i;
+                }
+                count += 1;
+            }
+        }
+        let moving = moving.get(..count).unwrap_or(&[]);
+        let mut sides = [(0.0_f64, 0.0_f64); 32];
+        let mut len = 0;
         for c in 0..(1_u32 << moving.len()) {
             let mut x = raw;
             for (k, &i) in moving.iter().enumerate() {
@@ -714,12 +724,14 @@ mod landings_forms {
             }
             if let Some(other) = counts(x)
                 && other != pair
-                && !sides.contains(&other)
+                && !sides.get(..len).unwrap_or(&[]).contains(&other)
+                && let Some(cell) = sides.get_mut(len)
             {
-                sides.push(other);
+                *cell = other;
+                len += 1;
             }
         }
-        sides
+        (sides, len)
     }
 
     // Gradient of one length after the seam rule: the side with the largest standard deviation,
@@ -773,7 +785,8 @@ mod landings_forms {
         let sd = std_dev.map(Float::to_f64);
         let pair = (f64::from(plain.risers), f64::from(plain.flights));
         let nominal = lengths(raw, pair.0, pair.1);
-        let sides = other_counts(raw, sd, pair);
+        let (side_array, side_len) = other_counts(raw, sd, pair);
+        let sides = side_array.get(..side_len).unwrap_or(&[]);
         let near = (0..5)
             .find(|&i| sd.get(i).copied().unwrap_or(0.0) > 0.0)
             .and_then(|i| names.get(i).copied());
@@ -782,7 +795,7 @@ mod landings_forms {
                 .get(k)
                 .copied()
                 .ok_or(Unavailable { reason: JUMP })?;
-            let gradient = seam_gradient(&context, raw, k, unit, &sides)
+            let gradient = seam_gradient(&context, raw, k, unit, sides)
                 .ok_or(Unavailable { reason: JUMP })?;
             field(
                 Plan {

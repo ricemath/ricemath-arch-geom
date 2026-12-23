@@ -148,10 +148,14 @@ pub(crate) struct Problem<'a, T, const N: usize> {
     pub(crate) eval: &'a dyn Fn(&mut Tr, [f64; N]) -> D<N>,
 }
 
-/// Points at plus or minus two standard deviations of the moving inputs (all combinations when
-/// there are at most 10 of them, and each axis alone).
-fn probes<const N: usize>(raw: [f64; N], sd: [f64; N], moving: &[usize]) -> Vec<([f64; N], usize)> {
-    let mut out = Vec::new();
+/// Calls `visit` with the points at plus or minus two standard deviations of the moving inputs
+/// (all combinations when there are at most 10 of them, and each axis alone).
+fn probes<const N: usize>(
+    raw: [f64; N],
+    sd: [f64; N],
+    moving: &[usize],
+    mut visit: impl FnMut([f64; N], usize),
+) {
     let first = moving.first().copied().unwrap_or(0);
     if moving.len() <= 10 {
         for c in 0..(1_u32 << moving.len()) {
@@ -162,7 +166,7 @@ fn probes<const N: usize>(raw: [f64; N], sd: [f64; N], moving: &[usize]) -> Vec<
                     *cell += if (c >> k) & 1 == 1 { step } else { -step };
                 }
             }
-            out.push((x, first));
+            visit(x, first);
         }
     }
     for &i in moving {
@@ -171,10 +175,9 @@ fn probes<const N: usize>(raw: [f64; N], sd: [f64; N], moving: &[usize]) -> Vec<
             if let Some(cell) = x.get_mut(i) {
                 *cell += s * at(&sd, i);
             }
-            out.push((x, i));
+            visit(x, i);
         }
     }
-    out
 }
 
 impl<T: Float, const N: usize> Problem<'_, T, N> {
@@ -188,20 +191,28 @@ impl<T: Float, const N: usize> Problem<'_, T, N> {
     ) -> ([f64; N], Option<&'static str>) {
         let raw = self.values.map(Float::to_f64);
         let sd = self.std_dev.map(Float::to_f64);
-        let moving: Vec<usize> = (0..N).filter(|&i| at(&sd, i) > 0.0).collect();
+        let mut moving = [0_usize; N];
+        let mut count = 0;
+        for i in 0..N {
+            if at(&sd, i) > 0.0 {
+                if let Some(cell) = moving.get_mut(count) {
+                    *cell = i;
+                }
+                count += 1;
+            }
+        }
+        let moving = moving.get(..count).unwrap_or(&[]);
         let mut gradient = d0.gradient;
         let mut best = context.sigma(gradient);
         let mut warn = None;
-        let mut seen = vec![sig0];
-        for (x, who) in probes(raw, sd, &moving) {
+        probes(raw, sd, moving, |x, who| {
             let (dx, sig) = run_once(self.eval, x, None);
-            if !usable(&dx) || seen.contains(&sig) {
-                continue;
+            if !usable(&dx) || sig == sig0 {
+                return;
             }
-            seen.push(sig);
             let (side, _) = run_once(self.eval, raw, Some(sig));
             if !usable(&side) {
-                continue;
+                return;
             }
             warn = warn.or(self.names.get(who).copied());
             let u = context.sigma(side.gradient);
@@ -209,7 +220,7 @@ impl<T: Float, const N: usize> Problem<'_, T, N> {
                 best = u;
                 gradient = side.gradient;
             }
-        }
+        });
         (gradient, warn)
     }
 
