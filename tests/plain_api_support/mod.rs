@@ -109,7 +109,7 @@ fn signature_lines(out: &mut Vec<String>) {
             let line_start = rest.get(..i).and_then(|h| h.rfind('\n')).map_or(0, |n| n + 1);
             let before = rest.get(line_start..i).unwrap_or("");
             let tail = rest.get(i..).unwrap_or("");
-            let end = tail.find(['{', ';']).unwrap_or(tail.len());
+            let end = tail.find('{').unwrap_or(tail.len());
             let sig = tail.get(..end).unwrap_or("").split_whitespace().collect::<Vec<_>>().join(" ");
             let name = sig.trim_start_matches("pub fn ").split(['<', '(']).next().unwrap_or("");
             if before.trim().is_empty() {
