@@ -1238,7 +1238,9 @@ public final class ArchGeom {
      * @param area the area value
      */
     public record WinderTread(double narrowWidth, double walklineWidth, double wideWidth, double area) {
-        /** Values in reference field order. @return copied values */
+        /** Values in reference field order.
+         * @return copied values
+         */
         public double[] toArray() { return new double[] {narrowWidth, walklineWidth, wideWidth, area}; }
     }
     /** winder tread; lengths in one caller unit and angles in radians.
@@ -1274,7 +1276,9 @@ public final class ArchGeom {
      * @param normal the normal value
      */
     public record FlightClearance(double vertical, double normal) {
-        /** Values in reference field order. @return copied values */
+        /** Values in reference field order.
+         * @return copied values
+         */
         public double[] toArray() { return new double[] {vertical, normal}; }
     }
     /** flight clear height; lengths in one caller unit and angles in radians.
@@ -1368,7 +1372,9 @@ public final class ArchGeom {
      * @param totalRun the totalRun value
      */
     public record LandingLayout(long risers, long flights, long landings, long risersLongest, long risersShortest, double riser, double landingHeight, double totalRun) {
-        /** Values in reference field order. @return copied values */
+        /** Values in reference field order.
+         * @return copied values
+         */
         public double[] toArray() { return new double[] {risers, flights, landings, risersLongest, risersShortest, riser, landingHeight, totalRun}; }
     }
     /** stair landings; lengths in one caller unit and angles in radians.
@@ -1408,7 +1414,9 @@ public final class ArchGeom {
      * @param sideCutB the sideCutB value
      */
     public record RafterCuts(double backingA, double backingB, double sideCutA, double sideCutB) {
-        /** Values in reference field order. @return copied values */
+        /** Values in reference field order.
+         * @return copied values
+         */
         public double[] toArray() { return new double[] {backingA, backingB, sideCutA, sideCutB}; }
     }
     /** rafter cuts; lengths in one caller unit and angles in radians.
@@ -1445,7 +1453,9 @@ public final class ArchGeom {
      * @param groups groups in common, hip, jack order
      */
     public record FramingList(java.util.List<RafterGroup> groups) {
-        /** Reference field order. @return copied triples */
+        /** Reference field order.
+         * @return copied triples
+         */
         public double[] toArray() {
             double[] values = new double[groups.size()*3];
             for (int i=0; i<groups.size(); i++) {
@@ -1470,7 +1480,9 @@ public final class ArchGeom {
      * @param total sum of areas
      */
     public record WindowGridShade(double[] cells, double total) {
-        /** Reference field order. @return copied cell areas and total */
+        /** Reference field order.
+         * @return copied cell areas and total
+         */
         public double[] toArray() {
             double[] values = java.util.Arrays.copyOf(cells, cells.length+1);
             values[cells.length] = total;
