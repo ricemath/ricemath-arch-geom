@@ -14,6 +14,7 @@ with Shade_Tests;
 with Stair_Tests;
 with Expansion_Tests;
 with Polygon_Tests;
+with Polygon_Tools_Tests;
 with Ricemath_Arch_Geom.Volume;
 with Ada.Strings.Unbounded;
 with Ricemath_Arch_Geom;
@@ -86,6 +87,15 @@ procedure Run_Tests is
       Single.Run;
       Double.Run;
    end Test_Polygon;
+
+   procedure Test_Polygon_Tools (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      package Single is new Polygon_Tools_Tests (Float);
+      package Double is new Polygon_Tools_Tests (Long_Float);
+   begin
+      Single.Run;
+      Double.Run;
+   end Test_Polygon_Tools;
 
    procedure Test_Ramp (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -203,6 +213,7 @@ procedure Run_Tests is
       Register_Routine (T, Test_Pitch'Unrestricted_Access, "Pitch fixtures and Rust tests");
       Register_Routine (T, Test_Arc'Unrestricted_Access, "Arc fixtures and Rust tests");
       Register_Routine (T, Test_Polygon'Unrestricted_Access, "Polygon fixtures and Rust tests");
+      Register_Routine (T, Test_Polygon_Tools'Unrestricted_Access, "Polygon tools fixtures and errors");
       Register_Routine (T, Test_Ramp'Unrestricted_Access, "Ramp and roof fixtures and Rust tests");
       Register_Routine (T, Test_Shade'Unrestricted_Access, "Shade fixtures and Rust tests");
       Register_Routine (T, Test_Stair'Unrestricted_Access, "Stair fixtures and Rust tests");
