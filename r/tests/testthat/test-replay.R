@@ -24,6 +24,10 @@ replay_line <- function(line) {
   if ((id == 24L && col[8] == "holes") || (id == 30L && want_status >= 512L)) {
     want_status <- want_status + 256L
   }
+  if (want_status >= 256L && id %in% c(39L, 40L)) {
+    positions <- if (id == 39L) c(0,0,0,0,1,2,3,4,5) else c(0,0,0,0,1,2,2,2,2,2,2,3,4)
+    want_status <- as.integer(want_status %% 256L + 256L * (positions[want_status %/% 256L] + 1L))
+  }
   if (col[6] == "-") {
     return(identical(got$status, want_status) && identical(got$field, if (col[8] == "-") "" else col[8]))
   }
@@ -42,7 +46,7 @@ test_that("every fixture record replays with the same bits, status and field", {
   ok <- vapply(records, replay_line, TRUE)
   expect_true(all(ok), info = paste(head(records[!ok], 5), collapse = "\n"))
   ids <- unique(vapply(strsplit(records, "\t", fixed = TRUE), `[`, "", 3))
-  expect_length(ids, 32L)
+  expect_length(ids, 41L)
   expect_setequal(unique(vapply(strsplit(records, "\t", fixed = TRUE), `[`, "", 2)),
                   c("f32", "f64"))
 })
