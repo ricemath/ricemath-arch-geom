@@ -575,6 +575,190 @@ Example:
     use Math::RiceMath::ArchGeom qw(polygon_props_f32);
     my $result = polygon_props_f32( [ [ 0, 0 ], [ 4, 0 ], [ 4, 3 ], [ 0, 3 ] ] );
 
+=head2 polygon_clip_half_plane
+
+Cuts a flat shape along a straight line and keeps the part on the left of the line. Use it to trim a floor outline at a boundary.
+
+    polygon_clip_half_plane($vertices, $line_start, $line_end)
+    polygon_clip_half_plane_f32($vertices, $line_start, $line_end)
+
+Inputs:
+
+    vertices: array ref of [x, y] pairs; unit coordinate pairs, L; the ring to cut; limit: at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges.
+    line_start: array ref [x, y]; unit coordinate pair, L; first point of the directed line; limit: finite.
+    line_end: array ref [x, y]; unit coordinate pair, L; second point of the directed line; limit: finite, not equal to line_start.
+
+Returns: an array ref of [x, y] pairs: the cut ring in the order and direction of the input. It is empty when only the boundary touches the kept side.
+
+Errors: the call throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> when an input is outside its limits and C<Math::RiceMath::ArchGeom::Error::NotFinite> when a value is not finite. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_clip_half_plane);
+    my $result = polygon_clip_half_plane( [ [ 0, 0 ], [ 2, 0 ], [ 0, 2 ] ], [ 1, -1 ], [ 1, 3 ] );
+    print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+
+Output:
+
+    0,0 1,0 1,1 0,2
+
+=head2 polygon_clip_half_plane_f32
+
+Single precision form of L</polygon_clip_half_plane>.
+
+    polygon_clip_half_plane_f32($vertices, $line_start, $line_end)
+
+Inputs: use the domains and limits in L</polygon_clip_half_plane>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type as L</polygon_clip_half_plane>.
+Floating results have single precision.
+
+Errors: the same as L</polygon_clip_half_plane>.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_clip_half_plane_f32);
+
+=head2 polygon_clip_convex
+
+Cuts a flat shape to the inside of a convex shape. Use it to find the part of a floor outline that lies inside a room or window frame.
+
+    polygon_clip_convex($vertices, $clip)
+    polygon_clip_convex_f32($vertices, $clip)
+
+Inputs:
+
+    vertices: array ref of [x, y] pairs; unit coordinate pairs, L; the ring to cut; limit: at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges.
+    clip: array ref of [x, y] pairs; unit coordinate pairs, L; the strictly convex ring to cut with; limit: either direction; at least three points.
+
+Returns: an array ref of [x, y] pairs: the part of the first ring inside the clip ring, in the order of the input. It is empty when the two rings only touch.
+
+Errors: the call throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> when an input is outside its limits and C<Math::RiceMath::ArchGeom::Error::NotFinite> when a value is not finite. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_clip_convex);
+    my $result = polygon_clip_convex(
+        [ [ 0, 0 ], [ 4, 0 ], [ 4, 4 ], [ 0, 4 ] ],
+        [ [ 1, 1 ], [ 5, 1 ], [ 5, 5 ], [ 1, 5 ] ]
+    );
+    print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+
+Output:
+
+    4,1 4,4 1,4 1,1
+
+=head2 polygon_clip_convex_f32
+
+Single precision form of L</polygon_clip_convex>.
+
+    polygon_clip_convex_f32($vertices, $clip)
+
+Inputs: use the domains and limits in L</polygon_clip_convex>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type as L</polygon_clip_convex>.
+Floating results have single precision.
+
+Errors: the same as L</polygon_clip_convex>.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_clip_convex_f32);
+
+=head2 polygon_offset
+
+Moves every edge of a flat shape out or in by one distance and joins the corners. Use it to find an outline a wall thickness larger or smaller.
+
+    polygon_offset($vertices, $distance, $miter_limit)
+    polygon_offset_f32($vertices, $distance, $miter_limit)
+
+Inputs:
+
+    vertices: array ref of [x, y] pairs; unit coordinate pairs, L; the ring to offset; limit: at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges.
+    distance: number; unit L; positive grows the shape, negative shrinks it, zero copies it; limit: finite.
+    miter_limit: number; unit none; longest corner tip as a multiple of the distance; a longer tip is cut with a bevel; limit: at least 1.
+
+Returns: an array ref of [x, y] pairs. A bevelled corner gives two points, so the result has from n to 2n points.
+
+Errors: the call throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> when an input is outside its limits and C<Math::RiceMath::ArchGeom::Error::NotFinite> when a value is not finite. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_offset);
+    my $result = polygon_offset( [ [ 0, 0 ], [ 4, 0 ], [ 4, 4 ], [ 0, 4 ] ], -1, 2 );
+    print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+
+Output:
+
+    1,1 3,1 3,3 1,3
+
+=head2 polygon_offset_f32
+
+Single precision form of L</polygon_offset>.
+
+    polygon_offset_f32($vertices, $distance, $miter_limit)
+
+Inputs: use the domains and limits in L</polygon_offset>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type as L</polygon_offset>.
+Floating results have single precision.
+
+Errors: the same as L</polygon_offset>.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_offset_f32);
+
+=head2 polygon_triangulate
+
+Splits a flat shape into triangles. Use it when a tool needs triangles, for example to find areas or draw a floor.
+
+    polygon_triangulate($vertices)
+    polygon_triangulate_f32($vertices)
+
+Inputs:
+
+    vertices: array ref of [x, y] pairs; unit coordinate pairs, L; the ring to split; limit: at least three finite points, no repeated closing point, no collinear neighbours, no crossing edges.
+
+Returns: an array ref of triangles. Each triangle is an array ref of three zero-based indexes into the input vertices. A ring of n points gives n - 2 triangles.
+
+Errors: the call throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> when an input is outside its limits and C<Math::RiceMath::ArchGeom::Error::NotFinite> when a value is not finite. See L</ERRORS>.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_triangulate);
+    my $result = polygon_triangulate( [ [ 0, 0 ], [ 4, 0 ], [ 4, 4 ], [ 0, 4 ] ] );
+    print join( q{ }, map { join q{,}, @{$_} } @{$result} ), "\n";
+
+Output:
+
+    3,0,1 1,2,3
+
+=head2 polygon_triangulate_f32
+
+Single precision form of L</polygon_triangulate>.
+
+    polygon_triangulate_f32($vertices)
+
+Inputs: use the domains and limits in L</polygon_triangulate>.
+Floating inputs are rounded to single precision before the calculation.
+
+Returns: the same Perl type as L</polygon_triangulate>.
+Floating results have single precision.
+
+Errors: the same as L</polygon_triangulate>.
+See L</ERRORS> for library discovery and Perl call errors.
+
+Example:
+
+    use Math::RiceMath::ArchGeom qw(polygon_triangulate_f32);
+
 =head2 polygon_volume_under_plane
 
 Finds how much space lies between a flat base shape and a sloping surface. Use it for a height that changes steadily across a site. Parts below zero height subtract from the volume.

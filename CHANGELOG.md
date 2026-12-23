@@ -6,6 +6,8 @@
 
 - Add stair winders, headroom, landings, rafter cuts, framing lists and window shading to C, Java, Python, Perl, Fortran, MATLAB/Octave, R, COBOL, WebAssembly and Excel, with reference replay.
 
+- Add polygon triangulation, half-plane and convex clipping, and mitred offsets to Perl and R in both precisions, with reference tests.
+
 ## Go and Ada (unreleased)
 
 - Add native Go and Ada winder, headroom, landing, rafter-cut, framing-list and window-shading functions, with checked examples and reference replays.

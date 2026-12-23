@@ -38,8 +38,9 @@ later cut would discard one component. A strictly convex clip accepts either ori
   the current single-ring API reports `Disconnected` when its resulting boundary is not a strict
   simple ring. A future row can add a component-aware API without changing these signatures.
 - C, Java and Excel XLL now expose triangulation, half-plane clipping, convex clipping and mitred offset
-  in both precisions, with in-place reference replay. Python, Perl, MATLAB/Octave, R, Fortran,
-  and COBOL polygon conveniences and reference replay remain for continuation.
+  in both precisions, with in-place reference replay. Perl and R now have all four functions in both precisions, with tests against
+  `tests/data/polygon_tools/`. Python, MATLAB/Octave, Fortran, and COBOL polygon conveniences and
+  reference replay remain for continuation.
 
 ## Validation
 

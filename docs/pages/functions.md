@@ -1430,6 +1430,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 - `hip_roof_framing`: Lists common, hip and jack rafters for an equal-pitch rectangular roof.
 - `overhang_fins_shade`: The fraction of a window shaded by an overhang and side fins.
 - `window_grid_shade`: The shaded area of each window in a rectangular grid.
+- `polygon_clip_half_plane`: Cuts a flat shape along a line and keeps the part on its left.
+- `polygon_clip_convex`: Cuts a flat shape to the inside of a convex shape.
+- `polygon_offset`: Moves every edge of a flat shape out or in by one distance.
+- `polygon_triangulate`: Splits a flat shape into triangles.
 
 See the [C examples](../c-api.md), [Java page](../../java/README.md),
 [Python page](../python.md), [Perl page](../perl.md),

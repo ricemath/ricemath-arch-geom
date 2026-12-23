@@ -552,6 +552,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `stair_landings(3, 0.2, 1.6, 0.3, 1)` | total_rise, max_riser, max_flight_rise and tread_depth are positive L. landing_depth is nonnegative L. max_flight_rise must hold at least one riser. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | risers, flights, landings, risers_longest and risers_shortest are integer counts. riser, landing_height and total_run are L. Longer flights come first. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
 | `rafter_cuts(0.5, 0.75)` | pitch_a and pitch_b are positive rise/run ratios. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | backing_a, backing_b, side_cut_a and side_cut_b are radians. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
 | `hip_roof_framing(10, 6, 0.75, 2)` | length, width and spacing are positive L; length must be at least width. pitch is a positive rise/run ratio. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Each RafterGroup has integer kind (0 common, 1 hip, 2 jack), integer count and length in L. Common and hip groups precede the jack groups. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
+| `polygon_clip_half_plane(square, c(1, -1), c(1, 3))` | square is a two-column matrix of x, y rows (L): at least three points, no repeated closing point, no crossing edges. The line points are c(x, y) and must differ. Gives a matrix of the part left of the line. Add `single = TRUE` for f32. |
+| `polygon_clip_convex(square, clip)` | Both are two-column matrices (L). clip must be strictly convex. Gives a matrix of the part of the first ring inside clip. |
+| `polygon_offset(square, -1, 2)` | distance is L (positive grows, negative shrinks); miter_limit is at least 1. Gives a matrix; a bevel gives two rows for a corner. |
+| `polygon_triangulate(square)` | square is a two-column matrix (L). Gives a matrix with columns a, b, c of zero-based row indexes, n - 2 rows. |
 | `overhang_fins_shade(1, 0, 0, 0, 0.5, 2, 3, 0.5, 0.2)` | Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | Shaded fraction in [0, 1], including overlap only once. Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
 | `window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0.5, 0.2)` | Give projection, gap, left, right and fin_projection as lengths first: projection is positive, the others nonnegative. Follow with positive window dimensions; a grid then takes nonnegative gaps and positive whole columns and rows. End with vertical_angle in [0, pi/2) and horizontal_angle in (-pi/2, pi/2), in radians. All numbers must be finite. Add `single = TRUE` after the inputs to compute in f32. | cells is a tuple of shaded areas in row-major order, in L². total is their sum in L². Structured results are named lists; framing is a list of group lists. Grid shading returns cells and total. |
 
@@ -601,3 +605,20 @@ vertical   normal
 
 
 
+
+### Polygon tools example
+
+```r
+square <- rbind(c(0, 0), c(4, 0), c(4, 4), c(0, 4))
+print(polygon_offset(square, -1, 2))
+```
+
+```text
+     x y
+[1,] 1 1
+[2,] 3 1
+[3,] 3 3
+[4,] 1 3
+```
+
+A rejected ring raises an `archgeom_error`; the R session goes on.
