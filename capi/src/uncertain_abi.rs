@@ -168,7 +168,7 @@ unsafe fn emit<T: Float, const N: usize, const K: usize, R>(
 ) -> Result<(), Fault> {
     {
         let result = call(list.map(|m| m.value), list.map(|m| m.std_dev), corr)
-            .map_err(|e| fault_of_uncertain(e, &names))?;
+            .map_err(|e| fault_of_uncertain(e, names))?;
         let nan = T::NAN;
         let rows = extract(result).map(|slot| match slot {
             Slot::Real(Ok(p)) => (
@@ -176,7 +176,7 @@ unsafe fn emit<T: Float, const N: usize, const K: usize, R>(
                     value: p.output.value,
                     std_dev: p.output.std_dev,
                     note: p.output.warning.map_or(0, |w| {
-                        note_of(RM_ARCH_GEOM_NOTE_NEAR_LIMIT, w.input, &names, false)
+                        note_of(RM_ARCH_GEOM_NOTE_NEAR_LIMIT, w.input, names, false)
                     }),
                 },
                 p.gradient,
@@ -185,7 +185,7 @@ unsafe fn emit<T: Float, const N: usize, const K: usize, R>(
                 RmMeasuredOut {
                     value: nan,
                     std_dev: nan,
-                    note: note_of(RM_ARCH_GEOM_NOTE_UNAVAILABLE, u.reason, &names, true),
+                    note: note_of(RM_ARCH_GEOM_NOTE_UNAVAILABLE, u.reason, names, true),
                 },
                 [nan; N],
             ),

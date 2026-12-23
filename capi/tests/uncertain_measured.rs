@@ -14,7 +14,7 @@ fn target_dir() -> PathBuf {
     } else {
         "release"
     };
-    tmp.parent().expect("target directory").join(profile)
+    tmp.join("..").join(profile)
 }
 
 #[test]
