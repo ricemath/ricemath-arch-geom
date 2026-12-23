@@ -2873,7 +2873,7 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 
 ### `polygon_offset`
 
-**In plain words:** Grows or shrinks a polygon by a distance and cuts very sharp corners at a limit.
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
 
 See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
 

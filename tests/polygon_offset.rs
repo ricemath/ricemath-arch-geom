@@ -61,18 +61,35 @@ const ELL: [[f64; 2]; 6] = [
 fn square_and_ell_exact_vertices() {
     let mut out = [[0.0; 2]; 12];
     assert_eq!(polygon_offset(&SQUARE, 1.0, 2.0, &mut out), Ok(4));
-    assert_eq!(out[..4], [[-1.0, -1.0], [5.0, -1.0], [5.0, 5.0], [-1.0, 5.0]]);
+    assert_eq!(
+        out[..4],
+        [[-1.0, -1.0], [5.0, -1.0], [5.0, 5.0], [-1.0, 5.0]]
+    );
     assert_eq!(polygon_offset(&SQUARE, -1.0, 2.0, &mut out), Ok(4));
     assert_eq!(out[..4], [[1.0, 1.0], [3.0, 1.0], [3.0, 3.0], [1.0, 3.0]]);
     assert_eq!(polygon_offset(&ELL, 0.5, 2.0, &mut out), Ok(6));
     assert_eq!(
         out[..6],
-        [[-0.5, -0.5], [4.5, -0.5], [4.5, 1.5], [1.5, 1.5], [1.5, 4.5], [-0.5, 4.5]]
+        [
+            [-0.5, -0.5],
+            [4.5, -0.5],
+            [4.5, 1.5],
+            [1.5, 1.5],
+            [1.5, 4.5],
+            [-0.5, 4.5]
+        ]
     );
     assert_eq!(polygon_offset(&ELL, -0.25, 2.0, &mut out), Ok(6));
     assert_eq!(
         out[..6],
-        [[0.25, 0.25], [3.75, 0.25], [3.75, 0.75], [0.75, 0.75], [0.75, 3.75], [0.25, 3.75]]
+        [
+            [0.25, 0.25],
+            [3.75, 0.25],
+            [3.75, 0.75],
+            [0.75, 0.75],
+            [0.75, 3.75],
+            [0.25, 3.75]
+        ]
     );
     assert_eq!(polygon_offset(&SQUARE, 0.0, 1.0, &mut out), Ok(4));
     assert_eq!(out[..4], SQUARE);
@@ -103,7 +120,10 @@ fn sharp_corner_beyond_limit_is_cut() {
     assert_eq!(polygon_offset(&ELL, -0.25, 1.0, &mut [[0.0; 2]; 12]), Ok(7));
     assert_eq!(polygon_offset(&ELL, -0.25, 2.0, &mut [[0.0; 2]; 12]), Ok(6));
     // Inward at convex corners the lines cross, so the limit does not apply.
-    assert_eq!(polygon_offset(&SQUARE, -1.0, 1.0, &mut [[0.0; 2]; 8]), Ok(4));
+    assert_eq!(
+        polygon_offset(&SQUARE, -1.0, 1.0, &mut [[0.0; 2]; 8]),
+        Ok(4)
+    );
 }
 
 #[test]
@@ -204,7 +224,12 @@ fn input_and_buffer_errors() {
         polygon_offset(&tri, 1.0, 1.0, &mut [[0.0; 2]; 4]),
         Err(PolygonOffsetError::BufferTooSmall { needed: 6 })
     );
-    for (d, l) in [(f64::NAN, 2.0), (1.0, f64::INFINITY), (1.0, 0.5), (f64::INFINITY, 2.0)] {
+    for (d, l) in [
+        (f64::NAN, 2.0),
+        (1.0, f64::INFINITY),
+        (1.0, 0.5),
+        (f64::INFINITY, 2.0),
+    ] {
         assert!(matches!(
             polygon_offset(&SQUARE, d, l, &mut out),
             Err(PolygonOffsetError::Geometry(Error::InvalidInput { .. }))
