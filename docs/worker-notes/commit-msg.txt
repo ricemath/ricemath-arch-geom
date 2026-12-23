@@ -1,0 +1,5 @@
+ARCHGEOM-UNCERTAIN-07-GO-1: fix gofumpt and gocyclo lint in Go uncertainty code
+
+Format uncertain_test.go; split propagate into helpers.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
