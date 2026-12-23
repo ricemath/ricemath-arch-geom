@@ -120,6 +120,30 @@ public final class ReplayTest {
             case "fin_shade":
                 return f32 ? d(ArchGeom.finShade(f(a, 0), f(a, 1), f(a, 2), f(a, 3)))
                         : d(ArchGeom.finShade(a[0], a[1], a[2], a[3]));
+            case "winder_tread":
+                return f32 ? ArchGeom.winderTread(f(a, 0), f(a, 1), f(a, 2), f(a, 3)).toArray() : ArchGeom.winderTread(a[0], a[1], a[2], a[3]).toArray();
+            case "flight_clear_height":
+                return f32 ? ArchGeom.flightClearHeight(f(a, 0), f(a, 1), f(a, 2), f(a, 3)).toArray() : ArchGeom.flightClearHeight(a[0], a[1], a[2], a[3]).toArray();
+            case "winder_clear_height":
+                return f32 ? d(ArchGeom.winderClearHeight(f(a, 0), f(a, 1), f(a, 2), f(a, 3))) : d(ArchGeom.winderClearHeight(a[0], a[1], a[2], a[3]));
+            case "headroom_opening_start":
+                return f32 ? d(ArchGeom.headroomOpeningStart(f(a, 0), f(a, 1), f(a, 2), f(a, 3))) : d(ArchGeom.headroomOpeningStart(a[0], a[1], a[2], a[3]));
+            case "stair_landings":
+                return f32 ? ArchGeom.stairLandings(f(a, 0), f(a, 1), f(a, 2), f(a, 3), f(a, 4)).toArray() : ArchGeom.stairLandings(a[0], a[1], a[2], a[3], a[4]).toArray();
+            case "rafter_cuts":
+                return f32 ? ArchGeom.rafterCuts(f(a, 0), f(a, 1)).toArray() : ArchGeom.rafterCuts(a[0], a[1]).toArray();
+            case "hip_roof_framing":
+                return f32 ? ArchGeom.hipRoofFraming(f(a,0),f(a,1),f(a,2),f(a,3)).toArray()
+                    : ArchGeom.hipRoofFraming(a[0],a[1],a[2],a[3]).toArray();
+            case "overhang_fins_shade":
+                ArchGeom.FiniteOverhang plate = new ArchGeom.FiniteOverhang(a[0],a[1],a[2],a[3]);
+                return f32 ? d(ArchGeom.overhangFinsShade(plate,f(a,4),f(a,5),f(a,6),f(a,11),f(a,12)))
+                    : d(ArchGeom.overhangFinsShade(plate,a[4],a[5],a[6],a[11],a[12]));
+            case "window_grid_shade":
+                ArchGeom.FiniteOverhang overhang = new ArchGeom.FiniteOverhang(a[0],a[1],a[2],a[3]);
+                ArchGeom.WindowGrid grid = new ArchGeom.WindowGrid(a[5],a[6],a[7],a[8],(int)a[9],(int)a[10]);
+                return f32 ? ArchGeom.windowGridShade(overhang,f(a,4),grid,f(a,11),f(a,12)).toArray()
+                    : ArchGeom.windowGridShade(overhang,a[4],grid,a[11],a[12]).toArray();
             default:
                 throw new IllegalArgumentException("no Java call for " + name);
         }
@@ -186,6 +210,10 @@ public final class ReplayTest {
         Path folder = Path.of(args.length > 0 ? args[0] : "tests/fixtures");
         replay(folder.resolve("cases.tsv"), false);
         replay(folder.resolve("cases_f32.tsv"), true);
+        for (String file : List.of("stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window")) {
+            replay(Path.of("tests/data/"+file+".tsv"),false);
+            replay(Path.of("tests/data/"+file+"_f32.tsv"),true);
+        }
         for (String name : List.of("pitch_angle", "stair_check", "polygon_props", "shadow_angles", "hip_valley",
                 "arc_from_chord_rise", "fin_shade")) {
             Check.that(ROWS.getOrDefault(name + "/f64", 0) > 0, "no f64 rows of " + name);

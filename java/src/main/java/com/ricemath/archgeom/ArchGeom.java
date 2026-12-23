@@ -1231,4 +1231,346 @@ public final class ArchGeom {
         }
     }
 
+    /** Result fields; counts are whole numbers, angles radians and lengths caller units.
+     * @param narrowWidth the narrowWidth value
+     * @param walklineWidth the walklineWidth value
+     * @param wideWidth the wideWidth value
+     * @param area the area value
+     */
+    public record WinderTread(double narrowWidth, double walklineWidth, double wideWidth, double area) {
+        /** Values in reference field order. @return copied values */
+        public double[] toArray() { return new double[] {narrowWidth, walklineWidth, wideWidth, area}; }
+    }
+    /** winder tread; lengths in one caller unit and angles in radians.
+     * @param angle finite angle input
+     * @param innerDistance finite innerDistance input
+     * @param stairWidth finite stairWidth input
+     * @param walklineDistance finite walklineDistance input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static WinderTread winderTread(double angle, double innerDistance, double stairWidth, double walklineDistance) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_winder_tread", false, "dddd", angle, innerDistance, stairWidth, walklineDistance);
+            return new WinderTread(v[0], v[1], v[2], v[3]);
+        }
+    }
+    /** winder tread; lengths in one caller unit and angles in radians.
+     * @param angle finite angle input
+     * @param innerDistance finite innerDistance input
+     * @param stairWidth finite stairWidth input
+     * @param walklineDistance finite walklineDistance input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static WinderTread winderTread(float angle, float innerDistance, float stairWidth, float walklineDistance) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_winder_tread_f32", true, "dddd", angle, innerDistance, stairWidth, walklineDistance);
+            return new WinderTread(v[0], v[1], v[2], v[3]);
+        }
+    }
+    /** Result fields; counts are whole numbers, angles radians and lengths caller units.
+     * @param vertical the vertical value
+     * @param normal the normal value
+     */
+    public record FlightClearance(double vertical, double normal) {
+        /** Values in reference field order. @return copied values */
+        public double[] toArray() { return new double[] {vertical, normal}; }
+    }
+    /** flight clear height; lengths in one caller unit and angles in radians.
+     * @param totalRise finite totalRise input
+     * @param totalRun finite totalRun input
+     * @param openingStart finite openingStart input
+     * @param openingHeight finite openingHeight input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static FlightClearance flightClearHeight(double totalRise, double totalRun, double openingStart, double openingHeight) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_flight_clear_height", false, "dd", totalRise, totalRun, openingStart, openingHeight);
+            return new FlightClearance(v[0], v[1]);
+        }
+    }
+    /** flight clear height; lengths in one caller unit and angles in radians.
+     * @param totalRise finite totalRise input
+     * @param totalRun finite totalRun input
+     * @param openingStart finite openingStart input
+     * @param openingHeight finite openingHeight input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static FlightClearance flightClearHeight(float totalRise, float totalRun, float openingStart, float openingHeight) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_flight_clear_height_f32", true, "dd", totalRise, totalRun, openingStart, openingHeight);
+            return new FlightClearance(v[0], v[1]);
+        }
+    }
+    /** winder clear height; lengths in one caller unit and angles in radians.
+     * @param turn finite turn input
+     * @param winderRise finite winderRise input
+     * @param openingAngle finite openingAngle input
+     * @param openingHeight finite openingHeight input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static double winderClearHeight(double turn, double winderRise, double openingAngle, double openingHeight) {
+        try (Arena arena = Arena.ofConfined()) {
+            return Native.call(arena, "rm_archgeom_winder_clear_height", false, "d", turn, winderRise, openingAngle, openingHeight)[0];
+        }
+    }
+    /** winder clear height; lengths in one caller unit and angles in radians.
+     * @param turn finite turn input
+     * @param winderRise finite winderRise input
+     * @param openingAngle finite openingAngle input
+     * @param openingHeight finite openingHeight input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static float winderClearHeight(float turn, float winderRise, float openingAngle, float openingHeight) {
+        try (Arena arena = Arena.ofConfined()) {
+            return (float) Native.call(arena, "rm_archgeom_winder_clear_height_f32", true, "d", turn, winderRise, openingAngle, openingHeight)[0];
+        }
+    }
+    /** headroom opening start; lengths in one caller unit and angles in radians.
+     * @param totalRise finite totalRise input
+     * @param totalRun finite totalRun input
+     * @param openingHeight finite openingHeight input
+     * @param minClear finite minClear input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static double headroomOpeningStart(double totalRise, double totalRun, double openingHeight, double minClear) {
+        try (Arena arena = Arena.ofConfined()) {
+            return Native.call(arena, "rm_archgeom_headroom_opening_start", false, "d", totalRise, totalRun, openingHeight, minClear)[0];
+        }
+    }
+    /** headroom opening start; lengths in one caller unit and angles in radians.
+     * @param totalRise finite totalRise input
+     * @param totalRun finite totalRun input
+     * @param openingHeight finite openingHeight input
+     * @param minClear finite minClear input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static float headroomOpeningStart(float totalRise, float totalRun, float openingHeight, float minClear) {
+        try (Arena arena = Arena.ofConfined()) {
+            return (float) Native.call(arena, "rm_archgeom_headroom_opening_start_f32", true, "d", totalRise, totalRun, openingHeight, minClear)[0];
+        }
+    }
+    /** Result fields; counts are whole numbers, angles radians and lengths caller units.
+     * @param risers the risers value
+     * @param flights the flights value
+     * @param landings the landings value
+     * @param risersLongest the risersLongest value
+     * @param risersShortest the risersShortest value
+     * @param riser the riser value
+     * @param landingHeight the landingHeight value
+     * @param totalRun the totalRun value
+     */
+    public record LandingLayout(long risers, long flights, long landings, long risersLongest, long risersShortest, double riser, double landingHeight, double totalRun) {
+        /** Values in reference field order. @return copied values */
+        public double[] toArray() { return new double[] {risers, flights, landings, risersLongest, risersShortest, riser, landingHeight, totalRun}; }
+    }
+    /** stair landings; lengths in one caller unit and angles in radians.
+     * @param totalRise finite totalRise input
+     * @param maxRiser finite maxRiser input
+     * @param maxFlightRise finite maxFlightRise input
+     * @param treadDepth finite treadDepth input
+     * @param landingDepth finite landingDepth input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static LandingLayout stairLandings(double totalRise, double maxRiser, double maxFlightRise, double treadDepth, double landingDepth) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_stair_landings", false, "uuuuuddd", totalRise, maxRiser, maxFlightRise, treadDepth, landingDepth);
+            return new LandingLayout((long) v[0], (long) v[1], (long) v[2], (long) v[3], (long) v[4], v[5], v[6], v[7]);
+        }
+    }
+    /** stair landings; lengths in one caller unit and angles in radians.
+     * @param totalRise finite totalRise input
+     * @param maxRiser finite maxRiser input
+     * @param maxFlightRise finite maxFlightRise input
+     * @param treadDepth finite treadDepth input
+     * @param landingDepth finite landingDepth input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static LandingLayout stairLandings(float totalRise, float maxRiser, float maxFlightRise, float treadDepth, float landingDepth) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_stair_landings_f32", true, "uuuuuddd", totalRise, maxRiser, maxFlightRise, treadDepth, landingDepth);
+            return new LandingLayout((long) v[0], (long) v[1], (long) v[2], (long) v[3], (long) v[4], v[5], v[6], v[7]);
+        }
+    }
+    /** Result fields; counts are whole numbers, angles radians and lengths caller units.
+     * @param backingA the backingA value
+     * @param backingB the backingB value
+     * @param sideCutA the sideCutA value
+     * @param sideCutB the sideCutB value
+     */
+    public record RafterCuts(double backingA, double backingB, double sideCutA, double sideCutB) {
+        /** Values in reference field order. @return copied values */
+        public double[] toArray() { return new double[] {backingA, backingB, sideCutA, sideCutB}; }
+    }
+    /** rafter cuts; lengths in one caller unit and angles in radians.
+     * @param pitchA finite pitchA input
+     * @param pitchB finite pitchB input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static RafterCuts rafterCuts(double pitchA, double pitchB) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_rafter_cuts", false, "dddd", pitchA, pitchB);
+            return new RafterCuts(v[0], v[1], v[2], v[3]);
+        }
+    }
+    /** rafter cuts; lengths in one caller unit and angles in radians.
+     * @param pitchA finite pitchA input
+     * @param pitchB finite pitchB input
+     * @return the computed result
+     * @throws ArchGeomException for invalid input or result overflow
+     */
+    public static RafterCuts rafterCuts(float pitchA, float pitchB) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_rafter_cuts_f32", true, "dddd", pitchA, pitchB);
+            return new RafterCuts(v[0], v[1], v[2], v[3]);
+        }
+    }
+    /** Rafter group; kind 0 common, 1 hip, 2 jack.
+     * @param kind group kind
+     * @param count rafter count
+     * @param length rafter length in caller units
+     */
+    public record RafterGroup(long kind, long count, double length) { }
+    /** Framing list.
+     * @param groups groups in common, hip, jack order
+     */
+    public record FramingList(java.util.List<RafterGroup> groups) {
+        /** Reference field order. @return copied triples */
+        public double[] toArray() {
+            double[] values = new double[groups.size()*3];
+            for (int i=0; i<groups.size(); i++) {
+                RafterGroup g = groups.get(i);
+                values[3*i]=g.kind(); values[3*i+1]=g.count(); values[3*i+2]=g.length();
+            }
+            return values;
+        }
+    }
+    /** Window grid sizes in caller units and whole counts.
+     * @param windowWidth window width
+     * @param windowHeight window height
+     * @param spacingX horizontal gap
+     * @param spacingY vertical gap
+     * @param columns column count
+     * @param rows row count
+     */
+    public record WindowGrid(double windowWidth, double windowHeight, double spacingX, double spacingY,
+            int columns, int rows) { }
+    /** Shaded window areas in squared caller units.
+     * @param cells copied row-major cell areas
+     * @param total sum of areas
+     */
+    public record WindowGridShade(double[] cells, double total) {
+        /** Reference field order. @return copied cell areas and total */
+        public double[] toArray() {
+            double[] values = java.util.Arrays.copyOf(cells, cells.length+1);
+            values[cells.length] = total;
+            return values;
+        }
+    }
+    /** hip roof framing; lengths share one unit, angles are radians.
+     * @param length the length input
+     * @param width the width input
+     * @param pitch the pitch input
+     * @param spacing the spacing input
+     * @return the computed result
+     * @throws ArchGeomException for invalid inputs or result overflow
+     */
+    public static FramingList hipRoofFraming(double length, double width, double pitch, double spacing) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.buffer(arena, "rm_archgeom_hip_roof_framing", false, true, 1024, length, width, pitch, spacing);
+            java.util.List<RafterGroup> groups = new java.util.ArrayList<>();
+            for (int i=0; i<v.length; i+=3) { groups.add(new RafterGroup((long)v[i], (long)v[i+1], v[i+2])); }
+            return new FramingList(java.util.List.copyOf(groups));
+        }
+    }
+    /** overhang fins shade; lengths share one unit, angles are radians.
+     * @param overhang the overhang input
+     * @param finProjection the finProjection input
+     * @param width the width input
+     * @param height the height input
+     * @param verticalAngle the verticalAngle input
+     * @param horizontalAngle the horizontalAngle input
+     * @return the computed result
+     * @throws ArchGeomException for invalid inputs or result overflow
+     */
+    public static double overhangFinsShade(FiniteOverhang overhang, double finProjection, double width, double height, double verticalAngle, double horizontalAngle) {
+        try (Arena arena = Arena.ofConfined()) {
+            return Native.call(arena, "rm_archgeom_overhang_fins_shade", false, "d", Native.overhang(arena, overhang, false), finProjection, width, height, verticalAngle, horizontalAngle)[0];
+        }
+    }
+    /** window grid shade; lengths share one unit, angles are radians.
+     * @param overhang the overhang input
+     * @param finProjection the finProjection input
+     * @param grid the grid input
+     * @param verticalAngle the verticalAngle input
+     * @param horizontalAngle the horizontalAngle input
+     * @return the computed result
+     * @throws ArchGeomException for invalid inputs or result overflow
+     */
+    public static WindowGridShade windowGridShade(FiniteOverhang overhang, double finProjection, WindowGrid grid, double verticalAngle, double horizontalAngle) {
+        try (Arena arena = Arena.ofConfined()) {
+            long count = Integer.toUnsignedLong(grid.columns()) * Integer.toUnsignedLong(grid.rows());
+            if (count >= 16777216L) { throw new IllegalArgumentException("grid is too large"); }
+            double[] v = Native.buffer(arena, "rm_archgeom_window_grid_shade", false, false, count, Native.overhang(arena, overhang, false), finProjection, Native.grid(arena, grid, false), verticalAngle, horizontalAngle);
+            return new WindowGridShade(java.util.Arrays.copyOf(v, v.length-1), v[v.length-1]);
+        }
+    }
+    /** hip roof framing; lengths share one unit, angles are radians.
+     * @param length the length input
+     * @param width the width input
+     * @param pitch the pitch input
+     * @param spacing the spacing input
+     * @return the computed result
+     * @throws ArchGeomException for invalid inputs or result overflow
+     */
+    public static FramingList hipRoofFraming(float length, float width, float pitch, float spacing) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.buffer(arena, "rm_archgeom_hip_roof_framing_f32", true, true, 1024, length, width, pitch, spacing);
+            java.util.List<RafterGroup> groups = new java.util.ArrayList<>();
+            for (int i=0; i<v.length; i+=3) { groups.add(new RafterGroup((long)v[i], (long)v[i+1], v[i+2])); }
+            return new FramingList(java.util.List.copyOf(groups));
+        }
+    }
+    /** overhang fins shade; lengths share one unit, angles are radians.
+     * @param overhang the overhang input
+     * @param finProjection the finProjection input
+     * @param width the width input
+     * @param height the height input
+     * @param verticalAngle the verticalAngle input
+     * @param horizontalAngle the horizontalAngle input
+     * @return the computed result
+     * @throws ArchGeomException for invalid inputs or result overflow
+     */
+    public static float overhangFinsShade(FiniteOverhang overhang, float finProjection, float width, float height, float verticalAngle, float horizontalAngle) {
+        try (Arena arena = Arena.ofConfined()) {
+            return (float) Native.call(arena, "rm_archgeom_overhang_fins_shade_f32", true, "d", Native.overhang(arena, overhang, true), finProjection, width, height, verticalAngle, horizontalAngle)[0];
+        }
+    }
+    /** window grid shade; lengths share one unit, angles are radians.
+     * @param overhang the overhang input
+     * @param finProjection the finProjection input
+     * @param grid the grid input
+     * @param verticalAngle the verticalAngle input
+     * @param horizontalAngle the horizontalAngle input
+     * @return the computed result
+     * @throws ArchGeomException for invalid inputs or result overflow
+     */
+    public static WindowGridShade windowGridShade(FiniteOverhang overhang, float finProjection, WindowGrid grid, float verticalAngle, float horizontalAngle) {
+        try (Arena arena = Arena.ofConfined()) {
+            long count = Integer.toUnsignedLong(grid.columns()) * Integer.toUnsignedLong(grid.rows());
+            if (count >= 16777216L) { throw new IllegalArgumentException("grid is too large"); }
+            double[] v = Native.buffer(arena, "rm_archgeom_window_grid_shade_f32", true, false, count, Native.overhang(arena, overhang, true), finProjection, Native.grid(arena, grid, true), verticalAngle, horizontalAngle);
+            return new WindowGridShade(java.util.Arrays.copyOf(v, v.length-1), v[v.length-1]);
+        }
+    }
 }
