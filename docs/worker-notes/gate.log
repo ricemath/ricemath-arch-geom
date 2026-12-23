@@ -2433,3 +2433,88 @@ All checks passed!
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
 📦 Including files matching "pyrmatharchgeom/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-150532-557ffd14007d4128af4024dcd1e18397/demand-35b88133a1a145e5ba68eef58835b70d-20261223-071845/work/target/wheels/pyrmatharchgeom-0.1.2-cp311-abi3-manylinux_2_34_x86_64.whl
+...............                                                          [100%]
+15 passed in 1.09s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/ArchGeom/Error.pm syntax OK
+perl/lib/Math/RiceMath/ArchGeom/FFI.pm syntax OK
+perl/lib/Math/RiceMath/ArchGeom.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/03-part3.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/30-polygon-tools.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/ArchGeom/Error.pm source OK
+perl/lib/Math/RiceMath/ArchGeom/FFI.pm source OK
+perl/lib/Math/RiceMath/ArchGeom.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/03-part3.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/30-polygon-tools.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+--- perl/lib/Math/RiceMath/ArchGeom/FFI.pm	2026-12-23 07:29:20.410764614 -0600
++++ -	2026-12-23 07:31:45.903345522 -0600
+@@ -154,11 +154,13 @@
+     my @types = map { @{ $types{$_} } } @{$names};
+     my @tail
+         = $kind eq 'triangulate' ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
+-        : $kind eq 'clip_convex' ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
+-        :                          ( 'opaque', 'size_t', 'size_t*' );
++        : $kind eq 'clip_convex'
++        ? ( 'opaque', 'size_t', 'opaque', 'size_t', 'opaque', 'size_t', 'size_t*' )
++        : ( 'opaque', 'size_t', 'size_t*' );
+     my $function;
+     return sub {
+-        $function //= library()->function( $cname, [ @types, @tail, "record($detail_class)*" ], 'sint32' );
++        $function //= library()
++            ->function( $cname, [ @types, @tail, "record($detail_class)*" ], 'sint32' );
+         croak 'wrong number of arguments' if @_ != @{$names};
+         my ( @keep, @args );
+         my ( $vertex_count, $clip_count ) = tool_inputs( $names, [@_], $single, \@keep, \@args );
+@@ -169,13 +171,14 @@
+             my $triangles = $vertex_count > 2 ? $vertex_count - 2 : 0;
+             my $output    = tool_buffer( 'Q', 3 * $triangles, \@keep );
+             my $scratch   = tool_buffer( 'Q', $vertex_count,  \@keep );
+-            @extra = ( $output, $triangles, $scratch, $vertex_count );
++            @extra      = ( $output, $triangles, $scratch, $vertex_count );
+             $slot       = $#keep - 1;
+             $format_out = 'Q';
+         }
+         else {
+-            my $capacity = $kind eq 'offset' ? 2 * $vertex_count : $vertex_count + ( $clip_count // 0 ) + 2;
+-            my $output   = tool_buffer( $format, 2 * $capacity, \@keep );
++            my $capacity
++                = $kind eq 'offset' ? 2 * $vertex_count : $vertex_count + ( $clip_count // 0 ) + 2;
++            my $output = tool_buffer( $format, 2 * $capacity, \@keep );
+             $slot = $#keep;
+             push @extra, $output, $capacity;
+             if ( $kind eq 'clip_convex' ) {
+@@ -186,7 +189,7 @@
+         }
+         my $status = $function->call( @args, @extra, \$count, $detail );
+         check_status( $status, $detail );
+-        my $width = $kind eq 'triangulate' ? 3 : 2;
++        my $width  = $kind eq 'triangulate' ? 3 : 2;
+         my @values = unpack $format_out . '*', $keep[$slot];
+         my @rows;
+         push @rows, [ @values[ $_ * $width .. $_ * $width + $width - 1 ] ] for 0 .. $count - 1;
