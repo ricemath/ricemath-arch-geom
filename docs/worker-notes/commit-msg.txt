@@ -1,5 +1,0 @@
-wasm: add nine stair, framing and shading functions
-
-Ids 32 to 40 match the C exports; the count check now passes.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
