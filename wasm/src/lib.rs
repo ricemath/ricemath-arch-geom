@@ -112,11 +112,17 @@ fn tools_fault(e: ricemath_arch_geom::PolygonToolsError, params: &[&[&str]]) -> 
     match e {
         P::Geometry(e) => core_fault(&e, params),
         P::BufferTooSmall { name, .. } => core_fault(
-            &ricemath_arch_geom::Error::InvalidInput { name, reason: "the buffer is too small" },
+            &ricemath_arch_geom::Error::InvalidInput {
+                name,
+                reason: "the buffer is too small",
+            },
             params,
         ),
         _ => core_fault(
-            &ricemath_arch_geom::Error::InvalidInput { name: "vertices", reason: "the cut has several components" },
+            &ricemath_arch_geom::Error::InvalidInput {
+                name: "vertices",
+                reason: "the cut has several components",
+            },
             params,
         ),
     }
@@ -129,13 +135,19 @@ fn grown<T: Float>(
     let mut cap = start.max(1);
     loop {
         match f(cap) {
-            Err(ricemath_arch_geom::PolygonToolsError::BufferTooSmall { needed, .. }) if needed > cap => cap = needed,
+            Err(ricemath_arch_geom::PolygonToolsError::BufferTooSmall { needed, .. })
+                if needed > cap =>
+            {
+                cap = needed
+            }
             other => return other,
         }
     }
 }
 fn flat<T: Float>(ring: &[[T; 2]]) -> Vec<f64> {
-    ring.iter().flat_map(|p| p.iter().map(|c| c.to_f64())).collect()
+    ring.iter()
+        .flat_map(|p| p.iter().map(|c| c.to_f64()))
+        .collect()
 }
 /// Clips a ring to the left of a line: the line start, the line end, then the ring vertices.
 fn clip_half_plane<T: Float>(start: [T; 2], end: [T; 2], v: &[T]) -> Result<Vec<f64>, Fault> {
@@ -156,7 +168,13 @@ fn clip_convex<T: Float>(v: &[T]) -> Result<Vec<f64>, Fault> {
     let (Some(subject), Some(clip), 2) = (r.first(), r.get(1), r.len()) else {
         return Err(Fault::BadCall("need a subject ring and a clip ring"));
     };
-    let params: &[&[&str]] = &[&["vertices"], &["clip"], &["output"], &["scratch_a"], &["scratch_b"]];
+    let params: &[&[&str]] = &[
+        &["vertices"],
+        &["clip"],
+        &["output"],
+        &["scratch_a"],
+        &["scratch_b"],
+    ];
     let ring = grown(subject.len() + clip.len(), |cap| {
         let mut out = vec![[T::ZERO; 2]; cap];
         let mut a = vec![[T::ZERO; 2]; cap];
@@ -181,8 +199,18 @@ fn offset_ring<T: Float>(distance: T, miter_limit: T, v: &[T]) -> Result<Vec<f64
             Err(P::BufferTooSmall { needed }) if needed > cap => cap = needed,
             Err(P::Geometry(e)) => return Err(core_fault(&e, params)),
             Err(e) => {
-                let reason = if matches!(e, P::Vanished) { "the offset polygon vanished" } else { "the offset polygon crosses itself or splits" };
-                return Err(core_fault(&ricemath_arch_geom::Error::InvalidInput { name: "distance", reason }, params));
+                let reason = if matches!(e, P::Vanished) {
+                    "the offset polygon vanished"
+                } else {
+                    "the offset polygon crosses itself or splits"
+                };
+                return Err(core_fault(
+                    &ricemath_arch_geom::Error::InvalidInput {
+                        name: "distance",
+                        reason,
+                    },
+                    params,
+                ));
             }
         }
     }
@@ -193,8 +221,14 @@ fn triangulate_ring<T: Float>(v: &[T]) -> Result<Vec<f64>, Fault> {
     let params: &[&[&str]] = &[&["vertices"], &["output"], &["scratch"]];
     let mut out = vec![[0_usize; 3]; v.len().max(3) - 2];
     let mut scratch = vec![0_usize; v.len().max(3)];
-    let n = ricemath_arch_geom::polygon_triangulate(&v, &mut out, &mut scratch).map_err(|e| tools_fault(e, params))?;
-    Ok(out.iter().take(n).flatten().map(|&i| u32::try_from(i).map_or(f64::NAN, f64::from)).collect())
+    let n = ricemath_arch_geom::polygon_triangulate(&v, &mut out, &mut scratch)
+        .map_err(|e| tools_fault(e, params))?;
+    Ok(out
+        .iter()
+        .take(n)
+        .flatten()
+        .map(|&i| u32::try_from(i).map_or(f64::NAN, f64::from))
+        .collect())
 }
 /// Rafter groups as `kind, count, length` triples; kind is 0 common, 1 hip, 2 jack.
 fn hip_framing<T: Float>(length: T, width: T, pitch: T, spacing: T) -> Result<Vec<f64>, Fault> {

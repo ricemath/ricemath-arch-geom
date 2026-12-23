@@ -37,7 +37,9 @@ const SHARED: [&str; 4] = [
 
 /// Packs the `ring;other` arguments of the polygon tool tables into the numbered-call layout.
 fn tool_arguments(name: &str, text: &str) -> Result<Vec<f64>> {
-    let (ring, other) = text.split_once(';').ok_or("missing ';' in tool arguments")?;
+    let (ring, other) = text
+        .split_once(';')
+        .ok_or("missing ';' in tool arguments")?;
     let ring = numbers(ring)?;
     let other = numbers(other)?;
     let counted = |v: &[f64]| -> Result<Vec<f64>> {
