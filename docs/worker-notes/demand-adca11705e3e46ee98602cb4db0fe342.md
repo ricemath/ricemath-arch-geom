@@ -4,3 +4,4 @@ I will run the focused page checks and the declared project gate, then record co
 Read-only git output was capped by the launcher shim; the full patch passed reverse-check and removed only the retained source-comment additions. Focused page checks pass.
 Added failing mutation checks before implementing ordered explanation and valid related-call validation; the original contracts and all 71 plain-words paragraphs remain unchanged.
 The strengthened checker found 33 missing detail links; added links on the existing method words without changing contracts, numbers, formulas or plain-words paragraphs. Page validation now passes.
+Added hover definitions to linked glossary terms and their introductory uses. Corrected an overlapping-markup draft before validation; the language navigation and all shared paragraphs are preserved.
