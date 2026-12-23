@@ -1036,8 +1036,8 @@ contains
           integer(c_size_t) :: written
           integer :: g
           written = 0
-          code = rm_archgeom_hip_roof_framing(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), &
-              real(a(4), c_double), groups(1), 1024_c_size_t, written, detail)
+          code = rm_archgeom_hip_roof_framing(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), real(a(4), c_double), groups(1), 1024_c_size_t, written, detail)
           if (code == 0) then
             call put(real(written, c_double))
             do g = 1, int(written)
@@ -1053,8 +1053,8 @@ contains
           integer(c_size_t) :: written
           integer :: g
           written = 0
-          code = rm_archgeom_hip_roof_framing_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), c_float), &
-              real(a(4), c_float), groups(1), 1024_c_size_t, written, detail)
+          code = rm_archgeom_hip_roof_framing_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), groups(1), 1024_c_size_t, written, detail)
           if (code == 0) then
             call put(real(written, c_double))
             do g = 1, int(written)
