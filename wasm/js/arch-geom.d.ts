@@ -37,6 +37,15 @@ export interface Functions {
   overhangFinsShade(projection: number, gap: number, left: number, right: number, fin_projection: number, width: number, height: number, vertical_angle: number, horizontal_angle: number): number;
   windowGridShade(projection: number, gap: number, left: number, right: number, fin_projection: number, window_width: number, window_height: number, spacing_x: number, spacing_y: number, columns: number, rows: number, vertical_angle: number, horizontal_angle: number): WindowGridShade;
 
+  /** Clips a ring to the left of the line; gives the packed x, y pairs of the new ring. */
+  polygonClipHalfPlane(line_start_x: number, line_start_y: number, line_end_x: number, line_end_y: number, vertices: NumericArray): readonly number[];
+  /** Clips a ring to a strictly convex ring; gives the packed x, y pairs of the new ring. */
+  polygonClipConvex(vertices: NumericArray, clip: NumericArray): readonly number[];
+  /** Offsets a ring by a distance (inward is negative for a counterclockwise ring); gives packed x, y pairs. */
+  polygonOffset(distance: number, miter_limit: number, vertices: NumericArray): readonly number[];
+  /** Splits a ring into triangles; gives vertex indices in threes. */
+  polygonTriangulate(vertices: NumericArray): readonly number[];
+
   call(name: string, args: readonly number[]): number[];
   pitchAngle(rise: number, run: number): number;
   pitchFromAngle(angle: number): number;

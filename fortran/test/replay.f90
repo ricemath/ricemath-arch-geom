@@ -7,7 +7,7 @@ program replay
   use ricemath_archgeom
   implicit none
 
-  integer, parameter :: functions = 41
+  integer, parameter :: functions = 45
   character(len=262144) :: line
   character(len=4096) :: path
   character(len=:), allocatable :: precision, field, expected
@@ -1154,6 +1154,172 @@ contains
               call put(real(cells(g), c_double))
             end do
             call put(real(shade, c_double))
+          end if
+        end block
+      end if
+    case (41)
+      if (precision == 'f64') then
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          real(c_double), allocatable :: res(:), wa(:), wb(:)
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))
+          res = 0
+          wa = 0
+          wb = 0
+          code = rm_archgeom_polygon_clip_half_plane(real(a(5:n + 1), c_double), int((n - 4) / 2, &
+              c_size_t), real(a(1:2), c_double), real(a(3:4), c_double), res(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 2 * int(written)
+              call put(real(res(g), c_double))
+            end do
+          end if
+        end block
+      else
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          real(c_float), allocatable :: res(:), wa(:), wb(:)
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))
+          res = 0
+          wa = 0
+          wb = 0
+          code = rm_archgeom_polygon_clip_half_plane_f32(real(a(5:n + 1), c_float), int((n - 4) / 2, &
+              c_size_t), real(a(1:2), c_float), real(a(3:4), c_float), res(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 2 * int(written)
+              call put(real(res(g), c_double))
+            end do
+          end if
+        end block
+      end if
+    case (42)
+      if (precision == 'f64') then
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          real(c_double), allocatable :: res(:), wa(:), wb(:)
+          integer :: ns, nc
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))
+          res = 0
+          wa = 0
+          wb = 0
+          ns = int(a(1))
+          nc = int(a(2 + 2 * ns))
+          code = rm_archgeom_polygon_clip_convex(real(a(2:1 + 2 * ns), c_double), int(ns, c_size_t), &
+              real(a(3 + 2 * ns:2 + 2 * ns + 2 * nc), c_double), int(nc, c_size_t), res(1), cap, wa(1), &
+              cap, wb(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 2 * int(written)
+              call put(real(res(g), c_double))
+            end do
+          end if
+        end block
+      else
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          real(c_float), allocatable :: res(:), wa(:), wb(:)
+          integer :: ns, nc
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))
+          res = 0
+          wa = 0
+          wb = 0
+          ns = int(a(1))
+          nc = int(a(2 + 2 * ns))
+          code = rm_archgeom_polygon_clip_convex_f32(real(a(2:1 + 2 * ns), c_float), int(ns, c_size_t), &
+              real(a(3 + 2 * ns:2 + 2 * ns + 2 * nc), c_float), int(nc, c_size_t), res(1), cap, wa(1), &
+              cap, wb(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 2 * int(written)
+              call put(real(res(g), c_double))
+            end do
+          end if
+        end block
+      end if
+    case (43)
+      if (precision == 'f64') then
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          real(c_double), allocatable :: res(:), wa(:), wb(:)
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))
+          res = 0
+          wa = 0
+          wb = 0
+          code = rm_archgeom_polygon_offset(real(a(3:n + 1), c_double), int((n - 2) / 2, c_size_t), &
+              real(a(1), c_double), real(a(2), c_double), res(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 2 * int(written)
+              call put(real(res(g), c_double))
+            end do
+          end if
+        end block
+      else
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          real(c_float), allocatable :: res(:), wa(:), wb(:)
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(res(2 * cap), wa(2 * cap), wb(2 * cap))
+          res = 0
+          wa = 0
+          wb = 0
+          code = rm_archgeom_polygon_offset_f32(real(a(3:n + 1), c_float), int((n - 2) / 2, c_size_t), &
+              real(a(1), c_float), real(a(2), c_float), res(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 2 * int(written)
+              call put(real(res(g), c_double))
+            end do
+          end if
+        end block
+      end if
+    case (44)
+      if (precision == 'f64') then
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          integer(c_size_t), allocatable :: tri(:), work(:)
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(tri(3 * cap), work(cap))
+          tri = 0
+          work = 0
+          code = rm_archgeom_polygon_triangulate(real(a(1:n + 1), c_double), int(n / 2, c_size_t), &
+              tri(1), cap, work(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 3 * int(written)
+              call put(real(tri(g), c_double))
+            end do
+          end if
+        end block
+      else
+        block
+          integer(c_size_t) :: written, cap
+          integer :: g
+          integer(c_size_t), allocatable :: tri(:), work(:)
+          written = 0
+          cap = int(n + 8, c_size_t)
+          allocate(tri(3 * cap), work(cap))
+          tri = 0
+          work = 0
+          code = rm_archgeom_polygon_triangulate_f32(real(a(1:n + 1), c_float), int(n / 2, c_size_t), &
+              tri(1), cap, work(1), cap, written, detail)
+          if (code == 0) then
+            do g = 1, 3 * int(written)
+              call put(real(tri(g), c_double))
+            end do
           end if
         end block
       end if
