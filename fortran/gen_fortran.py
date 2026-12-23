@@ -278,8 +278,13 @@ def case(name: str, params: list, structs: dict, suffix: str) -> list:
 def replay() -> str:
     """Write the test that replays the native results of the fixtures."""
     _, structs, functions = parse()
-    functions = [(name, params) for name, params in functions
-                 if not name.endswith("_f32") and name != "rm_archgeom_error_kind"]
+    # The replay consumes numbered WebAssembly results, not C header declaration order.
+    numbered = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
+    names = re.findall(r"^    \d+, (\w+),", numbered, re.MULTILINE)
+    by_name = dict(functions)
+    functions = [("rm_archgeom_" + name, by_name["rm_archgeom_" + name]) for name in names]
+    if not functions:
+        raise ValueError("no numbered WebAssembly calls found")
     cases = []
     for index, (name, params) in enumerate(functions):
         by_name = dict(parse()[2])

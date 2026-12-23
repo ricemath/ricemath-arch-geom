@@ -2,6 +2,8 @@
 
 ## Language bindings (unreleased)
 
+- Add polygon triangulation, half-plane and convex clipping, and mitred offsets to C and Java in both precisions, and Excel XLL in double precision, with reference replay.
+
 - Add stair winders, headroom, landings, rafter cuts, framing lists and window shading to C, Java, Python, Perl, Fortran, MATLAB/Octave, R, COBOL, WebAssembly and Excel, with reference replay.
 
 ## Go and Ada (unreleased)
