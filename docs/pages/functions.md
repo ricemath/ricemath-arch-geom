@@ -1264,7 +1264,7 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **In plain words:** Names the active batch calculation method: scalar, AVX2, or NEON.
 
-**More detail:** The batch functions can run on one of several kernels. The kernel is the code that does the lane work. Without the cargo feature `simd`, the name is always `"scalar"`. With the feature on x86_64 and AVX2 support, it is `"avx2"`; on AArch64, it is `"neon"`. If no supported SIMD kernel is available, it is `"scalar"`. A request to force scalar mode also makes it `"scalar"`.
+**More detail:** The batch functions can run on one of several kernels. The kernel is the code that does the lane work, a form of [parallel computing](https://en.wikipedia.org/wiki/Parallel_computing). Without the cargo feature `simd`, the name is always `"scalar"`. With the feature on x86_64 and AVX2 support, it is `"avx2"`; on AArch64, it is `"neon"`. If no supported SIMD kernel is available, it is `"scalar"`. A request to force scalar mode also makes it `"scalar"`.
 
 **How it fits:** It reports on the kernel of [frustum_volume_batch](#frustum_volume_batch) and the other batch functions. It takes no input and does no geometry.
 
