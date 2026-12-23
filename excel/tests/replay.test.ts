@@ -90,7 +90,7 @@ await test("every f64 member and fixture replays through Excel", async (): Promi
     if (Number(status) === 0) {
       const value = invoke();
       const flat = (Array.isArray(value) ? value.flat() : [value]) as (number | boolean)[];
-      assert.deepEqual(flat.map(bits), expected.split(","), context);
+      assert.deepEqual(flat.map(bits), expected === "-" ? [] : expected.split(","), context);
     } else {
       const pattern = (Number(status) & 255) === 1 ? `invalid input ${field}:` : "no value:";
       assert.throws(invoke, new RegExp(`^Error: #NUM! ${pattern}`), context);
