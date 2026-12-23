@@ -58,6 +58,12 @@ BUFFERS = {
         "vertical_angle", "horizontal_angle",
     ],
 }
+POLYGON_TOOLS = {
+    "polygon_clip_half_plane": ["vertices", "line_start", "line_end"],
+    "polygon_clip_convex": ["vertices", "clip"],
+    "polygon_offset": ["vertices", "distance", "miter_limit"],
+    "polygon_triangulate": ["vertices"],
+}
 STRUCT_INPUTS = {
     "overhang_fins_shade": (0, "rm_archgeom_finite_overhang"),
     "stair_check": (2, "rm_archgeom_stair_limits"),
@@ -210,7 +216,7 @@ def build_table(structs: Structs, bound: Bound) -> str:
     for func, inputs, out_type in bound:
         fields = structs.get(out_type)
         name = func.name
-        if name in BUFFERS:
+        if name in BUFFERS or name in POLYGON_TOOLS:
             rows.append(f'    {{"{name}", {len(inputs)}, 1, 0, 0, NULL, NULL, NULL}},')
             continue
         if fields is not None:
@@ -248,7 +254,15 @@ def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type:
         "%",
         "%   Inputs: real arrays; scalars broadcast; a single input gives a single result.",
     ]
-    if name in SHAPES:
+    if name in POLYGON_TOOLS:
+        lines[-1] = "%   Inputs: real vectors of interleaved x,y pairs;"
+        lines.append("%   distance and miter_limit are scalars.")
+        lines.append("%   line_start and line_end hold two numbers each;")
+        lines.append("%   double and single must not mix.")
+        lines.append("%   Output: a row of interleaved x,y pairs;")
+        lines.append("%   polygon_triangulate gives a T-by-3 matrix of 1-based vertex indices,")
+        lines.append("%   one row per triangle.")
+    elif name in SHAPES:
         lines[-1] = "%   Inputs: real vectors of interleaved x,y pairs or row-major heights."
         lines.append("%   Slice calls return one result; other numeric inputs must be scalars.")
         if name == "polygon_with_holes_props":
@@ -256,7 +270,9 @@ def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type:
         if name == "truncated_prism_volume":
             lines.append("%   vertices has six numbers; heights has three numbers.")
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
-    if fields is None:
+    if name in POLYGON_TOOLS:
+        pass
+    elif fields is None:
         lines.append(
             "%   Output: scalar result."
             if name in SHAPES
@@ -306,7 +322,9 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     bound, skipped = [], []
     for func in funcs:
         split = split_params(func.params)
-        if func.name in BUFFERS:
+        if func.name in POLYGON_TOOLS:
+            split = (POLYGON_TOOLS[func.name], "double")
+        elif func.name in BUFFERS:
             split = (BUFFERS[func.name], "double")
         elif func.name in SHAPES:
             split = SHAPES[func.name]

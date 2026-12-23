@@ -114,6 +114,10 @@ Each section gives the Ada call, the inputs with their units, the result, the er
 | [`Polygon_Props`](#polygon_props) | Finds the area, edge length and balance point of a flat shape with straight sides. |
 | [`Polygon_Volume_Under_Plane`](#polygon_volume_under_plane) | Finds how much space lies between a flat base shape and a sloping surface. |
 | [`Polygon_With_Holes_Props`](#polygon_with_holes_props) | Finds the usable area and balance point of a flat shape with openings. |
+| [`Polygon_Clip_Half_Plane`](#polygon_clip_half_plane) | Keeps the part of a polygon on the left of a line. |
+| [`Polygon_Clip_Convex`](#polygon_clip_convex) | Keeps the part of a polygon inside a convex polygon. |
+| [`Polygon_Offset`](#polygon_offset) | Grows or shrinks a polygon by a distance, with sharp corners cut at a limit. |
+| [`Polygon_Triangulate`](#polygon_triangulate) | Splits a polygon into triangles using its existing corners. |
 | [`Grid_Volume`](#grid_volume) | Finds the volume above or below a chosen height from a grid of measured heights. |
 | [`Truncated_Prism_Volume`](#truncated_prism_volume) | Finds the volume over a triangular base with a height at each corner. |
 | [`Prismoidal_Volume`](#prismoidal_volume) | Finds a solid's volume from slices at its two ends and middle. |
@@ -531,6 +535,117 @@ Hole : aliased constant Polygon.Vertices :=
   [(1.0, 1.0), (2.0, 1.0), (2.0, 2.0), (1.0, 2.0)];
 R := Polygon.Polygon_With_Holes_Props (Square, [Hole'Access]);
 ```
+
+### Polygon_Clip_Half_Plane
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon_Tools`, made with the `Polygon` package of the same `Real`:
+
+```ada
+function Polygon_Clip_Half_Plane
+  (Points : P.Vertices; Line_Start, Line_End : P.Vertex) return Ring_Result;
+```
+
+**Inputs:** `vertices` (pairs of x and y coordinates, L), a simple ring of at least three finite points with no closing duplicate, no collinear neighbours and no crossing or touching edges, in either direction; `line_start` and `line_end` (L), two different finite points.
+
+**Result:** `Ring_Result`: `Ring` holds the retained vertices in the order of the input (L) and `Count` is their number. A shape that only touches the line gives `Count` 0 and `Kind` `None`.
+
+**It fails when:** The ring or a line point is not valid, the two line points are equal, or a calculation is not finite (`Kind` is `Geometry` and `Failure` holds the error). A cut with several pieces gives `Kind` `Disconnected`. The result has no buffer to fill, so there is no buffer error.
+
+**Method:** Finds the signed distance of each point from the line and adds a point where an edge changes side.
+
+**Example:**
+
+```ada
+Triangle : constant Polygon.Vertices := [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)];
+R := Tools.Polygon_Clip_Half_Plane (Triangle, (3.0, 0.0), (3.0, 1.0));
+```
+
+`R.Kind` is `None` and `R.Count` is 3.
+
+### Polygon_Clip_Convex
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon_Tools`, made with the `Polygon` package of the same `Real`:
+
+```ada
+function Polygon_Clip_Convex (Points, Clip : P.Vertices) return Ring_Result;
+```
+
+**Inputs:** `vertices` and `clip` (pairs of x and y coordinates, L), both valid rings as for `Polygon_Clip_Half_Plane`; `clip` must be strictly convex, in either direction.
+
+**Result:** `Ring_Result`: the part of `vertices` inside `clip` (L), with `Count` vertices. `Count` is 0 for an empty or boundary-only overlap.
+
+**It fails when:** A ring is not valid, `clip` is not strictly convex (`Failure` names `clip`), a calculation is not finite, or a cut has several pieces (`Kind` `Disconnected`). The result has no buffer to fill, so there is no buffer error.
+
+**Method:** Cuts the shape once for each clip edge with the half-plane cut.
+
+**Example:**
+
+```ada
+Triangle : constant Polygon.Vertices := [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)];
+R := Tools.Polygon_Clip_Convex (Triangle, Triangle);
+```
+
+`R.Kind` is `None` and `R.Count` is 3.
+
+### Polygon_Offset
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon_Tools`, made with the `Polygon` package of the same `Real`:
+
+```ada
+function Polygon_Offset
+  (Points : P.Vertices; Distance, Miter_Limit : Real) return Ring_Result;
+```
+
+**Inputs:** `vertices` (L), a valid ring as for `Polygon_Clip_Half_Plane`; `distance` (L), positive to grow and negative to shrink; `miter_limit` (no unit), finite and at least 1.
+
+**Result:** `Ring_Result`: the offset ring (L) with the same direction. Each corner gives one vertex, or two where it is cut by a bevel, so `Count` is between n and 2n.
+
+**It fails when:** An input is not valid or a calculation is not finite (`Kind` `Geometry`); the shape vanishes (`Kind` `Vanished`); the new ring crosses or touches itself or splits (`Kind` `Self_Intersecting`). The result has no buffer to fill, so there is no buffer error.
+
+**Method:** Shifts each edge line by the distance and meets neighbours at the mitre tip, or at a bevel past the limit.
+
+**Example:**
+
+```ada
+Square : constant Polygon.Vertices :=
+  [(0.0, 0.0), (4.0, 0.0), (4.0, 4.0), (0.0, 4.0)];
+R := Tools.Polygon_Offset (Square, -1.0, 2.0);
+```
+
+`R.Kind` is `None`, `R.Count` is 4 and `R.Ring (1)` is (1.0, 1.0).
+
+### Polygon_Triangulate
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+**Ada call:** in the generic package `Ricemath_Arch_Geom.Polygon_Tools`, made with the `Polygon` package of the same `Real`:
+
+```ada
+function Polygon_Triangulate (Points : P.Vertices) return Triangle_Result;
+```
+
+**Inputs:** `vertices` (L), a valid ring as for `Polygon_Clip_Half_Plane`.
+
+**Result:** `Triangle_Result`: `Count` is n - 2 and `Items` holds the triangles, each as three positions in `vertices`, counted from 1.
+
+**It fails when:** The ring is not valid or a calculation is not finite (`Kind` `Geometry`, `Failure` holds the error). The result has no buffer to fill, so there is no buffer error.
+
+**Method:** Cuts off ears one at a time.
+
+**Example:**
+
+```ada
+Triangle : constant Polygon.Vertices := [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)];
+R := Tools.Polygon_Triangulate (Triangle);
+```
+
+`R.Count` is 1 and `R.Items (1)` is (1, 2, 3).
 
 ### Grid_Volume
 
