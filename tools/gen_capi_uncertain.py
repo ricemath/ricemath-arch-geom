@@ -1,4 +1,4 @@
-"""Generate the optional C uncertainty header from the propagate! table of capi/src/uncertain_abi.rs."""
+"""Generate the optional C uncertainty header from the propagate! table of the exports."""
 
 from __future__ import annotations
 
