@@ -179,7 +179,7 @@ pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment
 
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::*;
+    use super::{ArcSegment, Float, arc_from_chord_rise, arc_from_radius_angle};
     use crate::uncertain::dual::D;
     use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
 

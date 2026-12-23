@@ -187,7 +187,7 @@ pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
 
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::*;
+    use super::{Float, pitch_angle, pitch_from_angle, rafter_length, slope_factor};
     use crate::uncertain::{Context, Measured, Propagated, Uncertain, UncertainError};
 
     /// Propagate a full covariance matrix for [`pitch_angle`]; units and nominal ranges are identical.

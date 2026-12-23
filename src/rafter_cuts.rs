@@ -120,7 +120,7 @@ pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Er
 
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::*;
+    use super::{Float, RafterCuts, rafter_cuts};
     use crate::uncertain::dual::D;
     use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
 

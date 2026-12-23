@@ -392,7 +392,7 @@ pub fn finite_overhang_shade<T: Float>(
 pub use crate::uncertain::ShadowAnglesU;
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::*;
+    use super::{Float, ShadowAnglesU, overhang_shade, shadow_angles};
     use crate::uncertain::dual::D;
     use crate::uncertain::{
         Context, Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, field,

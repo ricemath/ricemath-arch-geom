@@ -334,7 +334,9 @@ pub fn ramp_check<T: Float>(
 pub use crate::uncertain::RampLayoutU;
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::*;
+    use super::{
+        CurvedRampSlopes, Float, RampLayoutU, curved_ramp_slopes, ramp_layout, resultant_slope,
+    };
     use crate::uncertain::dual::D;
     use crate::uncertain::{
         Context, Field, Measured, Propagated, Uncertain, UncertainError, field,

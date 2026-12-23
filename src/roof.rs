@@ -294,7 +294,9 @@ pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
 
 /// The uncertain forms of this module, in a module so that the plain functions stay together.
 mod uncertain_forms {
-    use super::*;
+    use super::{
+        Float, HipValley, gable_end_area, hip_valley, hip_valley_at_corner, roof_surface_area,
+    };
     use crate::uncertain::dual::D;
     use crate::uncertain::{
         Context, Field, Measured, Propagated, Uncertain, UncertainError, field,
