@@ -18,3 +18,4 @@ The cache-adjusted gate has repeated the page, lint and Rust checks successfully
 The writable-cache run passed Go staticcheck and golangci-lint (0 issues), race tests and benchmarks; the gate continues through cross builds and the remaining bindings.
 Go cross builds and the standalone module check passed. Ada builds are now running; documentation files remain at the verified final content.
 Ada build and SPARK proofs passed (optional gnatcheck/AUnit unavailable); WebAssembly replay passed all 3984 rows with equal bits. Python binding and package checks are running next.
+Python package tests passed (1089 tests) and wheel replay passed (12 tests); Perl lint and all 5452 tests passed. The gate is checking standalone packaging and the remaining interfaces.
