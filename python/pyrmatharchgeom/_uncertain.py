@@ -125,12 +125,18 @@ def _flatten(params: tuple[str, ...], bound: dict[str, Any]) -> list[tuple[str, 
     return flat
 
 
-def _read(name: str, value: Any) -> tuple[float, float, bool]:
+class _Measured(Protocol):
+    nominal: float
+    std_dev: float
+
+
+def _read(name: str, value: object) -> tuple[float, float, bool]:
     """Return (nominal, std_dev, measured) of one argument; the checks of a plain float apply."""
     if not is_measured(value):
-        return float(value), 0.0, False
-    nominal = float(value.nominal)
-    std_dev = float(value.std_dev)
+        return float(cast("SupportsFloat", value)), 0.0, False
+    measured = cast("_Measured", value)
+    nominal = float(measured.nominal)
+    std_dev = float(measured.std_dev)
     if not math.isfinite(std_dev) or std_dev < 0.0:
         message = f"std_dev of {name} must be finite and >= 0, found {std_dev!r}"
         raise ValueError(message)
