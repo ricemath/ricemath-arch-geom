@@ -3203,3 +3203,48 @@ XLL analyzers: 35 seconds
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/xll/wine'
+ARCHGEOM.RAFTER_LENGTH(12,0.5) = 13.416407865
+ARCHGEOM.ROOF_SURFACE_AREA(80,0.75) = 100
+ARCHGEOM.SPHERICAL_CAP_VOLUME(3,1) = 8.37758040957
+ARCHGEOM.RAFTER_LENGTH(0,0.5) = #NUM!
+XLL replay: 2006 f64 rows, 0 unregistered, 0 differences (3984 total records)
+XLL: 45 UDFs, 0 failures
+XLL harness: 13 seconds
+
+== Java: release 22, all compiler warnings are errors
+
+== Java: header coverage, fixture replay, errors and four threads
+CoverageTest: ok
+ReplayTest: ok
+ErrorTest: ok
+ThreadTest: ok
+LoaderTest: ok
+PolygonToolsTest: ok
+
+== Java: jar for this platform, replay from the jar with no library property and no library path
+CoverageTest: ok
+ReplayTest: ok
+ErrorTest: ok
+ThreadTest: ok
+LoaderTest: ok
+PolygonToolsTest: ok
+
+== Java: pom.xml and maven.yml
+check_release: pom.xml and maven.yml are correct
+
+== Java: documentation with no warnings
+
+== C#: build with no package source, warnings are errors
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/csharp/tests/RiceMath.ArchGeom.Tests.csproj (in 259 ms).
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/csharp/src/RiceMath.ArchGeom.csproj (in 213 ms).
+  RiceMath.ArchGeom -> /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/csharp/bin/RiceMath.ArchGeom/Release/net10.0/RiceMath.ArchGeom.dll
+  RiceMath.ArchGeom.Tests -> /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/csharp/bin/RiceMath.ArchGeom.Tests/Release/net10.0/RiceMath.ArchGeom.Tests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.89
+
+== C#: format
