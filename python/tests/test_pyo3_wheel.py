@@ -62,13 +62,7 @@ def test_wheel_contents() -> None:
     """Given the built wheel, when listed, then it holds the pyo3 module and the ctypes layer."""
     names = zipfile.ZipFile(WHEEL or "").namelist()
     assert any(re.fullmatch(r"pyrmatharchgeom/_native_pyo3\.(abi3\.so|pyd)", n) for n in names)
-    for part in (
-        "__init__.py",
-        "_native.py",
-        "_functions.py",
-        "_errors.py",
-        "py.typed",
-    ):
+    for part in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
         assert "pyrmatharchgeom/" + part in names, part
     assert any(n.startswith("pyrmatharchgeom/_lib/") for n in names)
     assert "-abi3-" in Path(WHEEL or "").name

@@ -67,12 +67,7 @@ NAMES = tuple(FUNCTIONS)
 # The C polygon buffer APIs are implemented; their Python wrappers are still pending:
 # offset, clipping (half-plane and convex) and triangulation.
 WAITING_FOR_C_BINDINGS = frozenset(
-    {
-        "polygon_offset",
-        "polygon_clip_half_plane",
-        "polygon_clip_convex",
-        "polygon_triangulate",
-    }
+    {"polygon_offset", "polygon_clip_half_plane", "polygon_clip_convex", "polygon_triangulate"}
 )
 
 
@@ -113,15 +108,7 @@ def read_records() -> tuple[list[Record], int]:
             arguments
         )
         records.append(
-            Record(
-                precision,
-                int(identifier),
-                label,
-                arguments,
-                expected,
-                int(status),
-                field,
-            ),
+            Record(precision, int(identifier), label, arguments, expected, int(status), field),
         )
     return records, count
 
@@ -278,10 +265,7 @@ def test_every_function_covered() -> None:
 
 @pytest.mark.parametrize(
     "waiting",
-    [
-        WAITING_FOR_C_BINDINGS - {"polygon_offset"},
-        WAITING_FOR_C_BINDINGS | {"unexpected"},
-    ],
+    [WAITING_FOR_C_BINDINGS - {"polygon_offset"}, WAITING_FOR_C_BINDINGS | {"unexpected"}],
 )
 def test_coverage_rejects_changed_waiting_list(waiting: frozenset[str]) -> None:
     """Given a changed waiting list, when coverage runs, then it rejects the change."""

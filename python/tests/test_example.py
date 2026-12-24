@@ -51,15 +51,7 @@ def test_example_matches_python_and_c_documents() -> None:
 def test_document_covers_public_api_and_required_sections() -> None:
     """Given the document, when inspected, then every public name and section is present."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    for section in (
-        "Status",
-        "Why ctypes",
-        "Setup",
-        "API",
-        "Threads",
-        "Equal bits",
-        "Example",
-    ):
+    for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         assert f"## {section}\n" in document
     api = document.split("## API\n", 1)[1].split("## Threads\n", 1)[0]
     tables = "\n".join(line for line in api.splitlines() if line.startswith("|"))

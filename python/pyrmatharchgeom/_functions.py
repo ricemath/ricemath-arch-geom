@@ -113,10 +113,7 @@ PART2 = tuple(
         ("overhang_shade", "projection gap height vertical_angle"),
         ("overhang_projection", "gap height vertical_angle fraction"),
         ("fin_shade", "projection gap width horizontal_angle"),
-        (
-            "finite_overhang_shade",
-            "overhang width height vertical_angle horizontal_angle",
-        ),
+        ("finite_overhang_shade", "overhang width height vertical_angle horizontal_angle"),
         ("stair_layout", "total_rise max_riser tread"),
         ("stair_check", "riser tread limits"),
         ("spiral_stair_layout", "total_rise max_riser turn walkline_radius"),
@@ -156,11 +153,7 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("slope_factor", ("pitch",), "The dimensionless slope factor."),
     ("rafter_length", ("run", "pitch"), "The rafter length, in length units."),
     ("arc_from_chord_rise", ("chord", "rise"), "The arc geometry from chord and rise."),
-    (
-        "arc_from_radius_angle",
-        ("radius", "angle"),
-        "The arc geometry from radius and angle.",
-    ),
+    ("arc_from_radius_angle", ("radius", "angle"), "The arc geometry from radius and angle."),
     ("polygon_props", ("vertices",), "Area, perimeter and centroid of a polygon."),
     (
         "polygon_volume_under_plane",
@@ -177,11 +170,7 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
         ("rise", "turn", "centre_radius", "width"),
         "The running slopes and centreline length of a curved ramp.",
     ),
-    (
-        "resultant_slope",
-        ("running", "cross"),
-        "The resultant of running and cross slopes.",
-    ),
+    ("resultant_slope", ("running", "cross"), "The resultant of running and cross slopes."),
     (
         "ramp_layout",
         ("total_rise", "max_slope", "max_run_rise", "landing"),
@@ -192,21 +181,13 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
         ("rise", "run", "max_slope", "max_run_rise"),
         "Checks a ramp against the limits that the caller gives.",
     ),
-    (
-        "hip_valley",
-        ("rise", "pitch_a", "pitch_b"),
-        "The hip or valley geometry at a right corner.",
-    ),
+    ("hip_valley", ("rise", "pitch_a", "pitch_b"), "The hip or valley geometry at a right corner."),
     (
         "hip_valley_at_corner",
         ("rise", "pitch_a", "pitch_b", "corner"),
         "The hip or valley geometry at a corner angle in radians.",
     ),
-    (
-        "roof_surface_area",
-        ("plan_area", "pitch"),
-        "The roof area, in squared length units.",
-    ),
+    ("roof_surface_area", ("plan_area", "pitch"), "The roof area, in squared length units."),
     ("gable_end_area", ("span", "pitch"), "The gable area, in squared length units."),
 )
 _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}

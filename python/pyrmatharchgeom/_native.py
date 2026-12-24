@@ -84,11 +84,7 @@ PROTOTYPES: tuple[tuple[str, tuple[str, ...], str], ...] = (
     ("ramp_check", (_V,) * 4, "ramp_check_result"),
     ("polygon_props", ("arr", "len"), "polygon_props_result"),
     ("polygon_volume_under_plane", ("arr", "len", _V, _V, _V), _OUT),
-    (
-        "polygon_with_holes_props",
-        ("arr", "len", "rings", "lens", "len"),
-        "polygon_props_result",
-    ),
+    ("polygon_with_holes_props", ("arr", "len", "rings", "lens", "len"), "polygon_props_result"),
     ("curved_ramp_slopes", (_V,) * 4, "curved_ramp_slopes_result"),
     ("resultant_slope", (_V, _V), _OUT),
     ("hip_valley_at_corner", (_V,) * 4, "hip_valley_result"),

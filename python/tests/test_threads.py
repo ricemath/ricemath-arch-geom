@@ -34,11 +34,7 @@ def outcome(record: Record) -> tuple[object, ...]:
     else:
         assert isinstance(result, (float, int))
         fields = (result,)
-    return (
-        type(result),
-        tuple(type(value) for value in fields),
-        bits(list(map(float, fields))),
-    )
+    return type(result), tuple(type(value) for value in fields), bits(list(map(float, fields)))
 
 
 def test_threads_match_serial_bits() -> None:

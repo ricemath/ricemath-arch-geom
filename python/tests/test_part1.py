@@ -65,13 +65,7 @@ def arguments(name: str, values: list[float]) -> Sequence[object]:
         while values:
             length = int(values[0]) * 2
             rings.append(
-                list(
-                    zip(
-                        values[1 : length + 1 : 2],
-                        values[2 : length + 1 : 2],
-                        strict=True,
-                    )
-                ),
+                list(zip(values[1 : length + 1 : 2], values[2 : length + 1 : 2], strict=True)),
             )
             values = values[length + 1 :]
         return [rings[0], rings[1:]]
