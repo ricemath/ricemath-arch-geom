@@ -11,6 +11,7 @@
        01 R-TOL COMP-2 VALUE 0.000000000001.
        01 R-FAILS PIC 9(9) COMP-5 VALUE 0.
        01 R-ROWS PIC 9(9) COMP-5 VALUE 0.
+       01 R-SHOW PIC ZZ9.
        01 R-WHAT PIC X(48).
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -333,7 +334,8 @@
                MOVE 1 TO RETURN-CODE
                STOP RUN
            END-IF
-           DISPLAY "reference rows ok: " R-ROWS
+           MOVE R-ROWS TO R-SHOW
+           DISPLAY "reference rows ok: " FUNCTION TRIM(R-SHOW)
            STOP RUN.
        CHECK-NEAR.
            COMPUTE R-DIFF = FUNCTION ABS(R-A - R-B)
