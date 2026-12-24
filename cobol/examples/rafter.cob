@@ -3,7 +3,7 @@
        PROGRAM-ID. RAFTER-EXAMPLE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       COPY "rm-archgeom-error-detail.cpy" REPLACING ==:P:== BY ==DETAIL==.
+       COPY "rm-archgeom-error-detail.cpy" REPLACING ==:P:== BY ==ERR-DETAIL==.
        01 RUN-V COMP-2.
        01 PITCH-V COMP-2.
        01 OUT-V COMP-2.
@@ -15,7 +15,7 @@
            MOVE 0.75 TO PITCH-V
            CALL STATIC "rm_archgeom_rafter_length" USING
                BY VALUE RUN-V BY VALUE PITCH-V
-               BY REFERENCE OUT-V BY REFERENCE DETAIL
+               BY REFERENCE OUT-V BY REFERENCE ERR-DETAIL
                RETURNING CODE-V
            IF CODE-V = 0
                MOVE OUT-V TO SHOW
@@ -24,13 +24,13 @@
            MOVE -4.0 TO RUN-V
            CALL STATIC "rm_archgeom_rafter_length" USING
                BY VALUE RUN-V BY VALUE PITCH-V
-               BY REFERENCE OUT-V BY REFERENCE DETAIL
+               BY REFERENCE OUT-V BY REFERENCE ERR-DETAIL
                RETURNING CODE-V
            IF CODE-V NOT = 0
-               INSPECT DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
-               INSPECT DETAIL-REASON REPLACING ALL LOW-VALUE BY SPACE
+               INSPECT ERR-DETAIL-FIELD REPLACING ALL LOW-VALUE BY SPACE
+               INSPECT ERR-DETAIL-REASON REPLACING ALL LOW-VALUE BY SPACE
                DISPLAY "code " CODE-V
-               DISPLAY "field " FUNCTION TRIM(DETAIL-FIELD)
-               DISPLAY "reason " FUNCTION TRIM(DETAIL-REASON)
+               DISPLAY "field " FUNCTION TRIM(ERR-DETAIL-FIELD)
+               DISPLAY "reason " FUNCTION TRIM(ERR-DETAIL-REASON)
            END-IF
            STOP RUN.
