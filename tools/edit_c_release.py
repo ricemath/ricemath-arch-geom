@@ -2,7 +2,8 @@
 """One-time edit of .github/workflows/c-release.yml (levels, Windows on ARM64, replay)."""
 
 p = ".github/workflows/c-release.yml"
-s = open(p).read()
+with open(p) as fh:
+    s = fh.read()
 
 
 def row(t, o, sh, st, lv):
@@ -147,4 +148,5 @@ sub(
           if compgen -G 'notes/*.txt' > /dev/null; then text="$text"$'\\n\\n'"$(cat notes/*.txt)"; fi
           gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$text\"""",
 )
-open(p, "w").write(s)
+with open(p, "w") as fh:
+    fh.write(s)
