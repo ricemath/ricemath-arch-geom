@@ -294,4 +294,7 @@ def wrap(
                 raise
         return _propagate(name, plain, single=single, cls=cls, call=(args, kwargs))
 
+    call.__signature__ = inspect.signature(plain)  # type: ignore[attr-defined]
+    if not hasattr(plain, "__wrapped__"):
+        del call.__wrapped__  # type: ignore[attr-defined]
     return call
