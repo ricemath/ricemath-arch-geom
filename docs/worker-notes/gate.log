@@ -517,3 +517,62 @@ check_fn_docs: public function sections ok
 
 == lint standard v1
 lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (6 planted faults found)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/examples/example.c.
+1452 warnings generated.
+[2/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/examples/example_measured.c.
+5362 warnings generated.
+[3/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/examples/stair_framing.c.
+6814 warnings generated.
+[4/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/tests/smoke.c.
+10935 warnings generated.
+[5/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/tests/uncertain.c.
+15319 warnings generated.
+[6/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/tests/uncertain_measured.c.
+20659 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s
+     Running unittests src/lib.rs (target/debug/build/ricemath-arch-geom/d9b3dbf4a51a8e81/out/ricemath_arch_geom-d9b3dbf4a51a8e81)
+
+running 13 tests
+test arc::tests::series_agrees_at_one ... ok
+test error::tests::errors_display ... ok
+test float::tests::counts ... ok
+test float::tests::arc_tangents_ceil_and_tau ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test error::tests::checks ... ok
+test float::tests::counts_preserve_each_binary_boundary ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow_boundary ... ok
+test pitch::tests::angle_and_pitch_are_inverse ... ok
+test pitch::tests::inputs_are_checked ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_rounds_adjacent_values_and_ties_to_even ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/arc.rs (target/debug/build/ricemath-arch-geom/2a5c1f2449af8ff7/out/arc-2a5c1f2449af8ff7)
+
+running 5 tests
+test chord_and_rise_round_trip ... ok
+test invalid_inputs_name_the_argument ... ok
+test semicircle_angle_and_area ... ok
+test radius_angle_rows_f64_and_f32 ... ok
+test chord_rise_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/batch.rs (target/debug/build/ricemath-arch-geom/78f8752a9fd08485/out/batch-78f8752a9fd08485)
+
+running 1 test
