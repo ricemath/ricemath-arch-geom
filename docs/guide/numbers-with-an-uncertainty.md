@@ -33,7 +33,7 @@ println!("rafter length: {rafter:.4}");
 Uncertain call:
 
 ```rust
-use ricemath_arch_geom::uncertain::{Measured, rafter_length_u};
+use ricemath_arch_geom::{pitch::rafter_length_u, uncertain::Measured};
 
 let run = Measured::new(12.0_f64, 0.1).unwrap();
 let pitch = Measured::new(0.5_f64, 0.01).unwrap();
@@ -63,7 +63,7 @@ an input. You get the full result and a warning that names the input. It is not 
 nominal value outside the range is an error, as in the plain call.
 
 ```rust
-use ricemath_arch_geom::uncertain::{Measured, rafter_length_u};
+use ricemath_arch_geom::{pitch::rafter_length_u, uncertain::Measured};
 
 let run = Measured::new(0.1_f64, 0.06).unwrap();
 let rafter = rafter_length_u(run, Measured::exact(0.5_f64)).unwrap();
@@ -71,7 +71,7 @@ println!("{rafter}");
 ```
 
 ```text
-0.11180339887498948 +/- 0.06708203932499369 (warning: near_limit: run)
+0.1118033988749895 +/- 0.0670820393249937 (warning: near_limit: run)
 ```
 
 Some calls change their formula at a place, a corner. Near a corner the result has the warning, and the

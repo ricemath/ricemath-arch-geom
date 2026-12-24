@@ -2815,6 +2815,30 @@ See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for
 
 **In plain words:** Names the active batch calculation method: scalar, AVX2, or NEON.
 
+## Numbers with an uncertainty
+
+If you know how exact each input is, give a standard deviation with it. Each plain call has a form with the suffix `_u`.
+
+```rust
+use ricemath_arch_geom::{pitch::rafter_length_u, rafter_length, uncertain::Measured};
+
+fn main() {
+    let plain = rafter_length(12.0_f64, 0.5).unwrap();
+    let run = Measured::new(12.0_f64, 0.1).unwrap();
+    let pitch = Measured::new(0.5_f64, 0.01).unwrap();
+    let rafter = rafter_length_u(run, pitch).unwrap();
+    println!("{plain:.4} and {:.4} +/- {:.4}", rafter.value, rafter.std_dev);
+}
+```
+
+Printed result:
+
+```text
+13.4164 and 13.4164 +/- 0.1240
+```
+
+The value is the plain result. The plain calls above do not change. See the [guide](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).

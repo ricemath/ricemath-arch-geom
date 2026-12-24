@@ -1,7 +1,7 @@
 //! The example blocks of the page on numbers with an uncertainty: each printed result equals the text on the page.
 
 use ricemath_arch_geom::rafter_length;
-use ricemath_arch_geom::uncertain::{Measured, rafter_length_u};
+use ricemath_arch_geom::{pitch::rafter_length_u, uncertain::Measured};
 
 fn page() -> &'static str {
     include_str!("../docs/guide/numbers-with-an-uncertainty.md")

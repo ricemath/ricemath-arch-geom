@@ -16,6 +16,7 @@ The pages follow the task groups and order in the [README](../../README.md).
 - [Hip and valley length and roof area](hip-and-valley-length-and-roof-area.md): Compute a roof intersection over a square corner, sloped surface area and gable triangle area.
 - [Sun shadow angles, overhang and fin shading](sun-shadow-angles-overhang-and-fin-shading.md): Convert a supplied sun position into shadow angles and shaded window fractions.
 - [Circular arc radius from chord and rise](circular-arc-radius-from-chord-and-rise.md): Find radius, arc length and circular segment area from sagitta or central angle.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a standard deviation for each measured input and get one for the result. The plain calls do not change.
 
 ## Which function do I need?
 
