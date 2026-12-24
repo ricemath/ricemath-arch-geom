@@ -1717,4 +1717,885 @@ public final class ArchGeom {
         }
     }
 
+
+    /**
+     * The measured sizes of a finite overhang.
+     *
+     * @param projection how far the overhang sticks out
+     * @param gap the gap between the window top and the overhang
+     * @param left how far the overhang goes past the window on the left
+     * @param right how far the overhang goes past the window on the right
+     */
+    public record MeasuredFiniteOverhang(Measured projection, Measured gap, Measured left, Measured right) {
+    }
+
+    /**
+     * Pitch angle with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param rise the measured rise
+     * @param run the measured run
+     * @return the result (angle)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult pitchAngle(Measured rise, Measured run) {
+        return Uncertain.single("pitch_angle", rise, run);
+    }
+
+    /**
+     * Pitch angle with uncertainty, on arrays: it calls the C function rm_arch_geom_pitch_angle_propagate.
+     *
+     * @param values the nominal inputs (rise, run)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (angle)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs pitchAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("pitch_angle", values, stdDevs, correlation);
+    }
+
+    /**
+     * Pitch from angle with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param angle the measured angle
+     * @return the result (pitch)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult pitchFromAngle(Measured angle) {
+        return Uncertain.single("pitch_from_angle", angle);
+    }
+
+    /**
+     * Pitch from angle with uncertainty, on arrays: it calls the C function rm_arch_geom_pitch_from_angle_propagate.
+     *
+     * @param values the nominal inputs (angle)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (pitch)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs pitchFromAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("pitch_from_angle", values, stdDevs, correlation);
+    }
+
+    /**
+     * Slope factor with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param pitch the measured pitch
+     * @return the result (slope_factor)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult slopeFactor(Measured pitch) {
+        return Uncertain.single("slope_factor", pitch);
+    }
+
+    /**
+     * Slope factor with uncertainty, on arrays: it calls the C function rm_arch_geom_slope_factor_propagate.
+     *
+     * @param values the nominal inputs (pitch)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (slope_factor)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs slopeFactorPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("slope_factor", values, stdDevs, correlation);
+    }
+
+    /**
+     * Rafter length with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param run the measured run
+     * @param pitch the measured pitch
+     * @return the result (length)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult rafterLength(Measured run, Measured pitch) {
+        return Uncertain.single("rafter_length", run, pitch);
+    }
+
+    /**
+     * Rafter length with uncertainty, on arrays: it calls the C function rm_arch_geom_rafter_length_propagate.
+     *
+     * @param values the nominal inputs (run, pitch)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (length)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs rafterLengthPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("rafter_length", values, stdDevs, correlation);
+    }
+
+    /**
+     * Hip or valley with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param rise the measured rise
+     * @param pitchA the measured pitch_a
+     * @param pitchB the measured pitch_b
+     * @return the outputs (plan_length, length, pitch, plan_angle, dihedral)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs hipValley(Measured rise, Measured pitchA, Measured pitchB) {
+        return Uncertain.multi("hip_valley", rise, pitchA, pitchB);
+    }
+
+    /**
+     * Hip or valley with uncertainty, on arrays: it calls the C function rm_arch_geom_hip_valley_propagate.
+     *
+     * @param values the nominal inputs (rise, pitch_a, pitch_b)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (plan_length, length, pitch, plan_angle, dihedral)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs hipValleyPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("hip_valley", values, stdDevs, correlation);
+    }
+
+    /**
+     * Hip or valley at a corner with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param rise the measured rise
+     * @param pitchA the measured pitch_a
+     * @param pitchB the measured pitch_b
+     * @param corner the measured corner
+     * @return the outputs (plan_length, length, pitch, plan_angle, dihedral)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs hipValleyAtCorner(Measured rise, Measured pitchA, Measured pitchB, Measured corner) {
+        return Uncertain.multi("hip_valley_at_corner", rise, pitchA, pitchB, corner);
+    }
+
+    /**
+     * Hip or valley at a corner with uncertainty, on arrays: it calls the C function rm_arch_geom_hip_valley_at_corner_propagate.
+     *
+     * @param values the nominal inputs (rise, pitch_a, pitch_b, corner)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (plan_length, length, pitch, plan_angle, dihedral)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs hipValleyAtCornerPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("hip_valley_at_corner", values, stdDevs, correlation);
+    }
+
+    /**
+     * Roof area with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param planArea the measured plan_area
+     * @param pitch the measured pitch
+     * @return the result (area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult roofSurfaceArea(Measured planArea, Measured pitch) {
+        return Uncertain.single("roof_surface_area", planArea, pitch);
+    }
+
+    /**
+     * Roof area with uncertainty, on arrays: it calls the C function rm_arch_geom_roof_surface_area_propagate.
+     *
+     * @param values the nominal inputs (plan_area, pitch)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs roofSurfaceAreaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("roof_surface_area", values, stdDevs, correlation);
+    }
+
+    /**
+     * Gable area with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param span the measured span
+     * @param pitch the measured pitch
+     * @return the result (area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult gableEndArea(Measured span, Measured pitch) {
+        return Uncertain.single("gable_end_area", span, pitch);
+    }
+
+    /**
+     * Gable area with uncertainty, on arrays: it calls the C function rm_arch_geom_gable_end_area_propagate.
+     *
+     * @param values the nominal inputs (span, pitch)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs gableEndAreaPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("gable_end_area", values, stdDevs, correlation);
+    }
+
+    /**
+     * Prismoidal volume with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param a1 the measured a1
+     * @param am the measured am
+     * @param a2 the measured a2
+     * @param length the measured length
+     * @return the result (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult prismoidalVolume(Measured a1, Measured am, Measured a2, Measured length) {
+        return Uncertain.single("prismoidal_volume", a1, am, a2, length);
+    }
+
+    /**
+     * Prismoidal volume with uncertainty, on arrays: it calls the C function rm_arch_geom_prismoidal_volume_propagate.
+     *
+     * @param values the nominal inputs (a1, am, a2, length)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs prismoidalVolumePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("prismoidal_volume", values, stdDevs, correlation);
+    }
+
+    /**
+     * Average end area volume with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param a1 the measured a1
+     * @param a2 the measured a2
+     * @param length the measured length
+     * @return the result (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult averageEndAreaVolume(Measured a1, Measured a2, Measured length) {
+        return Uncertain.single("average_end_area_volume", a1, a2, length);
+    }
+
+    /**
+     * Average end area volume with uncertainty, on arrays: it calls the C function rm_arch_geom_average_end_area_volume_propagate.
+     *
+     * @param values the nominal inputs (a1, a2, length)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs averageEndAreaVolumePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("average_end_area_volume", values, stdDevs, correlation);
+    }
+
+    /**
+     * Frustum volume with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param a1 the measured a1
+     * @param a2 the measured a2
+     * @param height the measured height
+     * @return the result (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult frustumVolume(Measured a1, Measured a2, Measured height) {
+        return Uncertain.single("frustum_volume", a1, a2, height);
+    }
+
+    /**
+     * Frustum volume with uncertainty, on arrays: it calls the C function rm_arch_geom_frustum_volume_propagate.
+     *
+     * @param values the nominal inputs (a1, a2, height)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs frustumVolumePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("frustum_volume", values, stdDevs, correlation);
+    }
+
+    /**
+     * Cone frustum volume with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param r1 the measured r1
+     * @param r2 the measured r2
+     * @param height the measured height
+     * @return the result (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult coneFrustumVolume(Measured r1, Measured r2, Measured height) {
+        return Uncertain.single("cone_frustum_volume", r1, r2, height);
+    }
+
+    /**
+     * Cone frustum volume with uncertainty, on arrays: it calls the C function rm_arch_geom_cone_frustum_volume_propagate.
+     *
+     * @param values the nominal inputs (r1, r2, height)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs coneFrustumVolumePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("cone_frustum_volume", values, stdDevs, correlation);
+    }
+
+    /**
+     * Spherical cap volume with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param radius the measured radius
+     * @param height the measured height
+     * @return the result (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult sphericalCapVolume(Measured radius, Measured height) {
+        return Uncertain.single("spherical_cap_volume", radius, height);
+    }
+
+    /**
+     * Spherical cap volume with uncertainty, on arrays: it calls the C function rm_arch_geom_spherical_cap_volume_propagate.
+     *
+     * @param values the nominal inputs (radius, height)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (volume)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs sphericalCapVolumePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("spherical_cap_volume", values, stdDevs, correlation);
+    }
+
+    /**
+     * Arc from chord and rise with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param chord the measured chord
+     * @param rise the measured rise
+     * @return the outputs (radius, angle, chord, rise, arc_length, area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs arcFromChordRise(Measured chord, Measured rise) {
+        return Uncertain.multi("arc_from_chord_rise", chord, rise);
+    }
+
+    /**
+     * Arc from chord and rise with uncertainty, on arrays: it calls the C function rm_arch_geom_arc_from_chord_rise_propagate.
+     *
+     * @param values the nominal inputs (chord, rise)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (radius, angle, chord, rise, arc_length, area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs arcFromChordRisePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("arc_from_chord_rise", values, stdDevs, correlation);
+    }
+
+    /**
+     * Arc from radius and angle with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param radius the measured radius
+     * @param angle the measured angle
+     * @return the outputs (radius, angle, chord, rise, arc_length, area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs arcFromRadiusAngle(Measured radius, Measured angle) {
+        return Uncertain.multi("arc_from_radius_angle", radius, angle);
+    }
+
+    /**
+     * Arc from radius and angle with uncertainty, on arrays: it calls the C function rm_arch_geom_arc_from_radius_angle_propagate.
+     *
+     * @param values the nominal inputs (radius, angle)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (radius, angle, chord, rise, arc_length, area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs arcFromRadiusAnglePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("arc_from_radius_angle", values, stdDevs, correlation);
+    }
+
+    /**
+     * Stair layout with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param totalRise the measured total_rise
+     * @param maxRiser the measured max_riser
+     * @param tread the measured tread
+     * @return the outputs (risers, riser, treads, total_run, angle, nosing_line, step_sum)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs stairLayout(Measured totalRise, Measured maxRiser, Measured tread) {
+        return Uncertain.multi("stair_layout", totalRise, maxRiser, tread);
+    }
+
+    /**
+     * Stair layout with uncertainty, on arrays: it calls the C function rm_arch_geom_stair_layout_propagate.
+     *
+     * @param values the nominal inputs (total_rise, max_riser, tread)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (risers, riser, treads, total_run, angle, nosing_line, step_sum)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs stairLayoutPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("stair_layout", values, stdDevs, correlation);
+    }
+
+    /**
+     * Spiral stair layout with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param totalRise the measured total_rise
+     * @param maxRiser the measured max_riser
+     * @param turn the measured turn
+     * @param walklineRadius the measured walkline_radius
+     * @return the outputs (risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs spiralStairLayout(Measured totalRise, Measured maxRiser, Measured turn, Measured walklineRadius) {
+        return Uncertain.multi("spiral_stair_layout", totalRise, maxRiser, turn, walklineRadius);
+    }
+
+    /**
+     * Spiral stair layout with uncertainty, on arrays: it calls the C function rm_arch_geom_spiral_stair_layout_propagate.
+     *
+     * @param values the nominal inputs (total_rise, max_riser, turn, walkline_radius)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs spiralStairLayoutPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("spiral_stair_layout", values, stdDevs, correlation);
+    }
+
+    /**
+     * Ramp layout with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param totalRise the measured total_rise
+     * @param maxSlope the measured max_slope
+     * @param maxRunRise the measured max_run_rise
+     * @param landing the measured landing
+     * @return the outputs (runs, run_rise, run_length, slope_length, total_length, angle)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs rampLayout(Measured totalRise, Measured maxSlope, Measured maxRunRise, Measured landing) {
+        return Uncertain.multi("ramp_layout", totalRise, maxSlope, maxRunRise, landing);
+    }
+
+    /**
+     * Ramp layout with uncertainty, on arrays: it calls the C function rm_arch_geom_ramp_layout_propagate.
+     *
+     * @param values the nominal inputs (total_rise, max_slope, max_run_rise, landing)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (runs, run_rise, run_length, slope_length, total_length, angle)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs rampLayoutPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("ramp_layout", values, stdDevs, correlation);
+    }
+
+    /**
+     * Curved ramp slopes with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param rise the measured rise
+     * @param turn the measured turn
+     * @param centreRadius the measured centre_radius
+     * @param width the measured width
+     * @return the outputs (inner, centre, outer, centre_length)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs curvedRampSlopes(Measured rise, Measured turn, Measured centreRadius, Measured width) {
+        return Uncertain.multi("curved_ramp_slopes", rise, turn, centreRadius, width);
+    }
+
+    /**
+     * Curved ramp slopes with uncertainty, on arrays: it calls the C function rm_arch_geom_curved_ramp_slopes_propagate.
+     *
+     * @param values the nominal inputs (rise, turn, centre_radius, width)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (inner, centre, outer, centre_length)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs curvedRampSlopesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("curved_ramp_slopes", values, stdDevs, correlation);
+    }
+
+    /**
+     * Resultant slope with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param running the measured running
+     * @param cross the measured cross
+     * @return the result (slope)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult resultantSlope(Measured running, Measured cross) {
+        return Uncertain.single("resultant_slope", running, cross);
+    }
+
+    /**
+     * Resultant slope with uncertainty, on arrays: it calls the C function rm_arch_geom_resultant_slope_propagate.
+     *
+     * @param values the nominal inputs (running, cross)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (slope)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs resultantSlopePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("resultant_slope", values, stdDevs, correlation);
+    }
+
+    /**
+     * Shadow angles with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param altitude the measured altitude
+     * @param azimuth the measured azimuth
+     * @param wallAzimuth the measured wall_azimuth
+     * @return the outputs (horizontal, vertical, facing)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs shadowAngles(Measured altitude, Measured azimuth, Measured wallAzimuth) {
+        return Uncertain.multi("shadow_angles", altitude, azimuth, wallAzimuth);
+    }
+
+    /**
+     * Shadow angles with uncertainty, on arrays: it calls the C function rm_arch_geom_shadow_angles_propagate.
+     *
+     * @param values the nominal inputs (altitude, azimuth, wall_azimuth)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (horizontal, vertical, facing)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs shadowAnglesPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("shadow_angles", values, stdDevs, correlation);
+    }
+
+    /**
+     * Overhang shade fraction with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param projection the measured projection
+     * @param gap the measured gap
+     * @param height the measured height
+     * @param verticalAngle the measured vertical_angle
+     * @return the result (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult overhangShade(Measured projection, Measured gap, Measured height, Measured verticalAngle) {
+        return Uncertain.single("overhang_shade", projection, gap, height, verticalAngle);
+    }
+
+    /**
+     * Overhang shade fraction with uncertainty, on arrays: it calls the C function rm_arch_geom_overhang_shade_propagate.
+     *
+     * @param values the nominal inputs (projection, gap, height, vertical_angle)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs overhangShadePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("overhang_shade", values, stdDevs, correlation);
+    }
+
+    /**
+     * Overhang projection with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param gap the measured gap
+     * @param height the measured height
+     * @param verticalAngle the measured vertical_angle
+     * @param fraction the measured fraction
+     * @return the result (projection)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult overhangProjection(Measured gap, Measured height, Measured verticalAngle, Measured fraction) {
+        return Uncertain.single("overhang_projection", gap, height, verticalAngle, fraction);
+    }
+
+    /**
+     * Overhang projection with uncertainty, on arrays: it calls the C function rm_arch_geom_overhang_projection_propagate.
+     *
+     * @param values the nominal inputs (gap, height, vertical_angle, fraction)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (projection)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs overhangProjectionPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("overhang_projection", values, stdDevs, correlation);
+    }
+
+    /**
+     * Fin shade fraction with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param projection the measured projection
+     * @param gap the measured gap
+     * @param width the measured width
+     * @param horizontalAngle the measured horizontal_angle
+     * @return the result (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult finShade(Measured projection, Measured gap, Measured width, Measured horizontalAngle) {
+        return Uncertain.single("fin_shade", projection, gap, width, horizontalAngle);
+    }
+
+    /**
+     * Fin shade fraction with uncertainty, on arrays: it calls the C function rm_arch_geom_fin_shade_propagate.
+     *
+     * @param values the nominal inputs (projection, gap, width, horizontal_angle)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs finShadePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("fin_shade", values, stdDevs, correlation);
+    }
+
+    /**
+     * Finite overhang shade with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param overhang the measured plate sizes
+     * @param width the measured width
+     * @param height the measured height
+     * @param verticalAngle the measured vertical_angle
+     * @param horizontalAngle the measured horizontal_angle
+     * @return the result (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult finiteOverhangShade(MeasuredFiniteOverhang overhang, Measured width, Measured height, Measured verticalAngle, Measured horizontalAngle) {
+        return Uncertain.single("finite_overhang_shade", overhang.projection(), overhang.gap(), overhang.left(), overhang.right(), width, height, verticalAngle, horizontalAngle);
+    }
+
+    /**
+     * Finite overhang shade with uncertainty, on arrays: it calls the C function rm_arch_geom_finite_overhang_shade_propagate.
+     *
+     * @param values the nominal inputs (projection, gap, left, right, width, height, vertical_angle, horizontal_angle)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs finiteOverhangShadePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("finite_overhang_shade", values, stdDevs, correlation);
+    }
+
+    /**
+     * Overhang and fins shade with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param overhang the measured plate sizes
+     * @param finProjection the measured fin_projection
+     * @param width the measured width
+     * @param height the measured height
+     * @param verticalAngle the measured vertical_angle
+     * @param horizontalAngle the measured horizontal_angle
+     * @return the result (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult overhangFinsShade(MeasuredFiniteOverhang overhang, Measured finProjection, Measured width, Measured height, Measured verticalAngle, Measured horizontalAngle) {
+        return Uncertain.single("overhang_fins_shade", overhang.projection(), overhang.gap(), overhang.left(), overhang.right(), finProjection, width, height, verticalAngle, horizontalAngle);
+    }
+
+    /**
+     * Overhang and fins shade with uncertainty, on arrays: it calls the C function rm_arch_geom_overhang_fins_shade_propagate.
+     *
+     * @param values the nominal inputs (projection, gap, left, right, fin_projection, width, height, vertical_angle, horizontal_angle)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (fraction)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs overhangFinsShadePropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("overhang_fins_shade", values, stdDevs, correlation);
+    }
+
+    /**
+     * Rafter cuts with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param pitchA the measured pitch_a
+     * @param pitchB the measured pitch_b
+     * @return the outputs (backing_a, backing_b, side_cut_a, side_cut_b)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs rafterCuts(Measured pitchA, Measured pitchB) {
+        return Uncertain.multi("rafter_cuts", pitchA, pitchB);
+    }
+
+    /**
+     * Rafter cuts with uncertainty, on arrays: it calls the C function rm_arch_geom_rafter_cuts_propagate.
+     *
+     * @param values the nominal inputs (pitch_a, pitch_b)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (backing_a, backing_b, side_cut_a, side_cut_b)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs rafterCutsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("rafter_cuts", values, stdDevs, correlation);
+    }
+
+    /**
+     * Winder tread with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param angle the measured angle
+     * @param innerDistance the measured inner_distance
+     * @param stairWidth the measured stair_width
+     * @param walklineDistance the measured walkline_distance
+     * @return the outputs (narrow_width, walkline_width, wide_width, area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs winderTread(Measured angle, Measured innerDistance, Measured stairWidth, Measured walklineDistance) {
+        return Uncertain.multi("winder_tread", angle, innerDistance, stairWidth, walklineDistance);
+    }
+
+    /**
+     * Winder tread with uncertainty, on arrays: it calls the C function rm_arch_geom_winder_tread_propagate.
+     *
+     * @param values the nominal inputs (angle, inner_distance, stair_width, walkline_distance)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (narrow_width, walkline_width, wide_width, area)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs winderTreadPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("winder_tread", values, stdDevs, correlation);
+    }
+
+    /**
+     * Flight clear height with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param totalRise the measured total_rise
+     * @param totalRun the measured total_run
+     * @param openingStart the measured opening_start
+     * @param openingHeight the measured opening_height
+     * @return the outputs (vertical, normal)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs flightClearHeight(Measured totalRise, Measured totalRun, Measured openingStart, Measured openingHeight) {
+        return Uncertain.multi("flight_clear_height", totalRise, totalRun, openingStart, openingHeight);
+    }
+
+    /**
+     * Flight clear height with uncertainty, on arrays: it calls the C function rm_arch_geom_flight_clear_height_propagate.
+     *
+     * @param values the nominal inputs (total_rise, total_run, opening_start, opening_height)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (vertical, normal)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs flightClearHeightPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("flight_clear_height", values, stdDevs, correlation);
+    }
+
+    /**
+     * Winder clear height with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param turn the measured turn
+     * @param winderRise the measured winder_rise
+     * @param openingAngle the measured opening_angle
+     * @param openingHeight the measured opening_height
+     * @return the result (clear_height)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult winderClearHeight(Measured turn, Measured winderRise, Measured openingAngle, Measured openingHeight) {
+        return Uncertain.single("winder_clear_height", turn, winderRise, openingAngle, openingHeight);
+    }
+
+    /**
+     * Winder clear height with uncertainty, on arrays: it calls the C function rm_arch_geom_winder_clear_height_propagate.
+     *
+     * @param values the nominal inputs (turn, winder_rise, opening_angle, opening_height)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (clear_height)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs winderClearHeightPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("winder_clear_height", values, stdDevs, correlation);
+    }
+
+    /**
+     * Headroom opening start with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param totalRise the measured total_rise
+     * @param totalRun the measured total_run
+     * @param openingHeight the measured opening_height
+     * @param minClear the measured min_clear
+     * @return the result (opening_start)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationResult headroomOpeningStart(Measured totalRise, Measured totalRun, Measured openingHeight, Measured minClear) {
+        return Uncertain.single("headroom_opening_start", totalRise, totalRun, openingHeight, minClear);
+    }
+
+    /**
+     * Headroom opening start with uncertainty, on arrays: it calls the C function rm_arch_geom_headroom_opening_start_propagate.
+     *
+     * @param values the nominal inputs (total_rise, total_run, opening_height, min_clear)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (opening_start)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs headroomOpeningStartPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("headroom_opening_start", values, stdDevs, correlation);
+    }
+
+    /**
+     * Stair landings with uncertainty: one Measured argument for each plain input, in the plain order.
+     * The inputs are independent; use Measured.exact for an exact input. The plain method is unchanged.
+     *
+     * @param totalRise the measured total_rise
+     * @param maxRiser the measured max_riser
+     * @param maxFlightRise the measured max_flight_rise
+     * @param treadDepth the measured tread_depth
+     * @param landingDepth the measured landing_depth
+     * @return the outputs (risers, flights, riser, landing_height, total_run)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs stairLandings(Measured totalRise, Measured maxRiser, Measured maxFlightRise, Measured treadDepth, Measured landingDepth) {
+        return Uncertain.multi("stair_landings", totalRise, maxRiser, maxFlightRise, treadDepth, landingDepth);
+    }
+
+    /**
+     * Stair landings with uncertainty, on arrays: it calls the C function rm_arch_geom_stair_landings_propagate.
+     *
+     * @param values the nominal inputs (total_rise, max_riser, max_flight_rise, tread_depth, landing_depth)
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation the correlation matrix, square with one row for each input, or null for independent inputs
+     * @return the outputs (risers, flights, riser, landing_height, total_run)
+     * @throws ArchGeomException when an input is out of range or the C library cannot give a result
+     */
+    public static PropagationOutputs stairLandingsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
+        return Uncertain.propagate("stair_landings", values, stdDevs, correlation);
+    }
 }

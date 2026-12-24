@@ -320,10 +320,53 @@ final class Native {
         return values;
     }
 
+    /** The raw output of a _propagate call: values, standard deviations, notes and the gradient (outputs by inputs). */
+    record Raw(double[] value, double[] stdDev, int[] note, double[] gradient) {
+    }
+
+    /** Calls rm_arch_geom_NAME_propagate. A null correlation is the identity. */
+    static Raw propagate(String name, double[] values, double[] stdDevs, double[] correlation, int outputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            int n = values.length;
+            MemorySegment in = arena.allocate(Math.max(8L, 16L * n), 8L);
+            for (int i = 0; i < n; i++) {
+                in.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i, values[i]);
+                in.setAtIndex(ValueLayout.JAVA_DOUBLE, 2L * i + 1L, stdDevs[i]);
+            }
+            MemorySegment matrix = correlation == null ? MemorySegment.NULL : reals(arena, correlation);
+            MemorySegment out = arena.allocate(24L * outputs, 8L);
+            MemorySegment gradient = arena.allocate(Math.max(8L, 8L * outputs * n), 8L);
+            MemorySegment detail = arena.allocate(DETAIL_SIZE, 8L);
+            int code = (Integer) invoke("rm_arch_geom_" + name + "_propagate", false, in, matrix, out, gradient,
+                    detail);
+            if (code != 0) {
+                throw exception(code, detail);
+            }
+            Raw raw = new Raw(new double[outputs], new double[outputs], new int[outputs], new double[outputs * n]);
+            for (int k = 0; k < outputs; k++) {
+                raw.value()[k] = out.get(ValueLayout.JAVA_DOUBLE, 24L * k);
+                raw.stdDev()[k] = out.get(ValueLayout.JAVA_DOUBLE, 24L * k + 8L);
+                raw.note()[k] = out.get(ValueLayout.JAVA_INT, 24L * k + 16L);
+            }
+            for (int i = 0; i < raw.gradient().length; i++) {
+                raw.gradient()[i] = gradient.getAtIndex(ValueLayout.JAVA_DOUBLE, i);
+            }
+            return raw;
+        }
+    }
+
+    /** Gives the static text of a note of a propagation output. */
+    static String noteText(int note) {
+        MemorySegment text = (MemorySegment) invoke("rm_arch_geom_note_text", true, note);
+        return text(text.reinterpret(256L), 0L, 256);
+    }
+
     private static ArchGeomException exception(int code, MemorySegment detail) {
         int kind = (Integer) invoke("rm_archgeom_error_kind", false, code);
         MemorySegment name = (MemorySegment) invoke("rm_archgeom_error_kind_name", true, code);
-        return new ArchGeomException(ErrorKind.of(kind), text(name.reinterpret(64L), 0L, 64),
+        String kindName = kind >= 6 ? ErrorKind.of(kind).name().toLowerCase(Locale.ROOT)
+                : text(name.reinterpret(64L), 0L, 64);
+        return new ArchGeomException(ErrorKind.of(kind), kindName,
                 code / 256 - 1, detail.get(ValueLayout.JAVA_INT, 4L),
                 detail.get(ValueLayout.JAVA_LONG, 8L), detail.get(ValueLayout.JAVA_LONG, 16L),
                 detail.get(ValueLayout.JAVA_LONG, 24L), detail.get(ValueLayout.JAVA_DOUBLE, 32L),
