@@ -567,6 +567,11 @@ The output is:
 
 <!-- expected output of fortran/example/measured.f90 -->
 ```text
+plain angle: .244979
+nominal angle: .244979
+standard deviation: .004384
+gradient wrt rise: .078431
+status 0 note: near_limit: an input range limit or a seam is within two standard deviations
 ```
 
 How the two calls compare:
@@ -588,9 +593,9 @@ How the two calls compare:
 Every output has a note, `result%note(o)`. The value 0 means nothing to report. Check the notes even when
 the status is 0.
 
-- `RM_NOTE_NEAR_LIMIT` (kind 1): the value is valid, but an input range limit or a seam of the formula is
+- `RM_NOTE_NEAR_LIMIT` (kind 1, text `near_limit`): the value is valid, but an input range limit or a seam of the formula is
   within two standard deviations of the input.
-- `RM_NOTE_UNAVAILABLE` (kind 2): the value and the standard deviation are NaN. The output has a seam
+- `RM_NOTE_UNAVAILABLE` (kind 2, text `unavailable`): the value and the standard deviation are NaN. The output has a seam
   that is too large to treat as a corner.
 - `rm_measured_note_kind(note)` and `rm_measured_note_input(note)` give the kind and the input position.
   `rm_measured_note_text(note)` gives the text; give the names of the inputs as a second argument to add

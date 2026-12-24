@@ -336,6 +336,7 @@ diff -u target/capi/example_measured.expected target/capi/example_measured.actua
 
 step "Fortran: the binding is generated from the C header (fortran/)"
 python3 -I fortran/gen_fortran.py --check
+python3 -I fortran/gen_measured.py --check
 step "Fortran: fpm tests with warnings as errors, fixture replay"
 mkdir -p target/fortran
 cp -R fortran/. target/fortran/
@@ -345,7 +346,7 @@ FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror"
   root="$PWD"
   cd target/fortran
   LD_LIBRARY_PATH="$root/target/release" RICEMATH_ARCH_GEOM_RESULTS="$PWD/fixture_results.tsv" \
-    fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$root/target/release"
+    RICEMATH_ARCH_GEOM_REFERENCE="$root/tests/data/uncertain_reference.tsv" fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$root/target/release"
 )
 step "Fortran: example of fortran/README.md, output as in the document"
 gfortran $FORTRAN_FLAGS -J target/fortran fortran/src/ricemath_archgeom.f90 fortran/example/rafter.f90 -L target/release -lricemath_arch_geom_capi -o target/fortran/rafter
