@@ -93,7 +93,7 @@ fn every_in_scope_function_has_a_same_name_generic() -> Res<()> {
         );
         assert!(measured.contains(&format!("name=\"rm_arch_geom_{name}_propagate\"")));
     }
-    assert_eq!(covered, 31);
+    assert_eq!(covered, 32);
     Ok(())
 }
 

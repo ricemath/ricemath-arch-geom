@@ -41,15 +41,15 @@ program measured
   ! Diagnostics.
   code = rm_archgeom_pitch_angle(rm_measured(1.0_c_double, -0.1_c_double), rm_exact(2.0_c_double), &
       r, detail=detail)
-  call expect(code == RM_ARCH_GEOM_BAD_STD_DEV, 'negative std_dev')
-  call expect(index(rm_archgeom_text(detail%field), 'std_dev') > 0, 'std_dev named')
+  call expect(modulo(code, 256) == RM_ARCH_GEOM_BAD_STD_DEV, 'negative std_dev')
+  call expect(index(rm_archgeom_text(detail%reason), 'std_dev') > 0, 'std_dev named')
   code = rm_archgeom_pitch_angle(rm_measured(1.0_c_double, transfer(9218868437227405312_int64, 1.0_c_double)), &
       rm_exact(2.0_c_double), r)
-  call expect(code == RM_ARCH_GEOM_BAD_STD_DEV, 'infinite std_dev')
+  call expect(modulo(code, 256) == RM_ARCH_GEOM_BAD_STD_DEV, 'infinite std_dev')
   code = rm_archgeom_pitch_angle(rm_measured(1.0_c_double, ieee_nan()), rm_exact(2.0_c_double), r)
-  call expect(code == RM_ARCH_GEOM_BAD_STD_DEV, 'NaN std_dev')
+  call expect(modulo(code, 256) == RM_ARCH_GEOM_BAD_STD_DEV, 'NaN std_dev')
   code = rm_archgeom_pitch_angle(rm_exact(-1.0_c_double), rm_exact(2.0_c_double), r, detail=detail)
-  call expect(code == RM_ARCHGEOM_INVALID_INPUT, 'invalid nominal')
+  call expect(modulo(code, 256) == RM_ARCHGEOM_INVALID_INPUT, 'invalid nominal')
   code = rm_archgeom_pitch_angle(rm_exact(-1.0_c_double), rm_exact(2.0_c_double), &
       r, detail=detail)
   call expect(len(rm_archgeom_text(detail%reason)) > 0, 'plain failure reason kept')
@@ -63,13 +63,16 @@ program measured
   call expect(rm_measured_note_kind(r%note(1)) == RM_NOTE_NEAR_LIMIT, 'near_limit kind')
   call expect(rm_measured_note_input(r%note(1)) == 1, 'near_limit input position')
   call expect(index(rm_measured_note_text(r%note(1)), 'near_limit') > 0, 'note text')
-  call expect(index(rm_measured_note_text(r%note(1)), 'pitch') > 0, 'note names the input')
+  call expect(index(rm_measured_note_text(r%note(1), ['pitch']), 'pitch') > 0, 'note names the input')
 
-  ! A jump seam makes the affected output unavailable and leaves the others usable.
+  ! A jump seam leaves no usable output: the call fails with the unavailable kind.
   code = rm_archgeom_stair_layout(rm_measured(1.25_c_double, 0.002_c_double), &
       rm_exact(0.25_c_double), rm_exact(0.28_c_double), r)
-  print '(a, i0, 7(1x, i0))', 'stair seam: ', code, r%note(1:7)
-  print '(a, 7(1x, es10.3))', 'stair nominal: ', r%nominal(1:7)
+  call expect(modulo(code, 256) == RM_ARCH_GEOM_UNAVAILABLE, 'seam with no usable output fails')
+  ! Away from the seam the same call has no note.
+  code = rm_archgeom_stair_layout(rm_measured(1.2_c_double, 0.002_c_double), &
+      rm_exact(0.25_c_double), rm_exact(0.28_c_double), r)
+  call expect(code == RM_ARCHGEOM_OK .and. all(r%note(1:7) == 0), 'no seam, no note')
 
   ! The finite overhang takes a measured overhang.
   code = rm_archgeom_finite_overhang_shade(rm_measured_overhang(rm_exact(1.0_c_double), &

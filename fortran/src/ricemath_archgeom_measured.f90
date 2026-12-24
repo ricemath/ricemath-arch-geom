@@ -592,10 +592,18 @@ contains
   end function rm_measured_copy
 
   ! The text of a note code: empty for 0, else the kind, with the input name if any.
-  function rm_measured_note_text(note) result(text)
+  ! With names, the text ends with the name of the input that the note points to.
+  function rm_measured_note_text(note, names) result(text)
     integer(c_int32_t), intent(in) :: note
+    character(len=*), intent(in), optional :: names(:)
     character(len=:), allocatable :: text
+    integer :: position
     text = from_pointer(rm_arch_geom_note_text_ptr(note))
+    if (.not. present(names)) return
+    position = int(rm_measured_note_input(note))
+    if (position >= 1 .and. position <= size(names)) then
+      text = text // ' [input: ' // trim(names(position)) // ']'
+    end if
   end function rm_measured_note_text
 
   ! The kind of a note code: 0 none, RM_NOTE_NEAR_LIMIT or RM_NOTE_UNAVAILABLE.
