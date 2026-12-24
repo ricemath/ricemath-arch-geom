@@ -15,3 +15,4 @@ lint fix on gen_xll_uncertain.py done; now fixing clang-tidy cognitive complexit
 - 2026-12-24T12:54:31Z launcher: no commit for 60 s; 904 s elapsed. Files changed so far: docs/worker-notes/demand-bbd43bcb04b74cbe8ba2ce3e0bbc1184.md, tools/gen_xll_uncertain.py.
 - 2026-12-24T12:56:32Z launcher: no commit for 60 s; 1025 s elapsed. Files changed so far: docs/worker-notes/demand-bbd43bcb04b74cbe8ba2ce3e0bbc1184.md, excel-xll/src/xll.c, excel-xll/tests/uncertain.c, tools/gen_xll_uncertain.py.
 - 2026-12-24T12:57:32Z launcher: no commit for 60 s; 1086 s elapsed. Files changed so far: docs/worker-notes/demand-bbd43bcb04b74cbe8ba2ce3e0bbc1184.md, excel-xll/src/xll.c, excel-xll/tests/uncertain.c, tools/gen_xll_uncertain.py.
+- 2026-12-24T12:58:33Z launcher: no commit for 60 s; 1146 s elapsed. Files changed so far: docs/worker-notes/demand-bbd43bcb04b74cbe8ba2ce3e0bbc1184.md, excel-xll/src/xll.c, excel-xll/tests/uncertain.c, tools/gen_xll_uncertain.py.
