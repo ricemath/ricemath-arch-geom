@@ -244,6 +244,7 @@ Computing calls raise `ArchGeomError` subclasses when the C status is nonzero:
 | `ArchGeomError` | Base for native call failures |
 | `InvalidInputError` | Kind 1, invalid input; also a `ValueError` |
 | `NotFiniteError` | Kind 2, result overflow; also an `ArithmeticError` |
+| `NearLimitWarning` | A `UserWarning` for an uncertain input near a limit or a formula seam; see Uncertain inputs |
 | `NullPointerError` | Kind 3, required C pointer is null |
 | `PanicError` | Kind 4, caught native panic |
 | `UnknownError` | Kind 5 or an unrecognized native error kind |
@@ -358,3 +359,13 @@ arc_from_chord_rise: 2.5 4.63647609000806
 rafter_length_f32: 13.4164
 error: 513 1 invalid_input 1 pitch must be finite and not negative
 ```
+
+## Uncertain inputs
+
+Each in-scope function accepts objects with numeric nominal and std_dev attributes in place of
+plain numbers, under the same name. The plain call runs first and is unchanged; the attributes are
+read only after the plain number check fails. The binding passes the values, and the covariances
+that an object gives through covariance(other), to the C propagate export and builds each result
+as value + sum of g[i] * (x[i] - x[i].nominal) with the operators of the caller's objects. A field
+with a jump near the input is None, with its reason in the unavailable mapping of the result. A
+near-limit input gives a NearLimitWarning. Arrays do not accept uncertain elements.

@@ -2,7 +2,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from types import ModuleType
-from typing import ClassVar, TypeAlias
+from typing import Any, ClassVar, Protocol, TypeAlias, overload
 
 __all__ = [
     "ArcSegment",
@@ -11,6 +11,7 @@ __all__ = [
     "HipValley",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NotFiniteError",
     "NullPointerError",
     "PanicError",
@@ -125,18 +126,54 @@ class RampLayout:
 
 NATIVE_PYO3: ModuleType | None
 
+@overload
 def pitch_angle(rise: float, run: float) -> float: ...
+@overload
+def pitch_angle(rise: _M, run: _M) -> _Result: ...
+@overload
 def pitch_angle_f32(rise: float, run: float) -> float: ...
+@overload
+def pitch_angle_f32(rise: _M, run: _M) -> _Result: ...
+@overload
 def pitch_from_angle(angle: float) -> float: ...
+@overload
+def pitch_from_angle(angle: _M) -> _Result: ...
+@overload
 def pitch_from_angle_f32(angle: float) -> float: ...
+@overload
+def pitch_from_angle_f32(angle: _M) -> _Result: ...
+@overload
 def slope_factor(pitch: float) -> float: ...
+@overload
+def slope_factor(pitch: _M) -> _Result: ...
+@overload
 def slope_factor_f32(pitch: float) -> float: ...
+@overload
+def slope_factor_f32(pitch: _M) -> _Result: ...
+@overload
 def rafter_length(run: float, pitch: float) -> float: ...
+@overload
+def rafter_length(run: _M, pitch: _M) -> _Result: ...
+@overload
 def rafter_length_f32(run: float, pitch: float) -> float: ...
+@overload
+def rafter_length_f32(run: _M, pitch: _M) -> _Result: ...
+@overload
 def arc_from_chord_rise(chord: float, rise: float) -> ArcSegment: ...
+@overload
+def arc_from_chord_rise(chord: _M, rise: _M) -> _Result: ...
+@overload
 def arc_from_chord_rise_f32(chord: float, rise: float) -> ArcSegment: ...
+@overload
+def arc_from_chord_rise_f32(chord: _M, rise: _M) -> _Result: ...
+@overload
 def arc_from_radius_angle(radius: float, angle: float) -> ArcSegment: ...
+@overload
+def arc_from_radius_angle(radius: _M, angle: _M) -> _Result: ...
+@overload
 def arc_from_radius_angle_f32(radius: float, angle: float) -> ArcSegment: ...
+@overload
+def arc_from_radius_angle_f32(radius: _M, angle: _M) -> _Result: ...
 def polygon_props(vertices: Sequence[Sequence[float]]) -> PolygonProps: ...
 def polygon_props_f32(vertices: Sequence[Sequence[float]]) -> PolygonProps: ...
 def polygon_volume_under_plane(
@@ -159,54 +196,136 @@ def polygon_with_holes_props_f32(
     outer: Sequence[Sequence[float]],
     holes: Sequence[Sequence[Sequence[float]]],
 ) -> PolygonProps: ...
+@overload
 def curved_ramp_slopes(
     rise: float,
     turn: float,
     centre_radius: float,
     width: float,
 ) -> CurvedRampSlopes: ...
+@overload
+def curved_ramp_slopes(
+    rise: _M,
+    turn: _M,
+    centre_radius: _M,
+    width: _M,
+) -> _Result: ...
+@overload
 def curved_ramp_slopes_f32(
     rise: float,
     turn: float,
     centre_radius: float,
     width: float,
 ) -> CurvedRampSlopes: ...
+@overload
+def curved_ramp_slopes_f32(
+    rise: _M,
+    turn: _M,
+    centre_radius: _M,
+    width: _M,
+) -> _Result: ...
+@overload
 def resultant_slope(running: float, cross: float) -> float: ...
+@overload
+def resultant_slope(running: _M, cross: _M) -> _Result: ...
+@overload
 def resultant_slope_f32(running: float, cross: float) -> float: ...
+@overload
+def resultant_slope_f32(running: _M, cross: _M) -> _Result: ...
+@overload
 def ramp_layout(
     total_rise: float,
     max_slope: float,
     max_run_rise: float,
     landing: float,
 ) -> RampLayout: ...
+@overload
+def ramp_layout(
+    total_rise: _M,
+    max_slope: _M,
+    max_run_rise: _M,
+    landing: _M,
+) -> _Result: ...
+@overload
 def ramp_layout_f32(
     total_rise: float,
     max_slope: float,
     max_run_rise: float,
     landing: float,
 ) -> RampLayout: ...
+@overload
+def ramp_layout_f32(
+    total_rise: _M,
+    max_slope: _M,
+    max_run_rise: _M,
+    landing: _M,
+) -> _Result: ...
 def ramp_check(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck: ...
 def ramp_check_f32(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck: ...
+@overload
 def hip_valley(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
+@overload
+def hip_valley(rise: _M, pitch_a: _M, pitch_b: _M) -> _Result: ...
+@overload
 def hip_valley_f32(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
+@overload
+def hip_valley_f32(rise: _M, pitch_a: _M, pitch_b: _M) -> _Result: ...
+@overload
 def hip_valley_at_corner(
     rise: float,
     pitch_a: float,
     pitch_b: float,
     corner: float,
 ) -> HipValley: ...
+@overload
+def hip_valley_at_corner(
+    rise: _M,
+    pitch_a: _M,
+    pitch_b: _M,
+    corner: _M,
+) -> _Result: ...
+@overload
 def hip_valley_at_corner_f32(
     rise: float,
     pitch_a: float,
     pitch_b: float,
     corner: float,
 ) -> HipValley: ...
+@overload
+def hip_valley_at_corner_f32(
+    rise: _M,
+    pitch_a: _M,
+    pitch_b: _M,
+    corner: _M,
+) -> _Result: ...
+@overload
 def roof_surface_area(plan_area: float, pitch: float) -> float: ...
+@overload
+def roof_surface_area(plan_area: _M, pitch: _M) -> _Result: ...
+@overload
 def roof_surface_area_f32(plan_area: float, pitch: float) -> float: ...
+@overload
+def roof_surface_area_f32(plan_area: _M, pitch: _M) -> _Result: ...
+@overload
 def gable_end_area(span: float, pitch: float) -> float: ...
+@overload
+def gable_end_area(span: _M, pitch: _M) -> _Result: ...
+@overload
 def gable_end_area_f32(span: float, pitch: float) -> float: ...
+@overload
+def gable_end_area_f32(span: _M, pitch: _M) -> _Result: ...
 
 _F: TypeAlias = float  # Both native precisions return Python floats.
+
+class Measured(Protocol):
+    nominal: float
+    std_dev: float
+
+_M: TypeAlias = float | Measured
+_Result: TypeAlias = Any
+
+class NearLimitWarning(UserWarning): ...
+
 _Points: TypeAlias = Sequence[Sequence[_F]]
 _Heights: TypeAlias = Sequence[_F]
 
@@ -259,14 +378,39 @@ class FiniteOverhang:
     left: _F
     right: _F
 
+@overload
 def shadow_angles(altitude: _F, azimuth: _F, wall_azimuth: _F) -> ShadowAngles: ...
+@overload
+def shadow_angles(altitude: _M, azimuth: _M, wall_azimuth: _M) -> _Result: ...
+@overload
 def shadow_angles_f32(altitude: _F, azimuth: _F, wall_azimuth: _F) -> ShadowAngles: ...
+@overload
+def shadow_angles_f32(altitude: _M, azimuth: _M, wall_azimuth: _M) -> _Result: ...
+@overload
 def overhang_shade(projection: _F, gap: _F, height: _F, vertical_angle: _F) -> _F: ...
+@overload
+def overhang_shade(projection: _M, gap: _M, height: _M, vertical_angle: _M) -> _Result: ...
+@overload
 def overhang_shade_f32(projection: _F, gap: _F, height: _F, vertical_angle: _F) -> _F: ...
+@overload
+def overhang_shade_f32(projection: _M, gap: _M, height: _M, vertical_angle: _M) -> _Result: ...
+@overload
 def overhang_projection(gap: _F, height: _F, vertical_angle: _F, fraction: _F) -> _F: ...
+@overload
+def overhang_projection(gap: _M, height: _M, vertical_angle: _M, fraction: _M) -> _Result: ...
+@overload
 def overhang_projection_f32(gap: _F, height: _F, vertical_angle: _F, fraction: _F) -> _F: ...
+@overload
+def overhang_projection_f32(gap: _M, height: _M, vertical_angle: _M, fraction: _M) -> _Result: ...
+@overload
 def fin_shade(projection: _F, gap: _F, width: _F, horizontal_angle: _F) -> _F: ...
+@overload
+def fin_shade(projection: _M, gap: _M, width: _M, horizontal_angle: _M) -> _Result: ...
+@overload
 def fin_shade_f32(projection: _F, gap: _F, width: _F, horizontal_angle: _F) -> _F: ...
+@overload
+def fin_shade_f32(projection: _M, gap: _M, width: _M, horizontal_angle: _M) -> _Result: ...
+@overload
 def finite_overhang_shade(
     overhang: FiniteOverhang,
     width: _F,
@@ -274,6 +418,15 @@ def finite_overhang_shade(
     vertical_angle: _F,
     horizontal_angle: _F,
 ) -> _F: ...
+@overload
+def finite_overhang_shade(
+    overhang: object,
+    width: _M,
+    height: _M,
+    vertical_angle: _M,
+    horizontal_angle: _M,
+) -> _Result: ...
+@overload
 def finite_overhang_shade_f32(
     overhang: FiniteOverhang,
     width: _F,
@@ -281,32 +434,92 @@ def finite_overhang_shade_f32(
     vertical_angle: _F,
     horizontal_angle: _F,
 ) -> _F: ...
+@overload
+def finite_overhang_shade_f32(
+    overhang: object,
+    width: _M,
+    height: _M,
+    vertical_angle: _M,
+    horizontal_angle: _M,
+) -> _Result: ...
+@overload
 def stair_layout(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
+@overload
+def stair_layout(total_rise: _M, max_riser: _M, tread: _M) -> _Result: ...
+@overload
 def stair_layout_f32(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
+@overload
+def stair_layout_f32(total_rise: _M, max_riser: _M, tread: _M) -> _Result: ...
 def stair_check(riser: _F, tread: _F, limits: StairLimits) -> StairCheck: ...
 def stair_check_f32(riser: _F, tread: _F, limits: StairLimits) -> StairCheck: ...
+@overload
 def spiral_stair_layout(
     total_rise: _F,
     max_riser: _F,
     turn: _F,
     walkline_radius: _F,
 ) -> SpiralStairLayout: ...
+@overload
+def spiral_stair_layout(
+    total_rise: _M,
+    max_riser: _M,
+    turn: _M,
+    walkline_radius: _M,
+) -> _Result: ...
+@overload
 def spiral_stair_layout_f32(
     total_rise: _F,
     max_riser: _F,
     turn: _F,
     walkline_radius: _F,
 ) -> SpiralStairLayout: ...
+@overload
+def spiral_stair_layout_f32(
+    total_rise: _M,
+    max_riser: _M,
+    turn: _M,
+    walkline_radius: _M,
+) -> _Result: ...
+@overload
 def prismoidal_volume(a1: _F, am: _F, a2: _F, length: _F) -> _F: ...
+@overload
+def prismoidal_volume(a1: _M, am: _M, a2: _M, length: _M) -> _Result: ...
+@overload
 def prismoidal_volume_f32(a1: _F, am: _F, a2: _F, length: _F) -> _F: ...
+@overload
+def prismoidal_volume_f32(a1: _M, am: _M, a2: _M, length: _M) -> _Result: ...
+@overload
 def average_end_area_volume(a1: _F, a2: _F, length: _F) -> _F: ...
+@overload
+def average_end_area_volume(a1: _M, a2: _M, length: _M) -> _Result: ...
+@overload
 def average_end_area_volume_f32(a1: _F, a2: _F, length: _F) -> _F: ...
+@overload
+def average_end_area_volume_f32(a1: _M, a2: _M, length: _M) -> _Result: ...
+@overload
 def frustum_volume(a1: _F, a2: _F, height: _F) -> _F: ...
+@overload
+def frustum_volume(a1: _M, a2: _M, height: _M) -> _Result: ...
+@overload
 def frustum_volume_f32(a1: _F, a2: _F, height: _F) -> _F: ...
+@overload
+def frustum_volume_f32(a1: _M, a2: _M, height: _M) -> _Result: ...
+@overload
 def cone_frustum_volume(r1: _F, r2: _F, height: _F) -> _F: ...
+@overload
+def cone_frustum_volume(r1: _M, r2: _M, height: _M) -> _Result: ...
+@overload
 def cone_frustum_volume_f32(r1: _F, r2: _F, height: _F) -> _F: ...
+@overload
+def cone_frustum_volume_f32(r1: _M, r2: _M, height: _M) -> _Result: ...
+@overload
 def spherical_cap_volume(radius: _F, height: _F) -> _F: ...
+@overload
+def spherical_cap_volume(radius: _M, height: _M) -> _Result: ...
+@overload
 def spherical_cap_volume_f32(radius: _F, height: _F) -> _F: ...
+@overload
+def spherical_cap_volume_f32(radius: _M, height: _M) -> _Result: ...
 def grid_volume(heights: _Heights, columns: int, dx: _F, dy: _F, datum: _F) -> _F: ...
 def grid_volume_f32(heights: _Heights, columns: int, dx: _F, dy: _F, datum: _F) -> _F: ...
 def truncated_prism_volume(vertices: _Points, heights: _Heights) -> _F: ...
@@ -373,38 +586,95 @@ class WindowGridShade:
     cells: tuple[_F, ...]
     total: _F
 
+@overload
 def winder_tread(
     angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F
 ) -> WinderTread: ...
+@overload
+def winder_tread(
+    angle: _M, inner_distance: _M, stair_width: _M, walkline_distance: _M
+) -> _Result: ...
+@overload
 def winder_tread_f32(
     angle: _F, inner_distance: _F, stair_width: _F, walkline_distance: _F
 ) -> WinderTread: ...
+@overload
+def winder_tread_f32(
+    angle: _M, inner_distance: _M, stair_width: _M, walkline_distance: _M
+) -> _Result: ...
+@overload
 def flight_clear_height(
     total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F
 ) -> FlightClearance: ...
+@overload
+def flight_clear_height(
+    total_rise: _M, total_run: _M, opening_start: _M, opening_height: _M
+) -> _Result: ...
+@overload
 def flight_clear_height_f32(
     total_rise: _F, total_run: _F, opening_start: _F, opening_height: _F
 ) -> FlightClearance: ...
+@overload
+def flight_clear_height_f32(
+    total_rise: _M, total_run: _M, opening_start: _M, opening_height: _M
+) -> _Result: ...
+@overload
 def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
+@overload
+def winder_clear_height(
+    turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M
+) -> _Result: ...
+@overload
 def winder_clear_height_f32(
     turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F
 ) -> _F: ...
+@overload
+def winder_clear_height_f32(
+    turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M
+) -> _Result: ...
+@overload
 def headroom_opening_start(
     total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F
 ) -> _F: ...
+@overload
+def headroom_opening_start(
+    total_rise: _M, total_run: _M, opening_height: _M, min_clear: _M
+) -> _Result: ...
+@overload
 def headroom_opening_start_f32(
     total_rise: _F, total_run: _F, opening_height: _F, min_clear: _F
 ) -> _F: ...
+@overload
+def headroom_opening_start_f32(
+    total_rise: _M, total_run: _M, opening_height: _M, min_clear: _M
+) -> _Result: ...
+@overload
 def stair_landings(
     total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F
 ) -> LandingLayout: ...
+@overload
+def stair_landings(
+    total_rise: _M, max_riser: _M, max_flight_rise: _M, tread_depth: _M, landing_depth: _M
+) -> _Result: ...
+@overload
 def stair_landings_f32(
     total_rise: _F, max_riser: _F, max_flight_rise: _F, tread_depth: _F, landing_depth: _F
 ) -> LandingLayout: ...
+@overload
+def stair_landings_f32(
+    total_rise: _M, max_riser: _M, max_flight_rise: _M, tread_depth: _M, landing_depth: _M
+) -> _Result: ...
+@overload
 def rafter_cuts(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+@overload
+def rafter_cuts(pitch_a: _M, pitch_b: _M) -> _Result: ...
+@overload
 def rafter_cuts_f32(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+@overload
+def rafter_cuts_f32(pitch_a: _M, pitch_b: _M) -> _Result: ...
 def hip_roof_framing(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
 def hip_roof_framing_f32(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
+@overload
 def overhang_fins_shade(
     overhang: FiniteOverhang,
     fin_projection: _F,
@@ -413,6 +683,16 @@ def overhang_fins_shade(
     vertical_angle: _F,
     horizontal_angle: _F,
 ) -> _F: ...
+@overload
+def overhang_fins_shade(
+    overhang: object,
+    fin_projection: _M,
+    width: _M,
+    height: _M,
+    vertical_angle: _M,
+    horizontal_angle: _M,
+) -> _Result: ...
+@overload
 def overhang_fins_shade_f32(
     overhang: FiniteOverhang,
     fin_projection: _F,
@@ -421,6 +701,15 @@ def overhang_fins_shade_f32(
     vertical_angle: _F,
     horizontal_angle: _F,
 ) -> _F: ...
+@overload
+def overhang_fins_shade_f32(
+    overhang: object,
+    fin_projection: _M,
+    width: _M,
+    height: _M,
+    vertical_angle: _M,
+    horizontal_angle: _M,
+) -> _Result: ...
 def window_grid_shade(
     overhang: FiniteOverhang,
     fin_projection: _F,

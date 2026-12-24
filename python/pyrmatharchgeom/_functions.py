@@ -213,7 +213,13 @@ def _ring(
     points: Iterable[Sequence[float]],
 ) -> tuple[Any, int]:
     flat = list(chain.from_iterable(points))
-    return (scalar * len(flat))(*flat), len(flat) // 2
+    try:
+        return (scalar * len(flat))(*flat), len(flat) // 2
+    except TypeError:
+        if any(hasattr(v, "nominal") and hasattr(v, "std_dev") for v in flat):
+            message = "array elements must be plain numbers: uncertain values are not accepted"
+            raise TypeError(message) from None
+        raise
 
 
 def _arguments(
@@ -310,3 +316,8 @@ for _name, _params, _doc in (*TABLE, *PART2, *PART3):
 def pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
     """Return both native precision wrappers from the existing function factory."""
     return FUNCTIONS[name], FUNCTIONS[name + "_f32"]
+
+
+def result_class(name: str) -> type | None:
+    """Return the result class of the function `name`, or None for a scalar."""
+    return _RESULTS.get(_PROTOTYPES[name][1])
