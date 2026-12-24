@@ -37,7 +37,9 @@ class Var:
     ) -> None:
         """Store the nominal, the std_dev and the derivatives."""
         self.nominal, self.std_dev = nominal, std_dev
-        self.deriv: dict[int, tuple[Any, float]] = deriv if deriv is not None else {id(self): (self, 1.0)}
+        self.links: dict[int, float] = {}
+        own: dict[int, tuple[Any, float]] = {id(self): (self, 1.0)}
+        self.deriv: dict[int, tuple[Any, float]] = deriv if deriv is not None else own
 
     def _combine(self, other: Var | float, sign: float) -> Var:
         n = self.nominal + sign * (other.nominal if isinstance(other, Var) else other)
@@ -140,8 +142,8 @@ def test_Python_preserves_correlations() -> None:
     difference = ag.slope_factor(x) - ag.slope_factor(x)
     assert difference.sigma() == pytest.approx(0.0, abs=1e-15)
     a, b = Var(3.0, 0.1), Var(4.0, 0.1)
-    setattr(a, "links", {id(b): 0.01})  # noqa: B010
-    setattr(b, "links", {id(a): 0.01})  # noqa: B010
+    a.links = {id(b): 0.01}
+    b.links = {id(a): 0.01}
     correlated = ag.rafter_length(a, b)
     independent = ag.rafter_length(Var(3.0, 0.1), Var(4.0, 0.1))
     assert correlated.sigma() != pytest.approx(independent.sigma(), rel=1e-6)
