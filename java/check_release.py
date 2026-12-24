@@ -23,10 +23,15 @@ def parse_pom(text: str) -> ET.Element:
     def name(tag: str) -> str:
         return "{" + tag if "}" in tag else tag
 
-    parser.StartElementHandler = lambda tag, attrs: builder.start(name(tag), dict(attrs))
-    parser.EndElementHandler = lambda tag: builder.end(name(tag))
-    parser.CharacterDataHandler = builder.data
-    parser.Parse(text, 1)
+    handlers = {
+        "StartElementHandler": lambda tag, attrs: builder.start(name(tag), dict(attrs)),
+        "EndElementHandler": lambda tag: builder.end(name(tag)),
+        "CharacterDataHandler": builder.data,
+    }
+    for attr, handler in handlers.items():
+        setattr(parser, attr, handler)
+    is_final = True
+    parser.Parse(text, is_final)
     return builder.close()
 
 
