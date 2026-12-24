@@ -209,6 +209,27 @@ static void put_text(XLOPER12 *cell, XCHAR *buffer, const char *ascii) {
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)ascii[i]; }
     *cell = (XLOPER12){.xltype = xltypeStr}; cell->val.str = buffer;
 }
+static int32_t u_error_cell(int32_t code) {
+    int32_t kind = rm_archgeom_error_kind(code);
+    if (kind == RM_ARCH_GEOM_UNAVAILABLE) { return xlerrNA; }
+    int bad_input = kind == RM_ARCHGEOM_INVALID_INPUT || kind == RM_ARCHGEOM_NOT_FINITE;
+    int bad_spread = kind == RM_ARCH_GEOM_BAD_STD_DEV || kind == RM_ARCH_GEOM_BAD_CORRELATION;
+    return bad_input || bad_spread ? xlerrNum : xlerrValue;
+}
+static void u_fill(XLOPER12 *row, const rm_measured_out *out, size_t inputs, const char *const *names, char *text, size_t room) {
+    int32_t kind = out->note & 255; int32_t place = (out->note >> 8) - 1;
+    if (kind == RM_ARCH_GEOM_NOTE_UNAVAILABLE) {
+        (void)snprintf(text, room, "%s", rm_arch_geom_note_text(out->note));
+        row[0] = (XLOPER12){.xltype = xltypeErr}; row[0].val.err = xlerrNA;
+        row[1] = row[0];
+        return;
+    }
+    row[0] = (XLOPER12){.xltype = xltypeNum}; row[0].val.num = out->value;
+    row[1] = (XLOPER12){.xltype = xltypeNum}; row[1].val.num = out->std_dev;
+    if (kind != RM_ARCH_GEOM_NOTE_NEAR_LIMIT) { return; }
+    if (place >= 0 && (size_t)place < inputs) { (void)snprintf(text, room, "near_limit: input %s is within two standard deviations of a limit or seam", names[place]); }
+    else { (void)snprintf(text, room, "%s", rm_arch_geom_note_text(out->note)); }
+}
 static XLOPER12 *u_call(Propagate function, size_t inputs, size_t outputs, const double *values, const double *deviations, const char *const *names) {
     static _Thread_local XLOPER12 cells[24];
     static _Thread_local XCHAR notes[8][256];
@@ -216,26 +237,12 @@ static XLOPER12 *u_call(Propagate function, size_t inputs, size_t outputs, const
     for (size_t i = 0; i < inputs; ++i) { in[i].value = values[i]; in[i].std_dev = deviations[i]; }
     int32_t code = function(in, NULL, out, NULL, NULL);
     if (code != RM_ARCHGEOM_OK) {
-        int32_t kind = rm_archgeom_error_kind(code);
-        result = (XLOPER12){0}; result.xltype = xltypeErr;
-        result.val.err = kind == RM_ARCH_GEOM_UNAVAILABLE ? xlerrNA : kind == RM_ARCHGEOM_INVALID_INPUT || kind == RM_ARCHGEOM_NOT_FINITE || kind == RM_ARCH_GEOM_BAD_STD_DEV || kind == RM_ARCH_GEOM_BAD_CORRELATION ? xlerrNum : xlerrValue;
+        result = (XLOPER12){0}; result.xltype = xltypeErr; result.val.err = u_error_cell(code);
         return &result;
     }
     for (size_t j = 0; j < outputs; ++j) {
-        int32_t kind = out[j].note & 255; int32_t place = (out[j].note >> 8) - 1;
         char text[200] = "";
-        if (kind == RM_ARCH_GEOM_NOTE_UNAVAILABLE) {
-            (void)snprintf(text, sizeof text, "%s", rm_arch_geom_note_text(out[j].note));
-            cells[3 * j] = (XLOPER12){.xltype = xltypeErr}; cells[3 * j].val.err = xlerrNA;
-            cells[3 * j + 1] = cells[3 * j];
-        } else {
-            cells[3 * j] = (XLOPER12){.xltype = xltypeNum}; cells[3 * j].val.num = out[j].value;
-            cells[3 * j + 1] = (XLOPER12){.xltype = xltypeNum}; cells[3 * j + 1].val.num = out[j].std_dev;
-            if (kind == RM_ARCH_GEOM_NOTE_NEAR_LIMIT) {
-                if (place >= 0 && (size_t)place < inputs) { (void)snprintf(text, sizeof text, "near_limit: input %s is within two standard deviations of a limit or seam", names[place]); }
-                else { (void)snprintf(text, sizeof text, "%s", rm_arch_geom_note_text(out[j].note)); }
-            }
-        }
+        u_fill(&cells[3 * j], &out[j], inputs, names, text, sizeof text);
         put_text(&cells[3 * j + 2], notes[j], text);
     }
     result = (XLOPER12){.xltype = xltypeMulti}; result.val.array.lparray = cells;
