@@ -15,7 +15,12 @@ Math::RiceMath::ArchGeom->import(qw(pitch_angle rafter_length slope_factor shado
 
 my $root = "$RealBin/../..";
 open my $fh, '<', "$root/tests/data/uncertain_reference.tsv" or croak "Cannot read reference: $!";
-my @rows = map { chomp; [ split /\t/xms ] } grep { length && !/\A\#/xms } <$fh>;
+my @rows;
+while ( my $line = <$fh> ) {
+    chomp $line;
+    next if $line eq q{} or $line =~ /\A\#/xms;
+    push @rows, [ split /\t/xms, $line ];
+}
 close $fh or croak "Cannot close reference: $!";
 
 my %call = (
