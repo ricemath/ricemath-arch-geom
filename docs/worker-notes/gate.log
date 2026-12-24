@@ -2819,3 +2819,101 @@ ok  	ricemath.com/arch-geom	0.608s
 == Ada: build with warnings as errors (ada/)
 
 == Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (3 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/ada/gnatprove/gnatprove.out
+
+== Ada: AUnit tests, Float and Long_Float
+SKIPPED: AUnit
+
+== Ada: the build left no file under ada/
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.05s
+types check: 3 value exports and 46 Functions members
+wasm replay: 4362 fixture rows with equal bits
+wasm polygon tools: 189 reference rows within tolerance, 4 invalid inputs
+TAP version 13
+# Subtest: the Node example "\#\#\# Get a result in Node" runs on the built package and prints the commented output
+ok 1 - the Node example "\#\#\# Get a result in Node" runs on the built package and prints the commented output
+  ---
+  duration_ms: 73.008638
+  type: 'test'
+  ...
+# Subtest: the Node example "\#\#\# Show an error in Node" runs on the built package and prints the commented output
+ok 2 - the Node example "\#\#\# Show an error in Node" runs on the built package and prints the commented output
+  ---
+  duration_ms: 67.589736
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 3 - the sections are in the order of the row
+  ---
+  duration_ms: 1.348674
+  type: 'test'
+  ...
+# Subtest: every link is absolute and starts with https://
+ok 4 - every link is absolute and starts with https://
+  ---
+  duration_ms: 2.723348
+  type: 'test'
+  ...
+# Subtest: no line names the old repository, and the check names the line
+ok 5 - no line names the old repository, and the check names the line
+  ---
+  duration_ms: 1.093874
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295.092144
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+21 files already formatted
+
+== Python: pyo3 module pyrmatharchgeom._native_pyo3 (python/pyo3, outside the root workspace)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.13s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
+
+== Python: package tests under pytest (ctypes over the C library)
+.....s.................................................................. [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+...........................................................sss.......... [ 98%]
+................                                                         [100%]
+1092 passed, 4 skipped in 5.49s
+
+== Python: maturin wheel (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
