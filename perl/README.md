@@ -10,7 +10,7 @@ A missing explicit path causes an error.
 The loader also checks optional Alien::RiceMath, installed share directories,
 optional FFI::CheckLib, system paths and the checkout `target/release` directory.
 
-After publication, install with `cpanm Math::RiceMath::ArchGeom`.
+Install from CPAN with `cpanm Math::RiceMath::ArchGeom`.
 
 ```perl
 use Math::RiceMath::ArchGeom qw(rafter_length average_end_area_volume);
