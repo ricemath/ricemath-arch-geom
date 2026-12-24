@@ -39,6 +39,22 @@ CONSTANT_TEXT = {
 }
 
 
+class UnsupportedParameterError(ValueError):
+    """A C header parameter has a form that the generator does not know."""
+
+    def __init__(self, param: str) -> None:
+        """Build the message."""
+        super().__init__(f"Unsupported C parameter: {param}")
+
+
+class NoNumberedCallsError(ValueError):
+    """The WebAssembly source lists no numbered call."""
+
+    def __init__(self) -> None:
+        """Build the message."""
+        super().__init__("no numbered WebAssembly calls found")
+
+
 def parse() -> tuple[list, dict, list]:
     """Read constants, structs and functions from the header."""
     text = HEADER.read_text(encoding="utf-8")
@@ -52,7 +68,7 @@ def parse() -> tuple[list, dict, list]:
         for param in params.split(", "):
             match = re.fullmatch(r"(const )?(\w+) (\*const \*|\*)?(\w+)", param)
             if match is None:
-                raise ValueError(f"Unsupported C parameter: {param}")
+                raise UnsupportedParameterError(param)
             parsed.append((bool(match[1]), match[2], match[3] or "", match[4]))
         functions.append((name, parsed))
     return constants, structs, functions
@@ -316,7 +332,7 @@ def replay() -> str:
     names = re.findall(r"^    \d+, (\w+),", numbered, re.MULTILINE)
     functions = [("rm_archgeom_" + name, by_name["rm_archgeom_" + name]) for name in names]
     if not functions:
-        raise ValueError("no numbered WebAssembly calls found")
+        raise NoNumberedCallsError
     paragraphs, dispatch = [], []
     for index, (name, params) in enumerate(functions):
         for f32 in (False, True):

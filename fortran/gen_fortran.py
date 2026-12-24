@@ -18,6 +18,14 @@ SCALARS = {"double": "real(c_double)", "float": "real(c_float)", "int32_t": "int
 DETAIL = "rm_archgeom_error_detail"
 
 
+class NoNumberedCallsError(ValueError):
+    """The WebAssembly source lists no numbered call."""
+
+    def __init__(self) -> None:
+        """Build the message."""
+        super().__init__("no numbered WebAssembly calls found")
+
+
 def parse() -> tuple[list, dict, list]:
     """Read constants, structs and error-returning functions from the header."""
     text = HEADER.read_text(encoding="utf-8")
@@ -259,7 +267,7 @@ def poly_case(short: str, suffix: str, real: str) -> list:
         call_text = (f"  code = {call}(real(a(2:1 + 2 * ns), {real}), int(ns, c_size_t), "
                      f"real(a(3 + 2 * ns:2 + 2 * ns + 2 * nc), {real}), int(nc, c_size_t), "
                      "res(1), cap, wa(1), cap, wb(1), cap, written, detail)")
-    return head + [wrap(call_text), "  if (code == 0) then", "    do g = 1, 2 * int(written)",
+    return [*head, wrap(call_text), "  if (code == 0) then", "    do g = 1, 2 * int(written)",
                    "      call put(real(res(g), c_double))", "    end do", "  end if",
                    "end block"]
 
@@ -327,7 +335,7 @@ def replay() -> str:
     by_name = dict(functions)
     functions = [("rm_archgeom_" + name, by_name["rm_archgeom_" + name]) for name in names]
     if not functions:
-        raise ValueError("no numbered WebAssembly calls found")
+        raise NoNumberedCallsError
     cases = []
     for index, (name, params) in enumerate(functions):
         by_name = dict(parse()[2])
