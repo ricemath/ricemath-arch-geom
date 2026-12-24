@@ -48,7 +48,10 @@ my %counts = map { $_ => 1 } qw(risers treads runs flights landings facing);
 my @plate  = qw(projection gap left right);
 my %functions;
 
-sub in_scope { return exists $outputs{ $_[0] }; }
+sub in_scope {
+    my ($name) = @_;
+    return exists $outputs{$name};
+}
 
 # A plain call goes straight to the plain function with no change. A call with a reference runs
 # the uncertain path, which hands the call back when it finds no record.
