@@ -324,6 +324,16 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "C library: measured example of docs/c-api.md, output as in the document"
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example_measured.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/capi/example_measured
+awk '/^<!-- expected output of capi\/examples\/example_measured.c -->$/ { marker = 1; next }
+     marker && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' docs/c-api.md > target/capi/example_measured.expected
+test -s target/capi/example_measured.expected
+target/capi/example_measured > target/capi/example_measured.actual
+diff -u target/capi/example_measured.expected target/capi/example_measured.actual
+
 step "Fortran: the binding is generated from the C header (fortran/)"
 python3 -I fortran/gen_fortran.py --check
 step "Fortran: fpm tests with warnings as errors, fixture replay"
