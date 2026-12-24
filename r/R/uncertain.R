@@ -134,7 +134,13 @@
     field <- labels[[position]]
   }
   res <- list(status = as.integer(status), field = field, reason = reason)
-  stop(.fail(res, name))
+  err <- .fail(res, name)
+  extra <- c("6" = "bad_std_dev", "7" = "bad_correlation", "8" = "unavailable")[as.character(status %% 256L)]
+  if (!is.na(extra) && identical(err$kind, "unknown")) {
+    err$kind <- unname(extra)
+    err$message <- sub(": unknown", paste0(": ", err$kind), err$message, fixed = TRUE)
+  }
+  stop(err)
 }
 
 .u_warn <- function(name, notes, labels) {
