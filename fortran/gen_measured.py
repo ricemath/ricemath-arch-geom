@@ -22,6 +22,20 @@ MAX_IN = 9
 MAX_OUT = 7
 
 
+def wrap(line: str) -> str:
+    """Break a long free-form line after commas."""
+    indent = " " * (len(line) - len(line.lstrip()))
+    out = []
+    while len(line) > 100:
+        cut = line.rfind(", ", 0, 98)
+        if cut <= len(indent) + 4:
+            break
+        out.append(line[:cut + 1] + " &")
+        line = indent + "    " + line[cut + 2:]
+    out.append(line)
+    return "\n".join(out)
+
+
 def functions() -> list:
     """Give (name, input names, struct input names, output names) for each propagate export."""
     plain = {}
@@ -224,7 +238,7 @@ def module(funcs: list) -> str:
     for func in funcs:
         out += wrapper(*func)
     out.append("end module ricemath_archgeom_measured")
-    return NOTE + "\n".join(out) + "\n"
+    return NOTE + "\n".join(wrap(line) for line in out) + "\n"
 
 
 def reference(funcs: list) -> str:
@@ -291,8 +305,8 @@ def reference(funcs: list) -> str:
     rows = rows + 1
     if (code /= RM_ARCHGEOM_OK) then
       bad = bad + 1
-    else if (.not. close(result%nominal(1), value) .or. .not. close(result%std_dev(1), sd) &
-        .or. any(.not. [(close(result%gradient(1, i), g(i)), i = 1, n)])) then
+    else if (.not. agrees(result%nominal(1), value) .or. .not. agrees(result%std_dev(1), sd) &
+        .or. any(.not. [(agrees(result%gradient(1, i), g(i)), i = 1, n)])) then
       bad = bad + 1
       print '(2a)', 'reference mismatch: ', trim(name)
     end if
@@ -309,10 +323,10 @@ def reference(funcs: list) -> str:
 
 contains
 
-  logical function close(got, want)
+  logical function agrees(got, want)
     real(c_double), intent(in) :: got, want
-    close = abs(got - want) <= 1.0e-9_c_double * max(abs(want), 1.0e-300_c_double)
-  end function close
+    agrees = abs(got - want) <= 1.0e-9_c_double * max(abs(want), 1.0e-300_c_double)
+  end function agrees
 
   subroutine same_with_identity(what, k, matrix, first, failures)
     character(len=*), intent(in) :: what
@@ -330,7 +344,7 @@ contains
   end subroutine same_with_identity
 end program reference
 """
-    return NOTE + text
+    return NOTE + "\n".join(wrap(line) for line in text.split("\n"))
 
 
 def identity_cases(funcs: list) -> str:
