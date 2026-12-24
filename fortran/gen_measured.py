@@ -33,7 +33,8 @@ def functions() -> list:
                        if "*const" not in p], params
     found = []
     text = UNCERTAIN.read_text(encoding="utf-8")
-    pattern = r"^/\* .*inputs: ([\w, ]+); outputs: ([\w, ]+) \*/\nint32_t rm_arch_geom_(\w+)_propagate\("
+    pattern = (r"^/\* .*inputs: ([\w, ]+); outputs: ([\w, ]+) \*/\n"
+               r"int32_t rm_arch_geom_(\w+)_propagate\(")
     for ins, outs, name in re.findall(pattern, text, re.MULTILINE):
         params = plain[name][1].split(", ")[:-2]
         args = []
@@ -82,10 +83,10 @@ def wrapper(name: str, args: list, ins: list, outs: list) -> list:
     return out
 
 
-def binding(name: str, n: int, m: int) -> list:
+def binding(name: str) -> list:
     """Write the interface body of the C _propagate export."""
     full = f"rm_arch_geom_{name}_propagate"
-    return [f'    function {full}(inputs, correlation, out, gradient, detail) &',
+    return [f"    function {full}(inputs, correlation, out, gradient, detail) &",
             f'        bind(c, name="{full}") result(code)',
             ("      import :: c_double, c_int32_t, rm_measured, rm_measured_out, "
              "rm_archgeom_error_detail"),
@@ -156,8 +157,8 @@ def module(funcs: list) -> str:
     renames = ", ".join(f"rm_plain_{name} => rm_archgeom_{name}" for name, *_ in funcs)
     out = HEAD.replace("@RENAMES@", "  use ricemath_archgeom, " + renames).rstrip("\n").split("\n")
     out.append("")
-    for name, args, ins, outs in funcs:
-        out += binding(name, len(ins), len(outs))
+    for name, _, _, _ in funcs:
+        out += binding(name)
     out += ["  end interface", ""]
     for name, *_ in funcs:
         out += [f"  interface rm_archgeom_{name}",
@@ -243,7 +244,7 @@ def module(funcs: list) -> str:
 def reference(funcs: list) -> str:
     """Write the test that replays tests/data/uncertain_reference.tsv."""
     cases = []
-    for name, args, ins, outs in funcs:
+    for name, args, _, outs in funcs:
         if len(outs) != 1:
             continue
         pos, parts = 0, []
@@ -351,7 +352,7 @@ end program reference
 def identity_cases(funcs: list) -> str:
     """Write the cases that call a function with the identity matrix."""
     lines = []
-    for name, args, ins, outs in funcs:
+    for name, args, _, outs in funcs:
         if len(outs) != 1:
             continue
         pos, parts = 0, []

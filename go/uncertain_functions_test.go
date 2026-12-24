@@ -237,7 +237,7 @@ func TestHipValleyUncertainty(t *testing.T) {
 		t.Errorf("hip valley: %+v %v", u, err)
 	}
 	c, err := HipValleyAtCornerU(Exact(3.0), Exact(0.5), Exact(0.75), Measured[float64]{Value: 1.5, StdDev: 0.01})
-	pc, _ := HipValleyAtCorner(3.0, 0.5, 0.75, 1.5)
+	pc := must(HipValleyAtCorner(3.0, 0.5, 0.75, 1.5))
 	if err != nil || c.PlanLength.Value != pc.PlanLength || c.PlanAngle.StdDev <= 0 {
 		t.Errorf("hip valley at corner: %+v %v", c, err)
 	}

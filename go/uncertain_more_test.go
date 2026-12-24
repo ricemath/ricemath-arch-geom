@@ -38,7 +38,7 @@ func TestUncertainRampAndSlopes(t *testing.T) {
 
 func TestUncertainRemainingForms(t *testing.T) {
 	a, err := ArcFromRadiusAngleU(Measured[float64]{Value: 2, StdDev: 0.01}, Exact(1.0))
-	pa, _ := ArcFromRadiusAngle(2.0, 1.0)
+	pa := must(ArcFromRadiusAngle(2.0, 1.0))
 	if err != nil || a.Chord.Value != pa.Chord || a.Area.StdDev <= 0 || a.Angle.StdDev != 0 {
 		t.Errorf("arc: %+v %v", a, err)
 	}
@@ -46,7 +46,7 @@ func TestUncertainRemainingForms(t *testing.T) {
 		t.Error(err)
 	}
 	rc, err := RafterCutsU(Measured[float64]{Value: 0.5, StdDev: 0.01}, Exact(0.75))
-	prc, _ := NewRafterCuts(0.5, 0.75)
+	prc := must(NewRafterCuts(0.5, 0.75))
 	if err != nil || rc.BackingA.Value != prc.BackingA || rc.SideCutB.StdDev <= 0 {
 		t.Errorf("cuts: %+v %v", rc, err)
 	}
@@ -55,7 +55,7 @@ func TestUncertainRemainingForms(t *testing.T) {
 		t.Errorf("winder tread: %+v %v", w, err)
 	}
 	fc, err := FlightClearHeightU(Exact(2.7), Exact(3.6), Exact(1.0), Measured[float64]{Value: 2.0, StdDev: 0.01})
-	pf, _ := FlightClearHeight(2.7, 3.6, 1.0, 2.0)
+	pf := must(FlightClearHeight(2.7, 3.6, 1.0, 2.0))
 	if err != nil || fc.Vertical.Value != pf.Vertical || fc.Normal.StdDev <= 0 {
 		t.Errorf("flight clear: %+v %v", fc, err)
 	}

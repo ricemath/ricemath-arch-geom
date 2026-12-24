@@ -424,7 +424,7 @@ mod uncertain_forms {
 
     #[expect(
         clippy::too_many_arguments,
-        reason = "one Measured argument per real input, as the plain call"
+        reason = "stays: a public signature with one Measured per input of the nine-input plain call; changing it would break the public API"
     )]
     /// Measured inputs for [`overhang_fins_shade`]; the plate fields come first.
     /// # Usage

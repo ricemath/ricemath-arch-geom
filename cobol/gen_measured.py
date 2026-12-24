@@ -1,4 +1,4 @@
-"""Generate the COBOL measured (-U) copybooks and the reference test from the C header and the table.
+"""Generate the COBOL measured (-U) copybooks and the reference test from the C header and table.
 
 Usage: python3 -I cobol/gen_measured.py [--check]
 
@@ -28,12 +28,14 @@ def dash(name: str) -> str:
 def functions() -> list:
     """Give (name, input names, output names) of each double _propagate export."""
     text = UNCERTAIN.read_text(encoding="utf-8")
-    pattern = r"^/\* .*inputs: ([\w, ]+); outputs: ([\w, ]+) \*/\nint32_t rm_arch_geom_(\w+)_propagate\("
-    return [(n, i.split(", "), o.split(", ")) for i, o, n in re.findall(pattern, text, re.MULTILINE)]
+    pattern = (r"^/\* .*inputs: ([\w, ]+); outputs: ([\w, ]+) \*/\n"
+               r"int32_t rm_arch_geom_(\w+)_propagate\(")
+    return [(n, i.split(", "), o.split(", "))
+            for i, o, n in re.findall(pattern, text, re.MULTILINE)]
 
 
 def data_copybook(funcs: list) -> str:
-    """Records of all functions plus the shared note items."""
+    """Write the records of all functions plus the shared note items."""
     out = [
         NOTE.rstrip("\n"),
         "      *> Measured records: NAME-U-IN (value, std-dev), NAME-U-CORR (row-major, used when",
@@ -89,7 +91,7 @@ def calls_copybook(funcs: list) -> str:
     ]
     for name, _, _ in funcs:
         p = dash(name) + "-U"
-        entry = f'rm_arch_geom_{name}_propagate'
+        entry = f"rm_arch_geom_{name}_propagate"
         head = [
             f'               CALL STATIC "{entry}" USING',
             f"                   BY REFERENCE {p}-IN(1)",
@@ -143,10 +145,12 @@ def reference_program(funcs: list) -> str:
         ins, outs = known[name]
         p = dash(name) + "-U"
         xs, ss, gs = args.split(","), stds.split(","), grad.split(",")
-        assert len(xs) == len(ins) and len(gs) == len(ins) * len(outs) == len(gs)
+        assert len(xs) == len(ins)
+        assert len(gs) == len(ins) * len(outs)
         out.append(f"           MOVE 0 TO {p}-USE-CORR")
-        for i, (x, s) in enumerate(zip(xs, ss), 1):
-            out += [f"           MOVE {x} TO {p}-IN-VALUE({i})", f"           MOVE {s} TO {p}-IN-STD-DEV({i})"]
+        for i, (x, s) in enumerate(zip(xs, ss, strict=False), 1):
+            out += [f"           MOVE {x} TO {p}-IN-VALUE({i})",
+                    f"           MOVE {s} TO {p}-IN-STD-DEV({i})"]
         out += [
             f"           PERFORM RUN-{p}",
             f"           IF {p}-CODE NOT = 0",
