@@ -2,6 +2,7 @@
 
 ## Language bindings (unreleased)
 
+- R: the existing in-scope function names accept S3 `uncertain` objects (fields `nominal`, `std_dev`, optional `covariance` and `id`) mixed with plain numbers. Results are rebuilt from the nominal value and the full gradient with the caller's operators; `near_limit` conditions name the input and unavailable fields are `NA` with an `unavailable` attribute. No Imports entry is added and plain calls are unchanged.
 - JavaScript and WebAssembly: the calls accept `{ value, stdDev }` records mixed with numbers and return value, stdDev, gradient, warnings and an unavailable map. The plain calls are unchanged.
 - Ada: the Pitch functions have measured overloads with the same names, a result with value, standard deviation, gradient and note, and an `Image` function. Plain calls are unchanged.
 - Add the optional C uncertainty header `ricemath_arch_geom_uncertain.h` with a `_propagate` export in both precisions for each in-scope function, linked inputs, row-major gradients and notes. The plain header is unchanged.

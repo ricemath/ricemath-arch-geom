@@ -103,7 +103,12 @@ static SEXP ag_kind_name(SEXP code)
     return text_or_empty(rm_archgeom_error_kind_name(INTEGER(code)[0]));
 }
 
+SEXP ag_propagate(SEXP index, SEXP nominal, SEXP deviation, SEXP corr, SEXP nout, SEXP single);
+SEXP ag_note_text(SEXP note);
+
 static const R_CallMethodDef call_methods[] = {
+    {"ag_propagate", (DL_FUNC)&ag_propagate, 6},
+    {"ag_note_text", (DL_FUNC)&ag_note_text, 1},
     {"ag_call", (DL_FUNC)&ag_call, 3},
     {"ag_version", (DL_FUNC)&ag_version, 0},
     {"ag_kind_name", (DL_FUNC)&ag_kind_name, 1},
