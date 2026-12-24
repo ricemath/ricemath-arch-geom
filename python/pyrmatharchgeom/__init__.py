@@ -52,6 +52,7 @@ from ._functions import (
     pair,
 )
 from ._native import LIB, LibraryNotFoundError
+from ._uncertain import IN_SCOPE, NearLimitWarning, wrap
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -164,7 +165,12 @@ slope_factor_f32 = _from_pyo3("slope_factor_f32", slope_factor_f32)
 rafter_length = _from_pyo3("rafter_length", rafter_length)
 rafter_length_f32 = _from_pyo3("rafter_length_f32", rafter_length_f32)
 
+for _name in sorted(IN_SCOPE):
+    globals()[_name] = wrap(_name, globals()[_name], single=False)
+    globals()[_name + "_f32"] = wrap(_name, globals()[_name + "_f32"], single=True)
+
 __all__ = [
+    "NearLimitWarning",
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",

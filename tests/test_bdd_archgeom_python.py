@@ -92,7 +92,7 @@ def test_Python_plain_compatibility() -> None:  # noqa: N802
     assert not hasattr(inspect.signature(ag.pitch_angle), "std_dev")
     with pytest.raises(ValueError, match="run"):
         ag.pitch_angle(1.0, -2.0)
-    with pytest.raises(TypeError):
+    with pytest.raises(ValueError, match="could not convert"):
         ag.pitch_angle("a", 2.0)  # type: ignore[arg-type]
     source = (ROOT / "python" / "pyrmatharchgeom" / "_uncertain.py").read_text()
     assert "pyrmathuncertain" not in source
