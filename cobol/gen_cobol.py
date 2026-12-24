@@ -346,8 +346,7 @@ def ring_case(short: str, *, f32: bool) -> list:
         args = [ref + f"{table}(3)", "BY VALUE SZ-1", f"BY VALUE {table}(1)", f"BY VALUE {table}(2)"]
         args += [ref + outbuf, "BY VALUE SZ-4", ref + "SZ-2"]
     else:
-        lines.append("           COMPUTE SZ-1 = N / 2")
-        lines.append("           MOVE 1100 TO SZ-3")
+        lines.extend(("           COMPUTE SZ-1 = N / 2", "           MOVE 1100 TO SZ-3"))
         args = [ref + f"{table}(1)", "BY VALUE SZ-1", ref + "TRI-OUT-BUF", "BY VALUE SZ-5"]
         args += [ref + "TRI-SCR-BUF", "BY VALUE SZ-3", ref + "SZ-2"]
     args.append(ref + "DETAIL-REC")
@@ -358,7 +357,7 @@ def ring_case(short: str, *, f32: bool) -> list:
         copy = [f"               MOVE {out}(B) TO G-VAL(GCOUNT)"]
         limit = "2 * SZ-2"
     puts = [
-        f"           IF CODE-V = 0",
+        "           IF CODE-V = 0",
         f"               PERFORM VARYING B FROM 1 BY 1 UNTIL B > {limit}",
         "                   ADD 1 TO GCOUNT",
         *["    " + line for line in copy],
