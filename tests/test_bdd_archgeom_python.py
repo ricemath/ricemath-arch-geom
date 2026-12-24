@@ -14,6 +14,7 @@ import math
 import sys
 import warnings
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -29,11 +30,14 @@ class Var:
     """A linear double: nominal, std_dev and derivatives with respect to base variables."""
 
     def __init__(
-        self, nominal: float, std_dev: float, deriv: dict | None = None
+        self,
+        nominal: float,
+        std_dev: float,
+        deriv: dict[int, tuple[Any, float]] | None = None,
     ) -> None:
         """Store the nominal, the std_dev and the derivatives."""
         self.nominal, self.std_dev = nominal, std_dev
-        self.deriv = deriv if deriv is not None else {id(self): (self, 1.0)}
+        self.deriv: dict[int, tuple[Any, float]] = deriv if deriv is not None else {id(self): (self, 1.0)}
 
     def _combine(self, other: Var | float, sign: float) -> Var:
         n = self.nominal + sign * (other.nominal if isinstance(other, Var) else other)
