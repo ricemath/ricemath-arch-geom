@@ -17,28 +17,32 @@ RANGE_PLATE = {"finite_overhang_shade": 4}
 
 
 def tables() -> tuple[list[tuple[str, int, int]], dict[str, list[str]], dict[str, str]]:
+    """Read the numbered table, the C header names and the plain function list."""
     forms = re.findall(
-        r"^\s+\d+, (\d+), (\d+), capi::rm_arch_geom_(\w+)_propagate,", FORMS.read_text(), re.M
+        r"^\s+\d+, (\d+), (\d+), capi::rm_arch_geom_(\w+)_propagate,",
+        FORMS.read_text(),
+        re.MULTILINE,
     )
     names = {
         m.group(1): re.findall(r"rm_measured (\w+)", m.group(2))
         for m in re.finditer(
-            r"^int32_t rm_arch_geom_(\w+?)_u\(([^)]*)\);", HEADER.read_text(), re.M
+            r"^int32_t rm_arch_geom_(\w+?)_u\(([^)]*)\);", HEADER.read_text(), re.MULTILINE
         )
     }
     ids = {
         m.group(1): m.group(2)
-        for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "', PLAIN.read_text(), re.M)
+        for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "', PLAIN.read_text(), re.MULTILINE)
     }
     rows = [(name, int(n), int(k)) for n, k, name in forms if name in ids]
     return rows, names, ids
 
 
 def build() -> tuple[str, str]:
+    """Return the text of the list header and of the definitions header."""
     rows, names, ids = tables()
     helps = {
         m.group(1): m.group(2)
-        for m in re.finditer(r'^UDF\((\w+), \w+, \w+, "(.*)"\)$', PLAIN.read_text(), re.M)
+        for m in re.finditer(r'^UDF\((\w+), \w+, \w+, "(.*)"\)$', PLAIN.read_text(), re.MULTILINE)
     }
     listing = [BANNER]
     defs = [BANNER]
@@ -52,10 +56,12 @@ def build() -> tuple[str, str]:
             sds = ["const XLOPER12 *sa"] + [f"double s{chr(98 + i)}" for i in range(scalars)]
             params = ", ".join(plain + sds)
             body = (
-                "    Slice p = {0}; Slice q = {0}; int ok = slice(a, &p); ok = slice(sa, &q) && ok;\n"
+                "    Slice p = {0}; Slice q = {0};"
+                " int ok = slice(a, &p); ok = slice(sa, &q) && ok;\n"
                 f"    ok = ok && p.length == {plate} && q.length == {plate};\n"
                 f"    double v[{n}] = {{0}}; double s[{n}] = {{0}};\n"
-                f"    if (ok) {{ for (size_t i = 0; i < {plate}; ++i) {{ v[i] = p.data[i]; s[i] = q.data[i]; }} }}\n"
+                f"    if (ok) {{ for (size_t i = 0; i < {plate}; ++i)"
+                " { v[i] = p.data[i]; s[i] = q.data[i]; } }\n"
                 f"    free(p.data); free(q.data);\n"
                 + "".join(
                     f"    v[{plate + i}] = {chr(98 + i)}; s[{plate + i}] = s{chr(98 + i)};\n"
@@ -73,7 +79,10 @@ def build() -> tuple[str, str]:
                 f"    const double s[] = {{{', '.join(f's{i}' for i in range(n))}}};\n"
             )
         help_text = helps[name].rstrip(".")
-        text = f"{help_text}. With uncertainty: the standard deviations follow the inputs; each output row is value, std_dev, note."
+        text = (
+            f"{help_text}. With uncertainty: the standard deviations follow the inputs;"
+            " each output row is value, std_dev, note."
+        )
         if len(text) > 255:
             text = text[:252] + "..."
         listing.append(f'UDFU({name}, {ids[name]}, "{types}", "{text}")\n')
@@ -89,6 +98,7 @@ def build() -> tuple[str, str]:
 
 
 def main() -> int:
+    """Write the two headers, or with --check compare them with the files."""
     listing, defs = build()
     if "--check" in sys.argv:
         ok = LIST_OUT.read_text() == listing and DEFS_OUT.read_text() == defs
