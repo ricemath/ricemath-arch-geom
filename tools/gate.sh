@@ -299,6 +299,8 @@ printf '#include "ricemath_arch_geom_uncertain.h"\n#include "other_measured.h"\n
 printf '#include "other_measured.h"\n#include "ricemath_arch_geom_uncertain.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -I capi/tests -x c++ -
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/capi/uncertain
 target/capi/uncertain tests/data/uncertain_reference.tsv
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain_measured.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/capi/uncertain_measured
+target/capi/uncertain_measured tests/data/uncertain_reference.tsv
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke

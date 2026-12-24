@@ -151,8 +151,24 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
                 core::array::from_fn(|j| unsafe { correlation.wrapping_add(i * N + j).read() })
             })
         });
+        // SAFETY: the caller guarantees the output and gradient storage.
+        unsafe { emit(list, corr, &names, call, extract, out, gradient) }
+    })
+}
+
+/// Propagates, then writes every output (and the gradient when not null) once after success.
+unsafe fn emit<T: Float, const N: usize, const K: usize, R>(
+    list: [RmMeasured<T>; N],
+    corr: Option<[[T; N]; N]>,
+    names: &[&'static str; N],
+    call: Call<T, N, R>,
+    extract: fn(R) -> [Slot<T, N>; K],
+    out: *mut RmMeasuredOut<T>,
+    gradient: *mut T,
+) -> Result<(), Fault> {
+    {
         let result = call(list.map(|m| m.value), list.map(|m| m.std_dev), corr)
-            .map_err(|e| fault_of_uncertain(e, &names))?;
+            .map_err(|e| fault_of_uncertain(e, names))?;
         let nan = T::NAN;
         let rows = extract(result).map(|slot| match slot {
             Slot::Real(Ok(p)) => (
@@ -160,7 +176,7 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
                     value: p.output.value,
                     std_dev: p.output.std_dev,
                     note: p.output.warning.map_or(0, |w| {
-                        note_of(RM_ARCH_GEOM_NOTE_NEAR_LIMIT, w.input, &names, false)
+                        note_of(RM_ARCH_GEOM_NOTE_NEAR_LIMIT, w.input, names, false)
                     }),
                 },
                 p.gradient,
@@ -169,7 +185,7 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
                 RmMeasuredOut {
                     value: nan,
                     std_dev: nan,
-                    note: note_of(RM_ARCH_GEOM_NOTE_UNAVAILABLE, u.reason, &names, true),
+                    note: note_of(RM_ARCH_GEOM_NOTE_UNAVAILABLE, u.reason, names, true),
                 },
                 [nan; N],
             ),
@@ -193,7 +209,7 @@ unsafe fn run<T: Float, const N: usize, const K: usize, R>(
             }
         }
         Ok(())
-    })
+    }
 }
 
 macro_rules! propagate {
@@ -254,3 +270,148 @@ propagate! {"Flight clear height with uncertainty.", rm_arch_geom_flight_clear_h
 propagate! {"Winder clear height with uncertainty.", rm_arch_geom_winder_clear_height_propagate, rm_arch_geom_winder_clear_height_propagate_f32, 4, 1, ["turn", "winder_rise", "opening_angle", "opening_height"], ["clear_height"], stair_headroom::winder_clear_height_propagate, |p| [real(p)]}
 propagate! {"Headroom opening start with uncertainty.", rm_arch_geom_headroom_opening_start_propagate, rm_arch_geom_headroom_opening_start_propagate_f32, 4, 1, ["total_rise", "total_run", "opening_height", "min_clear"], ["opening_start"], stair_headroom::headroom_opening_start_propagate, |p| [real(p)]}
 propagate! {"Stair landings with uncertainty; risers and flights are exact counts.", rm_arch_geom_stair_landings_propagate, rm_arch_geom_stair_landings_propagate_f32, 5, 5, ["total_rise", "max_riser", "max_flight_rise", "tread_depth", "landing_depth"], ["risers", "flights", "riser", "landing_height", "total_run"], stair_headroom::stair_landings_propagate, |r| [count(r.risers), count(r.flights), field(r.riser), field(r.landing_height), field(r.total_run)]}
+
+/// A finite overhang with measured fields, as the plain `finite_overhang` struct.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasuredOverhang<T> {
+    /// Projection from the wall.
+    pub projection: RmMeasured<T>,
+    /// Gap between the window top and the plate.
+    pub gap: RmMeasured<T>,
+    /// Extension past the left edge.
+    pub left: RmMeasured<T>,
+    /// Extension past the right edge.
+    pub right: RmMeasured<T>,
+}
+
+fn null_fault(field: &'static str, place: usize) -> Fault {
+    Fault {
+        code: at(RM_ARCHGEOM_NULL_POINTER, Some(place)),
+        field,
+        reason: "the pointer is null",
+        needed: 0,
+    }
+}
+
+/// Measured call: inputs by value, outputs in `out` (one entry for each field of the result),
+/// nothing written on failure. A null pointer reports its zero-based place in the call.
+unsafe fn run_u<T: Float, const N: usize, const K: usize, R>(
+    list: [RmMeasured<T>; N],
+    names: [&'static str; N],
+    out: *mut RmMeasuredOut<T>,
+    place: usize,
+    call: Call<T, N, R>,
+    extract: fn(R) -> [Slot<T, N>; K],
+) -> Result<(), Fault> {
+    if out.is_null() {
+        return Err(null_fault("out", place));
+    }
+    // SAFETY: the caller guarantees K writable outputs; no gradient is written.
+    guard(|| unsafe {
+        emit(
+            list,
+            None,
+            &names,
+            call,
+            extract,
+            out,
+            core::ptr::null_mut(),
+        )
+    })
+}
+
+macro_rules! measured {
+    ($doc:literal, $name:ident, $name_f32:ident, $k:literal, [$($p:ident),*], $core:path, $ex:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `out` holds one entry for each field of the result, in the order of the result
+        /// struct. `detail` is null or writable. Nothing is written on failure.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($p: RmMeasured<f64>,)* out: *mut RmMeasuredOut<f64>, detail: *mut RmArchgeomErrorDetail) -> i32 {
+            let place = [$(stringify!($p)),*].len();
+            // SAFETY: the caller upholds the contract above.
+            finish(unsafe { run_u::<f64, _, $k, _>([$($p),*], [$(stringify!($p)),*], out, place, $core, $ex) }, detail)
+        }
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// As the double form, with `f32` numbers.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name_f32($($p: RmMeasured<f32>,)* out: *mut RmMeasuredOut<f32>, detail: *mut RmArchgeomErrorDetail) -> i32 {
+            let place = [$(stringify!($p)),*].len();
+            // SAFETY: the caller upholds the contract above.
+            finish(unsafe { run_u::<f32, _, $k, _>([$($p),*], [$(stringify!($p)),*], out, place, $core, $ex) }, detail)
+        }
+    };
+}
+
+macro_rules! measured_overhang {
+    ($doc:literal, $name:ident, $name_f32:ident, $k:literal, [$($p:ident),*], $core:path, $ex:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// `overhang` and `out` are aligned and valid; `out` holds one entry for each field
+        /// of the result. `detail` is null or writable. Nothing is written on failure.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(overhang: *const RmMeasuredOverhang<f64>, $($p: RmMeasured<f64>,)* out: *mut RmMeasuredOut<f64>, detail: *mut RmArchgeomErrorDetail) -> i32 {
+            if overhang.is_null() {
+                return finish(Err(null_fault("overhang", 0)), detail);
+            }
+            // SAFETY: the caller guarantees a valid overhang.
+            let o = unsafe { overhang.read() };
+            let place = 1 + [$(stringify!($p)),*].len();
+            // SAFETY: the caller upholds the contract above.
+            finish(unsafe { run_u::<f64, _, $k, _>([o.projection, o.gap, o.left, o.right, $($p),*], ["projection", "gap", "left", "right", $(stringify!($p)),*], out, place, $core, $ex) }, detail)
+        }
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// As the double form, with `f32` numbers.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name_f32(overhang: *const RmMeasuredOverhang<f32>, $($p: RmMeasured<f32>,)* out: *mut RmMeasuredOut<f32>, detail: *mut RmArchgeomErrorDetail) -> i32 {
+            if overhang.is_null() {
+                return finish(Err(null_fault("overhang", 0)), detail);
+            }
+            // SAFETY: the caller guarantees a valid overhang.
+            let o = unsafe { overhang.read() };
+            let place = 1 + [$(stringify!($p)),*].len();
+            // SAFETY: the caller upholds the contract above.
+            finish(unsafe { run_u::<f32, _, $k, _>([o.projection, o.gap, o.left, o.right, $($p),*], ["projection", "gap", "left", "right", $(stringify!($p)),*], out, place, $core, $ex) }, detail)
+        }
+    };
+}
+
+measured! {"Pitch angle with uncertainty.", rm_arch_geom_pitch_angle_u, rm_arch_geom_pitch_angle_f32_u, 1, [rise, run], pitch::pitch_angle_propagate, |p| [real(p)]}
+measured! {"Pitch from angle with uncertainty.", rm_arch_geom_pitch_from_angle_u, rm_arch_geom_pitch_from_angle_f32_u, 1, [angle], pitch::pitch_from_angle_propagate, |p| [real(p)]}
+measured! {"Slope factor with uncertainty.", rm_arch_geom_slope_factor_u, rm_arch_geom_slope_factor_f32_u, 1, [pitch], pitch::slope_factor_propagate, |p| [real(p)]}
+measured! {"Rafter length with uncertainty.", rm_arch_geom_rafter_length_u, rm_arch_geom_rafter_length_f32_u, 1, [run, pitch], pitch::rafter_length_propagate, |p| [real(p)]}
+measured! {"Hip or valley with uncertainty.", rm_arch_geom_hip_valley_u, rm_arch_geom_hip_valley_f32_u, 5, [rise, pitch_a, pitch_b], roof::hip_valley_propagate, |r| [field(r.plan_length), field(r.length), field(r.pitch), field(r.plan_angle), field(r.dihedral)]}
+measured! {"Hip or valley at a corner with uncertainty.", rm_arch_geom_hip_valley_at_corner_u, rm_arch_geom_hip_valley_at_corner_f32_u, 5, [rise, pitch_a, pitch_b, corner], roof::hip_valley_at_corner_propagate, |r| [field(r.plan_length), field(r.length), field(r.pitch), field(r.plan_angle), field(r.dihedral)]}
+measured! {"Roof area with uncertainty.", rm_arch_geom_roof_surface_area_u, rm_arch_geom_roof_surface_area_f32_u, 1, [plan_area, pitch], roof::roof_surface_area_propagate, |p| [real(p)]}
+measured! {"Gable area with uncertainty.", rm_arch_geom_gable_end_area_u, rm_arch_geom_gable_end_area_f32_u, 1, [span, pitch], roof::gable_end_area_propagate, |p| [real(p)]}
+measured! {"Prismoidal volume with uncertainty.", rm_arch_geom_prismoidal_volume_u, rm_arch_geom_prismoidal_volume_f32_u, 1, [a1, am, a2, length], volume::prismoidal_volume_propagate, |p| [real(p)]}
+measured! {"Average end area volume with uncertainty.", rm_arch_geom_average_end_area_volume_u, rm_arch_geom_average_end_area_volume_f32_u, 1, [a1, a2, length], volume::average_end_area_volume_propagate, |p| [real(p)]}
+measured! {"Frustum volume with uncertainty.", rm_arch_geom_frustum_volume_u, rm_arch_geom_frustum_volume_f32_u, 1, [a1, a2, height], volume::frustum_volume_propagate, |p| [real(p)]}
+measured! {"Cone frustum volume with uncertainty.", rm_arch_geom_cone_frustum_volume_u, rm_arch_geom_cone_frustum_volume_f32_u, 1, [r1, r2, height], volume::cone_frustum_volume_propagate, |p| [real(p)]}
+measured! {"Spherical cap volume with uncertainty.", rm_arch_geom_spherical_cap_volume_u, rm_arch_geom_spherical_cap_volume_f32_u, 1, [radius, height], volume::spherical_cap_volume_propagate, |p| [real(p)]}
+measured! {"Arc from chord and rise with uncertainty.", rm_arch_geom_arc_from_chord_rise_u, rm_arch_geom_arc_from_chord_rise_f32_u, 6, [chord, rise], arc::arc_from_chord_rise_propagate, |r| [field(r.radius), field(r.angle), field(r.chord), field(r.rise), field(r.arc_length), field(r.area)]}
+measured! {"Arc from radius and angle with uncertainty.", rm_arch_geom_arc_from_radius_angle_u, rm_arch_geom_arc_from_radius_angle_f32_u, 6, [radius, angle], arc::arc_from_radius_angle_propagate, |r| [field(r.radius), field(r.angle), field(r.chord), field(r.rise), field(r.arc_length), field(r.area)]}
+measured! {"Stair layout with uncertainty; risers and treads are exact counts.", rm_arch_geom_stair_layout_u, rm_arch_geom_stair_layout_f32_u, 7, [total_rise, max_riser, tread], stair::stair_layout_propagate, |r| [count(r.risers), field(r.riser), count(r.treads), field(r.total_run), field(r.angle), field(r.nosing_line), field(r.step_sum)]}
+measured! {"Spiral stair layout with uncertainty; risers and treads are exact counts.", rm_arch_geom_spiral_stair_layout_u, rm_arch_geom_spiral_stair_layout_f32_u, 7, [total_rise, max_riser, turn, walkline_radius], stair::spiral_stair_layout_propagate, |r| [count(r.risers), field(r.riser), count(r.treads), field(r.tread_angle), field(r.walkline_tread), field(r.walkline_angle), field(r.rise_per_turn)]}
+measured! {"Ramp layout with uncertainty; runs is an exact count.", rm_arch_geom_ramp_layout_u, rm_arch_geom_ramp_layout_f32_u, 6, [total_rise, max_slope, max_run_rise, landing], ramp::ramp_layout_propagate, |r| [count(r.runs), field(r.run_rise), field(r.run_length), field(r.slope_length), field(r.total_length), field(r.angle)]}
+measured! {"Curved ramp slopes with uncertainty.", rm_arch_geom_curved_ramp_slopes_u, rm_arch_geom_curved_ramp_slopes_f32_u, 4, [rise, turn, centre_radius, width], ramp::curved_ramp_slopes_propagate, |r| [field(r.inner), field(r.centre), field(r.outer), field(r.centre_length)]}
+measured! {"Resultant slope with uncertainty.", rm_arch_geom_resultant_slope_u, rm_arch_geom_resultant_slope_f32_u, 1, [running, cross], ramp::resultant_slope_propagate, |p| [real(p)]}
+measured! {"Shadow angles with uncertainty; facing is an exact 0 or 1.", rm_arch_geom_shadow_angles_u, rm_arch_geom_shadow_angles_f32_u, 3, [altitude, azimuth, wall_azimuth], shade::shadow_angles_propagate, |r| [field(r.horizontal), field(r.vertical), count(u32::from(r.facing))]}
+measured! {"Overhang shade fraction with uncertainty.", rm_arch_geom_overhang_shade_u, rm_arch_geom_overhang_shade_f32_u, 1, [projection, gap, height, vertical_angle], shade::overhang_shade_propagate, |p| [real(p)]}
+measured! {"Overhang projection with uncertainty.", rm_arch_geom_overhang_projection_u, rm_arch_geom_overhang_projection_f32_u, 1, [gap, height, vertical_angle, fraction], shade::overhang_projection_propagate, |p| [real(p)]}
+measured! {"Fin shade fraction with uncertainty.", rm_arch_geom_fin_shade_u, rm_arch_geom_fin_shade_f32_u, 1, [projection, gap, width, horizontal_angle], shade::fin_shade_propagate, |p| [real(p)]}
+measured_overhang! {"Finite overhang shade with uncertainty; the plate fields come first.", rm_arch_geom_finite_overhang_shade_u, rm_arch_geom_finite_overhang_shade_f32_u, 1, [width, height, vertical_angle, horizontal_angle], shade::finite_overhang_shade_propagate, |p| [real(p)]}
+measured_overhang! {"Overhang and fins shade with uncertainty; the plate fields come first.", rm_arch_geom_overhang_fins_shade_u, rm_arch_geom_overhang_fins_shade_f32_u, 1, [fin_projection, width, height, vertical_angle, horizontal_angle], shade_window::overhang_fins_shade_propagate, |p| [real(p)]}
+measured! {"Rafter cuts with uncertainty.", rm_arch_geom_rafter_cuts_u, rm_arch_geom_rafter_cuts_f32_u, 4, [pitch_a, pitch_b], rafter_cuts::rafter_cuts_propagate, |r| [field(r.backing_a), field(r.backing_b), field(r.side_cut_a), field(r.side_cut_b)]}
+measured! {"Winder tread with uncertainty.", rm_arch_geom_winder_tread_u, rm_arch_geom_winder_tread_f32_u, 4, [angle, inner_distance, stair_width, walkline_distance], stair_winder::winder_tread_propagate, |r| [field(r.narrow_width), field(r.walkline_width), field(r.wide_width), field(r.area)]}
+measured! {"Flight clear height with uncertainty.", rm_arch_geom_flight_clear_height_u, rm_arch_geom_flight_clear_height_f32_u, 2, [total_rise, total_run, opening_start, opening_height], stair_headroom::flight_clear_height_propagate, |r| [field(r.vertical), field(r.normal)]}
+measured! {"Winder clear height with uncertainty.", rm_arch_geom_winder_clear_height_u, rm_arch_geom_winder_clear_height_f32_u, 1, [turn, winder_rise, opening_angle, opening_height], stair_headroom::winder_clear_height_propagate, |p| [real(p)]}
+measured! {"Headroom opening start with uncertainty.", rm_arch_geom_headroom_opening_start_u, rm_arch_geom_headroom_opening_start_f32_u, 1, [total_rise, total_run, opening_height, min_clear], stair_headroom::headroom_opening_start_propagate, |p| [real(p)]}
+measured! {"Stair landings with uncertainty; risers and flights are exact counts.", rm_arch_geom_stair_landings_u, rm_arch_geom_stair_landings_f32_u, 5, [total_rise, max_riser, max_flight_rise, tread_depth, landing_depth], stair_headroom::stair_landings_propagate, |r| [count(r.risers), count(r.flights), field(r.riser), field(r.landing_height), field(r.total_run)]}

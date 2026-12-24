@@ -56,10 +56,29 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+typedef struct { rm_measured projection, gap, left, right; } rm_arch_geom_measured_overhang;
+typedef struct { rm_measured_f32 projection, gap, left, right; } rm_arch_geom_measured_overhang_f32;
 const char *rm_arch_geom_note_text(int32_t note);
+/*
+ * Measured calls (_u and _f32_u): the plain call with each real input replaced by an
+ * rm_measured (passed by value), a finite overhang by a pointer to the measured struct
+ * rm_arch_geom_measured_overhang, and the result by rm_measured_out (one number) or a
+ * struct of rm_measured_out fields in the order of the plain result. No correlation: the
+ * inputs are independent. Counts are exact: value is the number, std_dev 0, note 0.
+ * Callers must inspect note on every output even when the status is 0: a nonzero note
+ * is a warning (kind 1, value valid) or an unavailable field (kind 2, value and std_dev
+ * NaN). Null pointers report their zero-based place in the call. Nothing is written on
+ * a nonzero status. The plain calls are unchanged.
+ */
 """
 ROW = re.compile(
     r'^propagate! \{"([^"]*)", (\w+), (\w+), (\d+), (\d+), \[([^\]]*)\], \[([^\]]*)\],',
+    re.MULTILINE,
+)
+
+
+MEASURED = re.compile(
+    r'^(measured(?:_overhang)?)! \{"([^"]*)", (\w+), (\w+), (\d+), \[([^\]]*)\],',
     re.MULTILINE,
 )
 
@@ -83,7 +102,33 @@ def generate(source: str) -> str:
             )
     if len(lines) != 3 * source.count("\npropagate! {"):
         sys.exit("cannot read every propagate! row")
+    lines.extend(measured_lines(source))
     return PREAMBLE + "\n".join(lines) + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"
+
+
+def measured_lines(source: str) -> list[str]:
+    """Declare the plain-order measured calls: inputs by value, outputs field by field."""
+    outputs = {w: listed(o).split(", ") for _, w, _, _, _, _, o in ROW.findall(source)}
+    lines = []
+    for kind, doc, wide, narrow, k, params in MEASURED.findall(source):
+        names = outputs[wide.replace("_u", "_propagate")]
+        if len(names) != int(k):
+            sys.exit(f"{wide}: output count does not match the names")
+        base = wide[len("rm_arch_geom_") : -2]
+        lines.append(f"/* {doc} Plain order. outputs: {', '.join(names)} */")
+        for name, suffix in ((wide, ""), (narrow, "_f32")):
+            if int(k) == 1:
+                out = f"rm_measured_out{suffix}"
+            else:
+                out = f"rm_arch_geom_{base}_measured{suffix}"
+                fields = ", ".join(names)
+                lines.append(f"typedef struct {{ rm_measured_out{suffix} {fields}; }} {out};")
+            args = [f"rm_measured{suffix} {p}" for p in re.findall(r"\w+", params)]
+            if kind == "measured_overhang":
+                args.insert(0, f"const rm_arch_geom_measured_overhang{suffix} *overhang")
+            args += [f"{out} *out", "rm_archgeom_error_detail *detail"]
+            lines.append(f"int32_t {name}({', '.join(args)});")
+    return lines
 
 
 def main() -> None:

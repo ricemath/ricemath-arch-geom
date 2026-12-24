@@ -45,7 +45,20 @@ typedef struct { float value, std_dev; } rm_measured_f32;
 #define RM_MEASURED_OUT_F32_DEFINED
 typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 #endif
+typedef struct { rm_measured projection, gap, left, right; } rm_arch_geom_measured_overhang;
+typedef struct { rm_measured_f32 projection, gap, left, right; } rm_arch_geom_measured_overhang_f32;
 const char *rm_arch_geom_note_text(int32_t note);
+/*
+ * Measured calls (_u and _f32_u): the plain call with each real input replaced by an
+ * rm_measured (passed by value), a finite overhang by a pointer to the measured struct
+ * rm_arch_geom_measured_overhang, and the result by rm_measured_out (one number) or a
+ * struct of rm_measured_out fields in the order of the plain result. No correlation: the
+ * inputs are independent. Counts are exact: value is the number, std_dev 0, note 0.
+ * Callers must inspect note on every output even when the status is 0: a nonzero note
+ * is a warning (kind 1, value valid) or an unavailable field (kind 2, value and std_dev
+ * NaN). Null pointers report their zero-based place in the call. Nothing is written on
+ * a nonzero status. The plain calls are unchanged.
+ */
 /* Pitch angle with uncertainty. inputs: rise, run; outputs: angle */
 int32_t rm_arch_geom_pitch_angle_propagate(const rm_measured *inputs, const double *correlation, rm_measured_out *out, double *gradient, rm_archgeom_error_detail *detail);
 int32_t rm_arch_geom_pitch_angle_propagate_f32(const rm_measured_f32 *inputs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_archgeom_error_detail *detail);
@@ -142,6 +155,128 @@ int32_t rm_arch_geom_headroom_opening_start_propagate_f32(const rm_measured_f32 
 /* Stair landings with uncertainty; risers and flights are exact counts. inputs: total_rise, max_riser, max_flight_rise, tread_depth, landing_depth; outputs: risers, flights, riser, landing_height, total_run */
 int32_t rm_arch_geom_stair_landings_propagate(const rm_measured *inputs, const double *correlation, rm_measured_out *out, double *gradient, rm_archgeom_error_detail *detail);
 int32_t rm_arch_geom_stair_landings_propagate_f32(const rm_measured_f32 *inputs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_archgeom_error_detail *detail);
+/* Pitch angle with uncertainty. Plain order. outputs: angle */
+int32_t rm_arch_geom_pitch_angle_u(rm_measured rise, rm_measured run, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_pitch_angle_f32_u(rm_measured_f32 rise, rm_measured_f32 run, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Pitch from angle with uncertainty. Plain order. outputs: pitch */
+int32_t rm_arch_geom_pitch_from_angle_u(rm_measured angle, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_pitch_from_angle_f32_u(rm_measured_f32 angle, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Slope factor with uncertainty. Plain order. outputs: slope_factor */
+int32_t rm_arch_geom_slope_factor_u(rm_measured pitch, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_slope_factor_f32_u(rm_measured_f32 pitch, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Rafter length with uncertainty. Plain order. outputs: length */
+int32_t rm_arch_geom_rafter_length_u(rm_measured run, rm_measured pitch, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_rafter_length_f32_u(rm_measured_f32 run, rm_measured_f32 pitch, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Hip or valley with uncertainty. Plain order. outputs: plan_length, length, pitch, plan_angle, dihedral */
+typedef struct { rm_measured_out plan_length, length, pitch, plan_angle, dihedral; } rm_arch_geom_hip_valley_measured;
+int32_t rm_arch_geom_hip_valley_u(rm_measured rise, rm_measured pitch_a, rm_measured pitch_b, rm_arch_geom_hip_valley_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 plan_length, length, pitch, plan_angle, dihedral; } rm_arch_geom_hip_valley_measured_f32;
+int32_t rm_arch_geom_hip_valley_f32_u(rm_measured_f32 rise, rm_measured_f32 pitch_a, rm_measured_f32 pitch_b, rm_arch_geom_hip_valley_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Hip or valley at a corner with uncertainty. Plain order. outputs: plan_length, length, pitch, plan_angle, dihedral */
+typedef struct { rm_measured_out plan_length, length, pitch, plan_angle, dihedral; } rm_arch_geom_hip_valley_at_corner_measured;
+int32_t rm_arch_geom_hip_valley_at_corner_u(rm_measured rise, rm_measured pitch_a, rm_measured pitch_b, rm_measured corner, rm_arch_geom_hip_valley_at_corner_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 plan_length, length, pitch, plan_angle, dihedral; } rm_arch_geom_hip_valley_at_corner_measured_f32;
+int32_t rm_arch_geom_hip_valley_at_corner_f32_u(rm_measured_f32 rise, rm_measured_f32 pitch_a, rm_measured_f32 pitch_b, rm_measured_f32 corner, rm_arch_geom_hip_valley_at_corner_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Roof area with uncertainty. Plain order. outputs: area */
+int32_t rm_arch_geom_roof_surface_area_u(rm_measured plan_area, rm_measured pitch, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_roof_surface_area_f32_u(rm_measured_f32 plan_area, rm_measured_f32 pitch, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Gable area with uncertainty. Plain order. outputs: area */
+int32_t rm_arch_geom_gable_end_area_u(rm_measured span, rm_measured pitch, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_gable_end_area_f32_u(rm_measured_f32 span, rm_measured_f32 pitch, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Prismoidal volume with uncertainty. Plain order. outputs: volume */
+int32_t rm_arch_geom_prismoidal_volume_u(rm_measured a1, rm_measured am, rm_measured a2, rm_measured length, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_prismoidal_volume_f32_u(rm_measured_f32 a1, rm_measured_f32 am, rm_measured_f32 a2, rm_measured_f32 length, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Average end area volume with uncertainty. Plain order. outputs: volume */
+int32_t rm_arch_geom_average_end_area_volume_u(rm_measured a1, rm_measured a2, rm_measured length, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_average_end_area_volume_f32_u(rm_measured_f32 a1, rm_measured_f32 a2, rm_measured_f32 length, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Frustum volume with uncertainty. Plain order. outputs: volume */
+int32_t rm_arch_geom_frustum_volume_u(rm_measured a1, rm_measured a2, rm_measured height, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_frustum_volume_f32_u(rm_measured_f32 a1, rm_measured_f32 a2, rm_measured_f32 height, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Cone frustum volume with uncertainty. Plain order. outputs: volume */
+int32_t rm_arch_geom_cone_frustum_volume_u(rm_measured r1, rm_measured r2, rm_measured height, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_cone_frustum_volume_f32_u(rm_measured_f32 r1, rm_measured_f32 r2, rm_measured_f32 height, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Spherical cap volume with uncertainty. Plain order. outputs: volume */
+int32_t rm_arch_geom_spherical_cap_volume_u(rm_measured radius, rm_measured height, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_spherical_cap_volume_f32_u(rm_measured_f32 radius, rm_measured_f32 height, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Arc from chord and rise with uncertainty. Plain order. outputs: radius, angle, chord, rise, arc_length, area */
+typedef struct { rm_measured_out radius, angle, chord, rise, arc_length, area; } rm_arch_geom_arc_from_chord_rise_measured;
+int32_t rm_arch_geom_arc_from_chord_rise_u(rm_measured chord, rm_measured rise, rm_arch_geom_arc_from_chord_rise_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 radius, angle, chord, rise, arc_length, area; } rm_arch_geom_arc_from_chord_rise_measured_f32;
+int32_t rm_arch_geom_arc_from_chord_rise_f32_u(rm_measured_f32 chord, rm_measured_f32 rise, rm_arch_geom_arc_from_chord_rise_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Arc from radius and angle with uncertainty. Plain order. outputs: radius, angle, chord, rise, arc_length, area */
+typedef struct { rm_measured_out radius, angle, chord, rise, arc_length, area; } rm_arch_geom_arc_from_radius_angle_measured;
+int32_t rm_arch_geom_arc_from_radius_angle_u(rm_measured radius, rm_measured angle, rm_arch_geom_arc_from_radius_angle_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 radius, angle, chord, rise, arc_length, area; } rm_arch_geom_arc_from_radius_angle_measured_f32;
+int32_t rm_arch_geom_arc_from_radius_angle_f32_u(rm_measured_f32 radius, rm_measured_f32 angle, rm_arch_geom_arc_from_radius_angle_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Stair layout with uncertainty; risers and treads are exact counts. Plain order. outputs: risers, riser, treads, total_run, angle, nosing_line, step_sum */
+typedef struct { rm_measured_out risers, riser, treads, total_run, angle, nosing_line, step_sum; } rm_arch_geom_stair_layout_measured;
+int32_t rm_arch_geom_stair_layout_u(rm_measured total_rise, rm_measured max_riser, rm_measured tread, rm_arch_geom_stair_layout_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 risers, riser, treads, total_run, angle, nosing_line, step_sum; } rm_arch_geom_stair_layout_measured_f32;
+int32_t rm_arch_geom_stair_layout_f32_u(rm_measured_f32 total_rise, rm_measured_f32 max_riser, rm_measured_f32 tread, rm_arch_geom_stair_layout_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Spiral stair layout with uncertainty; risers and treads are exact counts. Plain order. outputs: risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn */
+typedef struct { rm_measured_out risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn; } rm_arch_geom_spiral_stair_layout_measured;
+int32_t rm_arch_geom_spiral_stair_layout_u(rm_measured total_rise, rm_measured max_riser, rm_measured turn, rm_measured walkline_radius, rm_arch_geom_spiral_stair_layout_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn; } rm_arch_geom_spiral_stair_layout_measured_f32;
+int32_t rm_arch_geom_spiral_stair_layout_f32_u(rm_measured_f32 total_rise, rm_measured_f32 max_riser, rm_measured_f32 turn, rm_measured_f32 walkline_radius, rm_arch_geom_spiral_stair_layout_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Ramp layout with uncertainty; runs is an exact count. Plain order. outputs: runs, run_rise, run_length, slope_length, total_length, angle */
+typedef struct { rm_measured_out runs, run_rise, run_length, slope_length, total_length, angle; } rm_arch_geom_ramp_layout_measured;
+int32_t rm_arch_geom_ramp_layout_u(rm_measured total_rise, rm_measured max_slope, rm_measured max_run_rise, rm_measured landing, rm_arch_geom_ramp_layout_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 runs, run_rise, run_length, slope_length, total_length, angle; } rm_arch_geom_ramp_layout_measured_f32;
+int32_t rm_arch_geom_ramp_layout_f32_u(rm_measured_f32 total_rise, rm_measured_f32 max_slope, rm_measured_f32 max_run_rise, rm_measured_f32 landing, rm_arch_geom_ramp_layout_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Curved ramp slopes with uncertainty. Plain order. outputs: inner, centre, outer, centre_length */
+typedef struct { rm_measured_out inner, centre, outer, centre_length; } rm_arch_geom_curved_ramp_slopes_measured;
+int32_t rm_arch_geom_curved_ramp_slopes_u(rm_measured rise, rm_measured turn, rm_measured centre_radius, rm_measured width, rm_arch_geom_curved_ramp_slopes_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 inner, centre, outer, centre_length; } rm_arch_geom_curved_ramp_slopes_measured_f32;
+int32_t rm_arch_geom_curved_ramp_slopes_f32_u(rm_measured_f32 rise, rm_measured_f32 turn, rm_measured_f32 centre_radius, rm_measured_f32 width, rm_arch_geom_curved_ramp_slopes_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Resultant slope with uncertainty. Plain order. outputs: slope */
+int32_t rm_arch_geom_resultant_slope_u(rm_measured running, rm_measured cross, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_resultant_slope_f32_u(rm_measured_f32 running, rm_measured_f32 cross, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Shadow angles with uncertainty; facing is an exact 0 or 1. Plain order. outputs: horizontal, vertical, facing */
+typedef struct { rm_measured_out horizontal, vertical, facing; } rm_arch_geom_shadow_angles_measured;
+int32_t rm_arch_geom_shadow_angles_u(rm_measured altitude, rm_measured azimuth, rm_measured wall_azimuth, rm_arch_geom_shadow_angles_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 horizontal, vertical, facing; } rm_arch_geom_shadow_angles_measured_f32;
+int32_t rm_arch_geom_shadow_angles_f32_u(rm_measured_f32 altitude, rm_measured_f32 azimuth, rm_measured_f32 wall_azimuth, rm_arch_geom_shadow_angles_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Overhang shade fraction with uncertainty. Plain order. outputs: fraction */
+int32_t rm_arch_geom_overhang_shade_u(rm_measured projection, rm_measured gap, rm_measured height, rm_measured vertical_angle, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_overhang_shade_f32_u(rm_measured_f32 projection, rm_measured_f32 gap, rm_measured_f32 height, rm_measured_f32 vertical_angle, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Overhang projection with uncertainty. Plain order. outputs: projection */
+int32_t rm_arch_geom_overhang_projection_u(rm_measured gap, rm_measured height, rm_measured vertical_angle, rm_measured fraction, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_overhang_projection_f32_u(rm_measured_f32 gap, rm_measured_f32 height, rm_measured_f32 vertical_angle, rm_measured_f32 fraction, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Fin shade fraction with uncertainty. Plain order. outputs: fraction */
+int32_t rm_arch_geom_fin_shade_u(rm_measured projection, rm_measured gap, rm_measured width, rm_measured horizontal_angle, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_fin_shade_f32_u(rm_measured_f32 projection, rm_measured_f32 gap, rm_measured_f32 width, rm_measured_f32 horizontal_angle, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Finite overhang shade with uncertainty; the plate fields come first. Plain order. outputs: fraction */
+int32_t rm_arch_geom_finite_overhang_shade_u(const rm_arch_geom_measured_overhang *overhang, rm_measured width, rm_measured height, rm_measured vertical_angle, rm_measured horizontal_angle, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_finite_overhang_shade_f32_u(const rm_arch_geom_measured_overhang_f32 *overhang, rm_measured_f32 width, rm_measured_f32 height, rm_measured_f32 vertical_angle, rm_measured_f32 horizontal_angle, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Overhang and fins shade with uncertainty; the plate fields come first. Plain order. outputs: fraction */
+int32_t rm_arch_geom_overhang_fins_shade_u(const rm_arch_geom_measured_overhang *overhang, rm_measured fin_projection, rm_measured width, rm_measured height, rm_measured vertical_angle, rm_measured horizontal_angle, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_overhang_fins_shade_f32_u(const rm_arch_geom_measured_overhang_f32 *overhang, rm_measured_f32 fin_projection, rm_measured_f32 width, rm_measured_f32 height, rm_measured_f32 vertical_angle, rm_measured_f32 horizontal_angle, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Rafter cuts with uncertainty. Plain order. outputs: backing_a, backing_b, side_cut_a, side_cut_b */
+typedef struct { rm_measured_out backing_a, backing_b, side_cut_a, side_cut_b; } rm_arch_geom_rafter_cuts_measured;
+int32_t rm_arch_geom_rafter_cuts_u(rm_measured pitch_a, rm_measured pitch_b, rm_arch_geom_rafter_cuts_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 backing_a, backing_b, side_cut_a, side_cut_b; } rm_arch_geom_rafter_cuts_measured_f32;
+int32_t rm_arch_geom_rafter_cuts_f32_u(rm_measured_f32 pitch_a, rm_measured_f32 pitch_b, rm_arch_geom_rafter_cuts_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Winder tread with uncertainty. Plain order. outputs: narrow_width, walkline_width, wide_width, area */
+typedef struct { rm_measured_out narrow_width, walkline_width, wide_width, area; } rm_arch_geom_winder_tread_measured;
+int32_t rm_arch_geom_winder_tread_u(rm_measured angle, rm_measured inner_distance, rm_measured stair_width, rm_measured walkline_distance, rm_arch_geom_winder_tread_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 narrow_width, walkline_width, wide_width, area; } rm_arch_geom_winder_tread_measured_f32;
+int32_t rm_arch_geom_winder_tread_f32_u(rm_measured_f32 angle, rm_measured_f32 inner_distance, rm_measured_f32 stair_width, rm_measured_f32 walkline_distance, rm_arch_geom_winder_tread_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Flight clear height with uncertainty. Plain order. outputs: vertical, normal */
+typedef struct { rm_measured_out vertical, normal; } rm_arch_geom_flight_clear_height_measured;
+int32_t rm_arch_geom_flight_clear_height_u(rm_measured total_rise, rm_measured total_run, rm_measured opening_start, rm_measured opening_height, rm_arch_geom_flight_clear_height_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 vertical, normal; } rm_arch_geom_flight_clear_height_measured_f32;
+int32_t rm_arch_geom_flight_clear_height_f32_u(rm_measured_f32 total_rise, rm_measured_f32 total_run, rm_measured_f32 opening_start, rm_measured_f32 opening_height, rm_arch_geom_flight_clear_height_measured_f32 *out, rm_archgeom_error_detail *detail);
+/* Winder clear height with uncertainty. Plain order. outputs: clear_height */
+int32_t rm_arch_geom_winder_clear_height_u(rm_measured turn, rm_measured winder_rise, rm_measured opening_angle, rm_measured opening_height, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_winder_clear_height_f32_u(rm_measured_f32 turn, rm_measured_f32 winder_rise, rm_measured_f32 opening_angle, rm_measured_f32 opening_height, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Headroom opening start with uncertainty. Plain order. outputs: opening_start */
+int32_t rm_arch_geom_headroom_opening_start_u(rm_measured total_rise, rm_measured total_run, rm_measured opening_height, rm_measured min_clear, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_headroom_opening_start_f32_u(rm_measured_f32 total_rise, rm_measured_f32 total_run, rm_measured_f32 opening_height, rm_measured_f32 min_clear, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Stair landings with uncertainty; risers and flights are exact counts. Plain order. outputs: risers, flights, riser, landing_height, total_run */
+typedef struct { rm_measured_out risers, flights, riser, landing_height, total_run; } rm_arch_geom_stair_landings_measured;
+int32_t rm_arch_geom_stair_landings_u(rm_measured total_rise, rm_measured max_riser, rm_measured max_flight_rise, rm_measured tread_depth, rm_measured landing_depth, rm_arch_geom_stair_landings_measured *out, rm_archgeom_error_detail *detail);
+typedef struct { rm_measured_out_f32 risers, flights, riser, landing_height, total_run; } rm_arch_geom_stair_landings_measured_f32;
+int32_t rm_arch_geom_stair_landings_f32_u(rm_measured_f32 total_rise, rm_measured_f32 max_riser, rm_measured_f32 max_flight_rise, rm_measured_f32 tread_depth, rm_measured_f32 landing_depth, rm_arch_geom_stair_landings_measured_f32 *out, rm_archgeom_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
