@@ -291,6 +291,7 @@ echo '#include "ricemath_archgeom.h"' | cc -std=c99 -Wall -Wextra -Werror -pedan
 echo '#include "ricemath_archgeom.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 step "C library: uncertainty header, exports and C99 test"
 python3 -I tools/gen_capi_uncertain.py --check
+python3 -I tools/gen_xll_uncertain.py --check
 nm -D --defined-only target/release/libricemath_arch_geom_capi.so | awk '{print $NF}' | grep '^rm_arch_geom_' | sort > target/capi/exported-uncertain
 sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_arch_geom_[a-z0-9_]+)\(.*/\1/p' capi/include/ricemath_arch_geom_uncertain.h | sort > target/capi/declared-uncertain
 test -s target/capi/exported-uncertain
@@ -647,14 +648,14 @@ NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_arch_geom_capi.a"
 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_archgeom.xll
 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c excel-xll/tests/replay.c \
-  excel-xll/tests/docs.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+  excel-xll/tests/docs.c excel-xll/tests/uncertain.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
 echo "XLL cross build: $((SECONDS - xll_start)) seconds"
 step "XLL: clang-tidy and cppcheck"
 xll_start=$SECONDS
 XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
 # Keep Clang's standard headers ahead of the target's system headers.
-clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c -- --target=x86_64-w64-mingw32 -idirafter "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
-cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c
+clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/uncertain.c -- --target=x86_64-w64-mingw32 -idirafter "$XLL_INCLUDE" -std=c11 -Icapi/include -Iexcel-xll/src
+cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c excel-xll/tests/replay.c excel-xll/tests/uncertain.c
 echo "XLL analyzers: $((SECONDS - xll_start)) seconds"
 step "XLL: UDF harness under wine"
 xll_start=$SECONDS

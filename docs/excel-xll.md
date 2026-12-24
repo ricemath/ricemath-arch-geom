@@ -214,6 +214,58 @@ All numeric inputs must be finite. Invalid inputs and overflow use the error han
 [[1.092604979687581,1.3274569097538955,2.4200618894414765]]
 ```
 
+## Uncertainty
+
+Formulas that you already have do not change. `ARCHGEOM.PITCH_ANGLE(1, 2)` gives the same value as before.
+
+The same name cannot take a number with an uncertainty, because a cell holds one number. For this reason each function that has uncertainty data has a second function with `_U` at the end. Its arguments are the inputs of the plain function in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0 (an exact input). A standard deviation has the unit of its input.
+
+The result is one row for each output with three cells: value, standard deviation and note. The value has the same bits as the plain result. The note cell is empty, or has the text `near_limit` with the name of the input, when the input plus or minus 2 standard deviations leaves its range. An output with no usable standard deviation shows `#N/A` in the first two cells and the reason in the note cell. A negative, infinite or not-a-number standard deviation, or an input outside its range, shows `#NUM!`.
+
+Plain formula and `_U` formula side by side:
+
+```excel
+=ARCHGEOM.PITCH_ANGLE(1, 2)
+=ARCHGEOM.PITCH_ANGLE_U(1, 2, 0.01, 0.02)
+```
+
+| Excel name | Arguments | C function |
+|---|---|---|
+| `ARCHGEOM.ARC_FROM_CHORD_RISE_U` | `ARCHGEOM.ARC_FROM_CHORD_RISE` inputs, then one standard deviation each | `rm_arch_geom_arc_from_chord_rise_propagate` |
+| `ARCHGEOM.ARC_FROM_RADIUS_ANGLE_U` | `ARCHGEOM.ARC_FROM_RADIUS_ANGLE` inputs, then one standard deviation each | `rm_arch_geom_arc_from_radius_angle_propagate` |
+| `ARCHGEOM.AVERAGE_END_AREA_VOLUME_U` | `ARCHGEOM.AVERAGE_END_AREA_VOLUME` inputs, then one standard deviation each | `rm_arch_geom_average_end_area_volume_propagate` |
+| `ARCHGEOM.CONE_FRUSTUM_VOLUME_U` | `ARCHGEOM.CONE_FRUSTUM_VOLUME` inputs, then one standard deviation each | `rm_arch_geom_cone_frustum_volume_propagate` |
+| `ARCHGEOM.CURVED_RAMP_SLOPES_U` | `ARCHGEOM.CURVED_RAMP_SLOPES` inputs, then one standard deviation each | `rm_arch_geom_curved_ramp_slopes_propagate` |
+| `ARCHGEOM.FIN_SHADE_U` | `ARCHGEOM.FIN_SHADE` inputs, then one standard deviation each | `rm_arch_geom_fin_shade_propagate` |
+| `ARCHGEOM.FINITE_OVERHANG_SHADE_U` | `ARCHGEOM.FINITE_OVERHANG_SHADE` inputs, then one standard deviation each | `rm_arch_geom_finite_overhang_shade_propagate` |
+| `ARCHGEOM.FLIGHT_CLEAR_HEIGHT_U` | `ARCHGEOM.FLIGHT_CLEAR_HEIGHT` inputs, then one standard deviation each | `rm_arch_geom_flight_clear_height_propagate` |
+| `ARCHGEOM.FRUSTUM_VOLUME_U` | `ARCHGEOM.FRUSTUM_VOLUME` inputs, then one standard deviation each | `rm_arch_geom_frustum_volume_propagate` |
+| `ARCHGEOM.GABLE_END_AREA_U` | `ARCHGEOM.GABLE_END_AREA` inputs, then one standard deviation each | `rm_arch_geom_gable_end_area_propagate` |
+| `ARCHGEOM.HEADROOM_OPENING_START_U` | `ARCHGEOM.HEADROOM_OPENING_START` inputs, then one standard deviation each | `rm_arch_geom_headroom_opening_start_propagate` |
+| `ARCHGEOM.HIP_VALLEY_U` | `ARCHGEOM.HIP_VALLEY` inputs, then one standard deviation each | `rm_arch_geom_hip_valley_propagate` |
+| `ARCHGEOM.HIP_VALLEY_AT_CORNER_U` | `ARCHGEOM.HIP_VALLEY_AT_CORNER` inputs, then one standard deviation each | `rm_arch_geom_hip_valley_at_corner_propagate` |
+| `ARCHGEOM.OVERHANG_FINS_SHADE_U` | `ARCHGEOM.OVERHANG_FINS_SHADE` inputs, then one standard deviation each | `rm_arch_geom_overhang_fins_shade_propagate` |
+| `ARCHGEOM.OVERHANG_PROJECTION_U` | `ARCHGEOM.OVERHANG_PROJECTION` inputs, then one standard deviation each | `rm_arch_geom_overhang_projection_propagate` |
+| `ARCHGEOM.OVERHANG_SHADE_U` | `ARCHGEOM.OVERHANG_SHADE` inputs, then one standard deviation each | `rm_arch_geom_overhang_shade_propagate` |
+| `ARCHGEOM.PITCH_ANGLE_U` | `ARCHGEOM.PITCH_ANGLE` inputs, then one standard deviation each | `rm_arch_geom_pitch_angle_propagate` |
+| `ARCHGEOM.PITCH_FROM_ANGLE_U` | `ARCHGEOM.PITCH_FROM_ANGLE` inputs, then one standard deviation each | `rm_arch_geom_pitch_from_angle_propagate` |
+| `ARCHGEOM.PRISMOIDAL_VOLUME_U` | `ARCHGEOM.PRISMOIDAL_VOLUME` inputs, then one standard deviation each | `rm_arch_geom_prismoidal_volume_propagate` |
+| `ARCHGEOM.RAFTER_CUTS_U` | `ARCHGEOM.RAFTER_CUTS` inputs, then one standard deviation each | `rm_arch_geom_rafter_cuts_propagate` |
+| `ARCHGEOM.RAFTER_LENGTH_U` | `ARCHGEOM.RAFTER_LENGTH` inputs, then one standard deviation each | `rm_arch_geom_rafter_length_propagate` |
+| `ARCHGEOM.RAMP_LAYOUT_U` | `ARCHGEOM.RAMP_LAYOUT` inputs, then one standard deviation each | `rm_arch_geom_ramp_layout_propagate` |
+| `ARCHGEOM.RESULTANT_SLOPE_U` | `ARCHGEOM.RESULTANT_SLOPE` inputs, then one standard deviation each | `rm_arch_geom_resultant_slope_propagate` |
+| `ARCHGEOM.ROOF_SURFACE_AREA_U` | `ARCHGEOM.ROOF_SURFACE_AREA` inputs, then one standard deviation each | `rm_arch_geom_roof_surface_area_propagate` |
+| `ARCHGEOM.SHADOW_ANGLES_U` | `ARCHGEOM.SHADOW_ANGLES` inputs, then one standard deviation each | `rm_arch_geom_shadow_angles_propagate` |
+| `ARCHGEOM.SLOPE_FACTOR_U` | `ARCHGEOM.SLOPE_FACTOR` inputs, then one standard deviation each | `rm_arch_geom_slope_factor_propagate` |
+| `ARCHGEOM.SPHERICAL_CAP_VOLUME_U` | `ARCHGEOM.SPHERICAL_CAP_VOLUME` inputs, then one standard deviation each | `rm_arch_geom_spherical_cap_volume_propagate` |
+| `ARCHGEOM.SPIRAL_STAIR_LAYOUT_U` | `ARCHGEOM.SPIRAL_STAIR_LAYOUT` inputs, then one standard deviation each | `rm_arch_geom_spiral_stair_layout_propagate` |
+| `ARCHGEOM.STAIR_LANDINGS_U` | `ARCHGEOM.STAIR_LANDINGS` inputs, then one standard deviation each | `rm_arch_geom_stair_landings_propagate` |
+| `ARCHGEOM.STAIR_LAYOUT_U` | `ARCHGEOM.STAIR_LAYOUT` inputs, then one standard deviation each | `rm_arch_geom_stair_layout_propagate` |
+| `ARCHGEOM.WINDER_CLEAR_HEIGHT_U` | `ARCHGEOM.WINDER_CLEAR_HEIGHT` inputs, then one standard deviation each | `rm_arch_geom_winder_clear_height_propagate` |
+| `ARCHGEOM.WINDER_TREAD_U` | `ARCHGEOM.WINDER_TREAD` inputs, then one standard deviation each | `rm_arch_geom_winder_tread_propagate` |
+
+`truncated_prism_volume` has no uncertainty form in the library yet, so it has no `_U` function. The polygon functions, `GRID_VOLUME` and the flag functions (`RAMP_CHECK`, `STAIR_CHECK`) are not in scope.
+
 ## Errors
 
 `#NUM!` means invalid numeric input (including a malformed or nonnumeric array,

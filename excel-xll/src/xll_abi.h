@@ -22,7 +22,7 @@ _Static_assert(sizeof(void *) == 8 && sizeof(XCHAR) == 2, "64-bit Windows ABI");
 _Static_assert(sizeof(XLOPER12) == 32, "XLOPER12 size");
 _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 type offset");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeErr = 16, xltypeMulti = 64,
-       xlretSuccess = 0, xlerrValue = 15, xlerrNum = 36, xlSpecial = 0x4000,
+       xlretSuccess = 0, xlerrValue = 15, xlerrNA = 42, xlerrNum = 36, xlSpecial = 0x4000,
        xlFree = xlSpecial, xlCoerce = xlSpecial | 2, xlGetName = xlSpecial | 9,
        xlfRegister = 149 };
 #define TYPES_ONE "QB$"

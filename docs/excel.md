@@ -1163,6 +1163,31 @@ All numeric inputs must be finite. Invalid inputs and overflow use the error han
 [[1.092604979687581,1.3274569097538955,2.4200618894414765]]
 ```
 
+## Uncertainty
+
+This section is for a reader who has measured values and their standard deviations. Formulas that you already have do not change. `ARCHGEOM.PITCH_ANGLE(1, 2)` gives the same value as before.
+
+The same name cannot take a number with an uncertainty, because a cell holds one number. For this reason each function has a second function with `_U` at the end. Its arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0, which means an exact input. A standard deviation has the unit of its input; for a temperature it is a difference.
+
+The result is a row for each output with three cells: the value, the standard deviation, and a note. The value has the same bits as the value of the plain function. The note cell is empty, or it has the text `near_limit` and the name of the input, when the nominal value plus or minus 2 standard deviations of that input leaves its range. A function with more than one output spills one row for each output, in the order of the plain result. An output that has no usable standard deviation (a jump of the formula) shows `#N/A` in the first two cells and the reason in the note cell.
+
+A standard deviation that is negative, infinite or not a number gives `#NUM!`, and the hover message names `stdDev`. A nominal value outside the range gives `#NUM!`, as in the plain call.
+
+Plain formula and `_U` formula side by side:
+
+```excel
+=ARCHGEOM.PITCH_ANGLE(1, 2)
+=ARCHGEOM.PITCH_ANGLE_U(1, 2, 0.01, 0.02)
+```
+
+```text
+0.463647609 | 0.005656854 | (empty note)
+```
+
+The `_U` functions are: `ARCHGEOM.WINDER_TREAD_U`, `ARCHGEOM.FLIGHT_CLEAR_HEIGHT_U`, `ARCHGEOM.WINDER_CLEAR_HEIGHT_U`, `ARCHGEOM.HEADROOM_OPENING_START_U`, `ARCHGEOM.STAIR_LANDINGS_U`, `ARCHGEOM.RAFTER_CUTS_U`, `ARCHGEOM.OVERHANG_FINS_SHADE_U`, `ARCHGEOM.PITCH_ANGLE_U`, `ARCHGEOM.PITCH_FROM_ANGLE_U`, `ARCHGEOM.SLOPE_FACTOR_U`, `ARCHGEOM.RAFTER_LENGTH_U`, `ARCHGEOM.HIP_VALLEY_U`, `ARCHGEOM.ROOF_SURFACE_AREA_U`, `ARCHGEOM.GABLE_END_AREA_U`, `ARCHGEOM.PRISMOIDAL_VOLUME_U`, `ARCHGEOM.AVERAGE_END_AREA_VOLUME_U`, `ARCHGEOM.FRUSTUM_VOLUME_U`, `ARCHGEOM.CONE_FRUSTUM_VOLUME_U`, `ARCHGEOM.SPHERICAL_CAP_VOLUME_U`, `ARCHGEOM.ARC_FROM_CHORD_RISE_U`, `ARCHGEOM.ARC_FROM_RADIUS_ANGLE_U`, `ARCHGEOM.STAIR_LAYOUT_U`, `ARCHGEOM.RAMP_LAYOUT_U`, `ARCHGEOM.SHADOW_ANGLES_U`, `ARCHGEOM.OVERHANG_SHADE_U`, `ARCHGEOM.OVERHANG_PROJECTION_U`, `ARCHGEOM.FIN_SHADE_U`, `ARCHGEOM.CURVED_RAMP_SLOPES_U`, `ARCHGEOM.RESULTANT_SLOPE_U`, `ARCHGEOM.HIP_VALLEY_AT_CORNER_U`, `ARCHGEOM.FINITE_OVERHANG_SHADE_U`, `ARCHGEOM.SPIRAL_STAIR_LAYOUT_U`.
+
+Not available in Excel: `truncated_prism_volume` is in scope in `docs/uncertainty-scope.md`, but the library has no uncertainty form of it yet, so Excel has no `ARCHGEOM.TRUNCATED_PRISM_VOLUME_U`. The functions that take ranges of vertices (the polygon functions and `GRID_VOLUME`) and the functions that give flags (`RAMP_CHECK`, `STAIR_CHECK`) are not in scope.
+
 ## Errors
 
 - `#NUM!`: an input is outside its limits or is not finite, or the result is not finite. The hover message of the cell has the text `invalid input <name>: <reason>` or `no value: <reason>`. Correct the input that is named.
