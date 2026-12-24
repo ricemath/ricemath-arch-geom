@@ -339,8 +339,9 @@ contains
     select case (what)
 {identity_cases(funcs)}
     end select
-    if (status /= RM_ARCHGEOM_OK .or. second%nominal(1) /= first%nominal(1) &
-        .or. second%std_dev(1) /= first%std_dev(1)) failures = failures + 1
+    if (status /= RM_ARCHGEOM_OK .or. transfer(second%nominal(1), 0_c_int64_t) &
+        /= transfer(first%nominal(1), 0_c_int64_t) .or. transfer(second%std_dev(1), 0_c_int64_t) &
+        /= transfer(first%std_dev(1), 0_c_int64_t)) failures = failures + 1
   end subroutine same_with_identity
 end program reference
 """
