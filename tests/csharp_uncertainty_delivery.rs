@@ -48,7 +48,12 @@ fn every_in_scope_function_has_an_overload_and_a_propagate_method()
     let mut missing = Vec::new();
     let mut count = 0;
     for line in doc.lines().filter(|l| l.contains("| in scope |")) {
-        let name = line.split('|').nth(1).unwrap_or("").trim().trim_matches('`');
+        let name = line
+            .split('|')
+            .nth(1)
+            .unwrap_or("")
+            .trim()
+            .trim_matches('`');
         count += 1;
         let p = pascal(name);
         if name != "truncated_prism_volume"
