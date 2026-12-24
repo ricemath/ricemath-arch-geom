@@ -119,7 +119,8 @@ public static unsafe partial class ArchGeom
         return PitchAnglePropagate(inputs);
     }
 
-    /// <summary>Pitch angle with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Pitch angle with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult PitchAnglePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -149,7 +150,8 @@ public static unsafe partial class ArchGeom
         return PitchFromAnglePropagate(inputs);
     }
 
-    /// <summary>Pitch from angle with uncertainty, over spans and an optional correlation matrix (row-major, 1 by 1).</summary>
+    /// <summary>Pitch from angle with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 1 by 1).</summary>
     public static PropagationResult PitchFromAnglePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 1);
@@ -179,7 +181,8 @@ public static unsafe partial class ArchGeom
         return SlopeFactorPropagate(inputs);
     }
 
-    /// <summary>Slope factor with uncertainty, over spans and an optional correlation matrix (row-major, 1 by 1).</summary>
+    /// <summary>Slope factor with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 1 by 1).</summary>
     public static PropagationResult SlopeFactorPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 1);
@@ -209,7 +212,8 @@ public static unsafe partial class ArchGeom
         return RafterLengthPropagate(inputs);
     }
 
-    /// <summary>Rafter length with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Rafter length with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult RafterLengthPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -239,7 +243,8 @@ public static unsafe partial class ArchGeom
         return HipValleyPropagate(inputs);
     }
 
-    /// <summary>Hip or valley with uncertainty, over spans and an optional correlation matrix (row-major, 3 by 3).</summary>
+    /// <summary>Hip or valley with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 3 by 3).</summary>
     public static PropagationResult HipValleyPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 3);
@@ -269,7 +274,8 @@ public static unsafe partial class ArchGeom
         return HipValleyAtCornerPropagate(inputs);
     }
 
-    /// <summary>Hip or valley at a corner with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Hip or valley at a corner with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult HipValleyAtCornerPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -299,7 +305,8 @@ public static unsafe partial class ArchGeom
         return RoofSurfaceAreaPropagate(inputs);
     }
 
-    /// <summary>Roof area with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Roof area with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult RoofSurfaceAreaPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -329,7 +336,8 @@ public static unsafe partial class ArchGeom
         return GableEndAreaPropagate(inputs);
     }
 
-    /// <summary>Gable area with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Gable area with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult GableEndAreaPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -359,7 +367,8 @@ public static unsafe partial class ArchGeom
         return PrismoidalVolumePropagate(inputs);
     }
 
-    /// <summary>Prismoidal volume with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Prismoidal volume with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult PrismoidalVolumePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -389,7 +398,8 @@ public static unsafe partial class ArchGeom
         return AverageEndAreaVolumePropagate(inputs);
     }
 
-    /// <summary>Average end area volume with uncertainty, over spans and an optional correlation matrix (row-major, 3 by 3).</summary>
+    /// <summary>Average end area volume with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 3 by 3).</summary>
     public static PropagationResult AverageEndAreaVolumePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 3);
@@ -419,7 +429,8 @@ public static unsafe partial class ArchGeom
         return FrustumVolumePropagate(inputs);
     }
 
-    /// <summary>Frustum volume with uncertainty, over spans and an optional correlation matrix (row-major, 3 by 3).</summary>
+    /// <summary>Frustum volume with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 3 by 3).</summary>
     public static PropagationResult FrustumVolumePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 3);
@@ -449,7 +460,8 @@ public static unsafe partial class ArchGeom
         return ConeFrustumVolumePropagate(inputs);
     }
 
-    /// <summary>Cone frustum volume with uncertainty, over spans and an optional correlation matrix (row-major, 3 by 3).</summary>
+    /// <summary>Cone frustum volume with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 3 by 3).</summary>
     public static PropagationResult ConeFrustumVolumePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 3);
@@ -479,7 +491,8 @@ public static unsafe partial class ArchGeom
         return SphericalCapVolumePropagate(inputs);
     }
 
-    /// <summary>Spherical cap volume with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Spherical cap volume with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult SphericalCapVolumePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -509,7 +522,8 @@ public static unsafe partial class ArchGeom
         return ArcFromChordRisePropagate(inputs);
     }
 
-    /// <summary>Arc from chord and rise with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Arc from chord and rise with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult ArcFromChordRisePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -539,7 +553,8 @@ public static unsafe partial class ArchGeom
         return ArcFromRadiusAnglePropagate(inputs);
     }
 
-    /// <summary>Arc from radius and angle with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Arc from radius and angle with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult ArcFromRadiusAnglePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -569,7 +584,8 @@ public static unsafe partial class ArchGeom
         return StairLayoutPropagate(inputs);
     }
 
-    /// <summary>Stair layout with uncertainty, over spans and an optional correlation matrix (row-major, 3 by 3).</summary>
+    /// <summary>Stair layout with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 3 by 3).</summary>
     public static PropagationResult StairLayoutPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 3);
@@ -599,7 +615,8 @@ public static unsafe partial class ArchGeom
         return SpiralStairLayoutPropagate(inputs);
     }
 
-    /// <summary>Spiral stair layout with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Spiral stair layout with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult SpiralStairLayoutPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -629,7 +646,8 @@ public static unsafe partial class ArchGeom
         return RampLayoutPropagate(inputs);
     }
 
-    /// <summary>Ramp layout with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Ramp layout with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult RampLayoutPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -659,7 +677,8 @@ public static unsafe partial class ArchGeom
         return CurvedRampSlopesPropagate(inputs);
     }
 
-    /// <summary>Curved ramp slopes with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Curved ramp slopes with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult CurvedRampSlopesPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -689,7 +708,8 @@ public static unsafe partial class ArchGeom
         return ResultantSlopePropagate(inputs);
     }
 
-    /// <summary>Resultant slope with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Resultant slope with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult ResultantSlopePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -719,7 +739,8 @@ public static unsafe partial class ArchGeom
         return ShadowAnglesPropagate(inputs);
     }
 
-    /// <summary>Shadow angles with uncertainty, over spans and an optional correlation matrix (row-major, 3 by 3).</summary>
+    /// <summary>Shadow angles with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 3 by 3).</summary>
     public static PropagationResult ShadowAnglesPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 3);
@@ -749,7 +770,8 @@ public static unsafe partial class ArchGeom
         return OverhangShadePropagate(inputs);
     }
 
-    /// <summary>Overhang shade fraction with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Overhang shade fraction with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult OverhangShadePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -779,7 +801,8 @@ public static unsafe partial class ArchGeom
         return OverhangProjectionPropagate(inputs);
     }
 
-    /// <summary>Overhang projection with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Overhang projection with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult OverhangProjectionPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -809,7 +832,8 @@ public static unsafe partial class ArchGeom
         return FinShadePropagate(inputs);
     }
 
-    /// <summary>Fin shade fraction with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Fin shade fraction with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult FinShadePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -839,7 +863,8 @@ public static unsafe partial class ArchGeom
         return FiniteOverhangShadePropagate(inputs);
     }
 
-    /// <summary>Finite overhang shade with uncertainty, over spans and an optional correlation matrix (row-major, 8 by 8).</summary>
+    /// <summary>Finite overhang shade with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 8 by 8).</summary>
     public static PropagationResult FiniteOverhangShadePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 8);
@@ -869,7 +894,8 @@ public static unsafe partial class ArchGeom
         return OverhangFinsShadePropagate(inputs);
     }
 
-    /// <summary>Overhang and fins shade with uncertainty, over spans and an optional correlation matrix (row-major, 9 by 9).</summary>
+    /// <summary>Overhang and fins shade with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 9 by 9).</summary>
     public static PropagationResult OverhangFinsShadePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 9);
@@ -899,7 +925,8 @@ public static unsafe partial class ArchGeom
         return RafterCutsPropagate(inputs);
     }
 
-    /// <summary>Rafter cuts with uncertainty, over spans and an optional correlation matrix (row-major, 2 by 2).</summary>
+    /// <summary>Rafter cuts with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 2 by 2).</summary>
     public static PropagationResult RafterCutsPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 2);
@@ -929,7 +956,8 @@ public static unsafe partial class ArchGeom
         return WinderTreadPropagate(inputs);
     }
 
-    /// <summary>Winder tread with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Winder tread with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult WinderTreadPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -959,7 +987,8 @@ public static unsafe partial class ArchGeom
         return FlightClearHeightPropagate(inputs);
     }
 
-    /// <summary>Flight clear height with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Flight clear height with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult FlightClearHeightPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -989,7 +1018,8 @@ public static unsafe partial class ArchGeom
         return WinderClearHeightPropagate(inputs);
     }
 
-    /// <summary>Winder clear height with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Winder clear height with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult WinderClearHeightPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -1019,7 +1049,8 @@ public static unsafe partial class ArchGeom
         return HeadroomOpeningStartPropagate(inputs);
     }
 
-    /// <summary>Headroom opening start with uncertainty, over spans and an optional correlation matrix (row-major, 4 by 4).</summary>
+    /// <summary>Headroom opening start with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 4 by 4).</summary>
     public static PropagationResult HeadroomOpeningStartPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 4);
@@ -1049,7 +1080,8 @@ public static unsafe partial class ArchGeom
         return StairLandingsPropagate(inputs);
     }
 
-    /// <summary>Stair landings with uncertainty, over spans and an optional correlation matrix (row-major, 5 by 5).</summary>
+    /// <summary>Stair landings with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 5 by 5).</summary>
     public static PropagationResult StairLandingsPropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
     {
         Uncertain.CheckShape(inputs, correlation, 5);
