@@ -395,3 +395,29 @@ A short output slice returns `*BufferTooSmallError`; `Needed` gives the required
 Use `errors.Is(err, archgeom.ErrBufferTooSmall)` to check its kind.
 No output is written for a short slice. Other errors can leave a partial result.
 
+## Uncertainty calls
+
+Each function that has an uncertain form has a second call with the suffix `U`. It takes `Measured`
+values (a value and a standard deviation) and gives an `Uncertain` result with `Value`, `StdDev` and
+`Gradient`. Here is the plain call and the uncertain call side by side:
+
+```go
+plain, err := archgeom.PitchAngle(3.0, 12.0)
+fmt.Printf("plain: %.6f %v\n", plain, err)
+
+rise := archgeom.Measured[float64]{Value: 3.0, StdDev: 0.1}
+run := archgeom.Measured[float64]{Value: 12.0, StdDev: 0.2}
+u, err := archgeom.PitchAngleU(rise, run)
+fmt.Printf("uncertain: %.6f std_dev=%.6f %v\n", u.Value, u.StdDev, err)
+```
+
+```text
+plain: 0.244979 <nil>
+uncertain: 0.244979 std_dev=0.008769 <nil>
+```
+
+Plain calls do not change: their signatures and results are as before, and the nominal value of an
+uncertain call has the same bits as the plain result. The code is `ExamplePitchAngleU` in
+`go/example_uncertain_test.go`. The functions that have an uncertain form are listed in
+[uncertainty-scope.md](uncertainty-scope.md).
+

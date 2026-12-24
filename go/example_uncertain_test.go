@@ -21,6 +21,6 @@ func ExamplePitchAngleU() {
 
 	// Output:
 	// plain: 0.244979 <nil>
-	// uncertain: 0.244979 std_dev=0.007497 <nil>
+	// uncertain: 0.244979 std_dev=0.008769 <nil>
 	// true
 }
