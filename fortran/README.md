@@ -528,3 +528,76 @@ hip_roof_framing groups: 3
 overhang_fins_shade fraction:       2.212428182923E-01
 window_grid_shade total:       2.420061889441E+00
 ```
+
+## Uncertainty calls
+
+The module `ricemath_archgeom_measured` adds a second form of each in-scope function. It uses the same
+name as the plain call. The plain call is the specific procedure that you already use; the measured form
+takes `rm_measured` values (a nominal value and a standard deviation) in the same order of inputs. It
+calls the `_propagate` functions of the C library.
+
+```fortran
+program measured_example
+  use, intrinsic :: iso_c_binding, only: c_double, c_int32_t
+  use ricemath_archgeom_measured
+  implicit none
+
+  type(rm_measured_result) :: result
+  real(c_double) :: angle
+  integer(c_int32_t) :: code
+
+  ! The plain call.
+  code = rm_archgeom_pitch_angle(3.0_c_double, 12.0_c_double, angle)
+  print '(a, f0.6)', 'plain angle: ', angle
+
+  ! The same call with measured inputs: each is a value and a standard deviation.
+  code = rm_archgeom_pitch_angle(rm_measured(3.0_c_double, 0.05_c_double), &
+      rm_measured(12.0_c_double, 0.1_c_double), result)
+  print '(a, f0.6)', 'nominal angle: ', result%nominal(1)
+  print '(a, f0.6)', 'standard deviation: ', result%std_dev(1)
+  print '(a, f0.6)', 'gradient wrt rise: ', result%gradient(1, 1)
+
+  ! A pitch of 0.1 with a standard deviation of 0.1 reaches below 0: a note, not a failure.
+  code = rm_archgeom_slope_factor(rm_measured(0.1_c_double, 0.1_c_double), result)
+  print '(a, i0, 2a)', 'status ', code, ' note: ', rm_measured_note_text(result%note(1))
+end program measured_example
+```
+
+The output is:
+
+<!-- expected output of fortran/example/measured.f90 -->
+```text
+```
+
+How the two calls compare:
+
+- The plain call returns a number. The measured call returns `result`, a `rm_measured_result`.
+- `result%nominal(o)` is the same number as the plain call gives, bit for bit.
+- `result%std_dev(o)` is the standard deviation of output `o`. `result%gradient(o, i)` is the partial
+  derivative of output `o` with respect to input `i`. Outputs are in the order of the fields of the plain
+  result. `result%outputs` and `result%inputs` give the counts.
+- A fourth argument, `correlation`, is optional: a symmetric n by n matrix with a unit diagonal.
+  If you leave it out, the inputs are independent. An exact input has the standard deviation 0
+  (`rm_exact(x)` makes one). `rm_measured_overhang` holds the four measured fields of a finite overhang.
+- A negative, infinite or NaN `std_dev` fails with kind `RM_ARCH_GEOM_BAD_STD_DEV`, and `detail` names
+  the input. A bad matrix fails with `RM_ARCH_GEOM_BAD_CORRELATION`. The kind of a status code is
+  `modulo(code, 256)`; the rest is the input position.
+
+### Notes
+
+Every output has a note, `result%note(o)`. The value 0 means nothing to report. Check the notes even when
+the status is 0.
+
+- `RM_NOTE_NEAR_LIMIT` (kind 1): the value is valid, but an input range limit or a seam of the formula is
+  within two standard deviations of the input.
+- `RM_NOTE_UNAVAILABLE` (kind 2): the value and the standard deviation are NaN. The output has a seam
+  that is too large to treat as a corner.
+- `rm_measured_note_kind(note)` and `rm_measured_note_input(note)` give the kind and the input position.
+  `rm_measured_note_text(note)` gives the text; give the names of the inputs as a second argument to add
+  the name of the input.
+- If no output is usable, the call fails with `RM_ARCH_GEOM_UNAVAILABLE` and `result` is not changed.
+
+Plain calls do not change: the plain procedures, their signatures, results and error messages stay as in
+the sections above, and they need no new argument. The measured calls exist for `real(c_double)`
+only, and `truncated_prism_volume` has no measured form because the C library has no `_propagate`
+function for it.
