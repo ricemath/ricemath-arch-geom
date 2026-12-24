@@ -43,7 +43,7 @@ program measured
       r, detail=detail)
   call expect(code == RM_ARCH_GEOM_BAD_STD_DEV, 'negative std_dev')
   call expect(index(rm_archgeom_text(detail%field), 'std_dev') > 0, 'std_dev named')
-  code = rm_archgeom_pitch_angle(rm_measured(1.0_c_double, huge(1.0_c_double) * 10), &
+  code = rm_archgeom_pitch_angle(rm_measured(1.0_c_double, transfer(9218868437227405312_int64, 1.0_c_double)), &
       rm_exact(2.0_c_double), r)
   call expect(code == RM_ARCH_GEOM_BAD_STD_DEV, 'infinite std_dev')
   code = rm_archgeom_pitch_angle(rm_measured(1.0_c_double, ieee_nan()), rm_exact(2.0_c_double), r)
