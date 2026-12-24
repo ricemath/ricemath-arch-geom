@@ -1,4 +1,1 @@
 extend = "ruff.toml"
-
-[lint.extend-per-file-ignores]
-"tests/test_bdd_archgeom_perl_uncertainty.py" = ["S603", "S607"]

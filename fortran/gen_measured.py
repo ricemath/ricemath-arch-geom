@@ -244,7 +244,7 @@ def module(funcs: list) -> str:
 def reference(funcs: list) -> str:
     """Write the test that replays tests/data/uncertain_reference.tsv."""
     cases = []
-    for name, args, ins, outs in funcs:
+    for name, args, _, outs in funcs:
         if len(outs) != 1:
             continue
         pos, parts = 0, []
@@ -352,7 +352,7 @@ end program reference
 def identity_cases(funcs: list) -> str:
     """Write the cases that call a function with the identity matrix."""
     lines = []
-    for name, args, ins, outs in funcs:
+    for name, args, _, outs in funcs:
         if len(outs) != 1:
             continue
         pos, parts = 0, []
