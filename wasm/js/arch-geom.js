@@ -3,7 +3,7 @@
 /** @typedef {import("./arch-geom.js").LoadedModule} LoadedModule */
 export const STATUS = Object.freeze({
   OK: 0, INVALID_INPUT: 1, NOT_FINITE: 2, NULL_POINTER: 3,
-  PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100,
+  PANIC: 4, UNKNOWN_ERROR: 5, BAD_STD_DEV: 6, BAD_CORRELATION: 7, UNAVAILABLE: 8, BAD_CALL: 100,
 });
 
 /** A full C status, its kind name, and copied core detail strings. */
@@ -91,6 +91,52 @@ const FIELDS = {
   curved_ramp_slopes: "inner centre outer centre_length",
   spiral_stair_layout: "risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn",
 };
+/** Output names of the uncertainty form of each in-scope call; a single output is a number, not a record. */
+const UNCERTAIN_OUTPUTS = {
+  pitch_angle: "angle",
+  pitch_from_angle: "pitch",
+  slope_factor: "slope_factor",
+  rafter_length: "length",
+  hip_valley: "plan_length length pitch plan_angle dihedral",
+  roof_surface_area: "area",
+  gable_end_area: "area",
+  prismoidal_volume: "volume",
+  average_end_area_volume: "volume",
+  frustum_volume: "volume",
+  cone_frustum_volume: "volume",
+  spherical_cap_volume: "volume",
+  arc_from_chord_rise: "radius angle chord rise arc_length area",
+  arc_from_radius_angle: "radius angle chord rise arc_length area",
+  stair_layout: "risers riser treads total_run angle nosing_line step_sum",
+  ramp_layout: "runs run_rise run_length slope_length total_length angle",
+  shadow_angles: "horizontal vertical facing",
+  overhang_shade: "fraction",
+  overhang_projection: "projection",
+  fin_shade: "fraction",
+  curved_ramp_slopes: "inner centre outer centre_length",
+  resultant_slope: "slope",
+  hip_valley_at_corner: "plan_length length pitch plan_angle dihedral",
+  finite_overhang_shade: "fraction",
+  spiral_stair_layout: "risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn",
+  winder_tread: "narrow_width walkline_width wide_width area",
+  flight_clear_height: "vertical normal",
+  winder_clear_height: "clear_height",
+  headroom_opening_start: "opening_start",
+  stair_landings: "risers flights riser landing_height total_run",
+  rafter_cuts: "backing_a backing_b side_cut_a side_cut_b",
+  overhang_fins_shade: "fraction",
+};
+
+/** Marks a non-number argument that may be a measured record. */
+const NOT_NUMBER = Symbol("not-number");
+/** Kind names that the C status name does not give. */
+const UNCERTAIN_CODES = { 6: "bad_std_dev", 7: "bad_correlation", 8: "unavailable" };
+/** @param {unknown} value @returns {boolean} */
+function isUncertainObject(value) {
+  const object = /** @type {Record<string, unknown>} */ (value);
+  return object.constructor?.name === "Uncertain" || "correlation" in object || "correlations" in object
+    || "covariance" in object || "variance" in object;
+}
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new ArchGeomError(STATUS.BAD_CALL, "bad_call", "", reason); }
 
@@ -164,12 +210,81 @@ export async function load(source) {
       const output = new DataView(memory.buffer);
       return Array.from({ length }, (_, i) => output.getFloat64(result + i * 8, true));
     }
+
+    /**
+     * The uncertainty form: records mixed with numbers, inputs independent.
+     * @param {string} name @param {readonly string[]} names @param {readonly unknown[]} args
+     */
+    function uncertain(name, names, args) {
+      const outputs = /** @type {Record<string, string>} */ (UNCERTAIN_OUTPUTS)[name];
+      if (outputs === undefined) badCall("expected a number");
+      const pairs = args.flatMap((value, i) => {
+        if (typeof value === "number") return [value, 0];
+        if (typeof value !== "object" || value === null || Array.isArray(value)) badCall("expected a number or a { value, stdDev } record");
+        const record = /** @type {Record<string, unknown>} */ (value);
+        if (isUncertainObject(record)) {
+          badCall(`RiceMath Uncertain objects are not accepted (${names[i]}): their correlations would be lost; pass { value, stdDev } records`);
+        }
+        if (typeof record.value !== "number") badCall(`record ${names[i]}: value must be a number`);
+        if (typeof record.stdDev !== "number") badCall(`record ${names[i]}: stdDev must be a number`);
+        return [record.value, record.stdDev];
+      });
+      const id = functionNames.indexOf(name);
+      const pointer = invoke("args", pairs.length);
+      const input = new DataView(memory.buffer);
+      pairs.forEach((value, i) => input.setFloat64(pointer + i * 8, value, true));
+      const status = invoke(narrow ? "call_u_f32" : "call_u", id);
+      if (status !== STATUS.OK) {
+        const detail = invoke("error_ptr");
+        const kind = status & 255;
+        const code = UNCERTAIN_CODES[/** @type {6 | 7 | 8} */ (kind)] ?? text(invoke("status_name", status));
+        const field = text(detail + 48, 32);
+        const reason = kind === STATUS.BAD_STD_DEV ? `stdDev of ${field} is negative, infinite or NaN` : text(detail + 80, 128);
+        throw new ArchGeomError(status, code, field, reason);
+      }
+      const result = invoke("result_ptr");
+      const raw = new DataView(memory.buffer);
+      const fields = outputs.split(" ");
+      const count = names.length;
+      const at = (/** @type {number} */ i) => raw.getFloat64(result + i * 8, true);
+      /** @type {{ kind: string, input: string, output: string }[]} */ const warnings = [];
+      /** @type {Record<string, string>} */ const unavailable = {};
+      const value = /** @type {Record<string, number | null>} */ ({});
+      const stdDev = /** @type {Record<string, number | null>} */ ({});
+      const gradient = /** @type {Record<string, readonly number[] | null>} */ ({});
+      fields.forEach((field, j) => {
+        const note = at(j * 3 + 2);
+        const kind = note & 255;
+        const place = (note >> 8) - 1;
+        const source = place >= 0 ? names[place] ?? "" : "";
+        if (kind === 2) {
+          unavailable[field] = `no usable uncertainty for this output${source ? ` (${source})` : ""}`;
+          value[field] = null; stdDev[field] = null; gradient[field] = null;
+          return;
+        }
+        value[field] = at(j * 3);
+        stdDev[field] = at(j * 3 + 1);
+        gradient[field] = Object.freeze(Array.from({ length: count }, (_, i) => at(fields.length * 3 + j * count + i)));
+        if (kind === 1) warnings.push(Object.freeze({ kind: "near_limit", input: source, output: field }));
+      });
+      for (const w of warnings) {
+        console.warn(`near_limit: ${name} ${w.output}${w.input ? ` (input ${w.input})` : ""}: within two standard deviations of a limit or seam`);
+      }
+      const common = { warnings: Object.freeze(warnings), unavailable: Object.freeze(unavailable) };
+      const [only] = fields;
+      if (fields.length === 1 && only !== undefined) {
+        return Object.freeze({ value: value[only], stdDev: stdDev[only], gradient: gradient[only], ...common });
+      }
+      return Object.freeze({ value: Object.freeze(value), stdDev: Object.freeze(stdDev), gradient: Object.freeze(gradient), ...common });
+    }
     const members = MEMBERS.map(([member, name, parameters]) => {
       const names = parameters.split(" ");
       /** @param {...(number | readonly number[])} args */
       const fn = (...args) => {
         if (args.length !== names.length) badCall(`wrong argument count: ${name}`);
-        const packed = args.flatMap((value, i) => {
+        /** @type {number[]} */ let packed;
+        try {
+          packed = args.flatMap((value, i) => {
           if (names[i]?.startsWith("#")) {
             // A counted ring: the vertex count, then the packed x, y pairs.
             if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
@@ -180,9 +295,16 @@ export async function load(source) {
             if (!Array.isArray(value) && !(value instanceof Float32Array) && !(value instanceof Float64Array)) badCall("expected a packed numeric array");
             return Array.from(/** @type {ArrayLike<number>} */ (value));
           }
-          if (typeof value !== "number") badCall("expected a number");
+          if (typeof value !== "number") {
+            if (typeof value === "object" && value !== null && !Array.isArray(value)) throw NOT_NUMBER;
+            badCall("expected a number");
+          }
           return [value];
         });
+        } catch (error) {
+          if (error !== NOT_NUMBER) throw error;
+          return uncertain(name, names, args);
+        }
         const values = call(name, packed);
         if (name === "hip_roof_framing") return Object.freeze(
           Array.from({ length: values.length / 3 }, (_, i) => Object.freeze({
