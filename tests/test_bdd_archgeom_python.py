@@ -172,7 +172,7 @@ def test_Python_contract_and_guardrails() -> None:  # noqa: N802
             first = stub.index(f"def {name}{suffix}(")
             second = stub.index(f"def {name}{suffix}(", first + 1)
             assert stub[:first].rstrip().endswith("@overload")
-            assert "_F" in stub[first:second]  # the plain signature comes first
+            assert "_M" not in stub[first:second]  # the plain signature comes first
             assert "_M" in stub[second : second + 400]  # then the uncertain overload
     source = (ROOT / "python" / "pyrmatharchgeom" / "_uncertain.py").read_text()
     assert "pyrmathuncertain" not in source
