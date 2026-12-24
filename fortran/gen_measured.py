@@ -112,7 +112,7 @@ def binding(name: str, n: int, m: int) -> list:
 
 HEAD = f"""module ricemath_archgeom_measured
   use, intrinsic :: iso_c_binding
-  use ricemath_archgeom
+@RENAMES@
   implicit none
   public
 
@@ -165,12 +165,15 @@ HEAD = f"""module ricemath_archgeom_measured
 
 def module(funcs: list) -> str:
     """Write the module."""
-    out = HEAD.rstrip("\n").split("\n") + [""]
+    renames = ", ".join(f"rm_plain_{name} => rm_archgeom_{name}" for name, *_ in funcs)
+    out = HEAD.replace("@RENAMES@", "  use ricemath_archgeom, " + renames).rstrip("\n").split("\n")
+    out.append("")
     for name, args, ins, outs in funcs:
         out += binding(name, len(ins), len(outs))
     out += ["  end interface", ""]
     for name, *_ in funcs:
         out += [f"  interface rm_archgeom_{name}",
+                f"    procedure :: rm_plain_{name}",
                 f"    module procedure rm_archgeom_{name}_measured",
                 f"  end interface rm_archgeom_{name}"]
     out += ["", "contains", "",
@@ -274,6 +277,7 @@ def reference(funcs: list) -> str:
   integer :: unit, io, rows, n, c(5), i, j, bad
 
   call get_environment_variable('RICEMATH_ARCH_GEOM_REFERENCE', path, status=io)
+  if (io /= 0) call get_command_argument(1, path, status=io)
   if (io /= 0) error stop 'RICEMATH_ARCH_GEOM_REFERENCE must name uncertain_reference.tsv'
   open(newunit=unit, file=trim(path), status='old', action='read')
   rows = 0

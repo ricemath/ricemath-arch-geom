@@ -15,6 +15,7 @@ program reference
   integer :: unit, io, rows, n, c(5), i, j, bad
 
   call get_environment_variable('RICEMATH_ARCH_GEOM_REFERENCE', path, status=io)
+  if (io /= 0) call get_command_argument(1, path, status=io)
   if (io /= 0) error stop 'RICEMATH_ARCH_GEOM_REFERENCE must name uncertain_reference.tsv'
   open(newunit=unit, file=trim(path), status='old', action='read')
   rows = 0
