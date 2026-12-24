@@ -115,6 +115,11 @@ def parse_uncertain(text: str) -> dict[str, tuple[list[str], list[str]]]:
     return found
 
 
+def quote_all(items: list[str]) -> str:
+    """Return the items as quoted C strings joined by commas."""
+    return ", ".join(f'"{item}"' for item in items)
+
+
 def unc_thunk(name: str, nin: int, nout: int) -> str:
     """Return the C thunk that calls the propagate exports of one function."""
     lines = [
@@ -282,7 +287,8 @@ def build_table(structs: Structs, bound: Bound, unc: dict[str, tuple[list[str], 
         fields = structs.get(out_type)
         name = func.name
         if name in BUFFERS or name in POLYGON_TOOLS:
-            rows.append(f'    {{"{name}", {len(inputs)}, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0}},')
+            blank = "NULL, NULL, NULL, NULL, NULL, NULL, 0, 0"
+            rows.append(f'    {{"{name}", {len(inputs)}, 1, 0, 0, {blank}}},')
             continue
         if fields is not None:
             names = ", ".join(f'"{fname}"' for _, fname in fields)
@@ -295,10 +301,9 @@ def build_table(structs: Structs, bound: Bound, unc: dict[str, tuple[list[str], 
             ins, outs = unc[name]
             names = [f for _, f in fields] if fields is not None else outs
             if ins != inputs or [o for o in names if o in outs] != outs:
-                raise SystemExit(f"uncertain header disagrees with the plain call of {name}")
-            quoted = lambda items: ", ".join(f'"{i}"' for i in items)
-            lines.append(f"static const char *const rm_mex_in_{name}[] = {{{quoted(ins)}}};")
-            lines.append(f"static const char *const rm_mex_out_{name}[] = {{{quoted(outs)}}};")
+                sys.exit(f"uncertain header disagrees with the plain call of {name}")
+            lines.append(f"static const char *const rm_mex_in_{name}[] = {{{quote_all(ins)}}};")
+            lines.append(f"static const char *const rm_mex_out_{name}[] = {{{quote_all(outs)}}};")
             lines.append(unc_thunk(name, len(ins), len(outs)))
             tail = f"rm_mex_u_{name}, rm_mex_in_{name}, rm_mex_out_{name}, {len(ins)}, {len(outs)}"
         fref = f"rm_mex_fields_{name}" if fields is not None else "NULL"
@@ -348,7 +353,7 @@ def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type:
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
     if name in UNCERTAIN_NAMES:
         lines.append("%   Any scalar input may be a struct with the fields value and std_dev;")
-        lines.append("%   the result is then a struct with value, std_dev, gradient and unavailable.")
+        lines.append("%   the result is then a struct with value, std_dev, gradient, unavailable.")
     if name in POLYGON_TOOLS:
         pass
     elif fields is None:
