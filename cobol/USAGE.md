@@ -56,3 +56,51 @@ hip_roof_framing: 0.000000 4.000000 3.750000 1.000000 4.000000 4.802343 2.000000
 overhang_fins_shade: 0.221242  
 window_grid_shade: 1.092604 1.327456 2.420061  
 ```
+
+## Uncertainty calls
+
+Add `-U` calls when the inputs are measured. A `-U` call takes each input as a value and a standard
+deviation, and returns each output with a standard deviation and a note. The plain calls above do not
+change: same names, same arguments, same result bits, same errors.
+
+Copy `rm-archgeom-measured.cpy` into working storage and `rm-archgeom-measured-calls.cpy` into the
+procedure division after `STOP RUN`. For each function `NAME` the data copybook gives a record
+`NAME-U` and the call copybook gives a paragraph `RUN-NAME-U`. The paragraph passes the arrays by
+reference to the C `_propagate` export. Fill `NAME-U-IN-VALUE(i)` and `NAME-U-IN-STD-DEV(i)` in the order
+of the plain call (set a standard deviation to 0 for an exact input), then `PERFORM RUN-NAME-U`:
+
+| Plain call | Measured call |
+|---|---|
+| `CALL STATIC "rm_archgeom_pitch_angle" USING BY VALUE RISE BY VALUE RUN BY REFERENCE OUT BY REFERENCE DETAIL RETURNING CODE-V` | `MOVE 1.0 TO PITCH-ANGLE-U-IN-VALUE(1)`, `MOVE 0.01 TO PITCH-ANGLE-U-IN-STD-DEV(1)`, the same for input 2, then `PERFORM RUN-PITCH-ANGLE-U`; read `PITCH-ANGLE-U-CODE` |
+
+After the call, `NAME-U-OUT-VALUE(k)` is the plain result, `NAME-U-OUT-STD-DEV(k)` its standard
+deviation and `NAME-U-GRAD((k - 1) * inputs + i)` the partial derivative of output k by input i. Set
+`NAME-U-USE-CORR` to 1 and fill `NAME-U-CORR` (row by row, symmetric, unit diagonal) for correlated
+inputs; with 0 the inputs are independent. A failure gives a status in `NAME-U-CODE` whose remainder
+by 256 is the kind (6 bad std_dev, 7 bad correlation, 8 no output has a usable uncertainty, or a plain
+kind); `U-DETAIL-REASON` names the reason. Nothing is written to the outputs on failure.
+
+Notes: `NAME-U-OUT-NOTE(k)` is 0, or a kind plus 256 times the input position. Kind 1 is `near_limit`:
+the result is complete, and an input range limit or a seam is within two standard deviations of that
+input. Kind 2 is `unavailable`: value and standard deviation are not numbers, and other outputs stay
+usable. To read the text, `MOVE` the note to `U-NOTE-CODE`, `PERFORM NOTE-TEXT-U` and read
+`U-NOTE-TEXT`. Plain calls do not change.
+
+[`examples/measured.cob`](examples/measured.cob) shows the plain call and the `-U` call side by side
+and checks the note text:
+
+```sh
+cobc -x -free -I cobol/copy cobol/examples/measured.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/measured
+target/cobol/measured
+```
+
+<!-- expected output of cobol/examples/measured.cob -->
+```text
+plain angle  0.463647
+measured angle  0.463647
+std_dev  0.005656
+note: near_limit: an input range limit or a seam is within two standard deviations
+```
+
+The copybooks are made by `python3 -I cobol/gen_measured.py` from the C header; the table
+`tests/data/uncertain_reference.tsv` is replayed by `cobol/test/measured_reference.cob`.

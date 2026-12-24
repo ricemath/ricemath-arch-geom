@@ -6,6 +6,7 @@
 - JavaScript and WebAssembly: the calls accept `{ value, stdDev }` records mixed with numbers and return value, stdDev, gradient, warnings and an unavailable map. The plain calls are unchanged.
 - Perl: the in-scope calls accept `{ value => ..., std_dev => ... }` records mixed with numbers and return value, std_dev and gradient, with `carp` near_limit warnings and an unavailable map. The plain calls are unchanged.
 - Fortran: the module `ricemath_archgeom_measured` has a same-name generic for each in-scope function that has a C `_propagate` export, with `rm_measured` inputs, an optional correlation matrix, nominal values, standard deviations, gradients, per-output notes and a note text function. Plain calls are unchanged.
+- COBOL: the copybooks `rm-archgeom-measured.cpy` and `rm-archgeom-measured-calls.cpy` give a `-U` record and a `RUN-<NAME>-U` paragraph for each in-scope function that has a C `_propagate` export (double precision), with value and standard deviation inputs, optional correlation, gradients, per-output notes and a note text paragraph. Plain calls are unchanged.
 - Ada: the Pitch functions have measured overloads with the same names, a result with value, standard deviation, gradient and note, and an `Image` function. Plain calls are unchanged.
 - Add the optional C uncertainty header `ricemath_arch_geom_uncertain.h` with a `_propagate` export in both precisions for each in-scope function, linked inputs, row-major gradients and notes. The plain header is unchanged.
 
