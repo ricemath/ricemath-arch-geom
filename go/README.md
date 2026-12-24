@@ -16,7 +16,7 @@ It works with `float32` and `float64` through one generic API.
 
 - Go 1.24 or newer. The package uses no cgo and needs no other module.
 - Platforms: any platform that Go supports. The checks build it for Linux (amd64 and arm64), macOS (arm64), Windows (amd64) and WebAssembly (`GOOS=js`), and vet it for a big-endian target (s390x).
-- The Go module is not released yet, so `go get` does not work today. Build it from a checkout:
+- Install the released module with `go get ricemath.com/arch-geom@v0.1.2`. To build it from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
@@ -1609,13 +1609,13 @@ Newest first. These are the notes that a Go user can see. The full list is in [C
 
 ### Go 0.1.2
 
-- First Go release in this repository. It is not in a package registry yet, so `go get` does not work. Build it from a checkout, as in Install.
+- First Go release in this repository. Install it with `go get ricemath.com/arch-geom@v0.1.2`, or build it from a checkout, as in Install.
 - It has the pitch, polygon, ramp, roof, shade, stair, volume and arc functions of this page.
 - It is generic over `float32` and `float64`. It uses the standard library only.
 
 ### Rust 0.1.1, 2026-12-08
 
-- Go support is in this repository. Go has no released package yet, so `go get` is not available.
+- Go support is in this repository. Install the Go module with `go get ricemath.com/arch-geom@v0.1.2`.
 
 ### Rust 0.1.0, 2026-12-07
 

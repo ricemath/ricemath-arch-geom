@@ -1547,7 +1547,7 @@ Newest first. These are the notes that a Perl user can see. The full list is in 
 
 ### Rust 0.1.1, 2026-12-08
 
-- Perl support is in this repository, in no package registry. Build it from a checkout, as in Install.
+- Perl support is in this repository. Install the CPAN package with `cpanm Math::RiceMath::ArchGeom`, or build it from a checkout, as in Install.
 
 ### Rust 0.1.0, 2026-12-07
 
