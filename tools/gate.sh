@@ -776,9 +776,11 @@ require_tool Rscript
 require_tool R
 Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 ||
   fail "required R package testthat is not installed"
+mkdir -p target/r
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 > target/r/fixture_results.tsv
 r_lib=$(mktemp -d)
 RICEMATH_CAPI_INCLUDE="$PWD/capi/include" RICEMATH_CAPI_LIB="$PWD/target/release" R CMD INSTALL --no-docs --library="$r_lib" r
-R_LIBS="$r_lib" Rscript -e 'library(testthat); library(archgeom); res <- as.data.frame(test_dir("r/tests/testthat", package = "archgeom", stop_on_failure = FALSE)); if (nrow(res) == 0L || any(res$failed > 0L) || any(res$error)) quit(status = 1)'
+R_LIBS="$r_lib" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/r/fixture_results.tsv" Rscript -e 'library(testthat); library(archgeom); res <- as.data.frame(test_dir("r/tests/testthat", package = "archgeom", stop_on_failure = FALSE)); if (nrow(res) == 0L || any(res$failed > 0L) || any(res$error) || any(res$skipped > 0L)) quit(status = 1)'
 rm -rf "$r_lib"
 
 printf '\nGATE GREEN\n'
