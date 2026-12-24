@@ -9,7 +9,7 @@ function [result, err] = winder_tread(angle, inner_distance, stair_width, walkli
 %     stair_width  length units
 %     walkline_distance  length units
 %   Any scalar input may be a struct with the fields value and std_dev;
-%   the result is then a struct with value, std_dev, gradient and unavailable.
+%   the result is then a struct with value, std_dev, gradient, unavailable.
 %   Output: struct result with the fields narrow_width, walkline_width, wide_width, area.
 %   Each field has the shape of the broadcast inputs.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,

@@ -10,7 +10,7 @@ function [result, err] = stair_landings(total_rise, max_riser, max_flight_rise, 
 %     tread_depth  length units
 %     landing_depth  length units
 %   Any scalar input may be a struct with the fields value and std_dev;
-%   the result is then a struct with value, std_dev, gradient and unavailable.
+%   the result is then a struct with value, std_dev, gradient, unavailable.
 %   Output: struct result with the fields risers, flights, landings, risers_longest, risers_shortest, riser, landing_height, total_run.
 %   Each field has the shape of the broadcast inputs.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
