@@ -26,21 +26,20 @@ def tables() -> tuple[list[tuple[str, int, int]], dict[str, list[str]], dict[str
             r"^int32_t rm_arch_geom_(\w+?)_u\(([^)]*)\);", HEADER.read_text(), re.M
         )
     }
-    helps = {
-        m.group(1): m.group(3)
-        for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "(.*)"\)$', PLAIN.read_text(), re.M)
+    ids = {
+        m.group(1): m.group(2)
+        for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "', PLAIN.read_text(), re.M)
     }
-    shapes = {m.group(1): m.group(3) for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "', PLAIN.read_text(), re.M)}
-    helps = {m.group(1): m.group(4) for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "(.*)"\)$', PLAIN.read_text(), re.M)}
-    ids = {m.group(1): m.group(2) for m in re.finditer(r'^UDF\((\w+), (\w+), (\w+), "', PLAIN.read_text(), re.M)}
-    del shapes, helps
     rows = [(name, int(n), int(k)) for n, k, name in forms if name in ids]
     return rows, names, ids
 
 
 def build() -> tuple[str, str]:
     rows, names, ids = tables()
-    helps = {m.group(1): m.group(2) for m in re.finditer(r'^UDF\((\w+), \w+, \w+, "(.*)"\)$', PLAIN.read_text(), re.M)}
+    helps = {
+        m.group(1): m.group(2)
+        for m in re.finditer(r'^UDF\((\w+), \w+, \w+, "(.*)"\)$', PLAIN.read_text(), re.M)
+    }
     listing = [BANNER]
     defs = [BANNER]
     for name, n, k in sorted(rows):
@@ -49,8 +48,8 @@ def build() -> tuple[str, str]:
         if plate:
             scalars = n - plate
             types = "QQ" + "B" * scalars + "Q" + "B" * scalars + "$"
-            plain = [f"const XLOPER12 *a"] + [f"double {chr(98 + i)}" for i in range(scalars)]
-            sds = [f"const XLOPER12 *sa"] + [f"double s{chr(98 + i)}" for i in range(scalars)]
+            plain = ["const XLOPER12 *a"] + [f"double {chr(98 + i)}" for i in range(scalars)]
+            sds = ["const XLOPER12 *sa"] + [f"double s{chr(98 + i)}" for i in range(scalars)]
             params = ", ".join(plain + sds)
             body = (
                 "    Slice p = {0}; Slice q = {0}; int ok = slice(a, &p); ok = slice(sa, &q) && ok;\n"
@@ -58,12 +57,17 @@ def build() -> tuple[str, str]:
                 f"    double v[{n}] = {{0}}; double s[{n}] = {{0}};\n"
                 f"    if (ok) {{ for (size_t i = 0; i < {plate}; ++i) {{ v[i] = p.data[i]; s[i] = q.data[i]; }} }}\n"
                 f"    free(p.data); free(q.data);\n"
-                + "".join(f"    v[{plate + i}] = {chr(98 + i)}; s[{plate + i}] = s{chr(98 + i)};\n" for i in range(scalars))
+                + "".join(
+                    f"    v[{plate + i}] = {chr(98 + i)}; s[{plate + i}] = s{chr(98 + i)};\n"
+                    for i in range(scalars)
+                )
                 + "    if (!ok) { return finish(RM_ARCHGEOM_INVALID_INPUT, 0); }\n"
             )
         else:
             types = "Q" + "B" * (2 * n) + "$"
-            params = ", ".join([f"double a{i}" for i in range(n)] + [f"double s{i}" for i in range(n)])
+            params = ", ".join(
+                [f"double a{i}" for i in range(n)] + [f"double s{i}" for i in range(n)]
+            )
             body = (
                 f"    const double v[] = {{{', '.join(f'a{i}' for i in range(n))}}};\n"
                 f"    const double s[] = {{{', '.join(f's{i}' for i in range(n))}}};\n"

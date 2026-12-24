@@ -5,11 +5,16 @@
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_archgeom.h"
+#include "ricemath_arch_geom_uncertain.h"
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #define UDF(name, id, shape, help)
 #include "udf_list.h"
 #undef UDF
+#define UDFU(name, id, types, help)
+#include "udf_u_list.h"
+#undef UDFU
 
 static ExcelCallback callback;
 static _Thread_local XLOPER12 result;
@@ -195,12 +200,58 @@ static XLOPER12 *call_CONV(Core_CONV function, PARAMS_CONV) {
 #include "udf_list.h"
 #undef UDF
 
+/* Uncertainty calls: one row for each output with value, std_dev and note (empty, or a near_limit text). */
+typedef int32_t (*Propagate)(const rm_measured *, const double *, rm_measured_out *, double *, rm_archgeom_error_detail *);
+static void put_text(XLOPER12 *cell, XCHAR *buffer, const char *ascii) {
+    size_t length = strlen(ascii);
+    if (length > 254) { length = 254; }
+    buffer[0] = (XCHAR)length;
+    for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)ascii[i]; }
+    *cell = (XLOPER12){.xltype = xltypeStr}; cell->val.str = buffer;
+}
+static XLOPER12 *u_call(Propagate function, size_t inputs, size_t outputs, const double *values, const double *deviations, const char *const *names) {
+    static _Thread_local XLOPER12 cells[24];
+    static _Thread_local XCHAR notes[8][256];
+    rm_measured in[9] = {{0, 0}}; rm_measured_out out[8] = {{0, 0, 0}};
+    for (size_t i = 0; i < inputs; ++i) { in[i].value = values[i]; in[i].std_dev = deviations[i]; }
+    int32_t code = function(in, NULL, out, NULL, NULL);
+    if (code != RM_ARCHGEOM_OK) {
+        int32_t kind = rm_archgeom_error_kind(code);
+        result = (XLOPER12){0}; result.xltype = xltypeErr;
+        result.val.err = kind == RM_ARCH_GEOM_UNAVAILABLE ? xlerrNA : kind == RM_ARCHGEOM_INVALID_INPUT || kind == RM_ARCHGEOM_NOT_FINITE || kind == RM_ARCH_GEOM_BAD_STD_DEV || kind == RM_ARCH_GEOM_BAD_CORRELATION ? xlerrNum : xlerrValue;
+        return &result;
+    }
+    for (size_t j = 0; j < outputs; ++j) {
+        int32_t kind = out[j].note & 255; int32_t place = (out[j].note >> 8) - 1;
+        char text[200] = "";
+        if (kind == RM_ARCH_GEOM_NOTE_UNAVAILABLE) {
+            (void)snprintf(text, sizeof text, "%s", rm_arch_geom_note_text(out[j].note));
+            cells[3 * j] = (XLOPER12){.xltype = xltypeErr}; cells[3 * j].val.err = xlerrNA;
+            cells[3 * j + 1] = cells[3 * j];
+        } else {
+            cells[3 * j] = (XLOPER12){.xltype = xltypeNum}; cells[3 * j].val.num = out[j].value;
+            cells[3 * j + 1] = (XLOPER12){.xltype = xltypeNum}; cells[3 * j + 1].val.num = out[j].std_dev;
+            if (kind == RM_ARCH_GEOM_NOTE_NEAR_LIMIT) {
+                if (place >= 0 && (size_t)place < inputs) { (void)snprintf(text, sizeof text, "near_limit: input %s is within two standard deviations of a limit or seam", names[place]); }
+                else { (void)snprintf(text, sizeof text, "%s", rm_arch_geom_note_text(out[j].note)); }
+            }
+        }
+        put_text(&cells[3 * j + 2], notes[j], text);
+    }
+    result = (XLOPER12){.xltype = xltypeMulti}; result.val.array.lparray = cells;
+    result.val.array.rows = (int32_t)outputs; result.val.array.columns = 3; return &result;
+}
+#include "udf_u_defs.h"
+
 typedef struct { const char *proc; const char *types; const char *name; const char *help; } Registration;
 #define UDF(name, id, shape, help) {"xll_" #name, TYPES_##shape, "ARCHGEOM." #id, help},
+#define UDFU(name, id, types, help) {"xll_" #name "_u", types, "ARCHGEOM." #id "_U", help},
 static const Registration registrations[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 /* Convert bounded ASCII metadata to Excel length-prefixed UTF-16 strings. */
 static int text(XLOPER12 *operand, XCHAR *buffer, const char *ascii) {
     size_t length = strlen(ascii);
