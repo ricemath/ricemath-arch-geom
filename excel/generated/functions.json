@@ -1400,6 +1400,1618 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "WINDER_TREAD_U",
+      "name": "WINDER_TREAD_U",
+      "description": "winder tread, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The value of angle, as in WINDER_TREAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_distance",
+          "description": "The value of inner_distance, as in WINDER_TREAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stair_width",
+          "description": "The value of stair_width, as in WINDER_TREAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkline_distance",
+          "description": "The value of walkline_distance, as in WINDER_TREAD.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inner_distance_sd",
+          "description": "Standard deviation of inner_distance, in the unit of inner_distance; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "stair_width_sd",
+          "description": "Standard deviation of stair_width, in the unit of stair_width; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkline_distance_sd",
+          "description": "Standard deviation of walkline_distance, in the unit of walkline_distance; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FLIGHT_CLEAR_HEIGHT_U",
+      "name": "FLIGHT_CLEAR_HEIGHT_U",
+      "description": "flight clear height, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "The value of total_rise, as in FLIGHT_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_run",
+          "description": "The value of total_run, as in FLIGHT_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_start",
+          "description": "The value of opening_start, as in FLIGHT_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height",
+          "description": "The value of opening_height, as in FLIGHT_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_rise_sd",
+          "description": "Standard deviation of total_rise, in the unit of total_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_run_sd",
+          "description": "Standard deviation of total_run, in the unit of total_run; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_start_sd",
+          "description": "Standard deviation of opening_start, in the unit of opening_start; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height_sd",
+          "description": "Standard deviation of opening_height, in the unit of opening_height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WINDER_CLEAR_HEIGHT_U",
+      "name": "WINDER_CLEAR_HEIGHT_U",
+      "description": "winder clear height, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "turn",
+          "description": "The value of turn, as in WINDER_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "winder_rise",
+          "description": "The value of winder_rise, as in WINDER_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_angle",
+          "description": "The value of opening_angle, as in WINDER_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height",
+          "description": "The value of opening_height, as in WINDER_CLEAR_HEIGHT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn_sd",
+          "description": "Standard deviation of turn, in the unit of turn; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "winder_rise_sd",
+          "description": "Standard deviation of winder_rise, in the unit of winder_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_angle_sd",
+          "description": "Standard deviation of opening_angle, in the unit of opening_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height_sd",
+          "description": "Standard deviation of opening_height, in the unit of opening_height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEADROOM_OPENING_START_U",
+      "name": "HEADROOM_OPENING_START_U",
+      "description": "headroom opening start, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "The value of total_rise, as in HEADROOM_OPENING_START.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_run",
+          "description": "The value of total_run, as in HEADROOM_OPENING_START.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height",
+          "description": "The value of opening_height, as in HEADROOM_OPENING_START.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_clear",
+          "description": "The value of min_clear, as in HEADROOM_OPENING_START.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_rise_sd",
+          "description": "Standard deviation of total_rise, in the unit of total_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_run_sd",
+          "description": "Standard deviation of total_run, in the unit of total_run; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "opening_height_sd",
+          "description": "Standard deviation of opening_height, in the unit of opening_height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_clear_sd",
+          "description": "Standard deviation of min_clear, in the unit of min_clear; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STAIR_LANDINGS_U",
+      "name": "STAIR_LANDINGS_U",
+      "description": "stair landings, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "The value of total_rise, as in STAIR_LANDINGS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "The value of max_riser, as in STAIR_LANDINGS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_flight_rise",
+          "description": "The value of max_flight_rise, as in STAIR_LANDINGS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread_depth",
+          "description": "The value of tread_depth, as in STAIR_LANDINGS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "landing_depth",
+          "description": "The value of landing_depth, as in STAIR_LANDINGS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_rise_sd",
+          "description": "Standard deviation of total_rise, in the unit of total_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser_sd",
+          "description": "Standard deviation of max_riser, in the unit of max_riser; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_flight_rise_sd",
+          "description": "Standard deviation of max_flight_rise, in the unit of max_flight_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread_depth_sd",
+          "description": "Standard deviation of tread_depth, in the unit of tread_depth; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "landing_depth_sd",
+          "description": "Standard deviation of landing_depth, in the unit of landing_depth; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAFTER_CUTS_U",
+      "name": "RAFTER_CUTS_U",
+      "description": "rafter cuts, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "pitch_a",
+          "description": "The value of pitch_a, as in RAFTER_CUTS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b",
+          "description": "The value of pitch_b, as in RAFTER_CUTS.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a_sd",
+          "description": "Standard deviation of pitch_a, in the unit of pitch_a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b_sd",
+          "description": "Standard deviation of pitch_b, in the unit of pitch_b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERHANG_FINS_SHADE_U",
+      "name": "OVERHANG_FINS_SHADE_U",
+      "description": "overhang fins shade, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "The value of projection, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "The value of gap, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left",
+          "description": "The value of left, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right",
+          "description": "The value of right, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_projection",
+          "description": "The value of fin_projection, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "The value of width, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "The value of vertical_angle, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "The value of horizontal_angle, as in OVERHANG_FINS_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "projection_sd",
+          "description": "Standard deviation of projection, in the unit of projection; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap_sd",
+          "description": "Standard deviation of gap, in the unit of gap; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "left_sd",
+          "description": "Standard deviation of left, in the unit of left; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "right_sd",
+          "description": "Standard deviation of right, in the unit of right; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fin_projection_sd",
+          "description": "Standard deviation of fin_projection, in the unit of fin_projection; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_sd",
+          "description": "Standard deviation of width, in the unit of width; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle_sd",
+          "description": "Standard deviation of vertical_angle, in the unit of vertical_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle_sd",
+          "description": "Standard deviation of horizontal_angle, in the unit of horizontal_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PITCH_ANGLE_U",
+      "name": "PITCH_ANGLE_U",
+      "description": "The angle of a slope from its rise and run, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "The value of rise, as in PITCH_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run",
+          "description": "The value of run, as in PITCH_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise_sd",
+          "description": "Standard deviation of rise, in the unit of rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run_sd",
+          "description": "Standard deviation of run, in the unit of run; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PITCH_FROM_ANGLE_U",
+      "name": "PITCH_FROM_ANGLE_U",
+      "description": "The pitch (rise / run) of a slope at an angle, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "angle",
+          "description": "The value of angle, as in PITCH_FROM_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SLOPE_FACTOR_U",
+      "name": "SLOPE_FACTOR_U",
+      "description": "The slope factor sqrt(1 + pitch^2): the length along the slope per unit of run, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "pitch",
+          "description": "The value of pitch, as in SLOPE_FACTOR.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_sd",
+          "description": "Standard deviation of pitch, in the unit of pitch; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAFTER_LENGTH_U",
+      "name": "RAFTER_LENGTH_U",
+      "description": "The length of a common rafter over a horizontal run, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "run",
+          "description": "The value of run, as in RAFTER_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "The value of pitch, as in RAFTER_LENGTH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "run_sd",
+          "description": "Standard deviation of run, in the unit of run; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_sd",
+          "description": "Standard deviation of pitch, in the unit of pitch; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HIP_VALLEY_U",
+      "name": "HIP_VALLEY_U",
+      "description": "Hip or valley at a right corner, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "The value of rise, as in HIP_VALLEY.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a",
+          "description": "The value of pitch_a, as in HIP_VALLEY.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b",
+          "description": "The value of pitch_b, as in HIP_VALLEY.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise_sd",
+          "description": "Standard deviation of rise, in the unit of rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a_sd",
+          "description": "Standard deviation of pitch_a, in the unit of pitch_a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b_sd",
+          "description": "Standard deviation of pitch_b, in the unit of pitch_b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOF_SURFACE_AREA_U",
+      "name": "ROOF_SURFACE_AREA_U",
+      "description": "Sloped surface area from plan area, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "plan_area",
+          "description": "The value of plan_area, as in ROOF_SURFACE_AREA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "The value of pitch, as in ROOF_SURFACE_AREA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "plan_area_sd",
+          "description": "Standard deviation of plan_area, in the unit of plan_area; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_sd",
+          "description": "Standard deviation of pitch, in the unit of pitch; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GABLE_END_AREA_U",
+      "name": "GABLE_END_AREA_U",
+      "description": "Triangular area of a symmetric gable end, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "The value of span, as in GABLE_END_AREA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "The value of pitch, as in GABLE_END_AREA.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "span_sd",
+          "description": "Standard deviation of span, in the unit of span; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_sd",
+          "description": "Standard deviation of pitch, in the unit of pitch; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PRISMOIDAL_VOLUME_U",
+      "name": "PRISMOIDAL_VOLUME_U",
+      "description": "Volume from end and middle cross sections, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "The value of a1, as in PRISMOIDAL_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "am",
+          "description": "The value of am, as in PRISMOIDAL_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "The value of a2, as in PRISMOIDAL_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The value of length, as in PRISMOIDAL_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1_sd",
+          "description": "Standard deviation of a1, in the unit of a1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "am_sd",
+          "description": "Standard deviation of am, in the unit of am; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2_sd",
+          "description": "Standard deviation of a2, in the unit of a2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_sd",
+          "description": "Standard deviation of length, in the unit of length; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AVERAGE_END_AREA_VOLUME_U",
+      "name": "AVERAGE_END_AREA_VOLUME_U",
+      "description": "Volume from average end area, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "The value of a1, as in AVERAGE_END_AREA_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "The value of a2, as in AVERAGE_END_AREA_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "The value of length, as in AVERAGE_END_AREA_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1_sd",
+          "description": "Standard deviation of a1, in the unit of a1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2_sd",
+          "description": "Standard deviation of a2, in the unit of a2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length_sd",
+          "description": "Standard deviation of length, in the unit of length; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FRUSTUM_VOLUME_U",
+      "name": "FRUSTUM_VOLUME_U",
+      "description": "Volume between similar parallel end sections, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "a1",
+          "description": "The value of a1, as in FRUSTUM_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2",
+          "description": "The value of a2, as in FRUSTUM_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in FRUSTUM_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a1_sd",
+          "description": "Standard deviation of a1, in the unit of a1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a2_sd",
+          "description": "Standard deviation of a2, in the unit of a2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONE_FRUSTUM_VOLUME_U",
+      "name": "CONE_FRUSTUM_VOLUME_U",
+      "description": "Volume between circular end sections, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "r1",
+          "description": "The value of r1, as in CONE_FRUSTUM_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2",
+          "description": "The value of r2, as in CONE_FRUSTUM_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in CONE_FRUSTUM_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r1_sd",
+          "description": "Standard deviation of r1, in the unit of r1; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r2_sd",
+          "description": "Standard deviation of r2, in the unit of r2; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPHERICAL_CAP_VOLUME_U",
+      "name": "SPHERICAL_CAP_VOLUME_U",
+      "description": "Volume of a spherical cap, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "The value of radius, as in SPHERICAL_CAP_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in SPHERICAL_CAP_VOLUME.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_sd",
+          "description": "Standard deviation of radius, in the unit of radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ARC_FROM_CHORD_RISE_U",
+      "name": "ARC_FROM_CHORD_RISE_U",
+      "description": "Circular arc from chord and rise, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "chord",
+          "description": "The value of chord, as in ARC_FROM_CHORD_RISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise",
+          "description": "The value of rise, as in ARC_FROM_CHORD_RISE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "chord_sd",
+          "description": "Standard deviation of chord, in the unit of chord; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise_sd",
+          "description": "Standard deviation of rise, in the unit of rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ARC_FROM_RADIUS_ANGLE_U",
+      "name": "ARC_FROM_RADIUS_ANGLE_U",
+      "description": "Circular arc from radius and angle, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "radius",
+          "description": "The value of radius, as in ARC_FROM_RADIUS_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle",
+          "description": "The value of angle, as in ARC_FROM_RADIUS_ANGLE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "radius_sd",
+          "description": "Standard deviation of radius, in the unit of radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "angle_sd",
+          "description": "Standard deviation of angle, in the unit of angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STAIR_LAYOUT_U",
+      "name": "STAIR_LAYOUT_U",
+      "description": "Straight flight with equal risers, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "The value of total_rise, as in STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "The value of max_riser, as in STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread",
+          "description": "The value of tread, as in STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_rise_sd",
+          "description": "Standard deviation of total_rise, in the unit of total_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser_sd",
+          "description": "Standard deviation of max_riser, in the unit of max_riser; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread_sd",
+          "description": "Standard deviation of tread, in the unit of tread; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RAMP_LAYOUT_U",
+      "name": "RAMP_LAYOUT_U",
+      "description": "Equal ramp runs with landings between them, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "The value of total_rise, as in RAMP_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_slope",
+          "description": "The value of max_slope, as in RAMP_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_run_rise",
+          "description": "The value of max_run_rise, as in RAMP_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "landing",
+          "description": "The value of landing, as in RAMP_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_rise_sd",
+          "description": "Standard deviation of total_rise, in the unit of total_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_slope_sd",
+          "description": "Standard deviation of max_slope, in the unit of max_slope; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_run_rise_sd",
+          "description": "Standard deviation of max_run_rise, in the unit of max_run_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "landing_sd",
+          "description": "Standard deviation of landing, in the unit of landing; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHADOW_ANGLES_U",
+      "name": "SHADOW_ANGLES_U",
+      "description": "Sun angles relative to the wall outward normal, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "altitude",
+          "description": "The value of altitude, as in SHADOW_ANGLES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "azimuth",
+          "description": "The value of azimuth, as in SHADOW_ANGLES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_azimuth",
+          "description": "The value of wall_azimuth, as in SHADOW_ANGLES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "altitude_sd",
+          "description": "Standard deviation of altitude, in the unit of altitude; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "azimuth_sd",
+          "description": "Standard deviation of azimuth, in the unit of azimuth; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wall_azimuth_sd",
+          "description": "Standard deviation of wall_azimuth, in the unit of wall_azimuth; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERHANG_SHADE_U",
+      "name": "OVERHANG_SHADE_U",
+      "description": "Window height fraction shaded by an infinite overhang, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "The value of projection, as in OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "The value of gap, as in OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "The value of vertical_angle, as in OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "projection_sd",
+          "description": "Standard deviation of projection, in the unit of projection; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap_sd",
+          "description": "Standard deviation of gap, in the unit of gap; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle_sd",
+          "description": "Standard deviation of vertical_angle, in the unit of vertical_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OVERHANG_PROJECTION_U",
+      "name": "OVERHANG_PROJECTION_U",
+      "description": "Projection needed for a shaded height fraction, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "gap",
+          "description": "The value of gap, as in OVERHANG_PROJECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in OVERHANG_PROJECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "The value of vertical_angle, as in OVERHANG_PROJECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fraction",
+          "description": "The value of fraction, as in OVERHANG_PROJECTION.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap_sd",
+          "description": "Standard deviation of gap, in the unit of gap; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle_sd",
+          "description": "Standard deviation of vertical_angle, in the unit of vertical_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fraction_sd",
+          "description": "Standard deviation of fraction, in the unit of fraction; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIN_SHADE_U",
+      "name": "FIN_SHADE_U",
+      "description": "Window width fraction shaded by an infinite fin, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "projection",
+          "description": "The value of projection, as in FIN_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap",
+          "description": "The value of gap, as in FIN_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "The value of width, as in FIN_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "The value of horizontal_angle, as in FIN_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "projection_sd",
+          "description": "Standard deviation of projection, in the unit of projection; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gap_sd",
+          "description": "Standard deviation of gap, in the unit of gap; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_sd",
+          "description": "Standard deviation of width, in the unit of width; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle_sd",
+          "description": "Standard deviation of horizontal_angle, in the unit of horizontal_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CURVED_RAMP_SLOPES_U",
+      "name": "CURVED_RAMP_SLOPES_U",
+      "description": "Slopes of a curved ramp and its centreline length, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "The value of rise, as in CURVED_RAMP_SLOPES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn",
+          "description": "The value of turn, as in CURVED_RAMP_SLOPES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "centre_radius",
+          "description": "The value of centre_radius, as in CURVED_RAMP_SLOPES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "The value of width, as in CURVED_RAMP_SLOPES.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise_sd",
+          "description": "Standard deviation of rise, in the unit of rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn_sd",
+          "description": "Standard deviation of turn, in the unit of turn; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "centre_radius_sd",
+          "description": "Standard deviation of centre_radius, in the unit of centre_radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width_sd",
+          "description": "Standard deviation of width, in the unit of width; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RESULTANT_SLOPE_U",
+      "name": "RESULTANT_SLOPE_U",
+      "description": "Resultant of perpendicular running and cross slopes, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "running",
+          "description": "The value of running, as in RESULTANT_SLOPE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cross",
+          "description": "The value of cross, as in RESULTANT_SLOPE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "running_sd",
+          "description": "Standard deviation of running, in the unit of running; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cross_sd",
+          "description": "Standard deviation of cross, in the unit of cross; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HIP_VALLEY_AT_CORNER_U",
+      "name": "HIP_VALLEY_AT_CORNER_U",
+      "description": "Hip or valley at an interior corner, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "rise",
+          "description": "The value of rise, as in HIP_VALLEY_AT_CORNER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a",
+          "description": "The value of pitch_a, as in HIP_VALLEY_AT_CORNER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b",
+          "description": "The value of pitch_b, as in HIP_VALLEY_AT_CORNER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "corner",
+          "description": "The value of corner, as in HIP_VALLEY_AT_CORNER.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rise_sd",
+          "description": "Standard deviation of rise, in the unit of rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_a_sd",
+          "description": "Standard deviation of pitch_a, in the unit of pitch_a; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch_b_sd",
+          "description": "Standard deviation of pitch_b, in the unit of pitch_b; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "corner_sd",
+          "description": "Standard deviation of corner, in the unit of corner; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FINITE_OVERHANG_SHADE_U",
+      "name": "FINITE_OVERHANG_SHADE_U",
+      "description": "Window area fraction shaded by a finite horizontal overhang, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "overhang",
+          "description": "Four finite lengths as in FINITE_OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "width",
+          "description": "The value of width, as in FINITE_OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "The value of height, as in FINITE_OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle",
+          "description": "The value of vertical_angle, as in FINITE_OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle",
+          "description": "The value of horizontal_angle, as in FINITE_OVERHANG_SHADE.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overhang_sd",
+          "description": "Four standard deviations of the overhang values, same order; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "width_sd",
+          "description": "Standard deviation of width, in the unit of width; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in the unit of height; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vertical_angle_sd",
+          "description": "Standard deviation of vertical_angle, in the unit of vertical_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "horizontal_angle_sd",
+          "description": "Standard deviation of horizontal_angle, in the unit of horizontal_angle; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPIRAL_STAIR_LAYOUT_U",
+      "name": "SPIRAL_STAIR_LAYOUT_U",
+      "description": "Spiral flight with equal risers and walkline treads, with uncertainty. Row for each output: value, std_dev, note.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "The value of total_rise, as in SPIRAL_STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "The value of max_riser, as in SPIRAL_STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn",
+          "description": "The value of turn, as in SPIRAL_STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkline_radius",
+          "description": "The value of walkline_radius, as in SPIRAL_STAIR_LAYOUT.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "total_rise_sd",
+          "description": "Standard deviation of total_rise, in the unit of total_rise; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser_sd",
+          "description": "Standard deviation of max_riser, in the unit of max_riser; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "turn_sd",
+          "description": "Standard deviation of turn, in the unit of turn; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "walkline_radius_sd",
+          "description": "Standard deviation of walkline_radius, in the unit of walkline_radius; an empty cell counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
