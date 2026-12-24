@@ -91,6 +91,52 @@ const FIELDS = {
   curved_ramp_slopes: "inner centre outer centre_length",
   spiral_stair_layout: "risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn",
 };
+/** Output names of the uncertainty form of each in-scope call; a single output is a number, not a record. */
+const UNCERTAIN_OUTPUTS = {
+  pitch_angle: "angle",
+  pitch_from_angle: "pitch",
+  slope_factor: "slope_factor",
+  rafter_length: "length",
+  hip_valley: "plan_length length pitch plan_angle dihedral",
+  roof_surface_area: "area",
+  gable_end_area: "area",
+  prismoidal_volume: "volume",
+  average_end_area_volume: "volume",
+  frustum_volume: "volume",
+  cone_frustum_volume: "volume",
+  spherical_cap_volume: "volume",
+  arc_from_chord_rise: "radius angle chord rise arc_length area",
+  arc_from_radius_angle: "radius angle chord rise arc_length area",
+  stair_layout: "risers riser treads total_run angle nosing_line step_sum",
+  ramp_layout: "runs run_rise run_length slope_length total_length angle",
+  shadow_angles: "horizontal vertical facing",
+  overhang_shade: "fraction",
+  overhang_projection: "projection",
+  fin_shade: "fraction",
+  curved_ramp_slopes: "inner centre outer centre_length",
+  resultant_slope: "slope",
+  hip_valley_at_corner: "plan_length length pitch plan_angle dihedral",
+  finite_overhang_shade: "fraction",
+  spiral_stair_layout: "risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn",
+  winder_tread: "narrow_width walkline_width wide_width area",
+  flight_clear_height: "vertical normal",
+  winder_clear_height: "clear_height",
+  headroom_opening_start: "opening_start",
+  stair_landings: "risers flights riser landing_height total_run",
+  rafter_cuts: "backing_a backing_b side_cut_a side_cut_b",
+  overhang_fins_shade: "fraction",
+};
+
+/** Marks a non-number argument that may be a measured record. */
+const NOT_NUMBER = Symbol("not-number");
+/** Kind names that the C status name does not give. */
+const UNCERTAIN_CODES = { 6: "bad_std_dev", 7: "bad_correlation", 8: "unavailable" };
+/** @param {unknown} value @returns {boolean} */
+function isUncertainObject(value) {
+  const object = /** @type {Record<string, unknown>} */ (value);
+  return object.constructor?.name === "Uncertain" || "correlation" in object || "correlations" in object
+    || "covariance" in object || "variance" in object;
+}
 /** @param {string} reason @returns {never} */
 function badCall(reason) { throw new ArchGeomError(STATUS.BAD_CALL, "bad_call", "", reason); }
 
