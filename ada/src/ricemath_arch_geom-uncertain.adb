@@ -12,6 +12,8 @@ is
       return M;
    end Identity;
 
+   function Make_Note (Kind : Note_Kind; Text : String) return Note;
+
    function Make_Note (Kind : Note_Kind; Text : String) return Note is
       N : Note;
    begin
@@ -90,6 +92,7 @@ is
       N        : constant Natural := Inputs'Length;
       Variance : Real := 0.0;
       Result   : Output (True);
+      Finite   : Boolean;
       First_I  : constant Integer := Inputs'First;
       First_G  : constant Integer := Gradient'First;
    begin
@@ -125,7 +128,7 @@ is
                               Correlation'First (2) + I - 1);
             begin
                if F.Is_Nan (R)
-                 or else Absolute (R) > 1.0
+                 or else F.Absolute (R) > 1.0
                  or else R /= RT
                  or else (I = J and then R /= 1.0)
                then
@@ -159,9 +162,11 @@ is
          Result.Grad (I) := Gradient (First_G + I - 1);
       end loop;
 
-      if not F.Is_Finite (Variance) or else not F.Is_Finite (Result.Grad (1))
-        and then N > 0
-      then
+      Finite := F.Is_Finite (Variance);
+      for I in 1 .. N loop
+         Finite := Finite and then F.Is_Finite (Result.Grad (I));
+      end loop;
+      if not Finite then
          Result.Available := False;
          Result.Flag :=
            Make_Note (Unavailable, "gradient or std_dev not representable");
@@ -179,14 +184,13 @@ is
                         or else V + 2.0 * S >= Inputs (K).Upper)
             then
                Result.Flag :=
-                 Make_Note (Near_Limit, Inputs (K).Name (1 .. Inputs (K).Last));
+                 Make_Note
+                   (Near_Limit, Inputs (K).Name (1 .. Inputs (K).Last));
                exit;
             end if;
          end;
       end loop;
       return Result;
    end Propagate;
-
-   function Absolute (X : Real) return Real is (F.Absolute (X));
 
 end Ricemath_Arch_Geom.Uncertain;

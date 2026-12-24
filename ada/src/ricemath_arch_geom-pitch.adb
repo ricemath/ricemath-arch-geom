@@ -93,4 +93,79 @@ is
       return Finite (Run * F.Hypot (F.One, Pitch));
    end Rafter_Length;
 
+   function Lift (X : T.Result) return U.Output is
+     (if X.Ok then (Ok => True, others => <>)
+      else (Ok => False, Failure => X.Failure));
+
+   function Pitch_Angle (Rise, Run : U.Measured) return U.Output is
+     (Pitch_Angle (Rise, Run, U.Identity (2)));
+
+   function Pitch_Angle
+     (Rise, Run : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result := Pitch_Angle (Rise.Value, Run.Value);
+      D : constant Real :=
+        Rise.Value * Rise.Value + Run.Value * Run.Value;
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      return
+        U.Propagate
+          (X.Value,
+           [U.Make_Input ("rise", Rise, 0.0, F.Infinity),
+            U.Make_Input ("run", Run, 0.0, F.Infinity)],
+           [Run.Value / D, -Rise.Value / D],
+           Correlation);
+   end Pitch_Angle;
+
+   function Pitch_From_Angle (Angle : U.Measured) return U.Output is
+      X : constant T.Result := Pitch_From_Angle (Angle.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      return
+        U.Propagate
+          (X.Value,
+           [U.Make_Input ("angle", Angle, 0.0, F.Half_Pi)],
+           [1.0 / (F.Cos (Angle.Value) * F.Cos (Angle.Value))],
+           U.Identity (1));
+   end Pitch_From_Angle;
+
+   function Slope_Factor (Pitch : U.Measured) return U.Output is
+      X : constant T.Result := Slope_Factor (Pitch.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      return
+        U.Propagate
+          (X.Value,
+           [U.Make_Input ("pitch", Pitch, 0.0, F.Infinity)],
+           [Pitch.Value / F.Hypot (F.One, Pitch.Value)],
+           U.Identity (1));
+   end Slope_Factor;
+
+   function Rafter_Length (Run, Pitch : U.Measured) return U.Output is
+     (Rafter_Length (Run, Pitch, U.Identity (2)));
+
+   function Rafter_Length
+     (Run, Pitch : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result := Rafter_Length (Run.Value, Pitch.Value);
+      H : constant Real := F.Hypot (F.One, Pitch.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      return
+        U.Propagate
+          (X.Value,
+           [U.Make_Input ("run", Run, 0.0, F.Infinity),
+            U.Make_Input ("pitch", Pitch, 0.0, F.Infinity)],
+           [H, Run.Value * (Pitch.Value / H)],
+           Correlation);
+   end Rafter_Length;
+
 end Ricemath_Arch_Geom.Pitch;
