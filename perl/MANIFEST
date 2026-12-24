@@ -5,6 +5,7 @@ MANIFEST
 lib/Math/RiceMath/ArchGeom.pm
 t/00-dist.t
 lib/Math/RiceMath/ArchGeom/FFI.pm
+lib/Math/RiceMath/ArchGeom/Uncertain.pm
 lib/Math/RiceMath/ArchGeom/Error.pm
 t/02-part2.t
 t/03-part3.t
@@ -19,3 +20,4 @@ LICENSE
 README.md
 t/22-pod.t
 t/30-polygon-tools.t
+t/40-uncertain.t

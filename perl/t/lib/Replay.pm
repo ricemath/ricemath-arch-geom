@@ -15,13 +15,15 @@ my @names = qw(pitch_angle pitch_from_angle slope_factor rafter_length hip_valle
     resultant_slope hip_valley_at_corner finite_overhang_shade spiral_stair_layout
     grid_volume truncated_prism_volume winder_tread flight_clear_height winder_clear_height
     headroom_opening_start stair_landings rafter_cuts hip_roof_framing overhang_fins_shade window_grid_shade);
-my %functions = map {
-    $_ => {
-        f64      => Math::RiceMath::ArchGeom->can($_),
-        f32      => Math::RiceMath::ArchGeom->can( $_ . '_f32' ),
-        integers => $_ eq 'grid_volume' ? [0] : []
-    }
-} @names;
+my %functions;
+
+for my $name (@names) {
+    $functions{$name} = {
+        f64      => Math::RiceMath::ArchGeom->can($name),
+        f32      => Math::RiceMath::ArchGeom->can( $name . '_f32' ),
+        integers => $name eq 'grid_volume' ? [0] : []
+    };
+}
 my %fields = (
     winder_tread        => [qw(narrow_width walkline_width wide_width area)],
     flight_clear_height => [qw(vertical normal)],
