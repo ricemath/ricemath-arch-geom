@@ -118,15 +118,14 @@ def _flatten(params: tuple[str, ...], bound: dict[str, Any]) -> list[tuple[str, 
         value = bound[name]
         if _is_record(value):
             flat += [
-                (f"{name}.{f.name}", getattr(value, f.name))
-                for f in dataclasses.fields(value)
+                (f"{name}.{f.name}", getattr(value, f.name)) for f in dataclasses.fields(value)
             ]
         else:
             flat.append((name, value))
     return flat
 
 
-def _read(name: str, value: Any) -> tuple[float, float, bool]:
+def _read(name: str, value: object) -> tuple[float, float, bool]:
     """Return (nominal, std_dev, measured) of one argument; the checks of a plain float apply."""
     if not is_measured(value):
         return float(value), 0.0, False
@@ -138,9 +137,7 @@ def _read(name: str, value: Any) -> tuple[float, float, bool]:
     return nominal, std_dev, True
 
 
-def _correlation(
-    values: list[Any], sds: list[float], measured: list[bool]
-) -> list[float] | None:
+def _correlation(values: list[Any], sds: list[float], measured: list[bool]) -> list[float] | None:
     count = len(values)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
     used = False
@@ -152,22 +149,11 @@ def _correlation(
                 rho = 1.0
             else:
                 covariance = getattr(values[i], "covariance", None)
-                rho = (
-                    float(covariance(values[j])) / (sds[i] * sds[j])
-                    if covariance
-                    else 0.0
-                )
+                rho = float(covariance(values[j])) / (sds[i] * sds[j]) if covariance else 0.0
             if rho != 0.0:
                 matrix[i][j] = matrix[j][i] = rho
                 used = True
     return [x for row in matrix for x in row] if used else None
-
-
-def _result_class(name: str) -> type | None:
-    from . import _functions
-
-    kind = _functions._PROTOTYPES[name][1]
-    return _functions._RESULTS.get(kind)  # type: ignore[no-any-return]
 
 
 def _note_text(note: int) -> str:
@@ -185,18 +171,14 @@ def _warn_notes(names: list[str], notes: list[int]) -> None:
         seen.add(note)
         position = note // _BYTE - 1
         if 0 <= position < len(names):
-            text = (
-                f"input {names[position]} is within two standard deviations of a limit"
-            )
+            text = f"input {names[position]} is within two standard deviations of a limit"
         else:
             text = "an input is within two standard deviations of a formula seam"
         warnings.warn(text, NearLimitWarning, stacklevel=4)
 
 
-def _structs(scalar: Any) -> tuple[Any, Any]:
-    measured = type(
-        "Measured", (ctypes.Structure,), {"_fields_": [("v", scalar), ("s", scalar)]}
-    )
+def _structs(scalar: type) -> tuple[Any, Any]:
+    measured = type("Measured", (ctypes.Structure,), {"_fields_": [("v", scalar), ("s", scalar)]})
     out = type(
         "MeasuredOut",
         (ctypes.Structure,),
@@ -215,9 +197,7 @@ def _call_c(
     scalar = ctypes.c_float if single else ctypes.c_double
     measured_type, out_type = _structs(scalar)
     count, n_out = len(reads), len(_OUTPUTS[name])
-    function = getattr(
-        _native.LIB, f"rm_arch_geom_{name}_propagate" + ("_f32" if single else "")
-    )
+    function = getattr(_native.LIB, f"rm_arch_geom_{name}_propagate" + ("_f32" if single else ""))
     function.restype = ctypes.c_int32
     function.argtypes = [
         ctypes.c_void_p,
@@ -226,9 +206,7 @@ def _call_c(
         ctypes.c_void_p,
         ctypes.POINTER(_native.Detail),
     ]
-    inputs = (measured_type * count)(
-        *[measured_type(nominal, sd) for nominal, sd, _ in reads]
-    )
+    inputs = (measured_type * count)(*[measured_type(nominal, sd) for nominal, sd, _ in reads])
     matrix = None if corr is None else (scalar * len(corr))(*corr)
     outs = (out_type * n_out)()
     gradient = (scalar * (n_out * count))()
@@ -249,9 +227,10 @@ def _propagate(
     plain: Callable[..., Any],
     *,
     single: bool,
-    args: tuple[Any, ...],
-    kwargs: dict[str, Any],
-) -> Any:
+    cls: type | None,
+    call: tuple[tuple[Any, ...], dict[str, Any]],
+) -> object:
+    args, kwargs = call
     signature = inspect.signature(plain)
     bound = signature.bind(*args, **kwargs).arguments
     flat = _flatten(tuple(signature.parameters), bound)
@@ -266,7 +245,7 @@ def _propagate(
     notes = [o.note for o in outs]
     _warn_notes(names, notes)
     available = [n % _BYTE != _NOTE_UNAVAILABLE for n in notes]
-    if not available[0] and len(fields) == 1 or not any(available):
+    if (not available[0] and len(fields) == 1) or not any(available):
         detail = _native.Detail(
             field=fields[0].encode(),
             reason=_note_text(notes[0]).encode()[:_REASON_LIMIT],
@@ -289,11 +268,8 @@ def _propagate(
                 if measured[i]
             ]
             result[field] = (
-                outs[k].v + functools.reduce(lambda a, b: a + b, terms)
-                if terms
-                else outs[k].v
+                outs[k].v + functools.reduce(lambda a, b: a + b, terms) if terms else outs[k].v
             )
-    cls = _result_class(name)
     if cls is None:
         return result[fields[0]]
     built = cls(**result)
@@ -301,20 +277,21 @@ def _propagate(
     return built
 
 
-def wrap(name: str, plain: Callable[..., Any], *, single: bool) -> Callable[..., Any]:
+def wrap(
+    name: str, plain: Callable[..., Any], *, single: bool, cls: type | None
+) -> Callable[..., object]:
     """Return `plain` with the uncertain path added after a failed plain number check."""
 
     @functools.wraps(plain)
-    def call(*args: object, **kwargs: object) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         try:
             return plain(*args, **kwargs)
         except TypeError:
             if not any(
-                is_measured(a)
-                or (_is_record(a) and any(is_measured(f) for f in _fields(a)))
+                is_measured(a) or (_is_record(a) and any(is_measured(f) for f in _fields(a)))
                 for a in (*args, *kwargs.values())
             ):
                 raise
-        return _propagate(name, plain, single=single, args=args, kwargs=kwargs)
+        return _propagate(name, plain, single=single, cls=cls, call=(args, kwargs))
 
     return call

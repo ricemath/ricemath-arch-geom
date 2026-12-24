@@ -316,3 +316,8 @@ for _name, _params, _doc in (*TABLE, *PART2, *PART3):
 def pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
     """Return both native precision wrappers from the existing function factory."""
     return FUNCTIONS[name], FUNCTIONS[name + "_f32"]
+
+
+def result_class(name: str) -> type | None:
+    """Return the result class of the function `name`, or None for a scalar."""
+    return _RESULTS.get(_PROTOTYPES[name][1])

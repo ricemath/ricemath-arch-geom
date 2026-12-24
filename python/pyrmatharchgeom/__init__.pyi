@@ -317,7 +317,6 @@ def gable_end_area_f32(span: _M, pitch: _M) -> Measured: ...
 
 _F: TypeAlias = float  # Both native precisions return Python floats.
 
-
 class Measured(Protocol):
     nominal: float
     std_dev: float
@@ -325,6 +324,7 @@ class Measured(Protocol):
 _M: TypeAlias = float | Measured
 
 class NearLimitWarning(UserWarning): ...
+
 _Points: TypeAlias = Sequence[Sequence[_F]]
 _Heights: TypeAlias = Sequence[_F]
 
@@ -620,7 +620,9 @@ def flight_clear_height_f32(
 @overload
 def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
 @overload
-def winder_clear_height(turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M) -> Measured: ...
+def winder_clear_height(
+    turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M
+) -> Measured: ...
 @overload
 def winder_clear_height_f32(
     turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F
