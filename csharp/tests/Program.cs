@@ -36,6 +36,7 @@ internal static class Program
         string root = args.Length > 0 ? args[0] : Directory.GetCurrentDirectory();
         CoverageTest.Run(root);
         ReplayTest.Run(root);
+        UncertainTest.Run(root);
         ErrorTest.Run();
         PolygonToolsTest.Run();
         ThreadTest.Run();
