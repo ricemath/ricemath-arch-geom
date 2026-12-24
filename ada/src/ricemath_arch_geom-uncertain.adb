@@ -1,0 +1,192 @@
+package body Ricemath_Arch_Geom.Uncertain
+  with SPARK_Mode => Off
+is
+   --  SPARK_Mode is Off: float arithmetic and math functions.
+
+   function Identity (N : Positive) return Matrix is
+      M : Matrix (1 .. N, 1 .. N) := [others => [others => 0.0]];
+   begin
+      for I in 1 .. N loop
+         M (I, I) := 1.0;
+      end loop;
+      return M;
+   end Identity;
+
+   function Make_Note (Kind : Note_Kind; Text : String) return Note is
+      N : Note;
+   begin
+      N.Kind := Kind;
+      N.Last := Natural'Min (Text'Length, Max_Text);
+      N.Text (1 .. N.Last) := Text (Text'First .. Text'First + N.Last - 1);
+      return N;
+   end Make_Note;
+
+   function Image (N : Note) return String is
+   begin
+      case N.Kind is
+         when No_Note =>
+            return "none";
+
+         when Near_Limit =>
+            return "near_limit: " & N.Text (1 .. N.Last);
+
+         when Unavailable =>
+            return "unavailable: " & N.Text (1 .. N.Last);
+      end case;
+   end Image;
+
+   function Make_Input
+     (Name : String; Datum : Measured; Lower, Upper : Real) return Input
+   is
+      I : Input;
+   begin
+      I.Last := Name'Length;
+      I.Name (1 .. I.Last) := Name;
+      I.Datum := Datum;
+      I.Lower := Lower;
+      I.Upper := Upper;
+      return I;
+   end Make_Input;
+
+   function Value (O : Output) return Real is
+   begin
+      if not O.Available then
+         raise Unavailable_Error with Image (O.Flag);
+      end if;
+      return O.Nominal;
+   end Value;
+
+   function Std_Dev (O : Output) return Real is
+   begin
+      if not O.Available then
+         raise Unavailable_Error with Image (O.Flag);
+      end if;
+      return O.Deviation;
+   end Std_Dev;
+
+   function Gradient (O : Output) return Real_Array is
+   begin
+      if not O.Available then
+         raise Unavailable_Error with Image (O.Flag);
+      end if;
+      return O.Grad (1 .. O.Count);
+   end Gradient;
+
+   function Is_Available (O : Output) return Boolean is (O.Available);
+
+   function Note_Of (O : Output) return Note is (O.Flag);
+
+   function Bad_Std_Dev (Name : String) return Error is
+     (Invalid
+        ("std_dev",
+         "of input " & Name & " is negative, infinite or NaN"));
+
+   function Propagate
+     (Nominal     : Real;
+      Inputs      : Input_Array;
+      Gradient    : Real_Array;
+      Correlation : Matrix) return Output
+   is
+      N        : constant Natural := Inputs'Length;
+      Variance : Real := 0.0;
+      Result   : Output (True);
+      First_I  : constant Integer := Inputs'First;
+      First_G  : constant Integer := Gradient'First;
+   begin
+      for K in Inputs'Range loop
+         declare
+            S : constant Real := Inputs (K).Datum.Std_Dev;
+         begin
+            if F.Is_Nan (S) or else not F.Is_Finite (S) or else S < 0.0 then
+               return
+                 (Ok      => False,
+                  Failure =>
+                    Bad_Std_Dev (Inputs (K).Name (1 .. Inputs (K).Last)));
+            end if;
+         end;
+      end loop;
+
+      if N > 0
+        and then (Correlation'Length (1) /= N
+                  or else Correlation'Length (2) /= N)
+      then
+         return
+           (Ok => False,
+            Failure => Invalid ("correlation", "must be square"));
+      end if;
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            declare
+               R  : constant Real :=
+                 Correlation (Correlation'First (1) + I - 1,
+                              Correlation'First (2) + J - 1);
+               RT : constant Real :=
+                 Correlation (Correlation'First (1) + J - 1,
+                              Correlation'First (2) + I - 1);
+            begin
+               if F.Is_Nan (R)
+                 or else Absolute (R) > 1.0
+                 or else R /= RT
+                 or else (I = J and then R /= 1.0)
+               then
+                  return
+                    (Ok => False,
+                     Failure =>
+                       Invalid
+                         ("correlation",
+                          "must be symmetric, unit diagonal, within [-1, 1]"));
+               end if;
+            end;
+         end loop;
+      end loop;
+
+      for I in 1 .. N loop
+         for J in 1 .. N loop
+            Variance :=
+              Variance
+              + Gradient (First_G + I - 1)
+                * Inputs (First_I + I - 1).Datum.Std_Dev
+                * Correlation (Correlation'First (1) + I - 1,
+                               Correlation'First (2) + J - 1)
+                * Gradient (First_G + J - 1)
+                * Inputs (First_I + J - 1).Datum.Std_Dev;
+         end loop;
+      end loop;
+
+      Result.Count := N;
+      Result.Nominal := Nominal;
+      for I in 1 .. N loop
+         Result.Grad (I) := Gradient (First_G + I - 1);
+      end loop;
+
+      if not F.Is_Finite (Variance) or else not F.Is_Finite (Result.Grad (1))
+        and then N > 0
+      then
+         Result.Available := False;
+         Result.Flag :=
+           Make_Note (Unavailable, "gradient or std_dev not representable");
+         return Result;
+      end if;
+      Result.Deviation := F.Sqrt (F.Maximum (Variance, 0.0));
+
+      for K in Inputs'Range loop
+         declare
+            S : constant Real := Inputs (K).Datum.Std_Dev;
+            V : constant Real := Inputs (K).Datum.Value;
+         begin
+            if S > 0.0
+              and then (V - 2.0 * S <= Inputs (K).Lower
+                        or else V + 2.0 * S >= Inputs (K).Upper)
+            then
+               Result.Flag :=
+                 Make_Note (Near_Limit, Inputs (K).Name (1 .. Inputs (K).Last));
+               exit;
+            end if;
+         end;
+      end loop;
+      return Result;
+   end Propagate;
+
+   function Absolute (X : Real) return Real is (F.Absolute (X));
+
+end Ricemath_Arch_Geom.Uncertain;
