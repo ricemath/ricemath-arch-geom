@@ -35,7 +35,7 @@ class Var:
         self.nominal, self.std_dev = nominal, std_dev
         self.deriv = deriv if deriv is not None else {id(self): (self, 1.0)}
 
-    def _combine(self, other: object, sign: float) -> Var:
+    def _combine(self, other: Var | float, sign: float) -> Var:
         n = self.nominal + sign * (other.nominal if isinstance(other, Var) else other)
         deriv = dict(self.deriv)
         if isinstance(other, Var):
@@ -43,15 +43,15 @@ class Var:
                 deriv[key] = (base, deriv.get(key, (base, 0.0))[1] + sign * g)
         return Var(n, 0.0, deriv)
 
-    def __sub__(self, other: object) -> Var:
+    def __sub__(self, other: Var | float) -> Var:
         """Subtract with the derivatives."""
         return self._combine(other, -1.0)
 
-    def __add__(self, other: object) -> Var:
+    def __add__(self, other: Var | float) -> Var:
         """Add with the derivatives."""
         return self._combine(other, 1.0)
 
-    def __radd__(self, other: object) -> Var:
+    def __radd__(self, other: Var | float) -> Var:
         """Add from the right."""
         return self._combine(other, 1.0)
 
@@ -136,7 +136,8 @@ def test_Python_preserves_correlations() -> None:
     difference = ag.slope_factor(x) - ag.slope_factor(x)
     assert difference.sigma() == pytest.approx(0.0, abs=1e-15)
     a, b = Var(3.0, 0.1), Var(4.0, 0.1)
-    a.links, b.links = {id(b): 0.01}, {id(a): 0.01}
+    setattr(a, "links", {id(b): 0.01})  # noqa: B010
+    setattr(b, "links", {id(a): 0.01})  # noqa: B010
     correlated = ag.rafter_length(a, b)
     independent = ag.rafter_length(Var(3.0, 0.1), Var(4.0, 0.1))
     assert correlated.sigma() != pytest.approx(independent.sigma(), rel=1e-6)

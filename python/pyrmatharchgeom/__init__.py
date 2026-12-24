@@ -170,7 +170,6 @@ for _name in sorted(IN_SCOPE):
     globals()[_name + "_f32"] = wrap(_name, globals()[_name + "_f32"], single=True)
 
 __all__ = [
-    "NearLimitWarning",
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",
@@ -180,6 +179,7 @@ __all__ = [
     "InvalidInputError",
     "LandingLayout",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NotFiniteError",
     "NullPointerError",
     "PanicError",

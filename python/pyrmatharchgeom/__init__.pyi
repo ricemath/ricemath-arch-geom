@@ -5,13 +5,13 @@ from types import ModuleType
 from typing import Any, ClassVar, Protocol, TypeAlias, overload
 
 __all__ = [
-    "NearLimitWarning",
     "ArcSegment",
     "ArchGeomError",
     "CurvedRampSlopes",
     "HipValley",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NotFiniteError",
     "NullPointerError",
     "PanicError",

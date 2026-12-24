@@ -193,7 +193,7 @@ def _warn_notes(names: list[str], notes: list[int]) -> None:
         warnings.warn(text, NearLimitWarning, stacklevel=4)
 
 
-def _structs(scalar: type) -> tuple[type, type]:
+def _structs(scalar: Any) -> tuple[Any, Any]:
     measured = type(
         "Measured", (ctypes.Structure,), {"_fields_": [("v", scalar), ("s", scalar)]}
     )
@@ -267,9 +267,10 @@ def _propagate(
     _warn_notes(names, notes)
     available = [n % _BYTE != _NOTE_UNAVAILABLE for n in notes]
     if not available[0] and len(fields) == 1 or not any(available):
-        detail = _native.Detail()
-        detail.field = fields[0].encode()
-        detail.reason = _note_text(notes[0]).encode()[:_REASON_LIMIT]
+        detail = _native.Detail(
+            field=fields[0].encode(),
+            reason=_note_text(notes[0]).encode()[:_REASON_LIMIT],
+        )
         check(_UNAVAILABLE_STATUS, detail)
     result: dict[str, Any] = {}
     unavailable: dict[str, str] = {}
