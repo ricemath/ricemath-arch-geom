@@ -18,7 +18,6 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[Ada]({BASE}docs/ada.md)",
     f"[Kotlin (under construction)]({BASE}docs/pages/under-construction.md#kotlin)",
     f"[Fortran]({BASE}fortran/README.md)",
-    f"[COBOL]({BASE}cobol/README.md)",
     f"[MATLAB and Octave]({BASE}docs/matlab.md)",
     f"[C# and .NET]({BASE}csharp/README.md)",
     f"[Excel]({BASE}docs/excel.md)",
