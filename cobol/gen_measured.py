@@ -29,7 +29,7 @@ def functions() -> list:
     """Give (name, input names, output names) of each double _propagate export."""
     text = UNCERTAIN.read_text(encoding="utf-8")
     pattern = r"^/\* .*inputs: ([\w, ]+); outputs: ([\w, ]+) \*/\nint32_t rm_arch_geom_(\w+)_propagate\("
-    return [(n, i.split(", "), o.split(", ")) for i, o, n in re.findall(pattern, text, re.M)]
+    return [(n, i.split(", "), o.split(", ")) for i, o, n in re.findall(pattern, text, re.MULTILINE)]
 
 
 def data_copybook(funcs: list) -> str:
