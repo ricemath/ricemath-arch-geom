@@ -20,3 +20,4 @@ LICENSE
 README.md
 t/22-pod.t
 t/30-polygon-tools.t
+t/40-uncertain.t
