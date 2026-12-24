@@ -17,7 +17,9 @@ USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
 def pom_problems(text: str, cargo_version: str) -> list[str]:
     """Return the problems of the pom text: not well formed, a Central field missing, a wrong version."""
     try:
-        root = ET.fromstring(text)
+        parser = ET.XMLParser()
+        parser.feed(text)
+        root = parser.close()
     except ET.ParseError as error:
         return [f"pom.xml is not well formed: {error}"]
     found: list[str] = []
