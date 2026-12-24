@@ -25,6 +25,7 @@ internal static class UncertainTest
         Warnings();
         Errors();
         Coverage(root);
+        PageExamples(root);
     }
 
     // Given plain calls with double and float arguments, when they compile and run, then no
@@ -155,6 +156,25 @@ internal static class UncertainTest
                 && m.GetParameters().All(p => p.ParameterType == typeof(Measured)));
             bool propagate = methods.Any(m => m.Name == Pascal(name) + "Propagate");
             Check.That(overload && propagate, "uncertain forms of " + name);
+        }
+    }
+
+    // Given csharp/README.md, when the examples of its uncertainty section run, then the output is equal to the page.
+    private static void PageExamples(string root)
+    {
+        string page = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+        double plain = ArchGeom.RafterLength(12.0, 0.5);
+        PropagationResult rafter = ArchGeom.RafterLength(new Measured(12.0, 0.1), new Measured(0.5, 0.01));
+        PropagationResult warned = ArchGeom.RafterLength(new Measured(0.1, 0.06), Measured.Exact(0.5));
+        string[] lines =
+        {
+            string.Create(CultureInfo.InvariantCulture, $"rafter length: {plain:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"rafter length: {rafter.Value:F4} +/- {rafter.StdDev:F4}"),
+            warned.ToString(),
+        };
+        foreach (string line in lines)
+        {
+            Check.That(page.Contains("\n" + line + "\n", StringComparison.Ordinal), "the page shows: " + line);
         }
     }
 }

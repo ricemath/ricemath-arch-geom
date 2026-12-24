@@ -613,6 +613,73 @@ The C header has two functions that have no method: `rm_archgeom_error_kind` and
 inside `ArchGeomException`, because a status code never goes back to you as a number. Use `Kind` and
 `Message` instead.
 
+## Uncertainty
+
+Plain calls do not change: same signatures, same results bit for bit, no new argument and no new package.
+This section is only for a call with a measured number, a value and its standard deviation (std_dev).
+
+### Plain and uncertain calls side by side
+
+To go from the plain call to the uncertain call, give one `Measured(value, stdDev)` for each input, in the
+order of the plain call. `Measured.Exact(x)` is an input with std_dev 0. The method has the same name.
+
+Plain call:
+
+```csharp
+double plain = ArchGeom.RafterLength(12.0, 0.5);
+Console.WriteLine($"rafter length: {plain:F4}");
+```
+
+Uncertain call:
+
+```csharp
+PropagationResult rafter = ArchGeom.RafterLength(new Measured(12.0, 0.1), new Measured(0.5, 0.01));
+Console.WriteLine($"rafter length: {rafter.Value:F4} +/- {rafter.StdDev:F4}");
+```
+
+The first call prints this:
+
+```text
+rafter length: 13.4164
+```
+
+The second call prints this:
+
+```text
+rafter length: 13.4164 +/- 0.1240
+```
+
+`Value` has the same bits as the plain result. A function with more than one output gives them in
+`Outputs` and by name, for example `result["angle"]`. `Gradient` holds the partial derivatives, outputs by
+inputs, and `Partial("length", "run")` reads one. A std_dev that is negative, infinite or NaN throws an
+`ArchGeomException` of kind `BadStdDev` that names `std_dev`.
+
+For inputs that share an error, call the method with the ending `Propagate`. It takes a
+`ReadOnlySpan<Measured>` and a row-major correlation matrix (`ReadOnlySpan<double>`; none means independent
+inputs). A bad matrix has the kind `BadCorrelation`.
+
+### A warning
+
+If an input plus or minus 2 std_dev leaves its range, you get the full result and a warning that names the
+input. It is not a failure. `Warnings` holds the texts and `ToString()` shows them:
+
+```csharp
+PropagationResult near = ArchGeom.RafterLength(new Measured(0.1, 0.06), Measured.Exact(0.5));
+Console.WriteLine(near);
+```
+
+```text
+length = 0.1118033988749895 +/- 0.0670820393249937 [WARNING input run: near_limit: an input range limit or a seam is within two standard deviations (output length)]
+```
+
+An output that is unavailable (a jump across a place where the formula changes) has `IsAvailable` false;
+to read its `Value` or `StdDev` throws an `ArchGeomException` of kind `Unavailable` with the reason. A call
+with no usable output also throws that kind. A nominal value outside the range is an error, as in the plain call.
+
+Every function marked as in scope in `docs/uncertainty-scope.md` has these forms, except
+`truncated_prism_volume`: the C library has no `_propagate` export for it yet. The overloads take
+`double` values; the `float` calls are plain calls only.
+
 ## Number types
 
 The `double` form uses 64-bit numbers and the `float` form uses 32-bit numbers.
