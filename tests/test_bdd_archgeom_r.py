@@ -39,7 +39,9 @@ for (i in seq_len(nrow(res))) cat(res$test[i], res$failed[i] + res$error[i], "\\
 @pytest.fixture(scope="module")
 def outcomes() -> dict[str, int]:
     """Install the package offline, run the R test file once and map test name to failures."""
-    if shutil.which("Rscript") is None or not any(LIB.glob("libricemath_arch_geom_capi.*")):
+    if shutil.which("Rscript") is None or not any(
+        LIB.glob("libricemath_arch_geom_capi.*")
+    ):
         pytest.skip("R or the built C library is not available")
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp) / "r"
