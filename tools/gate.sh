@@ -689,7 +689,7 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/archgeom/*.java \
   java/src/test/java/com/ricemath/archgeom/*.java
 step "Java: header coverage, fixture replay, errors and four threads"
-for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest PropagateTest; do
+for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest PropagateTest PlainCompatTest; do
   java --enable-native-access=ALL-UNNAMED \
     -Dricemath.arch-geom.lib="$PWD/target/release/libricemath_arch_geom_capi.so" \
     -cp target/java/classes "com.ricemath.archgeom.$test"
@@ -703,7 +703,7 @@ cp target/release/libricemath_arch_geom_capi.so "target/java/jar/native/$java_pl
 jar --create --file target/java/ricemath-arch-geom.jar -C target/java/classes . -C target/java/jar native
 javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-arch-geom.jar -d target/java/jar-tests \
   java/src/test/java/com/ricemath/archgeom/*.java
-for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest PropagateTest; do
+for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest PropagateTest PlainCompatTest; do
   env -u RICEMATH_ARCH_GEOM_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
     -cp "target/java/ricemath-arch-geom.jar:target/java/jar-tests" "com.ricemath.archgeom.$test"
 done
