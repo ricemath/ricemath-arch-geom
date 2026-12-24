@@ -502,3 +502,33 @@ check_version self-test: differences rejected, equal versions accepted
 crates.io package: 126 files, archive 265158 bytes
 
 == fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public item is in a spec, each spec names a module (standard-library check)
+check_specs: 23 specs (23 implemented), 70 items, all consistent
+
+== public functions have Usage, Examples, See also and Result Errors sections
+check_fn_docs: public function sections ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok (6 planted faults found)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/examples/example.c.
+1452 warnings generated.
+[2/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/examples/example_measured.c.
+5362 warnings generated.
+[3/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/examples/stair_framing.c.
+6814 warnings generated.
+[4/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/tests/smoke.c.
+10935 warnings generated.
+[5/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/tests/uncertain.c.
+15319 warnings generated.
+[6/6] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/capi/tests/uncertain_measured.c.
