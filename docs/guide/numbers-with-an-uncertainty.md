@@ -56,6 +56,14 @@ rafter length: 13.4164 +/- 0.1240
 A std_dev that is negative, infinite or NaN gives an error that names std_dev. In JavaScript, Perl
 and MATLAB the inputs count as independent.
 
+In C#, give `new Measured(value, stdDev)` for each input to the method of the same name. It returns a
+`PropagationResult` with `Value`, `StdDev`, `Gradient` and `Warnings`. `Measured.Exact(x)` is an exact
+input. The method with the ending `Propagate` takes spans and a correlation matrix.
+
+```csharp
+var rafter = ArchGeom.RafterLength(new Measured(12.0, 0.1), new Measured(0.5, 0.01));
+```
+
 ## Warnings
 
 A warning `near_limit` means that the nominal value plus or minus 2 std_dev leaves the range of

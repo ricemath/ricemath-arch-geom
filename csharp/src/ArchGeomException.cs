@@ -20,6 +20,15 @@ public enum ErrorKind
 
     /// <summary>The library reported an error of an unknown kind.</summary>
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN.</summary>
+    BadStdDev = 6,
+
+    /// <summary>The correlation matrix is not symmetric, has no unit diagonal, or is not positive semidefinite.</summary>
+    BadCorrelation = 7,
+
+    /// <summary>An output is unavailable (a jump across a seam), or no output has a usable uncertainty.</summary>
+    Unavailable = 8,
 }
 
 /// <summary>The one exception of the library. It carries the fields of the C error detail.</summary>
@@ -83,7 +92,7 @@ public sealed class ArchGeomException : Exception
         }
 
         int rawKind = code & 0xFF;
-        ErrorKind kind = rawKind is >= 1 and <= 5 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
+        ErrorKind kind = rawKind is >= 1 and <= 8 ? (ErrorKind)rawKind : ErrorKind.UnknownError;
         int place = code >> 8;
         uint set = detail.Set;
         throw new ArchGeomException(
