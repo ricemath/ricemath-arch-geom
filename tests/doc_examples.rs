@@ -317,14 +317,19 @@ mod readme_examples {
     fn group_0() -> Vec<Example> {
         vec![
             program!("uncertain_rafter", {
-                use ricemath_arch_geom::{pitch::rafter_length_u, rafter_length, uncertain::Measured};
+                use ricemath_arch_geom::{
+                    pitch::rafter_length_u, rafter_length, uncertain::Measured,
+                };
 
                 fn main() {
                     let plain = rafter_length(12.0_f64, 0.5).unwrap();
                     let run = Measured::new(12.0_f64, 0.1).unwrap();
                     let pitch = Measured::new(0.5_f64, 0.01).unwrap();
                     let rafter = rafter_length_u(run, pitch).unwrap();
-                    println!("{plain:.4} and {:.4} +/- {:.4}", rafter.value, rafter.std_dev);
+                    println!(
+                        "{plain:.4} and {:.4} +/- {:.4}",
+                        rafter.value, rafter.std_dev
+                    );
                 }
             }),
             program!("quick_ok", {

@@ -34,7 +34,10 @@ fn uncertain_example() -> String {
     let run = Measured::new(12.0_f64, 0.1).unwrap();
     let pitch = Measured::new(0.5_f64, 0.01).unwrap();
     let rafter = rafter_length_u(run, pitch).unwrap();
-    format!("rafter length: {:.4} +/- {:.4}", rafter.value, rafter.std_dev)
+    format!(
+        "rafter length: {:.4} +/- {:.4}",
+        rafter.value, rafter.std_dev
+    )
 }
 
 fn warning_example() -> String {
@@ -48,7 +51,10 @@ fn warning_example() -> String {
 fn page_examples_print_the_text_on_the_page() {
     // Given each example on the page, when it runs, then its output equals the block after it.
     let blocks = text_blocks();
-    assert_eq!(blocks, [plain_example(), uncertain_example(), warning_example()]);
+    assert_eq!(
+        blocks,
+        [plain_example(), uncertain_example(), warning_example()]
+    );
 }
 
 #[test]
