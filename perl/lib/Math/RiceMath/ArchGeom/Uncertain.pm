@@ -136,7 +136,7 @@ sub propagate {
     croak 'wrong number of arguments' if @{$arguments} != @{$names};
     my ( $labels, $items ) = flatten( $names, $arguments );
     my @reads = map { [ read_input( $labels->[$_], $items->[$_] ) ] } 0 .. $#{$items};
-    goto &{$plain} if !grep { $_->[2] } @reads;
+    return $plain->( @{$arguments} ) if !grep { $_->[2] } @reads;
     my ( $format, $size ) = $single ? ( 'f', 12 ) : ( 'd', 24 );
     my $template = $single ? 'f f l' : 'd d l x4';
     my $fields   = $outputs{$name};
