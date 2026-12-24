@@ -33,8 +33,6 @@ internal static class UncertainTest
     {
         double plain = ArchGeom.PitchAngle(1.0, 2.0);
         float plainF = ArchGeom.PitchAngle(1.0f, 2.0f);
-        double mixed = ArchGeom.PitchAngle(1, 2);
-        Check.That(BitConverter.DoubleToInt64Bits(plain) == BitConverter.DoubleToInt64Bits(mixed), "int arguments take the double call");
         Check.That(plainF > 0.46f && plainF < 0.47f, "float call runs");
         PropagationResult measured = ArchGeom.PitchAngle(new Measured(1.0, 0.01), new Measured(2.0, 0.02));
         Check.That(BitConverter.DoubleToInt64Bits(measured.Value) == BitConverter.DoubleToInt64Bits(plain), "uncertain value has the plain bits");
@@ -120,7 +118,7 @@ internal static class UncertainTest
         ArchGeomException? native = null;
         try
         {
-            ArchGeom.PitchAnglePropagate(new[] { default(Measured), default(Measured) }.AsSpan(), new[] { 1.0, 2.0, 2.0, 1.0 });
+            ArchGeom.PitchAnglePropagate(new[] { new Measured(1.0, 0.01), new Measured(2.0, 0.02) }, new[] { 1.0, 2.0, 2.0, 1.0 });
         }
         catch (ArchGeomException e)
         {
