@@ -125,7 +125,7 @@ def _flatten(params: tuple[str, ...], bound: dict[str, Any]) -> list[tuple[str, 
     return flat
 
 
-def _read(name: str, value: object) -> tuple[float, float, bool]:
+def _read(name: str, value: Any) -> tuple[float, float, bool]:
     """Return (nominal, std_dev, measured) of one argument; the checks of a plain float apply."""
     if not is_measured(value):
         return float(value), 0.0, False
