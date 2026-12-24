@@ -47,6 +47,8 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 require_tool gfortran
 require_tool fpm
+require_tool cobc
+cobc --version | head -n 1 | grep -Eq "GnuCOBOL\) ([3-9]|[1-9][0-9])\." || fail "required tool cobc must be GnuCOBOL 3 or later"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
@@ -358,6 +360,30 @@ awk '/^<!-- expected output of fortran\/example\/rafter.f90 -->$/ { marker = 1; 
 test -s target/fortran/rafter.expected
 LD_LIBRARY_PATH="$PWD/target/release" target/fortran/rafter > target/fortran/rafter.actual
 diff -u target/fortran/rafter.expected target/fortran/rafter.actual
+
+step "COBOL: the copybooks and the replay test are generated from the C header (cobol/)"
+python3 -I cobol/gen_cobol.py --check
+python3 -I cobol/gen_measured.py --check
+step "COBOL: build every test with warnings on, run it against the C library"
+mkdir -p target/cobol
+cc -std=c99 -Icapi/include -c cobol/generated/float_calls.c -o target/cobol/float_calls.o
+cobc -x -free -Wall -I cobol/copy cobol/test/replay.cob target/cobol/float_calls.o target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/replay
+cobc -x -free -Wall -I cobol/copy cobol/test/measured.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o cobc -x -free -Wall -I cobol/copy cobol/test/measured_reference.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/measured_reference
+mkdir -p target/wasm
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/wasm/fixture_results.tsv
+target/cobol/replay target/wasm/fixture_results.tsv
+target/cobol/measured_test
+target/cobol/measured_reference | grep -q "reference rows ok: 11"
+target/cobol/measured_test | grep -q "measured checks ok"
+step "COBOL: example of cobol/README.md, output as in the document"
+cobc -x -free -Wall -I cobol/copy cobol/examples/rafter.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/rafter
+awk '/^<!-- expected output of cobol\/examples\/rafter.cob -->$/ { marker = 1; next }
+     marker && /^```text$/ { block = 1; next }
+     block && /^```$/ { exit }
+     block { print }' cobol/README.md > target/cobol/rafter.expected
+test -s target/cobol/rafter.expected
+target/cobol/rafter > target/cobol/rafter.actual
+diff -u target/cobol/rafter.expected target/cobol/rafter.actual
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath RICEMATH_REPO_TESTS=1
 
