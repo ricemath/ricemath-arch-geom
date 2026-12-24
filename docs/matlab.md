@@ -1131,6 +1131,53 @@ r = ricemath.archgeom.window_grid_shade(1, 0, 0, 0, 0.5, 2, 3, 0.2, 0.2, 2, 1, 0
 {"cells":[1.092604979687581,1.3274569097538956],"total":2.4200618894414767}
 ```
 
+## Uncertain inputs
+
+Use this section when your inputs are measured and you know how far each can be wrong. The plain call and the call with uncertain inputs sit side by side:
+
+```matlab
+% Plain call: numbers in, one number out.
+angle = ricemath.archgeom.pitch_angle(1, 2);
+
+% Same call with a measured rise and run. Each measured input is a scalar struct
+% with the fields value and std_dev (one standard deviation, in the unit of the input).
+m = @(value, deviation) struct('value', value, 'std_dev', deviation);
+r = ricemath.archgeom.pitch_angle(m(1, 0.01), m(2, 0.02));
+fprintf('%.12g %.12g\n', r.value, r.std_dev);
+fprintf('%.12g %.12g\n', r.gradient);
+```
+
+```text
+0.463647609001 0.00565685424949
+0.4 -0.2
+```
+
+- **Plain calls do not change.** A call with only numbers has the same signature, result class, result bits and errors as before.
+- **Inputs are independent.** Each std_dev is a separate measurement error. The std_dev of the result is the square root of the sum of (gradient times std_dev) squared over all inputs. This holds for the call above and for every call with measured structs.
+- A plain number can be mixed with structs, in the same argument order. A plain number has std_dev 0. Arguments must be scalars. A struct array is an error that asks for a scalar struct.
+- The result is a struct with `value`, `std_dev`, `gradient` and `unavailable`. For a function with several outputs, the first three hold one field for each output. `gradient` holds the partial derivatives of an output with respect to each input, in argument order. `value` has the same bits as the plain call.
+- A negative, infinite or NaN `std_dev` is an error that names `std_dev`.
+- If the nominal input is within two standard deviations of its range limit, or of a seam, the call gives the result and a warning with the identifier `ricemath:archgeom:near_limit`. The warning names the input.
+- An output that has no usable std_dev holds NaN in `value` and `std_dev`. The struct `unavailable` has one field for it, with the reason. If no output remains, the call is an error.
+
+### Linked inputs
+
+If two inputs share one error, they are not independent. Use the gradient and add the linked term yourself:
+
+```matlab
+r = ricemath.archgeom.rafter_length(m(12, 0.1), m(0.75, 0.01));
+u = [0.1, 0.01];
+c = [1, 0.5; 0.5, 1];            % correlation of run and pitch
+variance = (r.gradient .* u) * c * (r.gradient .* u)';
+linked_std_dev = sqrt(variance);
+```
+
+The sum is g(i) g(j) u(i) u(j) c(i,j) over all pairs. With c equal to the identity matrix it gives `r.std_dev`.
+
+### Uncertain handles in other RiceMath libraries
+
+A RiceMath Uncertain handle that is stored as a `double` is only a number in MATLAB. The gateway cannot tell it from any other number. Pass a struct with `value` and `std_dev` instead.
+
 ## Errors
 
 - A call without an error output throws an error. A call with two outputs, `[result, err] = ...`, returns `result = []` and a struct `err` (empty `[]` on success).
