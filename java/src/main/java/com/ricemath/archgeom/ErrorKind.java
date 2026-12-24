@@ -14,8 +14,10 @@ public enum ErrorKind {
     UNKNOWN_ERROR(5),
     /** A standard deviation is negative or not finite. */
     INVALID_STD_DEV(6),
-    /** An output of a propagation result is not available. */
-    OUTPUT_UNAVAILABLE(7);
+    /** The correlation matrix is not symmetric, has no unit diagonal, is out of range or is not positive semidefinite. */
+    INVALID_CORRELATION(7),
+    /** No output of a propagation result is usable, or an unavailable output is read. */
+    OUTPUT_UNAVAILABLE(8);
 
     private final int kind;
 

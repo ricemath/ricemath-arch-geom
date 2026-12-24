@@ -336,6 +336,7 @@ diff -u target/capi/example_measured.expected target/capi/example_measured.actua
 
 step "Fortran: the binding is generated from the C header (fortran/)"
 python3 -I fortran/gen_fortran.py --check
+python3 -I fortran/gen_measured.py --check
 step "Fortran: fpm tests with warnings as errors, fixture replay"
 mkdir -p target/fortran
 cp -R fortran/. target/fortran/
@@ -345,7 +346,7 @@ FORTRAN_FLAGS="-std=f2018 -Wall -Wextra -Werror"
   root="$PWD"
   cd target/fortran
   LD_LIBRARY_PATH="$root/target/release" RICEMATH_ARCH_GEOM_RESULTS="$PWD/fixture_results.tsv" \
-    fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$root/target/release"
+    RICEMATH_ARCH_GEOM_REFERENCE="$root/tests/data/uncertain_reference.tsv" fpm test --flag "$FORTRAN_FLAGS" --link-flag "-L$root/target/release"
 )
 step "Fortran: example of fortran/README.md, output as in the document"
 gfortran $FORTRAN_FLAGS -J target/fortran fortran/src/ricemath_archgeom.f90 fortran/example/rafter.f90 -L target/release -lricemath_arch_geom_capi -o target/fortran/rafter
@@ -689,7 +690,7 @@ javac --release 22 -Xlint:all -Werror -d target/java/classes \
   java/src/main/java/com/ricemath/archgeom/*.java \
   java/src/test/java/com/ricemath/archgeom/*.java
 step "Java: header coverage, fixture replay, errors and four threads"
-for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest; do
+for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest PropagateTest; do
   java --enable-native-access=ALL-UNNAMED \
     -Dricemath.arch-geom.lib="$PWD/target/release/libricemath_arch_geom_capi.so" \
     -cp target/java/classes "com.ricemath.archgeom.$test"
@@ -703,7 +704,7 @@ cp target/release/libricemath_arch_geom_capi.so "target/java/jar/native/$java_pl
 jar --create --file target/java/ricemath-arch-geom.jar -C target/java/classes . -C target/java/jar native
 javac --release 22 -Xlint:all -Werror -cp target/java/ricemath-arch-geom.jar -d target/java/jar-tests \
   java/src/test/java/com/ricemath/archgeom/*.java
-for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest; do
+for test in CoverageTest ReplayTest ErrorTest ThreadTest LoaderTest PolygonToolsTest UncertainTest PropagateTest; do
   env -u RICEMATH_ARCH_GEOM_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED \
     -cp "target/java/ricemath-arch-geom.jar:target/java/jar-tests" "com.ricemath.archgeom.$test"
 done
