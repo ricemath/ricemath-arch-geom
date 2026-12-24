@@ -520,6 +520,50 @@ result$kind
 
 The package calls the Rust calculations through the C library. It gives the same numbers as the Rust code and the C library. The R tests replay the results of the shared case files of this library, in double and single precision, and compare all bits.
 
+## Measured inputs
+
+Each in-scope function also takes an `uncertain` object in place of a number. Here are the plain call and the measured call side by side, under the same name:
+
+```r
+library(archgeom)
+
+plain <- pitch_angle(rise = 3, run = 12)
+cat(sprintf("plain: %.6f\n", plain))
+
+# A small class of independent measured values: nominal, std_dev and the terms of each base value.
+meas <- function(nominal, terms) structure(list(nominal = nominal, terms = terms,
+  std_dev = sqrt(sum(vapply(terms, function(t) (t[1] * t[2])^2, 0)))), class = "uncertain")
+base_var <- function(nominal, sd, id) meas(nominal, stats::setNames(list(c(1, sd)), id))
+Ops.uncertain <- function(e1, e2) {
+  num <- function(x) if (inherits(x, "uncertain")) x$nominal else x
+  trm <- function(x) if (inherits(x, "uncertain")) x$terms else list()
+  k <- switch(.Generic, "+" = 1, "-" = -1, NA)
+  if (.Generic == "*") {
+    f <- if (inherits(e1, "uncertain")) e2 else e1
+    u <- if (inherits(e1, "uncertain")) e1 else e2
+    return(meas(f * u$nominal, lapply(u$terms, function(t) c(f * t[1], t[2]))))
+  }
+  t1 <- trm(e1); t2 <- lapply(trm(e2), function(t) c(k * t[1], t[2]))
+  for (n in names(t2)) t1[[n]] <- if (n %in% names(t1)) c(t1[[n]][1] + t2[[n]][1], t2[[n]][2]) else t2[[n]]
+  if (missing(e2)) stop("unary operator not supported")
+  meas(if (.Generic == "+") num(e1) + num(e2) else num(e1) - num(e2), t1)
+}
+
+rise <- base_var(3, 0.1, "rise")
+run <- base_var(12, 0.2, "run")
+angle <- pitch_angle(rise, run)
+cat(sprintf("measured: %.6f std_dev=%.6f\n", angle$nominal, angle$std_dev))
+```
+
+```text
+plain: 0.244979
+measured: 0.244979 std_dev=0.008769
+```
+
+The plain call and the measured call have the same name. Plain calls do not change: their results
+have the same bits as before, and the measured code is not loaded for plain numbers. The in-scope
+functions are listed in [uncertainty-scope.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/uncertainty-scope.md).
+
 ## Release notes
 
 Newest first.

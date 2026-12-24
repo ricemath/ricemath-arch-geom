@@ -42,6 +42,7 @@ def test_sections_are_in_order() -> None:
         "Number types",
         "Accuracy",
         "Release notes",
+        "Measured inputs",
         "Help",
     ]
     assert "pip install pyrmatharchgeom" in README
