@@ -26,7 +26,11 @@ fn generated_files_are_current() -> Res<()> {
         .args(["-I", "tools/matlab/gen_mex.py", "--check"])
         .current_dir(root())
         .output()?;
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
     Ok(())
 }
 
@@ -46,7 +50,9 @@ fn every_scoped_function_has_an_uncertain_thunk() -> Res<()> {
 fn usage_page_order() -> Res<()> {
     let page = fs::read_to_string(root().join("docs/matlab.md"))?;
     let quick = page.find("## Quick start").ok_or("no quick start")?;
-    let uncertain = page.find("## Uncertain inputs").ok_or("no uncertain section")?;
+    let uncertain = page
+        .find("## Uncertain inputs")
+        .ok_or("no uncertain section")?;
     let intro = &page[..quick];
     assert!(!intro.contains("std_dev") && !intro.contains("uncertain"));
     let section = &page[uncertain..];
@@ -81,13 +87,21 @@ fn octave_replays_the_reference() -> Res<()> {
     let mex = dir.join("ricemath_archgeom_mex");
     let built = Command::new("mkoctfile")
         .args(["--mex", "-std=c99", "-Wall", "-Wextra", "-Werror"])
-        .args(["-Icapi/include", "-Imatlab/generated", "matlab/src/mex_core.c"])
+        .args([
+            "-Icapi/include",
+            "-Imatlab/generated",
+            "matlab/src/mex_core.c",
+        ])
         .arg(&lib)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&mex)
         .current_dir(root())
         .output()?;
-    assert!(built.status.success(), "{}", String::from_utf8_lossy(&built.stderr));
+    assert!(
+        built.status.success(),
+        "{}",
+        String::from_utf8_lossy(&built.stderr)
+    );
     let eval = format!(
         "addpath('matlab/src','matlab/generated','matlab/tests','{}'); test_uncertain(); disp('PASS')",
         dir.display()
