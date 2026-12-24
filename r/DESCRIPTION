@@ -2,7 +2,7 @@ Package: archgeom
 Type: Package
 Title: Geometry Calculations for Buildings
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph"))
+Authors@R: c(person("Kevin J.", "Rice", email = "info@ricemath.com", role = c("aut", "cre", "cph")))
 Description: Lengths, areas, volumes, stairs, ramps, roofs and window shade for building
     work. The package calls the ricemath architecture geometry C library.
 License: MIT + file LICENSE
