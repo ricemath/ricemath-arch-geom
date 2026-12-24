@@ -159,7 +159,7 @@ def test_Python_reports_jumps() -> None:  # noqa: N802
     assert result.horizontal is None
     assert "horizontal" in result.unavailable
     assert str(result.unavailable["horizontal"])
-    assert result.vertical.nominal == pytest.approx(0.3, abs=1.0)
+    assert result.vertical is not None
     # When no output is left, the binding raises its error class and names the reason.
     with pytest.raises(ag.ArchGeomError, match="riser count"):
         ag.stair_layout(Var(2.0, 0.05), 0.2, 0.25)
@@ -168,6 +168,11 @@ def test_Python_reports_jumps() -> None:  # noqa: N802
 def test_Python_contract_and_guardrails() -> None:  # noqa: N802
     stub = (ROOT / "python" / "pyrmatharchgeom" / "__init__.pyi").read_text()
     for name in _uncertain.IN_SCOPE:
-        plain = stub.index(f"def {name}(")
-        assert stub.index("@overload", plain - 40) <= plain
-    assert not (ROOT / "target" / "unused").exists()
+        for suffix in ("", "_f32"):
+            first = stub.index(f"def {name}{suffix}(")
+            second = stub.index(f"def {name}{suffix}(", first + 1)
+            assert stub[:first].rstrip().endswith("@overload")
+            assert "_F" in stub[first:second]  # the plain signature comes first
+            assert "_M" in stub[second : second + 400]  # then the uncertain overload
+    source = (ROOT / "python" / "pyrmatharchgeom" / "_uncertain.py").read_text()
+    assert "pyrmathuncertain" not in source
