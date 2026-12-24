@@ -2901,3 +2901,34 @@ All checks passed!
    Compiling syn v3.0.10
    Compiling libm v0.2.16
    Compiling heck v0.5.0
+   Compiling pyo3 v0.30.1
+    Checking once_cell v1.21.4
+    Checking ricemath-arch-geom v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work)
+   Compiling pyo3-macros v0.30.1
+    Checking pyrmatharchgeom-native-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.83s
+   Compiling libc v0.2.191
+   Compiling libm v0.2.16
+   Compiling pyo3-ffi v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-arch-geom v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work)
+   Compiling pyrmatharchgeom-native-pyo3 v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 9.49s
+
+== Python: package tests under pytest (ctypes over the C library)
+.....s.................................................................. [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+........................................................................ [ 45%]
+........................................................................ [ 52%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 78%]
+........................................................................ [ 85%]
+........................................................................ [ 91%]
+...........................................................sssF......... [ 98%]
