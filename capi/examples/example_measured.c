@@ -18,7 +18,7 @@ int main(void)
 {
     double plain = 0;
     rm_measured_out out;
-    rm_measured_out three[3];
+    rm_arch_geom_shadow_angles_measured shade;
     rm_measured_out one;
     rm_measured run = {12, 0.1};
     rm_measured pitch = {0.5, 0.01};
@@ -42,9 +42,9 @@ int main(void)
     if (rm_arch_geom_pitch_from_angle_u(limit, &one, NULL) != 0) return 1;
     show("near limit", &one);
     /* The wrap of the horizontal angle is a jump: status 0, one output unavailable. */
-    if (rm_arch_geom_shadow_angles_u(elevation, azimuth, zero, three, NULL) != 0) return 1;
-    show("shadow horizontal", &three[0]);
-    show("shadow vertical", &three[1]);
+    if (rm_arch_geom_shadow_angles_u(elevation, azimuth, zero, &shade, NULL) != 0) return 1;
+    show("shadow horizontal", &shade.horizontal);
+    show("shadow vertical", &shade.vertical);
     in[0] = run;
     in[1] = pitch;
     if (rm_arch_geom_rafter_length_propagate(in, NULL, &out, gradient, NULL) != 0) return 1;
