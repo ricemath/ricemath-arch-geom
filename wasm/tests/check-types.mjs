@@ -17,7 +17,7 @@ assert.deepEqual(names(source), Object.keys(api).sort(), 'JavaScript exports');
 assert.deepEqual(names(types), Object.keys(api).sort(), 'declaration value exports');
 const body = types.match(/export interface Functions \{([\s\S]*?)^\}/m);
 assert(body, 'Functions declaration');
-const members = [...body[1].matchAll(/^  (\w+)\(/gm)].map(match => match[1]).sort();
+const members = [...new Set([...body[1].matchAll(/^  (\w+)\(/gm)].map(match => match[1]))].sort();
 const m = await api.load(readFileSync(process.argv[2] ?? 'target/wasm/arch-geom.wasm'));
 assert.deepEqual(members, Object.keys(m.f64).sort(), 'Functions members');
 assert.deepEqual(members, Object.keys(m.f32).sort(), 'f32 Functions members');
