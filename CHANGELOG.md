@@ -4,6 +4,8 @@
 
 - Add the optional C uncertainty header `ricemath_arch_geom_uncertain.h` with a `_propagate` export in both precisions for each in-scope function, linked inputs, row-major gradients and notes. The plain header is unchanged.
 
+- Accept uncertain scalar inputs (objects with `nominal` and `std_dev`) in the in-scope Python functions under the existing names, through the C `_propagate` exports, with `NearLimitWarning` and `unavailable` fields. The plain call is unchanged.
+
 - Add polygon triangulation, half-plane and convex clipping, and mitred offsets to C and Java in both precisions, and Excel XLL in double precision, with reference replay.
 
 - Add polygon triangulation, half-plane and convex clipping, and mitred offsets to MATLAB and Octave in both precisions, with reference replay.
