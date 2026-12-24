@@ -15,8 +15,17 @@ repository through `LibraryImport`. It uses no other package. F# and Visual Basi
 ## Install
 
 - .NET 10 or newer.
-- You need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux,
-  `libricemath_arch_geom_capi.dylib` on macOS, `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust:
+- Add the package. It holds the C library, so you install no other file:
+
+```sh
+dotnet add package RiceMath.ArchGeom
+```
+
+- The package has the C library `ricemath_arch_geom_capi` in `runtimes/<rid>/native/` for these platforms:
+  `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
+- No library is in the package for `win-arm64`: the release workflows do not build that platform. On
+  that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB` (see below).
+- To build from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
@@ -25,7 +34,7 @@ cargo build --release -p ricemath-arch-geom-capi
 dotnet build csharp/src/RiceMath.ArchGeom.csproj -c Release
 ```
 
-- Add a reference to the built `RiceMath.ArchGeom.dll` in your project.
+- Then add a reference to the built `RiceMath.ArchGeom.dll` in your project.
 - The library file is looked for in this order: the file named by the environment variable
   `RICEMATH_ARCH_GEOM_LIB`, the library of the package, and then the system library path.
   If none works, the error names the variable and the file name that it expected.
@@ -611,6 +620,10 @@ The `double` form uses 64-bit numbers and the `float` form uses 32-bit numbers.
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
+
+### C# 0.1.2
+
+- NuGet package `RiceMath.ArchGeom` with the C library for five platforms (see Install).
 
 ### C# 0.1.0
 

@@ -1,0 +1,171 @@
+name: NuGet package
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  LIB_CAPI_PACKAGE: ricemath-arch-geom-capi
+  LIB_CAPI_FILE: ricemath_arch_geom_capi
+  CARGO_BUILD_JOBS: '2'
+  # LF line ends on every runner: git reads these before the checkout step.
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  CARGO_TERM_COLOR: never
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+
+concurrency:
+  group: nuget-${{ github.ref }}
+
+jobs:
+  native:
+    name: C library ${{ matrix.rid }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            file: libricemath_arch_geom_capi.so
+          - rid: linux-arm64
+            target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            file: libricemath_arch_geom_capi.so
+          - rid: osx-x64
+            target: x86_64-apple-darwin
+            os: macos-15-intel
+            file: libricemath_arch_geom_capi.dylib
+          - rid: osx-arm64
+            target: aarch64-apple-darwin
+            os: macos-15
+            file: libricemath_arch_geom_capi.dylib
+          - rid: win-x64
+            target: x86_64-pc-windows-msvc
+            os: windows-2025
+            file: ricemath_arch_geom_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies before the offline build
+        run: cargo fetch --locked --target "$TARGET"
+      - name: Build the C library
+        run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
+      - name: Stage the library as runtimes/RID/native
+        run: |
+          mkdir -p "native/runtimes/${{ matrix.rid }}/native"
+          cp "target/$TARGET/release/${{ matrix.file }}" "native/runtimes/${{ matrix.rid }}/native/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-${{ matrix.rid }}
+          path: native/
+          if-no-files-found: error
+
+  pack:
+    needs: native
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: native-*
+          merge-multiple: true
+          path: native
+      - name: Pack one package with the library of each platform
+        shell: bash
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then test "${GITHUB_REF_NAME#v}" = "$version"; fi
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            test -n "$(ls native/runtimes/$rid/native)"
+          done
+          dotnet pack csharp/src/RiceMath.ArchGeom.csproj -c Release -o nupkg -p:NativeRuntimes="$PWD/native"
+          test -s "nupkg/RiceMath.ArchGeom.$version.nupkg"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nupkg
+          path: nupkg/*.nupkg
+          if-no-files-found: error
+
+  test:
+    name: replay from the package on ${{ matrix.rid }}
+    needs: pack
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            os: ubuntu-24.04
+          - rid: linux-arm64
+            os: ubuntu-24.04-arm
+          - rid: osx-x64
+            os: macos-15-intel
+          - rid: osx-arm64
+            os: macos-15
+          - rid: win-x64
+            os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: nupkg
+      - name: Build and run the replay against the package only
+        run: |
+          dotnet --version | grep -q '^10\.' || { echo "ERROR: .NET SDK 10 is needed on this runner" >&2; exit 1; }
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          unset RICEMATH_ARCH_GEOM_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
+          dotnet build csharp/package-tests/RiceMath.ArchGeom.PackageTests.csproj -c Release \
+            -p:PackageVersion="$version" -p:RestoreSources="$PWD/nupkg" -p:RestorePackagesPath="$PWD/packages"
+          dotnet target/csharp/bin/RiceMath.ArchGeom.PackageTests/Release/net10.0/RiceMath.ArchGeom.PackageTests.dll "$PWD"
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: nuget
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: nupkg
+          path: nupkg
+      - name: Publish to NuGet
+        shell: bash
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [[ -z "$NUGET_API_KEY" ]]; then
+            echo "ERROR: the secret NUGET_API_KEY is not set in the environment nuget. Nothing was published." >&2
+            exit 1
+          fi
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+          test "${GITHUB_REF_NAME#v}" = "$version"
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://api.nuget.org/v3-flatcontainer/ricemath.archgeom/$version/ricemath.archgeom.nuspec")
+          if [[ "$status" == 200 ]]; then
+            echo "RiceMath.ArchGeom $version is already on NuGet. Nothing to do."
+            exit 0
+          fi
+          dotnet nuget push "nupkg/RiceMath.ArchGeom.$version.nupkg" --api-key "$NUGET_API_KEY" \
+            --source https://api.nuget.org/v3/index.json --skip-duplicate

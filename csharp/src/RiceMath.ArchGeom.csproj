@@ -8,8 +8,30 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>0.1.0</Version>
-    <Description>Architectural geometry calculations over the ricemath_arch_geom_capi C library.</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The generated wrappers have no per-member comments; other XML documentation warnings stay errors. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>Architectural geometry calculations over the ricemath_arch_geom_capi C library. The package holds the C library for each platform.</Description>
   </PropertyGroup>
+
+  <!-- Package metadata. The version is equal to the version in Cargo.toml (the gate checks this). -->
+  <PropertyGroup>
+    <Version>0.1.2</Version>
+    <PackageId>RiceMath.ArchGeom</PackageId>
+    <Authors>RiceMath</Authors>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-arch-geom</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>geometry;architecture;roof;stair;polygon</PackageTags>
+    <IncludeBuildOutput>true</IncludeBuildOutput>
+  </PropertyGroup>
+
+  <!-- NativeRuntimes: a folder that holds runtimes/<rid>/native/<library file> for each platform. -->
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeRuntimes)/runtimes/**" Condition="'$(NativeRuntimes)' != ''" Pack="true" PackagePath="runtimes/" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
+  </ItemGroup>
 
 </Project>
