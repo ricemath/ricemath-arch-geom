@@ -8,6 +8,8 @@ function [result, err] = ramp_layout(total_rise, max_slope, max_run_rise, landin
 %     max_slope  rise per run
 %     max_run_rise  length units
 %     landing  length units
+%   Any scalar input may be a struct with the fields value and std_dev;
+%   the result is then a struct with value, std_dev, gradient, unavailable.
 %   Output: struct result with the fields runs, run_rise, run_length, slope_length, total_length, angle.
 %   Each field has the shape of the broadcast inputs.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,

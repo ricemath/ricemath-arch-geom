@@ -7,6 +7,8 @@ typedef int32_t (*rm_mex_thunk64)(const void *const *in, const size_t *len, doub
     rm_archgeom_error_detail *detail);
 typedef int32_t (*rm_mex_thunk32)(const void *const *in, const size_t *len, float *out,
     rm_archgeom_error_detail *detail);
+typedef int32_t (*rm_mex_unc)(int single, const double *v, const double *s, double *val,
+    double *sd, int32_t *note, double *grad, rm_archgeom_error_detail *detail);
 typedef struct {
     const char *name;
     size_t nargs;
@@ -16,6 +18,11 @@ typedef struct {
     const char *const *fields;
     rm_mex_thunk64 call64;
     rm_mex_thunk32 call32;
+    rm_mex_unc unc;
+    const char *const *in_names;
+    const char *const *out_names;
+    size_t nin_u;
+    size_t nout_u;
 } rm_mex_entry;
 
 static int32_t rm_mex_pitch_angle_64(const void *const *in, const size_t *len,
@@ -32,6 +39,56 @@ static int32_t rm_mex_pitch_angle_32(const void *const *in, const size_t *len,
     return rm_archgeom_pitch_angle_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
+static const char *const rm_mex_in_pitch_angle[] = {"rise", "run"};
+static const char *const rm_mex_out_pitch_angle[] = {"angle"};
+static int32_t rm_mex_u_pitch_angle(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[1];
+        float g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_pitch_angle_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[1];
+        double g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_pitch_angle_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_pitch_from_angle_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -44,6 +101,56 @@ static int32_t rm_mex_pitch_from_angle_32(const void *const *in, const size_t *l
 {
     (void)len;
     return rm_archgeom_pitch_from_angle_f32(((const float *)in[0])[0], out, detail);
+}
+
+static const char *const rm_mex_in_pitch_from_angle[] = {"angle"};
+static const char *const rm_mex_out_pitch_from_angle[] = {"pitch"};
+static int32_t rm_mex_u_pitch_from_angle(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[1];
+        rm_measured_out_f32 o[1];
+        float g[1];
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_pitch_from_angle_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 1U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[1];
+        rm_measured_out o[1];
+        double g[1];
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_pitch_from_angle_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 1U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static int32_t rm_mex_slope_factor_64(const void *const *in, const size_t *len,
@@ -60,6 +167,56 @@ static int32_t rm_mex_slope_factor_32(const void *const *in, const size_t *len,
     return rm_archgeom_slope_factor_f32(((const float *)in[0])[0], out, detail);
 }
 
+static const char *const rm_mex_in_slope_factor[] = {"pitch"};
+static const char *const rm_mex_out_slope_factor[] = {"slope_factor"};
+static int32_t rm_mex_u_slope_factor(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[1];
+        rm_measured_out_f32 o[1];
+        float g[1];
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_slope_factor_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 1U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[1];
+        rm_measured_out o[1];
+        double g[1];
+        for (size_t i = 0; i < 1U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_slope_factor_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 1U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_rafter_length_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -72,6 +229,56 @@ static int32_t rm_mex_rafter_length_32(const void *const *in, const size_t *len,
 {
     (void)len;
     return rm_archgeom_rafter_length_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
+}
+
+static const char *const rm_mex_in_rafter_length[] = {"run", "pitch"};
+static const char *const rm_mex_out_rafter_length[] = {"length"};
+static int32_t rm_mex_u_rafter_length(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[1];
+        float g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_rafter_length_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[1];
+        double g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_rafter_length_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_hip_valley[] = {"plan_length", "length", "pitch", "plan_angle", "dihedral"};
@@ -107,6 +314,56 @@ static int32_t rm_mex_hip_valley_32(const void *const *in, const size_t *len,
     return code;
 }
 
+static const char *const rm_mex_in_hip_valley[] = {"rise", "pitch_a", "pitch_b"};
+static const char *const rm_mex_out_hip_valley[] = {"plan_length", "length", "pitch", "plan_angle", "dihedral"};
+static int32_t rm_mex_u_hip_valley(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[3];
+        rm_measured_out_f32 o[5];
+        float g[15];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_hip_valley_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 5U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 15U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[3];
+        rm_measured_out o[5];
+        double g[15];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_hip_valley_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 5U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 15U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_roof_surface_area_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -119,6 +376,56 @@ static int32_t rm_mex_roof_surface_area_32(const void *const *in, const size_t *
 {
     (void)len;
     return rm_archgeom_roof_surface_area_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
+}
+
+static const char *const rm_mex_in_roof_surface_area[] = {"plan_area", "pitch"};
+static const char *const rm_mex_out_roof_surface_area[] = {"area"};
+static int32_t rm_mex_u_roof_surface_area(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[1];
+        float g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_roof_surface_area_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[1];
+        double g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_roof_surface_area_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static int32_t rm_mex_gable_end_area_64(const void *const *in, const size_t *len,
@@ -135,6 +442,56 @@ static int32_t rm_mex_gable_end_area_32(const void *const *in, const size_t *len
     return rm_archgeom_gable_end_area_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
 }
 
+static const char *const rm_mex_in_gable_end_area[] = {"span", "pitch"};
+static const char *const rm_mex_out_gable_end_area[] = {"area"};
+static int32_t rm_mex_u_gable_end_area(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[1];
+        float g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_gable_end_area_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[1];
+        double g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_gable_end_area_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_prismoidal_volume_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -147,6 +504,56 @@ static int32_t rm_mex_prismoidal_volume_32(const void *const *in, const size_t *
 {
     (void)len;
     return rm_archgeom_prismoidal_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_in_prismoidal_volume[] = {"a1", "am", "a2", "length"};
+static const char *const rm_mex_out_prismoidal_volume[] = {"volume"};
+static int32_t rm_mex_u_prismoidal_volume(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[1];
+        float g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_prismoidal_volume_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[1];
+        double g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_prismoidal_volume_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static int32_t rm_mex_average_end_area_volume_64(const void *const *in, const size_t *len,
@@ -163,6 +570,56 @@ static int32_t rm_mex_average_end_area_volume_32(const void *const *in, const si
     return rm_archgeom_average_end_area_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], out, detail);
 }
 
+static const char *const rm_mex_in_average_end_area_volume[] = {"a1", "a2", "length"};
+static const char *const rm_mex_out_average_end_area_volume[] = {"volume"};
+static int32_t rm_mex_u_average_end_area_volume(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[3];
+        rm_measured_out_f32 o[1];
+        float g[3];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_average_end_area_volume_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 3U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[3];
+        rm_measured_out o[1];
+        double g[3];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_average_end_area_volume_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 3U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_frustum_volume_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -175,6 +632,56 @@ static int32_t rm_mex_frustum_volume_32(const void *const *in, const size_t *len
 {
     (void)len;
     return rm_archgeom_frustum_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], out, detail);
+}
+
+static const char *const rm_mex_in_frustum_volume[] = {"a1", "a2", "height"};
+static const char *const rm_mex_out_frustum_volume[] = {"volume"};
+static int32_t rm_mex_u_frustum_volume(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[3];
+        rm_measured_out_f32 o[1];
+        float g[3];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_frustum_volume_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 3U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[3];
+        rm_measured_out o[1];
+        double g[3];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_frustum_volume_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 3U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static int32_t rm_mex_cone_frustum_volume_64(const void *const *in, const size_t *len,
@@ -191,6 +698,56 @@ static int32_t rm_mex_cone_frustum_volume_32(const void *const *in, const size_t
     return rm_archgeom_cone_frustum_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], out, detail);
 }
 
+static const char *const rm_mex_in_cone_frustum_volume[] = {"r1", "r2", "height"};
+static const char *const rm_mex_out_cone_frustum_volume[] = {"volume"};
+static int32_t rm_mex_u_cone_frustum_volume(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[3];
+        rm_measured_out_f32 o[1];
+        float g[3];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_cone_frustum_volume_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 3U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[3];
+        rm_measured_out o[1];
+        double g[3];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_cone_frustum_volume_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 3U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_spherical_cap_volume_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -203,6 +760,56 @@ static int32_t rm_mex_spherical_cap_volume_32(const void *const *in, const size_
 {
     (void)len;
     return rm_archgeom_spherical_cap_volume_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
+}
+
+static const char *const rm_mex_in_spherical_cap_volume[] = {"radius", "height"};
+static const char *const rm_mex_out_spherical_cap_volume[] = {"volume"};
+static int32_t rm_mex_u_spherical_cap_volume(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[1];
+        float g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_spherical_cap_volume_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[1];
+        double g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_spherical_cap_volume_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_arc_from_chord_rise[] = {"radius", "angle", "chord", "rise", "arc_length", "area"};
@@ -236,6 +843,56 @@ static int32_t rm_mex_arc_from_chord_rise_32(const void *const *in, const size_t
         out[3] = r.rise;
         out[4] = r.arc_length;
         out[5] = r.area;
+    }
+    return code;
+}
+
+static const char *const rm_mex_in_arc_from_chord_rise[] = {"chord", "rise"};
+static const char *const rm_mex_out_arc_from_chord_rise[] = {"radius", "angle", "chord", "rise", "arc_length", "area"};
+static int32_t rm_mex_u_arc_from_chord_rise(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[6];
+        float g[12];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_arc_from_chord_rise_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 6U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 12U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[6];
+        double g[12];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_arc_from_chord_rise_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 6U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 12U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
     }
     return code;
 }
@@ -275,6 +932,56 @@ static int32_t rm_mex_arc_from_radius_angle_32(const void *const *in, const size
     return code;
 }
 
+static const char *const rm_mex_in_arc_from_radius_angle[] = {"radius", "angle"};
+static const char *const rm_mex_out_arc_from_radius_angle[] = {"radius", "angle", "chord", "rise", "arc_length", "area"};
+static int32_t rm_mex_u_arc_from_radius_angle(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[6];
+        float g[12];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_arc_from_radius_angle_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 6U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 12U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[6];
+        double g[12];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_arc_from_radius_angle_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 6U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 12U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static const char *const rm_mex_fields_stair_layout[] = {"risers", "riser", "treads", "total_run", "angle", "nosing_line", "step_sum"};
 static int32_t rm_mex_stair_layout_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
@@ -308,6 +1015,56 @@ static int32_t rm_mex_stair_layout_32(const void *const *in, const size_t *len,
         out[4] = r.angle;
         out[5] = r.nosing_line;
         out[6] = r.step_sum;
+    }
+    return code;
+}
+
+static const char *const rm_mex_in_stair_layout[] = {"total_rise", "max_riser", "tread"};
+static const char *const rm_mex_out_stair_layout[] = {"risers", "riser", "treads", "total_run", "angle", "nosing_line", "step_sum"};
+static int32_t rm_mex_u_stair_layout(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[3];
+        rm_measured_out_f32 o[7];
+        float g[21];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_stair_layout_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 7U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 21U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[3];
+        rm_measured_out o[7];
+        double g[21];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_stair_layout_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 7U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 21U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
     }
     return code;
 }
@@ -376,6 +1133,56 @@ static int32_t rm_mex_ramp_layout_32(const void *const *in, const size_t *len,
         out[3] = r.slope_length;
         out[4] = r.total_length;
         out[5] = r.angle;
+    }
+    return code;
+}
+
+static const char *const rm_mex_in_ramp_layout[] = {"total_rise", "max_slope", "max_run_rise", "landing"};
+static const char *const rm_mex_out_ramp_layout[] = {"runs", "run_rise", "run_length", "slope_length", "total_length", "angle"};
+static int32_t rm_mex_u_ramp_layout(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[6];
+        float g[24];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_ramp_layout_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 6U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 24U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[6];
+        double g[24];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_ramp_layout_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 6U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 24U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
     }
     return code;
 }
@@ -485,6 +1292,56 @@ static int32_t rm_mex_shadow_angles_32(const void *const *in, const size_t *len,
     return code;
 }
 
+static const char *const rm_mex_in_shadow_angles[] = {"altitude", "azimuth", "wall_azimuth"};
+static const char *const rm_mex_out_shadow_angles[] = {"horizontal", "vertical", "facing"};
+static int32_t rm_mex_u_shadow_angles(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[3];
+        rm_measured_out_f32 o[3];
+        float g[9];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_shadow_angles_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 3U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 9U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[3];
+        rm_measured_out o[3];
+        double g[9];
+        for (size_t i = 0; i < 3U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_shadow_angles_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 3U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 9U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_overhang_shade_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -497,6 +1354,56 @@ static int32_t rm_mex_overhang_shade_32(const void *const *in, const size_t *len
 {
     (void)len;
     return rm_archgeom_overhang_shade_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_in_overhang_shade[] = {"projection", "gap", "height", "vertical_angle"};
+static const char *const rm_mex_out_overhang_shade[] = {"fraction"};
+static int32_t rm_mex_u_overhang_shade(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[1];
+        float g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_overhang_shade_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[1];
+        double g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_overhang_shade_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static int32_t rm_mex_overhang_projection_64(const void *const *in, const size_t *len,
@@ -513,6 +1420,56 @@ static int32_t rm_mex_overhang_projection_32(const void *const *in, const size_t
     return rm_archgeom_overhang_projection_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
 }
 
+static const char *const rm_mex_in_overhang_projection[] = {"gap", "height", "vertical_angle", "fraction"};
+static const char *const rm_mex_out_overhang_projection[] = {"projection"};
+static int32_t rm_mex_u_overhang_projection(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[1];
+        float g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_overhang_projection_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[1];
+        double g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_overhang_projection_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_fin_shade_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -525,6 +1482,56 @@ static int32_t rm_mex_fin_shade_32(const void *const *in, const size_t *len,
 {
     (void)len;
     return rm_archgeom_fin_shade_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_in_fin_shade[] = {"projection", "gap", "width", "horizontal_angle"};
+static const char *const rm_mex_out_fin_shade[] = {"fraction"};
+static int32_t rm_mex_u_fin_shade(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[1];
+        float g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_fin_shade_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[1];
+        double g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_fin_shade_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_polygon_with_holes_props[] = {"area", "signed_area", "perimeter", "cx", "cy"};
@@ -591,6 +1598,56 @@ static int32_t rm_mex_curved_ramp_slopes_32(const void *const *in, const size_t 
     return code;
 }
 
+static const char *const rm_mex_in_curved_ramp_slopes[] = {"rise", "turn", "centre_radius", "width"};
+static const char *const rm_mex_out_curved_ramp_slopes[] = {"inner", "centre", "outer", "centre_length"};
+static int32_t rm_mex_u_curved_ramp_slopes(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[4];
+        float g[16];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_curved_ramp_slopes_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 4U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 16U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[4];
+        double g[16];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_curved_ramp_slopes_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 4U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 16U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_resultant_slope_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -603,6 +1660,56 @@ static int32_t rm_mex_resultant_slope_32(const void *const *in, const size_t *le
 {
     (void)len;
     return rm_archgeom_resultant_slope_f32(((const float *)in[0])[0], ((const float *)in[1])[0], out, detail);
+}
+
+static const char *const rm_mex_in_resultant_slope[] = {"running", "cross"};
+static const char *const rm_mex_out_resultant_slope[] = {"slope"};
+static int32_t rm_mex_u_resultant_slope(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[1];
+        float g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_resultant_slope_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[1];
+        double g[2];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_resultant_slope_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 2U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_hip_valley_at_corner[] = {"plan_length", "length", "pitch", "plan_angle", "dihedral"};
@@ -638,6 +1745,56 @@ static int32_t rm_mex_hip_valley_at_corner_32(const void *const *in, const size_
     return code;
 }
 
+static const char *const rm_mex_in_hip_valley_at_corner[] = {"rise", "pitch_a", "pitch_b", "corner"};
+static const char *const rm_mex_out_hip_valley_at_corner[] = {"plan_length", "length", "pitch", "plan_angle", "dihedral"};
+static int32_t rm_mex_u_hip_valley_at_corner(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[5];
+        float g[20];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_hip_valley_at_corner_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 5U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 20U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[5];
+        double g[20];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_hip_valley_at_corner_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 5U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 20U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_finite_overhang_shade_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -652,6 +1809,56 @@ static int32_t rm_mex_finite_overhang_shade_32(const void *const *in, const size
     const rm_archgeom_finite_overhang_f32 input = {((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0]};
     (void)len;
     return rm_archgeom_finite_overhang_shade_f32(&input, ((const float *)in[4])[0], ((const float *)in[5])[0], ((const float *)in[6])[0], ((const float *)in[7])[0], out, detail);
+}
+
+static const char *const rm_mex_in_finite_overhang_shade[] = {"projection", "gap", "left", "right", "width", "height", "vertical_angle", "horizontal_angle"};
+static const char *const rm_mex_out_finite_overhang_shade[] = {"fraction"};
+static int32_t rm_mex_u_finite_overhang_shade(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[8];
+        rm_measured_out_f32 o[1];
+        float g[8];
+        for (size_t i = 0; i < 8U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_finite_overhang_shade_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 8U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[8];
+        rm_measured_out o[1];
+        double g[8];
+        for (size_t i = 0; i < 8U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_finite_overhang_shade_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 8U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_spiral_stair_layout[] = {"risers", "riser", "treads", "tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"};
@@ -687,6 +1894,56 @@ static int32_t rm_mex_spiral_stair_layout_32(const void *const *in, const size_t
         out[4] = r.walkline_tread;
         out[5] = r.walkline_angle;
         out[6] = r.rise_per_turn;
+    }
+    return code;
+}
+
+static const char *const rm_mex_in_spiral_stair_layout[] = {"total_rise", "max_riser", "turn", "walkline_radius"};
+static const char *const rm_mex_out_spiral_stair_layout[] = {"risers", "riser", "treads", "tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"};
+static int32_t rm_mex_u_spiral_stair_layout(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[7];
+        float g[28];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_spiral_stair_layout_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 7U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 28U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[7];
+        double g[28];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_spiral_stair_layout_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 7U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 28U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
     }
     return code;
 }
@@ -750,6 +2007,56 @@ static int32_t rm_mex_winder_tread_32(const void *const *in, const size_t *len,
     return code;
 }
 
+static const char *const rm_mex_in_winder_tread[] = {"angle", "inner_distance", "stair_width", "walkline_distance"};
+static const char *const rm_mex_out_winder_tread[] = {"narrow_width", "walkline_width", "wide_width", "area"};
+static int32_t rm_mex_u_winder_tread(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[4];
+        float g[16];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_winder_tread_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 4U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 16U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[4];
+        double g[16];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_winder_tread_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 4U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 16U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static const char *const rm_mex_fields_flight_clear_height[] = {"vertical", "normal"};
 static int32_t rm_mex_flight_clear_height_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
@@ -777,6 +2084,56 @@ static int32_t rm_mex_flight_clear_height_32(const void *const *in, const size_t
     return code;
 }
 
+static const char *const rm_mex_in_flight_clear_height[] = {"total_rise", "total_run", "opening_start", "opening_height"};
+static const char *const rm_mex_out_flight_clear_height[] = {"vertical", "normal"};
+static int32_t rm_mex_u_flight_clear_height(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[2];
+        float g[8];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_flight_clear_height_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 2U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 8U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[2];
+        double g[8];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_flight_clear_height_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 2U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 8U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_winder_clear_height_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -791,6 +2148,56 @@ static int32_t rm_mex_winder_clear_height_32(const void *const *in, const size_t
     return rm_archgeom_winder_clear_height_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
 }
 
+static const char *const rm_mex_in_winder_clear_height[] = {"turn", "winder_rise", "opening_angle", "opening_height"};
+static const char *const rm_mex_out_winder_clear_height[] = {"clear_height"};
+static int32_t rm_mex_u_winder_clear_height(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[1];
+        float g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_winder_clear_height_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[1];
+        double g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_winder_clear_height_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_headroom_opening_start_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -803,6 +2210,56 @@ static int32_t rm_mex_headroom_opening_start_32(const void *const *in, const siz
 {
     (void)len;
     return rm_archgeom_headroom_opening_start_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], out, detail);
+}
+
+static const char *const rm_mex_in_headroom_opening_start[] = {"total_rise", "total_run", "opening_height", "min_clear"};
+static const char *const rm_mex_out_headroom_opening_start[] = {"opening_start"};
+static int32_t rm_mex_u_headroom_opening_start(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[4];
+        rm_measured_out_f32 o[1];
+        float g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_headroom_opening_start_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[4];
+        rm_measured_out o[1];
+        double g[4];
+        for (size_t i = 0; i < 4U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_headroom_opening_start_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 4U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
 }
 
 static const char *const rm_mex_fields_stair_landings[] = {"risers", "flights", "landings", "risers_longest", "risers_shortest", "riser", "landing_height", "total_run"};
@@ -844,6 +2301,56 @@ static int32_t rm_mex_stair_landings_32(const void *const *in, const size_t *len
     return code;
 }
 
+static const char *const rm_mex_in_stair_landings[] = {"total_rise", "max_riser", "max_flight_rise", "tread_depth", "landing_depth"};
+static const char *const rm_mex_out_stair_landings[] = {"risers", "flights", "riser", "landing_height", "total_run"};
+static int32_t rm_mex_u_stair_landings(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[5];
+        rm_measured_out_f32 o[5];
+        float g[25];
+        for (size_t i = 0; i < 5U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_stair_landings_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 5U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 25U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[5];
+        rm_measured_out o[5];
+        double g[25];
+        for (size_t i = 0; i < 5U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_stair_landings_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 5U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 25U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static const char *const rm_mex_fields_rafter_cuts[] = {"backing_a", "backing_b", "side_cut_a", "side_cut_b"};
 static int32_t rm_mex_rafter_cuts_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
@@ -875,6 +2382,56 @@ static int32_t rm_mex_rafter_cuts_32(const void *const *in, const size_t *len,
     return code;
 }
 
+static const char *const rm_mex_in_rafter_cuts[] = {"pitch_a", "pitch_b"};
+static const char *const rm_mex_out_rafter_cuts[] = {"backing_a", "backing_b", "side_cut_a", "side_cut_b"};
+static int32_t rm_mex_u_rafter_cuts(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[2];
+        rm_measured_out_f32 o[4];
+        float g[8];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_rafter_cuts_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 4U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 8U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[2];
+        rm_measured_out o[4];
+        double g[8];
+        for (size_t i = 0; i < 2U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_rafter_cuts_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 4U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 8U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static int32_t rm_mex_overhang_fins_shade_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
 {
@@ -891,52 +2448,102 @@ static int32_t rm_mex_overhang_fins_shade_32(const void *const *in, const size_t
     return rm_archgeom_overhang_fins_shade_f32(&input, ((const float *)in[4])[0], ((const float *)in[5])[0], ((const float *)in[6])[0], ((const float *)in[7])[0], ((const float *)in[8])[0], out, detail);
 }
 
+static const char *const rm_mex_in_overhang_fins_shade[] = {"projection", "gap", "left", "right", "fin_projection", "width", "height", "vertical_angle", "horizontal_angle"};
+static const char *const rm_mex_out_overhang_fins_shade[] = {"fraction"};
+static int32_t rm_mex_u_overhang_fins_shade(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[9];
+        rm_measured_out_f32 o[1];
+        float g[9];
+        for (size_t i = 0; i < 9U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_overhang_fins_shade_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 9U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[9];
+        rm_measured_out o[1];
+        double g[9];
+        for (size_t i = 0; i < 9U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_overhang_fins_shade_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 9U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static const rm_mex_entry rm_mex_table[] = {
-    {"pitch_angle", 2, 1, 0, 0, NULL, rm_mex_pitch_angle_64, rm_mex_pitch_angle_32},
-    {"pitch_from_angle", 1, 1, 0, 0, NULL, rm_mex_pitch_from_angle_64, rm_mex_pitch_from_angle_32},
-    {"slope_factor", 1, 1, 0, 0, NULL, rm_mex_slope_factor_64, rm_mex_slope_factor_32},
-    {"rafter_length", 2, 1, 0, 0, NULL, rm_mex_rafter_length_64, rm_mex_rafter_length_32},
-    {"hip_valley", 3, 5, 1, 0, rm_mex_fields_hip_valley, rm_mex_hip_valley_64, rm_mex_hip_valley_32},
-    {"roof_surface_area", 2, 1, 0, 0, NULL, rm_mex_roof_surface_area_64, rm_mex_roof_surface_area_32},
-    {"gable_end_area", 2, 1, 0, 0, NULL, rm_mex_gable_end_area_64, rm_mex_gable_end_area_32},
-    {"prismoidal_volume", 4, 1, 0, 0, NULL, rm_mex_prismoidal_volume_64, rm_mex_prismoidal_volume_32},
-    {"average_end_area_volume", 3, 1, 0, 0, NULL, rm_mex_average_end_area_volume_64, rm_mex_average_end_area_volume_32},
-    {"frustum_volume", 3, 1, 0, 0, NULL, rm_mex_frustum_volume_64, rm_mex_frustum_volume_32},
-    {"cone_frustum_volume", 3, 1, 0, 0, NULL, rm_mex_cone_frustum_volume_64, rm_mex_cone_frustum_volume_32},
-    {"spherical_cap_volume", 2, 1, 0, 0, NULL, rm_mex_spherical_cap_volume_64, rm_mex_spherical_cap_volume_32},
-    {"arc_from_chord_rise", 2, 6, 1, 0, rm_mex_fields_arc_from_chord_rise, rm_mex_arc_from_chord_rise_64, rm_mex_arc_from_chord_rise_32},
-    {"arc_from_radius_angle", 2, 6, 1, 0, rm_mex_fields_arc_from_radius_angle, rm_mex_arc_from_radius_angle_64, rm_mex_arc_from_radius_angle_32},
-    {"stair_layout", 3, 7, 1, 0, rm_mex_fields_stair_layout, rm_mex_stair_layout_64, rm_mex_stair_layout_32},
-    {"stair_check", 8, 4, 1, 0, rm_mex_fields_stair_check, rm_mex_stair_check_64, rm_mex_stair_check_32},
-    {"ramp_layout", 4, 6, 1, 0, rm_mex_fields_ramp_layout, rm_mex_ramp_layout_64, rm_mex_ramp_layout_32},
-    {"ramp_check", 4, 3, 1, 0, rm_mex_fields_ramp_check, rm_mex_ramp_check_64, rm_mex_ramp_check_32},
-    {"polygon_props", 1, 5, 1, 1, rm_mex_fields_polygon_props, rm_mex_polygon_props_64, rm_mex_polygon_props_32},
-    {"polygon_volume_under_plane", 4, 1, 0, 2, NULL, rm_mex_polygon_volume_under_plane_64, rm_mex_polygon_volume_under_plane_32},
-    {"shadow_angles", 3, 3, 1, 0, rm_mex_fields_shadow_angles, rm_mex_shadow_angles_64, rm_mex_shadow_angles_32},
-    {"overhang_shade", 4, 1, 0, 0, NULL, rm_mex_overhang_shade_64, rm_mex_overhang_shade_32},
-    {"overhang_projection", 4, 1, 0, 0, NULL, rm_mex_overhang_projection_64, rm_mex_overhang_projection_32},
-    {"fin_shade", 4, 1, 0, 0, NULL, rm_mex_fin_shade_64, rm_mex_fin_shade_32},
-    {"polygon_with_holes_props", 2, 5, 1, 3, rm_mex_fields_polygon_with_holes_props, rm_mex_polygon_with_holes_props_64, rm_mex_polygon_with_holes_props_32},
-    {"curved_ramp_slopes", 4, 4, 1, 0, rm_mex_fields_curved_ramp_slopes, rm_mex_curved_ramp_slopes_64, rm_mex_curved_ramp_slopes_32},
-    {"resultant_slope", 2, 1, 0, 0, NULL, rm_mex_resultant_slope_64, rm_mex_resultant_slope_32},
-    {"hip_valley_at_corner", 4, 5, 1, 0, rm_mex_fields_hip_valley_at_corner, rm_mex_hip_valley_at_corner_64, rm_mex_hip_valley_at_corner_32},
-    {"finite_overhang_shade", 8, 1, 0, 0, NULL, rm_mex_finite_overhang_shade_64, rm_mex_finite_overhang_shade_32},
-    {"spiral_stair_layout", 4, 7, 1, 0, rm_mex_fields_spiral_stair_layout, rm_mex_spiral_stair_layout_64, rm_mex_spiral_stair_layout_32},
-    {"polygon_offset", 3, 1, 0, 0, NULL, NULL, NULL},
-    {"polygon_triangulate", 1, 1, 0, 0, NULL, NULL, NULL},
-    {"polygon_clip_half_plane", 3, 1, 0, 0, NULL, NULL, NULL},
-    {"polygon_clip_convex", 2, 1, 0, 0, NULL, NULL, NULL},
-    {"grid_volume", 5, 1, 0, 4, NULL, rm_mex_grid_volume_64, rm_mex_grid_volume_32},
-    {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32},
-    {"winder_tread", 4, 4, 1, 0, rm_mex_fields_winder_tread, rm_mex_winder_tread_64, rm_mex_winder_tread_32},
-    {"flight_clear_height", 4, 2, 1, 0, rm_mex_fields_flight_clear_height, rm_mex_flight_clear_height_64, rm_mex_flight_clear_height_32},
-    {"winder_clear_height", 4, 1, 0, 0, NULL, rm_mex_winder_clear_height_64, rm_mex_winder_clear_height_32},
-    {"headroom_opening_start", 4, 1, 0, 0, NULL, rm_mex_headroom_opening_start_64, rm_mex_headroom_opening_start_32},
-    {"stair_landings", 5, 8, 1, 0, rm_mex_fields_stair_landings, rm_mex_stair_landings_64, rm_mex_stair_landings_32},
-    {"rafter_cuts", 2, 4, 1, 0, rm_mex_fields_rafter_cuts, rm_mex_rafter_cuts_64, rm_mex_rafter_cuts_32},
-    {"hip_roof_framing", 4, 1, 0, 0, NULL, NULL, NULL},
-    {"overhang_fins_shade", 9, 1, 0, 0, NULL, rm_mex_overhang_fins_shade_64, rm_mex_overhang_fins_shade_32},
-    {"window_grid_shade", 13, 1, 0, 0, NULL, NULL, NULL},
+    {"pitch_angle", 2, 1, 0, 0, NULL, rm_mex_pitch_angle_64, rm_mex_pitch_angle_32, rm_mex_u_pitch_angle, rm_mex_in_pitch_angle, rm_mex_out_pitch_angle, 2, 1},
+    {"pitch_from_angle", 1, 1, 0, 0, NULL, rm_mex_pitch_from_angle_64, rm_mex_pitch_from_angle_32, rm_mex_u_pitch_from_angle, rm_mex_in_pitch_from_angle, rm_mex_out_pitch_from_angle, 1, 1},
+    {"slope_factor", 1, 1, 0, 0, NULL, rm_mex_slope_factor_64, rm_mex_slope_factor_32, rm_mex_u_slope_factor, rm_mex_in_slope_factor, rm_mex_out_slope_factor, 1, 1},
+    {"rafter_length", 2, 1, 0, 0, NULL, rm_mex_rafter_length_64, rm_mex_rafter_length_32, rm_mex_u_rafter_length, rm_mex_in_rafter_length, rm_mex_out_rafter_length, 2, 1},
+    {"hip_valley", 3, 5, 1, 0, rm_mex_fields_hip_valley, rm_mex_hip_valley_64, rm_mex_hip_valley_32, rm_mex_u_hip_valley, rm_mex_in_hip_valley, rm_mex_out_hip_valley, 3, 5},
+    {"roof_surface_area", 2, 1, 0, 0, NULL, rm_mex_roof_surface_area_64, rm_mex_roof_surface_area_32, rm_mex_u_roof_surface_area, rm_mex_in_roof_surface_area, rm_mex_out_roof_surface_area, 2, 1},
+    {"gable_end_area", 2, 1, 0, 0, NULL, rm_mex_gable_end_area_64, rm_mex_gable_end_area_32, rm_mex_u_gable_end_area, rm_mex_in_gable_end_area, rm_mex_out_gable_end_area, 2, 1},
+    {"prismoidal_volume", 4, 1, 0, 0, NULL, rm_mex_prismoidal_volume_64, rm_mex_prismoidal_volume_32, rm_mex_u_prismoidal_volume, rm_mex_in_prismoidal_volume, rm_mex_out_prismoidal_volume, 4, 1},
+    {"average_end_area_volume", 3, 1, 0, 0, NULL, rm_mex_average_end_area_volume_64, rm_mex_average_end_area_volume_32, rm_mex_u_average_end_area_volume, rm_mex_in_average_end_area_volume, rm_mex_out_average_end_area_volume, 3, 1},
+    {"frustum_volume", 3, 1, 0, 0, NULL, rm_mex_frustum_volume_64, rm_mex_frustum_volume_32, rm_mex_u_frustum_volume, rm_mex_in_frustum_volume, rm_mex_out_frustum_volume, 3, 1},
+    {"cone_frustum_volume", 3, 1, 0, 0, NULL, rm_mex_cone_frustum_volume_64, rm_mex_cone_frustum_volume_32, rm_mex_u_cone_frustum_volume, rm_mex_in_cone_frustum_volume, rm_mex_out_cone_frustum_volume, 3, 1},
+    {"spherical_cap_volume", 2, 1, 0, 0, NULL, rm_mex_spherical_cap_volume_64, rm_mex_spherical_cap_volume_32, rm_mex_u_spherical_cap_volume, rm_mex_in_spherical_cap_volume, rm_mex_out_spherical_cap_volume, 2, 1},
+    {"arc_from_chord_rise", 2, 6, 1, 0, rm_mex_fields_arc_from_chord_rise, rm_mex_arc_from_chord_rise_64, rm_mex_arc_from_chord_rise_32, rm_mex_u_arc_from_chord_rise, rm_mex_in_arc_from_chord_rise, rm_mex_out_arc_from_chord_rise, 2, 6},
+    {"arc_from_radius_angle", 2, 6, 1, 0, rm_mex_fields_arc_from_radius_angle, rm_mex_arc_from_radius_angle_64, rm_mex_arc_from_radius_angle_32, rm_mex_u_arc_from_radius_angle, rm_mex_in_arc_from_radius_angle, rm_mex_out_arc_from_radius_angle, 2, 6},
+    {"stair_layout", 3, 7, 1, 0, rm_mex_fields_stair_layout, rm_mex_stair_layout_64, rm_mex_stair_layout_32, rm_mex_u_stair_layout, rm_mex_in_stair_layout, rm_mex_out_stair_layout, 3, 7},
+    {"stair_check", 8, 4, 1, 0, rm_mex_fields_stair_check, rm_mex_stair_check_64, rm_mex_stair_check_32, NULL, NULL, NULL, 0, 0},
+    {"ramp_layout", 4, 6, 1, 0, rm_mex_fields_ramp_layout, rm_mex_ramp_layout_64, rm_mex_ramp_layout_32, rm_mex_u_ramp_layout, rm_mex_in_ramp_layout, rm_mex_out_ramp_layout, 4, 6},
+    {"ramp_check", 4, 3, 1, 0, rm_mex_fields_ramp_check, rm_mex_ramp_check_64, rm_mex_ramp_check_32, NULL, NULL, NULL, 0, 0},
+    {"polygon_props", 1, 5, 1, 1, rm_mex_fields_polygon_props, rm_mex_polygon_props_64, rm_mex_polygon_props_32, NULL, NULL, NULL, 0, 0},
+    {"polygon_volume_under_plane", 4, 1, 0, 2, NULL, rm_mex_polygon_volume_under_plane_64, rm_mex_polygon_volume_under_plane_32, NULL, NULL, NULL, 0, 0},
+    {"shadow_angles", 3, 3, 1, 0, rm_mex_fields_shadow_angles, rm_mex_shadow_angles_64, rm_mex_shadow_angles_32, rm_mex_u_shadow_angles, rm_mex_in_shadow_angles, rm_mex_out_shadow_angles, 3, 3},
+    {"overhang_shade", 4, 1, 0, 0, NULL, rm_mex_overhang_shade_64, rm_mex_overhang_shade_32, rm_mex_u_overhang_shade, rm_mex_in_overhang_shade, rm_mex_out_overhang_shade, 4, 1},
+    {"overhang_projection", 4, 1, 0, 0, NULL, rm_mex_overhang_projection_64, rm_mex_overhang_projection_32, rm_mex_u_overhang_projection, rm_mex_in_overhang_projection, rm_mex_out_overhang_projection, 4, 1},
+    {"fin_shade", 4, 1, 0, 0, NULL, rm_mex_fin_shade_64, rm_mex_fin_shade_32, rm_mex_u_fin_shade, rm_mex_in_fin_shade, rm_mex_out_fin_shade, 4, 1},
+    {"polygon_with_holes_props", 2, 5, 1, 3, rm_mex_fields_polygon_with_holes_props, rm_mex_polygon_with_holes_props_64, rm_mex_polygon_with_holes_props_32, NULL, NULL, NULL, 0, 0},
+    {"curved_ramp_slopes", 4, 4, 1, 0, rm_mex_fields_curved_ramp_slopes, rm_mex_curved_ramp_slopes_64, rm_mex_curved_ramp_slopes_32, rm_mex_u_curved_ramp_slopes, rm_mex_in_curved_ramp_slopes, rm_mex_out_curved_ramp_slopes, 4, 4},
+    {"resultant_slope", 2, 1, 0, 0, NULL, rm_mex_resultant_slope_64, rm_mex_resultant_slope_32, rm_mex_u_resultant_slope, rm_mex_in_resultant_slope, rm_mex_out_resultant_slope, 2, 1},
+    {"hip_valley_at_corner", 4, 5, 1, 0, rm_mex_fields_hip_valley_at_corner, rm_mex_hip_valley_at_corner_64, rm_mex_hip_valley_at_corner_32, rm_mex_u_hip_valley_at_corner, rm_mex_in_hip_valley_at_corner, rm_mex_out_hip_valley_at_corner, 4, 5},
+    {"finite_overhang_shade", 8, 1, 0, 0, NULL, rm_mex_finite_overhang_shade_64, rm_mex_finite_overhang_shade_32, rm_mex_u_finite_overhang_shade, rm_mex_in_finite_overhang_shade, rm_mex_out_finite_overhang_shade, 8, 1},
+    {"spiral_stair_layout", 4, 7, 1, 0, rm_mex_fields_spiral_stair_layout, rm_mex_spiral_stair_layout_64, rm_mex_spiral_stair_layout_32, rm_mex_u_spiral_stair_layout, rm_mex_in_spiral_stair_layout, rm_mex_out_spiral_stair_layout, 4, 7},
+    {"polygon_offset", 3, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
+    {"polygon_triangulate", 1, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
+    {"polygon_clip_half_plane", 3, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
+    {"polygon_clip_convex", 2, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
+    {"grid_volume", 5, 1, 0, 4, NULL, rm_mex_grid_volume_64, rm_mex_grid_volume_32, NULL, NULL, NULL, 0, 0},
+    {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32, NULL, NULL, NULL, 0, 0},
+    {"winder_tread", 4, 4, 1, 0, rm_mex_fields_winder_tread, rm_mex_winder_tread_64, rm_mex_winder_tread_32, rm_mex_u_winder_tread, rm_mex_in_winder_tread, rm_mex_out_winder_tread, 4, 4},
+    {"flight_clear_height", 4, 2, 1, 0, rm_mex_fields_flight_clear_height, rm_mex_flight_clear_height_64, rm_mex_flight_clear_height_32, rm_mex_u_flight_clear_height, rm_mex_in_flight_clear_height, rm_mex_out_flight_clear_height, 4, 2},
+    {"winder_clear_height", 4, 1, 0, 0, NULL, rm_mex_winder_clear_height_64, rm_mex_winder_clear_height_32, rm_mex_u_winder_clear_height, rm_mex_in_winder_clear_height, rm_mex_out_winder_clear_height, 4, 1},
+    {"headroom_opening_start", 4, 1, 0, 0, NULL, rm_mex_headroom_opening_start_64, rm_mex_headroom_opening_start_32, rm_mex_u_headroom_opening_start, rm_mex_in_headroom_opening_start, rm_mex_out_headroom_opening_start, 4, 1},
+    {"stair_landings", 5, 8, 1, 0, rm_mex_fields_stair_landings, rm_mex_stair_landings_64, rm_mex_stair_landings_32, rm_mex_u_stair_landings, rm_mex_in_stair_landings, rm_mex_out_stair_landings, 5, 5},
+    {"rafter_cuts", 2, 4, 1, 0, rm_mex_fields_rafter_cuts, rm_mex_rafter_cuts_64, rm_mex_rafter_cuts_32, rm_mex_u_rafter_cuts, rm_mex_in_rafter_cuts, rm_mex_out_rafter_cuts, 2, 4},
+    {"hip_roof_framing", 4, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
+    {"overhang_fins_shade", 9, 1, 0, 0, NULL, rm_mex_overhang_fins_shade_64, rm_mex_overhang_fins_shade_32, rm_mex_u_overhang_fins_shade, rm_mex_in_overhang_fins_shade, rm_mex_out_overhang_fins_shade, 9, 1},
+    {"window_grid_shade", 13, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
 };
 #define RM_MEX_TABLE_LEN 45U
 #endif

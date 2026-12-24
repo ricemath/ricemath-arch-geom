@@ -13,10 +13,13 @@
 
 #include "mex.h"
 #include "ricemath_archgeom.h"
+#include "ricemath_arch_geom_uncertain.h"
 #include "ricemath_archgeom_mex_table.h"
 
 #define RM_MAX_ARGS 13U
 #define RM_MAX_OUT 8U
+#define RM_MAX_UNC_IN 9U
+#define RM_MAX_UNC_GRAD 128U
 #define RM_ID_PREFIX "ricemath:archgeom:"
 
 typedef struct {
@@ -46,12 +49,28 @@ static const rm_mex_entry *rm_find(const char *name)
     return found;
 }
 
+/* Kinds 6 (bad std_dev) and 8 (no usable output) come from the uncertainty calls only. */
+static const char *rm_kind_name(int32_t code)
+{
+    const int32_t kind = code & 255;
+    if (kind == RM_ARCH_GEOM_BAD_STD_DEV) {
+        return "invalid_input";
+    }
+    if (kind == RM_ARCH_GEOM_BAD_CORRELATION) {
+        return "bad_correlation";
+    }
+    if (kind == RM_ARCH_GEOM_UNAVAILABLE) {
+        return "unavailable";
+    }
+    return rm_archgeom_error_kind_name(code);
+}
+
 static mxArray *rm_error(int32_t code, const rm_archgeom_error_detail *d)
 {
     const char *fields[] = {"status", "kind_name", "field", "reason"};
     mxArray *err = mxCreateStructMatrix(1, 1, 4, fields);
     mxSetField(err, 0, "status", mxCreateDoubleScalar((double)code));
-    mxSetField(err, 0, "kind_name", mxCreateString(rm_archgeom_error_kind_name(code)));
+    mxSetField(err, 0, "kind_name", mxCreateString(rm_kind_name(code)));
     mxSetField(err, 0, "field", mxCreateString(d->field));
     mxSetField(err, 0, "reason", mxCreateString(d->reason));
     const char *numbers[] = {"expected", "found", "index", "expected_value", "found_value"};
@@ -482,8 +501,151 @@ static mxArray *rm_polygon_tool(const rm_mex_entry *entry, const mxArray *const 
     return result;
 }
 
+/* An argument that is not a number: the numeric path found it first. */
+static int rm_has_record(const mxArray *const *args, size_t n)
+{
+    int found = 0;
+    for (size_t k = 0; k < n; k++) {
+        if (!mxIsDouble(args[k]) && !mxIsSingle(args[k]) && mxIsStruct(args[k])) {
+            found = 1;
+        }
+    }
+    return found;
+}
+
+#define RM_RECORD_TEXT "an uncertain input must be a scalar struct with the fields value and std_dev"
+
+static double rm_unc_number(const mxArray *arg, int *single, int first)
+{
+    rm_check_arg(arg);
+    if (mxGetNumberOfElements(arg) != 1U) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "uncertain calls need scalar arguments");
+    }
+    if (!first && mxIsSingle(arg) != *single) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "mixed double and single arguments");
+    }
+    *single = mxIsSingle(arg);
+    return mxGetScalar(arg);
+}
+
+static void rm_unc_read(const mxArray *arg, size_t k, double *v, double *s, int *single)
+{
+    const int first = k == 0U;
+    if (mxIsStruct(arg)) {
+        const mxArray *value = mxGetNumberOfElements(arg) == 1U ? mxGetField(arg, 0, "value") : NULL;
+        const mxArray *dev = mxGetNumberOfElements(arg) == 1U ? mxGetField(arg, 0, "std_dev") : NULL;
+        if (value == NULL || dev == NULL) {
+            mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", RM_RECORD_TEXT);
+            return;
+        }
+        v[k] = rm_unc_number(value, single, first);
+        s[k] = rm_unc_number(dev, single, 0);
+    } else {
+        v[k] = rm_unc_number(arg, single, first);
+        s[k] = 0.0;
+    }
+}
+
+static mxArray *rm_unc_scalar(double value, int single)
+{
+    mxArray *out = mxCreateNumericMatrix(1, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    rm_store(&out, 1U, single, 0U, &value);
+    return out;
+}
+
+static mxArray *rm_unc_row(const double *values, size_t n, int single)
+{
+    mxArray *out = mxCreateNumericMatrix(1, n, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    for (size_t j = 0; j < n; j++) {
+        mxArray *cell = out;
+        rm_store(&cell, 1U, single, j, &values[j]);
+    }
+    return out;
+}
+
+static mxArray *rm_unc_group(const rm_mex_entry *entry, mxArray *const *items)
+{
+    if (!entry->is_struct) {
+        return items[0];
+    }
+    mxArray *group = mxCreateStructMatrix(1, 1, 0, NULL);
+    for (size_t k = 0; k < entry->nout_u; k++) {
+        const int field = mxAddField(group, entry->out_names[k]);
+        mxSetFieldByNumber(group, 0, field, items[k]);
+    }
+    return group;
+}
+
+/* Warnings and the reason map of one finished uncertain call. */
+static mxArray *rm_unc_notes(const rm_mex_entry *entry, const int32_t *note)
+{
+    mxArray *reasons = mxCreateStructMatrix(1, 1, 0, NULL);
+    for (size_t k = 0; k < entry->nout_u; k++) {
+        const int32_t kind = note[k] & 255;
+        const int32_t pos = (note[k] >> 8) - 1;
+        const char *input = pos >= 0 && (size_t)pos < entry->nin_u ? entry->in_names[pos] : "";
+        char text[256];
+        (void)snprintf(text, sizeof text, "%s%s%s", rm_arch_geom_note_text(note[k]),
+                       *input != '\0' ? ": input " : "", input);
+        if (kind == RM_ARCH_GEOM_NOTE_UNAVAILABLE) {
+            const int field = mxAddField(reasons, entry->out_names[k]);
+            mxSetFieldByNumber(reasons, 0, field, mxCreateString(text));
+        } else if (kind == RM_ARCH_GEOM_NOTE_NEAR_LIMIT) {
+            int seen = 0;
+            for (size_t j = 0; j < k; j++) {
+                seen = seen || note[j] == note[k];
+            }
+            if (!seen) {
+                mexWarnMsgIdAndTxt(RM_ID_PREFIX "near_limit", "%s (output %s)", text,
+                                   entry->out_names[k]);
+            }
+        }
+    }
+    return reasons;
+}
+
+/* Scalar struct inputs mixed with plain numbers: value, std_dev, gradient and the reason map. */
+static mxArray *rm_uncertain(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
+{
+    double v[RM_MAX_UNC_IN] = {0.0};
+    double s[RM_MAX_UNC_IN] = {0.0};
+    double val[RM_MAX_OUT] = {0.0};
+    double sd[RM_MAX_OUT] = {0.0};
+    double grad[RM_MAX_UNC_GRAD] = {0.0};
+    int32_t note[RM_MAX_OUT] = {0};
+    int single = 0;
+    for (size_t k = 0; k < entry->nin_u; k++) {
+        rm_unc_read(args[k], k, v, s, &single);
+    }
+    rm_archgeom_error_detail detail = {0};
+    const int32_t code = entry->unc(single, v, s, val, sd, note, grad, &detail);
+    if (code != 0) {
+        mxDestroyArray(*err);
+        *err = rm_error(code, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    mxArray *values[RM_MAX_OUT] = {NULL};
+    mxArray *devs[RM_MAX_OUT] = {NULL};
+    mxArray *rows[RM_MAX_OUT] = {NULL};
+    for (size_t k = 0; k < entry->nout_u; k++) {
+        values[k] = rm_unc_scalar(val[k], single);
+        devs[k] = rm_unc_scalar(sd[k], single);
+        rows[k] = rm_unc_row(&grad[k * entry->nin_u], entry->nin_u, single);
+    }
+    const char *names[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, names);
+    mxSetFieldByNumber(result, 0, 0, rm_unc_group(entry, values));
+    mxSetFieldByNumber(result, 0, 1, rm_unc_group(entry, devs));
+    mxSetFieldByNumber(result, 0, 2, rm_unc_group(entry, rows));
+    mxSetFieldByNumber(result, 0, 3, rm_unc_notes(entry, note));
+    return result;
+}
+
 static mxArray *rm_call(const rm_mex_entry *entry, const mxArray *const *args, mxArray **err)
 {
+    if (entry->unc != NULL && rm_has_record(args, entry->nargs)) {
+        return rm_uncertain(entry, args, err);
+    }
     if (strcmp(entry->name,"hip_roof_framing") == 0 || strcmp(entry->name,"window_grid_shade") == 0) {
         return rm_buffers(entry,args,err);
     }
