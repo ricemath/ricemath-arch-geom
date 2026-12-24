@@ -25,7 +25,11 @@ def _perl_runs() -> bool:
     perl = shutil.which("perl")
     if perl is None:
         return False
-    probe = subprocess.run([perl, "-MFFI::Platypus", "-MTest2::V0", "-e1"], capture_output=True)
+    probe = subprocess.run(
+        [perl, "-MFFI::Platypus", "-MTest2::V0", "-e1"],
+        capture_output=True,
+        check=False,
+    )
     return probe.returncode == 0
 
 
