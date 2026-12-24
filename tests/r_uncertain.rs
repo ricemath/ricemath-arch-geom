@@ -39,6 +39,9 @@ fn r_uncertain_tests_pass() -> Result<(), Box<dyn core::error::Error>> {
     let library = tmp.join("lib");
     fs::create_dir_all(&library)?;
     run(Command::new("cp").arg("-r").arg(root.join("r")).arg(&copy))?;
+    let description = fs::read_to_string(copy.join("DESCRIPTION"))?
+        .replace("\"cph\"))", "\"cph\"), email = \"maintainer@example.org\")");
+    fs::write(copy.join("DESCRIPTION"), description)?;
     run(Command::new("R")
         .args(["CMD", "INSTALL", "--no-test-load", "-l"])
         .arg(&library)
