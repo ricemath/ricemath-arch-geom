@@ -8,8 +8,25 @@ base_var <- function(nominal, std_dev, id) {
                  sds = stats::setNames(std_dev, id), cov = NULL), class = "uncertain")
 }
 
+# correlation between base quantities, by id pair; the default is zero
+rho_table <- new.env()
+set_rho <- function(a, b, rho) {
+  assign(paste(sort(c(a, b)), collapse = "|"), rho, envir = rho_table)
+}
+rho_of <- function(a, b) {
+  if (a == b) return(1)
+  get0(paste(sort(c(a, b)), collapse = "|"), envir = rho_table, ifnotfound = 0)
+}
+cov_of <- function(dx, dy, sds) {
+  total <- 0
+  for (i in names(dx)) for (j in names(dy)) {
+    total <- total + dx[[i]] * dy[[j]] * rho_of(i, j) * sds[[i]] * sds[[j]]
+  }
+  total
+}
+
 derive <- function(nominal, d, sds) {
-  sd <- sqrt(sum((d * sds[names(d)])^2))
+  sd <- sqrt(max(cov_of(d, d, sds), 0))
   structure(list(nominal = nominal, std_dev = sd, id = NULL, d = d, sds = sds), class = "uncertain")
 }
 
@@ -41,11 +58,11 @@ Ops.uncertain <- function(e1, e2) {
 
 registerS3method("Ops", "uncertain", Ops.uncertain)
 
-# covariance of two derived quantities through shared base quantities and given correlations
-with_cov <- function(x, rho) {
+# a quantity that reports its covariance with another one, as an optional field
+with_cov <- function(x) {
   x$covariance <- function(other) {
     o <- unclass(other)
-    sum(x$d * o$d[names(x$d)] * x$sds[names(x$d)]^2, na.rm = TRUE) + rho * x$std_dev * o$std_dev
+    cov_of(x$d, o$d, c(x$sds, o$sds))
   }
   x
 }
@@ -103,7 +120,8 @@ test_that("R preserves correlations", {
   b <- base_var(0.5, 0.02, "b")
   diff <- rafter_length(12, b) - rafter_length(12, b) * 0.5
   expect_equal(diff$std_dev, abs(0.5 * 12 * 0.5 / sqrt(1.25)) * 0.02, tolerance = 1e-9)
-  x <- with_cov(base_var(1, 0.01, "x"), 0.5)
+  set_rho("x", "y", 0.5)
+  x <- with_cov(base_var(1, 0.01, "x"))
   y <- base_var(2, 0.02, "y")
   r <- pitch_angle(x, y)
   gx <- 0.4
@@ -142,12 +160,12 @@ test_that("R warns at input limits", {
 
 test_that("R propagates corners", {
   expect_warning(
-    r <- overhang_shade(base_var(0.1, 0.003, "p"), 0.1, 2, 0.5),
+    r <- overhang_shade(base_var(0.18, 0.005, "p"), 0.1, 2, 0.5),
     class = "near_limit"
   )
   expect_true(r$std_dev > 0)
   expect_equal(r$nominal, 0)
-  expect_equal(sd_of(suppressWarnings(overhang_shade(base_var(0.1, 0, "p"), 0.1, 2, 0.5))), 0)
+  expect_equal(sd_of(overhang_shade(base_var(0.18, 0, "p"), 0.1, 2, 0.5)), 0)
 })
 
 test_that("R reports jumps", {
