@@ -1909,3 +1909,208 @@ test volume_rows_f64_and_f32 ... ok
 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
    Doc-tests ricemath_arch_geom
+
+running 125 tests
+test src/arc.rs - arc::arc_from_chord_rise (line 101) ... ok
+test src/arc.rs - arc::uncertain_forms::arc_from_chord_rise_u (line 360) ... ok
+test src/arc.rs - arc::uncertain_forms::arc_from_chord_rise_propagate (line 295) ... ok
+test src/arc.rs - arc::uncertain_forms::arc_from_radius_angle_u (line 259) ... ok
+test src/arc.rs - arc::uncertain_forms::arc_from_radius_angle_propagate (line 194) ... ok
+test src/batch.rs - batch::average_end_area_volume_batch (line 80) ... ok
+test src/arc.rs - arc::arc_from_radius_angle (line 150) ... ok
+test src/batch.rs - batch::batch_kernel (line 34) ... ok
+test src/batch.rs - batch::prismoidal_volume_batch (line 56) ... ok
+test src/batch.rs - batch::cone_frustum_volume_batch (line 126) ... ok
+test src/batch.rs - batch::frustum_volume_batch (line 103) ... ok
+test src/batch.rs - batch::spherical_cap_volume_batch (line 149) ... ok
+test src/float.rs - float::Float (line 26) ... ok
+test src/framing.rs - framing::hip_roof_framing (line 75) ... ok
+test src/lib.rs - (line 50) ... ok
+test src/lib.rs - (line 40) ... ok
+test src/pitch.rs - pitch::rafter_length (line 162) ... ok
+test src/pitch.rs - pitch::pitch_from_angle (line 76) ... ok
+test src/pitch.rs - pitch::pitch_angle (line 34) ... ok
+test src/pitch.rs - pitch::slope_factor (line 119) ... ok
+test src/pitch.rs - pitch::uncertain_forms::pitch_angle_u (line 241) ... ok
+test src/pitch.rs - pitch::uncertain_forms::pitch_angle_propagate (line 201) ... ok
+test src/pitch.rs - pitch::uncertain_forms::pitch_from_angle_propagate (line 270) ... ok
+test src/pitch.rs - pitch::uncertain_forms::pitch_from_angle_u (line 305) ... ok
+test src/pitch.rs - pitch::uncertain_forms::rafter_length_propagate (line 384) ... ok
+test src/pitch.rs - pitch::uncertain_forms::slope_factor_u (line 363) ... ok
+test src/polygon.rs - polygon::polygon_props (line 142) ... ok
+test src/polygon.rs - polygon::polygon_with_holes_props (line 268) ... ok
+test src/polygon.rs - polygon::polygon_volume_under_plane (line 207) ... ok
+test src/pitch.rs - pitch::uncertain_forms::rafter_length_u (line 425) ... ok
+test src/pitch.rs - pitch::uncertain_forms::slope_factor_propagate (line 328) ... ok
+test src/polygon_clip.rs - polygon_clip::polygon_clip_convex (line 115) ... ok
+test src/polygon_clip.rs - polygon_clip::polygon_clip_half_plane (line 20) ... ok
+test src/ramp.rs - ramp::curved_ramp_slopes (line 89) ... ok
+test src/rafter_cuts.rs - rafter_cuts::rafter_cuts (line 86) ... ok
+test src/rafter_cuts.rs - rafter_cuts::uncertain_forms::rafter_cuts_propagate (line 135) ... ok
+test src/polygon_triangulate.rs - polygon_triangulate::polygon_triangulate (line 19) ... ok
+test src/polygon_offset.rs - polygon_offset::polygon_offset (line 132) ... ok
+test src/ramp.rs - ramp::ramp_check (line 298) ... ok
+test src/ramp.rs - ramp::RampCheck::all_ok (line 175) ... ok
+test src/rafter_cuts.rs - rafter_cuts::uncertain_forms::rafter_cuts_u (line 201) ... ok
+test src/ramp.rs - ramp::resultant_slope (line 142) ... ok
+test src/ramp.rs - ramp::ramp_layout (line 226) ... ok
+test src/ramp.rs - ramp::uncertain_forms::curved_ramp_slopes_u (line 425) ... ok
+test src/ramp.rs - ramp::uncertain_forms::ramp_layout_propagate (line 547) ... ok
+test src/ramp.rs - ramp::uncertain_forms::curved_ramp_slopes_propagate (line 353) ... ok
+test src/ramp.rs - ramp::uncertain_forms::ramp_layout_u (line 607) ... ok
+test src/ramp.rs - ramp::uncertain_forms::resultant_slope_propagate (line 470) ... ok
+test src/ramp.rs - ramp::uncertain_forms::resultant_slope_u (line 510) ... ok
+test src/roof.rs - roof::gable_end_area (line 268) ... ok
+test src/roof.rs - roof::hip_valley (line 89) ... ok
+test src/roof.rs - roof::hip_valley_at_corner (line 155) ... ok
+test src/roof.rs - roof::roof_surface_area (line 223) ... ok
+test src/roof.rs - roof::uncertain_forms::gable_end_area_propagate (line 380) ... ok
+test src/roof.rs - roof::uncertain_forms::hip_valley_at_corner_propagate (line 548) ... ok
+test src/roof.rs - roof::uncertain_forms::gable_end_area_u (line 418) ... ok
+test src/roof.rs - roof::uncertain_forms::hip_valley_at_corner_u (line 617) ... ok
+test src/roof.rs - roof::uncertain_forms::hip_valley_propagate (line 447) ... ok
+test src/shade.rs - shade::fin_shade (line 248) ... ok
+test src/roof.rs - roof::uncertain_forms::roof_surface_area_u (line 351) ... ok
+test src/roof.rs - roof::uncertain_forms::hip_valley_u (line 512) ... ok
+test src/shade.rs - shade::finite_overhang_shade (line 324) ... ok
+test src/shade.rs - shade::overhang_shade (line 131) ... ok
+test src/shade.rs - shade::overhang_projection (line 189) ... ok
+test src/shade.rs - shade::shadow_angles (line 48) ... ok
+test src/roof.rs - roof::uncertain_forms::roof_surface_area_propagate (line 313) ... ok
+test src/shade.rs - shade::uncertain_forms::fin_shade_u (line 958) ... ok
+test src/shade.rs - shade::uncertain_forms::fin_shade_propagate (line 935) ... ok
+test src/shade.rs - shade::uncertain_forms::overhang_projection_propagate (line 660) ... ok
+test src/shade.rs - shade::uncertain_forms::overhang_projection_u (line 683) ... ok
+test src/shade.rs - shade::uncertain_forms::overhang_shade_u (line 591) ... ok
+test src/shade.rs - shade::uncertain_forms::overhang_shade_propagate (line 538) ... ok
+test src/shade.rs - shade::uncertain_forms::shadow_angles_u (line 482) ... ok
+test src/simd/mod.rs - simd::force_scalar (line 17) ... ignored
+test src/shade.rs - shade::uncertain_forms::shadow_angles_propagate (line 414) ... ok
+test src/shade_window.rs - shade_window::overhang_fins_shade (line 123) ... ok
+test src/shade_window.rs - shade_window::window_grid_shade (line 226) ... ok
+test src/stair.rs - stair::spiral_stair_layout (line 307) ... ok
+test src/stair.rs - stair::StairCheck::all_ok (line 87) ... ok
+test src/stair.rs - stair::stair_check (line 202) ... ok
+test src/stair.rs - stair::stair_layout (line 132) ... ok
+test src/stair.rs - stair::uncertain_forms::spiral_stair_layout_u (line 580) ... ok
+test src/stair.rs - stair::uncertain_forms::spiral_stair_layout_propagate (line 526) ... ok
+test src/stair.rs - stair::uncertain_forms::stair_layout_propagate (line 436) ... ok
+test src/stair.rs - stair::uncertain_forms::stair_layout_u (line 487) ... ok
+test src/stair_headroom.rs - stair_headroom::flight_clear_height (line 79) ... ok
+test src/stair_headroom.rs - stair_headroom::headroom_opening_start (line 189) ... ok
+test src/stair_headroom.rs - stair_headroom::landings_forms::stair_landings_propagate (line 838) ... ok
+test src/stair_headroom.rs - stair_headroom::landings_forms::stair_landings_u (line 862) ... ok
+test src/stair_headroom.rs - stair_headroom::stair_landings (line 244) ... ok
+test src/stair_headroom.rs - stair_headroom::uncertain_forms::flight_clear_height_propagate (line 395) ... ok
+test src/shade.rs - shade::uncertain_forms::finite_overhang_shade_propagate (line 804) ... ok
+test src/stair_headroom.rs - stair_headroom::uncertain_forms::flight_clear_height_u (line 418) ... ok
+test src/stair_headroom.rs - stair_headroom::uncertain_forms::headroom_opening_start_propagate (line 589) ... ok
+test src/stair_headroom.rs - stair_headroom::uncertain_forms::headroom_opening_start_u (line 612) ... ok
+test src/stair_headroom.rs - stair_headroom::uncertain_forms::winder_clear_height_propagate (line 497) ... ok
+test src/stair_headroom.rs - stair_headroom::uncertain_forms::winder_clear_height_u (line 520) ... ok
+test src/shade.rs - shade::uncertain_forms::finite_overhang_shade_u (line 829) ... ok
+test src/stair_headroom.rs - stair_headroom::winder_clear_height (line 138) ... ok
+test src/stair_winder.rs - stair_winder::uncertain_forms::winder_tread_u (line 226) ... ok
+test src/stair_winder.rs - stair_winder::winder_tread (line 56) ... ok
+test src/stair_winder.rs - stair_winder::uncertain_forms::winder_tread_propagate (line 203) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::exact (line 42) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::new (line 23) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::std_dev (line 79) ... ok
+test src/uncertain.rs - uncertain::Measured<T>::value (line 62) ... ok
+test src/volume.rs - volume::cone_frustum_volume (line 192) ... ok
+test src/volume.rs - volume::average_end_area_volume (line 95) ... ok
+test src/volume.rs - volume::frustum_volume (line 144) ... ok
+test src/volume.rs - volume::grid_volume (line 297) ... ok
+test src/volume.rs - volume::prismoidal_volume (line 45) ... ok
+test src/volume.rs - volume::spherical_cap_volume (line 242) ... ok
+test src/volume.rs - volume::truncated_prism_volume (line 379) ... ok
+test src/volume.rs - volume::uncertain_forms::average_end_area_volume_propagate (line 548) ... ok
+test src/volume.rs - volume::uncertain_forms::average_end_area_volume_u (line 572) ... ok
+test src/volume.rs - volume::uncertain_forms::cone_frustum_volume_propagate (line 717) ... ok
+test src/volume.rs - volume::uncertain_forms::cone_frustum_volume_u (line 741) ... ok
+test src/volume.rs - volume::uncertain_forms::frustum_volume_propagate (line 632) ... ok
+test src/volume.rs - volume::uncertain_forms::frustum_volume_u (line 656) ... ok
+test src/volume.rs - volume::uncertain_forms::prismoidal_volume_propagate (line 467) ... ok
+test src/volume.rs - volume::uncertain_forms::prismoidal_volume_u (line 491) ... ok
+test src/volume.rs - volume::uncertain_forms::spherical_cap_volume_propagate (line 801) ... ok
+test src/volume.rs - volume::uncertain_forms::spherical_cap_volume_u (line 825) ... ok
+test src/shade_window.rs - shade_window::uncertain_forms::overhang_fins_shade_propagate (line 407) ... ok
+test src/shade_window.rs - shade_window::uncertain_forms::overhang_fins_shade_u (line 435) ... ok
+
+test result: ok. 124 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+all doctests ran in 3.54s; merged doctests compilation took 3.41s
+
+== batch benchmark document and README checks
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running benches/batch.rs (target/debug/build/ricemath-arch-geom/c4e0776eebb410ee/out/batch-c4e0776eebb410ee)
+
+running 2 tests
+test benchmark_document_has_all_measurements_and_repeat_command ... ok
+test readme_explains_simd_and_equal_bits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running benches/batch.rs (target/debug/build/ricemath-arch-geom/ae00a4c0bb21d8db/out/batch-ae00a4c0bb21d8db)
+
+running 3 tests
+test timing::measure_all_batches ... ignored, manual release measurement; run the command in docs/benchmarks.md
+test readme_explains_simd_and_equal_bits ... ok
+test benchmark_document_has_all_measurements_and_repeat_command ... ok
+
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+
+== ARM64 NEON: clippy and batch tests
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.05s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-arch-geom/17265a160ca84fa2/out/batch-17265a160ca84fa2)
+
+running 2 tests
+test scalar_bits_errors_and_lengths_f64_and_f32 ... ok
+test simd_kernel_has_scalar_bits_and_forced_scalar_passes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.39s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.44s
+     Running unittests src/lib.rs (target/debug/build/ricemath-arch-geom/186d9af82b974d60/out/ricemath_arch_geom-186d9af82b974d60)
+
+running 12 tests
+test arc::tests::series_agrees_at_one ... ok
+test error::tests::checks ... ok
+test float::tests::arc_tangents_ceil_and_tau ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::counts_preserve_each_binary_boundary ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::counts ... ok
+test float::tests::narrowing_preserves_special_values_and_overflow_boundary ... ok
+test pitch::tests::inputs_are_checked ... ok
+test pitch::tests::angle_and_pitch_are_inverse ... ok
+test tests::version_is_set ... ok
+test float::tests::narrowing_rounds_adjacent_values_and_ties_to_even ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/arc.rs (target/debug/build/ricemath-arch-geom/ce02c226499998f7/out/arc-ce02c226499998f7)
+
+running 5 tests
+test chord_and_rise_round_trip ... ok
+test invalid_inputs_name_the_argument ... ok
+test semicircle_angle_and_area ... ok
+test chord_rise_rows_f64_and_f32 ... ok
+test radius_angle_rows_f64_and_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/batch.rs (target/debug/build/ricemath-arch-geom/cc296665bd276765/out/batch-cc296665bd276765)
+
+running 1 test
+test scalar_bits_errors_and_lengths_f64_and_f32 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/curved_ramp.rs (target/debug/build/ricemath-arch-geom/2b856279ec1e4cd4/out/curved_ramp-2b856279ec1e4cd4)
