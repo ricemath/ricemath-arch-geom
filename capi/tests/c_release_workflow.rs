@@ -152,7 +152,10 @@ fn release_counts_ten_archives() {
 
 #[test]
 fn docs_table_lists_normal_archive_first() {
-    let table = DOC.split("| Archive | Target | Level | Use |").nth(1).expect("table");
+    let table = DOC
+        .split("| Archive | Target | Level | Use |")
+        .nth(1)
+        .expect("table");
     let first = table.lines().nth(2).expect("first row");
     assert!(first.contains("baseline") && first.contains("Normal and recommended"));
     assert_eq!(table.matches("capi-<version>-").count(), 10);
