@@ -1,14 +1,14 @@
 package Math::RiceMath::ArchGeom::Uncertain;
 use strict;
 use warnings;
-use Carp qw(carp croak);
-use Scalar::Util qw(blessed looks_like_number);
+use Carp                  qw(carp croak);
+use Scalar::Util          qw(blessed looks_like_number);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::ArchGeom::FFI;
 
 # Names of the outputs of each in-scope function, in the order of the C export.
-my @hip = qw(plan_length length pitch plan_angle dihedral);
-my @arc = qw(radius angle chord rise arc_length area);
+my @hip     = qw(plan_length length pitch plan_angle dihedral);
+my @arc     = qw(radius angle chord rise arc_length area);
 my %outputs = (
     pitch_angle             => ['angle'],
     pitch_from_angle        => ['pitch'],
@@ -75,7 +75,7 @@ sub read_input {
             if $class =~ /Uncertain/xms;
         croak "$label must be a number or a { value, std_dev } record";
     }
-    return ( $value, 0, 0 ) if !ref $value;
+    return ( $value, 0, 0 )                                        if !ref $value;
     croak "$label must be a number or a { value, std_dev } record" if ref $value ne 'HASH';
     for my $key ( sort keys %{$value} ) {
         croak "$label has an unknown record key $key" if $key ne 'value' && $key ne 'std_dev';
@@ -116,8 +116,10 @@ sub flatten {
 
 sub note_text {
     my ($note) = @_;
-    my $text = Math::RiceMath::ArchGeom::FFI::library()
-        ->function( 'rm_arch_geom_note_text', ['sint32'], 'string' )->call($note);
+    my $text
+        = Math::RiceMath::ArchGeom::FFI::library()
+        ->function( 'rm_arch_geom_note_text', ['sint32'], 'string' )
+        ->call($note);
     return $text // "note $note";
 }
 
@@ -146,8 +148,9 @@ sub propagate {
     my ( $count, $total ) = ( scalar @reads, scalar @{$fields} );
     my $cname        = 'rm_arch_geom_' . $name . '_propagate' . ( $single ? '_f32' : q{} );
     my $detail_class = 'Math::RiceMath::ArchGeom::FFI::Detail';
-    my $function     = $functions{$cname} //= Math::RiceMath::ArchGeom::FFI::library()->function(
-        $cname,
+    my $function     = $functions{$cname}
+        //= Math::RiceMath::ArchGeom::FFI::library()
+        ->function( $cname,
         [ 'opaque', 'opaque', 'opaque', 'opaque', "record($detail_class)*" ], 'sint32' );
     my $input    = pack $format . '*', map { ( $_->[0], $_->[1] ) } @reads;
     my $output   = pack 'x' . ( $size * $total );
@@ -163,6 +166,7 @@ sub propagate {
     my @notes = map { $_->[2] } @slots;
     warn_notes( $labels, \@notes );
     my @lost = map { $_->[2] % 256 == 2 ? 1 : 0 } @slots;
+
     if ( @{$fields} == 1 ? $lost[0] : !grep { !$_ } @lost ) {
         my $failure = $detail_class->new();
         $failure->field( $fields->[0] );

@@ -9,7 +9,8 @@ require Test2::V0;
 Test2::V0->import();
 plan( skip_all => 'repository checkout required' ) if !-e "$RealBin/../../.git";
 require Math::RiceMath::ArchGeom;
-plan( skip_all => 'native library not found' ) if !eval { Math::RiceMath::ArchGeom::library_path(); 1 };
+plan( skip_all => 'native library not found' )
+    if !eval { Math::RiceMath::ArchGeom::library_path(); 1 };
 Math::RiceMath::ArchGeom->import(qw(pitch_angle rafter_length slope_factor shadow_angles));
 
 my $root = "$RealBin/../..";
@@ -34,6 +35,7 @@ for my $row (@rows) {
     my $got      = $function->( map { { value => $x[$_], std_dev => $u[$_] } } 0 .. $#x );
     is( $got->{value}, $function->(@x), "$name value equals the plain result" );
     ok( abs( $got->{std_dev} - $sd ) <= 1e-9 * $sd, "$name std_dev" );
+
     for my $i ( 0 .. $#g ) {
         ok( abs( $got->{gradient}[$i] - $g[$i] ) <= 1e-9 * abs $g[$i], "$name gradient $i" );
     }
@@ -47,11 +49,14 @@ my $mixed = rafter_length( 12, { value => 0.75, std_dev => 0.01 } );
 is( $mixed->{gradient}[0], 1.25, 'mixed call has a gradient for each input' );
 
 # Given bad records, when the function runs, then the error names the cause.
-like( dies { rafter_length( { value => 1, std_dev => -1 }, 1 ) }, qr/std_dev/xms, 'negative' );
+like( dies { rafter_length( { value => 1, std_dev => -1 },      1 ) }, qr/std_dev/xms, 'negative' );
 like( dies { rafter_length( { value => 1, std_dev => 9**9**9 }, 1 ) }, qr/std_dev/xms, 'infinite' );
-like( dies { rafter_length( { value => 1, std_dev => 'nan' }, 1 ) }, qr/std_dev/xms, 'nan' );
-like( dies { rafter_length( bless( {}, 'Math::RiceMath::Uncertain' ), 1 ) },
-    qr/correlations[ ]would[ ]be[ ]lost/xms, 'Uncertain object rejected' );
+like( dies { rafter_length( { value => 1, std_dev => 'nan' },   1 ) }, qr/std_dev/xms, 'nan' );
+like(
+    dies { rafter_length( bless( {}, 'Math::RiceMath::Uncertain' ), 1 ) },
+    qr/correlations[ ]would[ ]be[ ]lost/xms,
+    'Uncertain object rejected'
+);
 ok( dies { rafter_length( { value => -1, std_dev => 0.1 }, 1 ) }, 'nominal out of range' );
 
 # Given an interval that leaves the range, when the function runs, then carp warns.
@@ -59,7 +64,7 @@ ok( dies { rafter_length( { value => -1, std_dev => 0.1 }, 1 ) }, 'nominal out o
     my @warnings;
     local $SIG{__WARN__} = sub { push @warnings, @_ };
     my $near = pitch_angle( { value => 0.01, std_dev => 0.02 }, 2 );
-    ok( $near->{value} > 0, 'full result' );
+    ok( $near->{value} > 0,                         'full result' );
     ok( ( grep {/near_limit.*rise/xms} @warnings ), 'near_limit warning names the input' );
 }
 
@@ -67,7 +72,7 @@ ok( dies { rafter_length( { value => -1, std_dev => 0.1 }, 1 ) }, 'nominal out o
 {
     local $SIG{__WARN__} = sub { };
     my $jump = shadow_angles( 0.3, { value => 3.14059265, std_dev => 0.01 }, 0 );
-    ok( !defined $jump->{horizontal}, 'jump output is undef' );
+    ok( !defined $jump->{horizontal},            'jump output is undef' );
     ok( length $jump->{unavailable}{horizontal}, 'reason is given' );
 }
 done_testing();

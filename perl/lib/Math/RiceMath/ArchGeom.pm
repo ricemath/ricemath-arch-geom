@@ -156,10 +156,8 @@ for my $row (@functions) {
         my $suffix = $single ? '_f32' : q{};
         push @EXPORT_OK, $name . $suffix;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table entries.
-        *{ $name . $suffix } = Math::RiceMath::ArchGeom::Uncertain::wrap(
-            $name, $args, $single,
-            Math::RiceMath::ArchGeom::FFI::make( $cname . $suffix, $args, $result, $single )
-        );
+        *{ $name . $suffix } = Math::RiceMath::ArchGeom::Uncertain::wrap( $name, $args, $single,
+            Math::RiceMath::ArchGeom::FFI::make( $cname . $suffix, $args, $result, $single ) );
     }
 }
 1;

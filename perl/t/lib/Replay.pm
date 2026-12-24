@@ -16,6 +16,7 @@ my @names = qw(pitch_angle pitch_from_angle slope_factor rafter_length hip_valle
     grid_volume truncated_prism_volume winder_tread flight_clear_height winder_clear_height
     headroom_opening_start stair_landings rafter_cuts hip_roof_framing overhang_fins_shade window_grid_shade);
 my %functions;
+
 for my $name (@names) {
     $functions{$name} = {
         f64      => Math::RiceMath::ArchGeom->can($name),
