@@ -144,6 +144,7 @@ HOLE_ARGS = {
     "hole_lens": "BY REFERENCE HOLE-LENS",
     "hole_count": "BY VALUE SZ-2",
 }
+RING_TOOLS = ("polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset", "polygon_triangulate")
 GRID_VALUES = {"dx": 2, "dy": 3, "datum": 4}
 
 
@@ -315,11 +316,71 @@ def ordinary_case(name: str, params: list, structs: dict, *, f32: bool) -> list:
     return [*head, *lines, *body, *tail, "           ."]
 
 
+def ring_case(short: str, *, f32: bool) -> list:
+    """Replay the ring tools: caller-owned output buffers, counts in SZ-2."""
+    table = "FARR" if f32 else TABLE
+    tail = "F" if f32 else "D"
+    out = f"RING-OUT-{tail}"
+    outbuf = f"RING-OUT-BUF-{tail}"
+    lines = [f"       CASE-{{id}}{'-F32' if f32 else '-F64'}."]
+    if f32:
+        lines.append("           PERFORM COPY-TO-F32")
+    lines += ["           MOVE 0 TO SZ-2", "           MOVE 2048 TO SZ-4", "           MOVE 1024 TO SZ-5"]
+    ref = "BY REFERENCE "
+    if short == "polygon_clip_half_plane":
+        lines.append("           COMPUTE SZ-1 = (N - 4) / 2")
+        args = [ref + f"{table}(5)", "BY VALUE SZ-1", ref + f"{table}(1)", ref + f"{table}(3)"]
+        args += [ref + outbuf, "BY VALUE SZ-4", ref + "SZ-2"]
+    elif short == "polygon_clip_convex":
+        lines += [
+            f"           MOVE {table}(1) TO SZ-1",
+            "           COMPUTE NEXT-AT = 2 + 2 * SZ-1",
+            f"           MOVE {table}(NEXT-AT) TO SZ-3",
+        ]
+        args = [ref + f"{table}(2)", "BY VALUE SZ-1", ref + f"{table}(NEXT-AT + 1)", "BY VALUE SZ-3"]
+        args += [ref + outbuf, "BY VALUE SZ-4"]
+        args += [ref + f"RING-A-BUF-{tail}", "BY VALUE SZ-5", ref + f"RING-B-BUF-{tail}", "BY VALUE SZ-5"]
+        args.append(ref + "SZ-2")
+    elif short == "polygon_offset":
+        lines.append("           COMPUTE SZ-1 = (N - 2) / 2")
+        args = [ref + f"{table}(3)", "BY VALUE SZ-1", f"BY VALUE {table}(1)", f"BY VALUE {table}(2)"]
+        args += [ref + outbuf, "BY VALUE SZ-4", ref + "SZ-2"]
+    else:
+        lines.extend(("           COMPUTE SZ-1 = N / 2", "           MOVE 1100 TO SZ-3"))
+        args = [ref + f"{table}(1)", "BY VALUE SZ-1", ref + "TRI-OUT-BUF", "BY VALUE SZ-5"]
+        args += [ref + "TRI-SCR-BUF", "BY VALUE SZ-3", ref + "SZ-2"]
+    args.append(ref + "DETAIL-REC")
+    if short == "polygon_triangulate":
+        copy = ["               MOVE TRI-OUT(B) TO G-VAL(GCOUNT)"]
+        limit = "3 * SZ-2"
+    else:
+        copy = [f"               MOVE {out}(B) TO G-VAL(GCOUNT)"]
+        limit = "2 * SZ-2"
+    puts = [
+        "           IF CODE-V = 0",
+        f"               PERFORM VARYING B FROM 1 BY 1 UNTIL B > {limit}",
+        "                   ADD 1 TO GCOUNT",
+        *["    " + line for line in copy],
+        "               END-PERFORM",
+        "           END-IF",
+        "           .",
+    ]
+    return [*lines, *call_lines(
+        short_call(short, f32), args, []), *puts]
+
+
+def short_call(short: str, f32: bool) -> str:
+    """Give the C name that a ring case calls."""
+    return ("rm_cobol_" if f32 else "rm_archgeom_") + short + ("_f32" if f32 else "")
+
+
 def case(name: str, params: list, structs: dict, *, f32: bool) -> list:
     """Select ordinary or buffer ABI calls without changing their numbered IDs."""
     short = name.removeprefix("rm_archgeom_")
     if short in ("hip_roof_framing", "window_grid_shade"):
         return buffer_case(short, f32=f32)
+    if short in RING_TOOLS:
+        return ring_case(short, f32=f32)
     return ordinary_case(name, params, structs, f32=f32)
 
 
