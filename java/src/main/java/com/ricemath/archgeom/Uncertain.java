@@ -114,7 +114,15 @@ final class Uncertain {
             }
         }
         String[] outputs = spec[1];
-        Native.Raw raw = Native.propagate(name, values, stdDevs, flat, outputs.length);
+        Native.Raw raw;
+        try {
+            raw = Native.propagate(name, values, stdDevs, flat, outputs.length);
+        } catch (ArchGeomException e) {
+            if (e.kind() == ErrorKind.OUTPUT_UNAVAILABLE && e.field().isEmpty()) {
+                throw ArchGeomException.of(ErrorKind.OUTPUT_UNAVAILABLE, outputs[0], e.reason(), Double.NaN);
+            }
+            throw e;
+        }
         return build(spec, raw);
     }
 
@@ -134,7 +142,7 @@ final class Uncertain {
             String where = position >= 0 && position < n ? inputs[position] : "";
             List<PropagationWarning> warnings = new ArrayList<>();
             if (kind == NOTE_UNAVAILABLE) {
-                String reason = Native.noteText(note) + (where.isEmpty() ? "" : " (input " + where + ")");
+                String reason = Native.noteText(note).replaceFirst("^unavailable: ", "") + (where.isEmpty() ? "" : " (input " + where + ")");
                 if (k == 0) {
                     firstReason = reason;
                     firstAvailable = false;

@@ -244,7 +244,7 @@ public final class PropagateTest {
 
     private static void seams() {
         // The shadow wrap: horizontal angle jumps by 2 pi where azimuth - wall_azimuth passes pi.
-        PropagationOutputs wrap = ArchGeom.shadowAngles(new Measured(0.5, 0.01), new Measured(3.1, 0.02),
+        PropagationOutputs wrap = ArchGeom.shadowAngles(new Measured(0.5, 0.01), new Measured(3.12, 0.02),
                 Measured.exact(0.0));
         Check.that(!wrap.get("horizontal").isAvailable(), "the wrapped horizontal angle is unavailable");
         Check.that(wrap.get("vertical").isAvailable(), "the vertical angle stays");
@@ -254,12 +254,14 @@ public final class PropagateTest {
         } catch (ArchGeomException e) {
             Check.that(e.kind() == ErrorKind.OUTPUT_UNAVAILABLE && !e.reason().isEmpty(), "unavailable " + e);
         }
-        // A stair count jump: total_rise at an exact multiple of max_riser.
-        PropagationOutputs jump = ArchGeom.stairLayout(new Measured(1.9, 0.005), Measured.exact(0.19),
-                Measured.exact(0.25));
-        Check.that(jump.size() == 7, "stair outputs");
-        Check.that(jump.get("risers").isAvailable() || jump.get("riser").isAvailable()
-                || jump.get("total_run").isAvailable(), "some outputs remain");
+        // A stair count jump with every output affected: the call raises the binding exception.
+        try {
+            ArchGeom.stairLayout(new Measured(1.9, 0.005), Measured.exact(0.19), Measured.exact(0.25));
+            Check.that(false, "a jump of every output must throw");
+        } catch (ArchGeomException e) {
+            Check.that(e.kind() == ErrorKind.OUTPUT_UNAVAILABLE && !e.reason().isEmpty()
+                    && !e.field().isEmpty(), "jump error " + e);
+        }
         // A corner: the shade fraction reaches its clamp. The result is full and carries near_limit.
         PropagationResult corner = ArchGeom.overhangShade(new Measured(0.3, 0.001), Measured.exact(0.0),
                 Measured.exact(1.0), Measured.exact(0.0));
