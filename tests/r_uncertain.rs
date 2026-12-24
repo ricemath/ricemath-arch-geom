@@ -25,8 +25,11 @@ fn r_uncertain_tests_pass() -> Result<(), Box<dyn core::error::Error>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let lib = root.join("target").join("release");
     let built = fs::read_dir(&lib).is_ok_and(|d| {
-        d.flatten()
-            .any(|e| e.file_name().to_string_lossy().starts_with("libricemath_arch_geom_capi"))
+        d.flatten().any(|e| {
+            e.file_name()
+                .to_string_lossy()
+                .starts_with("libricemath_arch_geom_capi")
+        })
     });
     if !built || Command::new("Rscript").arg("--version").output().is_err() {
         return Ok(());
@@ -36,10 +39,8 @@ fn r_uncertain_tests_pass() -> Result<(), Box<dyn core::error::Error>> {
     let library = tmp.join("lib");
     fs::create_dir_all(&library)?;
     run(Command::new("cp").arg("-r").arg(root.join("r")).arg(&copy))?;
-    let description = fs::read_to_string(copy.join("DESCRIPTION"))?.replace(
-        "\"cph\"))",
-        "\"cph\"), email = \"maintainer@example.org\")",
-    );
+    let description = fs::read_to_string(copy.join("DESCRIPTION"))?
+        .replace("\"cph\"))", "\"cph\"), email = \"maintainer@example.org\")");
     fs::write(copy.join("DESCRIPTION"), description)?;
     run(Command::new("R")
         .args(["CMD", "INSTALL", "--no-test-load", "-l"])
