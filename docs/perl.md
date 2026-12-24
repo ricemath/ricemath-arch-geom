@@ -98,6 +98,73 @@ Overhang shaded fraction (f32): 0.273
 Caught invalid_input for run (position 0)
 ```
 
+## Calls with measured inputs
+
+Plain calls do not change. A call with plain numbers has the same arguments, the same result and the same errors as before.
+A measured input is a hash reference `{ value => ..., std_dev => ... }` in the place of a number. You can mix records and plain numbers in the same call, in the order of the plain call.
+A plain number counts as exact. The standard deviation is in the unit of the input.
+
+Each number of the result is then a hash reference with `value`, `std_dev` and `gradient`. The gradient lists the partial derivative of the result for each input, in argument order. For `finite_overhang_shade` and `overhang_fins_shade`, the four fields of `overhang` come first. A count and a flag stay plain integers.
+
+Plain call and measured call side by side. The measured call treats the inputs as independent: it uses no correlation between them.
+
+```perl
+use strict;
+use warnings;
+require Math::RiceMath::ArchGeom;
+Math::RiceMath::ArchGeom->import('rafter_length');
+
+my $plain    = rafter_length( 12, 0.75 );
+my $measured = rafter_length( { value => 12, std_dev => 0.1 }, { value => 0.75, std_dev => 0.01 } );
+printf "plain: %.3f\n",             $plain;
+printf "measured: %.3f +- %.3f\n", $measured->{value}, $measured->{std_dev};
+printf "gradient: %.3f %.3f\n",    @{ $measured->{gradient} };
+```
+
+<!-- expected output of the measured call -->
+
+```text
+plain: 15.000
+measured: 15.000 +- 0.144
+gradient: 1.250 7.200
+```
+
+The value is the plain result. Inputs with a zero `std_dev` give a zero result `std_dev`.
+
+For inputs that are linked, use the gradient `g` with your own correlations. The variance of the result is the sum of `g[i] * g[j] * u[i] * u[j] * r[i][j]` over all pairs of inputs, where `u` are the standard deviations and `r` the correlations. This example uses a correlation of 0.5 between the two inputs:
+
+```perl
+use strict;
+use warnings;
+require Math::RiceMath::ArchGeom;
+Math::RiceMath::ArchGeom->import('rafter_length');
+
+my @u      = ( 0.1, 0.01 );
+my $result = rafter_length( { value => 12, std_dev => $u[0] }, { value => 0.75, std_dev => $u[1] } );
+my @g      = @{ $result->{gradient} };
+my @r      = ( [ 1, 0.5 ], [ 0.5, 1 ] );
+my $variance = 0;
+for my $i ( 0, 1 ) {
+    for my $j ( 0, 1 ) {
+        $variance += $g[$i] * $g[$j] * $u[$i] * $u[$j] * $r[$i][$j];
+    }
+}
+printf "independent: %.3f\n", $result->{std_dev};
+printf "correlated: %.3f\n",  sqrt $variance;
+```
+
+```text
+independent: 0.144
+correlated: 0.173
+```
+
+Errors and warnings:
+
+- An object of RiceMath Uncertain is an error, because its correlations would be lost. Pass a record and use the gradient.
+- A `std_dev` that is negative, infinite or not a number is an error. So is a nominal value out of range.
+- If the two-standard-deviation interval of an input leaves its range, the call returns the full result and `carp` gives a `near_limit` warning that names the input.
+- Near a seam of the formula, a small step gives a `near_limit` warning and a larger `std_dev`. A large jump gives `undef` for the affected result, with the reason in the `unavailable` hash of the result. If no result is left, the call is an error.
+
 ## Functions
 
 Arguments are positional. Lengths share one unit that you choose. Areas use the square of that unit and volumes use the cube. Angles are in radians. A pitch or slope is a ratio: rise divided by run. Counts are integers. Flags are 0 or 1. A structured result is an unblessed hash reference.
