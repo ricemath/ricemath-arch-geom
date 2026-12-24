@@ -15,11 +15,15 @@
 
 typedef struct { const char *proc; const char *id; const char *types; unsigned seen; } Row;
 #define UDF(name, id, shape, help) {"xll_" #name, "ARCHGEOM." #id, TYPES_##shape, 0},
+#define UDFU(name, id, types, help) {"xll_" #name "_u", "ARCHGEOM." #id "_U", types, 0},
 static Row rows[] = {
 #include "udf_list.h"
+#include "udf_u_list.h"
 };
 #undef UDF
+#undef UDFU
 unsigned xll_docs(HMODULE module);
+unsigned xll_uncertain(HMODULE module);
 
 static unsigned failures;
 static int reject_registration;
@@ -100,6 +104,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(rows[i].seen == 1); }
     test_udfs(module);
     failures += xll_docs(module);
+    failures += xll_uncertain(module);
     failures += xll_coverage(module);
     failures += xll_replay(module, argc > 2 ? argv[2] : "");
     reject_registration = 1; if (open != NULL) { check(open() == 0); }

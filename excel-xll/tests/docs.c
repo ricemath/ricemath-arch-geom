@@ -9,8 +9,11 @@
 
 static const char *const documented_ids[] = {
 #define UDF(name, id, shape, help) "| `ARCHGEOM." #id "` |",
+#define UDFU(name, id, types, help) "| `ARCHGEOM." #id "_U` |",
 #include "udf_list.h"
+#include "udf_u_list.h"
 #undef UDF
+#undef UDFU
 };
 
 typedef struct { const char *proc; const char *formula; double a; double b; } DocExample;
