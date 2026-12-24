@@ -33,21 +33,33 @@ int main(void)
     rm_archgeom_error_detail d;
     int32_t code;
 
-    if (rm_archgeom_rafter_length(12, 0.5, &plain, NULL) != 0) return 1;
+    if (rm_archgeom_rafter_length(12, 0.5, &plain, NULL) != 0) {
+        return 1;
+    }
     printf("plain rafter_length: %.6g\n", plain);
-    if (rm_arch_geom_rafter_length_u(run, pitch, &out, NULL) != 0) return 1;
+    if (rm_arch_geom_rafter_length_u(run, pitch, &out, NULL) != 0) {
+        return 1;
+    }
     show("measured rafter_length", &out);
-    if (rm_arch_geom_rafter_length_u(exact, pitch, &out, NULL) != 0) return 1;
+    if (rm_arch_geom_rafter_length_u(exact, pitch, &out, NULL) != 0) {
+        return 1;
+    }
     show("exact run", &out);
-    if (rm_arch_geom_pitch_from_angle_u(limit, &one, NULL) != 0) return 1;
+    if (rm_arch_geom_pitch_from_angle_u(limit, &one, NULL) != 0) {
+        return 1;
+    }
     show("near limit", &one);
     /* The wrap of the horizontal angle is a jump: status 0, one output unavailable. */
-    if (rm_arch_geom_shadow_angles_u(elevation, azimuth, zero, &shade, NULL) != 0) return 1;
+    if (rm_arch_geom_shadow_angles_u(elevation, azimuth, zero, &shade, NULL) != 0) {
+        return 1;
+    }
     show("shadow horizontal", &shade.horizontal);
     show("shadow vertical", &shade.vertical);
     in[0] = run;
     in[1] = pitch;
-    if (rm_arch_geom_rafter_length_propagate(in, NULL, &out, gradient, NULL) != 0) return 1;
+    if (rm_arch_geom_rafter_length_propagate(in, NULL, &out, gradient, NULL) != 0) {
+        return 1;
+    }
     printf("gradient: %.6g %.6g\n", gradient[0], gradient[1]);
     out.value = 99;
     code = rm_arch_geom_rafter_length_u(bad, pitch, &out, &d);
