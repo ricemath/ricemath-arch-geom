@@ -103,16 +103,21 @@
        01 SZ-3 PIC 9(18) COMP-5.
        01 SZ-4 PIC 9(18) COMP-5.
        01 SZ-5 PIC 9(18) COMP-5.
-       01 RING-BUFFERS-D.
+       01 RING-OUT-BUF-D.
            05 RING-OUT-D COMP-2 OCCURS 4096.
+       01 RING-A-BUF-D.
            05 RING-A-D COMP-2 OCCURS 2048.
+       01 RING-B-BUF-D.
            05 RING-B-D COMP-2 OCCURS 2048.
-       01 RING-BUFFERS-F.
+       01 RING-OUT-BUF-F.
            05 RING-OUT-F COMP-1 OCCURS 4096.
+       01 RING-A-BUF-F.
            05 RING-A-F COMP-1 OCCURS 2048.
+       01 RING-B-BUF-F.
            05 RING-B-F COMP-1 OCCURS 2048.
-       01 TRI-BUFFERS.
+       01 TRI-OUT-BUF.
            05 TRI-OUT PIC 9(18) COMP-5 OCCURS 3072.
+       01 TRI-SCR-BUF.
            05 TRI-SCRATCH PIC 9(18) COMP-5 OCCURS 1100.
        01 CODE-V PIC S9(9) COMP-5.
        01 ALLOK-V PIC S9(9) COMP-5.
@@ -2166,7 +2171,7 @@
                BY VALUE SZ-1
                BY REFERENCE A-VAL(1)
                BY REFERENCE A-VAL(3)
-               BY REFERENCE RING-OUT-D
+               BY REFERENCE RING-OUT-BUF-D
                BY VALUE SZ-4
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2189,7 +2194,7 @@
                BY VALUE SZ-1
                BY REFERENCE FARR(1)
                BY REFERENCE FARR(3)
-               BY REFERENCE RING-OUT-F
+               BY REFERENCE RING-OUT-BUF-F
                BY VALUE SZ-4
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2213,11 +2218,11 @@
                BY VALUE SZ-1
                BY REFERENCE A-VAL(NEXT-AT + 1)
                BY VALUE SZ-3
-               BY REFERENCE RING-OUT-D
+               BY REFERENCE RING-OUT-BUF-D
                BY VALUE SZ-4
-               BY REFERENCE RING-A-D
+               BY REFERENCE RING-A-BUF-D
                BY VALUE SZ-5
-               BY REFERENCE RING-B-D
+               BY REFERENCE RING-B-BUF-D
                BY VALUE SZ-5
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2242,11 +2247,11 @@
                BY VALUE SZ-1
                BY REFERENCE FARR(NEXT-AT + 1)
                BY VALUE SZ-3
-               BY REFERENCE RING-OUT-F
+               BY REFERENCE RING-OUT-BUF-F
                BY VALUE SZ-4
-               BY REFERENCE RING-A-F
+               BY REFERENCE RING-A-BUF-F
                BY VALUE SZ-5
-               BY REFERENCE RING-B-F
+               BY REFERENCE RING-B-BUF-F
                BY VALUE SZ-5
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2268,7 +2273,7 @@
                BY VALUE SZ-1
                BY VALUE A-VAL(1)
                BY VALUE A-VAL(2)
-               BY REFERENCE RING-OUT-D
+               BY REFERENCE RING-OUT-BUF-D
                BY VALUE SZ-4
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2291,7 +2296,7 @@
                BY VALUE SZ-1
                BY VALUE FARR(1)
                BY VALUE FARR(2)
-               BY REFERENCE RING-OUT-F
+               BY REFERENCE RING-OUT-BUF-F
                BY VALUE SZ-4
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2312,9 +2317,9 @@
            CALL STATIC "rm_archgeom_polygon_triangulate" USING
                BY REFERENCE A-VAL(1)
                BY VALUE SZ-1
-               BY REFERENCE TRI-OUT
+               BY REFERENCE TRI-OUT-BUF
                BY VALUE SZ-5
-               BY REFERENCE TRI-SCRATCH
+               BY REFERENCE TRI-SCR-BUF
                BY VALUE SZ-3
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC
@@ -2336,9 +2341,9 @@
            CALL STATIC "rm_cobol_polygon_triangulate_f32" USING
                BY REFERENCE FARR(1)
                BY VALUE SZ-1
-               BY REFERENCE TRI-OUT
+               BY REFERENCE TRI-OUT-BUF
                BY VALUE SZ-5
-               BY REFERENCE TRI-SCRATCH
+               BY REFERENCE TRI-SCR-BUF
                BY VALUE SZ-3
                BY REFERENCE SZ-2
                BY REFERENCE DETAIL-REC

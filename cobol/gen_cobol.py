@@ -321,6 +321,7 @@ def ring_case(short: str, *, f32: bool) -> list:
     table = "FARR" if f32 else TABLE
     tail = "F" if f32 else "D"
     out = f"RING-OUT-{tail}"
+    outbuf = f"RING-OUT-BUF-{tail}"
     lines = [f"       CASE-{{id}}{'-F32' if f32 else '-F64'}."]
     if f32:
         lines.append("           PERFORM COPY-TO-F32")
@@ -329,7 +330,7 @@ def ring_case(short: str, *, f32: bool) -> list:
     if short == "polygon_clip_half_plane":
         lines.append("           COMPUTE SZ-1 = (N - 4) / 2")
         args = [ref + f"{table}(5)", "BY VALUE SZ-1", ref + f"{table}(1)", ref + f"{table}(3)"]
-        args += [ref + out, "BY VALUE SZ-4", ref + "SZ-2"]
+        args += [ref + outbuf, "BY VALUE SZ-4", ref + "SZ-2"]
     elif short == "polygon_clip_convex":
         lines += [
             f"           MOVE {table}(1) TO SZ-1",
@@ -337,18 +338,18 @@ def ring_case(short: str, *, f32: bool) -> list:
             f"           MOVE {table}(NEXT-AT) TO SZ-3",
         ]
         args = [ref + f"{table}(2)", "BY VALUE SZ-1", ref + f"{table}(NEXT-AT + 1)", "BY VALUE SZ-3"]
-        args += [ref + out, "BY VALUE SZ-4"]
-        args += [ref + f"RING-A-{tail}", "BY VALUE SZ-5", ref + f"RING-B-{tail}", "BY VALUE SZ-5"]
+        args += [ref + outbuf, "BY VALUE SZ-4"]
+        args += [ref + f"RING-A-BUF-{tail}", "BY VALUE SZ-5", ref + f"RING-B-BUF-{tail}", "BY VALUE SZ-5"]
         args.append(ref + "SZ-2")
     elif short == "polygon_offset":
         lines.append("           COMPUTE SZ-1 = (N - 2) / 2")
         args = [ref + f"{table}(3)", "BY VALUE SZ-1", f"BY VALUE {table}(1)", f"BY VALUE {table}(2)"]
-        args += [ref + out, "BY VALUE SZ-4", ref + "SZ-2"]
+        args += [ref + outbuf, "BY VALUE SZ-4", ref + "SZ-2"]
     else:
         lines.append("           COMPUTE SZ-1 = N / 2")
         lines.append("           MOVE 1100 TO SZ-3")
-        args = [ref + f"{table}(1)", "BY VALUE SZ-1", ref + "TRI-OUT", "BY VALUE SZ-5"]
-        args += [ref + "TRI-SCRATCH", "BY VALUE SZ-3", ref + "SZ-2"]
+        args = [ref + f"{table}(1)", "BY VALUE SZ-1", ref + "TRI-OUT-BUF", "BY VALUE SZ-5"]
+        args += [ref + "TRI-SCR-BUF", "BY VALUE SZ-3", ref + "SZ-2"]
     args.append(ref + "DETAIL-REC")
     if short == "polygon_triangulate":
         copy = ["               MOVE TRI-OUT(B) TO G-VAL(GCOUNT)"]
