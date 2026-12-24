@@ -181,15 +181,22 @@ package body Pitch_Tests is
    end Field;
 
    function Run_Row (Name : String; V, S : P.U.Real_Array) return P.U.Output is
+   function M (K : Positive) return P.U.Measured is
+      begin
+         return Result : P.U.Measured do
+            Result.Value := V (K);
+            Result.Std_Dev := S (K);
+         end return;
+      end M;
    begin
       if Name = "pitch_angle" then
-         return P.Pitch_Angle ((Value => V (1), Std_Dev => S (1)), (Value => V (2), Std_Dev => S (2)));
+         return P.Pitch_Angle (M (1), M (2));
       elsif Name = "pitch_from_angle" then
-         return P.Pitch_From_Angle ((Value => V (1), Std_Dev => S (1)));
+         return P.Pitch_From_Angle (M (1));
       elsif Name = "slope_factor" then
-         return P.Slope_Factor ((Value => V (1), Std_Dev => S (1)));
+         return P.Slope_Factor (M (1));
       else
-         return P.Rafter_Length ((Value => V (1), Std_Dev => S (1)), (Value => V (2), Std_Dev => S (2)));
+         return P.Rafter_Length (M (1), M (2));
       end if;
    end Run_Row;
 
