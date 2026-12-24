@@ -27,6 +27,11 @@ export function setErrorFactory(factory: ErrorFactory): void {
   makeError = factory;
 }
 
+/** The #N/A error of an output that has no usable uncertainty; the text holds the reason. */
+export function unavailable(reason: string): Error {
+  return makeError("#N/A", reason);
+}
+
 /** Run `fn`; map a wrapper error to an Excel error, pass any other exception. */
 export function call<T>(fn: () => T): T {
   try {
@@ -35,6 +40,12 @@ export function call<T>(fn: () => T): T {
     if (error instanceof ArchGeomError) {
       if (error.code === "invalid_input") {
         throw makeError("#NUM!", `invalid input ${error.input}: ${error.reason}`);
+      }
+      if (error.code === "bad_std_dev" || error.code === "bad_correlation") {
+        throw makeError("#NUM!", `${error.code} ${error.input}: ${error.reason}`);
+      }
+      if (error.code === "unavailable") {
+        throw makeError("#N/A", `no usable uncertainty: ${error.reason}`);
       }
       if (error.code === "not_finite") {
         throw makeError("#NUM!", `no value: ${error.reason}`);
