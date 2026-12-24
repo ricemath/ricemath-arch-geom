@@ -65,8 +65,8 @@ def method_lines(name: str, title: str, ins: list[str], outs: list[str]) -> list
     ni, no = len(ins), len(outs)
     args = ", ".join(f"Measured {camel(i)}" for i in ins)
     names = ", ".join(camel(i) for i in ins)
-    one = f'<see cref="Measured"/> for each input, in the order of the plain call'
-    span = f"ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default"
+    one = '<see cref="Measured"/> for each input, in the order of the plain call'
+    span = "ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default"
     return [
         "",
         f"    private static readonly string[] {p}Inputs = {{ {quote(ins)} }};",
