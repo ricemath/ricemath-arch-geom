@@ -157,7 +157,9 @@ def _result_class(name: str) -> type | None:
 
 
 def _note_text(note: int) -> str:
-    text = _native.LIB.rm_arch_geom_note_text(note)
+    function = _native.LIB.rm_arch_geom_note_text
+    function.restype, function.argtypes = ctypes.c_char_p, [ctypes.c_int32]
+    text = function(note)
     return text.decode() if text else f"note {note}"
 
 

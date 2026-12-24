@@ -213,7 +213,13 @@ def _ring(
     points: Iterable[Sequence[float]],
 ) -> tuple[Any, int]:
     flat = list(chain.from_iterable(points))
-    return (scalar * len(flat))(*flat), len(flat) // 2
+    try:
+        return (scalar * len(flat))(*flat), len(flat) // 2
+    except TypeError:
+        if any(hasattr(v, "nominal") and hasattr(v, "std_dev") for v in flat):
+            message = "array elements must be plain numbers: uncertain values are not accepted"
+            raise TypeError(message) from None
+        raise
 
 
 def _arguments(

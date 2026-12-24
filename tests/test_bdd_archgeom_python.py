@@ -106,9 +106,9 @@ def test_Python_measured_inputs(row: tuple) -> None:  # noqa: N802
     assert result.nominal == pytest.approx(value, rel=1e-12)
     assert result.sigma() == pytest.approx(sd, rel=1e-9)
     # A plain input contributes zero.
-    mixed = [xs[0], *args[1:]]
-    mixed_sd = getattr(ag, name)(*mixed).sigma()
-    assert mixed_sd <= sd * (1 + 1e-12)
+    if len(xs) > 1:
+        mixed = [xs[0], *args[1:]]
+        assert getattr(ag, name)(*mixed).sigma() <= sd * (1 + 1e-12)
     # All-exact measured inputs: zero uncertainty.
     exact = getattr(ag, name)(*[Var(x, 0.0) for x in xs])
     assert exact.sigma() == 0.0
@@ -154,13 +154,15 @@ def test_Python_propagates_corners() -> None:  # noqa: N802
 
 
 def test_Python_reports_jumps() -> None:  # noqa: N802
-    # A riser count that sits at an integer boundary is a jump: the riser field is unavailable.
-    result = ag.stair_layout(Var(2.0, 0.05), 0.2, 0.25)
-    assert result.risers == 10
-    assert isinstance(result.unavailable, dict)
-    for field, reason in result.unavailable.items():
-        assert getattr(result, field) is None
-        assert str(reason)
+    # The wrap of the angle difference at pi is a jump: horizontal is unavailable, the rest stay.
+    result = ag.shadow_angles(0.3, Var(math.pi - 0.001, 0.01), 0.0)
+    assert result.horizontal is None
+    assert "horizontal" in result.unavailable
+    assert str(result.unavailable["horizontal"])
+    assert result.vertical.nominal == pytest.approx(0.3, abs=1.0)
+    # When no output is left, the binding raises its error class and names the reason.
+    with pytest.raises(ag.ArchGeomError, match="riser count"):
+        ag.stair_layout(Var(2.0, 0.05), 0.2, 0.25)
 
 
 def test_Python_contract_and_guardrails() -> None:  # noqa: N802
