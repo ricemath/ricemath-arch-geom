@@ -67,7 +67,12 @@ NAMES = tuple(FUNCTIONS)
 # The C polygon buffer APIs are implemented; their Python wrappers are still pending:
 # offset, clipping (half-plane and convex) and triangulation.
 WAITING_FOR_C_BINDINGS = frozenset(
-    {"polygon_offset", "polygon_clip_half_plane", "polygon_clip_convex", "polygon_triangulate"}
+    {
+        "polygon_offset",
+        "polygon_clip_half_plane",
+        "polygon_clip_convex",
+        "polygon_triangulate",
+    }
 )
 
 
@@ -104,11 +109,19 @@ def read_records() -> tuple[list[Record], int]:
         assert tag == "R", f"unexpected record: {tag}"
         assert precision in {"f64", "f32"}, f"unexpected precision: {precision}"
         assert re.fullmatch(r"0|[1-9][0-9]*", identifier), identifier
-        assert arguments == "-" or re.fullmatch(r"[0-9a-f]{16}(,[0-9a-f]{16})*", arguments), (
-            arguments
-        )
+        assert arguments == "-" or re.fullmatch(
+            r"[0-9a-f]{16}(,[0-9a-f]{16})*", arguments
+        ), arguments
         records.append(
-            Record(precision, int(identifier), label, arguments, expected, int(status), field),
+            Record(
+                precision,
+                int(identifier),
+                label,
+                arguments,
+                expected,
+                int(status),
+                field,
+            ),
         )
     return records, count
 
@@ -248,16 +261,24 @@ def test_every_function_covered() -> None:
         "polygon_clip_half_plane",
         "polygon_clip_convex",
         "polygon_triangulate",
-    } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
+    } == WAITING_FOR_C_BINDINGS, (
+        "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
+    )
     # Only the four pending polygon wrappers may be absent from Python. Every other
     # C export must be covered, even when it has no numbered WebAssembly call.
     assert c_names - WAITING_FOR_C_BINDINGS == set(NAMES), (
         "C API and Python wrapper functions differ"
     )
-    assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
-    assert [(int(i), name) for i, name in numbered][: len(NAMES)] == list(enumerate(NAMES))
+    assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, (
+        "unlisted function without C API"
+    )
+    assert [(int(i), name) for i, name in numbered][: len(NAMES)] == list(
+        enumerate(NAMES)
+    )
     seen = {(row.precision, row.identifier) for row in records}
-    assert seen == {(precision, i) for precision in ("f64", "f32") for i in range(len(NAMES))}
+    assert seen == {
+        (precision, i) for precision in ("f64", "f32") for i in range(len(NAMES))
+    }
     for name, (function, _) in FUNCTIONS.items():
         assert function is getattr(ag, name)
         assert callable(getattr(ag, name + "_f32"))
@@ -265,7 +286,10 @@ def test_every_function_covered() -> None:
 
 @pytest.mark.parametrize(
     "waiting",
-    [WAITING_FOR_C_BINDINGS - {"polygon_offset"}, WAITING_FOR_C_BINDINGS | {"unexpected"}],
+    [
+        WAITING_FOR_C_BINDINGS - {"polygon_offset"},
+        WAITING_FOR_C_BINDINGS | {"unexpected"},
+    ],
 )
 def test_coverage_rejects_changed_waiting_list(waiting: frozenset[str]) -> None:
     """Given a changed waiting list, when coverage runs, then it rejects the change."""
@@ -280,7 +304,9 @@ def test_coverage_rejects_missing_python_wrapper() -> None:
     """Given an unlisted C function, when coverage runs, then it rejects the gap."""
     with (
         patch(__name__ + ".NAMES", NAMES[:-1]),
-        pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
+        pytest.raises(
+            AssertionError, match="C API and Python wrapper functions differ"
+        ),
     ):
         test_every_function_covered()
 
@@ -313,7 +339,9 @@ def test_compare_call_detects_differences() -> None:
     records, _ = read_records()
     success = next(row for row in records if row.status == 0)
     error = next(
-        row for row in records if c_status(NAMES[row.identifier], row.status) != row.status
+        row
+        for row in records
+        if c_status(NAMES[row.identifier], row.status) != row.status
     )
     assert compare_call(success) is None
     assert compare_call(error) is None

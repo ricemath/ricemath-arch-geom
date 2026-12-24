@@ -70,7 +70,13 @@ class UnknownError(ArchGeomError):
 
 _BY_KIND = {
     cls.kind_value: cls
-    for cls in (InvalidInputError, NotFiniteError, NullPointerError, PanicError, UnknownError)
+    for cls in (
+        InvalidInputError,
+        NotFiniteError,
+        NullPointerError,
+        PanicError,
+        UnknownError,
+    )
 }
 
 

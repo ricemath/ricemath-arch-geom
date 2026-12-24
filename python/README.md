@@ -47,7 +47,9 @@ import pyrmatharchgeom as ag
 print(f"rafter: {ag.rafter_length(12.0, 0.5):.4f}")
 
 stair = ag.stair_layout(108.0, 7.5, 11.0)
-print(f"risers: {stair.risers}, riser: {stair.riser:.2f}, total run: {stair.total_run:.1f}")
+print(
+    f"risers: {stair.risers}, riser: {stair.riser:.2f}, total run: {stair.total_run:.1f}"
+)
 ```
 
 ```text
@@ -749,7 +751,14 @@ print(round(ag.grid_volume([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], 3, 2.0, 2.0, 0.0), 4)
 ```python
 import pyrmatharchgeom as ag
 
-print(round(ag.truncated_prism_volume([(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)], [1.0, 2.0, 3.0]), 4))
+print(
+    round(
+        ag.truncated_prism_volume(
+            [(0.0, 0.0), (4.0, 0.0), (0.0, 3.0)], [1.0, 2.0, 3.0]
+        ),
+        4,
+    )
+)
 ```
 
 ```text
@@ -1287,7 +1296,14 @@ print(round(ag.fin_shade(1.0, 0.5, 3.0, 0.4), 4))
 ```python
 import pyrmatharchgeom as ag
 
-print(round(ag.finite_overhang_shade(ag.FiniteOverhang(2.0, 0.5, 1.0, 1.0), 3.0, 4.0, 0.8, 0.2), 4))
+print(
+    round(
+        ag.finite_overhang_shade(
+            ag.FiniteOverhang(2.0, 0.5, 1.0, 1.0), 3.0, 4.0, 0.8, 0.2
+        ),
+        4,
+    )
+)
 ```
 
 ```text
@@ -1544,7 +1560,11 @@ print(ag.hip_roof_framing(10.0, 6.0, 0.75, 2.0))
 ```python
 import pyrmatharchgeom as ag
 
-print(ag.overhang_fins_shade(ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.0, 0.5, 0.2))
+print(
+    ag.overhang_fins_shade(
+        ag.FiniteOverhang(1.0, 0.0, 0.0, 0.0), 0.5, 2.0, 3.0, 0.5, 0.2
+    )
+)
 ```
 
 ```text

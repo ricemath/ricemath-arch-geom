@@ -26,7 +26,9 @@ def outcome(record: Record) -> tuple[object, ...]:
     except ag.ArchGeomError as error:
         return type(error), vars(error)
     if isinstance(result, list):
-        fields = tuple(value for group in result for value in dataclasses.astuple(group))
+        fields = tuple(
+            value for group in result for value in dataclasses.astuple(group)
+        )
     elif isinstance(result, ag.WindowGridShade):
         fields = (*result.cells, result.total)
     elif dataclasses.is_dataclass(result) and not isinstance(result, type):
@@ -34,7 +36,11 @@ def outcome(record: Record) -> tuple[object, ...]:
     else:
         assert isinstance(result, (float, int))
         fields = (result,)
-    return type(result), tuple(type(value) for value in fields), bits(list(map(float, fields)))
+    return (
+        type(result),
+        tuple(type(value) for value in fields),
+        bits(list(map(float, fields))),
+    )
 
 
 def test_threads_match_serial_bits() -> None:
@@ -43,7 +49,9 @@ def test_threads_match_serial_bits() -> None:
     records, count = read_records()
     assert len(records) == count
     assert {(row.precision, row.identifier) for row in records} == {
-        (precision, identifier) for precision in ("f64", "f32") for identifier in range(len(NAMES))
+        (precision, identifier)
+        for precision in ("f64", "f32")
+        for identifier in range(len(NAMES))
     }
     serial = [outcome(record) for record in records]
     # The C library has no state; each call makes its own detail struct.

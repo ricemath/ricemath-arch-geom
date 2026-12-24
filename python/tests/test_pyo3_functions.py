@@ -33,7 +33,13 @@ SAMPLES = {
     "pitch_angle": ((1.0, 2.0), (0.0, 1.0), (7.5, 12.0), (-1.0, 1.0), (1.0, 0.0)),
     "pitch_from_angle": ((0.25,), (0.0,), (1.5,), (-0.5,), (math.nan,)),
     "slope_factor": ((0.5,), (0.0,), (1e3,), (-1.0,), (math.inf,)),
-    "rafter_length": ((12.0, 0.5), (0.0, 0.0), (1e308, 1e308), (-1.0, 0.5), (3.0, math.nan)),
+    "rafter_length": (
+        (12.0, 0.5),
+        (0.0, 0.0),
+        (1e308, 1e308),
+        (-1.0, 0.5),
+        (3.0, math.nan),
+    ),
 }
 
 
@@ -79,7 +85,9 @@ def test_results_match_the_ctypes_layer_bit_for_bit() -> None:
 def test_keywords_work_as_in_the_ctypes_layer() -> None:
     """Keyword calls give the same bits as positional calls."""
     module = native()
-    assert bits(module.pitch_angle(run=2.0, rise=1.0)) == bits(ag.pitch_angle(run=2.0, rise=1.0))
+    assert bits(module.pitch_angle(run=2.0, rise=1.0)) == bits(
+        ag.pitch_angle(run=2.0, rise=1.0)
+    )
     assert bits(module.rafter_length_f32(pitch=0.5, run=12.0)) == bits(
         ag.rafter_length_f32(pitch=0.5, run=12.0),
     )
@@ -134,8 +142,12 @@ def test_stubs_match_the_module() -> None:
         for name in NAMES:
             match = re.search(rf"^def {name}\(([^)]*)\)", text, re.MULTILINE)
             assert match is not None, (path.name, name)
-            stub = [p.split(":")[0].strip() for p in match.group(1).split(",") if p.strip()]
-            assert stub == list(inspect.signature(getattr(module, name)).parameters), name
+            stub = [
+                p.split(":")[0].strip() for p in match.group(1).split(",") if p.strip()
+            ]
+            assert stub == list(inspect.signature(getattr(module, name)).parameters), (
+                name
+            )
 
 
 def test_wrong_argument_types_raise_type_error_in_both_layers() -> None:

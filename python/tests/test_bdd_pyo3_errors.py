@@ -84,7 +84,9 @@ def same_error(left: BaseException, right: BaseException) -> None:
 
 def test_feature_scenarios_have_tests() -> None:
     """Each scenario of the feature file has the test function of its name."""
-    names = re.findall(r"^\s*Scenario: (.+)$", FEATURE.read_text(encoding="utf-8"), re.MULTILINE)
+    names = re.findall(
+        r"^\s*Scenario: (.+)$", FEATURE.read_text(encoding="utf-8"), re.MULTILINE
+    )
     assert len(names) == 5
     for name in names:
         assert callable(globals().get("test_" + name.replace(" ", "_")))

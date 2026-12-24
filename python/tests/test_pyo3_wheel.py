@@ -61,8 +61,16 @@ def test_installed_wheel_maps_pyo3_errors_to_the_public_classes() -> None:
 def test_wheel_contents() -> None:
     """Given the built wheel, when listed, then it holds the pyo3 module and the ctypes layer."""
     names = zipfile.ZipFile(WHEEL or "").namelist()
-    assert any(re.fullmatch(r"pyrmatharchgeom/_native_pyo3\.(abi3\.so|pyd)", n) for n in names)
-    for part in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
+    assert any(
+        re.fullmatch(r"pyrmatharchgeom/_native_pyo3\.(abi3\.so|pyd)", n) for n in names
+    )
+    for part in (
+        "__init__.py",
+        "_native.py",
+        "_functions.py",
+        "_errors.py",
+        "py.typed",
+    ):
         assert "pyrmatharchgeom/" + part in names, part
     assert any(n.startswith("pyrmatharchgeom/_lib/") for n in names)
     assert "-abi3-" in Path(WHEEL or "").name
@@ -106,14 +114,18 @@ def test_fallback_to_the_ctypes_layer() -> None:
 
 def test_pyproject_builds_with_maturin() -> None:
     """Given python/pyproject.toml, when read, then maturin builds the pyo3 module with abi3."""
-    data = tomllib.loads((ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8"))
+    data = tomllib.loads(
+        (ROOT / "python" / "pyproject.toml").read_text(encoding="utf-8")
+    )
     assert data["build-system"]["build-backend"] == "maturin"
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmatharchgeom._native_pyo3"
     assert any(f.startswith("pyo3/abi3") for f in maturin["features"])
     cargo = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8")
-    assert re.search(r'pyo3 = \{ version = "=0\.30\.1", features = \[[^]]*"abi3-py311"', cargo)
+    assert re.search(
+        r'pyo3 = \{ version = "=0\.30\.1", features = \[[^]]*"abi3-py311"', cargo
+    )
 
 
 def test_workflow_builds_and_publishes_on_py_tags() -> None:
@@ -130,7 +142,9 @@ def test_workflow_builds_and_publishes_on_py_tags() -> None:
     )
     for runner in runners:
         assert f"os: {runner}," in text, runner
-    code = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+    code = "\n".join(
+        line for line in text.splitlines() if not line.lstrip().startswith("#")
+    )
     assert "secrets" not in code
     assert 'tags: ["py-v*"]' in code
     assert "refs/tags/py-v" in code

@@ -14,7 +14,9 @@ import pyrmatharchgeom as ag
 
 PACKAGE = Path(__file__).resolve().parents[1]
 README = (PACKAGE / "README.md").read_text(encoding="utf-8")
-PROJECT = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+PROJECT = tomllib.loads((PACKAGE / "pyproject.toml").read_text(encoding="utf-8"))[
+    "project"
+]
 
 
 def test_every_example_prints_the_documented_output(tmp_path: Path) -> None:
@@ -56,7 +58,9 @@ def test_each_function_has_a_full_section() -> None:
     )
     assert len(names) == 41
     for name in names:
-        match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{2,3}} )", README, re.MULTILINE | re.DOTALL)
+        match = re.search(
+            rf"^### `{name}`\n(.*?)(?=^#{{2,3}} )", README, re.MULTILINE | re.DOTALL
+        )
         assert match, name
         for label in (
             "In plain words",

@@ -7,7 +7,9 @@ import pyrmatharchgeom as ag
 
 sys.stdout.write(f"rafter_length: {ag.rafter_length(12, 0.5):.15g}\n")
 stair = ag.stair_layout(3, 0.25, 0.5)
-sys.stdout.write(f"stair_layout: {stair.risers} {stair.treads} {stair.total_run:.15g}\n")
+sys.stdout.write(
+    f"stair_layout: {stair.risers} {stair.treads} {stair.total_run:.15g}\n"
+)
 polygon = ag.polygon_props([(0, 0), (2, 0), (2, 5.5), (0, 5.5)])
 sys.stdout.write(
     f"polygon_props: {polygon.area:.15g} {polygon.perimeter:.15g} "
