@@ -11,7 +11,11 @@ public enum ErrorKind {
     /** The library caught an internal panic. */
     PANIC(4),
     /** The library gave an error that this binding does not know. */
-    UNKNOWN_ERROR(5);
+    UNKNOWN_ERROR(5),
+    /** A standard deviation is negative or not finite. */
+    INVALID_STD_DEV(6),
+    /** An output of a propagation result is not available. */
+    OUTPUT_UNAVAILABLE(7);
 
     private final int kind;
 

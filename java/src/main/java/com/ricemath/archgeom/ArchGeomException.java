@@ -49,6 +49,12 @@ public final class ArchGeomException extends RuntimeException {
         this.reason = reason;
     }
 
+    static ArchGeomException of(ErrorKind kind, String field, String reason, double found) {
+        boolean has = !Double.isNaN(found);
+        return new ArchGeomException(kind, kind.name(), -1, has ? FOUND_VALUE : 0, 0, 0, 0, 0.0,
+                has ? found : 0.0, field, reason);
+    }
+
     /**
      * Gives the kind of the failure.
      *
