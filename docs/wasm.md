@@ -344,6 +344,42 @@ console.log(JSON.stringify(geometry.f64.windowGridShade(1, 0, 0, 0, 0.5, 2, 3, 0
 {"cells":[1.092604979687581,1.3274569097538955],"total":2.4200618894414765}
 ```
 
+## Uncertain inputs
+
+Plain calls do not change. A number with a standard deviation is a `{ value, stdDev }` record. Use a record in place of a number, under the same function name and in the same argument order. Records and numbers can be mixed. A plain number is exact (standard deviation 0). Each call below is shown plain and measured side by side:
+
+```js
+import { load } from "@ricemath/arch-geom";
+
+const m = await load();
+// Plain call: a number.
+console.log(m.f64.pitchAngle(1, 2));
+// Output: 0.4636476090008061
+// Measured call: the same name and order, with records.
+const r = m.f64.pitchAngle({ value: 1, stdDev: 0.01 }, { value: 2, stdDev: 0.02 });
+console.log(r.value, r.stdDev.toFixed(6), r.gradient);
+// Output: 0.4636476090008061 0.005657 [ 0.4, -0.2 ]
+```
+
+The result of a function with one output has `value` (the plain result, bit for bit), `stdDev`, `gradient` (the partial derivative for each input, in the order of the arguments), `warnings` and `unavailable`. A function with several outputs gives records keyed by output name: `r.value.riser`, `r.stdDev.riser` and `r.gradient.riser`. A count (such as `risers`) is exact: its `stdDev` is 0.
+
+**The inputs are independent.** The result variance is the sum of the squares of gradient times `stdDev` for each input. For correlated inputs, use the gradient `g` and your own covariance: the variance is the sum over `i` and `j` of `g[i] * g[j] * cov[i][j]`. This example gives the `stdDev` of the example above when `rise` and `run` have the correlation 0.5:
+
+```js
+const [gr, gn] = r.gradient;
+const [sr, sn] = [0.01, 0.02];
+const rho = 0.5;
+const variance = (gr * sr) ** 2 + (gn * sn) ** 2 + 2 * rho * gr * gn * sr * sn;
+console.log(Math.sqrt(variance).toFixed(6));
+// Output: 0.004000
+```
+
+- `warnings` holds `{ kind: "near_limit", input, output }` when an interval of two standard deviations around an input leaves its range, or a seam of the formula (for example a clamp) is that close. `input` is empty for a seam. Each warning is also given to `console.warn`.
+- A result that has no usable uncertainty (a jump of the formula) is `null` in `value`, `stdDev` and `gradient`, and `unavailable` maps its output name to the reason. When no output remains, the call throws an `ArchGeomError` with the code `unavailable`.
+- A `stdDev` that is negative, infinite or NaN throws the code `bad_std_dev` and names the input. A nominal value outside the range throws `invalid_input`, as in a plain call.
+- An object of the RiceMath `Uncertain` class is rejected, because its correlations would be lost. Pass `{ value, stdDev }` records.
+- The functions without an uncertainty form (`stairCheck`, `rampCheck`, the polygon calls, `gridVolume`, `truncatedPrismVolume`, `hipRoofFraming`, `windowGridShade`) accept numbers only.
+
 ## Tests and proof of equal bits
 
 Given Node and the `wasm32-unknown-unknown` target, running `nice -n 10 tools/gate.sh`

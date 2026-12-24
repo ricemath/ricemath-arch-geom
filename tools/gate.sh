@@ -448,6 +448,7 @@ cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fix
 node wasm/tests/replay.mjs
 node wasm/tests/polygon.mjs
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/uncertain.mjs target/wasm/arch-geom.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/arch-geom.wasm > target/wasm/example.actual

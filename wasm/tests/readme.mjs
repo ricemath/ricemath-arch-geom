@@ -14,7 +14,7 @@ const pkgDir = join(root, 'wasm', 'js');
 const text = readFileSync(join(pkgDir, 'README.md'), 'utf8');
 const OLD_NAME = 'ricemath-arch-geom-rust';
 const SECTIONS = ['# @ricemath/arch-geom, for JavaScript and TypeScript', '## Install', '## Quick start',
-  '## Functions', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help',
+  '## Functions', '## Uncertain inputs', '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help',
   '## Technical notes'];
 
 /** Lines (1-based) that name the old repository. */
