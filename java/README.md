@@ -719,6 +719,17 @@ no usable uncertainty is unavailable; a call with no usable output throws `ArchG
 `OUTPUT_UNAVAILABLE`. A bad correlation matrix gives `INVALID_CORRELATION`. `truncated_prism_volume` has
 no C `_propagate` export yet, so it has no uncertain overload.
 
+## Plain and uncertain calls side by side
+
+Plain calls do not change: the `double` and `float` methods keep their signatures, return types, errors
+and result bits, and an uncertain call is a separate overload that takes `Measured` arguments.
+
+```java
+double plain = ArchGeom.pitchAngle(3.0, 12.0);
+PropagationResult withUncertainty = ArchGeom.pitchAngle(new Measured(3.0, 0.1), Measured.exact(12.0));
+// withUncertainty.value() is equal to plain; withUncertainty.stdDev() is the propagated spread
+```
+
 ## Technical notes
 
 For maintainers.
