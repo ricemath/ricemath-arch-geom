@@ -25,8 +25,14 @@ fn check_page(path: &str, heading: &str, call: &str) -> Res {
     // The user pages that lead with plain calls have no uncertainty text before the section.
     // docs/python.md has an earlier reference section, so only the example order is checked there.
     if !path.starts_with("docs/") {
-        assert!(!before.contains("uncertain"), "{path}: uncertainty before its section");
-        assert!(!before.contains("measured value"), "{path}: measured before its section");
+        assert!(
+            !before.contains("uncertain"),
+            "{path}: uncertainty before its section"
+        );
+        assert!(
+            !before.contains("measured value"),
+            "{path}: measured before its section"
+        );
     }
     assert!(before.contains("```"), "{path}: no plain example first");
     let after = doc.get(head..).ok_or("split")?;
@@ -34,7 +40,10 @@ fn check_page(path: &str, heading: &str, call: &str) -> Res {
         after.contains("Plain calls do not change"),
         "{path}: statement missing"
     );
-    assert!(after.contains(call), "{path}: plain call missing in section");
+    assert!(
+        after.contains(call),
+        "{path}: plain call missing in section"
+    );
     assert!(
         after.contains("(rise, run)"),
         "{path}: measured call missing in section"
@@ -44,13 +53,21 @@ fn check_page(path: &str, heading: &str, call: &str) -> Res {
 
 #[test]
 fn plain_calls_come_first_in_python_and_r_pages() -> Res {
-    check_page("python/README.md", "## Measured inputs", "pitch_angle(3.0, 12.0)")?;
+    check_page(
+        "python/README.md",
+        "## Measured inputs",
+        "pitch_angle(3.0, 12.0)",
+    )?;
     check_page(
         "docs/python.md",
         "### Plain and measured calls side by side",
         "pitch_angle(3.0, 12.0)",
     )?;
-    check_page("r/README.md", "## Measured inputs", "pitch_angle(rise = 3, run = 12)")
+    check_page(
+        "r/README.md",
+        "## Measured inputs",
+        "pitch_angle(rise = 3, run = 12)",
+    )
 }
 
 #[test]
@@ -62,7 +79,10 @@ fn documented_example_values_match_the_plain_call() -> Res {
     assert_eq!(format!("{:.6}", dr.hypot(dn)), "0.008769");
     for path in ["python/README.md", "docs/python.md", "r/README.md"] {
         let doc = fs::read_to_string(path)?;
-        assert!(doc.contains("measured: 0.244979 std_dev=0.008769"), "{path}");
+        assert!(
+            doc.contains("measured: 0.244979 std_dev=0.008769"),
+            "{path}"
+        );
     }
     Ok(())
 }
@@ -85,7 +105,11 @@ fn every_in_scope_function_is_in_both_bindings() -> Res {
     }
     // Known gap: the Python binding has no measured form of this function yet. The list may only
     // shrink; when the function is ported, remove it here.
-    assert_eq!(missing, ["python: truncated_prism_volume"], "the gap list changed");
+    assert_eq!(
+        missing,
+        ["python: truncated_prism_volume"],
+        "the gap list changed"
+    );
     let tests = fs::read_to_string("r/tests/testthat/test-uncertain.R")?;
     assert!(tests.contains("pitch_angle"));
     Ok(())
