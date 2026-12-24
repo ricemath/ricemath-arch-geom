@@ -718,6 +718,8 @@ javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java/javadoc \
 step "C#: build with no package source, warnings are errors"
 mkdir -p target/csharp/nosource
 dotnet build csharp/tests/RiceMath.ArchGeom.Tests.csproj -c Release --nologo -p:RestoreSources="$PWD/target/csharp/nosource"
+step "C#: the generated uncertainty wrappers are up to date"
+python3 -I tools/gen_csharp_uncertain.py --check
 step "C#: format"
 dotnet format csharp/src/RiceMath.ArchGeom.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/RiceMath.ArchGeom.Tests.csproj --verify-no-changes --no-restore
