@@ -41,12 +41,12 @@ func TestIndependentAndCorrelatedPropagation(t *testing.T) {
 
 func TestExactInputs(t *testing.T) {
 	r := Request[float64]{Inputs: ins([]float64{1, 2}, []float64{0, 0.5}), Gradient: []float64{7, 2}}
-	u, _ := Propagate(r)
+	u := must(Propagate(r))
 	if !closeTo(u.StdDev, 1) || u.Gradient[0] != 7 {
 		t.Fatalf("%v", u)
 	}
 	r.Inputs = ins([]float64{1, 2}, []float64{0, 0})
-	if u, _ = Propagate(r); u.StdDev != 0 {
+	if u = must(Propagate(r)); u.StdDev != 0 {
 		t.Fatalf("%v", u)
 	}
 	if Exact(3.0).StdDev != 0 {
@@ -106,11 +106,11 @@ func TestCornersAndSimultaneousSeams(t *testing.T) {
 		t.Fatalf("%v want %v", u, best)
 	}
 	r = seamReq(0.001, 0)
-	u, _ = Propagate(r)
+	u = must(Propagate(r))
 	if !closeTo(u.StdDev, best+0.001) {
 		t.Fatalf("%v", u.StdDev)
 	}
-	f, _ := newFactor(r.Inputs, nil)
+	f := must(newFactor(r.Inputs, nil))
 	if !closeTo(f.sigma([]float64{u.Gradient[0], u.Gradient[1]}), u.StdDev) {
 		t.Fatal("gradient scale")
 	}

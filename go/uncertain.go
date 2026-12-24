@@ -294,7 +294,7 @@ func activeSeams[T Float](all []Seam[T], n int) ([]Seam[T], error) {
 }
 
 // seamCombos returns every gradient that the near seams allow, and the largest jump.
-func seamCombos[T Float](seams []Seam[T], base []float64) ([][]float64, float64) {
+func seamCombos[T Float](seams []Seam[T], base []float64) (out [][]float64, top float64) {
 	jump := 0.0
 	combos := [][]float64{base}
 	for _, s := range seams {

@@ -253,9 +253,9 @@ func PolygonClipConvex[T Float](vertices, clip [][2]T) ([][2]T, error) {
 	}
 	m := len(clip)
 	for i := range clip {
-		x, e := cross2(clip[i], clip[(i+1)%m], clip[(i+2)%m])
-		if e != nil {
-			return nil, e
+		x, ce := cross2(clip[i], clip[(i+1)%m], clip[(i+2)%m])
+		if ce != nil {
+			return nil, ce
 		}
 		if T(sign*x) <= 0 {
 			return nil, &InvalidInputError{Name: "clip", Reason: "must be strictly convex"}
