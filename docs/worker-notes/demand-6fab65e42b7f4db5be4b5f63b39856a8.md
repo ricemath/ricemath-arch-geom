@@ -1,1 +1,2 @@
 Reverted out-of-scope Languages-line edits in 7 language READMEs; dropped COBOL from shared Languages line (check_pages OK); running gate.
+- 2026-12-24T22:19:35Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, cobol/README.md, csharp/README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-6fab65e42b7f4db5be4b5f63b39856a8.md, fortran/README.md.
