@@ -3190,3 +3190,9 @@ ok 14 - every f64 member and fixture replays through Excel
 XLL static library: 12 seconds
 
 == XLL: cross build with -Werror
+XLL cross build: 18 seconds
+
+== XLL: clang-tidy and cppcheck
+[1/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/excel-xll/src/xll.c.
+77978 warnings generated.
+[2/3] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/excel-xll/tests/harness.c.
