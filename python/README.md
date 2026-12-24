@@ -1656,6 +1656,70 @@ Check every result that a design depends on.
 
 Read the full list in the [change log](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
 
+## Measured inputs
+
+Each in-scope function also takes a measured value (an object with `nominal` and `std_dev`) in place of a number. Here are the plain call and the measured call side by side, under the same name:
+
+```python
+import math
+import pyrmatharchgeom as ag
+
+
+class Measured:
+    """A value with a standard deviation, as a sum of independent terms."""
+
+    def __init__(self, nominal, terms):
+        self.nominal = nominal
+        self.terms = terms  # name -> (coefficient, std_dev of the base value)
+
+    @classmethod
+    def base(cls, nominal, std_dev, name):
+        return cls(nominal, {name: (1.0, std_dev)})
+
+    @property
+    def std_dev(self):
+        return math.sqrt(sum((c * s) ** 2 for c, s in self.terms.values()))
+
+    def _mix(self, other, sign):
+        terms = dict(self.terms)
+        for key, (c, s) in other.terms.items():
+            terms[key] = (terms.get(key, (0.0, s))[0] + sign * c, s)
+        return Measured(self.nominal + sign * other.nominal, terms)
+
+    def __sub__(self, other):
+        if isinstance(other, Measured):
+            return self._mix(other, -1.0)
+        return Measured(self.nominal - other, self.terms)
+
+    def __add__(self, other):
+        if isinstance(other, Measured):
+            return self._mix(other, 1.0)
+        return Measured(self.nominal + other, self.terms)
+
+    __radd__ = __add__
+
+    def __rmul__(self, k):
+        return Measured(k * self.nominal, {n: (k * c, s) for n, (c, s) in self.terms.items()})
+
+
+plain = ag.pitch_angle(3.0, 12.0)
+print(f"plain: {plain:.6f}")
+
+rise = Measured.base(3.0, 0.1, "rise")
+run = Measured.base(12.0, 0.2, "run")
+angle = ag.pitch_angle(rise, run)
+print(f"measured: {angle.nominal:.6f} std_dev={angle.std_dev:.6f}")
+```
+
+```text
+plain: 0.244979
+measured: 0.244979 std_dev=0.008769
+```
+
+The plain call and the measured call have the same name. Plain calls do not change: their results
+have the same bits as before, and the measured code is not loaded for plain numbers. The in-scope
+functions are listed in [uncertainty-scope.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/uncertainty-scope.md).
+
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
