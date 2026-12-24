@@ -26,10 +26,10 @@ is
    function Image (N : Note) return String is
    begin
       case N.Kind is
-         when No_Note =>
+         when No_Note     =>
             return "none";
 
-         when Near_Limit =>
+         when Near_Limit  =>
             return "near_limit: " & N.Text (1 .. N.Last);
 
          when Unavailable =>
@@ -74,14 +74,15 @@ is
       return O.Grad (1 .. O.Count);
    end Gradient;
 
-   function Is_Available (O : Output) return Boolean is (O.Available);
+   function Is_Available (O : Output) return Boolean
+   is (O.Available);
 
-   function Note_Of (O : Output) return Note is (O.Flag);
+   function Note_Of (O : Output) return Note
+   is (O.Flag);
 
-   function Bad_Std_Dev (Name : String) return Error is
-     (Invalid
-        ("std_dev",
-         "of input " & Name & " is negative, infinite or NaN"));
+   function Bad_Std_Dev (Name : String) return Error
+   is (Invalid
+         ("std_dev", "of input " & Name & " is negative, infinite or NaN"));
 
    function Propagate
      (Nominal     : Real;
@@ -114,18 +115,19 @@ is
                   or else Correlation'Length (2) /= N)
       then
          return
-           (Ok => False,
-            Failure => Invalid ("correlation", "must be square"));
+           (Ok => False, Failure => Invalid ("correlation", "must be square"));
       end if;
       for I in 1 .. N loop
          for J in 1 .. N loop
             declare
                R  : constant Real :=
-                 Correlation (Correlation'First (1) + I - 1,
-                              Correlation'First (2) + J - 1);
+                 Correlation
+                   (Correlation'First (1) + I - 1,
+                    Correlation'First (2) + J - 1);
                RT : constant Real :=
-                 Correlation (Correlation'First (1) + J - 1,
-                              Correlation'First (2) + I - 1);
+                 Correlation
+                   (Correlation'First (1) + J - 1,
+                    Correlation'First (2) + I - 1);
             begin
                if F.Is_Nan (R)
                  or else F.Absolute (R) > 1.0
@@ -133,7 +135,7 @@ is
                  or else (I = J and then R /= 1.0)
                then
                   return
-                    (Ok => False,
+                    (Ok      => False,
                      Failure =>
                        Invalid
                          ("correlation",
@@ -149,8 +151,9 @@ is
               Variance
               + Gradient (First_G + I - 1)
                 * Inputs (First_I + I - 1).Datum.Std_Dev
-                * Correlation (Correlation'First (1) + I - 1,
-                               Correlation'First (2) + J - 1)
+                * Correlation
+                    (Correlation'First (1) + I - 1,
+                     Correlation'First (2) + J - 1)
                 * Gradient (First_G + J - 1)
                 * Inputs (First_I + J - 1).Datum.Std_Dev;
          end loop;

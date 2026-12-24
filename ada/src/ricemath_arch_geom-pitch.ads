@@ -41,8 +41,7 @@ package Ricemath_Arch_Geom.Pitch with SPARK_Mode => Off is
    --  bit. Derivatives are written in Ada. The optional Correlation is a
    --  matrix in argument order; the default is the identity.
 
-   function Pitch_Angle
-     (Rise, Run : U.Measured) return U.Output;
+   function Pitch_Angle (Rise, Run : U.Measured) return U.Output;
    function Pitch_Angle
      (Rise, Run : U.Measured; Correlation : U.Matrix) return U.Output;
    --  Gradient: (run, -rise) / (rise^2 + run^2). Limits: rise >= 0, run > 0.

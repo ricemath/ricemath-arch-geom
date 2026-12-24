@@ -1349,3 +1349,95 @@ Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
 - A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
 
 Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor` and `Rafter_Length`. The other functions follow in a later change.
+
+### Measured helpers
+
+These functions are in the generic package `Ricemath_Arch_Geom.Uncertain`.
+
+### Exact
+
+**In plain words:** Makes a measured number with a standard deviation of 0.
+
+```ada
+function Exact (Value : Real) return Measured;
+```
+
+### Identity
+
+**In plain words:** Gives the default correlation matrix: independent inputs.
+
+```ada
+function Identity (N : Positive) return Matrix;
+```
+
+### Image
+
+**In plain words:** Gives the text of a note: `none`, `near_limit: <input>` or `unavailable: <reason>`.
+
+```ada
+function Image (N : Note) return String;
+```
+
+### Make_Input
+
+**In plain words:** Names one measured input with its lower and upper limit.
+
+```ada
+function Make_Input (Name : String; Datum : Measured; Lower, Upper : Real) return Input;
+```
+
+### Value
+
+**In plain words:** Reads the value of an output. It raises `Unavailable_Error` when the output is unavailable.
+
+```ada
+function Value (O : Output) return Real;
+```
+
+### Std_Dev
+
+**In plain words:** Reads the standard deviation of an output. It raises `Unavailable_Error` when the output is unavailable.
+
+```ada
+function Std_Dev (O : Output) return Real;
+```
+
+### Gradient
+
+**In plain words:** Reads the gradient of an output, one number per input. It raises `Unavailable_Error` when the output is unavailable.
+
+```ada
+function Gradient (O : Output) return Real_Array;
+```
+
+### Is_Available
+
+**In plain words:** Tells if the output can be read.
+
+```ada
+function Is_Available (O : Output) return Boolean;
+```
+
+### Note_Of
+
+**In plain words:** Gives the note of an output.
+
+```ada
+function Note_Of (O : Output) return Note;
+```
+
+### Bad_Std_Dev
+
+**In plain words:** Gives the error for a negative, infinite or NaN standard deviation. The text names `std_dev`.
+
+```ada
+function Bad_Std_Dev (Name : String) return Error;
+```
+
+### Propagate
+
+**In plain words:** Works out the standard deviation from the gradient, the standard deviations and the correlation, and sets the note.
+
+```ada
+function Propagate (Nominal : Real; Inputs : Input_Array; Gradient : Real_Array; Correlation : Matrix) return Output;
+```

@@ -93,19 +93,19 @@ is
       return Finite (Run * F.Hypot (F.One, Pitch));
    end Rafter_Length;
 
-   function Lift (X : T.Result) return U.Output is
-     (if X.Ok then (Ok => True, others => <>)
-      else (Ok => False, Failure => X.Failure));
+   function Lift (X : T.Result) return U.Output
+   is (if X.Ok
+       then (Ok => True, others => <>)
+       else (Ok => False, Failure => X.Failure));
 
-   function Pitch_Angle (Rise, Run : U.Measured) return U.Output is
-     (Pitch_Angle (Rise, Run, U.Identity (2)));
+   function Pitch_Angle (Rise, Run : U.Measured) return U.Output
+   is (Pitch_Angle (Rise, Run, U.Identity (2)));
 
    function Pitch_Angle
      (Rise, Run : U.Measured; Correlation : U.Matrix) return U.Output
    is
       X : constant T.Result := Pitch_Angle (Rise.Value, Run.Value);
-      D : constant Real :=
-        Rise.Value * Rise.Value + Run.Value * Run.Value;
+      D : constant Real := Rise.Value * Rise.Value + Run.Value * Run.Value;
    begin
       if not X.Ok then
          return Lift (X);
@@ -147,8 +147,8 @@ is
            U.Identity (1));
    end Slope_Factor;
 
-   function Rafter_Length (Run, Pitch : U.Measured) return U.Output is
-     (Rafter_Length (Run, Pitch, U.Identity (2)));
+   function Rafter_Length (Run, Pitch : U.Measured) return U.Output
+   is (Rafter_Length (Run, Pitch, U.Identity (2)));
 
    function Rafter_Length
      (Run, Pitch : U.Measured; Correlation : U.Matrix) return U.Output

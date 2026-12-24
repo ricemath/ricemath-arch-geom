@@ -42,11 +42,11 @@ package Ricemath_Arch_Geom.Uncertain with SPARK_Mode => Off is
    --  "none", "near_limit: <input>" or "unavailable: <reason>".
 
    type Input is record
-      Name   : String (1 .. Max_Text) := [others => ' '];
-      Last   : Natural range 0 .. Max_Text := 0;
-      Datum  : Measured;
-      Lower  : Real := -F.Infinity;
-      Upper  : Real := F.Infinity;
+      Name  : String (1 .. Max_Text) := [others => ' '];
+      Last  : Natural range 0 .. Max_Text := 0;
+      Datum : Measured;
+      Lower : Real := -F.Infinity;
+      Upper : Real := F.Infinity;
    end record;
    type Input_Array is array (Positive range <>) of Input;
 
@@ -90,8 +90,9 @@ package Ricemath_Arch_Geom.Uncertain with SPARK_Mode => Off is
       Inputs      : Input_Array;
       Gradient    : Real_Array;
       Correlation : Matrix) return Output
-   with Pre => Gradient'Length = Inputs'Length
-     and then Inputs'Length <= Max_Inputs;
+   with
+     Pre =>
+       Gradient'Length = Inputs'Length and then Inputs'Length <= Max_Inputs;
    --  Checks, in order: each standard deviation, the correlation matrix
    --  (square, symmetric, unit diagonal, entries in [-1, 1]; for two inputs
    --  this means positive semidefinite). Variance is the full sum
