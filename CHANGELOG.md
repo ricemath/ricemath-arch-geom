@@ -2,6 +2,7 @@
 
 ## Language bindings (unreleased)
 
+- Gate: tools/gate.sh installs the R package into a temporary library and runs all testthat tests of r/ with the fixture replay; a missing R tool fails the gate. The R DESCRIPTION now gives the maintainer an email address so that `R CMD INSTALL` accepts it.
 - R: the existing in-scope function names accept S3 `uncertain` objects (fields `nominal`, `std_dev`, optional `covariance` and `id`) mixed with plain numbers. Results are rebuilt from the nominal value and the full gradient with the caller's operators; `near_limit` conditions name the input and unavailable fields are `NA` with an `unavailable` attribute. No Imports entry is added and plain calls are unchanged.
 - JavaScript and WebAssembly: the calls accept `{ value, stdDev }` records mixed with numbers and return value, stdDev, gradient, warnings and an unavailable map. The plain calls are unchanged.
 - Perl: the in-scope calls accept `{ value => ..., std_dev => ... }` records mixed with numbers and return value, std_dev and gradient, with `carp` near_limit warnings and an unavailable map. The plain calls are unchanged.
