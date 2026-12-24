@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Kevin J. Rice
 """One-time edit of .github/workflows/c-release.yml (levels, Windows on ARM64, replay)."""
 
+from pathlib import Path
+
 p = ".github/workflows/c-release.yml"
-with open(p) as fh:
-    s = fh.read()
+s = Path(p).read_text()
 
 
 def row(t, o, sh, st, lv):
@@ -148,5 +149,4 @@ sub(
           if compgen -G 'notes/*.txt' > /dev/null; then text="$text"$'\\n\\n'"$(cat notes/*.txt)"; fi
           gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$text\"""",
 )
-with open(p, "w") as fh:
-    fh.write(s)
+Path(p).write_text(s)
