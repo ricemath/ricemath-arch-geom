@@ -302,8 +302,10 @@ def build_table(structs: Structs, bound: Bound, unc: dict[str, tuple[list[str], 
             names = [f for _, f in fields] if fields is not None else outs
             if ins != inputs or [o for o in names if o in outs] != outs:
                 sys.exit(f"uncertain header disagrees with the plain call of {name}")
-            lines.append(f"static const char *const rm_mex_in_{name}[] = {{{quote_all(ins)}}};")
-            lines.append(f"static const char *const rm_mex_out_{name}[] = {{{quote_all(outs)}}};")
+            lines.extend((
+                f"static const char *const rm_mex_in_{name}[] = {{{quote_all(ins)}}};",
+                f"static const char *const rm_mex_out_{name}[] = {{{quote_all(outs)}}};",
+            ))
             lines.append(unc_thunk(name, len(ins), len(outs)))
             tail = f"rm_mex_u_{name}, rm_mex_in_{name}, rm_mex_out_{name}, {len(ins)}, {len(outs)}"
         fref = f"rm_mex_fields_{name}" if fields is not None else "NULL"
@@ -352,8 +354,10 @@ def build_wrapper(structs: Structs, func: Function, inputs: list[str], out_type:
             lines.append("%   vertices has six numbers; heights has three numbers.")
     lines += [f"%     {arg}  {unit_of(arg)}" for arg in inputs]
     if name in UNCERTAIN_NAMES:
-        lines.append("%   Any scalar input may be a struct with the fields value and std_dev;")
-        lines.append("%   the result is then a struct with value, std_dev, gradient, unavailable.")
+        lines.extend((
+            "%   Any scalar input may be a struct with the fields value and std_dev;",
+            "%   the result is then a struct with value, std_dev, gradient, unavailable.",
+        ))
     if name in POLYGON_TOOLS:
         pass
     elif fields is None:
