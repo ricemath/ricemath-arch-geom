@@ -54,15 +54,17 @@ my $mixed = rafter_length( 12, { value => 0.75, std_dev => 0.01 } );
 is( $mixed->{gradient}[0], 1.25, 'mixed call has a gradient for each input' );
 
 # Given bad records, when the function runs, then the error names the cause.
-like( dies { rafter_length( { value => 1, std_dev => -1 },      1 ) }, qr/std_dev/xms, 'negative' );
-like( dies { rafter_length( { value => 1, std_dev => 9**9**9 }, 1 ) }, qr/std_dev/xms, 'infinite' );
-like( dies { rafter_length( { value => 1, std_dev => 'nan' },   1 ) }, qr/std_dev/xms, 'nan' );
+like( dies( sub { rafter_length( { value => 1, std_dev => -1 }, 1 ) } ),
+    qr/std_dev/xms, 'negative' );
+like( dies( sub { rafter_length( { value => 1, std_dev => 9**9**9 }, 1 ) } ),
+    qr/std_dev/xms, 'infinite' );
+like( dies( sub { rafter_length( { value => 1, std_dev => 'nan' }, 1 ) } ), qr/std_dev/xms, 'nan' );
 like(
-    dies { rafter_length( bless( {}, 'Math::RiceMath::Uncertain' ), 1 ) },
+    dies( sub { rafter_length( bless( {}, 'Math::RiceMath::Uncertain' ), 1 ) } ),
     qr/correlations[ ]would[ ]be[ ]lost/xms,
     'Uncertain object rejected'
 );
-ok( dies { rafter_length( { value => -1, std_dev => 0.1 }, 1 ) }, 'nominal out of range' );
+ok( dies( sub { rafter_length( { value => -1, std_dev => 0.1 }, 1 ) } ), 'nominal out of range' );
 
 # Given an interval that leaves the range, when the function runs, then carp warns.
 {
