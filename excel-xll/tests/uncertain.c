@@ -51,9 +51,9 @@ static unsigned check_row(const Entry *function, size_t count, const char *proc,
         (void)printf("XLL uncertain: %s differs from the reference\n", proc); ++failures;
     }
     if (cells[2].xltype != xltypeStr || cells[2].val.str[0] != 0) { (void)printf("XLL uncertain: %s note not empty\n", proc); ++failures; }
-    double zero[4] = {0}; const XLOPER12 *exact = run(function, count, x, zero);
+    const double zero[4] = {0}; const XLOPER12 *exact = run(function, count, x, zero);
     if (exact == NULL || exact->xltype != xltypeMulti || exact->val.array.lparray[1].val.num != 0) { ++failures; }
-    double bad[4] = {-1, -1, -1, -1}; const XLOPER12 *refused = run(function, count, x, bad);
+    const double bad[4] = {-1, -1, -1, -1}; const XLOPER12 *refused = run(function, count, x, bad);
     if (refused == NULL || refused->xltype != xltypeErr || refused->val.err != xlerrNum) { (void)printf("XLL uncertain: %s accepted a negative std_dev\n", proc); ++failures; }
     return failures;
 }
