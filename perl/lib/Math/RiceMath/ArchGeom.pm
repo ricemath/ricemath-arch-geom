@@ -6,6 +6,7 @@ use Carp           qw(croak);
 use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::ArchGeom::FFI;
+use Math::RiceMath::ArchGeom::Uncertain;
 our $VERSION = 'v0.1.2';
 
 # Discovery is separate from loading so missing native libraries do not prevent imports.
@@ -155,8 +156,10 @@ for my $row (@functions) {
         my $suffix = $single ? '_f32' : q{};
         push @EXPORT_OK, $name . $suffix;
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public table entries.
-        *{ $name . $suffix }
-            = Math::RiceMath::ArchGeom::FFI::make( $cname . $suffix, $args, $result, $single );
+        *{ $name . $suffix } = Math::RiceMath::ArchGeom::Uncertain::wrap(
+            $name, $args, $single,
+            Math::RiceMath::ArchGeom::FFI::make( $cname . $suffix, $args, $result, $single )
+        );
     }
 }
 1;
