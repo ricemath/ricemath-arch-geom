@@ -98,7 +98,7 @@ func validateRing[T Float](v [][2]T, name string) (T, error) {
 
 // PolygonTriangulate splits a simple ring into len(vertices)-2 triangles by ear clipping.
 // Each triangle holds three vertex indices (counts, no unit); coordinates share one length unit.
-// The ring has at least three finite vertices, either orientation, no collinear neighbours,
+// The ring has at least three finite vertices, either orientation, no collinear neighbors,
 // no closing duplicate and no crossing or touching edges; otherwise InvalidInputError names
 // vertices. NotFiniteError reports overflow. Predicates compare computed determinants with zero.
 func PolygonTriangulate[T Float](vertices [][2]T) ([][3]int, error) {
@@ -253,9 +253,9 @@ func PolygonClipConvex[T Float](vertices, clip [][2]T) ([][2]T, error) {
 	}
 	m := len(clip)
 	for i := range clip {
-		x, e := cross2(clip[i], clip[(i+1)%m], clip[(i+2)%m])
-		if e != nil {
-			return nil, e
+		x, ce := cross2(clip[i], clip[(i+1)%m], clip[(i+2)%m])
+		if ce != nil {
+			return nil, ce
 		}
 		if T(sign*x) <= 0 {
 			return nil, &InvalidInputError{Name: "clip", Reason: "must be strictly convex"}
@@ -278,7 +278,7 @@ func PolygonClipConvex[T Float](vertices, clip [][2]T) ([][2]T, error) {
 }
 
 // PolygonOffset moves every edge of a simple ring by distance (positive outward, negative inward,
-// zero copies) and joins edges with mitres. All lengths share one unit; miterLimit is dimensionless
+// zero copies) and joins edges with miters. All lengths share one unit; miterLimit is dimensionless
 // and at least 1. Where offset lines diverge, a tip farther than miterLimit*|distance| from the
 // vertex is replaced by two bevel points, so the result has len(vertices) to 2*len(vertices) points.
 // The input orientation is kept. InvalidInputError covers bad input and a limit below 1;

@@ -282,12 +282,13 @@ def case(name: str, params: list, structs: dict, suffix: str) -> list:
     if short in ("polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset",
                  "polygon_triangulate"):
         return poly_case(short, suffix, real)
-    return generic_case(name, short, params, structs, suffix, real)
+    return generic_case(name, params, structs, suffix)
 
 
-def generic_case(name: str, short: str, params: list, structs: dict, suffix: str,
-                 real: str) -> list:
+def generic_case(name: str, params: list, structs: dict, suffix: str) -> list:
     """Write the replay of a function that takes scalars and plain structs."""
+    short = name.removeprefix("rm_archgeom_")
+    real = "c_float" if suffix else "c_double"
     lines, args, taken = [], [], 0
     decls, output = [], []
     for const, kind, stars, param in params:

@@ -8,9 +8,9 @@ FFI::Platypus and the C library, and are skipped when they are missing.
 
 from __future__ import annotations
 
+import asyncio
 import re
 import shutil
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -21,27 +21,31 @@ PAGE = (ROOT / "docs/perl.md").read_text()
 TSV = ROOT / "tests/data/uncertain_reference.tsv"
 
 
+async def _spawn(args: list[str]) -> tuple[int, str]:
+    """Run a command and give its exit code with stdout and stderr joined."""
+    proc = await asyncio.create_subprocess_exec(
+        *args,
+        cwd=ROOT,
+        stdout=asyncio.subprocess.PIPE,
+        stderr=asyncio.subprocess.STDOUT,
+    )
+    async with asyncio.timeout(60):
+        out, _ = await proc.communicate()
+    return proc.returncode or 0, out.decode(errors="replace")
+
+
 def _perl_runs() -> bool:
     perl = shutil.which("perl")
     if perl is None:
         return False
-    probe = subprocess.run(
-        [perl, "-MFFI::Platypus", "-MTest2::V0", "-e1"],
-        capture_output=True,
-        check=False,
-    )
-    return probe.returncode == 0
+    code, _ = asyncio.run(_spawn([perl, "-MFFI::Platypus", "-MTest2::V0", "-e1"]))
+    return code == 0
 
 
-def _run_perl_test() -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["perl", "-Iperl/lib", "perl/t/40-uncertain.t"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
+def _run_perl_test() -> tuple[int, str]:
+    perl = shutil.which("perl")
+    assert perl is not None
+    return asyncio.run(_spawn([perl, "-Iperl/lib", "perl/t/40-uncertain.t"]))
 
 
 def test_Perl_plain_compatibility() -> None:
@@ -60,8 +64,8 @@ def test_Perl_reference_results() -> None:
     assert TSV.exists()
     if not _perl_runs():
         pytest.skip("FFI::Platypus is not installed")
-    done = _run_perl_test()
-    assert done.returncode == 0, done.stdout + done.stderr
+    code, output = _run_perl_test()
+    assert code == 0, output
 
 
 def test_Perl_uncertainty_propagation() -> None:

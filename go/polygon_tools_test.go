@@ -11,13 +11,21 @@ import (
 	"ricemath.com/arch-geom/internal/fixture"
 )
 
+// must returns the value of a call in a test, and panics when the call failed.
+func must[V any](v V, err error) V {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+
 func toolRing[T Float](text string) [][2]T {
 	var flat []T
 	for _, s := range strings.Split(text, ",") {
 		if s == "" {
 			continue
 		}
-		v, _ := strconv.ParseFloat(s, 64)
+		v := must(strconv.ParseFloat(s, 64))
 		flat = append(flat, T(v))
 	}
 	return pairs(flat)
@@ -78,11 +86,11 @@ func replayTool[T Float](t *testing.T, name string) int {
 		ring := toolRing[T](rings[0])
 		values, err := runTool(f[0], ring, rings)
 		replayAssert(t, err == nil, f[0]+" "+f[2]+": "+errText(err))
-		idx, _ := strconv.Atoi(f[4])
-		o, _ := strconv.ParseFloat(f[6], 64)
-		scale, _ := strconv.ParseFloat(f[7], 64)
-		k, _ := strconv.ParseFloat(f[8], 64)
-		x, _ := strconv.ParseFloat(f[9], 64)
+		idx := must(strconv.Atoi(f[4]))
+		o := must(strconv.ParseFloat(f[6], 64))
+		scale := must(strconv.ParseFloat(f[7], 64))
+		k := must(strconv.ParseFloat(f[8], 64))
+		x := must(strconv.ParseFloat(f[9], 64))
 		got := float64(values[idx])
 		bound := k * float64(epsilon[T]()) * scale
 		replayAssert(t, math.Abs(got-o) <= bound, f[0]+" "+f[2]+" O "+f[4])
