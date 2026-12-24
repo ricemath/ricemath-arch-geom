@@ -1323,3 +1323,29 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Numbers with an uncertainty
+
+The plain call is unchanged. This is the plain call:
+
+```ada
+Slope : constant P.T.Result := P.Slope_Factor (0.5);
+```
+
+The same name also takes a measured number: a value and a standard deviation. It gives an `Output`
+with the value, the standard deviation, the gradient and a note:
+
+```ada
+Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
+--  P.U.Value (Out_1), P.U.Std_Dev (Out_1), P.U.Gradient (Out_1)
+--  P.U.Image (P.U.Note_Of (Out_1)) is "none" or "near_limit: pitch"
+```
+
+- The plain literal call and the measured call do not clash. A literal is never a measured record.
+- The value of the measured result has the same bits as the plain result.
+- Give inputs in the plain argument order. Add a correlation matrix as the last argument. The default is the identity (independent inputs).
+- A note `near_limit: <input>` means that two standard deviations reach a limit of that input. The call still succeeds.
+- Reading the value of an unavailable output raises `P.U.Unavailable_Error`.
+- A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
+
+Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor` and `Rafter_Length`. The other functions follow in a later change.

@@ -3,6 +3,7 @@
 ## Language bindings (unreleased)
 
 - JavaScript and WebAssembly: the calls accept `{ value, stdDev }` records mixed with numbers and return value, stdDev, gradient, warnings and an unavailable map. The plain calls are unchanged.
+- Ada: the Pitch functions have measured overloads with the same names, a result with value, standard deviation, gradient and note, and an `Image` function. Plain calls are unchanged.
 - Add the optional C uncertainty header `ricemath_arch_geom_uncertain.h` with a `_propagate` export in both precisions for each in-scope function, linked inputs, row-major gradients and notes. The plain header is unchanged.
 
 - Add polygon triangulation, half-plane and convex clipping, and mitred offsets to C and Java in both precisions, and Excel XLL in double precision, with reference replay.
