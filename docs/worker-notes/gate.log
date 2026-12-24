@@ -3248,3 +3248,38 @@ Build succeeded.
 Time Elapsed 00:00:09.89
 
 == C#: format
+
+== C#: header coverage, fixture replay, errors and four threads
+CoverageTest: ok
+ReplayTest: ok
+ErrorTest: ok
+PolygonToolsTest: ok
+ThreadTest: ok
+csharp tests: ok
+
+== C#: NuGet package for this platform, replay against the local package
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  RiceMath.ArchGeom -> /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/csharp/bin/RiceMath.ArchGeom/Release/net10.0/RiceMath.ArchGeom.dll
+  Successfully created package '/home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/csharp/nupkg/RiceMath.ArchGeom.0.1.2.nupkg'.
+  Determining projects to restore...
+  Restored /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/csharp/package-tests/RiceMath.ArchGeom.PackageTests.csproj (in 612 ms).
+  RiceMath.ArchGeom.PackageTests -> /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/csharp/bin/RiceMath.ArchGeom.PackageTests/Release/net10.0/RiceMath.ArchGeom.PackageTests.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.51
+CoverageTest: ok
+ReplayTest: ok
+ErrorTest: ok
+PolygonToolsTest: ok
+ThreadTest: ok
+csharp tests: ok
+
+== MATLAB: generated wrappers and table
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 46 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 46 file(s) excluded from analysis
+
+== MATLAB: Octave native fixture replay
