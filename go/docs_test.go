@@ -183,6 +183,23 @@ func TestChangelogTopVersion(t *testing.T) {
 
 // The user page shows a local replacement until the module is released.
 // Other module files must keep their published module path.
+func TestDocsGoHoldsTheUncertainExample(t *testing.T) {
+	doc := string(repoFile(t, "docs/go.md"))
+	src := readDocFile(t, "example_uncertain_test.go")
+	_, rest, ok := strings.Cut(src, "// uncertain-docs:start\n")
+	if !ok {
+		t.Fatal("start marker missing")
+	}
+	body, _, ok := strings.Cut(rest, "\t// uncertain-docs:end")
+	if !ok {
+		t.Fatal("end marker missing")
+	}
+	code := dedent(strings.Split(strings.TrimRight(body, "\n"), "\n"))
+	if !strings.Contains(doc, "```go\n"+code+"\n```") {
+		t.Errorf("docs/go.md does not hold the uncertain example:\n%s", code)
+	}
+}
+
 func TestNoReplaceLine(t *testing.T) {
 	module := "ricemath.com/arch-geom"
 	old := "github.com/ricemath/" + "ricemath-arch-geom-rust/go"
