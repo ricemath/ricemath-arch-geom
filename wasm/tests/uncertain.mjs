@@ -100,16 +100,16 @@ test('an interval that leaves the range gives a near_limit warning and a console
 
 // Scenario: JavaScript corners and jumps.
 test('a seam within two deviations gives a warning, a jump gives null and a reason', () => {
-  // A riser count seam: the count is exact, the outputs that depend on it are jumps.
-  const [r, seen] = withWarnings(() => mod.f64.stairLayout({ value: 3, stdDev: 0.002 }, 0.1875, 0.25));
-  const flagged = Object.keys(r.unavailable);
-  assert(flagged.length > 0 || r.warnings.length > 0, 'a seam is reported');
-  for (const field of flagged) {
-    assert.equal(r.value[field], null);
-    assert.equal(r.stdDev[field], null);
-    assert.equal(r.gradient[field], null);
-    assert.match(r.unavailable[field], /no usable uncertainty/);
-  }
+  // A riser count seam: every output depends on the count, so no output remains: an error.
+  assert.throws(() => mod.f64.stairLayout({ value: 3, stdDev: 0.002 }, 0.1875, 0.25),
+    e => e.code === 'unavailable' && /riser count changes/.test(e.reason));
+  // A wrap seam: the horizontal angle jumps, the vertical angle is continuous.
+  const [r, seen] = withWarnings(() => mod.f64.shadowAngles(0.5, { value: Math.PI, stdDev: 0.01 }, 0));
+  assert.deepEqual(Object.keys(r.unavailable), ['horizontal']);
+  assert.equal(r.value.horizontal, null);
+  assert.equal(r.stdDev.horizontal, null);
+  assert.equal(r.gradient.horizontal, null);
+  assert(Number.isFinite(r.value.vertical) && Number.isFinite(r.stdDev.vertical));
   assert.equal(seen.length, r.warnings.length);
   // Away from the seam nothing is reported and every output is finite.
   const away = mod.f64.stairLayout({ value: 3.05, stdDev: 0.0001 }, 0.1875, 0.25);
