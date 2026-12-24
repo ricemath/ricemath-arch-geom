@@ -63,24 +63,70 @@ fn propagate<T: Float, const N: usize, const K: usize>(
     Ok(())
 }
 
-macro_rules! table {
-    ($($id:literal, $n:literal, $k:literal, $name:ident;)*) => {
-        paste_free! { $($id, $n, $k, $name;)* }
-    };
+/// Calls the uncertainty form of a numbered function; the error text is empty for a core failure.
+pub(crate) fn dispatch(function: u32, narrow: bool, args: &[f64], out: &mut Vec<f64>, d: &mut capi::RmArchgeomErrorDetail) -> Result<(), &'static str> {
+    match function {
+        0 => if narrow { propagate::<f32, 2, 1>(args, out, d, capi::rm_arch_geom_pitch_angle_propagate_f32) } else { propagate::<f64, 2, 1>(args, out, d, capi::rm_arch_geom_pitch_angle_propagate) },
+        1 => if narrow { propagate::<f32, 1, 1>(args, out, d, capi::rm_arch_geom_pitch_from_angle_propagate_f32) } else { propagate::<f64, 1, 1>(args, out, d, capi::rm_arch_geom_pitch_from_angle_propagate) },
+        2 => if narrow { propagate::<f32, 1, 1>(args, out, d, capi::rm_arch_geom_slope_factor_propagate_f32) } else { propagate::<f64, 1, 1>(args, out, d, capi::rm_arch_geom_slope_factor_propagate) },
+        3 => if narrow { propagate::<f32, 2, 1>(args, out, d, capi::rm_arch_geom_rafter_length_propagate_f32) } else { propagate::<f64, 2, 1>(args, out, d, capi::rm_arch_geom_rafter_length_propagate) },
+        4 => if narrow { propagate::<f32, 3, 5>(args, out, d, capi::rm_arch_geom_hip_valley_propagate_f32) } else { propagate::<f64, 3, 5>(args, out, d, capi::rm_arch_geom_hip_valley_propagate) },
+        5 => if narrow { propagate::<f32, 2, 1>(args, out, d, capi::rm_arch_geom_roof_surface_area_propagate_f32) } else { propagate::<f64, 2, 1>(args, out, d, capi::rm_arch_geom_roof_surface_area_propagate) },
+        6 => if narrow { propagate::<f32, 2, 1>(args, out, d, capi::rm_arch_geom_gable_end_area_propagate_f32) } else { propagate::<f64, 2, 1>(args, out, d, capi::rm_arch_geom_gable_end_area_propagate) },
+        7 => if narrow { propagate::<f32, 4, 1>(args, out, d, capi::rm_arch_geom_prismoidal_volume_propagate_f32) } else { propagate::<f64, 4, 1>(args, out, d, capi::rm_arch_geom_prismoidal_volume_propagate) },
+        8 => if narrow { propagate::<f32, 3, 1>(args, out, d, capi::rm_arch_geom_average_end_area_volume_propagate_f32) } else { propagate::<f64, 3, 1>(args, out, d, capi::rm_arch_geom_average_end_area_volume_propagate) },
+        9 => if narrow { propagate::<f32, 3, 1>(args, out, d, capi::rm_arch_geom_frustum_volume_propagate_f32) } else { propagate::<f64, 3, 1>(args, out, d, capi::rm_arch_geom_frustum_volume_propagate) },
+        10 => if narrow { propagate::<f32, 3, 1>(args, out, d, capi::rm_arch_geom_cone_frustum_volume_propagate_f32) } else { propagate::<f64, 3, 1>(args, out, d, capi::rm_arch_geom_cone_frustum_volume_propagate) },
+        11 => if narrow { propagate::<f32, 2, 1>(args, out, d, capi::rm_arch_geom_spherical_cap_volume_propagate_f32) } else { propagate::<f64, 2, 1>(args, out, d, capi::rm_arch_geom_spherical_cap_volume_propagate) },
+        12 => if narrow { propagate::<f32, 2, 6>(args, out, d, capi::rm_arch_geom_arc_from_chord_rise_propagate_f32) } else { propagate::<f64, 2, 6>(args, out, d, capi::rm_arch_geom_arc_from_chord_rise_propagate) },
+        13 => if narrow { propagate::<f32, 2, 6>(args, out, d, capi::rm_arch_geom_arc_from_radius_angle_propagate_f32) } else { propagate::<f64, 2, 6>(args, out, d, capi::rm_arch_geom_arc_from_radius_angle_propagate) },
+        14 => if narrow { propagate::<f32, 3, 7>(args, out, d, capi::rm_arch_geom_stair_layout_propagate_f32) } else { propagate::<f64, 3, 7>(args, out, d, capi::rm_arch_geom_stair_layout_propagate) },
+        16 => if narrow { propagate::<f32, 4, 6>(args, out, d, capi::rm_arch_geom_ramp_layout_propagate_f32) } else { propagate::<f64, 4, 6>(args, out, d, capi::rm_arch_geom_ramp_layout_propagate) },
+        20 => if narrow { propagate::<f32, 3, 3>(args, out, d, capi::rm_arch_geom_shadow_angles_propagate_f32) } else { propagate::<f64, 3, 3>(args, out, d, capi::rm_arch_geom_shadow_angles_propagate) },
+        21 => if narrow { propagate::<f32, 4, 1>(args, out, d, capi::rm_arch_geom_overhang_shade_propagate_f32) } else { propagate::<f64, 4, 1>(args, out, d, capi::rm_arch_geom_overhang_shade_propagate) },
+        22 => if narrow { propagate::<f32, 4, 1>(args, out, d, capi::rm_arch_geom_overhang_projection_propagate_f32) } else { propagate::<f64, 4, 1>(args, out, d, capi::rm_arch_geom_overhang_projection_propagate) },
+        23 => if narrow { propagate::<f32, 4, 1>(args, out, d, capi::rm_arch_geom_fin_shade_propagate_f32) } else { propagate::<f64, 4, 1>(args, out, d, capi::rm_arch_geom_fin_shade_propagate) },
+        25 => if narrow { propagate::<f32, 4, 4>(args, out, d, capi::rm_arch_geom_curved_ramp_slopes_propagate_f32) } else { propagate::<f64, 4, 4>(args, out, d, capi::rm_arch_geom_curved_ramp_slopes_propagate) },
+        26 => if narrow { propagate::<f32, 2, 1>(args, out, d, capi::rm_arch_geom_resultant_slope_propagate_f32) } else { propagate::<f64, 2, 1>(args, out, d, capi::rm_arch_geom_resultant_slope_propagate) },
+        27 => if narrow { propagate::<f32, 4, 5>(args, out, d, capi::rm_arch_geom_hip_valley_at_corner_propagate_f32) } else { propagate::<f64, 4, 5>(args, out, d, capi::rm_arch_geom_hip_valley_at_corner_propagate) },
+        28 => if narrow { propagate::<f32, 8, 1>(args, out, d, capi::rm_arch_geom_finite_overhang_shade_propagate_f32) } else { propagate::<f64, 8, 1>(args, out, d, capi::rm_arch_geom_finite_overhang_shade_propagate) },
+        29 => if narrow { propagate::<f32, 4, 7>(args, out, d, capi::rm_arch_geom_spiral_stair_layout_propagate_f32) } else { propagate::<f64, 4, 7>(args, out, d, capi::rm_arch_geom_spiral_stair_layout_propagate) },
+        32 => if narrow { propagate::<f32, 4, 4>(args, out, d, capi::rm_arch_geom_winder_tread_propagate_f32) } else { propagate::<f64, 4, 4>(args, out, d, capi::rm_arch_geom_winder_tread_propagate) },
+        33 => if narrow { propagate::<f32, 4, 2>(args, out, d, capi::rm_arch_geom_flight_clear_height_propagate_f32) } else { propagate::<f64, 4, 2>(args, out, d, capi::rm_arch_geom_flight_clear_height_propagate) },
+        34 => if narrow { propagate::<f32, 4, 1>(args, out, d, capi::rm_arch_geom_winder_clear_height_propagate_f32) } else { propagate::<f64, 4, 1>(args, out, d, capi::rm_arch_geom_winder_clear_height_propagate) },
+        35 => if narrow { propagate::<f32, 4, 1>(args, out, d, capi::rm_arch_geom_headroom_opening_start_propagate_f32) } else { propagate::<f64, 4, 1>(args, out, d, capi::rm_arch_geom_headroom_opening_start_propagate) },
+        36 => if narrow { propagate::<f32, 5, 5>(args, out, d, capi::rm_arch_geom_stair_landings_propagate_f32) } else { propagate::<f64, 5, 5>(args, out, d, capi::rm_arch_geom_stair_landings_propagate) },
+        37 => if narrow { propagate::<f32, 2, 4>(args, out, d, capi::rm_arch_geom_rafter_cuts_propagate_f32) } else { propagate::<f64, 2, 4>(args, out, d, capi::rm_arch_geom_rafter_cuts_propagate) },
+        39 => if narrow { propagate::<f32, 9, 1>(args, out, d, capi::rm_arch_geom_overhang_fins_shade_propagate_f32) } else { propagate::<f64, 9, 1>(args, out, d, capi::rm_arch_geom_overhang_fins_shade_propagate) },
+        _ => Err("this function has no uncertainty form"),
+    }
 }
-macro_rules! paste_free {
-    ($($id:literal, $n:literal, $k:literal, $name:ident;)*) => {
-        /// Function numbers (those of the plain calls) that have an uncertainty form.
-        pub const UNCERTAIN_IDS: [u32; 0 $(+ { let _ = $id; 1 })*] = [$($id),*];
-        fn dispatch(function: u32, narrow: bool, args: &[f64], out: &mut Vec<f64>, d: &mut capi::RmArchgeomErrorDetail) -> Result<(), &'static str> {
-            match function {
-                $($id => if narrow {
-                    propagate::<f32, $n, $k>(args, out, d, paste_name!($name, f32))
-                } else {
-                    propagate::<f64, $n, $k>(args, out, d, paste_name!($name, f64))
-                },)*
-                _ => Err("unknown function or no uncertainty form"),
+
+/// Runs an uncertainty call and fills the shared state like `run`.
+pub(crate) fn run(function: u32, narrow: bool) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.out.clear();
+        s.detail = empty_detail();
+        let mut detail = empty_detail();
+        let result = if s.valid {
+            dispatch(function, narrow, &s.args, &mut s.out, &mut detail)
+        } else {
+            Err("too many arguments")
+        };
+        match result {
+            Ok(()) => {}
+            Err("") => {
+                s.out.clear();
+                s.detail = detail;
+            }
+            Err(reason) => {
+                s.out.clear();
+                s.detail.code = RM_ARCHGEOM_WASM_BAD_CALL;
+                for (dst, byte) in s.detail.reason.iter_mut().zip(reason.bytes()) {
+                    *dst = core::ffi::c_char::from_ne_bytes([byte]);
+                }
             }
         }
-    };
+        s.detail.code
+    })
 }

@@ -6,6 +6,7 @@ use ricemath_arch_geom::{
     stair_headroom, stair_winder, volume,
 };
 use ricemath_arch_geom_capi as capi;
+mod uncertain;
 /// Malformed numbered call.
 pub const RM_ARCHGEOM_WASM_BAD_CALL: i32 = 100;
 const MAX_VALUES: usize = 16_777_216;
@@ -503,6 +504,8 @@ macro_rules! exports {
 exports! {
     rm_archgeom_wasm_call(function: u32) -> i32, "Calls a numbered function in f64.", run::<f64>(function);
     rm_archgeom_wasm_call_f32(function: u32) -> i32, "Calls a numbered function with floating inputs rounded to f32.", run::<f32>(function);
+    rm_archgeom_wasm_call_u(function: u32) -> i32, "Calls the uncertainty form of a numbered function in f64; the arguments are value and std_dev pairs.", uncertain::run(function, false);
+    rm_archgeom_wasm_call_u_f32(function: u32) -> i32, "Calls the uncertainty form with f32 inputs; the arguments are value and std_dev pairs.", uncertain::run(function, true);
     rm_archgeom_wasm_result_ptr() -> u32, "Returns the current result list address.", STATE.with_borrow(|s| address(s.out.as_ptr()));
     rm_archgeom_wasm_result_len() -> u32, "Returns the current result slot count.", STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0));
     rm_archgeom_wasm_error_ptr() -> u32, "Returns the current 208-byte C detail record address.", STATE.with_borrow(|s| address(&raw const s.detail));
