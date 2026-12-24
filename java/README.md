@@ -706,6 +706,19 @@ double[] overlap = ArchGeom.polygonClipConvex(new double[] {0, 0, 4, 0, 0, 3},
 `PolygonToolsTest` checks these examples and all four reference files in place.
 
 
+## Uncertainty
+
+Every in-scope function (see `docs/uncertainty-scope.md`) has an overload of the same name that takes one
+`Measured` per plain input, in the plain order (`Measured.exact` for an exact input; a finite overhang is
+an `ArchGeom.MeasuredFiniteOverhang`). A function with one output returns a `PropagationResult`; the
+others return `PropagationOutputs` (read an output by name or place). The lower-level `...Propagate`
+methods take the values, the standard deviations and a correlation matrix (`null` is the identity) and
+call the C function `rm_arch_geom_<name>_propagate`. A near-limit result keeps all values and carries a
+`near_limit` warning, shown by `warnings()`, `toString()` and one `System.Logger` WARNING. An output with
+no usable uncertainty is unavailable; a call with no usable output throws `ArchGeomException` of kind
+`OUTPUT_UNAVAILABLE`. A bad correlation matrix gives `INVALID_CORRELATION`. `truncated_prism_volume` has
+no C `_propagate` export yet, so it has no uncertain overload.
+
 ## Technical notes
 
 For maintainers.
@@ -728,16 +741,3 @@ and call the library from 4 threads. Run them with `--enable-native-access=ALL-U
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-## Uncertainty
-
-Every in-scope function (see `docs/uncertainty-scope.md`) has an overload of the same name that takes one
-`Measured` per plain input, in the plain order (`Measured.exact` for an exact input; a finite overhang is
-an `ArchGeom.MeasuredFiniteOverhang`). A function with one output returns a `PropagationResult`; the
-others return `PropagationOutputs` (read an output by name or place). The lower-level `...Propagate`
-methods take the values, the standard deviations and a correlation matrix (`null` is the identity) and
-call the C function `rm_arch_geom_<name>_propagate`. A near-limit result keeps all values and carries a
-`near_limit` warning, shown by `warnings()`, `toString()` and one `System.Logger` WARNING. An output with
-no usable uncertainty is unavailable; a call with no usable output throws `ArchGeomException` of kind
-`OUTPUT_UNAVAILABLE`. A bad correlation matrix gives `INVALID_CORRELATION`. `truncated_prism_volume` has
-no C `_propagate` export yet, so it has no uncertain overload.
