@@ -710,6 +710,38 @@ step "C#: header coverage, fixture replay, errors and four threads"
 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" \
   dotnet target/csharp/bin/RiceMath.ArchGeom.Tests/Release/net10.0/RiceMath.ArchGeom.Tests.dll "$PWD"
 
+step "C#: NuGet package for this platform, replay against the local package"
+case "$(uname -m)" in
+  x86_64) csharp_rid=linux-x64 ;;
+  aarch64) csharp_rid=linux-arm64 ;;
+  *) fail "no C# runtime id for $(uname -m)" ;;
+esac
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/native target/csharp/nupkg target/csharp/packages
+mkdir -p "target/csharp/native/runtimes/$csharp_rid/native" target/csharp/nupkg
+cp target/release/libricemath_arch_geom_capi.so "target/csharp/native/runtimes/$csharp_rid/native/"
+dotnet pack csharp/src/RiceMath.ArchGeom.csproj -c Release --nologo -o target/csharp/nupkg \
+  -p:NativeRuntimes="$PWD/target/csharp/native" -p:RestoreSources="$PWD/target/csharp/nosource"
+package=target/csharp/nupkg/RiceMath.ArchGeom.$cargo_version.nupkg
+test -f "$package" || fail "the package version is not the version of Cargo.toml ($cargo_version)"
+python3 -I - "$package" "$cargo_version" "$csharp_rid" <<'PY_NUGET'
+import sys, zipfile, re
+package, version, rid = sys.argv[1:4]
+z = zipfile.ZipFile(package)
+names = z.namelist()
+spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+for want in ("<id>RiceMath.ArchGeom</id>", f"<version>{version}</version>", "<license type=\"expression\">MIT OR Apache-2.0</license>",
+             "<readme>README.md</readme>", "<projectUrl>https://ricemath.com</projectUrl>", "<repository "):
+    assert want in spec, f"nuspec lacks {want}"
+assert "<dependency " not in spec, "the package must have no dependency"
+for want in ("README.md", f"runtimes/{rid}/native/libricemath_arch_geom_capi.so", "lib/net10.0/RiceMath.ArchGeom.dll", "lib/net10.0/RiceMath.ArchGeom.xml"):
+    assert want in names, f"package lacks {want}"
+PY_NUGET
+dotnet build csharp/package-tests/RiceMath.ArchGeom.PackageTests.csproj -c Release --nologo \
+  -p:PackageVersion="$cargo_version" -p:RestoreSources="$PWD/target/csharp/nupkg" -p:RestorePackagesPath="$PWD/target/csharp/packages"
+env -u RICEMATH_ARCH_GEOM_LIB -u LD_LIBRARY_PATH \
+  dotnet target/csharp/bin/RiceMath.ArchGeom.PackageTests/Release/net10.0/RiceMath.ArchGeom.PackageTests.dll "$PWD"
+
 step "MATLAB: generated wrappers and table"
 python3 -I tools/matlab/gen_mex.py --check
 mh_lint --brief matlab

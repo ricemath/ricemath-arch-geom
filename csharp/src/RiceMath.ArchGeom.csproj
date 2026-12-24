@@ -9,6 +9,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The generated wrappers have no per-member comments; other XML documentation warnings stay errors. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Description>Architectural geometry calculations over the ricemath_arch_geom_capi C library. The package holds the C library for each platform.</Description>
   </PropertyGroup>
 
