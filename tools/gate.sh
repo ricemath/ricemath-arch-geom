@@ -731,7 +731,7 @@ z = zipfile.ZipFile(package)
 names = z.namelist()
 spec = z.read(next(n for n in names if n.endswith(".nuspec"))).decode()
 for want in ("<id>RiceMath.ArchGeom</id>", f"<version>{version}</version>", "<license type=\"expression\">MIT OR Apache-2.0</license>",
-             "<readme>README.md</readme>", "<projectUrl>https://ricemath.com</projectUrl>", "<repository "):
+             "<readme>README.md</readme>", "<projectUrl>https://ricemath.com/</projectUrl>", "<repository "):
     assert want in spec, f"nuspec lacks {want}"
 assert "<dependency " not in spec, "the package must have no dependency"
 for want in ("README.md", f"runtimes/{rid}/native/libricemath_arch_geom_capi.so", "lib/net10.0/RiceMath.ArchGeom.dll", "lib/net10.0/RiceMath.ArchGeom.xml"):
