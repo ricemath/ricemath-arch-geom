@@ -98,9 +98,7 @@ def _window_grid_shade(*, single: bool) -> Callable[..., Any]:
         vertical_angle: float,
         horizontal_angle: float,
     ) -> object:
-        native_overhang = overhang_type(
-            *(float(v) for v in dataclasses.astuple(overhang))
-        )
+        native_overhang = overhang_type(*(float(v) for v in dataclasses.astuple(overhang)))
         values = dataclasses.astuple(grid)
         native_grid = grid_type(
             *(float(v) for v in values[:4]),

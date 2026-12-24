@@ -16,9 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def expected_block(document: str, example: str) -> str:
     """Read the nonempty text block immediately following the example marker."""
     marker = f"<!-- expected output of {example} -->"
-    match = re.search(
-        re.escape(marker) + r"\s*```text\n(.+?)\n```", document, re.DOTALL
-    )
+    match = re.search(re.escape(marker) + r"\s*```text\n(.+?)\n```", document, re.DOTALL)
     assert match, f"missing nonempty expected output: {example}"
     assert match[1].strip(), "empty expected output"
     return match[1] + "\n"

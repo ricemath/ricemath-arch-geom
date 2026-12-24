@@ -118,8 +118,7 @@ def _flatten(params: tuple[str, ...], bound: dict[str, Any]) -> list[tuple[str, 
         value = bound[name]
         if _is_record(value):
             flat += [
-                (f"{name}.{f.name}", getattr(value, f.name))
-                for f in dataclasses.fields(value)
+                (f"{name}.{f.name}", getattr(value, f.name)) for f in dataclasses.fields(value)
             ]
         else:
             flat.append((name, value))
@@ -144,9 +143,7 @@ def _read(name: str, value: object) -> tuple[float, float, bool]:
     return nominal, std_dev, True
 
 
-def _correlation(
-    values: list[Any], sds: list[float], measured: list[bool]
-) -> list[float] | None:
+def _correlation(values: list[Any], sds: list[float], measured: list[bool]) -> list[float] | None:
     count = len(values)
     matrix = [[1.0 if i == j else 0.0 for j in range(count)] for i in range(count)]
     used = False
@@ -158,11 +155,7 @@ def _correlation(
                 rho = 1.0
             else:
                 covariance = getattr(values[i], "covariance", None)
-                rho = (
-                    float(covariance(values[j])) / (sds[i] * sds[j])
-                    if covariance
-                    else 0.0
-                )
+                rho = float(covariance(values[j])) / (sds[i] * sds[j]) if covariance else 0.0
             if rho != 0.0:
                 matrix[i][j] = matrix[j][i] = rho
                 used = True
@@ -184,18 +177,14 @@ def _warn_notes(names: list[str], notes: list[int]) -> None:
         seen.add(note)
         position = note // _BYTE - 1
         if 0 <= position < len(names):
-            text = (
-                f"input {names[position]} is within two standard deviations of a limit"
-            )
+            text = f"input {names[position]} is within two standard deviations of a limit"
         else:
             text = "an input is within two standard deviations of a formula seam"
         warnings.warn(text, NearLimitWarning, stacklevel=4)
 
 
 def _structs(scalar: type) -> tuple[Any, Any]:
-    measured = type(
-        "Measured", (ctypes.Structure,), {"_fields_": [("v", scalar), ("s", scalar)]}
-    )
+    measured = type("Measured", (ctypes.Structure,), {"_fields_": [("v", scalar), ("s", scalar)]})
     out = type(
         "MeasuredOut",
         (ctypes.Structure,),
@@ -214,9 +203,7 @@ def _call_c(
     scalar = ctypes.c_float if single else ctypes.c_double
     measured_type, out_type = _structs(scalar)
     count, n_out = len(reads), len(_OUTPUTS[name])
-    function = getattr(
-        _native.LIB, f"rm_arch_geom_{name}_propagate" + ("_f32" if single else "")
-    )
+    function = getattr(_native.LIB, f"rm_arch_geom_{name}_propagate" + ("_f32" if single else ""))
     function.restype = ctypes.c_int32
     function.argtypes = [
         ctypes.c_void_p,
@@ -225,9 +212,7 @@ def _call_c(
         ctypes.c_void_p,
         ctypes.POINTER(_native.Detail),
     ]
-    inputs = (measured_type * count)(
-        *[measured_type(nominal, sd) for nominal, sd, _ in reads]
-    )
+    inputs = (measured_type * count)(*[measured_type(nominal, sd) for nominal, sd, _ in reads])
     matrix = None if corr is None else (scalar * len(corr))(*corr)
     outs = (out_type * n_out)()
     gradient = (scalar * (n_out * count))()
@@ -289,9 +274,7 @@ def _propagate(
                 if measured[i]
             ]
             result[field] = (
-                outs[k].v + functools.reduce(lambda a, b: a + b, terms)
-                if terms
-                else outs[k].v
+                outs[k].v + functools.reduce(lambda a, b: a + b, terms) if terms else outs[k].v
             )
     if cls is None:
         return result[fields[0]]
@@ -311,8 +294,7 @@ def wrap(
             return plain(*args, **kwargs)
         except TypeError:
             if not any(
-                is_measured(a)
-                or (_is_record(a) and any(is_measured(f) for f in _fields(a)))
+                is_measured(a) or (_is_record(a) and any(is_measured(f) for f in _fields(a)))
                 for a in (*args, *kwargs.values())
             ):
                 raise

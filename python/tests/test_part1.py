@@ -32,9 +32,7 @@ IDS: dict[int, str] = dict(
     ),
 )
 RESULTS = Path(
-    os.environ.get(
-        "RICEMATH_ARCH_GEOM_RESULTS", ROOT / "target/python/fixture_results.tsv"
-    ),
+    os.environ.get("RICEMATH_ARCH_GEOM_RESULTS", ROOT / "target/python/fixture_results.tsv"),
 )
 
 
@@ -47,9 +45,7 @@ def require(condition: object) -> None:
 def decode(text: str) -> list[float]:
     """Decode the hexadecimal binary64 words emitted by Rust."""
     return (
-        []
-        if text == "-"
-        else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
+        [] if text == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
     )
 
 
@@ -115,10 +111,7 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
     expected_values = decode(expected)
     if name == "ramp_check":
         expected_values.append(float(all(expected_values)))
-    require(
-        [struct.pack(fmt, v) for v in values]
-        == [struct.pack(fmt, v) for v in expected_values]
-    )
+    require([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in expected_values])
     if name == "ramp_check":
         require(all(isinstance(v, bool) for v in values))
 
@@ -134,18 +127,12 @@ def test_function_matches_core(row: tuple[str, ...]) -> None:
         ("hip_valley", (-1.0, 0.5, 0.5)),
     ],
 )
-def test_error_carries_c_code_and_detail(
-    name: str, args: tuple[object, ...], suffix: str
-) -> None:
+def test_error_carries_c_code_and_detail(name: str, args: tuple[object, ...], suffix: str) -> None:
     """Given invalid input, the exception preserves the detail of the matching C call."""
     single = bool(suffix)
     scalar = ctypes.c_float if single else ctypes.c_double
     out_kind = next(row[2] for row in _native.PROTOTYPES if row[0] == name)
-    out_type = (
-        scalar
-        if out_kind == "scalar"
-        else _native.result_struct(out_kind, single=single)
-    )
+    out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
     out, detail = out_type(), _native.Detail()
     c_args = list(args)
     if name == "polygon_props":
@@ -182,9 +169,7 @@ def test_not_finite_is_arithmetic_error() -> None:
 def test_all_names_are_in_the_stub() -> None:
     """Given exports, the stub declares each name with matching parameter names."""
     tree = ast.parse((PACKAGE / "__init__.pyi").read_text(encoding="utf-8"))
-    declared = {
-        n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))
-    }
+    declared = {n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
     for name in ag.__all__:
         require(name in declared)
     for node in tree.body:

@@ -48,21 +48,14 @@ def test_function_matches_core(identifier: int, precision: str) -> None:
         result = getattr(ag, name + ("_f32" if precision == "f32" else ""))(
             *arguments(name, decode(encoded)),
         )
-        values = (
-            tuple(vars(result).values())
-            if dataclasses.is_dataclass(result)
-            else (result,)
-        )
+        values = tuple(vars(result).values()) if dataclasses.is_dataclass(result) else (result,)
         wanted = decode(expected)
         if name == "stair_check":
             wanted.append(float(all(wanted)))
         # Hex words come from one run of the Rust core, never the binding under test.
         # The runner widens f32 to f64; struct.pack("<f", v) restores the f32 bits.
         fmt = "<f" if precision == "f32" else "<d"
-        require(
-            [struct.pack(fmt, v) for v in values]
-            == [struct.pack(fmt, v) for v in wanted]
-        )
+        require([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in wanted])
 
 
 @pytest.mark.parametrize("suffix", ["", "_f32"])
@@ -74,9 +67,7 @@ def test_function_matches_core(identifier: int, precision: str) -> None:
         ("spherical_cap_volume", (-1.0, 1.0)),
     ],
 )
-def test_error_matches_c_detail(
-    name: str, args: tuple[float, ...], suffix: str
-) -> None:
+def test_error_matches_c_detail(name: str, args: tuple[float, ...], suffix: str) -> None:
     """Given invalid input, when called, then exception status and detail match C."""
     check_c_error(name, args, suffix)
 

@@ -169,9 +169,7 @@ rafter_length_f32 = _from_pyo3("rafter_length_f32", rafter_length_f32)
 for _name in sorted(IN_SCOPE):
     _cls = result_class(_name)
     globals()[_name] = wrap(_name, globals()[_name], single=False, cls=_cls)
-    globals()[_name + "_f32"] = wrap(
-        _name, globals()[_name + "_f32"], single=True, cls=_cls
-    )
+    globals()[_name + "_f32"] = wrap(_name, globals()[_name + "_f32"], single=True, cls=_cls)
 
 __all__ = [
     "ArcSegment",

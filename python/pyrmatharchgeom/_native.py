@@ -38,9 +38,7 @@ def _floats(*names: str) -> tuple[tuple[str, str], ...]:
 
 # Result structs: fields with kinds (d: the precision, u: uint32, i: int32 flag).
 STRUCTS: dict[str, tuple[tuple[str, str], ...]] = {
-    "hip_valley_result": _floats(
-        "plan_length", "length", "pitch", "plan_angle", "dihedral"
-    ),
+    "hip_valley_result": _floats("plan_length", "length", "pitch", "plan_angle", "dihedral"),
     "arc_segment": _floats("radius", "angle", "chord", "rise", "arc_length", "area"),
     "polygon_props_result": _floats("area", "signed_area", "perimeter", "cx", "cy"),
     "curved_ramp_slopes_result": _floats("inner", "centre", "outer", "centre_length"),
@@ -140,9 +138,7 @@ def _argtypes(kinds: tuple[str, ...], out: str, *, single: bool) -> list[object]
         "rings": ctypes.POINTER(ctypes.POINTER(scalar)),
         "lens": ctypes.POINTER(ctypes.c_size_t),
     }
-    result = ctypes.POINTER(
-        scalar if out == "scalar" else result_struct(out, single=single)
-    )
+    result = ctypes.POINTER(scalar if out == "scalar" else result_struct(out, single=single))
     return [*(table[k] for k in kinds), result, ctypes.POINTER(Detail)]
 
 

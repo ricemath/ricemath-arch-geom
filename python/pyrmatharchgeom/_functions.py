@@ -32,9 +32,7 @@ def _dataclass(name: str, fields: tuple[tuple[str, str], ...]) -> type:
 HipValley = _dataclass("HipValley", _native.STRUCTS["hip_valley_result"])
 ArcSegment = _dataclass("ArcSegment", _native.STRUCTS["arc_segment"])
 PolygonProps = _dataclass("PolygonProps", _native.STRUCTS["polygon_props_result"])
-CurvedRampSlopes = _dataclass(
-    "CurvedRampSlopes", _native.STRUCTS["curved_ramp_slopes_result"]
-)
+CurvedRampSlopes = _dataclass("CurvedRampSlopes", _native.STRUCTS["curved_ramp_slopes_result"])
 RampLayout = _dataclass("RampLayout", _native.STRUCTS["ramp_layout_result"])
 RampCheck = _dataclass("RampCheck", _native.STRUCTS["ramp_check_result"])
 _RESULTS = {
@@ -61,16 +59,10 @@ _STRUCTS = {
         *_floats("tread_angle", "walkline_tread", "walkline_angle", "rise_per_turn"),
     ),
     "stair_limits": _floats(
-        *(
-            f"{name}_{bound}"
-            for name in ("riser", "tread", "step_sum")
-            for bound in ("min", "max")
-        ),
+        *(f"{name}_{bound}" for name in ("riser", "tread", "step_sum") for bound in ("min", "max")),
     ),
     "finite_overhang": _floats("projection", "gap", "left", "right"),
-    "winder_tread_result": _floats(
-        "narrow_width", "walkline_width", "wide_width", "area"
-    ),
+    "winder_tread_result": _floats("narrow_width", "walkline_width", "wide_width", "area"),
     "flight_clearance_result": _floats("vertical", "normal"),
     "landing_layout_result": (
         ("risers", "u"),
@@ -93,9 +85,7 @@ _CLASSES.update({(k, s): _struct(k, single=s) for k in _STRUCTS for s in (False,
 ShadowAngles = _dataclass("ShadowAngles", _STRUCTS["shadow_angles_result"])
 StairLayout = _dataclass("StairLayout", _STRUCTS["stair_layout_result"])
 StairCheck = _dataclass("StairCheck", _STRUCTS["stair_check_result"])
-SpiralStairLayout = _dataclass(
-    "SpiralStairLayout", _STRUCTS["spiral_stair_layout_result"]
-)
+SpiralStairLayout = _dataclass("SpiralStairLayout", _STRUCTS["spiral_stair_layout_result"])
 StairLimits = _dataclass("StairLimits", _STRUCTS["stair_limits"])
 FiniteOverhang = _dataclass("FiniteOverhang", _STRUCTS["finite_overhang"])
 WinderTread = _dataclass("WinderTread", _STRUCTS["winder_tread_result"])
@@ -221,9 +211,7 @@ TABLE: tuple[tuple[str, tuple[str, ...], str], ...] = (
 )
 _PROTOTYPES = {name: (kinds, out) for name, kinds, out in _native.PROTOTYPES}
 
-_PARAM_KINDS: dict[str, str] = dict.fromkeys(
-    ("vertices", "heights", "overhang", "limits"), "arr"
-)
+_PARAM_KINDS: dict[str, str] = dict.fromkeys(("vertices", "heights", "overhang", "limits"), "arr")
 _PARAM_KINDS["columns"] = "len"
 _OUTS = {
     "flight_clear_height": "flight_clearance_result",
@@ -280,16 +268,12 @@ def _arguments(
                 message = "heights must contain three values"
                 raise ValueError(message)
             array = (scalar * len(value))(*value)
-            arguments += (
-                [array, len(value)] if function_name == "grid_volume" else [array]
-            )
+            arguments += [array, len(value)] if function_name == "grid_volume" else [array]
         elif name in {"limits", "overhang"}:
             kind = "stair_limits" if name == "limits" else "finite_overhang"
             native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
             native_value = native_type(*dataclasses.astuple(value))
-            arguments.append(
-                ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar))
-            )
+            arguments.append(ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar)))
         else:
             arguments.append(value if name == "columns" else float(value))
     return arguments
@@ -304,11 +288,7 @@ def _make(
 ) -> Callable[..., Any]:
     scalar = ctypes.c_float if single else ctypes.c_double
     kinds, out_kind = _PROTOTYPES[name]
-    out_type = (
-        scalar
-        if out_kind == "scalar"
-        else _native.result_struct(out_kind, single=single)
-    )
+    out_type = scalar if out_kind == "scalar" else _native.result_struct(out_kind, single=single)
     function = getattr(_native.LIB, f"rm_archgeom_{name}" + ("_f32" if single else ""))
     function.restype = ctypes.c_int32
     function.argtypes = _argtypes(kinds, out_kind, single=single)
