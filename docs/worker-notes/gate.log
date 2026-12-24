@@ -2817,3 +2817,918 @@ ok  	ricemath.com/arch-geom	0.527s
 ?   	ricemath.com/arch-geom/internal/fixture	[no test files]
 
 == Ada: build with warnings as errors (ada/)
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2, silver, on the SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (3 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-155910-22e3ffb64f274ad88ae35d7812685083/demand-9f814834cbd54bcebc4e63ee32826c9c-20261223-212310/work/target/ada/gnatprove/gnatprove.out
+
+== Ada: AUnit tests, Float and Long_Float
+SKIPPED: AUnit
+
+== Ada: the build left no file under ada/
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 value exports and 46 Functions members
+wasm replay: 4362 fixture rows with equal bits
+wasm polygon tools: 189 reference rows within tolerance, 4 invalid inputs
+TAP version 13
+# Subtest: the Node example "\#\#\# Get a result in Node" runs on the built package and prints the commented output
+ok 1 - the Node example "\#\#\# Get a result in Node" runs on the built package and prints the commented output
+  ---
+  duration_ms: 82.071139
+  type: 'test'
+  ...
+# Subtest: the Node example "\#\#\# Show an error in Node" runs on the built package and prints the commented output
+ok 2 - the Node example "\#\#\# Show an error in Node" runs on the built package and prints the commented output
+  ---
+  duration_ms: 70.755224
+  type: 'test'
+  ...
+# Subtest: the sections are in the order of the row
+ok 3 - the sections are in the order of the row
+  ---
+  duration_ms: 1.423918
+  type: 'test'
+  ...
+# Subtest: every link is absolute and starts with https://
+ok 4 - every link is absolute and starts with https://
+  ---
+  duration_ms: 2.772613
+  type: 'test'
+  ...
+# Subtest: no line names the old repository, and the check names the line
+ok 5 - no line names the old repository, and the check names the line
+  ---
+  duration_ms: 1.139599
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 302.571947
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: package name prefix is pyrmath
+
+== Python: ruff check and ruff format --check (python/)
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `pitch_angle`
+   --> python/pyrmatharchgeom/__init__.pyi:132:39
+    |
+130 | def pitch_angle(rise: float, run: float) -> float: ...
+131 | @overload
+132 | def pitch_angle(rise: _M, run: _M) -> Any: ...
+    |                                       ^^^
+133 | @overload
+134 | def pitch_angle_f32(rise: float, run: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `pitch_angle_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:136:43
+    |
+134 | def pitch_angle_f32(rise: float, run: float) -> float: ...
+135 | @overload
+136 | def pitch_angle_f32(rise: _M, run: _M) -> Any: ...
+    |                                           ^^^
+137 | @overload
+138 | def pitch_from_angle(angle: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `pitch_from_angle`
+   --> python/pyrmatharchgeom/__init__.pyi:140:36
+    |
+138 | def pitch_from_angle(angle: float) -> float: ...
+139 | @overload
+140 | def pitch_from_angle(angle: _M) -> Any: ...
+    |                                    ^^^
+141 | @overload
+142 | def pitch_from_angle_f32(angle: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `pitch_from_angle_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:144:40
+    |
+142 | def pitch_from_angle_f32(angle: float) -> float: ...
+143 | @overload
+144 | def pitch_from_angle_f32(angle: _M) -> Any: ...
+    |                                        ^^^
+145 | @overload
+146 | def slope_factor(pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `slope_factor`
+   --> python/pyrmatharchgeom/__init__.pyi:148:32
+    |
+146 | def slope_factor(pitch: float) -> float: ...
+147 | @overload
+148 | def slope_factor(pitch: _M) -> Any: ...
+    |                                ^^^
+149 | @overload
+150 | def slope_factor_f32(pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `slope_factor_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:152:36
+    |
+150 | def slope_factor_f32(pitch: float) -> float: ...
+151 | @overload
+152 | def slope_factor_f32(pitch: _M) -> Any: ...
+    |                                    ^^^
+153 | @overload
+154 | def rafter_length(run: float, pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rafter_length`
+   --> python/pyrmatharchgeom/__init__.pyi:156:42
+    |
+154 | def rafter_length(run: float, pitch: float) -> float: ...
+155 | @overload
+156 | def rafter_length(run: _M, pitch: _M) -> Any: ...
+    |                                          ^^^
+157 | @overload
+158 | def rafter_length_f32(run: float, pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rafter_length_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:160:46
+    |
+158 | def rafter_length_f32(run: float, pitch: float) -> float: ...
+159 | @overload
+160 | def rafter_length_f32(run: _M, pitch: _M) -> Any: ...
+    |                                              ^^^
+161 | @overload
+162 | def arc_from_chord_rise(chord: float, rise: float) -> ArcSegment: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `arc_from_chord_rise`
+   --> python/pyrmatharchgeom/__init__.pyi:164:49
+    |
+162 | def arc_from_chord_rise(chord: float, rise: float) -> ArcSegment: ...
+163 | @overload
+164 | def arc_from_chord_rise(chord: _M, rise: _M) -> Any: ...
+    |                                                 ^^^
+165 | @overload
+166 | def arc_from_chord_rise_f32(chord: float, rise: float) -> ArcSegment: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `arc_from_chord_rise_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:168:53
+    |
+166 | def arc_from_chord_rise_f32(chord: float, rise: float) -> ArcSegment: ...
+167 | @overload
+168 | def arc_from_chord_rise_f32(chord: _M, rise: _M) -> Any: ...
+    |                                                     ^^^
+169 | @overload
+170 | def arc_from_radius_angle(radius: float, angle: float) -> ArcSegment: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `arc_from_radius_angle`
+   --> python/pyrmatharchgeom/__init__.pyi:172:53
+    |
+170 | def arc_from_radius_angle(radius: float, angle: float) -> ArcSegment: ...
+171 | @overload
+172 | def arc_from_radius_angle(radius: _M, angle: _M) -> Any: ...
+    |                                                     ^^^
+173 | @overload
+174 | def arc_from_radius_angle_f32(radius: float, angle: float) -> ArcSegment: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `arc_from_radius_angle_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:176:57
+    |
+174 | def arc_from_radius_angle_f32(radius: float, angle: float) -> ArcSegment: ...
+175 | @overload
+176 | def arc_from_radius_angle_f32(radius: _M, angle: _M) -> Any: ...
+    |                                                         ^^^
+177 | def polygon_props(vertices: Sequence[Sequence[float]]) -> PolygonProps: ...
+178 | def polygon_props_f32(vertices: Sequence[Sequence[float]]) -> PolygonProps: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `curved_ramp_slopes`
+   --> python/pyrmatharchgeom/__init__.pyi:212:6
+    |
+210 |     centre_radius: _M,
+211 |     width: _M,
+212 | ) -> Any: ...
+    |      ^^^
+213 | @overload
+214 | def curved_ramp_slopes_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `curved_ramp_slopes_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:226:6
+    |
+224 |     centre_radius: _M,
+225 |     width: _M,
+226 | ) -> Any: ...
+    |      ^^^
+227 | @overload
+228 | def resultant_slope(running: float, cross: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `resultant_slope`
+   --> python/pyrmatharchgeom/__init__.pyi:230:48
+    |
+228 | def resultant_slope(running: float, cross: float) -> float: ...
+229 | @overload
+230 | def resultant_slope(running: _M, cross: _M) -> Any: ...
+    |                                                ^^^
+231 | @overload
+232 | def resultant_slope_f32(running: float, cross: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `resultant_slope_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:234:52
+    |
+232 | def resultant_slope_f32(running: float, cross: float) -> float: ...
+233 | @overload
+234 | def resultant_slope_f32(running: _M, cross: _M) -> Any: ...
+    |                                                    ^^^
+235 | @overload
+236 | def ramp_layout(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ramp_layout`
+   --> python/pyrmatharchgeom/__init__.pyi:248:6
+    |
+246 |     max_run_rise: _M,
+247 |     landing: _M,
+248 | ) -> Any: ...
+    |      ^^^
+249 | @overload
+250 | def ramp_layout_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `ramp_layout_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:262:6
+    |
+260 |     max_run_rise: _M,
+261 |     landing: _M,
+262 | ) -> Any: ...
+    |      ^^^
+263 | def ramp_check(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck: ...
+264 | def ramp_check_f32(rise: float, run: float, max_slope: float, max_run_rise: float) -> RampCheck: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `hip_valley`
+   --> python/pyrmatharchgeom/__init__.pyi:268:55
+    |
+266 | def hip_valley(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
+267 | @overload
+268 | def hip_valley(rise: _M, pitch_a: _M, pitch_b: _M) -> Any: ...
+    |                                                       ^^^
+269 | @overload
+270 | def hip_valley_f32(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `hip_valley_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:272:59
+    |
+270 | def hip_valley_f32(rise: float, pitch_a: float, pitch_b: float) -> HipValley: ...
+271 | @overload
+272 | def hip_valley_f32(rise: _M, pitch_a: _M, pitch_b: _M) -> Any: ...
+    |                                                           ^^^
+273 | @overload
+274 | def hip_valley_at_corner(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `hip_valley_at_corner`
+   --> python/pyrmatharchgeom/__init__.pyi:286:6
+    |
+284 |     pitch_b: _M,
+285 |     corner: _M,
+286 | ) -> Any: ...
+    |      ^^^
+287 | @overload
+288 | def hip_valley_at_corner_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `hip_valley_at_corner_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:300:6
+    |
+298 |     pitch_b: _M,
+299 |     corner: _M,
+300 | ) -> Any: ...
+    |      ^^^
+301 | @overload
+302 | def roof_surface_area(plan_area: float, pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `roof_surface_area`
+   --> python/pyrmatharchgeom/__init__.pyi:304:52
+    |
+302 | def roof_surface_area(plan_area: float, pitch: float) -> float: ...
+303 | @overload
+304 | def roof_surface_area(plan_area: _M, pitch: _M) -> Any: ...
+    |                                                    ^^^
+305 | @overload
+306 | def roof_surface_area_f32(plan_area: float, pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `roof_surface_area_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:308:56
+    |
+306 | def roof_surface_area_f32(plan_area: float, pitch: float) -> float: ...
+307 | @overload
+308 | def roof_surface_area_f32(plan_area: _M, pitch: _M) -> Any: ...
+    |                                                        ^^^
+309 | @overload
+310 | def gable_end_area(span: float, pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `gable_end_area`
+   --> python/pyrmatharchgeom/__init__.pyi:312:44
+    |
+310 | def gable_end_area(span: float, pitch: float) -> float: ...
+311 | @overload
+312 | def gable_end_area(span: _M, pitch: _M) -> Any: ...
+    |                                            ^^^
+313 | @overload
+314 | def gable_end_area_f32(span: float, pitch: float) -> float: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `gable_end_area_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:316:48
+    |
+314 | def gable_end_area_f32(span: float, pitch: float) -> float: ...
+315 | @overload
+316 | def gable_end_area_f32(span: _M, pitch: _M) -> Any: ...
+    |                                                ^^^
+317 |
+318 | _F: TypeAlias = float  # Both native precisions return Python floats.
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `shadow_angles`
+   --> python/pyrmatharchgeom/__init__.pyi:383:67
+    |
+381 | def shadow_angles(altitude: _F, azimuth: _F, wall_azimuth: _F) -> ShadowAngles: ...
+382 | @overload
+383 | def shadow_angles(altitude: _M, azimuth: _M, wall_azimuth: _M) -> Any: ...
+    |                                                                   ^^^
+384 | @overload
+385 | def shadow_angles_f32(altitude: _F, azimuth: _F, wall_azimuth: _F) -> ShadowAngles: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `shadow_angles_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:387:71
+    |
+385 | def shadow_angles_f32(altitude: _F, azimuth: _F, wall_azimuth: _F) -> ShadowAngles: ...
+386 | @overload
+387 | def shadow_angles_f32(altitude: _M, azimuth: _M, wall_azimuth: _M) -> Any: ...
+    |                                                                       ^^^
+388 | @overload
+389 | def overhang_shade(projection: _F, gap: _F, height: _F, vertical_angle: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang_shade`
+   --> python/pyrmatharchgeom/__init__.pyi:391:80
+    |
+389 | def overhang_shade(projection: _F, gap: _F, height: _F, vertical_angle: _F) -> _F: ...
+390 | @overload
+391 | def overhang_shade(projection: _M, gap: _M, height: _M, vertical_angle: _M) -> Any: ...
+    |                                                                                ^^^
+392 | @overload
+393 | def overhang_shade_f32(projection: _F, gap: _F, height: _F, vertical_angle: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang_shade_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:395:84
+    |
+393 | def overhang_shade_f32(projection: _F, gap: _F, height: _F, vertical_angle: _F) -> _F: ...
+394 | @overload
+395 | def overhang_shade_f32(projection: _M, gap: _M, height: _M, vertical_angle: _M) -> Any: ...
+    |                                                                                    ^^^
+396 | @overload
+397 | def overhang_projection(gap: _F, height: _F, vertical_angle: _F, fraction: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang_projection`
+   --> python/pyrmatharchgeom/__init__.pyi:399:83
+    |
+397 | def overhang_projection(gap: _F, height: _F, vertical_angle: _F, fraction: _F) -> _F: ...
+398 | @overload
+399 | def overhang_projection(gap: _M, height: _M, vertical_angle: _M, fraction: _M) -> Any: ...
+    |                                                                                   ^^^
+400 | @overload
+401 | def overhang_projection_f32(gap: _F, height: _F, vertical_angle: _F, fraction: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang_projection_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:403:87
+    |
+401 | def overhang_projection_f32(gap: _F, height: _F, vertical_angle: _F, fraction: _F) -> _F: ...
+402 | @overload
+403 | def overhang_projection_f32(gap: _M, height: _M, vertical_angle: _M, fraction: _M) -> Any: ...
+    |                                                                                       ^^^
+404 | @overload
+405 | def fin_shade(projection: _F, gap: _F, width: _F, horizontal_angle: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `fin_shade`
+   --> python/pyrmatharchgeom/__init__.pyi:407:76
+    |
+405 | def fin_shade(projection: _F, gap: _F, width: _F, horizontal_angle: _F) -> _F: ...
+406 | @overload
+407 | def fin_shade(projection: _M, gap: _M, width: _M, horizontal_angle: _M) -> Any: ...
+    |                                                                            ^^^
+408 | @overload
+409 | def fin_shade_f32(projection: _F, gap: _F, width: _F, horizontal_angle: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `fin_shade_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:411:80
+    |
+409 | def fin_shade_f32(projection: _F, gap: _F, width: _F, horizontal_angle: _F) -> _F: ...
+410 | @overload
+411 | def fin_shade_f32(projection: _M, gap: _M, width: _M, horizontal_angle: _M) -> Any: ...
+    |                                                                                ^^^
+412 | @overload
+413 | def finite_overhang_shade(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang`
+   --> python/pyrmatharchgeom/__init__.pyi:422:15
+    |
+420 | @overload
+421 | def finite_overhang_shade(
+422 |     overhang: Any,
+    |               ^^^
+423 |     width: _M,
+424 |     height: _M,
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `finite_overhang_shade`
+   --> python/pyrmatharchgeom/__init__.pyi:427:6
+    |
+425 |     vertical_angle: _M,
+426 |     horizontal_angle: _M,
+427 | ) -> Any: ...
+    |      ^^^
+428 | @overload
+429 | def finite_overhang_shade_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang`
+   --> python/pyrmatharchgeom/__init__.pyi:438:15
+    |
+436 | @overload
+437 | def finite_overhang_shade_f32(
+438 |     overhang: Any,
+    |               ^^^
+439 |     width: _M,
+440 |     height: _M,
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `finite_overhang_shade_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:443:6
+    |
+441 |     vertical_angle: _M,
+442 |     horizontal_angle: _M,
+443 | ) -> Any: ...
+    |      ^^^
+444 | @overload
+445 | def stair_layout(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stair_layout`
+   --> python/pyrmatharchgeom/__init__.pyi:447:63
+    |
+445 | def stair_layout(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
+446 | @overload
+447 | def stair_layout(total_rise: _M, max_riser: _M, tread: _M) -> Any: ...
+    |                                                               ^^^
+448 | @overload
+449 | def stair_layout_f32(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stair_layout_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:451:67
+    |
+449 | def stair_layout_f32(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
+450 | @overload
+451 | def stair_layout_f32(total_rise: _M, max_riser: _M, tread: _M) -> Any: ...
+    |                                                                   ^^^
+452 | def stair_check(riser: _F, tread: _F, limits: StairLimits) -> StairCheck: ...
+453 | def stair_check_f32(riser: _F, tread: _F, limits: StairLimits) -> StairCheck: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `spiral_stair_layout`
+   --> python/pyrmatharchgeom/__init__.pyi:467:6
+    |
+465 |     turn: _M,
+466 |     walkline_radius: _M,
+467 | ) -> Any: ...
+    |      ^^^
+468 | @overload
+469 | def spiral_stair_layout_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `spiral_stair_layout_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:481:6
+    |
+479 |     turn: _M,
+480 |     walkline_radius: _M,
+481 | ) -> Any: ...
+    |      ^^^
+482 | @overload
+483 | def prismoidal_volume(a1: _F, am: _F, a2: _F, length: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `prismoidal_volume`
+   --> python/pyrmatharchgeom/__init__.pyi:485:62
+    |
+483 | def prismoidal_volume(a1: _F, am: _F, a2: _F, length: _F) -> _F: ...
+484 | @overload
+485 | def prismoidal_volume(a1: _M, am: _M, a2: _M, length: _M) -> Any: ...
+    |                                                              ^^^
+486 | @overload
+487 | def prismoidal_volume_f32(a1: _F, am: _F, a2: _F, length: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `prismoidal_volume_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:489:66
+    |
+487 | def prismoidal_volume_f32(a1: _F, am: _F, a2: _F, length: _F) -> _F: ...
+488 | @overload
+489 | def prismoidal_volume_f32(a1: _M, am: _M, a2: _M, length: _M) -> Any: ...
+    |                                                                  ^^^
+490 | @overload
+491 | def average_end_area_volume(a1: _F, a2: _F, length: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `average_end_area_volume`
+   --> python/pyrmatharchgeom/__init__.pyi:493:60
+    |
+491 | def average_end_area_volume(a1: _F, a2: _F, length: _F) -> _F: ...
+492 | @overload
+493 | def average_end_area_volume(a1: _M, a2: _M, length: _M) -> Any: ...
+    |                                                            ^^^
+494 | @overload
+495 | def average_end_area_volume_f32(a1: _F, a2: _F, length: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `average_end_area_volume_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:497:64
+    |
+495 | def average_end_area_volume_f32(a1: _F, a2: _F, length: _F) -> _F: ...
+496 | @overload
+497 | def average_end_area_volume_f32(a1: _M, a2: _M, length: _M) -> Any: ...
+    |                                                                ^^^
+498 | @overload
+499 | def frustum_volume(a1: _F, a2: _F, height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `frustum_volume`
+   --> python/pyrmatharchgeom/__init__.pyi:501:51
+    |
+499 | def frustum_volume(a1: _F, a2: _F, height: _F) -> _F: ...
+500 | @overload
+501 | def frustum_volume(a1: _M, a2: _M, height: _M) -> Any: ...
+    |                                                   ^^^
+502 | @overload
+503 | def frustum_volume_f32(a1: _F, a2: _F, height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `frustum_volume_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:505:55
+    |
+503 | def frustum_volume_f32(a1: _F, a2: _F, height: _F) -> _F: ...
+504 | @overload
+505 | def frustum_volume_f32(a1: _M, a2: _M, height: _M) -> Any: ...
+    |                                                       ^^^
+506 | @overload
+507 | def cone_frustum_volume(r1: _F, r2: _F, height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `cone_frustum_volume`
+   --> python/pyrmatharchgeom/__init__.pyi:509:56
+    |
+507 | def cone_frustum_volume(r1: _F, r2: _F, height: _F) -> _F: ...
+508 | @overload
+509 | def cone_frustum_volume(r1: _M, r2: _M, height: _M) -> Any: ...
+    |                                                        ^^^
+510 | @overload
+511 | def cone_frustum_volume_f32(r1: _F, r2: _F, height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `cone_frustum_volume_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:513:60
+    |
+511 | def cone_frustum_volume_f32(r1: _F, r2: _F, height: _F) -> _F: ...
+512 | @overload
+513 | def cone_frustum_volume_f32(r1: _M, r2: _M, height: _M) -> Any: ...
+    |                                                            ^^^
+514 | @overload
+515 | def spherical_cap_volume(radius: _F, height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `spherical_cap_volume`
+   --> python/pyrmatharchgeom/__init__.pyi:517:53
+    |
+515 | def spherical_cap_volume(radius: _F, height: _F) -> _F: ...
+516 | @overload
+517 | def spherical_cap_volume(radius: _M, height: _M) -> Any: ...
+    |                                                     ^^^
+518 | @overload
+519 | def spherical_cap_volume_f32(radius: _F, height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `spherical_cap_volume_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:521:57
+    |
+519 | def spherical_cap_volume_f32(radius: _F, height: _F) -> _F: ...
+520 | @overload
+521 | def spherical_cap_volume_f32(radius: _M, height: _M) -> Any: ...
+    |                                                         ^^^
+522 | def grid_volume(heights: _Heights, columns: int, dx: _F, dy: _F, datum: _F) -> _F: ...
+523 | def grid_volume_f32(heights: _Heights, columns: int, dx: _F, dy: _F, datum: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `winder_tread`
+   --> python/pyrmatharchgeom/__init__.pyi:595:6
+    |
+593 | def winder_tread(
+594 |     angle: _M, inner_distance: _M, stair_width: _M, walkline_distance: _M
+595 | ) -> Any: ...
+    |      ^^^
+596 | @overload
+597 | def winder_tread_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `winder_tread_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:603:6
+    |
+601 | def winder_tread_f32(
+602 |     angle: _M, inner_distance: _M, stair_width: _M, walkline_distance: _M
+603 | ) -> Any: ...
+    |      ^^^
+604 | @overload
+605 | def flight_clear_height(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `flight_clear_height`
+   --> python/pyrmatharchgeom/__init__.pyi:611:6
+    |
+609 | def flight_clear_height(
+610 |     total_rise: _M, total_run: _M, opening_start: _M, opening_height: _M
+611 | ) -> Any: ...
+    |      ^^^
+612 | @overload
+613 | def flight_clear_height_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `flight_clear_height_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:619:6
+    |
+617 | def flight_clear_height_f32(
+618 |     total_rise: _M, total_run: _M, opening_start: _M, opening_height: _M
+619 | ) -> Any: ...
+    |      ^^^
+620 | @overload
+621 | def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `winder_clear_height`
+   --> python/pyrmatharchgeom/__init__.pyi:623:94
+    |
+621 | def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
+622 | @overload
+623 | def winder_clear_height(turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M) -> Any: ...
+    |                                                                                              ^^^
+624 | @overload
+625 | def winder_clear_height_f32(
+    |
+
+E501 Line too long (101 > 100)
+   --> python/pyrmatharchgeom/__init__.pyi:623:101
+    |
+621 | def winder_clear_height(turn: _F, winder_rise: _F, opening_angle: _F, opening_height: _F) -> _F: ...
+622 | @overload
+623 | def winder_clear_height(turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M) -> Any: ...
+    |                                                                                                     ^
+624 | @overload
+625 | def winder_clear_height_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `winder_clear_height_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:631:6
+    |
+629 | def winder_clear_height_f32(
+630 |     turn: _M, winder_rise: _M, opening_angle: _M, opening_height: _M
+631 | ) -> Any: ...
+    |      ^^^
+632 | @overload
+633 | def headroom_opening_start(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `headroom_opening_start`
+   --> python/pyrmatharchgeom/__init__.pyi:639:6
+    |
+637 | def headroom_opening_start(
+638 |     total_rise: _M, total_run: _M, opening_height: _M, min_clear: _M
+639 | ) -> Any: ...
+    |      ^^^
+640 | @overload
+641 | def headroom_opening_start_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `headroom_opening_start_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:647:6
+    |
+645 | def headroom_opening_start_f32(
+646 |     total_rise: _M, total_run: _M, opening_height: _M, min_clear: _M
+647 | ) -> Any: ...
+    |      ^^^
+648 | @overload
+649 | def stair_landings(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stair_landings`
+   --> python/pyrmatharchgeom/__init__.pyi:655:6
+    |
+653 | def stair_landings(
+654 |     total_rise: _M, max_riser: _M, max_flight_rise: _M, tread_depth: _M, landing_depth: _M
+655 | ) -> Any: ...
+    |      ^^^
+656 | @overload
+657 | def stair_landings_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `stair_landings_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:663:6
+    |
+661 | def stair_landings_f32(
+662 |     total_rise: _M, max_riser: _M, max_flight_rise: _M, tread_depth: _M, landing_depth: _M
+663 | ) -> Any: ...
+    |      ^^^
+664 | @overload
+665 | def rafter_cuts(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rafter_cuts`
+   --> python/pyrmatharchgeom/__init__.pyi:667:46
+    |
+665 | def rafter_cuts(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+666 | @overload
+667 | def rafter_cuts(pitch_a: _M, pitch_b: _M) -> Any: ...
+    |                                              ^^^
+668 | @overload
+669 | def rafter_cuts_f32(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `rafter_cuts_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:671:50
+    |
+669 | def rafter_cuts_f32(pitch_a: _F, pitch_b: _F) -> RafterCuts: ...
+670 | @overload
+671 | def rafter_cuts_f32(pitch_a: _M, pitch_b: _M) -> Any: ...
+    |                                                  ^^^
+672 | def hip_roof_framing(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
+673 | def hip_roof_framing_f32(length: _F, width: _F, pitch: _F, spacing: _F) -> list[RafterGroup]: ...
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang`
+   --> python/pyrmatharchgeom/__init__.pyi:685:15
+    |
+683 | @overload
+684 | def overhang_fins_shade(
+685 |     overhang: Any,
+    |               ^^^
+686 |     fin_projection: _M,
+687 |     width: _M,
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang_fins_shade`
+   --> python/pyrmatharchgeom/__init__.pyi:691:6
+    |
+689 |     vertical_angle: _M,
+690 |     horizontal_angle: _M,
+691 | ) -> Any: ...
+    |      ^^^
+692 | @overload
+693 | def overhang_fins_shade_f32(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang`
+   --> python/pyrmatharchgeom/__init__.pyi:703:15
+    |
+701 | @overload
+702 | def overhang_fins_shade_f32(
+703 |     overhang: Any,
+    |               ^^^
+704 |     fin_projection: _M,
+705 |     width: _M,
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `overhang_fins_shade_f32`
+   --> python/pyrmatharchgeom/__init__.pyi:709:6
+    |
+707 |     vertical_angle: _M,
+708 |     horizontal_angle: _M,
+709 | ) -> Any: ...
+    |      ^^^
+710 | def window_grid_shade(
+711 |     overhang: FiniteOverhang,
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `value`
+   --> python/pyrmatharchgeom/_uncertain.py:129:29
+    |
+129 | def _read(name: str, value: Any) -> tuple[float, float, bool]:
+    |                             ^^^
+130 |     """Return (nominal, std_dev, measured) of one argument; the checks of a plain float apply."""
+131 |     if not is_measured(value):
+    |
+
+PLC0415 `import` should be at the top-level of a file
+   --> python/pyrmatharchgeom/_uncertain.py:167:5
+    |
+166 | def _result_class(name: str) -> type | None:
+167 |     from . import _functions
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^
+168 |
+169 |     kind = _functions._PROTOTYPES[name][1]
+    |
+
+SLF001 Private member accessed: `_PROTOTYPES`
+   --> python/pyrmatharchgeom/_uncertain.py:169:12
+    |
+167 |     from . import _functions
+168 |
+169 |     kind = _functions._PROTOTYPES[name][1]
+    |            ^^^^^^^^^^^^^^^^^^^^^^
+170 |     return _functions._RESULTS.get(kind)  # type: ignore[no-any-return]
+    |
+
+SLF001 Private member accessed: `_RESULTS`
+   --> python/pyrmatharchgeom/_uncertain.py:170:12
+    |
+169 |     kind = _functions._PROTOTYPES[name][1]
+170 |     return _functions._RESULTS.get(kind)  # type: ignore[no-any-return]
+    |            ^^^^^^^^^^^^^^^^^^^
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `scalar`
+   --> python/pyrmatharchgeom/_uncertain.py:196:22
+    |
+196 | def _structs(scalar: Any) -> tuple[Any, Any]:
+    |                      ^^^
+197 |     measured = type(
+198 |         "Measured", (ctypes.Structure,), {"_fields_": [("v", scalar), ("s", scalar)]}
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `_propagate`
+   --> python/pyrmatharchgeom/_uncertain.py:254:6
+    |
+252 |     args: tuple[Any, ...],
+253 |     kwargs: dict[str, Any],
+254 | ) -> Any:
+    |      ^^^
+255 |     signature = inspect.signature(plain)
+256 |     bound = signature.bind(*args, **kwargs).arguments
+    |
+
+RUF021 [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear
+   --> python/pyrmatharchgeom/_uncertain.py:269:8
+    |
+267 |     _warn_notes(names, notes)
+268 |     available = [n % _BYTE != _NOTE_UNAVAILABLE for n in notes]
+269 |     if not available[0] and len(fields) == 1 or not any(available):
+    |        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |         detail = _native.Detail(
+271 |             field=fields[0].encode(),
+    |
+help: Parenthesize the `and` subexpression
+    |
+268 |     available = [n % _BYTE != _NOTE_UNAVAILABLE for n in notes]
+    -     if not available[0] and len(fields) == 1 or not any(available):
+269 +     if (not available[0] and len(fields) == 1) or not any(available):
+270 |         detail = _native.Detail(
+    |
+
+ANN401 Dynamically typed expressions (typing.Any) are disallowed in `call`
+   --> python/pyrmatharchgeom/_uncertain.py:308:50
+    |
+307 |     @functools.wraps(plain)
+308 |     def call(*args: object, **kwargs: object) -> Any:
+    |                                                  ^^^
+309 |         try:
+310 |             return plain(*args, **kwargs)
+    |
+
+Found 77 errors.
+[*] 1 fixable with `--fix`.
+exit 1
