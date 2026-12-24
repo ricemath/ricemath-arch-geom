@@ -81,7 +81,6 @@ fn plain_guide_stays_first() {
     assert!(
         DOC[last..]
             .find("\n## ")
-            .map(|i| DOC[last + i..].starts_with("\n## Technical notes"))
-            .unwrap_or(false)
+            .is_some_and(|i| DOC[last + i..].starts_with("\n## Technical notes"))
     );
 }
