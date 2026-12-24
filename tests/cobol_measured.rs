@@ -78,8 +78,14 @@ fn every_in_scope_function_has_a_u_entry() -> Res<()> {
         }
         covered += 1;
         let u = format!("{}-U", name.replace('_', "-").to_uppercase());
-        assert!(data.contains(&format!("       01 {u}.\n")), "{name}: no record");
-        assert!(calls.contains(&format!("       RUN-{u}.\n")), "{name}: no paragraph");
+        assert!(
+            data.contains(&format!("       01 {u}.\n")),
+            "{name}: no record"
+        );
+        assert!(
+            calls.contains(&format!("       RUN-{u}.\n")),
+            "{name}: no paragraph"
+        );
         assert!(calls.contains(&format!("\"rm_arch_geom_{name}_propagate\" USING")));
         assert!(calls.contains(&format!("BY REFERENCE {u}-OUT(1)")));
     }
@@ -129,7 +135,10 @@ fn page_shows_plain_usage_before_uncertainty() -> Res<()> {
         .find("\n## Uncertainty calls\n")
         .ok_or("no uncertainty section")?;
     let before = page.get(..section).ok_or("split")?.to_lowercase();
-    assert!(!before.contains("uncertain"), "uncertainty before its section");
+    assert!(
+        !before.contains("uncertain"),
+        "uncertainty before its section"
+    );
     assert!(before.contains("rm_archgeom_winder_tread"));
     let after = page.get(section..).ok_or("split")?;
     assert!(after.contains("rm_archgeom_pitch_angle") && after.contains("RUN-PITCH-ANGLE-U"));
