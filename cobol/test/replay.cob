@@ -94,12 +94,26 @@
        01 CELL-BUFFER-F.
            05 CELL-F COMP-1 OCCURS 8192.
        01 SEEN-TAB.
-           05 SEEN-ID OCCURS 41.
+           05 SEEN-ID OCCURS 45.
                10 SEEN-P PIC 9 OCCURS 2.
        01 OUT-D COMP-2.
        01 OUT-F COMP-1.
        01 SZ-1 PIC 9(18) COMP-5.
        01 SZ-2 PIC 9(18) COMP-5.
+       01 SZ-3 PIC 9(18) COMP-5.
+       01 SZ-4 PIC 9(18) COMP-5.
+       01 SZ-5 PIC 9(18) COMP-5.
+       01 RING-BUFFERS-D.
+           05 RING-OUT-D COMP-2 OCCURS 4096.
+           05 RING-A-D COMP-2 OCCURS 2048.
+           05 RING-B-D COMP-2 OCCURS 2048.
+       01 RING-BUFFERS-F.
+           05 RING-OUT-F COMP-1 OCCURS 4096.
+           05 RING-A-F COMP-1 OCCURS 2048.
+           05 RING-B-F COMP-1 OCCURS 2048.
+       01 TRI-BUFFERS.
+           05 TRI-OUT PIC 9(18) COMP-5 OCCURS 3072.
+           05 TRI-SCRATCH PIC 9(18) COMP-5 OCCURS 1100.
        01 CODE-V PIC S9(9) COMP-5.
        01 ALLOK-V PIC S9(9) COMP-5.
        01 ID-V PIC 9(4) COMP-5.
@@ -155,7 +169,7 @@
                MOVE 2 TO RETURN-CODE
                STOP RUN
            END-IF
-           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 41
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 45
                IF SEEN-P(K, 1) = 0 OR SEEN-P(K, 2) = 0
                    DISPLAY "a function or precision has no row"
                        UPON SYSERR
@@ -585,6 +599,30 @@
                        PERFORM CASE-40-F32
                    ELSE
                        PERFORM CASE-40-F64
+                   END-IF
+               WHEN 41
+                   IF F-PREC = "f32"
+                       PERFORM CASE-41-F32
+                   ELSE
+                       PERFORM CASE-41-F64
+                   END-IF
+               WHEN 42
+                   IF F-PREC = "f32"
+                       PERFORM CASE-42-F32
+                   ELSE
+                       PERFORM CASE-42-F64
+                   END-IF
+               WHEN 43
+                   IF F-PREC = "f32"
+                       PERFORM CASE-43-F32
+                   ELSE
+                       PERFORM CASE-43-F64
+                   END-IF
+               WHEN 44
+                   IF F-PREC = "f32"
+                       PERFORM CASE-44-F32
+                   ELSE
+                       PERFORM CASE-44-F64
                    END-IF
                WHEN OTHER
                    DISPLAY "unknown function number" UPON SYSERR
@@ -2116,6 +2154,200 @@
                END-PERFORM
                ADD 1 TO GCOUNT
                MOVE OUT-F TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-41-F64.
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           COMPUTE SZ-1 = (N - 4) / 2
+           CALL STATIC "rm_archgeom_polygon_clip_half_plane" USING
+               BY REFERENCE A-VAL(5)
+               BY VALUE SZ-1
+               BY REFERENCE A-VAL(1)
+               BY REFERENCE A-VAL(3)
+               BY REFERENCE RING-OUT-D
+               BY VALUE SZ-4
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 2 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE RING-OUT-D(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-41-F32.
+           PERFORM COPY-TO-F32
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           COMPUTE SZ-1 = (N - 4) / 2
+           CALL STATIC "rm_cobol_polygon_clip_half_plane_f32" USING
+               BY REFERENCE FARR(5)
+               BY VALUE SZ-1
+               BY REFERENCE FARR(1)
+               BY REFERENCE FARR(3)
+               BY REFERENCE RING-OUT-F
+               BY VALUE SZ-4
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 2 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE RING-OUT-F(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-42-F64.
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           MOVE A-VAL(1) TO SZ-1
+           COMPUTE NEXT-AT = 2 + 2 * SZ-1
+           MOVE A-VAL(NEXT-AT) TO SZ-3
+           CALL STATIC "rm_archgeom_polygon_clip_convex" USING
+               BY REFERENCE A-VAL(2)
+               BY VALUE SZ-1
+               BY REFERENCE A-VAL(NEXT-AT + 1)
+               BY VALUE SZ-3
+               BY REFERENCE RING-OUT-D
+               BY VALUE SZ-4
+               BY REFERENCE RING-A-D
+               BY VALUE SZ-5
+               BY REFERENCE RING-B-D
+               BY VALUE SZ-5
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 2 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE RING-OUT-D(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-42-F32.
+           PERFORM COPY-TO-F32
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           MOVE FARR(1) TO SZ-1
+           COMPUTE NEXT-AT = 2 + 2 * SZ-1
+           MOVE FARR(NEXT-AT) TO SZ-3
+           CALL STATIC "rm_cobol_polygon_clip_convex_f32" USING
+               BY REFERENCE FARR(2)
+               BY VALUE SZ-1
+               BY REFERENCE FARR(NEXT-AT + 1)
+               BY VALUE SZ-3
+               BY REFERENCE RING-OUT-F
+               BY VALUE SZ-4
+               BY REFERENCE RING-A-F
+               BY VALUE SZ-5
+               BY REFERENCE RING-B-F
+               BY VALUE SZ-5
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 2 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE RING-OUT-F(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-43-F64.
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           COMPUTE SZ-1 = (N - 2) / 2
+           CALL STATIC "rm_archgeom_polygon_offset" USING
+               BY REFERENCE A-VAL(3)
+               BY VALUE SZ-1
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY REFERENCE RING-OUT-D
+               BY VALUE SZ-4
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 2 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE RING-OUT-D(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-43-F32.
+           PERFORM COPY-TO-F32
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           COMPUTE SZ-1 = (N - 2) / 2
+           CALL STATIC "rm_cobol_polygon_offset_f32" USING
+               BY REFERENCE FARR(3)
+               BY VALUE SZ-1
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY REFERENCE RING-OUT-F
+               BY VALUE SZ-4
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 2 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE RING-OUT-F(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-44-F64.
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           COMPUTE SZ-1 = N / 2
+           MOVE 1100 TO SZ-3
+           CALL STATIC "rm_archgeom_polygon_triangulate" USING
+               BY REFERENCE A-VAL(1)
+               BY VALUE SZ-1
+               BY REFERENCE TRI-OUT
+               BY VALUE SZ-5
+               BY REFERENCE TRI-SCRATCH
+               BY VALUE SZ-3
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE TRI-OUT(B) TO G-VAL(GCOUNT)
+               END-PERFORM
+           END-IF
+           .
+       CASE-44-F32.
+           PERFORM COPY-TO-F32
+           MOVE 0 TO SZ-2
+           MOVE 2048 TO SZ-4
+           MOVE 1024 TO SZ-5
+           COMPUTE SZ-1 = N / 2
+           MOVE 1100 TO SZ-3
+           CALL STATIC "rm_cobol_polygon_triangulate_f32" USING
+               BY REFERENCE FARR(1)
+               BY VALUE SZ-1
+               BY REFERENCE TRI-OUT
+               BY VALUE SZ-5
+               BY REFERENCE TRI-SCRATCH
+               BY VALUE SZ-3
+               BY REFERENCE SZ-2
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               PERFORM VARYING B FROM 1 BY 1 UNTIL B > 3 * SZ-2
+                   ADD 1 TO GCOUNT
+                   MOVE TRI-OUT(B) TO G-VAL(GCOUNT)
+               END-PERFORM
            END-IF
            .
        END PROGRAM REPLAY.
