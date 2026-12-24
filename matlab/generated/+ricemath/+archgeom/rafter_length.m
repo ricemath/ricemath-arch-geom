@@ -6,6 +6,8 @@ function [result, err] = rafter_length(run, pitch)
 %   Inputs: real arrays; scalars broadcast; a single input gives a single result.
 %     run  length units
 %     pitch  rise per run
+%   Any scalar input may be a struct with the fields value and std_dev;
+%   the result is then a struct with value, std_dev, gradient and unavailable.
 %   Output: result has the shape of the broadcast inputs.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).

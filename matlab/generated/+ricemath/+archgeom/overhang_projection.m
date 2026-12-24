@@ -8,6 +8,8 @@ function [result, err] = overhang_projection(gap, height, vertical_angle, fracti
 %     height  length units
 %     vertical_angle  radians
 %     fraction  dimensionless
+%   Any scalar input may be a struct with the fields value and std_dev;
+%   the result is then a struct with value, std_dev, gradient and unavailable.
 %   Output: result has the shape of the broadcast inputs.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).
