@@ -270,6 +270,8 @@ The usual order of calls in each group:
 
 **Method:** Rounds the required riser count up, then divides the height equally.
 
+**Uncertain form:** `stair_layout_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `stair_layout_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. Near a jump the affected output is unavailable, with the reason; the other outputs are normal.
+
 ### stair_check
 
 **In plain words:** Checks a stair step against the limits you supply. Use it to see which of the height, depth and step-sum checks pass.
@@ -285,6 +287,8 @@ The usual order of calls in each group:
 **It fails when:** An input or limit is not finite or is outside its range, or a minimum exceeds its maximum. A failed comparison returns a false flag, not an error.
 
 **Method:** Compares the riser, tread and step sum with inclusive limits.
+
+**Uncertain form:** none. `stair_check` takes plain numbers only.
 
 ### StairCheck::all_ok
 
@@ -318,6 +322,8 @@ The usual order of calls in each group:
 
 **Method:** Divides the height into equal risers and the turn among the treads.
 
+**Uncertain form:** `spiral_stair_layout_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `spiral_stair_layout_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. Near a jump the affected output is unavailable, with the reason; the other outputs are normal.
+
 ### winder_tread
 
 **In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
@@ -337,6 +343,8 @@ The usual order of calls in each group:
 **Example:** `winder_tread(FRAC_PI_2, 1.0, 3.0, 1.5)` gives widths 2, 5 and 8.
 
 **Availability:** Rust, Go and Ada.
+
+**Uncertain form:** `winder_tread_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `winder_tread_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
 ### flight_clear_height
 
@@ -358,6 +366,8 @@ The usual order of calls in each group:
 
 **Availability:** Rust, Go and Ada.
 
+**Uncertain form:** `flight_clear_height_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `flight_clear_height_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
+
 ### winder_clear_height
 
 **In plain words:** Gives the clear height straight up under an opening above a winder flight.
@@ -378,6 +388,8 @@ The usual order of calls in each group:
 
 **Availability:** Rust, Go and Ada.
 
+**Uncertain form:** `winder_clear_height_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `winder_clear_height_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
+
 ### headroom_opening_start
 
 **In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
@@ -397,6 +409,8 @@ The usual order of calls in each group:
 **Example:** `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
 
 **Availability:** Rust, Go and Ada.
+
+**Uncertain form:** `headroom_opening_start_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `headroom_opening_start_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
 ### stair_landings
 
@@ -419,6 +433,8 @@ The usual order of calls in each group:
 **Availability:** Rust, Go and Ada.
 
 ## Ramps
+
+**Uncertain form:** `stair_landings_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `stair_landings_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. Near a jump the affected output is unavailable, with the reason; the other outputs are normal.
 
 ### ramp_layout
 
@@ -453,6 +469,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or positive. A failed comparison returns a false flag, not an error.
 
 **Method:** Compares rise divided by run and rise with the supplied upper limits.
+
+**Uncertain form:** none. `ramp_check` takes plain numbers only.
 
 ### RampCheck::all_ok
 
@@ -524,6 +542,8 @@ The usual order of calls in each group:
 
 **Method:** Adds edge contributions relative to the first vertex using the shoelace method.
 
+**Uncertain form:** none. `polygon_props` takes plain numbers only.
+
 ### polygon_volume_under_plane
 
 **In plain words:** Finds how much space lies between a flat base shape and a sloping surface. Use it for a height that changes steadily across a site. Parts below zero height subtract from the volume.
@@ -539,6 +559,8 @@ The usual order of calls in each group:
 **It fails when:** The boundary has fewer than three points, nonfinite coordinates or zero calculated area, another input is not finite, or the volume is not finite. Crossings are not checked.
 
 **Method:** Multiplies the polygon area by the plane height at its centroid.
+
+**Uncertain form:** none. `polygon_volume_under_plane` takes plain numbers only.
 
 ### polygon_with_holes_props
 
@@ -556,6 +578,8 @@ The usual order of calls in each group:
 
 **Method:** Subtracts hole areas and their area-weighted centre positions from the outer shape.
 
+**Uncertain form:** none. `polygon_with_holes_props` takes plain numbers only.
+
 ### grid_volume
 
 **In plain words:** Finds the volume above or below a chosen height from a grid of measured heights. Use it when site measurements are spaced equally in rows and columns. Heights below the chosen height subtract from the volume.
@@ -571,6 +595,8 @@ The usual order of calls in each group:
 **It fails when:** Heights or datum are not finite, the grid shape is invalid, spacing is not finite or positive, or the volume is not finite.
 
 **Method:** Adds each cell area times the mean of its four corner heights above the datum.
+
+**Uncertain form:** none. `grid_volume` takes plain numbers only.
 
 ### truncated_prism_volume
 
@@ -590,6 +616,8 @@ The usual order of calls in each group:
 
 ## Solid volumes
 
+**Uncertain form:** none yet; call `truncated_prism_volume` with plain numbers. It has one formula over its whole input range, so it has no corner and no jump.
+
 ### prismoidal_volume
 
 **In plain words:** Finds a solid's volume from slices at its two ends and middle. Use it when the middle size helps describe a changing shape.
@@ -605,6 +633,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range, or the volume is not finite.
 
 **Method:** Uses the prismoidal weighted average of the end and middle areas.
+
+**Uncertain form:** `prismoidal_volume_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `prismoidal_volume_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
 ### average_end_area_volume
 
@@ -622,6 +652,8 @@ The usual order of calls in each group:
 
 **Method:** Multiplies the mean of the end areas by the length.
 
+**Uncertain form:** `average_end_area_volume_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `average_end_area_volume_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
+
 ### frustum_volume
 
 **In plain words:** Finds the volume of a pyramid with its tip cut off. Use it when the two parallel ends have the same shape at different sizes. One end may be a point.
@@ -638,6 +670,8 @@ The usual order of calls in each group:
 
 **Method:** Uses the pyramid-frustum formula with the geometric mean of the end areas.
 
+**Uncertain form:** `frustum_volume_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `frustum_volume_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
+
 ### cone_frustum_volume
 
 **In plain words:** Finds the volume of a cone with its tip cut off. Use it for a solid with two circular parallel ends. One end may be a point.
@@ -653,6 +687,8 @@ The usual order of calls in each group:
 **It fails when:** An input is not finite or is outside its range, or the volume is not finite.
 
 **Method:** Uses the circular cone-frustum formula.
+
+**Uncertain form:** `cone_frustum_volume_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `cone_frustum_volume_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
 ### spherical_cap_volume
 
@@ -671,6 +707,8 @@ The usual order of calls in each group:
 **Method:** Uses the spherical-cap formula.
 
 ## Roof surfaces and joins
+
+**Uncertain form:** `spherical_cap_volume_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `spherical_cap_volume_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
 ### hip_valley
 
@@ -800,6 +838,8 @@ The usual order of calls in each group:
 
 **Method:** Divides the required shadow drop by the tangent of the vertical shadow angle.
 
+**Uncertain form:** `overhang_projection_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `overhang_projection_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
+
 ### fin_shade
 
 **In plain words:** Finds the part of a window's width shaded by a side fin. Use it for a fin on the sun side that is tall enough for its top and bottom ends to have no effect.
@@ -816,6 +856,8 @@ The usual order of calls in each group:
 
 **Method:** Projects the fin shadow across the wall and limits the covered width to the window.
 
+**Uncertain form:** `fin_shade_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `fin_shade_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. Near a corner the result is given with a warning and the larger standard deviation.
+
 ### finite_overhang_shade
 
 **In plain words:** Finds the part of a window's area shaded by an overhang with a limited width. Use it when sunlight can pass around either end of the overhang.
@@ -831,6 +873,8 @@ The usual order of calls in each group:
 **It fails when:** An input or overhang field is not finite or is outside its range, or a checked calculation is not finite.
 
 **Method:** Integrates the clipped shadow height across the window width.
+
+**Uncertain form:** `finite_overhang_shade_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `finite_overhang_shade_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. Near a corner the result is given with a warning and the larger standard deviation.
 
 ### overhang_fins_shade
 
@@ -850,6 +894,8 @@ The usual order of calls in each group:
 
 **Method:** Takes the exact union of the overhang shadow and the fin shadow on the window plane.
 
+**Uncertain form:** `overhang_fins_shade_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `overhang_fins_shade_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. Near a corner the result is given with a warning and the larger standard deviation.
+
 ### window_grid_shade
 
 **In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
@@ -867,6 +913,8 @@ The usual order of calls in each group:
 **It fails when:** An input is outside its range, the buffer is too small (the error holds the needed length and nothing is written), or a result overflows.
 
 **Method:** Moves the window across the grid and sums the shaded area of each window.
+
+**Uncertain form:** none. `window_grid_shade` takes plain numbers only.
 
 ### rafter_cuts
 
@@ -907,6 +955,8 @@ The usual order of calls in each group:
 **Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
 
 ## Circular arcs
+
+**Uncertain form:** none. `hip_roof_framing` takes plain numbers only.
 
 ### arc_from_chord_rise
 
@@ -1252,6 +1302,8 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **Inputs:** Slices for `a1`, `am`, `a2`, `length`, with the scalar units and ranges, and an output slice. **Result:** Cubic volume results or lane errors. **It fails when:** Lengths differ (`BatchError`). **Method:** Calls `prismoidal_volume` in chunks of at most 64 lanes.
 
+**Uncertain form:** none. `prismoidal_volume_batch` takes plain numbers only.
+
 ### average_end_area_volume_batch
 
 **In plain words:** Computes many average end area volume results in one call.
@@ -1261,6 +1313,8 @@ Each volume call takes equal-length slices, including empty slices. Length error
 **How it fits:** Use [average_end_area_volume](#average_end_area_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
 **Inputs:** Slices for `a1`, `a2`, `length`, with the scalar units and ranges, and an output slice. **Result:** Cubic volume results or lane errors. **It fails when:** Lengths differ (`BatchError`). **Method:** Calls `average_end_area_volume` in chunks of at most 64 lanes.
+
+**Uncertain form:** none. `average_end_area_volume_batch` takes plain numbers only.
 
 ### frustum_volume_batch
 
@@ -1272,6 +1326,8 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **Inputs:** Slices for `a1`, `a2`, `height`, with the scalar units and ranges, and an output slice. **Result:** Cubic volume results or lane errors. **It fails when:** Lengths differ (`BatchError`). **Method:** Calls `frustum_volume` in chunks of at most 64 lanes.
 
+**Uncertain form:** none. `frustum_volume_batch` takes plain numbers only.
+
 ### cone_frustum_volume_batch
 
 **In plain words:** Computes many cone frustum volume results in one call.
@@ -1282,6 +1338,8 @@ Each volume call takes equal-length slices, including empty slices. Length error
 
 **Inputs:** Slices for `r1`, `r2`, `height`, with the scalar units and ranges, and an output slice. **Result:** Cubic volume results or lane errors. **It fails when:** Lengths differ (`BatchError`). **Method:** Calls `cone_frustum_volume` in chunks of at most 64 lanes.
 
+**Uncertain form:** none. `cone_frustum_volume_batch` takes plain numbers only.
+
 ### spherical_cap_volume_batch
 
 **In plain words:** Computes many spherical cap volume results in one call.
@@ -1291,6 +1349,8 @@ Each volume call takes equal-length slices, including empty slices. Length error
 **How it fits:** Use [spherical_cap_volume](#spherical_cap_volume) for one set of values. [batch_kernel](#batch_kernel) names the kernel that runs.
 
 **Inputs:** Slices for `radius`, `height`, with the scalar units and ranges, and an output slice. **Result:** Cubic volume results or lane errors. **It fails when:** Lengths differ (`BatchError`). **Method:** Calls `spherical_cap_volume` in chunks of at most 64 lanes.
+
+**Uncertain form:** none. `spherical_cap_volume_batch` takes plain numbers only.
 
 ### batch_kernel
 
@@ -1307,6 +1367,8 @@ Each volume call takes equal-length slices, including empty slices. Length error
 These calls use caller-owned buffers. They return the number of output elements written.
 Coordinates use one length unit of your choice; indices and buffer sizes have no unit.
 All three calls accept `f32` or `f64`. They allocate no memory.
+
+**Uncertain form:** none. `batch_kernel` takes plain numbers only.
 
 ### `polygon_triangulate`
 
@@ -1339,6 +1401,8 @@ assert_eq!(count, 1);
 Provide `n-2` triangle slots and `n` scratch indices for `n` vertices.
 The triangles follow the input's clockwise or counterclockwise order.
 
+**Uncertain form:** none. `polygon_triangulate` takes plain numbers only.
+
 ### `polygon_clip_half_plane`
 
 **In plain words:** Keeps the part of a polygon on the left of a line.
@@ -1369,6 +1433,8 @@ assert_eq!(count, 3);
 
 The two line points must be finite and different. A point or line contact returns zero vertices.
 A buffer error gives the exact number of vertex slots needed and leaves output unchanged.
+
+**Uncertain form:** none. `polygon_clip_half_plane` takes plain numbers only.
 
 ### `polygon_clip_convex`
 
@@ -1410,6 +1476,8 @@ this includes a split at an intermediate convex cut or a degenerate output bound
 Predicates use the computed float values without a fitted tolerance. Nearly degenerate inputs
 can behave differently in `f32` and `f64`. See the module docs for the determinant derivations
 (no source text read).
+
+**Uncertain form:** none. `polygon_clip_convex` takes plain numbers only.
 
 ### `polygon_offset`
 
@@ -1472,3 +1540,6 @@ See the [C examples](../c-api.md), [Java page](../../java/README.md),
 [MATLAB page](../matlab.md), [R page](../../r/README.md),
 [COBOL page](../../cobol/USAGE.md), [WebAssembly page](../wasm.md)
 and [Excel page](../excel.md).
+
+**Uncertain form:** none. `polygon_offset` takes plain numbers only.
+
