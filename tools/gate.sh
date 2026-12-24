@@ -368,7 +368,8 @@ step "COBOL: build every test with warnings on, run it against the C library"
 mkdir -p target/cobol
 cc -std=c99 -Icapi/include -c cobol/generated/float_calls.c -o target/cobol/float_calls.o
 cobc -x -free -Wall -I cobol/copy cobol/test/replay.cob target/cobol/float_calls.o target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/replay
-cobc -x -free -Wall -I cobol/copy cobol/test/measured.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o cobc -x -free -Wall -I cobol/copy cobol/test/measured_reference.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/measured_reference
+cobc -x -free -Wall -I cobol/copy cobol/test/measured.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/measured_test
+cobc -x -free -Wall -I cobol/copy cobol/test/measured_reference.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/measured_reference
 mkdir -p target/wasm
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/wasm/fixture_results.tsv
 target/cobol/replay target/wasm/fixture_results.tsv
