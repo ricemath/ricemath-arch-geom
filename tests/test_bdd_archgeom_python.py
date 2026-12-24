@@ -81,7 +81,7 @@ class Var:
 
     def covariance(self, other: object) -> float:
         """Return the covariance with another base variable, zero unless `links` gives it."""
-        return getattr(self, "links", {}).get(id(other), 0.0)
+        return self.links.get(id(other), 0.0)
 
 
 def load_reference() -> list[
