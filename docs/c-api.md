@@ -2070,6 +2070,57 @@ int32_t status = rm_archgeom_polygon_offset(square, 4, 1.0, 2.0,
 
 The optional header `ricemath_arch_geom_uncertain.h` includes the plain header and adds one `rm_arch_geom_<function>_propagate` export (and `_f32`) for each function in scope of `docs/uncertainty-scope.md`. Each takes `inputs` (one `rm_measured` for each real input, in the order of the plain call), `correlation` (row-major, or NULL for the identity), `out` (one `rm_measured_out` for each output), `gradient` (NULL, or row-major outputs by inputs) and `detail`. Counts and flags are exact outputs. A note of 0 is nothing to report; otherwise it is kind + 256 * (input position + 1), with kind 1 near_limit and kind 2 unavailable (value and std_dev are NaN); `rm_arch_geom_note_text` gives a static text. New error kinds: 6 bad std_dev, 7 bad correlation, 8 no usable uncertainty. A complete failure leaves every output unchanged. The types are guarded by `RM_MEASURED_DEFINED`, `RM_MEASURED_OUT_DEFINED`, `RM_MEASURED_F32_DEFINED` and `RM_MEASURED_OUT_F32_DEFINED`, so two headers that define them can be included in any order.
 
+## Numbers with an uncertainty
+
+The C release archive holds two headers in `include/`: `ricemath_archgeom.h` (the plain calls above) and `ricemath_arch_geom_uncertain.h`, which includes the plain header and adds measured calls. A program that only includes the plain header needs none of the uncertainty declarations. Every measured name is the plain name with the prefix `rm_arch_geom_` and the suffix `_u` (double) or `_f32_u` (float).
+
+A plain call and its measured call, side by side:
+
+```c
+double length = 0;
+rm_archgeom_rafter_length(12, 0.5, &length, NULL);          /* plain */
+
+rm_measured run = {12, 0.1}, pitch = {0.5, 0.01};         /* value, standard deviation */
+rm_measured_out out;
+rm_arch_geom_rafter_length_u(run, pitch, &out, NULL);      /* measured */
+```
+
+- **Standard deviations.** Each `rm_measured` is a value and a standard deviation (one sigma, in the unit of the value). The standard deviation must be finite and not negative; the inputs are independent.
+- **Exact inputs.** A standard deviation of 0 marks an exact input. If every input is exact, the result has standard deviation 0. Counts, such as the number of risers, are exact outputs: `std_dev` is 0 and `note` is 0.
+- **Successful warnings.** A status of 0 does not mean that every field is clean. Read `note` of every output. A note of 0 is nothing to report. Otherwise the low 8 bits are the kind and `note >> 8` is the input position plus 1. Kind 1 (`near_limit`) means a corner or input limit is within 2 standard deviations: `value` is valid, but the linear `std_dev` can be too small.
+- **Unavailable fields.** Kind 2 (`unavailable`) means that this output jumps, so `value` and `std_dev` are NaN. When one of several outputs jumps, the status is still 0 and only that output has the note; the other outputs stay valid. Never use an unavailable field as a measurement.
+- **Errors.** A nonzero status is an error and the output memory is unchanged. The new kinds are 6 (bad standard deviation), 7 (bad correlation) and 8 (no output has a usable uncertainty). The `detail` argument names the parameter and the reason, as for the plain calls.
+- **Inspecting note.** Test the kind with `note & 255` against `RM_ARCH_GEOM_NOTE_NEAR_LIMIT` or `RM_ARCH_GEOM_NOTE_UNAVAILABLE`. `rm_arch_geom_note_text(note)` returns a static text such as `near_limit`.
+
+[`capi/examples/example_measured.c`](../capi/examples/example_measured.c) shows ordinary, exact, near-limit, partly unavailable, gradient and error results. The gate builds it and compares its output with the block below.
+
+<!-- expected output of capi/examples/example_measured.c -->
+```text
+plain rafter_length: 13.4164
+measured rafter_length: 13.4164 +- 0.124
+exact run: 13.4164 +- 0.0537
+near limit: 14.1014 +- 9.99 warning (near_limit: an input range limit or a seam is within two standard deviations)
+shadow horizontal: unavailable (unavailable: no usable uncertainty for this output)
+shadow vertical: 2.54159 +- 7.42e-06
+gradient: 1.11803 5.36656
+error: 262 6 unchanged=1
+```
+
+### Lower-level propagation interface
+
+Each `rm_arch_geom_<function>_propagate` export (and `_f32`) takes the inputs as an array and returns the same results as the `_u` call, with these extras:
+
+- **Correlation layout.** `correlation` is a row-major n by n matrix of the correlations of the n inputs, in the order of the plain call. It has unit diagonal, is symmetric, and is positive semidefinite. Pass NULL for independent inputs. A bad matrix gives error kind 7.
+- **Optional gradients.** `gradient` is NULL, or room for outputs times inputs numbers, row-major (one row for each output). The library writes the partial derivatives of each output by each input.
+- **Outputs.** `out` is an array of `rm_measured_out`, one for each output, in the order of the plain result.
+
+```c
+rm_measured in[2] = {{12, 0.1}, {0.5, 0.01}};
+double correlation[4] = {1, 0.3, 0.3, 1};
+double gradient[2];
+rm_arch_geom_rafter_length_propagate(in, correlation, &out, gradient, NULL);
+```
+
 ## Technical notes
 
 This section is for maintainers.
@@ -2236,52 +2287,6 @@ arc_from_chord_rise: 2.5 4.63647609000806
 rafter_length_f32: 13.4164
 error: 513 1 invalid_input 1 pitch must be finite and not negative
 ```
-
-
-## Numbers with an uncertainty
-
-The C release archive holds two headers in `include/`: `ricemath_archgeom.h` (the plain calls above) and `ricemath_arch_geom_uncertain.h`, which includes the plain header and adds measured calls. A program that only includes the plain header needs none of the uncertainty declarations. Every measured name is the plain name with the prefix `rm_arch_geom_` and the suffix `_u` (double) or `_f32_u` (float).
-
-A plain call and its measured call, side by side:
-
-```c
-double length = 0;
-rm_archgeom_rafter_length(12, 0.5, &length, NULL);          /* plain */
-
-rm_measured run = {12, 0.1}, pitch = {0.5, 0.01};         /* value, standard deviation */
-rm_measured_out out;
-rm_arch_geom_rafter_length_u(run, pitch, &out, NULL);      /* measured */
-```
-
-- **Standard deviations.** Each `rm_measured` is a value and a standard deviation (one sigma, in the unit of the value). The standard deviation must be finite and not negative; the inputs are independent.
-- **Exact inputs.** A standard deviation of 0 marks an exact input. If every input is exact, the result has standard deviation 0. Counts, such as the number of risers, are exact outputs: `std_dev` is 0 and `note` is 0.
-- **Successful warnings.** A status of 0 does not mean that every field is clean. Read `note` of every output. A note of 0 is nothing to report. Otherwise the low 8 bits are the kind and `note >> 8` is the input position plus 1. Kind 1 (`near_limit`) means a corner or input limit is within 2 standard deviations: `value` is valid, but the linear `std_dev` can be too small.
-- **Unavailable fields.** Kind 2 (`unavailable`) means that this output jumps, so `value` and `std_dev` are NaN. When one of several outputs jumps, the status is still 0 and only that output has the note; the other outputs stay valid. Never use an unavailable field as a measurement.
-- **Errors.** A nonzero status is an error and the output memory is unchanged. The new kinds are 6 (bad standard deviation), 7 (bad correlation) and 8 (no output has a usable uncertainty). The `detail` argument names the parameter and the reason, as for the plain calls.
-- **Inspecting note.** Test the kind with `note & 255` against `RM_ARCH_GEOM_NOTE_NEAR_LIMIT` or `RM_ARCH_GEOM_NOTE_UNAVAILABLE`. `rm_arch_geom_note_text(note)` returns a static text such as `near_limit`.
-
-[`capi/examples/example_measured.c`](../capi/examples/example_measured.c) shows ordinary, exact, near-limit, partly unavailable, gradient and error results. The gate builds it and compares its output with the block below.
-
-<!-- expected output of capi/examples/example_measured.c -->
-```text
-PLACEHOLDER
-```
-
-### Lower-level propagation interface
-
-Each `rm_arch_geom_<function>_propagate` export (and `_f32`) takes the inputs as an array and returns the same results as the `_u` call, with these extras:
-
-- **Correlation layout.** `correlation` is a row-major n by n matrix of the correlations of the n inputs, in the order of the plain call. It has unit diagonal, is symmetric, and is positive semidefinite. Pass NULL for independent inputs. A bad matrix gives error kind 7.
-- **Optional gradients.** `gradient` is NULL, or room for outputs times inputs numbers, row-major (one row for each output). The library writes the partial derivatives of each output by each input.
-- **Outputs.** `out` is an array of `rm_measured_out`, one for each output, in the order of the plain result.
-
-```c
-rm_measured in[2] = {{12, 0.1}, {0.5, 0.01}};
-double correlation[4] = {1, 0.3, 0.3, 1};
-double gradient[2];
-rm_arch_geom_rafter_length_propagate(in, correlation, &out, gradient, NULL);
-```
-
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

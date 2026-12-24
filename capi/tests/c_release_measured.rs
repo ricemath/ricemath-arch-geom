@@ -78,5 +78,10 @@ fn plain_guide_stays_first() {
     assert!(tail.contains("rm_arch_geom_rafter_length_u"));
     assert!(tail.contains("rm_archgeom_rafter_length"));
     assert!(tail.contains("rm_arch_geom_note_text"));
-    assert!(!DOC[last..].contains("\n## "));
+    assert!(
+        DOC[last..]
+            .find("\n## ")
+            .map(|i| DOC[last + i..].starts_with("\n## Technical notes"))
+            .unwrap_or(false)
+    );
 }
