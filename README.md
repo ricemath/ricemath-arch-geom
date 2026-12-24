@@ -2820,7 +2820,9 @@ See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for
 If you know how exact each input is, give a standard deviation with it. Each plain call has a form with the suffix `_u`.
 
 ```rust
-use ricemath_arch_geom::{pitch::rafter_length_u, rafter_length, uncertain::Measured};
+use ricemath_arch_geom::{
+    pitch::rafter_length_u, rafter_length, uncertain::Measured,
+};
 
 fn main() {
     let plain = rafter_length(12.0_f64, 0.5).unwrap();
