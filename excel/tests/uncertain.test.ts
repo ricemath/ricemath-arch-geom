@@ -43,7 +43,7 @@ await test("an empty standard deviation counts as 0 and gives std_dev 0", (): vo
   const [[value, sd]] = functions.pitchAngleU(1, 2, "" as unknown as number, 0) as [
     [number, number],
   ];
-  assert.equal(bits(value), bits(functions.pitchAngle(1, 2) as number));
+  assert.equal(bits(value), bits(functions.pitchAngle(1, 2)));
   assert.equal(sd, 0);
 });
 

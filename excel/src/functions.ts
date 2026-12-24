@@ -543,17 +543,27 @@ function four(values: Range, sds: Range, name: string): [Meas, Meas, Meas, Meas]
     m(v[3] ?? 0, s[3] ?? 0),
   ];
 }
-type Meas = { value: N; stdDev: N };
+interface Meas {
+  value: N;
+  stdDev: N;
+}
+type Table = Readonly<Record<string, N | null>>;
 /** Rows value, std_dev, note for each output; an unavailable output has #N/A and the reason. */
 function uRows(fn: () => Uncertain | UncertainFields<string>): Row {
   return call(() => {
     const result = fn();
-    const single = typeof result.value !== "object" || result.value === null;
-    const names = single ? [""] : Object.keys(result.value as Record<string, N | null>);
-    return names.map((name) => {
-      const pick = <T>(x: unknown): T => (single ? x : (x as Record<string, unknown>)[name]) as T;
-      const value = pick<N | null>(result.value);
-      const stdDev = pick<N | null>(result.stdDev);
+    const values: Table =
+      typeof result.value === "object" && result.value !== null
+        ? result.value
+        : { "": result.value };
+    const devs: Table =
+      typeof result.stdDev === "object" && result.stdDev !== null
+        ? result.stdDev
+        : { "": result.stdDev };
+    const single = "" in values;
+    return Object.keys(values).map((name) => {
+      const value = values[name] ?? null;
+      const stdDev = devs[name] ?? null;
       if (value === null || stdDev === null) {
         const reason = single ? Object.values(result.unavailable)[0] : result.unavailable[name];
         const text = reason ?? "no usable uncertainty for this output";
