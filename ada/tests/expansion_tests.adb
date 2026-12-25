@@ -224,6 +224,13 @@ procedure Expansion_Tests is
    end Measured_Cuts;
 
    procedure Measured_Stair is
+      procedure Check (C : Boolean; Msg : String) is
+      begin
+         if not C then
+            Ada.Text_IO.Put_Line (Msg);
+         end if;
+         AUnit.Assertions.Assert (C, Msg);
+      end Check;
       --  Slopes of the measured forms agree with central differences of the
       --  plain calls; values keep the plain bits.
       Single : constant Boolean := Real'Machine_Mantissa = 24;
@@ -251,12 +258,12 @@ procedure Expansion_Tests is
       Neg : constant A.U.Output :=
         A.Headroom_Opening_Start (M (-1.0), M (3.6), M (2.5), M (2.0));
    begin
-      Assert (Wt.Ok and then Wp.Ok, "measured winder tread ok");
-      Assert (A.U.Value (Wt.Area) = Wp.Value.Area, "winder area bits");
-      Assert (Fc.Ok and then Fp.Ok, "measured flight clearance ok");
-      Assert (A.U.Value (Fc.Normal) = Fp.Value.Normal, "flight normal bits");
-      Assert (not Bad.Ok, "negative standard deviation fails");
-      Assert (not Neg.Ok, "plain input error passes through");
+      Check (Wt.Ok and then Wp.Ok, "measured winder tread ok");
+      Check (A.U.Value (Wt.Area) = Wp.Value.Area, "winder area bits");
+      Check (Fc.Ok and then Fp.Ok, "measured flight clearance ok");
+      Check (A.U.Value (Fc.Normal) = Fp.Value.Normal, "flight normal bits");
+      Check (not Bad.Ok, "negative standard deviation fails");
+      Check (not Neg.Ok, "plain input error passes through");
       declare
          Gw : constant A.U.Real_Array := A.U.Gradient (Wt.Area);
          Gv : constant A.U.Real_Array := A.U.Gradient (Fc.Vertical);
@@ -264,7 +271,7 @@ procedure Expansion_Tests is
          Gc : constant A.U.Real_Array := A.U.Gradient (Wc);
          Gh : constant A.U.Real_Array := A.U.Gradient (Hs);
       begin
-         Assert
+         Check
            (Near (Gw (1), (A.Winder_Tread (1.0 + H, 0.1, 0.9, 0.5).Value.Area
                            - A.Winder_Tread (1.0 - H, 0.1, 0.9, 0.5).Value.Area)
                           / (2.0 * H))
@@ -272,12 +279,12 @@ procedure Expansion_Tests is
                            - A.Winder_Tread (1.0, 0.1, 0.9 - H, 0.5).Value.Area)
                           / (2.0 * H)),
             "slope winder area");
-         Assert
+         Check
            (Near (Gv (2), (A.Flight_Clear_Height (2.8, 3.6 + H, 1.0, 2.1).Value.Vertical
                            - A.Flight_Clear_Height (2.8, 3.6 - H, 1.0, 2.1).Value.Vertical)
                           / (2.0 * H)),
             "slope flight vertical");
-         Assert
+         Check
            (Near (Gn (1), (A.Flight_Clear_Height (2.8 + H, 3.6, 1.0, 2.1).Value.Normal
                            - A.Flight_Clear_Height (2.8 - H, 3.6, 1.0, 2.1).Value.Normal)
                           / (2.0 * H))
@@ -285,12 +292,12 @@ procedure Expansion_Tests is
                            - A.Flight_Clear_Height (2.8, 3.6 - H, 1.0, 2.1).Value.Normal)
                           / (2.0 * H)),
             "slope flight normal");
-         Assert
+         Check
            (Near (Gc (1), (A.Winder_Clear_Height (1.5 + H, 0.5, 0.5, 2.1).Value
                            - A.Winder_Clear_Height (1.5 - H, 0.5, 0.5, 2.1).Value)
                           / (2.0 * H)),
             "slope winder clear height");
-         Assert
+         Check
            (Near (Gh (2), (A.Headroom_Opening_Start (2.8, 3.6 + H, 2.5, 2.0).Value
                            - A.Headroom_Opening_Start (2.8, 3.6 - H, 2.5, 2.0).Value)
                           / (2.0 * H))
