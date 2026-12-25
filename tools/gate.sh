@@ -279,6 +279,7 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_keep.py --check
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-arch-geom-capi
 mkdir -p target/capi
@@ -535,6 +536,35 @@ target/wheel-venv/bin/python -m pip install -q --no-deps --no-index --force-rein
     bin/python -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir=. \
     "$OLDPWD/python/tests/test_replay.py" "$OLDPWD/python/tests/test_pyo3_wheel.py"
 )
+
+step "Python: source package holds the Rust sources, no built library, installs and replays"
+SDIST_DIR="$PWD/target/sdist"
+mkdir -p "$SDIST_DIR"
+find "$SDIST_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.tar.gz' -delete
+(cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin sdist --quiet --out "$SDIST_DIR")
+python3 -I - "$SDIST_DIR" <<'PY_SDIST'
+import sys
+import tarfile
+from pathlib import Path
+
+archives = sorted(Path(sys.argv[1]).glob("pyrmatharchgeom-*.tar.gz"))
+assert len(archives) == 1, f"expected one source package, found {archives}"
+with tarfile.open(archives[0]) as archive:
+    names = [name.partition("/")[2] for name in archive.getnames()]
+required = [
+    "Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
+    "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
+    "python/pyo3/src/keep.rs", "LICENSE-APACHE", "LICENSE-MIT",
+]
+missing = [name for name in required if name not in names]
+assert not missing, f"the source package lacks {missing}"
+built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+assert not built, f"the source package holds built files {built}"
+assert not any(name.startswith("pyrmatharchgeom/_lib") for name in names), "the source package holds _lib/"
+print(f"source package {archives[0].name}: {len(names)} files, no built library")
+PY_SDIST
+bash tools/python/sdist_install_check.sh "$SDIST_DIR" "$PWD/target/python/fixture_results.tsv"
+cargo check --offline --locked $J --manifest-path python/pyo3/Cargo.toml --no-default-features --features free-threaded
 
 mapfile -t PERL_FILES < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 
