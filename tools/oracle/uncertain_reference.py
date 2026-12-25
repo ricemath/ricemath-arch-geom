@@ -61,11 +61,11 @@ FUNCTIONS = {
 }
 
 
-def main() -> None:
+def main(functions: dict | None = None, table: str = "uncertain_reference.tsv") -> None:
     """Write the reference table."""
     rows = []
     array_rows = []
-    for name, (n, f, points) in FUNCTIONS.items():
+    for name, (n, f, points) in (functions or FUNCTIONS).items():
         for point in points:
             xs = [mp.mpf(v) for v in point[:n]]
             us = [mp.mpf(v) for v in point[n:]]
@@ -84,9 +84,10 @@ def main() -> None:
                 )
             )
     data = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
-    (data / "uncertain_reference.tsv").write_text("\n".join(rows) + "\n")
+    (data / table).write_text("\n".join(rows) + "\n")
     # The plain call takes arrays, so the bindings that call by name do not replay these rows.
-    (data / "uncertain_reference_arrays.tsv").write_text("\n".join(array_rows) + "\n")
+    if functions is None:
+        (data / "uncertain_reference_arrays.tsv").write_text("\n".join(array_rows) + "\n")
 
 
 if __name__ == "__main__":
