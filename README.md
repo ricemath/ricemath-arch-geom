@@ -2768,10 +2768,9 @@ We compared each function with reference values. We made the reference values wi
 works to 60 digits (mpmath), and we checked them with a second route in the same program. We also
 compared with a coarse check in plain `f64` (numpy and math) and with property tests.
 
-- The report [`docs/validation-report.json`](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/validation-report.json) covers 24 functions with 731 `f64`
-  and 703 `f32` test rows.
-- The largest error is 15.01 (`f64`) and 17.63 (`f32`), both for `shadow_angles`. For the
-  other functions it is at most 1.582. The unit is `EPSILON * scale` of each row.
+- The report [`docs/validation-report.json`](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/validation-report.json) covers 45 functions, each with its `f64` and `f32` test rows.
+- The report gives, for each function, the number of rows, the error rows and the largest error. The unit is
+  `EPSILON * scale` of each row.
 - These values are maxima over the test rows, not bounds for every input. Counts and flags are
   exact.
 

@@ -4,15 +4,6 @@ mod common;
 
 use common::Case;
 use core::fmt::Write;
-use ricemath_arch_geom::{
-    ArcSegment, Error, Float, HipValley, PolygonProps, RampCheck, RampLayout, ShadowAngles,
-    StairLayout, StairLimits, arc_from_chord_rise, arc_from_radius_angle, average_end_area_volume,
-    cone_frustum_volume, fin_shade, frustum_volume, gable_end_area, hip_valley,
-    overhang_projection, overhang_shade, pitch_angle, pitch_from_angle, polygon_props,
-    polygon_volume_under_plane, prismoidal_volume, rafter_length, ramp_check, ramp_layout,
-    roof_surface_area, shadow_angles, slope_factor, spherical_cap_volume, stair_check,
-    stair_layout,
-};
 use ricemath_arch_geom::framing::{RafterGroup, RafterKind, hip_roof_framing};
 use ricemath_arch_geom::polygon::polygon_with_holes_props;
 use ricemath_arch_geom::ramp::{curved_ramp_slopes, resultant_slope};
@@ -26,8 +17,17 @@ use ricemath_arch_geom::stair_headroom::{
 use ricemath_arch_geom::stair_winder::winder_tread;
 use ricemath_arch_geom::volume::{grid_volume, truncated_prism_volume};
 use ricemath_arch_geom::{
-    polygon_clip_convex, polygon_clip_half_plane, polygon_offset, polygon_triangulate, rafter_cuts,
-    polygon_props as polygon_props_plain,
+    ArcSegment, Error, Float, HipValley, PolygonProps, RampCheck, RampLayout, ShadowAngles,
+    StairLayout, StairLimits, arc_from_chord_rise, arc_from_radius_angle, average_end_area_volume,
+    cone_frustum_volume, fin_shade, frustum_volume, gable_end_area, hip_valley,
+    overhang_projection, overhang_shade, pitch_angle, pitch_from_angle, polygon_props,
+    polygon_volume_under_plane, prismoidal_volume, rafter_length, ramp_check, ramp_layout,
+    roof_surface_area, shadow_angles, slope_factor, spherical_cap_volume, stair_check,
+    stair_layout,
+};
+use ricemath_arch_geom::{
+    polygon_clip_convex, polygon_clip_half_plane, polygon_offset,
+    polygon_props as polygon_props_plain, polygon_triangulate, rafter_cuts,
 };
 use std::path::Path;
 
@@ -263,12 +263,7 @@ fn parse_rows(text: &str, function: &str) -> Vec<Row> {
         rows.push(Row {
             groups: f[3]
                 .split(';')
-                .map(|g| {
-                    g.split(',')
-                        .filter(|v| !v.is_empty())
-                        .map(num)
-                        .collect()
-                })
+                .map(|g| g.split(',').filter(|v| !v.is_empty()).map(num).collect())
                 .collect(),
             index: f[4].parse().unwrap(),
             error: f[5].to_string(),
@@ -307,7 +302,9 @@ fn data_report<T: Float>(text: &str, function: &str, adapter: Data<T>) -> common
             report.error_rows += 1;
             // The single window names its sizes `width` and `height`; the grid file says `window_*`.
             let want = if function == "overhang_fins_shade" {
-                r.error.replace("window_width", "width").replace("window_height", "height")
+                r.error
+                    .replace("window_width", "width")
+                    .replace("window_height", "height")
             } else {
                 r.error.clone()
             };
@@ -321,7 +318,11 @@ fn data_report<T: Float>(text: &str, function: &str, adapter: Data<T>) -> common
         let y = got.unwrap_or_else(|e| panic!("{function}: {e:?}"))[r.index].to_f64();
         let bound = r.k * eps * r.scale;
         report.worst = report.worst.max((y - r.o).abs() / (eps * r.scale));
-        assert!((y - r.o).abs() <= bound, "{function}: O: got {y}, oracle {}", r.o);
+        assert!(
+            (y - r.o).abs() <= bound,
+            "{function}: O: got {y}, oracle {}",
+            r.o
+        );
         if let Some(x) = r.x {
             report.x_rows += 1;
             assert!(
@@ -745,7 +746,11 @@ fn line_of(function: &str, kind: &str, r: common::Report) -> String {
 }
 
 fn data_line<T: Float>(function: &str, text: &str, adapter: Data<T>) -> String {
-    line_of(function, kind_of::<T>(), data_report(text, function, adapter))
+    line_of(
+        function,
+        kind_of::<T>(),
+        data_report(text, function, adapter),
+    )
 }
 
 fn report_line<T: Float>(function: &str, method: &str, adapter: Replay<T>) -> String {
@@ -772,8 +777,9 @@ fn validation_report_matches_committed_output() {
         writeln!(report, "{}", report_line(function, method, f64_adapter)).unwrap();
         writeln!(report, "{}", report_line(function, method, f32_adapter)).unwrap();
     }
-    for ((function, text64, a64), (_, text32, a32)) in
-        data_functions::<f64>().into_iter().zip(data_functions::<f32>())
+    for ((function, text64, a64), (_, text32, a32)) in data_functions::<f64>()
+        .into_iter()
+        .zip(data_functions::<f32>())
     {
         writeln!(report, "{}", data_line::<f64>(function, text64, a64)).unwrap();
         writeln!(report, "{}", data_line::<f32>(function, text32, a32)).unwrap();
