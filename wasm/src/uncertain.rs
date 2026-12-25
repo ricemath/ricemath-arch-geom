@@ -103,6 +103,7 @@ forms! {
     27, 4, 5, capi::rm_arch_geom_hip_valley_at_corner_propagate, capi::rm_arch_geom_hip_valley_at_corner_propagate_f32;
     28, 8, 1, capi::rm_arch_geom_finite_overhang_shade_propagate, capi::rm_arch_geom_finite_overhang_shade_propagate_f32;
     29, 4, 7, capi::rm_arch_geom_spiral_stair_layout_propagate, capi::rm_arch_geom_spiral_stair_layout_propagate_f32;
+    31, 9, 1, capi::rm_arch_geom_truncated_prism_volume_propagate, capi::rm_arch_geom_truncated_prism_volume_propagate_f32;
     32, 4, 4, capi::rm_arch_geom_winder_tread_propagate, capi::rm_arch_geom_winder_tread_propagate_f32;
     33, 4, 2, capi::rm_arch_geom_flight_clear_height_propagate, capi::rm_arch_geom_flight_clear_height_propagate_f32;
     34, 4, 1, capi::rm_arch_geom_winder_clear_height_propagate, capi::rm_arch_geom_winder_clear_height_propagate_f32;

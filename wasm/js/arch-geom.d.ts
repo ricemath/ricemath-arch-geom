@@ -121,6 +121,7 @@ export interface Functions {
   spiralStairLayout(total_rise: Input, max_riser: Input, turn: Input, walkline_radius: Input): UncertainFields<"risers" | "riser" | "treads" | "tread_angle" | "walkline_tread" | "walkline_angle" | "rise_per_turn">;
   gridVolume(columns: number, dx: number, dy: number, datum: number, heights: NumericArray): number;
   truncatedPrismVolume(x1: number, y1: number, x2: number, y2: number, x3: number, y3: number, h1: number, h2: number, h3: number): number;
+  truncatedPrismVolume(x1: Input, y1: Input, x2: Input, y2: Input, x3: Input, y3: Input, h1: Input, h2: Input, h3: Input): Uncertain;
 }
 export interface LoadedModule {
   readonly version: string;
