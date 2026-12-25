@@ -110,10 +110,12 @@ is
       end;
    end Arc_From_Radius_Angle;
 
+   type Gradient_Table is array (1 .. 6) of U.Real_Array (1 .. 2);
+
    function Pack
      (X          : Segment;
       Ins        : U.Input_Array;
-      G          : array (1 .. 6) of U.Real_Array;
+      G          : Gradient_Table;
       Correlation : U.Matrix) return Measured_Segment
    is
       function One (V : Real; K : Positive) return U.Output
