@@ -305,7 +305,8 @@ def build_table(structs: Structs, bound: Bound, unc: dict[str, tuple[list[str], 
         if name in unc:
             ins, outs = unc[name]
             names = [f for _, f in fields] if fields is not None else outs
-            if (ins != inputs and name not in ARRAY_INPUT_FORMS) or [o for o in names if o in outs] != outs:
+            same_in = ins == inputs or name in ARRAY_INPUT_FORMS
+            if not same_in or [o for o in names if o in outs] != outs:
                 sys.exit(f"uncertain header disagrees with the plain call of {name}")
             lines.extend((
                 f"static const char *const rm_mex_in_{name}[] = {{{quote_all(ins)}}};",
