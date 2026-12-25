@@ -17,6 +17,7 @@
 - Ada: the Pitch functions have measured overloads with the same names, a result with value, standard deviation, gradient and note, and an `Image` function. Plain calls are unchanged.
 - Ada: Average_End_Area_Volume, Frustum_Volume, Cone_Frustum_Volume and Gable_End_Area have measured overloads (optional correlation matrix; a slope that is not finite with a standard deviation above zero gives the unavailable output). Plain calls are unchanged.
 - Ada: Resultant_Slope, Overhang_Shade, Overhang_Projection and Fin_Shade have measured overloads (same rules as the Rust core: clamp slopes, near_limit, unavailable at the origin and near zero horizontal angle). Plain calls are unchanged.
+- Ada: Truncated_Prism_Volume has a measured overload with nine measured inputs (`Max_Inputs` is now 9). New gate step `tools/check_ada_uncertain_coverage.py` fails and names each function with an uncertainty form in the C header and none in ada/. Plain calls are unchanged.
 - Add the optional C uncertainty header `ricemath_arch_geom_uncertain.h` with a `_propagate` export in both precisions for each in-scope function, linked inputs, row-major gradients and notes. The plain header is unchanged.
 
 - Accept uncertain scalar inputs (objects with `nominal` and `std_dev`) in the in-scope Python functions under the existing names, through the C `_propagate` exports, with `NearLimitWarning` and `unavailable` fields. The plain call is unchanged.

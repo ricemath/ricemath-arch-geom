@@ -1348,7 +1348,23 @@ Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
 - Reading the value of an unavailable output raises `P.U.Unavailable_Error`.
 - A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
 
-Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection` and `Fin_Shade`. The other functions follow in later changes. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
+Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection`, `Fin_Shade` and `Truncated_Prism_Volume` (nine measured inputs). The other functions with an uncertainty form in the C header follow in later changes; `tools/check_ada_uncertain_coverage.py` in the gate names each one that is still missing. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
+
+### Uncertainty examples
+
+A plain call and a measured call of the same function. The plain call has no standard deviation:
+
+```ada
+Plain : constant P.T.Result := P.Resultant_Slope (0.04, 0.03);   --  plain call
+Meas  : constant P.U.Output := P.Resultant_Slope
+  ((Value => 0.04, Std_Dev => 0.001), (Value => 0.03, Std_Dev => 0.001));
+--  measured call: P.U.Value (Meas) has the bits of the plain value; P.U.Std_Dev (Meas) is the result
+```
+
+The measured forms are `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`,
+`Roof_Surface_Area`, `Gable_End_Area`, `Prismoidal_Volume`, `Average_End_Area_Volume`, `Frustum_Volume`,
+`Cone_Frustum_Volume`, `Spherical_Cap_Volume`, `Truncated_Prism_Volume`, `Resultant_Slope`,
+`Overhang_Shade`, `Overhang_Projection` and `Fin_Shade`.
 
 ### Measured helpers
 
