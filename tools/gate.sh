@@ -375,7 +375,7 @@ mkdir -p target/wasm
 cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results > target/wasm/fixture_results.tsv
 target/cobol/replay target/wasm/fixture_results.tsv
 target/cobol/measured_test
-target/cobol/measured_reference | grep -q "reference rows ok: 11"
+target/cobol/measured_reference | grep -q "reference rows ok: 13"
 target/cobol/measured_test | grep -q "measured checks ok"
 step "COBOL: example of cobol/README.md, output as in the document"
 cobc -x -free -Wall -I cobol/copy cobol/examples/rafter.cob target/release/libricemath_arch_geom_capi.a -ldl -lpthread -lm -o target/cobol/rafter
