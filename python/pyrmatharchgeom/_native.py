@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -13,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that `load` searches."""
+    """The C library is in none of the places that `load` searches."""
 
 
 class Detail(ctypes.Structure):
@@ -112,15 +113,31 @@ def _default_path() -> Path:
     return ROOT / "target" / "release" / _library_name()
 
 
+def _module_path() -> Path | None:
+    """Return the file of the pyo3 module, found without an import; it holds the C functions."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
 def load() -> ctypes.CDLL:
-    """Load the C library from `RICEMATH_ARCH_GEOM_LIB`, else `_lib/`, else `target/release`."""
+    """Load the C library from `RICEMATH_ARCH_GEOM_LIB`, else `_lib/`, else `target/release`.
+
+    The last place is the file of the pyo3 module: a source package links the C functions into it.
+    """
     given = os.environ.get(ENV)
-    for path in [Path(given)] if given else [_bundled_path(), _default_path()]:
+    module = _module_path()
+    places = [Path(given)] if given else [_bundled_path(), _default_path()]
+    if not given and module is not None:
+        places.append(module)
+    for path in places:
         if path.is_file():
             return ctypes.CDLL(str(path))
     message = (
-        f"C library not found: set {ENV} (a path), install a wheel with {_bundled_path()}"
-        f" or build {_default_path()}"
+        f"C library not found: set {ENV} (a path), install a wheel with {_bundled_path()},"
+        f" build {_default_path()} or use the pyo3 module file ({module})"
     )
     raise LibraryNotFoundError(message)
 

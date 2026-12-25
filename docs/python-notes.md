@@ -132,3 +132,9 @@ assert ag.NATIVE_PYO3 is None or ag.NATIVE_PYO3.__name__ == "pyrmatharchgeom._na
   The Python function raises an exception.
 - A Rust function with several results returns a struct.
   The Python function returns a frozen dataclass.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources of the core crate, of `capi/` and of `python/pyo3/`, and no built library.
+The pyo3 module links the C functions as a Rust library, and `python/pyo3/src/keep.rs` (made by `tools/gen_keep.py`) makes the linker keep every export, so the ctypes layer loads them from the module file as its last place.
+Free-threaded Python 3.14t cannot use abi3 wheels, so the wheel for it is built with `--no-default-features --features free-threaded`, which declares the module with `gil_used = false`.

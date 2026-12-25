@@ -26,6 +26,12 @@ pip install pyrmatharchgeom
 - Wheels are built for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (AMD64).
 - A wheel has no runtime dependency.
 
+| Platform | Package | State |
+|---|---|---|
+| Linux, macOS and Windows (Python 3.11 and later) | abi3 wheels | on PyPI |
+| Other systems with a Rust toolchain (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS and Windows) | wheels for 3.14t | built by the release workflow, not on PyPI yet |
+
 Use this import line in your programs:
 
 ```python

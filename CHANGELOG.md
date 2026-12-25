@@ -2,6 +2,7 @@
 
 ## Language bindings (unreleased)
 
+- Python: wheels.yml builds a source package (it needs no built C library: the pyo3 module holds the C functions) and wheels for free-threaded Python 3.14t; both are `extra-` artifacts that the publish job does not take.
 - C release: add archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results). The baseline archives keep their names.
 - Gate: tools/gate.sh installs the R package into a temporary library and runs all testthat tests of r/ with the fixture replay; a missing R tool fails the gate. The R DESCRIPTION now gives the maintainer an email address so that `R CMD INSTALL` accepts it.
 - R: the existing in-scope function names accept S3 `uncertain` objects (fields `nominal`, `std_dev`, optional `covariance` and `id`) mixed with plain numbers. Results are rebuilt from the nominal value and the full gradient with the caller's operators; `near_limit` conditions name the input and unavailable fields are `NA` with an `unavailable` attribute. No Imports entry is added and plain calls are unchanged.

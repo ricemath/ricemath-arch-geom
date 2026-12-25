@@ -41,13 +41,14 @@ Wheels = "https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/python-w
 Changelog = "https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md"
 
 [tool.maturin]
-# The pyo3 module, built with the stable ABI (abi3-py311 in python/pyo3/Cargo.toml).
+# The pyo3 module, built with the stable ABI (feature abi3 of python/pyo3/Cargo.toml).
 bindings = "pyo3"
 module-name = "pyrmatharchgeom._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmatharchgeom"]
-features = ["pyo3/abi3-py311", "pyo3/extension-module"]
+# The default feature abi3 of python/pyo3 makes the stable ABI; a free-threaded build turns it off.
+features = ["pyo3/extension-module"]
 locked = true
 # The ctypes layer: its Python files come from python-source; the C library of capi/ is
 # copied into pyrmatharchgeom/_lib/ before the build (tools/gate.sh, .github/workflows/wheels.yml).
