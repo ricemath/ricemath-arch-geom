@@ -12,7 +12,7 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[Python]({BASE}python/README.md)",
     f"[JavaScript and TypeScript]({BASE}wasm/js/README.md)",
     f"[C]({BASE}docs/c-api.md)",
-    f"[R (under construction)]({BASE}docs/pages/under-construction.md#r)",
+    f"[R]({BASE}r/README.md)",
     f"[Perl]({BASE}docs/perl.md)",
     f"[Java]({BASE}java/README.md)",
     f"[Ada]({BASE}docs/ada.md)",
@@ -24,6 +24,7 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[PHP (under construction)]({BASE}docs/pages/under-construction.md#php)",
     f"[Swift (under construction)]({BASE}docs/pages/under-construction.md#swift)",
     f"[Visual Basic (under construction)]({BASE}docs/pages/under-construction.md#vb)",
+    f"[COBOL]({BASE}cobol/README.md)",
 ))
 FOOTER = ("---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
