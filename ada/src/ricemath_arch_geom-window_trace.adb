@@ -1,4 +1,6 @@
-package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
+package body Ricemath_Arch_Geom.Window_Trace
+  with SPARK_Mode => Off
+is
    package F is new Generic_Floats (Real);
    use F;
 
@@ -131,12 +133,9 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       P, Gap, Far, W, H, Vert, Horiz, Fin : Dual;
    end record;
 
-   function Shaded
-     (S : Win; V, T, Span, U_At : Dual) return Dual;
-   function Shaded
-     (S : Win; V, T, Span, U_At : Dual) return Dual
-   is
-      M      : constant Dual := Min_Of (S.P, (Span - U_At) / T);
+   function Shaded (S : Win; V, T, Span, U_At : Dual) return Dual;
+   function Shaded (S : Win; V, T, Span, U_At : Dual) return Dual is
+      M : constant Dual := Min_Of (S.P, (Span - U_At) / T);
    begin
       return Fraction_Of ((M * V - S.Gap) / S.H);
    end Shaded;
@@ -177,13 +176,11 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
 
    subtype Raw_Array is U.Real_Array (1 .. 9);
 
-   function Evaluate
-     (Raw : Raw_Array; With_Fin : Boolean) return Dual;
-   function Evaluate
-     (Raw : Raw_Array; With_Fin : Boolean) return Dual
-   is
-      N : constant Positive := (if With_Fin then 9 else 8);
-      function X (K : Positive) return Dual is (Var (Raw (K), K));
+   function Evaluate (Raw : Raw_Array; With_Fin : Boolean) return Dual;
+   function Evaluate (Raw : Raw_Array; With_Fin : Boolean) return Dual is
+      N          : constant Positive := (if With_Fin then 9 else 8);
+      function X (K : Positive) return Dual
+      is (Var (Raw (K), K));
       Right_Side : constant Boolean := Raw (N) > 0.0;
    begin
       if With_Fin then
@@ -329,14 +326,14 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       Best := Sigma (Gradient);
       if Moved > 0 then
          if Moved <= 10 then
-            for C in 0 .. 2 ** Moved - 1 loop
+            for C in 0 .. 2**Moved - 1 loop
                declare
                   X : Raw_Array := Raw;
                begin
                   for K in 1 .. Moved loop
                      X (Moving (K)) :=
                        X (Moving (K))
-                       + (if (C / 2 ** (K - 1)) mod 2 = 1
+                       + (if (C / 2**(K - 1)) mod 2 = 1
                           then 2.0 * Sd (Moving (K))
                           else -2.0 * Sd (Moving (K)));
                   end loop;
@@ -364,8 +361,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
             A : constant Real := Slope (1.0E-9);
             B : constant Real := Slope (-1.0E-9);
          begin
-            if Absolute (A - B)
-              > 1.0E-9 * (1.0 + Absolute (A) + Absolute (B))
+            if Absolute (A - B) > 1.0E-9 * (1.0 + Absolute (A) + Absolute (B))
             then
                Gradient (Hi) := F.Nan;
             end if;

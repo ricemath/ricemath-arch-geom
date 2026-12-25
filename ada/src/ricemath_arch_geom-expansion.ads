@@ -142,21 +142,21 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
       return Measured_Clearance;
    function Flight_Clear_Height
      (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured;
-      Correlation                                           : U.Matrix)
+      Correlation                                          : U.Matrix)
       return Measured_Clearance;
    function Winder_Clear_Height
      (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured)
       return U.Output;
    function Winder_Clear_Height
      (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured;
-      Correlation                                       : U.Matrix)
+      Correlation                                      : U.Matrix)
       return U.Output;
    function Headroom_Opening_Start
      (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured)
       return U.Output;
    function Headroom_Opening_Start
      (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured;
-      Correlation                                       : U.Matrix)
+      Correlation                                      : U.Matrix)
       return U.Output;
    type Measured_Overhang is record
       Projection, Gap, Left, Right : U.Measured;
@@ -194,7 +194,7 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
    function Stair_Landings
      (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
         U.Measured;
-      Correlation                                                         :
+      Correlation                                                        :
         U.Matrix) return Measured_Landings;
    --  Measured form. Risers and flights are exact counts. Where a riser or
    --  flight count can change within two standard deviations, a length

@@ -127,8 +127,7 @@ package body Ricemath_Arch_Geom.Stair is
          then (True, V)
          else (False, Not_Finite_Error));
    end Spiral_Stair_Layout;
-   function Seam_Between
-     (Q, Spread : Real) return Boolean;
+   function Seam_Between (Q, Spread : Real) return Boolean;
 
    function Seam_Between (Q, Spread : Real) return Boolean
    is (Maximum (Ceil (Q - Spread), 1.0) /= Maximum (Ceil (Q + Spread), 1.0));
@@ -169,20 +168,20 @@ package body Ricemath_Arch_Geom.Stair is
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         V   : constant Layout := X.Value;
-         N   : constant Real := Real (V.Risers);
-         Tn  : constant Real := N - 1.0;
-         Ri  : constant Real := V.Riser;
-         Run : constant Real := Tread.Value;
-         H   : constant Real := Hypot (Ri, Run);
-         H2  : constant Real := Ri * Ri + Run * Run;
-         Ins : constant U.Input_Array :=
+         V    : constant Layout := X.Value;
+         N    : constant Real := Real (V.Risers);
+         Tn   : constant Real := N - 1.0;
+         Ri   : constant Real := V.Riser;
+         Run  : constant Real := Tread.Value;
+         H    : constant Real := Hypot (Ri, Run);
+         H2   : constant Real := Ri * Ri + Run * Run;
+         Ins  : constant U.Input_Array :=
            [U.Make_Input ("total_rise", Total_Rise, 0.0, Infinity),
             U.Make_Input ("max_riser", Max_Riser, 0.0, Infinity),
             U.Make_Input ("tread", Tread, 0.0, Infinity)];
-         Std : constant U.Real_Array :=
+         Std  : constant U.Real_Array :=
            [Total_Rise.Std_Dev, Max_Riser.Std_Dev, Tread.Std_Dev];
-         Q   : constant Real := Total_Rise.Value / Max_Riser.Value;
+         Q    : constant Real := Total_Rise.Value / Max_Riser.Value;
          Seam : constant Boolean :=
            Seam_Between
              (Q,
@@ -205,8 +204,7 @@ package body Ricemath_Arch_Geom.Stair is
             Treads      => V.Treads,
             Riser       => Pick (V.Riser, [1.0 / N, 0.0, 0.0]),
             Total_Run   => Pick (V.Total_Run, [0.0, 0.0, Tn]),
-            Angle       =>
-              Pick (V.Angle, [Run / H2 / N, 0.0, -Ri / H2]),
+            Angle       => Pick (V.Angle, [Run / H2 / N, 0.0, -Ri / H2]),
             Nosing_Line =>
               Pick (V.Nosing, [Tn * Ri / H / N, 0.0, Tn * Run / H]),
             Step_Sum    => Pick (V.Step_Sum, [2.0 / N, 0.0, 1.0]));
@@ -226,7 +224,9 @@ package body Ricemath_Arch_Geom.Stair is
    is
       X : constant Spiral_Result :=
         Spiral_Stair_Layout
-          (Total_Rise.Value, Max_Riser.Value, Turn.Value,
+          (Total_Rise.Value,
+           Max_Riser.Value,
+           Turn.Value,
            Walkline_Radius.Value);
    begin
       if not X.Ok then
@@ -247,7 +247,9 @@ package body Ricemath_Arch_Geom.Stair is
             U.Make_Input ("turn", Turn, 0.0, Infinity),
             U.Make_Input ("walkline_radius", Walkline_Radius, 0.0, Infinity)];
          Std  : constant U.Real_Array :=
-           [Total_Rise.Std_Dev, Max_Riser.Std_Dev, Turn.Std_Dev,
+           [Total_Rise.Std_Dev,
+            Max_Riser.Std_Dev,
+            Turn.Std_Dev,
             Walkline_Radius.Std_Dev];
          Q    : constant Real := Total_Rise.Value / Max_Riser.Value;
          Seam : constant Boolean :=

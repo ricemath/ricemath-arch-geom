@@ -402,54 +402,60 @@ package body Ricemath_Arch_Geom.Shade is
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         Ins   : constant U.Input_Array :=
+         Ins    : constant U.Input_Array :=
            [U.Make_Input ("altitude", Altitude, -Half_Pi, Half_Pi),
             U.Make_Input ("azimuth", Azimuth, -Tau, Tau),
             U.Make_Input ("wall_azimuth", Wall_Azimuth, -Tau, Tau)];
-         Raw   : constant Real := Azimuth.Value - Wall_Azimuth.Value;
-         Gd    : constant U.Real_Array := [0.0, 1.0, -1.0];
-         Sd    : constant Real := Sigma (Gd);
-         Wrap  : constant Real :=
+         Raw    : constant Real := Azimuth.Value - Wall_Azimuth.Value;
+         Gd     : constant U.Real_Array := [0.0, 1.0, -1.0];
+         Sd     : constant Real := Sigma (Gd);
+         Wrap   : constant Real :=
            (Real'Rounding ((Raw / Pi - 1.0) / 2.0) * 2.0 + 1.0) * Pi;
-         Al    : constant Real := Altitude.Value;
-         Y     : constant Real := Sin (Al);
-         Cx    : constant Real := Cos (Al);
-         C     : constant Real := Cos (Raw);
-         Xv    : constant Real := Cx * C;
-         Gy    : constant U.Real_Array := [Cx, 0.0, 0.0];
-         Gx    : constant U.Real_Array :=
+         Al     : constant Real := Altitude.Value;
+         Y      : constant Real := Sin (Al);
+         Cx     : constant Real := Cos (Al);
+         C      : constant Real := Cos (Raw);
+         Xv     : constant Real := Cx * C;
+         Gy     : constant U.Real_Array := [Cx, 0.0, 0.0];
+         Gx     : constant U.Real_Array :=
            [-Y * C, -Cx * Sin (Raw), Cx * Sin (Raw)];
          Spread : constant Real := Hypot (Sigma (Gy), Sigma (Gx));
-         Reach : constant Real := Hypot (Y, Xv);
-         D2    : constant Real := Y * Y + Xv * Xv;
-         Gv    : constant U.Real_Array :=
+         Reach  : constant Real := Hypot (Y, Xv);
+         D2     : constant Real := Y * Y + Xv * Xv;
+         Gv     : constant U.Real_Array :=
            [(Xv * Gy (1) - Y * Gx (1)) / D2,
             (Xv * Gy (2) - Y * Gx (2)) / D2,
             (Xv * Gy (3) - Y * Gx (3)) / D2];
-         H_Bad : constant Boolean :=
+         H_Bad  : constant Boolean :=
            Sd > 0.0 and then Absolute (Raw - Wrap) <= 2.0 * Sd;
-         V_Bad : constant Boolean :=
+         V_Bad  : constant Boolean :=
            Reach = 0.0 or else (Spread > 0.0 and then Reach <= 2.0 * Spread);
-         H_Out : constant U.Output :=
+         H_Out  : constant U.Output :=
            (if H_Bad
             then
               U.Unavailable_Output
-                (X.Value.Horizontal, 3,
+                (X.Value.Horizontal,
+                 3,
                  "azimuth difference wraps within two standard deviations")
             else
               U.Propagate
-                (X.Value.Horizontal, Ins, U.Usable_Gradient (Ins, Gd),
+                (X.Value.Horizontal,
+                 Ins,
+                 U.Usable_Gradient (Ins, Gd),
                  Correlation));
-         V_Out : constant U.Output :=
+         V_Out  : constant U.Output :=
            (if V_Bad
             then
               U.Unavailable_Output
-                (X.Value.Vertical, 3,
+                (X.Value.Vertical,
+                 3,
                  "vertical angle has no single slope where altitude and the "
                  & "horizontal cosine are both near 0")
             else
               U.Propagate
-                (X.Value.Vertical, Ins, U.Usable_Gradient (Ins, Gv),
+                (X.Value.Vertical,
+                 Ins,
+                 U.Usable_Gradient (Ins, Gv),
                  Correlation));
       begin
          if not H_Out.Ok then
@@ -468,7 +474,11 @@ package body Ricemath_Arch_Geom.Shade is
       Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured)
       return U.Output
    is (Finite_Overhang_Shade
-         (Overhang, Width, Height, Vertical_Angle, Horizontal_Angle,
+         (Overhang,
+          Width,
+          Height,
+          Vertical_Angle,
+          Horizontal_Angle,
           U.Identity (8)));
 
    function Finite_Overhang_Shade
@@ -483,7 +493,9 @@ package body Ricemath_Arch_Geom.Shade is
             Gap        => Overhang.Gap.Value,
             Left       => Overhang.Left.Value,
             Right      => Overhang.Right.Value),
-           Width.Value, Height.Value, Vertical_Angle.Value,
+           Width.Value,
+           Height.Value,
+           Vertical_Angle.Value,
            Horizontal_Angle.Value);
    begin
       if not X.Ok then

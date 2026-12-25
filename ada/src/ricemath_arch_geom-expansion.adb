@@ -547,18 +547,14 @@ package body Ricemath_Arch_Geom.Expansion is
    --  Measured forms of the stair clearance functions.
 
    function Pair_Warning
-     (Gradient : U.Real_Array;
-      Std      : U.Real_Array;
-      C        : U.Matrix;
-      A, B     : Real) return Boolean;
+     (Gradient : U.Real_Array; Std : U.Real_Array; C : U.Matrix; A, B : Real)
+      return Boolean;
    --  True when A - B reaches 0 within two standard deviations of the
    --  difference (the rule of the Rust core).
 
    function Pair_Warning
-     (Gradient : U.Real_Array;
-      Std      : U.Real_Array;
-      C        : U.Matrix;
-      A, B     : Real) return Boolean
+     (Gradient : U.Real_Array; Std : U.Real_Array; C : U.Matrix; A, B : Real)
+      return Boolean
    is
       V : Real := 0.0;
    begin
@@ -634,7 +630,10 @@ package body Ricemath_Arch_Geom.Expansion is
      (Angle, Inner_Distance, Stair_Width, Walkline_Distance : U.Measured)
       return Measured_Winder_Tread
    is (Winder_Tread
-         (Angle, Inner_Distance, Stair_Width, Walkline_Distance,
+         (Angle,
+          Inner_Distance,
+          Stair_Width,
+          Walkline_Distance,
           U.Identity (4)));
 
    function Winder_Tread
@@ -644,25 +643,32 @@ package body Ricemath_Arch_Geom.Expansion is
    is
       X : constant Winder_Results.Result :=
         Winder_Tread
-          (Angle.Value, Inner_Distance.Value, Stair_Width.Value,
+          (Angle.Value,
+           Inner_Distance.Value,
+           Stair_Width.Value,
            Walkline_Distance.Value);
    begin
       if not X.Ok then
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         V   : constant Winder_Tread_Value := X.Value;
-         Ins : constant U.Input_Array :=
+         V     : constant Winder_Tread_Value := X.Value;
+         Ins   : constant U.Input_Array :=
            Four_Inputs
              ("angle,inner_distance,stair_width,walkline_distance",
-              Angle, Inner_Distance, Stair_Width, Walkline_Distance);
-         D   : constant Real := Inner_Distance.Value;
-         W   : constant Real := Stair_Width.Value;
-         K   : constant Real := Walkline_Distance.Value;
-         T2  : constant Real := Tan (Angle.Value * 0.5);
-         Dt  : constant Real := (1.0 + T2 * T2) * 0.5;
-         Std : constant U.Real_Array :=
-           [Angle.Std_Dev, Inner_Distance.Std_Dev, Stair_Width.Std_Dev,
+              Angle,
+              Inner_Distance,
+              Stair_Width,
+              Walkline_Distance);
+         D     : constant Real := Inner_Distance.Value;
+         W     : constant Real := Stair_Width.Value;
+         K     : constant Real := Walkline_Distance.Value;
+         T2    : constant Real := Tan (Angle.Value * 0.5);
+         Dt    : constant Real := (1.0 + T2 * T2) * 0.5;
+         Std   : constant U.Real_Array :=
+           [Angle.Std_Dev,
+            Inner_Distance.Std_Dev,
+            Stair_Width.Std_Dev,
             Walkline_Distance.Std_Dev];
          Extra : constant Boolean :=
            Pair_Warning ([0.0, 0.0, -1.0, 1.0], Std, Correlation, K, W);
@@ -685,8 +691,7 @@ package body Ricemath_Arch_Geom.Expansion is
                  [2.0 * (D + K) * Dt, 2.0 * T2, 0.0, 2.0 * T2]),
             Wide_Width     =>
               Make
-                (V.Wide_Width,
-                 [2.0 * (D + W) * Dt, 2.0 * T2, 2.0 * T2, 0.0]),
+                (V.Wide_Width, [2.0 * (D + W) * Dt, 2.0 * T2, 2.0 * T2, 0.0]),
             Area           =>
               Make
                 (V.Area,
@@ -701,43 +706,54 @@ package body Ricemath_Arch_Geom.Expansion is
      (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured)
       return Measured_Clearance
    is (Flight_Clear_Height
-         (Total_Rise, Total_Run, Opening_Start, Opening_Height,
+         (Total_Rise,
+          Total_Run,
+          Opening_Start,
+          Opening_Height,
           U.Identity (4)));
 
    function Flight_Clear_Height
      (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured;
-      Correlation                                           : U.Matrix)
+      Correlation                                          : U.Matrix)
       return Measured_Clearance
    is
       X : constant Clearance_Results.Result :=
         Flight_Clear_Height
-          (Total_Rise.Value, Total_Run.Value, Opening_Start.Value,
+          (Total_Rise.Value,
+           Total_Run.Value,
+           Opening_Start.Value,
            Opening_Height.Value);
    begin
       if not X.Ok then
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         V   : constant Flight_Clearance := X.Value;
-         Ins : constant U.Input_Array :=
+         V     : constant Flight_Clearance := X.Value;
+         Ins   : constant U.Input_Array :=
            Four_Inputs
              ("total_rise,total_run,opening_start,opening_height",
-              Total_Rise, Total_Run, Opening_Start, Opening_Height);
-         R   : constant Real := Total_Rise.Value;
-         L   : constant Real := Total_Run.Value;
-         S   : constant Real := Opening_Start.Value;
-         H2  : constant Real := Hypot (R, L);
-         Std : constant U.Real_Array :=
-           [Total_Rise.Std_Dev, Total_Run.Std_Dev, Opening_Start.Std_Dev,
+              Total_Rise,
+              Total_Run,
+              Opening_Start,
+              Opening_Height);
+         R     : constant Real := Total_Rise.Value;
+         L     : constant Real := Total_Run.Value;
+         S     : constant Real := Opening_Start.Value;
+         H2    : constant Real := Hypot (R, L);
+         Std   : constant U.Real_Array :=
+           [Total_Rise.Std_Dev,
+            Total_Run.Std_Dev,
+            Opening_Start.Std_Dev,
             Opening_Height.Std_Dev];
          Extra : constant Boolean :=
            Pair_Warning ([0.0, -1.0, 1.0, 0.0], Std, Correlation, S, L);
          --  Vertical = h - r*s/l; Normal = Vertical*l/hypot(r,l).
-         Gv : constant U.Real_Array :=
+         Gv    : constant U.Real_Array :=
            [-S / L, R * S / (L * L), -R / L, 1.0];
-         Gn : constant U.Real_Array :=
+         Gn    : constant U.Real_Array :=
            [Gv (1) * L / H2 - V.Vertical * L * R / (H2 * H2 * H2),
-            (Gv (2) * L + V.Vertical) / H2
+            (Gv (2) * L + V.Vertical)
+            / H2
             - V.Vertical * L * L / (H2 * H2 * H2),
             Gv (3) * L / H2,
             Gv (4) * L / H2];
@@ -767,36 +783,46 @@ package body Ricemath_Arch_Geom.Expansion is
 
    function Winder_Clear_Height
      (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured;
-      Correlation                                       : U.Matrix)
+      Correlation                                      : U.Matrix)
       return U.Output
    is
       X : constant T.Result :=
         Winder_Clear_Height
-          (Turn.Value, Winder_Rise.Value, Opening_Angle.Value,
+          (Turn.Value,
+           Winder_Rise.Value,
+           Opening_Angle.Value,
            Opening_Height.Value);
    begin
       if not X.Ok then
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         Ins : constant U.Input_Array :=
+         Ins   : constant U.Input_Array :=
            Four_Inputs
              ("turn,winder_rise,opening_angle,opening_height",
-              Turn, Winder_Rise, Opening_Angle, Opening_Height);
-         Tn  : constant Real := Turn.Value;
-         R   : constant Real := Winder_Rise.Value;
-         A   : constant Real := Opening_Angle.Value;
-         Std : constant U.Real_Array :=
-           [Turn.Std_Dev, Winder_Rise.Std_Dev, Opening_Angle.Std_Dev,
+              Turn,
+              Winder_Rise,
+              Opening_Angle,
+              Opening_Height);
+         Tn    : constant Real := Turn.Value;
+         R     : constant Real := Winder_Rise.Value;
+         A     : constant Real := Opening_Angle.Value;
+         Std   : constant U.Real_Array :=
+           [Turn.Std_Dev,
+            Winder_Rise.Std_Dev,
+            Opening_Angle.Std_Dev,
             Opening_Height.Std_Dev];
          Extra : constant Boolean :=
            Pair_Warning ([-1.0, 0.0, 1.0, 0.0], Std, Correlation, A, Tn);
       begin
          return
            Make_Output
-             (X.Value, Ins,
+             (X.Value,
+              Ins,
               [R * A / (Tn * Tn), -A / Tn, -R / Tn, 1.0],
-              Correlation, Extra, "opening_angle");
+              Correlation,
+              Extra,
+              "opening_angle");
       end;
    end Winder_Clear_Height;
 
@@ -808,37 +834,47 @@ package body Ricemath_Arch_Geom.Expansion is
 
    function Headroom_Opening_Start
      (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured;
-      Correlation                                       : U.Matrix)
+      Correlation                                      : U.Matrix)
       return U.Output
    is
       X : constant T.Result :=
         Headroom_Opening_Start
-          (Total_Rise.Value, Total_Run.Value, Opening_Height.Value,
+          (Total_Rise.Value,
+           Total_Run.Value,
+           Opening_Height.Value,
            Min_Clear.Value);
    begin
       if not X.Ok then
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         Ins : constant U.Input_Array :=
+         Ins   : constant U.Input_Array :=
            Four_Inputs
              ("total_rise,total_run,opening_height,min_clear",
-              Total_Rise, Total_Run, Opening_Height, Min_Clear);
-         R   : constant Real := Total_Rise.Value;
-         L   : constant Real := Total_Run.Value;
-         H   : constant Real := Opening_Height.Value;
-         C   : constant Real := Min_Clear.Value;
-         Std : constant U.Real_Array :=
-           [Total_Rise.Std_Dev, Total_Run.Std_Dev, Opening_Height.Std_Dev,
+              Total_Rise,
+              Total_Run,
+              Opening_Height,
+              Min_Clear);
+         R     : constant Real := Total_Rise.Value;
+         L     : constant Real := Total_Run.Value;
+         H     : constant Real := Opening_Height.Value;
+         C     : constant Real := Min_Clear.Value;
+         Std   : constant U.Real_Array :=
+           [Total_Rise.Std_Dev,
+            Total_Run.Std_Dev,
+            Opening_Height.Std_Dev,
             Min_Clear.Std_Dev];
          Extra : constant Boolean :=
            Pair_Warning ([0.0, 0.0, -1.0, 1.0], Std, Correlation, C, H);
       begin
          return
            Make_Output
-             (X.Value, Ins,
+             (X.Value,
+              Ins,
               [-(H - C) * L / (R * R), (H - C) / R, L / R, -L / R],
-              Correlation, Extra, "min_clear");
+              Correlation,
+              Extra,
+              "min_clear");
       end;
    end Headroom_Opening_Start;
 
@@ -848,8 +884,13 @@ package body Ricemath_Arch_Geom.Expansion is
       Fin_Projection, Width, Height, Vertical_Angle, Horizontal_Angle :
         U.Measured) return U.Output
    is (Overhang_Fins_Shade
-         (Plate, Fin_Projection, Width, Height, Vertical_Angle,
-          Horizontal_Angle, U.Identity (9)));
+         (Plate,
+          Fin_Projection,
+          Width,
+          Height,
+          Vertical_Angle,
+          Horizontal_Angle,
+          U.Identity (9)));
 
    function Overhang_Fins_Shade
      (Plate                                                           :
@@ -865,8 +906,11 @@ package body Ricemath_Arch_Geom.Expansion is
             Gap        => Plate.Gap.Value,
             Left       => Plate.Left.Value,
             Right      => Plate.Right.Value),
-           Fin_Projection.Value, Width.Value, Height.Value,
-           Vertical_Angle.Value, Horizontal_Angle.Value);
+           Fin_Projection.Value,
+           Width.Value,
+           Height.Value,
+           Vertical_Angle.Value,
+           Horizontal_Angle.Value);
    begin
       if not X.Ok then
          return (Ok => False, Failure => X.Failure);
@@ -892,8 +936,12 @@ package body Ricemath_Arch_Geom.Expansion is
      (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
         U.Measured) return Measured_Landings
    is (Stair_Landings
-         (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth,
-          Landing_Depth, U.Identity (5)));
+         (Total_Rise,
+          Max_Riser,
+          Max_Flight_Rise,
+          Tread_Depth,
+          Landing_Depth,
+          U.Identity (5)));
 
    type Count_Pair is record
       N, G : Real := 0.0;
@@ -908,8 +956,7 @@ package body Ricemath_Arch_Geom.Expansion is
       P : Count_Pair;
    begin
       Valid := False;
-      if not (Raw (1) > 0.0 and then Raw (2) > 0.0 and then Raw (3) > 0.0)
-      then
+      if not (Raw (1) > 0.0 and then Raw (2) > 0.0 and then Raw (3) > 0.0) then
          return P;
       end if;
       P.N := Maximum (Ceil (Raw (1) / Raw (2)), 1.0);
@@ -921,13 +968,16 @@ package body Ricemath_Arch_Geom.Expansion is
    function Stair_Landings
      (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
         U.Measured;
-      Correlation                                                         :
+      Correlation                                                        :
         U.Matrix) return Measured_Landings
    is
-      X : constant Landing_Results.Result :=
+      X    : constant Landing_Results.Result :=
         Stair_Landings
-          (Total_Rise.Value, Max_Riser.Value, Max_Flight_Rise.Value,
-           Tread_Depth.Value, Landing_Depth.Value);
+          (Total_Rise.Value,
+           Max_Riser.Value,
+           Max_Flight_Rise.Value,
+           Tread_Depth.Value,
+           Landing_Depth.Value);
       Jump : constant String :=
         "a riser or flight count changes within two standard deviations";
    begin
@@ -935,23 +985,29 @@ package body Ricemath_Arch_Geom.Expansion is
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         V     : constant Landing_Layout := X.Value;
-         Ins   : constant U.Input_Array :=
+         V      : constant Landing_Layout := X.Value;
+         Ins    : constant U.Input_Array :=
            [U.Make_Input ("total_rise", Total_Rise, 0.0, Infinity),
             U.Make_Input ("max_riser", Max_Riser, 0.0, Infinity),
             U.Make_Input ("max_flight_rise", Max_Flight_Rise, 0.0, Infinity),
             U.Make_Input ("tread_depth", Tread_Depth, 0.0, Infinity),
             U.Make_Input ("landing_depth", Landing_Depth, 0.0, Infinity)];
-         Raw   : constant U.Real_Array :=
-           [Total_Rise.Value, Max_Riser.Value, Max_Flight_Rise.Value,
-            Tread_Depth.Value, Landing_Depth.Value];
-         Std   : constant U.Real_Array :=
-           [Total_Rise.Std_Dev, Max_Riser.Std_Dev, Max_Flight_Rise.Std_Dev,
-            Tread_Depth.Std_Dev, Landing_Depth.Std_Dev];
-         Pair  : constant Count_Pair :=
+         Raw    : constant U.Real_Array :=
+           [Total_Rise.Value,
+            Max_Riser.Value,
+            Max_Flight_Rise.Value,
+            Tread_Depth.Value,
+            Landing_Depth.Value];
+         Std    : constant U.Real_Array :=
+           [Total_Rise.Std_Dev,
+            Max_Riser.Std_Dev,
+            Max_Flight_Rise.Std_Dev,
+            Tread_Depth.Std_Dev,
+            Landing_Depth.Std_Dev];
+         Pair   : constant Count_Pair :=
            (N => Real (V.Risers), G => Real (V.Flights));
-         Sides : Pair_List;
-         Len   : Natural := 0;
+         Sides  : Pair_List;
+         Len    : Natural := 0;
          Moving : array (1 .. 5) of Positive := [others => 1];
          Moved  : Natural := 0;
 
@@ -971,16 +1027,15 @@ package body Ricemath_Arch_Geom.Expansion is
          --  Length K (1 riser, 2 landing height, 3 total run) for counts P.
          function Length_Value (K : Positive; P : Count_Pair) return Real
          is (case K is
-               when 1 => Raw (1) / P.N,
-               when 2 => Raw (1) / P.N * Ceil (P.N / P.G),
-               when others =>
-                 (P.N - P.G) * Raw (4) + (P.G - 1.0) * Raw (5));
+               when 1      => Raw (1) / P.N,
+               when 2      => Raw (1) / P.N * Ceil (P.N / P.G),
+               when others => (P.N - P.G) * Raw (4) + (P.G - 1.0) * Raw (5));
 
          function Length_Gradient
            (K : Positive; P : Count_Pair) return U.Real_Array
          is (case K is
-               when 1 => [1.0 / P.N, 0.0, 0.0, 0.0, 0.0],
-               when 2 => [Ceil (P.N / P.G) / P.N, 0.0, 0.0, 0.0, 0.0],
+               when 1      => [1.0 / P.N, 0.0, 0.0, 0.0, 0.0],
+               when 2      => [Ceil (P.N / P.G) / P.N, 0.0, 0.0, 0.0, 0.0],
                when others => [0.0, 0.0, 0.0, P.N - P.G, P.G - 1.0]);
 
          function Make (K : Positive; Plain : Real) return U.Output;
@@ -1018,14 +1073,15 @@ package body Ricemath_Arch_Geom.Expansion is
             declare
                R : constant U.Output :=
                  U.Propagate
-                   (Plain, Ins, U.Usable_Gradient (Ins, Gradient),
+                   (Plain,
+                    Ins,
+                    U.Usable_Gradient (Ins, Gradient),
                     Correlation);
             begin
                if Len > 0 and then Moved > 0 and then R.Ok then
                   return
                     U.With_Near_Limit
-                      (R,
-                       Ins (Moving (1)).Name (1 .. Ins (Moving (1)).Last));
+                      (R, Ins (Moving (1)).Name (1 .. Ins (Moving (1)).Last));
                end if;
                return R;
             end;
@@ -1037,7 +1093,7 @@ package body Ricemath_Arch_Geom.Expansion is
                Moving (Moved) := I;
             end if;
          end loop;
-         for C in 0 .. 2 ** Moved - 1 loop
+         for C in 0 .. 2**Moved - 1 loop
             declare
                P  : Count_Pair;
                Ok : Boolean;
@@ -1046,7 +1102,7 @@ package body Ricemath_Arch_Geom.Expansion is
                for K in 1 .. Moved loop
                   Pt (Moving (K)) :=
                     Pt (Moving (K))
-                    + (if (C / 2 ** (K - 1)) mod 2 = 1
+                    + (if (C / 2**(K - 1)) mod 2 = 1
                        then 2.0 * Std (Moving (K))
                        else -2.0 * Std (Moving (K)));
                end loop;

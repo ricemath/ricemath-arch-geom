@@ -78,7 +78,7 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
       return Measured_Layout;
    function Ramp_Layout
      (Total_Rise, Max_Slope, Max_Run_Rise, Landing : U.Measured;
-      Correlation                                   : U.Matrix)
+      Correlation                                  : U.Matrix)
       return Measured_Layout;
    --  Runs is an exact count. The four outputs that use the count are
    --  unavailable when the count changes within two standard deviations of

@@ -153,8 +153,7 @@ package body Ricemath_Arch_Geom.Roof is
    function "/" (A, B : Dual) return Dual
    is (V => A.V / B.V,
        G =>
-         [for I in 1 .. 4 =>
-            (A.G (I) * B.V - A.V * B.G (I)) / (B.V * B.V)]);
+         [for I in 1 .. 4 => (A.G (I) * B.V - A.V * B.G (I)) / (B.V * B.V)]);
    function Dual_Hypot (A, B : Dual) return Dual
    is (V => Hypot (A.V, B.V),
        G =>
@@ -166,8 +165,7 @@ package body Ricemath_Arch_Geom.Roof is
          [for I in 1 .. 4 =>
             (X.V * Y.G (I) - Y.V * X.G (I)) / (X.V * X.V + Y.V * Y.V)]);
    function Dual_Atan (A : Dual) return Dual
-   is (V => Atan (A.V),
-       G => [for I in 1 .. 4 => A.G (I) / (1.0 + A.V * A.V)]);
+   is (V => Atan (A.V), G => [for I in 1 .. 4 => A.G (I) / (1.0 + A.V * A.V)]);
    function Dual_Sin (A : Dual) return Dual
    is (V => Sin (A.V), G => [for I in 1 .. 4 => Cos (A.V) * A.G (I)]);
    function Dual_Cos (A : Dual) return Dual
@@ -219,8 +217,7 @@ package body Ricemath_Arch_Geom.Roof is
 
    function Hip_Valley_At_Corner
      (Rise, Pitch_A, Pitch_B, Corner : U.Measured) return Measured_Hip
-   is (Hip_Valley_At_Corner
-         (Rise, Pitch_A, Pitch_B, Corner, U.Identity (4)));
+   is (Hip_Valley_At_Corner (Rise, Pitch_A, Pitch_B, Corner, U.Identity (4)));
 
    function Hip_Valley_At_Corner
      (Rise, Pitch_A, Pitch_B, Corner : U.Measured; Correlation : U.Matrix)
@@ -234,21 +231,20 @@ package body Ricemath_Arch_Geom.Roof is
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         R    : constant Dual := Var (Rise.Value, 1);
-         A    : constant Dual := Var (Pitch_A.Value, 2);
-         B    : constant Dual := Var (Pitch_B.Value, 3);
-         Co   : constant Dual := Var (Corner.Value, 4);
-         S    : constant Dual := Dual_Sin (Co);
-         C    : constant Dual := Dual_Cos (Co);
-         RA   : constant Dual := R / A;
-         RB   : constant Dual := R / B;
-         PX   : constant Dual := (RB + RA * C) / S;
-         Plan : constant Dual := Dual_Hypot (PX, RA);
-         AB   : constant Dual := A * B;
+         R     : constant Dual := Var (Rise.Value, 1);
+         A     : constant Dual := Var (Pitch_A.Value, 2);
+         B     : constant Dual := Var (Pitch_B.Value, 3);
+         Co    : constant Dual := Var (Corner.Value, 4);
+         S     : constant Dual := Dual_Sin (Co);
+         C     : constant Dual := Dual_Cos (Co);
+         RA    : constant Dual := R / A;
+         RB    : constant Dual := R / B;
+         PX    : constant Dual := (RB + RA * C) / S;
+         Plan  : constant Dual := Dual_Hypot (PX, RA);
+         AB    : constant Dual := A * B;
          Cross : constant Dual :=
-           Dual_Hypot
-             (Dual_Hypot (A + B * C, B * S), AB * S);
-         Ins  : constant U.Input_Array :=
+           Dual_Hypot (Dual_Hypot (A + B * C, B * S), AB * S);
+         Ins   : constant U.Input_Array :=
            [U.Make_Input ("rise", Rise, 0.0, Infinity),
             U.Make_Input ("pitch_a", Pitch_A, 0.0, Infinity),
             U.Make_Input ("pitch_b", Pitch_B, 0.0, Infinity),
@@ -264,9 +260,7 @@ package body Ricemath_Arch_Geom.Roof is
             Pitch       => One (X.Value.Pitch, R / Plan),
             Plan_Angle  => One (X.Value.Plan_Angle, Dual_Atan2 (RA, PX)),
             Dihedral    =>
-              One
-                (X.Value.Dihedral,
-                 Dual_Atan2 (Cross, Lit (1.0) - AB * C)));
+              One (X.Value.Dihedral, Dual_Atan2 (Cross, Lit (1.0) - AB * C)));
       end;
    end Hip_Valley_At_Corner;
 end Ricemath_Arch_Geom.Roof;

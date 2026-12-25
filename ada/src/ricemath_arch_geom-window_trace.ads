@@ -15,8 +15,7 @@ package Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       Correlation : U.Matrix) return U.Output
    with
      Pre =>
-       Inputs'First = 1
-       and then Inputs'Length = (if With_Fin then 9 else 8);
+       Inputs'First = 1 and then Inputs'Length = (if With_Fin then 9 else 8);
    --  Inputs in order: projection, gap, left, right, [fin_projection,]
    --  width, height, vertical_angle, horizontal_angle. Nominal is the plain
    --  result. The gradient is that of the side with the largest standard
