@@ -199,8 +199,7 @@ package body Ricemath_Arch_Geom.Expansion is
          Ins : constant U.Input_Array :=
            [U.Make_Input ("pitch_a", Pitch_A, 0.0, F.Infinity),
             U.Make_Input ("pitch_b", Pitch_B, 0.0, F.Infinity)];
-         Nn  : constant Real :=
-           Hypot (Hypot (Pa, Pb), Pa * Pb);
+         Nn  : constant Real := Hypot (Hypot (Pa, Pb), Pa * Pb);
          Dna : constant Real := Pa * (1.0 + Pb * Pb) / Nn;
          Dnb : constant Real := Pb * (1.0 + Pa * Pa) / Nn;
          Ha  : constant Real := Hypot (1.0, Pa);

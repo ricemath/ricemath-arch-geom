@@ -147,13 +147,13 @@ package body Arc_Tests is
       procedure Check
         (Name       : String;
          Plain      : not null access function (X, Y : Real) return A.Segment_Result;
-         Measured   : not null access function (X, Y : Measured) return A.Measured_Segment;
+         Call       : not null access function (X, Y : A.U.Measured) return A.Measured_Segment;
          X0, Y0     : Real)
       is
          Sx : constant Real := 0.01 * X0;
          Sy : constant Real := 0.02 * Y0;
          M  : constant A.Measured_Segment :=
-           Measured ((X0, Sx), (Y0, Sy));
+           Call ((X0, Sx), (Y0, Sy));
          P  : constant A.Segment_Result := Plain (X0, Y0);
          Hi : constant A.Segment_Result := Plain (X0 * (1.0 + H), Y0);
          Lo : constant A.Segment_Result := Plain (X0 * (1.0 - H), Y0);
@@ -212,11 +212,11 @@ package body Arc_Tests is
 
       function P_CR (X, Y : Real) return A.Segment_Result
       is (A.Arc_From_Chord_Rise (X, Y));
-      function M_CR (X, Y : Measured) return A.Measured_Segment
+      function M_CR (X, Y : A.U.Measured) return A.Measured_Segment
       is (A.Arc_From_Chord_Rise (X, Y));
       function P_RA (X, Y : Real) return A.Segment_Result
       is (A.Arc_From_Radius_Angle (X, Y));
-      function M_RA (X, Y : Measured) return A.Measured_Segment
+      function M_RA (X, Y : A.U.Measured) return A.Measured_Segment
       is (A.Arc_From_Radius_Angle (X, Y));
    begin
       Check ("chord_rise", P_CR'Access, M_CR'Access, 4.0, 1.0);

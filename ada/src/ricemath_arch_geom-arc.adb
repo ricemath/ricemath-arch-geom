@@ -113,9 +113,15 @@ is
    type Gradient_Table is array (1 .. 6) of U.Real_Array (1 .. 2);
 
    function Pack
-     (X          : Segment;
-      Ins        : U.Input_Array;
-      G          : Gradient_Table;
+     (X           : Segment;
+      Ins         : U.Input_Array;
+      G           : Gradient_Table;
+      Correlation : U.Matrix) return Measured_Segment;
+
+   function Pack
+     (X           : Segment;
+      Ins         : U.Input_Array;
+      G           : Gradient_Table;
       Correlation : U.Matrix) return Measured_Segment
    is
       function One (V : Real; K : Positive) return U.Output
@@ -136,8 +142,7 @@ is
    is (Arc_From_Chord_Rise (Chord, Rise, U.Identity (2)));
 
    function Arc_From_Chord_Rise
-     (Chord, Rise : U.Measured; Correlation : U.Matrix)
-      return Measured_Segment
+     (Chord, Rise : U.Measured; Correlation : U.Matrix) return Measured_Segment
    is
       X : constant Segment_Result :=
         Arc_From_Chord_Rise (Chord.Value, Rise.Value);
