@@ -19,7 +19,9 @@ ADA_DIR = ROOT / "ada"
 # Function name -> reason it cannot have an Ada form. "Not written yet" is not a reason.
 EXEMPT: dict[str, str] = {}
 BAD_REASONS = {"", "not written yet"}
-FORM = re.compile(r"\brm_arch_geom_([a-z0-9_]+?)(?:_f32)?(?:_u|_propagate)(?:_f32)?\s*\(")
+FORM = re.compile(
+    r"\brm_arch_geom_([a-z0-9_]+?)(?:_f32)?(?:_u|_propagate)(?:_f32)?\s*\("
+)
 SUBPROGRAM = re.compile(r"\b(?:function|procedure)\s+(\w+)([^;]*);", re.DOTALL)
 
 
@@ -33,11 +35,17 @@ def ada_functions(ada_dir: pathlib.Path) -> set[str]:
     found: set[str] = set()
     for spec in sorted((ada_dir / "src").glob("*.ads")):
         text = spec.read_text(encoding="utf-8")
-        found.update(m.group(1).lower() for m in SUBPROGRAM.finditer(text) if "Measured" in m.group(2))
+        found.update(
+            m.group(1).lower()
+            for m in SUBPROGRAM.finditer(text)
+            if "Measured" in m.group(2)
+        )
     return found
 
 
-def problems(header: pathlib.Path, ada_dir: pathlib.Path, exempt: dict[str, str]) -> list[str]:
+def problems(
+    header: pathlib.Path, ada_dir: pathlib.Path, exempt: dict[str, str]
+) -> list[str]:
     """Return one message per fault; an empty list is a pass."""
     messages = [
         f"exempt entry {name}: the reason is empty or 'Not written yet'"

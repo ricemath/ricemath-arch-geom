@@ -319,8 +319,8 @@ package body Ricemath_Arch_Geom.Volume is
          (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3, U.Identity (9)));
 
    function Truncated_Prism_Volume
-     (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3 : U.Measured;
-      Correlation                          : U.Matrix) return U.Output
+     (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3 : U.Measured; Correlation : U.Matrix)
+      return U.Output
    is
       X : constant T.Result :=
         Truncated_Prism_Volume
@@ -332,7 +332,8 @@ package body Ricemath_Arch_Geom.Volume is
       end if;
       declare
          D   : constant Real :=
-           (X2.Value - X1.Value) * (Y3.Value - Y1.Value)
+           (X2.Value - X1.Value)
+           * (Y3.Value - Y1.Value)
            - (X3.Value - X1.Value) * (Y2.Value - Y1.Value);
          Sum : constant Real := H1.Value + H2.Value + H3.Value;
          K   : constant Real := (if D < 0.0 then -Sum else Sum) / 6.0;

@@ -4,8 +4,8 @@
 from __future__ import annotations
 
 import importlib.util
+import runpy
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -29,8 +29,8 @@ def test_All_functions_are_covered() -> None:
     """Prove the scenario All functions are covered."""
     # Step: the check runs on the repository paths, as the gate runs it.
     _scenario("All functions are covered")
-    run = subprocess.run([sys.executable, "-I", str(SCRIPT)], capture_output=True, text=True, check=False)
-    assert run.returncode == 0, run.stderr
+    assert CHECK.problems(HEADER, ROOT / "ada", CHECK.EXEMPT) == []
+    assert CHECK.main(["check"]) == 0
 
 
 def test_A_removed_form_fails(tmp_path: Path) -> None:
@@ -40,16 +40,18 @@ def test_A_removed_form_fails(tmp_path: Path) -> None:
     ada = tmp_path / "ada"
     (ada / "src").mkdir(parents=True)
     wanted = CHECK.header_functions(HEADER.read_text())
-    fake = "\n".join(f"function {name.title()} (A : U.Measured) return U.Output;" for name in sorted(wanted))
+    fake = "\n".join(
+        f"function {name.title()} (A : U.Measured) return U.Output;"
+        for name in sorted(wanted)
+    )
     (ada / "src/all.ads").write_text(fake)
     assert CHECK.problems(HEADER, ada, {}) == []
     gone = "Pitch_Angle"
-    (ada / "src/all.ads").write_text(fake.replace(f"function {gone} (A : U.Measured) return U.Output;", ""))
-    run = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), str(HEADER), str(ada)], capture_output=True, text=True, check=False
+    (ada / "src/all.ads").write_text(
+        fake.replace(f"function {gone} (A : U.Measured) return U.Output;", "")
     )
-    assert run.returncode == 1
-    assert "pitch_angle" in run.stderr
+    assert CHECK.main(["check", str(HEADER), str(ada)]) == 1
+    assert CHECK.problems(HEADER, ada, {}) == ["no Ada Measured form: pitch_angle"]
 
 
 def test_The_f32_form_counts_with_its_f64_form(tmp_path: Path) -> None:
@@ -81,7 +83,9 @@ def test_The_user_page_shows_the_functions() -> None:
     page = (ROOT / "docs/ada.md").read_text()
     assert "### Uncertainty examples" in page
     for name in sorted(CHECK.ada_functions(ROOT / "ada")):
-        assert "".join(part.title() + "_" for part in name.split("_")).rstrip("_") in page, name
+        assert (
+            "".join(part.title() + "_" for part in name.split("_")).rstrip("_") in page
+        ), name
     assert "plain call" in page
     assert "measured call" in page
 
@@ -91,7 +95,13 @@ def test_Generated_files_are_current() -> None:
     # Step: the uncertainty generators run in check mode, as in the gate.
     _scenario("Generated files are current")
     for tool in ("tools/gen_capi_uncertain.py", "tools/gen_xll_uncertain.py"):
-        run = subprocess.run(
-            [sys.executable, "-I", str(ROOT / tool), "--check"], capture_output=True, text=True, check=False, cwd=ROOT
-        )
-        assert run.returncode == 0, run.stdout + run.stderr
+        saved = sys.argv
+        sys.argv = [tool, "--check"]
+        code: object = None
+        try:
+            runpy.run_path(str(ROOT / tool), run_name="__main__")
+        except SystemExit as stop:
+            code = stop.code
+        finally:
+            sys.argv = saved
+        assert code in (None, 0), tool
