@@ -107,7 +107,7 @@ def is_complete(name, functions, works, sections_of, seen=()):
         if base in seen:
             return False, "same-as loop"
         ok, why = is_complete(base, functions, works, sections_of, seen + (name,))
-        return ok, "" if ok else f"same-as {base}, which is incomplete"
+        return ok, "" if ok else f"same-as `{base}`, which is incomplete"
     if kind in ("definition", "derived"):
         text = sections_of(entry.get("method", ""))
         word = "Definition:" if kind == "definition" else "Derivation:"

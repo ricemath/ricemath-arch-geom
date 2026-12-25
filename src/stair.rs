@@ -154,7 +154,7 @@ impl StairCheck {
 ///
 /// - stair-geometry-riser-and, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn stair_layout<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -232,7 +232,7 @@ pub fn stair_layout<T: Float>(
 ///
 /// - stair-geometry-riser-and, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn stair_check<T: Float>(
     riser: T,
     tread: T,
@@ -467,7 +467,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`stair_layout`].
     ///
-    /// Gap: same-as stair_layout, which is incomplete.
+    /// Gap: same-as `stair_layout`, which is incomplete.
     pub fn stair_layout_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -524,7 +524,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`stair_layout`].
     ///
-    /// Gap: same-as stair_layout, which is incomplete.
+    /// Gap: same-as `stair_layout`, which is incomplete.
     pub fn stair_layout_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,
@@ -567,7 +567,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`spiral_stair_layout`].
     ///
-    /// Gap: same-as spiral_stair_layout, which is incomplete.
+    /// Gap: same-as `spiral_stair_layout`, which is incomplete.
     pub fn spiral_stair_layout_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -627,7 +627,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`spiral_stair_layout`].
     ///
-    /// Gap: same-as spiral_stair_layout, which is incomplete.
+    /// Gap: same-as `spiral_stair_layout`, which is incomplete.
     pub fn spiral_stair_layout_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,

@@ -122,7 +122,7 @@ fn segment<T: Float>(radius: T, angle: T, chord: T, rise: T) -> Result<ArcSegmen
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error> {
     check_positive("chord", chord)?;
     check_positive("rise", rise)?;
@@ -178,7 +178,7 @@ pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>,
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error> {
     check_positive("radius", radius)?;
     check_finite("angle", angle)?;
@@ -218,7 +218,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`arc_from_radius_angle`].
     ///
-    /// Gap: same-as arc_from_radius_angle, which is incomplete.
+    /// Gap: same-as `arc_from_radius_angle`, which is incomplete.
     pub fn arc_from_radius_angle_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -288,7 +288,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`arc_from_radius_angle`].
     ///
-    /// Gap: same-as arc_from_radius_angle, which is incomplete.
+    /// Gap: same-as `arc_from_radius_angle`, which is incomplete.
     pub fn arc_from_radius_angle_u<T: Float>(
         radius: Measured<T>,
         angle: Measured<T>,
@@ -329,7 +329,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`arc_from_chord_rise`].
     ///
-    /// Gap: same-as arc_from_chord_rise, which is incomplete.
+    /// Gap: same-as `arc_from_chord_rise`, which is incomplete.
     pub fn arc_from_chord_rise_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -399,7 +399,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`arc_from_chord_rise`].
     ///
-    /// Gap: same-as arc_from_chord_rise, which is incomplete.
+    /// Gap: same-as `arc_from_chord_rise`, which is incomplete.
     pub fn arc_from_chord_rise_u<T: Float>(
         chord: Measured<T>,
         rise: Measured<T>,

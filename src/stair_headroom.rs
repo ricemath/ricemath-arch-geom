@@ -433,7 +433,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`flight_clear_height`].
     ///
-    /// Gap: same-as flight_clear_height, which is incomplete.
+    /// Gap: same-as `flight_clear_height`, which is incomplete.
     pub fn flight_clear_height_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -462,7 +462,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`flight_clear_height`].
     ///
-    /// Gap: same-as flight_clear_height, which is incomplete.
+    /// Gap: same-as `flight_clear_height`, which is incomplete.
     pub fn flight_clear_height_u<T: Float>(
         total_rise: Measured<T>,
         total_run: Measured<T>,
@@ -545,7 +545,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`winder_clear_height`].
     ///
-    /// Gap: same-as winder_clear_height, which is incomplete.
+    /// Gap: same-as `winder_clear_height`, which is incomplete.
     pub fn winder_clear_height_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -574,7 +574,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`winder_clear_height`].
     ///
-    /// Gap: same-as winder_clear_height, which is incomplete.
+    /// Gap: same-as `winder_clear_height`, which is incomplete.
     pub fn winder_clear_height_u<T: Float>(
         turn: Measured<T>,
         winder_rise: Measured<T>,
@@ -647,7 +647,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`headroom_opening_start`].
     ///
-    /// Gap: same-as headroom_opening_start, which is incomplete.
+    /// Gap: same-as `headroom_opening_start`, which is incomplete.
     pub fn headroom_opening_start_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -676,7 +676,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`headroom_opening_start`].
     ///
-    /// Gap: same-as headroom_opening_start, which is incomplete.
+    /// Gap: same-as `headroom_opening_start`, which is incomplete.
     pub fn headroom_opening_start_u<T: Float>(
         total_rise: Measured<T>,
         total_run: Measured<T>,
@@ -907,7 +907,7 @@ mod landings_forms {
     ///
     /// Same method as [`stair_landings`].
     ///
-    /// Gap: same-as stair_landings, which is incomplete.
+    /// Gap: same-as `stair_landings`, which is incomplete.
     pub fn stair_landings_propagate<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],
@@ -936,7 +936,7 @@ mod landings_forms {
     ///
     /// Same method as [`stair_landings`].
     ///
-    /// Gap: same-as stair_landings, which is incomplete.
+    /// Gap: same-as `stair_landings`, which is incomplete.
     pub fn stair_landings_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,

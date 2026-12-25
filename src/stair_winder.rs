@@ -220,7 +220,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`winder_tread`].
     ///
-    /// Gap: same-as winder_tread, which is incomplete.
+    /// Gap: same-as `winder_tread`, which is incomplete.
     pub fn winder_tread_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -249,7 +249,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`winder_tread`].
     ///
-    /// Gap: same-as winder_tread, which is incomplete.
+    /// Gap: same-as `winder_tread`, which is incomplete.
     pub fn winder_tread_u<T: Float>(
         angle: Measured<T>,
         inner_distance: Measured<T>,

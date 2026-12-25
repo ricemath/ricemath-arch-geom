@@ -67,7 +67,7 @@ use crate::float::Float;
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("am", am)?;
@@ -123,7 +123,7 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("a2", a2)?;
@@ -180,7 +180,7 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("a2", a2)?;
@@ -235,7 +235,7 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error> {
     check_nonnegative("r1", r1)?;
     check_nonnegative("r2", r2)?;
@@ -293,7 +293,7 @@ pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
     check_finite("height", height)?;
@@ -354,7 +354,7 @@ pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> 
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn grid_volume<T: Float>(
     heights: &[T],
     columns: usize,
@@ -444,7 +444,7 @@ pub fn grid_volume<T: Float>(
 ///
 /// - elementary-plane-and-solid, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn truncated_prism_volume<T: Float>(
     vertices: &[[T; 2]; 3],
     heights: [T; 3],
@@ -526,7 +526,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`prismoidal_volume`].
     ///
-    /// Gap: same-as prismoidal_volume, which is incomplete.
+    /// Gap: same-as `prismoidal_volume`, which is incomplete.
     pub fn prismoidal_volume_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -556,7 +556,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`prismoidal_volume`].
     ///
-    /// Gap: same-as prismoidal_volume, which is incomplete.
+    /// Gap: same-as `prismoidal_volume`, which is incomplete.
     pub fn prismoidal_volume_u<T: Float>(
         a1: Measured<T>,
         am: Measured<T>,
@@ -617,7 +617,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`average_end_area_volume`].
     ///
-    /// Gap: same-as average_end_area_volume, which is incomplete.
+    /// Gap: same-as `average_end_area_volume`, which is incomplete.
     pub fn average_end_area_volume_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -647,7 +647,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`average_end_area_volume`].
     ///
-    /// Gap: same-as average_end_area_volume, which is incomplete.
+    /// Gap: same-as `average_end_area_volume`, which is incomplete.
     pub fn average_end_area_volume_u<T: Float>(
         a1: Measured<T>,
         a2: Measured<T>,
@@ -711,7 +711,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`frustum_volume`].
     ///
-    /// Gap: same-as frustum_volume, which is incomplete.
+    /// Gap: same-as `frustum_volume`, which is incomplete.
     pub fn frustum_volume_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -741,7 +741,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`frustum_volume`].
     ///
-    /// Gap: same-as frustum_volume, which is incomplete.
+    /// Gap: same-as `frustum_volume`, which is incomplete.
     pub fn frustum_volume_u<T: Float>(
         a1: Measured<T>,
         a2: Measured<T>,
@@ -806,7 +806,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`cone_frustum_volume`].
     ///
-    /// Gap: same-as cone_frustum_volume, which is incomplete.
+    /// Gap: same-as `cone_frustum_volume`, which is incomplete.
     pub fn cone_frustum_volume_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -836,7 +836,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`cone_frustum_volume`].
     ///
-    /// Gap: same-as cone_frustum_volume, which is incomplete.
+    /// Gap: same-as `cone_frustum_volume`, which is incomplete.
     pub fn cone_frustum_volume_u<T: Float>(
         r1: Measured<T>,
         r2: Measured<T>,
@@ -915,7 +915,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`truncated_prism_volume`].
     ///
-    /// Gap: same-as truncated_prism_volume, which is incomplete.
+    /// Gap: same-as `truncated_prism_volume`, which is incomplete.
     pub fn truncated_prism_volume_propagate<T: Float>(
         values: [T; 9],
         std_dev: [T; 9],
@@ -947,7 +947,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`truncated_prism_volume`].
     ///
-    /// Gap: same-as truncated_prism_volume, which is incomplete.
+    /// Gap: same-as `truncated_prism_volume`, which is incomplete.
     pub fn truncated_prism_volume_u<T: Float>(
         p1: [Measured<T>; 2],
         p2: [Measured<T>; 2],
@@ -1015,7 +1015,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`spherical_cap_volume`].
     ///
-    /// Gap: same-as spherical_cap_volume, which is incomplete.
+    /// Gap: same-as `spherical_cap_volume`, which is incomplete.
     pub fn spherical_cap_volume_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -1045,7 +1045,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`spherical_cap_volume`].
     ///
-    /// Gap: same-as spherical_cap_volume, which is incomplete.
+    /// Gap: same-as `spherical_cap_volume`, which is incomplete.
     pub fn spherical_cap_volume_u<T: Float>(
         radius: Measured<T>,
         height: Measured<T>,

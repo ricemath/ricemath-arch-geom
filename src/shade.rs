@@ -73,7 +73,7 @@ pub struct ShadowAngles<T> {
 ///
 /// - shadow-angle-geometry-of, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn shadow_angles<T: Float>(
     altitude: T,
     azimuth: T,
@@ -161,7 +161,7 @@ pub fn shadow_angles<T: Float>(
 ///
 /// - shadow-angle-geometry-of, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn overhang_shade<T: Float>(
     projection: T,
     gap: T,
@@ -224,7 +224,7 @@ pub fn overhang_shade<T: Float>(
 ///
 /// - shadow-angle-geometry-of, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn overhang_projection<T: Float>(
     gap: T,
     height: T,
@@ -292,7 +292,7 @@ pub fn overhang_projection<T: Float>(
 ///
 /// - shadow-angle-geometry-of, missing (nobody read it).
 ///
-/// Gap: textbook source not read (read: none, locator missing).
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn fin_shade<T: Float>(
     projection: T,
     gap: T,
@@ -459,7 +459,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`shadow_angles`].
     ///
-    /// Gap: same-as shadow_angles, which is incomplete.
+    /// Gap: same-as `shadow_angles`, which is incomplete.
     pub fn shadow_angles_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -532,7 +532,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`shadow_angles`].
     ///
-    /// Gap: same-as shadow_angles, which is incomplete.
+    /// Gap: same-as `shadow_angles`, which is incomplete.
     pub fn shadow_angles_u<T: Float>(
         altitude: Measured<T>,
         azimuth: Measured<T>,
@@ -593,7 +593,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`overhang_shade`].
     ///
-    /// Gap: same-as overhang_shade, which is incomplete.
+    /// Gap: same-as `overhang_shade`, which is incomplete.
     pub fn overhang_shade_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -651,7 +651,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`overhang_shade`].
     ///
-    /// Gap: same-as overhang_shade, which is incomplete.
+    /// Gap: same-as `overhang_shade`, which is incomplete.
     pub fn overhang_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,
@@ -725,7 +725,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`overhang_projection`].
     ///
-    /// Gap: same-as overhang_projection, which is incomplete.
+    /// Gap: same-as `overhang_projection`, which is incomplete.
     pub fn overhang_projection_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -754,7 +754,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`overhang_projection`].
     ///
-    /// Gap: same-as overhang_projection, which is incomplete.
+    /// Gap: same-as `overhang_projection`, which is incomplete.
     pub fn overhang_projection_u<T: Float>(
         gap: Measured<T>,
         height: Measured<T>,
@@ -880,7 +880,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`finite_overhang_shade`].
     ///
-    /// Gap: same-as finite_overhang_shade, which is incomplete.
+    /// Gap: same-as `finite_overhang_shade`, which is incomplete.
     pub fn finite_overhang_shade_propagate<T: Float>(
         values: [T; 8],
         std_dev: [T; 8],
@@ -911,7 +911,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`finite_overhang_shade`].
     ///
-    /// Gap: same-as finite_overhang_shade, which is incomplete.
+    /// Gap: same-as `finite_overhang_shade`, which is incomplete.
     pub fn finite_overhang_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,
@@ -1020,7 +1020,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`fin_shade`].
     ///
-    /// Gap: same-as fin_shade, which is incomplete.
+    /// Gap: same-as `fin_shade`, which is incomplete.
     pub fn fin_shade_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -1049,7 +1049,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`fin_shade`].
     ///
-    /// Gap: same-as fin_shade, which is incomplete.
+    /// Gap: same-as `fin_shade`, which is incomplete.
     pub fn fin_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

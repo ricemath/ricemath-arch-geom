@@ -432,7 +432,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`overhang_fins_shade`].
     ///
-    /// Gap: same-as overhang_fins_shade, which is incomplete.
+    /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_propagate<T: Float>(
         values: [T; 9],
         std_dev: [T; 9],
@@ -467,7 +467,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`overhang_fins_shade`].
     ///
-    /// Gap: same-as overhang_fins_shade, which is incomplete.
+    /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

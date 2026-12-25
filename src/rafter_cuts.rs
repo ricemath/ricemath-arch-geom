@@ -152,7 +152,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`rafter_cuts`].
     ///
-    /// Gap: same-as rafter_cuts, which is incomplete.
+    /// Gap: same-as `rafter_cuts`, which is incomplete.
     pub fn rafter_cuts_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -223,7 +223,7 @@ mod uncertain_forms {
     ///
     /// Same method as [`rafter_cuts`].
     ///
-    /// Gap: same-as rafter_cuts, which is incomplete.
+    /// Gap: same-as `rafter_cuts`, which is incomplete.
     pub fn rafter_cuts_u<T: Float>(
         pitch_a: Measured<T>,
         pitch_b: Measured<T>,
