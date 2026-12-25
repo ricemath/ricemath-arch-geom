@@ -15,8 +15,34 @@ repository through the Foreign Function and Memory API of Java. It uses no JNI a
 ## Install
 
 - Java 22 or newer. Run Java with `--enable-native-access=ALL-UNNAMED`.
-- From Maven Central, the jar holds the C library for each platform, so you install no C library.
-  Maven:
+The package is not on Maven Central yet. Until then, build it from the source.
+You need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on
+macOS, `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust:
+
+```sh
+git clone https://github.com/ricemath/ricemath-arch-geom
+cd ricemath-arch-geom
+cargo build --release -p ricemath-arch-geom-capi
+javac --release 22 -d out $(find java/src/main/java -name '*.java')
+jar --create --file ricemath-arch-geom.jar -C out .
+```
+
+Run your program with the jar and the path of the C library. The system property
+`ricemath.arch-geom.lib` names the C library file:
+
+```sh
+java --enable-native-access=ALL-UNNAMED \
+  -Dricemath.arch-geom.lib=target/release/libricemath_arch_geom_capi.so \
+  -cp ricemath-arch-geom.jar:. Rafter
+```
+
+- The library file is looked for in this order: the system property `ricemath.arch-geom.lib`, the
+  environment variable `RICEMATH_ARCH_GEOM_LIB`, a copy packed in the jar, and then the system library
+  path. If none works, the error names the property and the file name that it expected.
+
+When the package is on Maven Central, this command installs it:
+
+Maven:
 
 ```xml
 <dependency>
@@ -26,37 +52,16 @@ repository through the Foreign Function and Memory API of Java. It uses no JNI a
 </dependency>
 ```
 
-  Gradle:
+Gradle:
 
 ```groovy
 implementation 'com.ricemath:ricemath-arch-geom:0.1.2'
 ```
 
-- Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`,
-  `macos-aarch64` and `windows-x86_64`. The loader copies the file for your platform to a private
-  temporary folder, loads it and removes it when the program ends. On another platform the error names
-  the platform and the property `ricemath.arch-geom.lib`; set that property to your own build.
-- To build from a checkout instead, you need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on macOS,
-  `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust.
-- Build the package from a checkout:
-
-```sh
-git clone https://github.com/ricemath/ricemath-arch-geom
-cd ricemath-arch-geom
-cargo build --release -p ricemath-arch-geom-capi
-javac --release 22 -d out $(find java/src/main/java -name '*.java')
-```
-
-- Run your program with the class folder and the path of the C library:
-
-```sh
-java --enable-native-access=ALL-UNNAMED \
-  -Dricemath.arch-geom.lib=target/release/libricemath_arch_geom_capi.so -cp out Rafter
-```
-
-- The library file is looked for in this order: the system property `ricemath.arch-geom.lib`, the
-  environment variable `RICEMATH_ARCH_GEOM_LIB`, a copy packed in the jar, and then the system library
-  path. If none works, the error names the property and the file name that it expected.
+- Platforms in the jar of the package (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
+  `macos-x86_64`, `macos-aarch64` and `windows-x86_64`. The loader copies the file for your platform to
+  a private temporary folder, loads it and removes it when the program ends. On another platform the
+  error names the platform and the property `ricemath.arch-geom.lib`; set that property to your own build.
 
 ## Quick start
 

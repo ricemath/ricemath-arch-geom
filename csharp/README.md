@@ -15,7 +15,25 @@ repository through `LibraryImport`. It uses no other package. F# and Visual Basi
 ## Install
 
 - .NET 10 or newer.
-- Add the package. It holds the C library, so you install no other file:
+The package is not on NuGet yet. Until then, build it from the source:
+
+```sh
+git clone https://github.com/ricemath/ricemath-arch-geom
+cd ricemath-arch-geom
+cargo build --release -p ricemath-arch-geom-capi
+dotnet build csharp/src/RiceMath.ArchGeom.csproj -c Release
+dotnet add <your project>.csproj reference csharp/src/RiceMath.ArchGeom.csproj
+export RICEMATH_ARCH_GEOM_LIB=$PWD/target/release/libricemath_arch_geom_capi.so
+```
+
+- Use .NET 10 or newer.
+- The variable `RICEMATH_ARCH_GEOM_LIB` names the C library file. On macOS the file ends in `.dylib`.
+  On Windows it is `ricemath_arch_geom_capi.dll`.
+- The library file is looked for in this order: the file named by the environment variable
+  `RICEMATH_ARCH_GEOM_LIB`, the library of the package, and then the system library path.
+  If none works, the error names the variable and the file name that it expected.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.ArchGeom
@@ -24,24 +42,7 @@ dotnet add package RiceMath.ArchGeom
 - The package has the C library `ricemath_arch_geom_capi` in `runtimes/<rid>/native/` for these platforms:
   `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 - No library is in the package for `win-arm64`: the release workflows do not build that platform. On
-  that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB` (see below).
-- To build from a checkout instead:
-
-```sh
-git clone https://github.com/ricemath/ricemath-arch-geom
-cd ricemath-arch-geom
-cargo build --release -p ricemath-arch-geom-capi
-dotnet build csharp/src/RiceMath.ArchGeom.csproj -c Release
-```
-
-- Then add a reference to the built `RiceMath.ArchGeom.dll` in your project.
-- The library file is looked for in this order: the file named by the environment variable
-  `RICEMATH_ARCH_GEOM_LIB`, the library of the package, and then the system library path.
-  If none works, the error names the variable and the file name that it expected.
-
-```sh
-export RICEMATH_ARCH_GEOM_LIB=$PWD/target/release/libricemath_arch_geom_capi.so
-```
+  that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB`.
 
 ## Quick start
 
