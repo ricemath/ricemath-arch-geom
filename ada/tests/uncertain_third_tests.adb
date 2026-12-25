@@ -168,7 +168,8 @@ procedure Uncertain_Third_Tests is
    function Plain_Fins (X : Nine) return Real is
       R : constant Ex.T.Result :=
         Ex.Overhang_Fins_Shade
-          ((X (1), X (2), X (3), X (4)), X (5), X (6), X (7), X (8), X (9));
+          (Ex.T.Finite_Overhang'(X (1), X (2), X (3), X (4)), X (5), X (6),
+           X (7), X (8), X (9));
    begin
       return R.Value;
    end Plain_Fins;
@@ -180,7 +181,7 @@ procedure Uncertain_Third_Tests is
       for I in 1 .. 9 loop
          V := V + (G (I) * Std (I)) ** 2;
       end loop;
-      return Real'Max (V, 0.0) ** 0.5;
+      return Ex.F.Sqrt (Real'Max (V, 0.0));
    end Sigma_Of;
 
    procedure Window_Behaviour is
@@ -256,7 +257,8 @@ procedure Uncertain_Third_Tests is
    procedure Finite_Behaviour is
       use Sh.U;
       Plain : constant Sh.T.Result :=
-        Sh.Finite_Overhang_Shade ((1.0, 0.1, 0.2, 0.2), 1.0, 1.0, 0.8, 0.3);
+        Sh.Finite_Overhang_Shade
+          (Sh.T.Finite_Overhang'(1.0, 0.1, 0.2, 0.2), 1.0, 1.0, 0.8, 0.3);
       O     : constant Output :=
         Sh.Finite_Overhang_Shade
           ((Ms (1.0), Ms (0.1), Ms (0.2), Ms (0.2)), Ms (1.0), Ms (1.0),
@@ -275,7 +277,6 @@ procedure Uncertain_Third_Tests is
       if not Single and then Note_Of (O).Kind = Sh.U.No_Note then
          for I in 1 .. 8 loop
             declare
-               use Sh.T;
                V    : constant Plain_Array (1 .. 8) :=
                  [1.0, 0.1, 0.2, 0.2, 1.0, 1.0, 0.8, 0.3];
                H    : constant Real := 1.0E-6;
@@ -284,8 +285,8 @@ procedure Uncertain_Third_Tests is
                begin
                   X (I) := X (I) + S;
                   return Sh.Finite_Overhang_Shade
-                    ((X (1), X (2), X (3), X (4)), X (5), X (6), X (7),
-                     X (8)).Value;
+                    (Sh.T.Finite_Overhang'(X (1), X (2), X (3), X (4)), X (5),
+                     X (6), X (7), X (8)).Value;
                end At_Shift;
             begin
                Assert
