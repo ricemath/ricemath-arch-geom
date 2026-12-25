@@ -5,11 +5,12 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_generator() -> object:
+def load_generator() -> Any:
     """Return the module of tools/gen_keep.py."""
     spec = importlib.util.spec_from_file_location("gen_keep", ROOT / "tools" / "gen_keep.py")
     assert spec is not None
