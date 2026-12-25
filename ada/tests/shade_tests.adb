@@ -99,6 +99,35 @@ procedure Shade_Tests is
       Assert (S.Overhang_Projection (Real'Last, Real'Last, 0.5, 1.0).Failure.Kind
         = Not_Finite, "projection overflow");
    end Errors;
+   procedure Measured_Angles is
+      --  Given measured inputs, when Shadow_Angles runs, then the values keep the
+      --  plain bits, the slopes match central differences, and a wrap is unavailable.
+      Single : constant Boolean := Real'Machine_Mantissa = 24;
+      H : constant Real := (if Single then 1.0E-2 else 1.0E-4);
+      Gate : constant Real := (if Single then 5.0E-2 else 1.0E-6);
+      function M (V : Real; Sd : Real := 0.01) return S.U.Measured
+      is (S.U.Measured'(V, Sd));
+      R1 : constant S.Measured_Angles := S.Shadow_Angles (M (0.5), M (0.9), M (0.2));
+      P1 : constant S.Angles_Result := S.Shadow_Angles (0.5, 0.9, 0.2);
+      Wrap : constant S.Measured_Angles := S.Shadow_Angles (M (0.5), M (3.14), M (0.0));
+      Bad : constant S.Measured_Angles := S.Shadow_Angles (M (0.5, -1.0), M (0.9), M (0.2));
+   begin
+      Assert (R1.Ok and then P1.Ok, "measured angles ok");
+      Assert (S.U.Value (R1.Horizontal) = P1.Value.Horizontal, "horizontal bits");
+      Assert (S.U.Value (R1.Vertical) = P1.Value.Vertical, "vertical bits");
+      Assert (R1.Facing = P1.Value.Facing, "facing");
+      declare
+         Gv : constant S.U.Real_Array := S.U.Gradient (R1.Vertical);
+         Up : constant S.Angles_Result := S.Shadow_Angles (0.5 + H, 0.9, 0.2);
+         Dn : constant S.Angles_Result := S.Shadow_Angles (0.5 - H, 0.9, 0.2);
+         Fd : constant Real := (Up.Value.Vertical - Dn.Value.Vertical) / (2.0 * H);
+      begin
+         Assert (abs (Gv (1) - Fd) <= Gate * Real'Max (1.0, abs Fd), "altitude slope");
+      end;
+      Assert (Wrap.Ok and then not S.U.Is_Available (Wrap.Horizontal),
+              "wrap is unavailable");
+      Assert (not Bad.Ok, "negative standard deviation fails");
+   end Measured_Angles;
 begin
    --  Given every fixture, when replayed in both types, then values and named errors match.
    Rows ("fixtures/cases", "shadow_angles", 124, 4);
@@ -112,4 +141,5 @@ begin
    Assert (not S.Shadow_Angles (0.0, 0.0, 0.0).Value.Facing, "horizon");
    Properties;
    Errors;
+   Measured_Angles;
 end Shade_Tests;
