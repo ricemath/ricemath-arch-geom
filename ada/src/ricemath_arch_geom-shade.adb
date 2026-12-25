@@ -462,4 +462,46 @@ package body Ricemath_Arch_Geom.Shade is
             Facing     => X.Value.Facing);
       end;
    end Shadow_Angles;
+
+   function Finite_Overhang_Shade
+     (Overhang                                        : Measured_Overhang;
+      Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured)
+      return U.Output
+   is (Finite_Overhang_Shade
+         (Overhang, Width, Height, Vertical_Angle, Horizontal_Angle,
+          U.Identity (8)));
+
+   function Finite_Overhang_Shade
+     (Overhang                                        : Measured_Overhang;
+      Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured;
+      Correlation                                     : U.Matrix)
+      return U.Output
+   is
+      X : constant T.Result :=
+        Finite_Overhang_Shade
+          ((Projection => Overhang.Projection.Value,
+            Gap        => Overhang.Gap.Value,
+            Left       => Overhang.Left.Value,
+            Right      => Overhang.Right.Value),
+           Width.Value, Height.Value, Vertical_Angle.Value,
+           Horizontal_Angle.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      return
+        W.Propagate_Window
+          (X.Value,
+           [U.Make_Input ("projection", Overhang.Projection, 0.0, Infinity),
+            U.Make_Input ("gap", Overhang.Gap, 0.0, Infinity),
+            U.Make_Input ("left", Overhang.Left, 0.0, Infinity),
+            U.Make_Input ("right", Overhang.Right, 0.0, Infinity),
+            U.Make_Input ("width", Width, 0.0, Infinity),
+            U.Make_Input ("height", Height, 0.0, Infinity),
+            U.Make_Input ("vertical_angle", Vertical_Angle, 0.0, Half_Pi),
+            U.Make_Input
+              ("horizontal_angle", Horizontal_Angle, -Half_Pi, Half_Pi)],
+           False,
+           Correlation);
+   end Finite_Overhang_Shade;
 end Ricemath_Arch_Geom.Shade;
