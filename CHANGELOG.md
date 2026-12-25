@@ -1,6 +1,7 @@
 # Release notes
 
 ## Language bindings (unreleased)
+- Uncertainty: `truncated_prism_volume_propagate` and `truncated_prism_volume_u` (Rust), and `rm_arch_geom_truncated_prism_volume_propagate`, `_u` and their `_f32` forms (C) take the 9 numbers of the triangle corners and heights. A new gate check (`tools/check_uncertain_scope.py`) fails when an in-scope function of the scope page has no C uncertainty form. The Fortran and MATLAB bindings keep no same-name form for it because the plain call takes arrays.
 
 - C release: add archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results). The baseline archives keep their names.
 - Gate: tools/gate.sh installs the R package into a temporary library and runs all testthat tests of r/ with the fixture replay; a missing R tool fails the gate. The R DESCRIPTION now gives the maintainer an email address so that `R CMD INSTALL` accepts it.
