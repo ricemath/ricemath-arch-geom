@@ -2,8 +2,10 @@ package archgeom
 
 import "math"
 
-const sunSeam = "azimuth difference wraps within two standard deviations"
-const sunFlat = "vertical angle has no single slope where altitude and the horizontal cosine are both near 0"
+const (
+	sunSeam = "azimuth difference wraps within two standard deviations"
+	sunFlat = "vertical angle has no single slope where altitude and the horizontal cosine are both near 0"
+)
 
 // ShadowAnglesUncertainty holds one uncertain output for each angle of ShadowAngles.
 // Facing is exact and never uncertain.
