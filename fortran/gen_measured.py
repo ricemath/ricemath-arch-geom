@@ -304,6 +304,9 @@ def reference(funcs: list) -> str:
     code = -1
     select case (trim(name))
 {chr(10).join(cases)}
+    case ('truncated_prism_volume')
+      ! The plain call takes arrays, so Fortran has no measured form to replay.
+      return
     case default
       error stop 'reference row of an unknown function'
     end select

@@ -77,8 +77,10 @@ fn every_in_scope_function_has_a_same_name_generic() -> Res<()> {
     let mut covered = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
         let name = line.split('`').nth(1).ok_or("name")?;
-        if !header.contains(&format!("rm_arch_geom_{name}_propagate(")) {
-            // The C library has no _propagate export of this function; the binding has no call.
+        if !header.contains(&format!("rm_arch_geom_{name}_propagate("))
+            || name == "truncated_prism_volume"
+        {
+            // The plain call takes arrays of numbers, so the Fortran generic has no same-name form.
             assert_eq!(name, "truncated_prism_volume");
             continue;
         }

@@ -89,7 +89,7 @@ fn every_in_scope_function_has_a_u_entry() -> Res<()> {
         assert!(calls.contains(&format!("\"rm_arch_geom_{name}_propagate\" USING")));
         assert!(calls.contains(&format!("BY REFERENCE {u}-OUT(1)")));
     }
-    assert_eq!(covered, 32);
+    assert_eq!(covered, 33);
     Ok(())
 }
 
