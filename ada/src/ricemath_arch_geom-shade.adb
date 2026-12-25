@@ -201,6 +201,16 @@ package body Ricemath_Arch_Geom.Shade is
                 * (Shaded (Full) * 0.5 + Shaded (Last) * 0.5)));
    end Finite_Overhang_Shade;
 
+   function Spread
+     (Ins : U.Input_Array; G : U.Real_Array; C : U.Matrix) return Real;
+   function Shaded_Output
+     (Nominal : Real;
+      Ins     : U.Input_Array;
+      V       : Real;
+      G       : U.Real_Array;
+      C       : U.Matrix;
+      Kink    : Boolean := False) return U.Output;
+
    function Spread (Ins : U.Input_Array; G : U.Real_Array; C : U.Matrix)
       return Real
    is

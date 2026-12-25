@@ -123,7 +123,8 @@ package body Ricemath_Arch_Geom.Ramp is
               U.Unavailable_Output
                 (H,
                  2,
-                 "slope of `running` and `cross` depends on direction at the origin");
+                 "slope of `running` and `cross` depends on direction "
+                 & "at the origin");
          end if;
          return
            U.Propagate
