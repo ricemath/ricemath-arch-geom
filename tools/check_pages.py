@@ -213,6 +213,19 @@ def check_glossary(path: str, text: str) -> list[str]:
     return errors
 
 
+def glossary_self_test() -> None:
+    """Given glossary text, when its rules break, then name the fault."""
+    glossary = ('## Words to know\n\n- A [<abbr title="A corner point.">vertex</abbr>]'
+                '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
+    assert not check_glossary("functions.md", glossary)
+    assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
+    assert not check_glossary("functions.md", "`vertex`\n\n" + glossary)
+    assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
+    assert check_glossary("functions.md", glossary.replace(
+        '<abbr title="A corner point.">vertex</abbr>', "vertex"))
+    assert check_glossary("functions.md", "")
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -285,15 +298,7 @@ def self_test() -> None:
     ):
         errors = check_explanations("functions.md", explained.replace(before, after))
         assert any(fault in error for error in errors), errors
-    glossary = ('## Words to know\n\n- A [<abbr title="A corner point.">vertex</abbr>]'
-                '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
-    assert not check_glossary("functions.md", glossary)
-    assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
-    assert not check_glossary("functions.md", "`vertex`\n\n" + glossary)
-    assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
-    assert check_glossary("functions.md", glossary.replace(
-        '<abbr title="A corner point.">vertex</abbr>', "vertex"))
-    assert check_glossary("functions.md", "")
+    glossary_self_test()
     print("check_pages self-test: OK")
 
 
