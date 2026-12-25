@@ -331,7 +331,7 @@ procedure Volume_Tests is
         (Ro.U.Value (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01)))
          = Ro.Roof_Surface_Area (50.0, 0.5).Value, "roof area bits");
       Assert
-        (Ro.U.Near
+        (Near
            (Ro.U.Gradient (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01))) (1),
             A.F.Sqrt (1.25)),
          "roof area gradient");
@@ -414,5 +414,6 @@ begin
    Input_Errors;
    Reference_Rows;
    Measured_Behaviour;
+   Second_Half_Behaviour;
    Gable_Behaviour;
 end Volume_Tests;
