@@ -25,3 +25,4 @@ Fix E501 baseline mismatch for tools/oracle/uncertain_reference_ada2.py (ruff-ba
 - 2026-12-25T08:04:17Z launcher: no commit for 60 s; 1545 s elapsed. Files changed so far: docs/worker-notes/demand-eba6ad636ac94f5abfea91bffa41ee95.md, tools/oracle/uncertain_reference_ada2.py.
 - 2026-12-25T08:05:17Z launcher: no commit for 60 s; 1605 s elapsed. Files changed so far: docs/worker-notes/demand-eba6ad636ac94f5abfea91bffa41ee95.md, tools/oracle/uncertain_reference_ada2.py.
 - 2026-12-25T08:06:17Z launcher: no commit for 60 s; 1665 s elapsed. Files changed so far: docs/worker-notes/demand-eba6ad636ac94f5abfea91bffa41ee95.md, tools/oracle/uncertain_reference_ada2.py.
+gate green after wrapping line
