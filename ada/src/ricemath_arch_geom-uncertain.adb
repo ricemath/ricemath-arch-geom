@@ -196,6 +196,27 @@ is
       return Result;
    end Propagate;
 
+   function Unavailable_Output
+     (Nominal : Real; Count : Natural; Reason : String) return Output
+   is
+      R : Output (True);
+   begin
+      R.Count := Count;
+      R.Nominal := Nominal;
+      R.Available := False;
+      R.Flag := Make_Note (Unavailable, Reason);
+      return R;
+   end Unavailable_Output;
+
+   function With_Near_Limit (O : Output; Name : String) return Output is
+      R : Output := O;
+   begin
+      if R.Flag.Kind = No_Note then
+         R.Flag := Make_Note (Near_Limit, Name);
+      end if;
+      return R;
+   end With_Near_Limit;
+
    function Usable_Gradient
      (Inputs : Input_Array; Gradient : Real_Array) return Real_Array
    is

@@ -200,4 +200,168 @@ package body Ricemath_Arch_Geom.Shade is
                 / Width
                 * (Shaded (Full) * 0.5 + Shaded (Last) * 0.5)));
    end Finite_Overhang_Shade;
+
+   function Spread (Ins : U.Input_Array; G : U.Real_Array; C : U.Matrix)
+      return Real
+   is
+      O : constant U.Output := U.Propagate (0.0, Ins, G, C);
+   begin
+      return (if O.Ok and then O.Available then O.Deviation else 0.0);
+   end Spread;
+   --  Standard deviation of the linear term of a gradient: the same sum as
+   --  the sigma of the Rust core.
+
+   function Shaded_Output
+     (Nominal : Real;
+      Ins     : U.Input_Array;
+      V       : Real;
+      G       : U.Real_Array;
+      C       : U.Matrix;
+      Kink    : Boolean := False) return U.Output
+   is
+      S    : constant Real := 2.0 * Spread (Ins, G, C);
+      Near : constant Boolean :=
+        S > 0.0
+        and then ((V - S <= 0.0 and then V + S >= 0.0)
+                  or else (V - S <= 1.0 and then V + S >= 1.0));
+      Z    : constant U.Real_Array (G'Range) := [others => 0.0];
+      Use_G : constant U.Real_Array :=
+        (if (V >= 0.0 and then V <= 1.0) or else Near then G else Z);
+      Out_G : U.Real_Array := Use_G;
+   begin
+      if Kink then
+         Out_G (Out_G'Last) := F.Nan;
+      end if;
+      declare
+         R : constant U.Output :=
+           U.Propagate (Nominal, Ins, U.Usable_Gradient (Ins, Out_G), C);
+      begin
+         if Near and then R.Ok and then R.Available then
+            return U.With_Near_Limit (R, "projection");
+         end if;
+         return R;
+      end;
+   end Shaded_Output;
+
+   function Overhang_Shade
+     (Projection, Gap, Height, Vertical_Angle : U.Measured) return U.Output
+   is (Overhang_Shade
+         (Projection, Gap, Height, Vertical_Angle, U.Identity (4)));
+
+   function Overhang_Shade
+     (Projection, Gap, Height, Vertical_Angle : U.Measured;
+      Correlation                             : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Overhang_Shade
+          (Projection.Value, Gap.Value, Height.Value, Vertical_Angle.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         P  : constant Real := Projection.Value;
+         Tn : constant Real :=
+           Sin (Vertical_Angle.Value) / Cos (Vertical_Angle.Value);
+         Cs : constant Real := Cos (Vertical_Angle.Value);
+         H  : constant Real := Height.Value;
+         V  : constant Real := (P * Tn - Gap.Value) / H;
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("projection", Projection, 0.0, Infinity),
+            U.Make_Input ("gap", Gap, 0.0, Infinity),
+            U.Make_Input ("height", Height, 0.0, Infinity),
+            U.Make_Input ("vertical_angle", Vertical_Angle, 0.0, Half_Pi)];
+      begin
+         return
+           Shaded_Output
+             (X.Value,
+              Ins,
+              V,
+              [Tn / H, -1.0 / H, -V / H, P / (Cs * Cs) / H],
+              Correlation);
+      end;
+   end Overhang_Shade;
+
+   function Overhang_Projection
+     (Gap, Height, Vertical_Angle, Fraction : U.Measured) return U.Output
+   is (Overhang_Projection
+         (Gap, Height, Vertical_Angle, Fraction, U.Identity (4)));
+
+   function Overhang_Projection
+     (Gap, Height, Vertical_Angle, Fraction : U.Measured;
+      Correlation                           : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Overhang_Projection
+          (Gap.Value, Height.Value, Vertical_Angle.Value, Fraction.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         S   : constant Real := Sin (Vertical_Angle.Value);
+         C   : constant Real := Cos (Vertical_Angle.Value);
+         Q   : constant Real := Gap.Value + Fraction.Value * Height.Value;
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("gap", Gap, 0.0, Infinity),
+            U.Make_Input ("height", Height, 0.0, Infinity),
+            U.Make_Input ("vertical_angle", Vertical_Angle, 0.0, Half_Pi),
+            U.Make_Input ("fraction", Fraction, 0.0, 1.0)];
+      begin
+         return
+           U.Propagate
+             (X.Value,
+              Ins,
+              U.Usable_Gradient
+                (Ins,
+                 [C / S,
+                  Fraction.Value * C / S,
+                  -Q / (S * S),
+                  Height.Value * C / S]),
+              Correlation);
+      end;
+   end Overhang_Projection;
+
+   function Fin_Shade
+     (Projection, Gap, Width, Horizontal_Angle : U.Measured) return U.Output
+   is (Fin_Shade (Projection, Gap, Width, Horizontal_Angle, U.Identity (4)));
+
+   function Fin_Shade
+     (Projection, Gap, Width, Horizontal_Angle : U.Measured;
+      Correlation                               : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Fin_Shade
+          (Projection.Value, Gap.Value, Width.Value, Horizontal_Angle.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         A    : constant Real := Horizontal_Angle.Value;
+         Sg   : constant Real := (if A < 0.0 then -1.0 else 1.0);
+         Cs   : constant Real := Cos (A);
+         Tn   : constant Real := Sg * (Sin (A) / Cs);
+         W    : constant Real := Width.Value;
+         P    : constant Real := Projection.Value;
+         V    : constant Real := (P * Tn - Gap.Value) / W;
+         Ins  : constant U.Input_Array :=
+           [U.Make_Input ("projection", Projection, 0.0, Infinity),
+            U.Make_Input ("gap", Gap, 0.0, Infinity),
+            U.Make_Input ("width", Width, 0.0, Infinity),
+            U.Make_Input
+              ("horizontal_angle", Horizontal_Angle, -Half_Pi, Half_Pi)];
+         G    : constant U.Real_Array :=
+           [Tn / W, -1.0 / W, -V / W, P * Sg / (Cs * Cs) / W];
+         Sd   : constant Real := Horizontal_Angle.Std_Dev;
+         Reach : constant Real := P * Tan (Absolute (A) + 2.0 * Sd);
+         Kink : constant Boolean :=
+           (A = 0.0 and then Gap.Value = 0.0)
+           or else (Sd > 0.0
+                    and then Absolute (A) <= 2.0 * Sd
+                    and then Gap.Value < Reach);
+      begin
+         return Shaded_Output (X.Value, Ins, V, G, Correlation, Kink);
+      end;
+   end Fin_Shade;
 end Ricemath_Arch_Geom.Shade;

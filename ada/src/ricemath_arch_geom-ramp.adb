@@ -96,4 +96,42 @@ package body Ricemath_Arch_Geom.Ramp is
          then T.Failed (E)
          else Finite (Hypot (Running, Cross)));
    end Resultant_Slope;
+
+   function Resultant_Slope (Running, Cross : U.Measured) return U.Output
+   is (Resultant_Slope (Running, Cross, U.Identity (2)));
+
+   function Resultant_Slope
+     (Running, Cross : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result := Resultant_Slope (Running.Value, Cross.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         H      : constant Real := X.Value;
+         Spread : constant Real := Hypot (Running.Std_Dev, Cross.Std_Dev);
+         Ins    : constant U.Input_Array :=
+           [U.Make_Input ("running", Running, -Infinity, Infinity),
+            U.Make_Input ("cross", Cross, -Infinity, Infinity)];
+      begin
+         if Spread > 0.0
+           and then (Is_Nan (Spread) or else Is_Nan (H) or else H = 0.0
+                     or else H <= 2.0 * Spread)
+         then
+            return
+              U.Unavailable_Output
+                (H,
+                 2,
+                 "slope of `running` and `cross` depends on direction at the origin");
+         end if;
+         return
+           U.Propagate
+             (H,
+              Ins,
+              U.Usable_Gradient
+                (Ins, [Running.Value / H, Cross.Value / H]),
+              Correlation);
+      end;
+   end Resultant_Slope;
 end Ricemath_Arch_Geom.Ramp;

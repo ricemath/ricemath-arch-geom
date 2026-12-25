@@ -1,9 +1,12 @@
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
    package Angles_Result_Type is new Generic_Result (T.Shadow_Angles);
    subtype Angles_Result is Angles_Result_Type.Result;
    --  Angles use radians; lengths share one unit; fractions are unitless.
@@ -32,4 +35,26 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
    --  Plate depth,width,height>0; gap,left,right>=0; vertical in [0,pi/2),
    --  abs(horizontal)<pi/2. Check lengths in record then argument order,
    --  except width,height precede gap; then check vertical and horizontal.
+   --  Measured overloads. The nominal value is the plain result, bit for
+   --  bit. The optional Correlation is a matrix in argument order; the
+   --  default is the identity. A fraction that clamps at 0 or 1 has a zero
+   --  slope; within two standard deviations of a clamp the slope stays and
+   --  the near_limit note names projection.
+   function Overhang_Shade
+     (Projection, Gap, Height, Vertical_Angle : U.Measured) return U.Output;
+   function Overhang_Shade
+     (Projection, Gap, Height, Vertical_Angle : U.Measured;
+      Correlation                             : U.Matrix) return U.Output;
+   function Overhang_Projection
+     (Gap, Height, Vertical_Angle, Fraction : U.Measured) return U.Output;
+   function Overhang_Projection
+     (Gap, Height, Vertical_Angle, Fraction : U.Measured;
+      Correlation                           : U.Matrix) return U.Output;
+   function Fin_Shade
+     (Projection, Gap, Width, Horizontal_Angle : U.Measured) return U.Output;
+   function Fin_Shade
+     (Projection, Gap, Width, Horizontal_Angle : U.Measured;
+      Correlation                               : U.Matrix) return U.Output;
+   --  Fin_Shade is unavailable in the slope of horizontal_angle near 0
+   --  where the output is not flat (the rule of the Rust core).
 end Ricemath_Arch_Geom.Shade;
