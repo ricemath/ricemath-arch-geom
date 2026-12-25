@@ -75,7 +75,8 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
             Failure : Error := Not_Finite_Error;
       end case;
    end record;
-   function Rafter_Cuts (Pitch_A, Pitch_B : U.Measured) return Rafter_Cuts_Output;
+   function Rafter_Cuts
+     (Pitch_A, Pitch_B : U.Measured) return Rafter_Cuts_Output;
    function Rafter_Cuts
      (Pitch_A, Pitch_B : U.Measured; Correlation : U.Matrix)
       return Rafter_Cuts_Output;

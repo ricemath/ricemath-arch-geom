@@ -179,7 +179,8 @@ package body Ricemath_Arch_Geom.Expansion is
          else (False, Not_Finite_Error));
    end Rafter_Cuts;
 
-   function Rafter_Cuts (Pitch_A, Pitch_B : U.Measured) return Rafter_Cuts_Output
+   function Rafter_Cuts
+     (Pitch_A, Pitch_B : U.Measured) return Rafter_Cuts_Output
    is (Rafter_Cuts (Pitch_A, Pitch_B, U.Identity (2)));
 
    function Rafter_Cuts
@@ -206,11 +207,14 @@ package body Ricemath_Arch_Geom.Expansion is
          Hb  : constant Real := Hypot (1.0, Pb);
 
          function Backing
-           (P, Q, Dnp, Dnq : Real; Nominal : Real; Swap : Boolean) return U.Output
+           (P, Q, Dnp, Dnq, Nominal : Real; Swap : Boolean) return U.Output;
+         function Backing
+           (P, Q, Dnp, Dnq, Nominal : Real; Swap : Boolean) return U.Output
          is
             --  atan (p*p / (q*n)) with its slopes for p and q.
             Qv  : constant Real := P * P / (Q * Nn);
-            Dp  : constant Real := 2.0 * P / (Q * Nn) - P * P * Dnp / (Q * Nn * Nn);
+            Dp  : constant Real :=
+              2.0 * P / (Q * Nn) - P * P * Dnp / (Q * Nn * Nn);
             Dq  : constant Real :=
               -P * P / (Q * Q * Nn) - P * P * Dnq / (Q * Nn * Nn);
             Den : constant Real := 1.0 + Qv * Qv;
@@ -221,7 +225,9 @@ package body Ricemath_Arch_Geom.Expansion is
                  Ins,
                  U.Usable_Gradient
                    (Ins,
-                    (if Swap then [Dq / Den, Dp / Den] else [Dp / Den, Dq / Den])),
+                    (if Swap
+                     then [Dq / Den, Dp / Den]
+                     else [Dp / Den, Dq / Den])),
                  Correlation);
          end Backing;
 
