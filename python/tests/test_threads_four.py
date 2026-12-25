@@ -32,11 +32,9 @@ def test_import_keeps_the_gil_off() -> None:
     code = (
         "import sys\n"
         "if sys._is_gil_enabled():\n"
-        "    raise SystemExit(0)\n"
+        "    raise SystemExit(0)  # a GIL build: nothing to keep\n"
         "import pyrmatharchgeom\n"
         "raise SystemExit(0 if not sys._is_gil_enabled() else 1)\n"
     )
-    env = {"PYTHON_GIL": "0"}
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, env=None)
+    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True)
     assert done.returncode == 0, done.stderr.decode()
-    assert env
