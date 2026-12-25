@@ -136,4 +136,104 @@ package body Ricemath_Arch_Geom.Volume is
       end if;
       return Finite (Area * (Heights (1) + Heights (2) + Heights (3)) / 3.0);
    end Truncated_Prism_Volume;
+   function Lift (X : T.Result) return U.Output
+   is (if X.Ok
+       then (Ok => True, others => <>)
+       else (Ok => False, Failure => X.Failure));
+
+   function Average_End_Area_Volume
+     (A1, A2, Length : U.Measured) return U.Output
+   is (Average_End_Area_Volume (A1, A2, Length, U.Identity (3)));
+
+   function Average_End_Area_Volume
+     (A1, A2, Length : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Average_End_Area_Volume (A1.Value, A2.Value, Length.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      declare
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("a1", A1, 0.0, F.Infinity),
+            U.Make_Input ("a2", A2, 0.0, F.Infinity),
+            U.Make_Input ("length", Length, 0.0, F.Infinity)];
+      begin
+         return
+           U.Propagate
+             (X.Value, Ins,
+              U.Usable_Gradient
+                (Ins,
+                 [Length.Value / 2.0, Length.Value / 2.0,
+                  (A1.Value + A2.Value) / 2.0]),
+              Correlation);
+      end;
+   end Average_End_Area_Volume;
+
+   function Frustum_Volume (A1, A2, Height : U.Measured) return U.Output
+   is (Frustum_Volume (A1, A2, Height, U.Identity (3)));
+
+   function Frustum_Volume
+     (A1, A2, Height : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Frustum_Volume (A1.Value, A2.Value, Height.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      declare
+         S1  : constant Real := F.Sqrt (A1.Value);
+         S2  : constant Real := F.Sqrt (A2.Value);
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("a1", A1, 0.0, F.Infinity),
+            U.Make_Input ("a2", A2, 0.0, F.Infinity),
+            U.Make_Input ("height", Height, 0.0, F.Infinity)];
+      begin
+         return
+           U.Propagate
+             (X.Value, Ins,
+              U.Usable_Gradient
+                (Ins,
+                 [(1.0 + S2 / (2.0 * S1)) * Height.Value / 3.0,
+                  (1.0 + S1 / (2.0 * S2)) * Height.Value / 3.0,
+                  (A1.Value + A2.Value + S1 * S2) / 3.0]),
+              Correlation);
+      end;
+   end Frustum_Volume;
+
+   function Cone_Frustum_Volume (R1, R2, Height : U.Measured) return U.Output
+   is (Cone_Frustum_Volume (R1, R2, Height, U.Identity (3)));
+
+   function Cone_Frustum_Volume
+     (R1, R2, Height : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Cone_Frustum_Volume (R1.Value, R2.Value, Height.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      declare
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("r1", R1, 0.0, F.Infinity),
+            U.Make_Input ("r2", R2, 0.0, F.Infinity),
+            U.Make_Input ("height", Height, 0.0, F.Infinity)];
+         A   : constant Real := R1.Value;
+         B   : constant Real := R2.Value;
+         H   : constant Real := Height.Value;
+      begin
+         return
+           U.Propagate
+             (X.Value, Ins,
+              U.Usable_Gradient
+                (Ins,
+                 [(2.0 * A + B) * H / 3.0 * F.Pi,
+                  (A + 2.0 * B) * H / 3.0 * F.Pi,
+                  (A * A + A * B + B * B) / 3.0 * F.Pi]),
+              Correlation);
+      end;
+   end Cone_Frustum_Volume;
+
 end Ricemath_Arch_Geom.Volume;

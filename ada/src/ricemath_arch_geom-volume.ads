@@ -1,9 +1,12 @@
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
    type Point is record
       X, Y : Real;
    end record;
@@ -44,4 +47,28 @@ package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
    --  area * (h1+h2+h3) / 3; area=abs(cross)*0.5.
    --  Coordinates and signed heights use length units.
    --  Errors: finite vertices, finite heights, nonzero plan area; Not_Finite.
+   --  Measured overloads. The nominal value is the plain result, bit for
+   --  bit. The optional Correlation is a matrix in argument order; the
+   --  default is the identity. Limits: areas and radii >= 0, length and
+   --  height > 0. A slope that is not finite with a std_dev > 0 gives the
+   --  unavailable output.
+
+   function Average_End_Area_Volume
+     (A1, A2, Length : U.Measured) return U.Output;
+   function Average_End_Area_Volume
+     (A1, A2, Length : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: (length/2, length/2, (a1 + a2)/2).
+
+   function Frustum_Volume (A1, A2, Height : U.Measured) return U.Output;
+   function Frustum_Volume
+     (A1, A2, Height : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: ((1 + sqrt a2 / (2 sqrt a1)) h/3, (1 + sqrt a1 /
+   --  (2 sqrt a2)) h/3, (a1 + a2 + sqrt a1 sqrt a2)/3).
+
+   function Cone_Frustum_Volume (R1, R2, Height : U.Measured) return U.Output;
+   function Cone_Frustum_Volume
+     (R1, R2, Height : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: ((2 r1 + r2) h pi/3, (r1 + 2 r2) h pi/3,
+   --  (r1^2 + r1 r2 + r2^2) pi/3).
+
 end Ricemath_Arch_Geom.Volume;

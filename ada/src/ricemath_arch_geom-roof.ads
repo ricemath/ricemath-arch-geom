@@ -1,9 +1,12 @@
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
    type Hip is record
       Plan_Length, Length, Pitch, Plan_Angle, Dihedral : Real := 0.0;
    end record;
@@ -25,4 +28,14 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    --  plan_area*hypot(1,pitch), area units. Errors: plan_area >0, pitch >=0.
    function Gable_End_Area (Span, Pitch : Real) return T.Result;
    --  a=span*0.5; a*a*pitch, squared units. Errors: span >0, pitch >=0.
+   --  Measured overloads. The nominal value is the plain result, bit for
+   --  bit. The optional Correlation is in argument order; the default is
+   --  the identity.
+
+   function Gable_End_Area (Span, Pitch : U.Measured) return U.Output;
+   function Gable_End_Area
+     (Span, Pitch : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: (span * pitch / 2, span^2 / 4). Limits: span >= 0,
+   --  pitch >= 0.
+
 end Ricemath_Arch_Geom.Roof;

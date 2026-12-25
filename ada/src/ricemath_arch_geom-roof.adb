@@ -86,4 +86,24 @@ package body Ricemath_Arch_Geom.Roof is
       A := Span * 0.5;
       return Finite (A * A * Pitch);
    end Gable_End_Area;
+   function Gable_End_Area (Span, Pitch : U.Measured) return U.Output
+   is (Gable_End_Area (Span, Pitch, U.Identity (2)));
+
+   function Gable_End_Area
+     (Span, Pitch : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result := Gable_End_Area (Span.Value, Pitch.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      return
+        U.Propagate
+          (X.Value,
+           [U.Make_Input ("span", Span, 0.0, F.Infinity),
+            U.Make_Input ("pitch", Pitch, 0.0, F.Infinity)],
+           [Span.Value * Pitch.Value / 2.0, Span.Value * Span.Value / 4.0],
+           Correlation);
+   end Gable_End_Area;
+
 end Ricemath_Arch_Geom.Roof;

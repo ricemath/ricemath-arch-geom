@@ -196,4 +196,20 @@ is
       return Result;
    end Propagate;
 
+   function Usable_Gradient
+     (Inputs : Input_Array; Gradient : Real_Array) return Real_Array
+   is
+      Result : Real_Array (Gradient'Range) := Gradient;
+   begin
+      for K in Gradient'Range loop
+         if not F.Is_Finite (Result (K))
+           and then Inputs (Inputs'First + K - Gradient'First).Datum.Std_Dev
+                    = 0.0
+         then
+            Result (K) := 0.0;
+         end if;
+      end loop;
+      return Result;
+   end Usable_Gradient;
+
 end Ricemath_Arch_Geom.Uncertain;
