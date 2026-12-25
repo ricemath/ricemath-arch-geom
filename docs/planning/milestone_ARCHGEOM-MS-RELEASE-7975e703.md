@@ -1,0 +1,22 @@
+# Milestone ARCHGEOM-MS-RELEASE-7975e703: Release: the next version
+
+- ARCHGEOM-CSHARP-1-BINDING-TESTS-AND-PAGE | archgeom: C# binding in csharp/ over the C library, with replay tests and the user page | a96d1d07468fc0d92ecf06d03ce173649cf74776
+  - ARCHGEOM-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | archgeom: Java jar with the C library for each platform, and the Maven Central workflow | 65cb9c9d02cb05cdec331206dc5dbb2370157595
+    - ARCHGEOM-JAVA-1-BINDING-TESTS-AND-PAGE | archgeom: Java binding in java/ over the C library, with replay tests and the user page | e15305e457f4e97392aaff00c7f07e7ee261cd46
+    - ARCHGEOM-PLATFORM-TEMPLATE | ricemath-arch-geom: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 647ca234d9faa13841144172486a9a153ed6c1f9
+- ARCHGEOM-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | archgeom: NuGet package with the C library for each platform, and its publish workflow | 284b0ac5c8ce92abe3e109bcf82d899ac6216deb
+- ARCHGEOM-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES | ricemath-arch-geom: approachable docs page: bullet overview, Wikipedia links, hover definitions, drawings, and More detail and How it fits for every function | a342f920b21ff768af70208ba848ed6f6e39c6c6
+  - ARCHGEOM-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-1 | Write the library overview, glossary, function map and SVG drawings | none (closed without a recorded merge)
+  - ARCHGEOM-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-2 | Explain every function in detail and link related calls in the library guide | 9053cdf89ace0d4d774dd5a9ed7ed4fe8d663c93
+  - ARCHGEOM-DOCS-APPROACHABLE-PAGE-LINKS-HOVER-PICTURES-3 | Expand public Rustdoc and verify the complete documentation change | none (closed without a recorded merge)
+- ARCHGEOM-LANG-REST-ADA | archgeom: the functions that are still missing in Ada | f7505c15d21f9008d9c9dceda947662d83f62d80
+- ARCHGEOM-LANG-REST-MATLAB | archgeom: the functions that are still missing in MATLAB and Octave | 30f5cbef1ae53ce1c54723da3d5a538848f32a88
+- ARCHGEOM-LANG-REST-PERL-R | archgeom: the functions that are still missing in Perl and R | 225b4f6fd75f37e2806d12f294f8da14c65b7b42
+- ARCHGEOM-LANG-REST-WASM-EXCEL | archgeom: the functions that are still missing in WebAssembly and JavaScript and the Excel add-in | c931dded8689e52f25f0a27909fbe3e608646dc8
+- ARCHGEOM-LANG-REST-XLL | archgeom: the functions that are still missing in the Excel XLL | none (closed without a recorded merge)
+- ARCHGEOM-POLYGON-TOOLS-C-BINDINGS | archgeom: polygon offset, clipping and triangulation: C library, Java, Python, Perl and other bindings | e4d5daf07742ed122a8e3ef31d0c7f1816297e5a
+  - ARCHGEOM-POLYGON-TOOLS-RS | archgeom: polygon offset, clipping and triangulation (Rust) | 84fc55a9fb0447f86b89724dc668c6eeccfa33c5
+- ARCHGEOM-POLYGON-TOOLS-NATIVE-PORTS | archgeom: polygon offset, clipping and triangulation: Go, Ada, WebAssembly and Excel add-in | cc3bbdacda9d1a2d590664c057f577f10adf6569
+- ARCHGEOM-STAIRS-FRAMING-C-BINDINGS | archgeom: stair winders, headroom and landings; rafter cuts, framing lists and window shading: C library, Java, Python, Perl and other bindings | 43ec639caabb35942091aa0a885e3cb16a0a49c8
+  - ARCHGEOM-FRAMING-SHADING-RS | archgeom: rafter backing and side cuts, framing lists, overhang with fins, window grid (Rust) | 16d769a4ab502941b910e62a397945c693011d93
+  - ARCHGEOM-STAIRS-RS | archgeom: stair winders, headroom and landings (Rust) | 1df275320ca1716cf312d79a9220d742fd7f766e
