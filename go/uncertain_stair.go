@@ -134,3 +134,137 @@ func SpiralStairLayoutPropagate[T Float](values, stdDev []T, correlation [][]T) 
 	}
 	return spiralStairCalc(m, correlation, true)
 }
+
+const landingJump = "a riser or flight count changes within two standard deviations"
+
+// LandingLayoutUncertainty holds one uncertain output for each length of StairLandings.
+// The counts are integers and never uncertain.
+type LandingLayoutUncertainty[T Float] struct {
+	Risers, Flights                uint32
+	Riser, LandingHeight, TotalRun Uncertain[T]
+}
+
+// landingLengths gives the three lengths for n risers and g flights.
+func landingLengths(raw []float64, n, g float64) [3]dual {
+	d := dualInputs(raw...)
+	riser := d[0].over(dualC(5, n))
+	height := riser.times(dualC(5, math.Ceil(n/g)))
+	run := dualC(5, n-g).times(d[3]).plus(dualC(5, g-1).times(d[4]))
+	return [3]dual{riser, height, run}
+}
+
+func landingCounts(raw []float64) (n, g float64, ok bool) {
+	if !(raw[0] > 0 && raw[1] > 0 && raw[2] > 0) {
+		return 0, 0, false
+	}
+	n = math.Max(math.Ceil(raw[0]/raw[1]), 1)
+	g = math.Max(math.Ceil(raw[0]/raw[2]), 1)
+	return n, g, g <= n && !nonFinite(n) && !nonFinite(g)
+}
+
+func stairLandingsCalc[T Float](m []Measured[T], corr [][]T, strict bool) (LandingLayoutUncertainty[T], error) {
+	nom, err := StairLandings(m[0].Value, m[1].Value, m[2].Value, m[3].Value, m[4].Value)
+	if err != nil {
+		return LandingLayoutUncertainty[T]{}, err
+	}
+	names := []string{"total_rise", "max_riser", "max_flight_rise", "tread_depth", "landing_depth"}
+	b := [][2]float64{nonneg, nonneg, nonneg, nonneg, nonneg}
+	f, err := newContext(names, m, corr, b)
+	if err != nil {
+		return LandingLayoutUncertainty[T]{}, err
+	}
+	raw, sd := make([]float64, 5), make([]float64, 5)
+	var moving []int
+	near := ""
+	for i := range m {
+		raw[i], sd[i] = toF64(m[i].Value), toF64(m[i].StdDev)
+		if sd[i] > 0 {
+			moving = append(moving, i)
+			if near == "" {
+				near = names[i]
+			}
+		}
+	}
+	pn, pg := float64(nom.Risers), float64(nom.Flights)
+	unit := landingLengths(raw, pn, pg)
+	var sides [][2]float64
+	for c := 0; c < 1<<len(moving); c++ {
+		x := append([]float64(nil), raw...)
+		for k, i := range moving {
+			if (c>>k)&1 == 1 {
+				x[i] += 2 * sd[i]
+			} else {
+				x[i] -= 2 * sd[i]
+			}
+		}
+		n, g, ok := landingCounts(x)
+		if !ok || (n == pn && g == pg) {
+			continue
+		}
+		dup := false
+		for _, s := range sides {
+			dup = dup || (s[0] == n && s[1] == g)
+		}
+		if !dup {
+			sides = append(sides, [2]float64{n, g})
+		}
+	}
+	extra := ""
+	if len(sides) > 0 {
+		extra = near
+	}
+	make1 := func(k int, value T) (Uncertain[T], error) {
+		grad := unit[k].g
+		u, step := f.sigma(grad), 0.0
+		for _, s := range sides {
+			side := landingLengths(raw, s[0], s[1])[k]
+			step = math.Max(step, math.Abs(side.v-unit[k].v))
+			if su := f.sigma(side.g); su > u {
+				u, grad = su, side.g
+			}
+		}
+		if len(sides) > 0 {
+			if step > 0.01*u {
+				return unavailable(value, landingJump), nil
+			}
+			scale := 1.0
+			if u > 0 {
+				scale = (u + step) / u
+			}
+			scaled := make([]float64, len(grad))
+			for i := range grad {
+				scaled[i] = grad[i] * scale
+			}
+			grad = scaled
+		}
+		return fieldCalc(calc[T]{value, names, m, corr, b, grad, extra, landingJump, strict, nil})
+	}
+	r := LandingLayoutUncertainty[T]{Risers: nom.Risers, Flights: nom.Flights}
+	if r.Riser, err = make1(0, nom.Riser); err != nil {
+		return r, err
+	}
+	if r.LandingHeight, err = make1(1, nom.LandingHeight); err != nil {
+		return r, err
+	}
+	if r.TotalRun, err = make1(2, nom.TotalRun); err != nil {
+		return r, err
+	}
+	if e := allUnavailable(r.Riser, r.LandingHeight, r.TotalRun); e != nil {
+		return r, &UnavailableError{Reason: landingJump}
+	}
+	return r, nil
+}
+
+// StairLandingsU is StairLandings with measured inputs.
+func StairLandingsU[T Float](totalRise, maxRiser, maxFlightRise, treadDepth, landingDepth Measured[T]) (LandingLayoutUncertainty[T], error) {
+	return stairLandingsCalc([]Measured[T]{totalRise, maxRiser, maxFlightRise, treadDepth, landingDepth}, nil, false)
+}
+
+// StairLandingsPropagate is StairLandings with a correlation matrix.
+func StairLandingsPropagate[T Float](values, stdDev []T, correlation [][]T) (LandingLayoutUncertainty[T], error) {
+	m, err := zipMeasured(values, stdDev, 5)
+	if err != nil {
+		return LandingLayoutUncertainty[T]{}, err
+	}
+	return stairLandingsCalc(m, correlation, true)
+}
