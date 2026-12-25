@@ -7,12 +7,14 @@ name, values, std_devs, value, std_dev, gradient). The points are far from a cou
 
 from __future__ import annotations
 
+from typing import Any
+
 from uncertain_reference import main, mp  # mp precision (50 digits) is set there
 
 POINT_COUNTS = (3.0, 0.18, 1.4)
 
 
-def counts() -> tuple[object, object]:
+def counts() -> tuple[Any, Any]:
     """Riser and flight counts of the plain call, taken at the point (not differentiated)."""
     return (
         max(mp.ceil(mp.mpf(POINT_COUNTS[0]) / POINT_COUNTS[1]), 1),
