@@ -13,13 +13,13 @@ import tomllib
 from pathlib import Path
 
 # Modules that the register covers. The list only grows.
-COVERED = (
-    "arc batch framing pitch polygon polygon_clip polygon_offset polygon_triangulate rafter_cuts ramp "
-    "roof shade shade_window stair stair_headroom stair_winder uncertain volume"
-).split()
+COVERED = [
+    "arc", "batch", "framing", "pitch", "polygon", "polygon_clip", "polygon_offset",
+    "polygon_triangulate", "rafter_cuts", "ramp", "roof", "shade", "shade_window", "stair",
+    "stair_headroom", "stair_winder", "uncertain", "volume",
+]
 # In these modules only the listed types count (the other impls are not in this part).
 ONLY_TYPES = {"uncertain": {"Measured"}}
-SAME_AS_SUFFIXES = ("_u", "_propagate", "_batch", "_into")
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 READS = {"direct": 2, "via": 1, "none": 0}
@@ -49,7 +49,7 @@ def scan_functions(root, modules):
         cur = None
         lines = read_text(path).splitlines()
         for i, line in enumerate(lines):
-            if line.startswith("mod tests") or line.startswith("#[cfg(test)]"):
+            if line.startswith(("mod tests", "#[cfg(test)]")):
                 break
             if line.startswith("}"):
                 cur = None
@@ -71,8 +71,7 @@ def scan_functions(root, modules):
 
 def anchor(heading):
     text = heading.strip().lower()
-    text = re.sub(r"[^\w\- ]", "", text)
-    return text.replace(" ", "-")
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
 
 
 def method_sections(root, module):
@@ -106,7 +105,7 @@ def is_complete(name, functions, works, sections_of, seen=()):
         base = entry.get("of", "")
         if base in seen:
             return False, "same-as loop"
-        ok, why = is_complete(base, functions, works, sections_of, seen + (name,))
+        ok, _ = is_complete(base, functions, works, sections_of, seen + (name,))
         return ok, "" if ok else f"same-as `{base}`, which is incomplete"
     if kind in ("definition", "derived"):
         text = sections_of(entry.get("method", ""))
