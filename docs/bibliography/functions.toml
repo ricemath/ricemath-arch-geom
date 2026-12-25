@@ -1,0 +1,592 @@
+# Public functions. Form: docs/bibliography/README.md
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured-accessors"
+refs = []
+note = "The plain accessors value and std_dev."
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+refs = []
+note = "Simple helper; the definition is in the method section."
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+refs = []
+note = "Simple helper; the definition is in the method section."
+
+["RampCheck::all_ok"]
+kind = "definition"
+method = "docs/methods/ramp.md#rampcheckall_ok"
+refs = []
+note = "Simple helper; the definition is in the method section."
+
+["StairCheck::all_ok"]
+kind = "definition"
+method = "docs/methods/stair.md#staircheckall_ok"
+refs = []
+note = "Simple helper; the definition is in the method section."
+
+["arc_from_chord_rise"]
+kind = "textbook"
+method = "docs/methods/arc.md#arc_from_chord_rise"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["arc_from_chord_rise_propagate"]
+kind = "same-as"
+of = "arc_from_chord_rise"
+
+["arc_from_chord_rise_u"]
+kind = "same-as"
+of = "arc_from_chord_rise"
+
+["arc_from_radius_angle"]
+kind = "textbook"
+method = "docs/methods/arc.md#arc_from_radius_angle"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["arc_from_radius_angle_propagate"]
+kind = "same-as"
+of = "arc_from_radius_angle"
+
+["arc_from_radius_angle_u"]
+kind = "same-as"
+of = "arc_from_radius_angle"
+
+["average_end_area_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#average_end_area_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["average_end_area_volume_batch"]
+kind = "same-as"
+of = "average_end_area_volume"
+
+["average_end_area_volume_propagate"]
+kind = "same-as"
+of = "average_end_area_volume"
+
+["average_end_area_volume_u"]
+kind = "same-as"
+of = "average_end_area_volume"
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+refs = []
+note = "Simple helper; the definition is in the method section."
+
+["cone_frustum_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#cone_frustum_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["cone_frustum_volume_batch"]
+kind = "same-as"
+of = "cone_frustum_volume"
+
+["cone_frustum_volume_propagate"]
+kind = "same-as"
+of = "cone_frustum_volume"
+
+["cone_frustum_volume_u"]
+kind = "same-as"
+of = "cone_frustum_volume"
+
+["curved_ramp_slopes"]
+kind = "derived"
+method = "docs/methods/ramp.md#curved_ramp_slopes"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["curved_ramp_slopes_propagate"]
+kind = "same-as"
+of = "curved_ramp_slopes"
+
+["curved_ramp_slopes_u"]
+kind = "same-as"
+of = "curved_ramp_slopes"
+
+["fin_shade"]
+kind = "textbook"
+method = "docs/methods/shade.md#fin_shade"
+refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["fin_shade_propagate"]
+kind = "same-as"
+of = "fin_shade"
+
+["fin_shade_u"]
+kind = "same-as"
+of = "fin_shade"
+
+["finite_overhang_shade"]
+kind = "derived"
+method = "docs/methods/shade.md#finite_overhang_shade"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["finite_overhang_shade_propagate"]
+kind = "same-as"
+of = "finite_overhang_shade"
+
+["finite_overhang_shade_u"]
+kind = "same-as"
+of = "finite_overhang_shade"
+
+["flight_clear_height"]
+kind = "derived"
+method = "docs/methods/stair_headroom.md#flight_clear_height"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["flight_clear_height_propagate"]
+kind = "same-as"
+of = "flight_clear_height"
+
+["flight_clear_height_u"]
+kind = "same-as"
+of = "flight_clear_height"
+
+["frustum_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#frustum_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["frustum_volume_batch"]
+kind = "same-as"
+of = "frustum_volume"
+
+["frustum_volume_propagate"]
+kind = "same-as"
+of = "frustum_volume"
+
+["frustum_volume_u"]
+kind = "same-as"
+of = "frustum_volume"
+
+["gable_end_area"]
+kind = "textbook"
+method = "docs/methods/roof.md#gable_end_area"
+refs = [{ work = "roof-framing-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["gable_end_area_propagate"]
+kind = "same-as"
+of = "gable_end_area"
+
+["gable_end_area_u"]
+kind = "same-as"
+of = "gable_end_area"
+
+["grid_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#grid_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["headroom_opening_start"]
+kind = "derived"
+method = "docs/methods/stair_headroom.md#headroom_opening_start"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["headroom_opening_start_propagate"]
+kind = "same-as"
+of = "headroom_opening_start"
+
+["headroom_opening_start_u"]
+kind = "same-as"
+of = "headroom_opening_start"
+
+["hip_roof_framing"]
+kind = "derived"
+method = "docs/methods/framing.md#hip_roof_framing"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["hip_valley"]
+kind = "textbook"
+method = "docs/methods/roof.md#hip_valley"
+refs = [{ work = "roof-framing-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["hip_valley_at_corner"]
+kind = "derived"
+method = "docs/methods/roof.md#hip_valley_at_corner"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["hip_valley_at_corner_propagate"]
+kind = "same-as"
+of = "hip_valley_at_corner"
+
+["hip_valley_at_corner_u"]
+kind = "same-as"
+of = "hip_valley_at_corner"
+
+["hip_valley_propagate"]
+kind = "same-as"
+of = "hip_valley"
+
+["hip_valley_u"]
+kind = "same-as"
+of = "hip_valley"
+
+["overhang_fins_shade"]
+kind = "derived"
+method = "docs/methods/shade_window.md#overhang_fins_shade"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["overhang_fins_shade_propagate"]
+kind = "same-as"
+of = "overhang_fins_shade"
+
+["overhang_fins_shade_u"]
+kind = "same-as"
+of = "overhang_fins_shade"
+
+["overhang_projection"]
+kind = "textbook"
+method = "docs/methods/shade.md#overhang_projection"
+refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["overhang_projection_propagate"]
+kind = "same-as"
+of = "overhang_projection"
+
+["overhang_projection_u"]
+kind = "same-as"
+of = "overhang_projection"
+
+["overhang_shade"]
+kind = "textbook"
+method = "docs/methods/shade.md#overhang_shade"
+refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["overhang_shade_propagate"]
+kind = "same-as"
+of = "overhang_shade"
+
+["overhang_shade_u"]
+kind = "same-as"
+of = "overhang_shade"
+
+["pitch_angle"]
+kind = "textbook"
+method = "docs/methods/pitch.md#pitch_angle"
+refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["pitch_angle_propagate"]
+kind = "same-as"
+of = "pitch_angle"
+
+["pitch_angle_u"]
+kind = "same-as"
+of = "pitch_angle"
+
+["pitch_from_angle"]
+kind = "textbook"
+method = "docs/methods/pitch.md#pitch_from_angle"
+refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["pitch_from_angle_propagate"]
+kind = "same-as"
+of = "pitch_from_angle"
+
+["pitch_from_angle_u"]
+kind = "same-as"
+of = "pitch_from_angle"
+
+["polygon_clip_convex"]
+kind = "derived"
+method = "docs/methods/polygon_clip.md#polygon_clip_convex"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["polygon_clip_half_plane"]
+kind = "derived"
+method = "docs/methods/polygon_clip.md#polygon_clip_half_plane"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["polygon_offset"]
+kind = "derived"
+method = "docs/methods/polygon_offset.md#polygon_offset"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["polygon_props"]
+kind = "textbook"
+method = "docs/methods/polygon.md#polygon_props"
+refs = [{ work = "green-s-theorem-and", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["polygon_triangulate"]
+kind = "derived"
+method = "docs/methods/polygon_triangulate.md#polygon_triangulate"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["polygon_volume_under_plane"]
+kind = "textbook"
+method = "docs/methods/polygon.md#polygon_volume_under_plane"
+refs = [{ work = "green-s-theorem-and", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["polygon_with_holes_props"]
+kind = "textbook"
+method = "docs/methods/polygon.md#polygon_with_holes_props"
+refs = [{ work = "mpmath-and-numpy-bsd", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["prismoidal_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#prismoidal_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["prismoidal_volume_batch"]
+kind = "same-as"
+of = "prismoidal_volume"
+
+["prismoidal_volume_propagate"]
+kind = "same-as"
+of = "prismoidal_volume"
+
+["prismoidal_volume_u"]
+kind = "same-as"
+of = "prismoidal_volume"
+
+["rafter_cuts"]
+kind = "derived"
+method = "docs/methods/rafter_cuts.md#rafter_cuts"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["rafter_cuts_propagate"]
+kind = "same-as"
+of = "rafter_cuts"
+
+["rafter_cuts_u"]
+kind = "same-as"
+of = "rafter_cuts"
+
+["rafter_length"]
+kind = "textbook"
+method = "docs/methods/pitch.md#rafter_length"
+refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["rafter_length_propagate"]
+kind = "same-as"
+of = "rafter_length"
+
+["rafter_length_u"]
+kind = "same-as"
+of = "rafter_length"
+
+["ramp_check"]
+kind = "textbook"
+method = "docs/methods/ramp.md#ramp_check"
+refs = [{ work = "ramp-geometry-slope-runs", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["ramp_layout"]
+kind = "textbook"
+method = "docs/methods/ramp.md#ramp_layout"
+refs = [{ work = "ramp-geometry-slope-runs", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["ramp_layout_propagate"]
+kind = "same-as"
+of = "ramp_layout"
+
+["ramp_layout_u"]
+kind = "same-as"
+of = "ramp_layout"
+
+["resultant_slope"]
+kind = "derived"
+method = "docs/methods/ramp.md#resultant_slope"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["resultant_slope_propagate"]
+kind = "same-as"
+of = "resultant_slope"
+
+["resultant_slope_u"]
+kind = "same-as"
+of = "resultant_slope"
+
+["roof_surface_area"]
+kind = "textbook"
+method = "docs/methods/roof.md#roof_surface_area"
+refs = [{ work = "roof-framing-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["roof_surface_area_propagate"]
+kind = "same-as"
+of = "roof_surface_area"
+
+["roof_surface_area_u"]
+kind = "same-as"
+of = "roof_surface_area"
+
+["shadow_angles"]
+kind = "textbook"
+method = "docs/methods/shade.md#shadow_angles"
+refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["shadow_angles_propagate"]
+kind = "same-as"
+of = "shadow_angles"
+
+["shadow_angles_u"]
+kind = "same-as"
+of = "shadow_angles"
+
+["slope_factor"]
+kind = "textbook"
+method = "docs/methods/pitch.md#slope_factor"
+refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["slope_factor_propagate"]
+kind = "same-as"
+of = "slope_factor"
+
+["slope_factor_u"]
+kind = "same-as"
+of = "slope_factor"
+
+["spherical_cap_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#spherical_cap_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["spherical_cap_volume_batch"]
+kind = "same-as"
+of = "spherical_cap_volume"
+
+["spherical_cap_volume_propagate"]
+kind = "same-as"
+of = "spherical_cap_volume"
+
+["spherical_cap_volume_u"]
+kind = "same-as"
+of = "spherical_cap_volume"
+
+["spiral_stair_layout"]
+kind = "derived"
+method = "docs/methods/stair.md#spiral_stair_layout"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["spiral_stair_layout_propagate"]
+kind = "same-as"
+of = "spiral_stair_layout"
+
+["spiral_stair_layout_u"]
+kind = "same-as"
+of = "spiral_stair_layout"
+
+["stair_check"]
+kind = "textbook"
+method = "docs/methods/stair.md#stair_check"
+refs = [{ work = "stair-geometry-riser-and", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["stair_landings"]
+kind = "derived"
+method = "docs/methods/stair_headroom.md#stair_landings"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["stair_landings_propagate"]
+kind = "same-as"
+of = "stair_landings"
+
+["stair_landings_u"]
+kind = "same-as"
+of = "stair_landings"
+
+["stair_layout"]
+kind = "textbook"
+method = "docs/methods/stair.md#stair_layout"
+refs = [{ work = "stair-geometry-riser-and", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["stair_layout_propagate"]
+kind = "same-as"
+of = "stair_layout"
+
+["stair_layout_u"]
+kind = "same-as"
+of = "stair_layout"
+
+["truncated_prism_volume"]
+kind = "textbook"
+method = "docs/methods/volume.md#truncated_prism_volume"
+refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
+note = "The source names no book; it was not read."
+
+["truncated_prism_volume_propagate"]
+kind = "same-as"
+of = "truncated_prism_volume"
+
+["truncated_prism_volume_u"]
+kind = "same-as"
+of = "truncated_prism_volume"
+
+["winder_clear_height"]
+kind = "derived"
+method = "docs/methods/stair_headroom.md#winder_clear_height"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["winder_clear_height_propagate"]
+kind = "same-as"
+of = "winder_clear_height"
+
+["winder_clear_height_u"]
+kind = "same-as"
+of = "winder_clear_height"
+
+["winder_tread"]
+kind = "derived"
+method = "docs/methods/stair_winder.md#winder_tread"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["winder_tread_propagate"]
+kind = "same-as"
+of = "winder_tread"
+
+["winder_tread_u"]
+kind = "same-as"
+of = "winder_tread"
+
+["window_grid_shade"]
+kind = "derived"
+method = "docs/methods/shade_window.md#window_grid_shade"
+refs = []
+note = "Derived in this repository; no source text was read."
+

@@ -1,0 +1,116 @@
+arc_from_chord_rise	textbook source not read (read: none, locator missing)
+arc_from_chord_rise_propagate	same-as arc_from_chord_rise, which is incomplete
+arc_from_chord_rise_u	same-as arc_from_chord_rise, which is incomplete
+arc_from_radius_angle	textbook source not read (read: none, locator missing)
+arc_from_radius_angle_propagate	same-as arc_from_radius_angle, which is incomplete
+arc_from_radius_angle_u	same-as arc_from_radius_angle, which is incomplete
+average_end_area_volume	textbook source not read (read: none, locator missing)
+average_end_area_volume_batch	same-as average_end_area_volume, which is incomplete
+average_end_area_volume_propagate	same-as average_end_area_volume, which is incomplete
+average_end_area_volume_u	same-as average_end_area_volume, which is incomplete
+cone_frustum_volume	textbook source not read (read: none, locator missing)
+cone_frustum_volume_batch	same-as cone_frustum_volume, which is incomplete
+cone_frustum_volume_propagate	same-as cone_frustum_volume, which is incomplete
+cone_frustum_volume_u	same-as cone_frustum_volume, which is incomplete
+curved_ramp_slopes	derivation not yet written in the method section
+curved_ramp_slopes_propagate	same-as curved_ramp_slopes, which is incomplete
+curved_ramp_slopes_u	same-as curved_ramp_slopes, which is incomplete
+fin_shade	textbook source not read (read: none, locator missing)
+fin_shade_propagate	same-as fin_shade, which is incomplete
+fin_shade_u	same-as fin_shade, which is incomplete
+finite_overhang_shade	derivation not yet written in the method section
+finite_overhang_shade_propagate	same-as finite_overhang_shade, which is incomplete
+finite_overhang_shade_u	same-as finite_overhang_shade, which is incomplete
+flight_clear_height	derivation not yet written in the method section
+flight_clear_height_propagate	same-as flight_clear_height, which is incomplete
+flight_clear_height_u	same-as flight_clear_height, which is incomplete
+frustum_volume	textbook source not read (read: none, locator missing)
+frustum_volume_batch	same-as frustum_volume, which is incomplete
+frustum_volume_propagate	same-as frustum_volume, which is incomplete
+frustum_volume_u	same-as frustum_volume, which is incomplete
+gable_end_area	textbook source not read (read: none, locator missing)
+gable_end_area_propagate	same-as gable_end_area, which is incomplete
+gable_end_area_u	same-as gable_end_area, which is incomplete
+grid_volume	textbook source not read (read: none, locator missing)
+headroom_opening_start	derivation not yet written in the method section
+headroom_opening_start_propagate	same-as headroom_opening_start, which is incomplete
+headroom_opening_start_u	same-as headroom_opening_start, which is incomplete
+hip_roof_framing	derivation not yet written in the method section
+hip_valley	textbook source not read (read: none, locator missing)
+hip_valley_at_corner	derivation not yet written in the method section
+hip_valley_at_corner_propagate	same-as hip_valley_at_corner, which is incomplete
+hip_valley_at_corner_u	same-as hip_valley_at_corner, which is incomplete
+hip_valley_propagate	same-as hip_valley, which is incomplete
+hip_valley_u	same-as hip_valley, which is incomplete
+overhang_fins_shade	derivation not yet written in the method section
+overhang_fins_shade_propagate	same-as overhang_fins_shade, which is incomplete
+overhang_fins_shade_u	same-as overhang_fins_shade, which is incomplete
+overhang_projection	textbook source not read (read: none, locator missing)
+overhang_projection_propagate	same-as overhang_projection, which is incomplete
+overhang_projection_u	same-as overhang_projection, which is incomplete
+overhang_shade	textbook source not read (read: none, locator missing)
+overhang_shade_propagate	same-as overhang_shade, which is incomplete
+overhang_shade_u	same-as overhang_shade, which is incomplete
+pitch_angle	textbook source not read (read: none, locator missing)
+pitch_angle_propagate	same-as pitch_angle, which is incomplete
+pitch_angle_u	same-as pitch_angle, which is incomplete
+pitch_from_angle	textbook source not read (read: none, locator missing)
+pitch_from_angle_propagate	same-as pitch_from_angle, which is incomplete
+pitch_from_angle_u	same-as pitch_from_angle, which is incomplete
+polygon_clip_convex	derivation not yet written in the method section
+polygon_clip_half_plane	derivation not yet written in the method section
+polygon_offset	derivation not yet written in the method section
+polygon_props	textbook source not read (read: none, locator missing)
+polygon_triangulate	derivation not yet written in the method section
+polygon_volume_under_plane	textbook source not read (read: none, locator missing)
+polygon_with_holes_props	textbook source not read (read: none, locator missing)
+prismoidal_volume	textbook source not read (read: none, locator missing)
+prismoidal_volume_batch	same-as prismoidal_volume, which is incomplete
+prismoidal_volume_propagate	same-as prismoidal_volume, which is incomplete
+prismoidal_volume_u	same-as prismoidal_volume, which is incomplete
+rafter_cuts	derivation not yet written in the method section
+rafter_cuts_propagate	same-as rafter_cuts, which is incomplete
+rafter_cuts_u	same-as rafter_cuts, which is incomplete
+rafter_length	textbook source not read (read: none, locator missing)
+rafter_length_propagate	same-as rafter_length, which is incomplete
+rafter_length_u	same-as rafter_length, which is incomplete
+ramp_check	textbook source not read (read: none, locator missing)
+ramp_layout	textbook source not read (read: none, locator missing)
+ramp_layout_propagate	same-as ramp_layout, which is incomplete
+ramp_layout_u	same-as ramp_layout, which is incomplete
+resultant_slope	derivation not yet written in the method section
+resultant_slope_propagate	same-as resultant_slope, which is incomplete
+resultant_slope_u	same-as resultant_slope, which is incomplete
+roof_surface_area	textbook source not read (read: none, locator missing)
+roof_surface_area_propagate	same-as roof_surface_area, which is incomplete
+roof_surface_area_u	same-as roof_surface_area, which is incomplete
+shadow_angles	textbook source not read (read: none, locator missing)
+shadow_angles_propagate	same-as shadow_angles, which is incomplete
+shadow_angles_u	same-as shadow_angles, which is incomplete
+slope_factor	textbook source not read (read: none, locator missing)
+slope_factor_propagate	same-as slope_factor, which is incomplete
+slope_factor_u	same-as slope_factor, which is incomplete
+spherical_cap_volume	textbook source not read (read: none, locator missing)
+spherical_cap_volume_batch	same-as spherical_cap_volume, which is incomplete
+spherical_cap_volume_propagate	same-as spherical_cap_volume, which is incomplete
+spherical_cap_volume_u	same-as spherical_cap_volume, which is incomplete
+spiral_stair_layout	derivation not yet written in the method section
+spiral_stair_layout_propagate	same-as spiral_stair_layout, which is incomplete
+spiral_stair_layout_u	same-as spiral_stair_layout, which is incomplete
+stair_check	textbook source not read (read: none, locator missing)
+stair_landings	derivation not yet written in the method section
+stair_landings_propagate	same-as stair_landings, which is incomplete
+stair_landings_u	same-as stair_landings, which is incomplete
+stair_layout	textbook source not read (read: none, locator missing)
+stair_layout_propagate	same-as stair_layout, which is incomplete
+stair_layout_u	same-as stair_layout, which is incomplete
+truncated_prism_volume	textbook source not read (read: none, locator missing)
+truncated_prism_volume_propagate	same-as truncated_prism_volume, which is incomplete
+truncated_prism_volume_u	same-as truncated_prism_volume, which is incomplete
+winder_clear_height	derivation not yet written in the method section
+winder_clear_height_propagate	same-as winder_clear_height, which is incomplete
+winder_clear_height_u	same-as winder_clear_height, which is incomplete
+winder_tread	derivation not yet written in the method section
+winder_tread_propagate	same-as winder_tread, which is incomplete
+winder_tread_u	same-as winder_tread, which is incomplete
+window_grid_shade	derivation not yet written in the method section
