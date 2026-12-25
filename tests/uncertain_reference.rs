@@ -19,7 +19,11 @@ fn close(got: f64, want: f64) {
 
 #[test]
 fn reference_table_agrees_at_1e_9() {
-    let text = include_str!("data/uncertain_reference.tsv");
+    let text = [
+        include_str!("data/uncertain_reference.tsv"),
+        include_str!("data/uncertain_reference_arrays.tsv"),
+    ]
+    .concat();
     let mut rows = 0;
     for line in text.lines() {
         let f: Vec<&str> = line.split('\t').collect();

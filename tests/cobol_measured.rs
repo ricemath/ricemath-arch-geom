@@ -117,7 +117,7 @@ fn measured_example_matches_page() -> Res<()> {
 #[test]
 fn reference_table_agrees_in_cobol() -> Res<()> {
     let out = run("reference", "cobol/test/measured_reference.cob")?;
-    assert!(out.contains("reference rows ok: 13"), "{out}");
+    assert!(out.contains("reference rows ok: 11"), "{out}");
     Ok(())
 }
 

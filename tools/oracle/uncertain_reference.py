@@ -12,6 +12,7 @@ mp = importlib.import_module("mpmath")
 mp.mp.dps = 50
 
 SPREAD9 = (0.01, 0.02, 0.01, 0.03, 0.02, 0.01, 0.05, 0.04, 0.06)
+ARRAY_FORMS = ("truncated_prism_volume",)
 FUNCTIONS = {
     "pitch_angle": (2, mp.atan2, [(1.0, 2.0, 0.01, 0.02), (3.5, 0.75, 0.1, 0.05)]),
     "slope_factor": (1, lambda p: mp.sqrt(1 + p * p), [(0.5, 0.01), (1.75, 0.2)]),
@@ -63,13 +64,14 @@ FUNCTIONS = {
 def main() -> None:
     """Write the reference table."""
     rows = []
+    array_rows = []
     for name, (n, f, points) in FUNCTIONS.items():
         for point in points:
             xs = [mp.mpf(v) for v in point[:n]]
             us = [mp.mpf(v) for v in point[n:]]
             grad = [mp.diff(f, xs, tuple(int(i == j) for j in range(n))) for i in range(n)]
             sd = mp.sqrt(sum((a * b) ** 2 for a, b in zip(grad, us, strict=True)))
-            rows.append(
+            (array_rows if name in ARRAY_FORMS else rows).append(
                 "\t".join(
                     [
                         name,
@@ -81,8 +83,10 @@ def main() -> None:
                     ]
                 )
             )
-    out = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
-    out.write_text("\n".join(rows) + "\n")
+    data = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
+    (data / "uncertain_reference.tsv").write_text("\n".join(rows) + "\n")
+    # The plain call takes arrays, so the bindings that call by name do not replay these rows.
+    (data / "uncertain_reference_arrays.tsv").write_text("\n".join(array_rows) + "\n")
 
 
 if __name__ == "__main__":
