@@ -8,6 +8,8 @@ function [result, err] = truncated_prism_volume(vertices, heights)
 %   vertices has six numbers; heights has three numbers.
 %     vertices  length units
 %     heights  length units
+%   Any scalar input may be a struct with the fields value and std_dev;
+%   the result is then a struct with value, std_dev, gradient, unavailable.
 %   Output: scalar result.
 %   Errors: ricemath:archgeom:invalid_input, ricemath:archgeom:not_finite,
 %   ricemath:archgeom:size (inputs of different sizes).

@@ -80,6 +80,9 @@ program reference
       code = rm_archgeom_winder_clear_height(m(1), m(2), m(3), m(4), result)
     case ('headroom_opening_start')
       code = rm_archgeom_headroom_opening_start(m(1), m(2), m(3), m(4), result)
+    case ('truncated_prism_volume')
+      ! The plain call takes arrays, so Fortran has no measured form to replay.
+      cycle
     case default
       error stop 'reference row of an unknown function'
     end select

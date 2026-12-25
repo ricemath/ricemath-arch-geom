@@ -95,6 +95,9 @@ int32_t rm_arch_geom_frustum_volume_propagate_f32(const rm_measured_f32 *inputs,
 /* Cone frustum volume with uncertainty. inputs: r1, r2, height; outputs: volume */
 int32_t rm_arch_geom_cone_frustum_volume_propagate(const rm_measured *inputs, const double *correlation, rm_measured_out *out, double *gradient, rm_archgeom_error_detail *detail);
 int32_t rm_arch_geom_cone_frustum_volume_propagate_f32(const rm_measured_f32 *inputs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_archgeom_error_detail *detail);
+/* Truncated prism volume with uncertainty. inputs: x1, y1, x2, y2, x3, y3, h1, h2, h3; outputs: volume */
+int32_t rm_arch_geom_truncated_prism_volume_propagate(const rm_measured *inputs, const double *correlation, rm_measured_out *out, double *gradient, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_truncated_prism_volume_propagate_f32(const rm_measured_f32 *inputs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_archgeom_error_detail *detail);
 /* Spherical cap volume with uncertainty. inputs: radius, height; outputs: volume */
 int32_t rm_arch_geom_spherical_cap_volume_propagate(const rm_measured *inputs, const double *correlation, rm_measured_out *out, double *gradient, rm_archgeom_error_detail *detail);
 int32_t rm_arch_geom_spherical_cap_volume_propagate_f32(const rm_measured_f32 *inputs, const float *correlation, rm_measured_out_f32 *out, float *gradient, rm_archgeom_error_detail *detail);
@@ -195,6 +198,9 @@ int32_t rm_arch_geom_frustum_volume_f32_u(rm_measured_f32 a1, rm_measured_f32 a2
 /* Cone frustum volume with uncertainty. Plain order. outputs: volume */
 int32_t rm_arch_geom_cone_frustum_volume_u(rm_measured r1, rm_measured r2, rm_measured height, rm_measured_out *out, rm_archgeom_error_detail *detail);
 int32_t rm_arch_geom_cone_frustum_volume_f32_u(rm_measured_f32 r1, rm_measured_f32 r2, rm_measured_f32 height, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
+/* Truncated prism volume with uncertainty. Plain order. outputs: volume */
+int32_t rm_arch_geom_truncated_prism_volume_u(rm_measured x1, rm_measured y1, rm_measured x2, rm_measured y2, rm_measured x3, rm_measured y3, rm_measured h1, rm_measured h2, rm_measured h3, rm_measured_out *out, rm_archgeom_error_detail *detail);
+int32_t rm_arch_geom_truncated_prism_volume_f32_u(rm_measured_f32 x1, rm_measured_f32 y1, rm_measured_f32 x2, rm_measured_f32 y2, rm_measured_f32 x3, rm_measured_f32 y3, rm_measured_f32 h1, rm_measured_f32 h2, rm_measured_f32 h3, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
 /* Spherical cap volume with uncertainty. Plain order. outputs: volume */
 int32_t rm_arch_geom_spherical_cap_volume_u(rm_measured radius, rm_measured height, rm_measured_out *out, rm_archgeom_error_detail *detail);
 int32_t rm_arch_geom_spherical_cap_volume_f32_u(rm_measured_f32 radius, rm_measured_f32 height, rm_measured_out_f32 *out, rm_archgeom_error_detail *detail);
