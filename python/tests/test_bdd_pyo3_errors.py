@@ -97,8 +97,13 @@ def test_native_module_builds_and_imports() -> None:
     assert manifest["lib"]["name"] == "_native_pyo3"
     pyo3 = manifest["dependencies"]["pyo3"]
     assert re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"])
-    assert sorted(pyo3["features"]) == ["abi3-py311", "extension-module"]
+    assert pyo3["features"] == ["extension-module"]
+    features = manifest["features"]
+    assert features["default"] == ["abi3"]
+    assert features["abi3"] == ["pyo3/abi3-py311"]
+    assert features["free-threaded"] == []
     assert manifest["dependencies"]["ricemath-arch-geom"] == {"path": "../.."}
+    assert manifest["dependencies"]["ricemath-arch-geom-capi"] == {"path": "../../capi"}
     assert (PACKAGE / "Cargo.lock").is_file()
     module = native()
     assert module.__name__ == MODULE
