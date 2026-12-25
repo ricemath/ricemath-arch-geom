@@ -305,8 +305,14 @@ fn data_report<T: Float>(text: &str, function: &str, adapter: Data<T>) -> common
         let got = adapter(&groups);
         if r.error != "-" {
             report.error_rows += 1;
+            // The single window names its sizes `width` and `height`; the grid file says `window_*`.
+            let want = if function == "overhang_fins_shade" {
+                r.error.replace("window_width", "width").replace("window_height", "height")
+            } else {
+                r.error.clone()
+            };
             assert!(
-                got.as_ref().is_err_and(|e| error_is(&r.error, e)),
+                got.as_ref().is_err_and(|e| error_is(&want, e)),
                 "{function}: expected {}, got {got:?}",
                 r.error
             );
