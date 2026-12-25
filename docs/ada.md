@@ -1348,7 +1348,7 @@ Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
 - Reading the value of an unavailable output raises `P.U.Unavailable_Error`.
 - A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
 
-Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection`, `Fin_Shade` and `Truncated_Prism_Volume` (nine measured inputs). The other functions with an uncertainty form in the C header follow in later changes; `tools/check_ada_uncertain_coverage.py` in the gate names each one that is still missing. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
+Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection`, `Fin_Shade`, `Rafter_Cuts` and `Truncated_Prism_Volume` (nine measured inputs). The other functions with an uncertainty form in the C header follow in later changes; `tools/check_ada_uncertain_coverage.py` in the gate names each one that is still missing. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
 
 ### Uncertainty examples
 
@@ -1364,7 +1364,8 @@ Meas  : constant P.U.Output := P.Resultant_Slope
 The measured forms are `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`,
 `Roof_Surface_Area`, `Gable_End_Area`, `Prismoidal_Volume`, `Average_End_Area_Volume`, `Frustum_Volume`,
 `Cone_Frustum_Volume`, `Spherical_Cap_Volume`, `Truncated_Prism_Volume`, `Resultant_Slope`,
-`Overhang_Shade`, `Overhang_Projection` and `Fin_Shade`.
+`Overhang_Shade`, `Overhang_Projection`, `Fin_Shade` and `Rafter_Cuts`.
+`Rafter_Cuts` is in `Expansion` and returns one `U.Output` for each of its four angles.
 
 ### Measured helpers
 
