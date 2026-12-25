@@ -40,6 +40,11 @@ impl core::error::Error for BatchError {}
 ///
 /// # See also
 /// [`frustum_volume_batch`].
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+///
+/// - No source text was read; the method is derived in this repository.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
@@ -62,6 +67,11 @@ pub fn batch_kernel() -> &'static str {
 ///
 /// # See also
 /// [`crate::prismoidal_volume`]. Citation: none cited.
+/// # References
+///
+/// Same method as [`prismoidal_volume`].
+///
+/// Gap: same-as prismoidal_volume, which is incomplete.
 pub fn prismoidal_volume_batch<T: Float>(
     a1: &[T],
     am: &[T],
@@ -86,6 +96,11 @@ pub fn prismoidal_volume_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::average_end_area_volume`]. Citation: none cited.
+/// # References
+///
+/// Same method as [`average_end_area_volume`].
+///
+/// Gap: same-as average_end_area_volume, which is incomplete.
 pub fn average_end_area_volume_batch<T: Float>(
     a1: &[T],
     a2: &[T],
@@ -109,6 +124,11 @@ pub fn average_end_area_volume_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::frustum_volume`]. Citation: none cited.
+/// # References
+///
+/// Same method as [`frustum_volume`].
+///
+/// Gap: same-as frustum_volume, which is incomplete.
 pub fn frustum_volume_batch<T: Float>(
     a1: &[T],
     a2: &[T],
@@ -132,6 +152,11 @@ pub fn frustum_volume_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::cone_frustum_volume`]. Citation: none cited.
+/// # References
+///
+/// Same method as [`cone_frustum_volume`].
+///
+/// Gap: same-as cone_frustum_volume, which is incomplete.
 pub fn cone_frustum_volume_batch<T: Float>(
     r1: &[T],
     r2: &[T],
@@ -155,6 +180,11 @@ pub fn cone_frustum_volume_batch<T: Float>(
 ///
 /// # See also
 /// [`crate::spherical_cap_volume`]. Citation: none cited.
+/// # References
+///
+/// Same method as [`spherical_cap_volume`].
+///
+/// Gap: same-as spherical_cap_volume, which is incomplete.
 pub fn spherical_cap_volume_batch<T: Float>(
     radius: &[T],
     height: &[T],

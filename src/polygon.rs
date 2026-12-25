@@ -159,6 +159,13 @@ fn shoelace<T: Float>(vertices: &[[T; 2]], name: &'static str) -> Result<Sums<T>
 /// - [`polygon_volume_under_plane`]: volume under a plane over the polygon.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/polygon.md#polygon_props`.
+///
+/// - green-s-theorem-and, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error> {
     let sums = shoelace(vertices, "vertices")?;
     let signed_area = sums.cross * T::HALF;
@@ -229,6 +236,13 @@ pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, E
 /// - [`polygon_props`]: area and centroid of the outline.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/polygon.md#polygon_volume_under_plane`.
+///
+/// - green-s-theorem-and, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn polygon_volume_under_plane<T: Float>(
     vertices: &[[T; 2]],
     z0: T,
@@ -282,6 +296,13 @@ pub fn polygon_volume_under_plane<T: Float>(
 /// - [`polygon_props`]: properties of one ring.
 ///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/polygon.md#polygon_with_holes_props`.
+///
+/// - mpmath-and-numpy-bsd, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn polygon_with_holes_props<T: Float>(
     outer: &[[T; 2]],
     holes: &[&[[T; 2]]],

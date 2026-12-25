@@ -148,6 +148,13 @@ impl StairCheck {
 /// [`stair_check`] checks the resulting riser and a tread against caller limits.
 /// [`crate::ramp_layout`] lays out sloped runs with landings instead of steps.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair.md#stair_layout`.
+///
+/// - stair-geometry-riser-and, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn stair_layout<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -219,6 +226,13 @@ pub fn stair_layout<T: Float>(
 /// [`stair_layout`] computes a flight from total rise, maximum riser and tread.
 /// [`StairCheck::all_ok`] combines the three comparison flags.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair.md#stair_check`.
+///
+/// - stair-geometry-riser-and, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn stair_check<T: Float>(
     riser: T,
     tread: T,
@@ -323,6 +337,13 @@ pub struct SpiralStairLayout<T> {
 /// [`stair_check`] checks the riser and the walkline tread against caller limits.
 /// [`stair_layout`] lays out straight flights.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair.md#spiral_stair_layout`.
+///
+/// - No source text was read; the method is derived in this repository.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn spiral_stair_layout<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -442,6 +463,11 @@ mod uncertain_forms {
     /// # See also
     /// [`stair_layout`], [`stair_layout_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`stair_layout`].
+    ///
+    /// Gap: same-as stair_layout, which is incomplete.
     pub fn stair_layout_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -494,6 +520,11 @@ mod uncertain_forms {
     /// # See also
     /// [`stair_layout`], [`stair_layout_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`stair_layout`].
+    ///
+    /// Gap: same-as stair_layout, which is incomplete.
     pub fn stair_layout_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,
@@ -532,6 +563,11 @@ mod uncertain_forms {
     /// # See also
     /// [`spiral_stair_layout`], [`spiral_stair_layout_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`spiral_stair_layout`].
+    ///
+    /// Gap: same-as spiral_stair_layout, which is incomplete.
     pub fn spiral_stair_layout_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -587,6 +623,11 @@ mod uncertain_forms {
     /// # See also
     /// [`spiral_stair_layout`], [`spiral_stair_layout_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`spiral_stair_layout`].
+    ///
+    /// Gap: same-as spiral_stair_layout, which is incomplete.
     pub fn spiral_stair_layout_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,

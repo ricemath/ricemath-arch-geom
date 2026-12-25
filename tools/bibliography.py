@@ -293,6 +293,7 @@ def doc_block(name, entry, gaps, indent):
         lines.append(f"{pad} Same method as [`{entry['of']}`].")
     else:
         lines.append(f"{pad} Method: `{entry['method']}`.")
+        lines.append(pad)
         refs = entry.get("refs", [])
         if refs:
             for r in refs:
@@ -300,6 +301,7 @@ def doc_block(name, entry, gaps, indent):
         else:
             lines.append(f"{pad} - No source text was read; the method is derived in this repository.")
     if name in gaps:
+        lines.append(pad)
         lines.append(f"{pad} Gap: {gaps[name]}.")
     return lines
 

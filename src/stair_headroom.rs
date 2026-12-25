@@ -95,6 +95,13 @@ pub struct LandingLayout<T> {
 ///
 /// [`winder_clear_height`] for a winder. [`headroom_opening_start`] asks the opposite question.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair_headroom.md#flight_clear_height`.
+///
+/// - No source text was read; the method is derived in this repository.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn flight_clear_height<T: Float>(
     total_rise: T,
     total_run: T,
@@ -151,6 +158,13 @@ pub fn flight_clear_height<T: Float>(
 ///
 /// [`flight_clear_height`] for a straight flight.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair_headroom.md#winder_clear_height`.
+///
+/// - No source text was read; the method is derived in this repository.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn winder_clear_height<T: Float>(
     turn: T,
     winder_rise: T,
@@ -203,6 +217,13 @@ pub fn winder_clear_height<T: Float>(
 ///
 /// [`flight_clear_height`] gives the clear height for a given position.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair_headroom.md#headroom_opening_start`.
+///
+/// - No source text was read; the method is derived in this repository.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn headroom_opening_start<T: Float>(
     total_rise: T,
     total_run: T,
@@ -257,6 +278,13 @@ pub fn headroom_opening_start<T: Float>(
 ///
 /// [`crate::stair::stair_layout`] lays out one straight flight.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair_headroom.md#stair_landings`.
+///
+/// - No source text was read; the method is derived in this repository.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn stair_landings<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -401,6 +429,11 @@ mod uncertain_forms {
     /// # See also
     /// [`flight_clear_height`], [`flight_clear_height_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`flight_clear_height`].
+    ///
+    /// Gap: same-as flight_clear_height, which is incomplete.
     pub fn flight_clear_height_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -425,6 +458,11 @@ mod uncertain_forms {
     /// # See also
     /// [`flight_clear_height`], [`flight_clear_height_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`flight_clear_height`].
+    ///
+    /// Gap: same-as flight_clear_height, which is incomplete.
     pub fn flight_clear_height_u<T: Float>(
         total_rise: Measured<T>,
         total_run: Measured<T>,
@@ -503,6 +541,11 @@ mod uncertain_forms {
     /// # See also
     /// [`winder_clear_height`], [`winder_clear_height_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`winder_clear_height`].
+    ///
+    /// Gap: same-as winder_clear_height, which is incomplete.
     pub fn winder_clear_height_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -527,6 +570,11 @@ mod uncertain_forms {
     /// # See also
     /// [`winder_clear_height`], [`winder_clear_height_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`winder_clear_height`].
+    ///
+    /// Gap: same-as winder_clear_height, which is incomplete.
     pub fn winder_clear_height_u<T: Float>(
         turn: Measured<T>,
         winder_rise: Measured<T>,
@@ -595,6 +643,11 @@ mod uncertain_forms {
     /// # See also
     /// [`headroom_opening_start`], [`headroom_opening_start_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`headroom_opening_start`].
+    ///
+    /// Gap: same-as headroom_opening_start, which is incomplete.
     pub fn headroom_opening_start_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -619,6 +672,11 @@ mod uncertain_forms {
     /// # See also
     /// [`headroom_opening_start`], [`headroom_opening_start_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`headroom_opening_start`].
+    ///
+    /// Gap: same-as headroom_opening_start, which is incomplete.
     pub fn headroom_opening_start_u<T: Float>(
         total_rise: Measured<T>,
         total_run: Measured<T>,
@@ -845,6 +903,11 @@ mod landings_forms {
     /// # See also
     /// [`stair_landings`], [`stair_landings_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`stair_landings`].
+    ///
+    /// Gap: same-as stair_landings, which is incomplete.
     pub fn stair_landings_propagate<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],
@@ -869,6 +932,11 @@ mod landings_forms {
     /// # See also
     /// [`stair_landings`], [`stair_landings_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`stair_landings`].
+    ///
+    /// Gap: same-as stair_landings, which is incomplete.
     pub fn stair_landings_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,

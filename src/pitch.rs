@@ -51,6 +51,13 @@ use crate::float::Float;
 /// - [`slope_factor`]: the length per unit of run.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/pitch.md#pitch_angle`.
+///
+/// - roof-framing-geometry-pitch, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
     check_nonnegative("rise", rise)?;
     check_positive("run", run)?;
@@ -91,6 +98,13 @@ pub fn pitch_angle<T: Float>(rise: T, run: T) -> Result<T, Error> {
 /// - [`slope_factor`]: the slope factor of a pitch.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/pitch.md#pitch_from_angle`.
+///
+/// - roof-framing-geometry-pitch, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
     check_finite("angle", angle)?;
     if angle < T::ZERO || angle >= T::FRAC_PI_2 {
@@ -137,6 +151,13 @@ pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error> {
 /// - [`roof_surface_area`](crate::roof_surface_area): the same factor on an area.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/pitch.md#slope_factor`.
+///
+/// - roof-framing-geometry-pitch, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
     check_nonnegative("pitch", pitch)?;
     finite(T::ONE.hypot(pitch))
@@ -179,6 +200,13 @@ pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error> {
 /// - [`hip_valley`](crate::hip_valley): hip and valley rafters.
 ///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/pitch.md#rafter_length`.
+///
+/// - roof-framing-geometry-pitch, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error> {
     check_positive("run", run)?;
     check_nonnegative("pitch", pitch)?;
@@ -207,6 +235,11 @@ mod uncertain_forms {
     /// # See also
     /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`pitch_angle`].
+    ///
+    /// Gap: same-as pitch_angle, which is incomplete.
     pub fn pitch_angle_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -247,6 +280,11 @@ mod uncertain_forms {
     /// # See also
     /// [`pitch_angle`], [`pitch_angle_u`], [`pitch_angle_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`pitch_angle`].
+    ///
+    /// Gap: same-as pitch_angle, which is incomplete.
     pub fn pitch_angle_u<T: Float>(
         rise: Measured<T>,
         run: Measured<T>,
@@ -276,6 +314,11 @@ mod uncertain_forms {
     /// # See also
     /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`pitch_from_angle`].
+    ///
+    /// Gap: same-as pitch_from_angle, which is incomplete.
     pub fn pitch_from_angle_propagate<T: Float>(
         values: [T; 1],
         std_dev: [T; 1],
@@ -311,6 +354,11 @@ mod uncertain_forms {
     /// # See also
     /// [`pitch_from_angle`], [`pitch_from_angle_u`], [`pitch_from_angle_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`pitch_from_angle`].
+    ///
+    /// Gap: same-as pitch_from_angle, which is incomplete.
     pub fn pitch_from_angle_u<T: Float>(
         angle: Measured<T>,
     ) -> Result<Uncertain<T>, UncertainError> {
@@ -334,6 +382,11 @@ mod uncertain_forms {
     /// # See also
     /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`slope_factor`].
+    ///
+    /// Gap: same-as slope_factor, which is incomplete.
     pub fn slope_factor_propagate<T: Float>(
         values: [T; 1],
         std_dev: [T; 1],
@@ -369,6 +422,11 @@ mod uncertain_forms {
     /// # See also
     /// [`slope_factor`], [`slope_factor_u`], [`slope_factor_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`slope_factor`].
+    ///
+    /// Gap: same-as slope_factor, which is incomplete.
     pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
         Ok(slope_factor_propagate([pitch.value()], [pitch.std_dev()], None)?.output)
     }
@@ -390,6 +448,11 @@ mod uncertain_forms {
     /// # See also
     /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`rafter_length`].
+    ///
+    /// Gap: same-as rafter_length, which is incomplete.
     pub fn rafter_length_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -431,6 +494,11 @@ mod uncertain_forms {
     /// # See also
     /// [`rafter_length`], [`rafter_length_u`], [`rafter_length_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`rafter_length`].
+    ///
+    /// Gap: same-as rafter_length, which is incomplete.
     pub fn rafter_length_u<T: Float>(
         run: Measured<T>,
         pitch: Measured<T>,

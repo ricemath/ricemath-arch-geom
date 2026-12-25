@@ -61,6 +61,13 @@ use crate::float::Float;
 /// [`average_end_area_volume`] uses only the two end areas.
 /// [`frustum_volume`] uses similar, parallel end sections without a middle area.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#prismoidal_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("am", am)?;
@@ -110,6 +117,13 @@ pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, 
 /// [`prismoidal_volume`] also uses the middle area for nonlinear section variation.
 /// [`frustum_volume`] gives the volume for similar, parallel end sections.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#average_end_area_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("a2", a2)?;
@@ -160,6 +174,13 @@ pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, E
 /// [`cone_frustum_volume`] accepts circular end radii instead of areas.
 /// [`prismoidal_volume`] accepts a measured middle area.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#frustum_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
     check_nonnegative("a1", a1)?;
     check_nonnegative("a2", a2)?;
@@ -208,6 +229,13 @@ pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error> {
 /// [`frustum_volume`] accepts end areas for similar sections.
 /// [`spherical_cap_volume`] handles a curved spherical surface.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#cone_frustum_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error> {
     check_nonnegative("r1", r1)?;
     check_nonnegative("r2", r2)?;
@@ -259,6 +287,13 @@ pub fn cone_frustum_volume<T: Float>(r1: T, r2: T, height: T) -> Result<T, Error
 /// [`cone_frustum_volume`] handles straight-sided circular frustums.
 /// [`frustum_volume`] accepts areas of similar, parallel end sections.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#spherical_cap_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> {
     check_positive("radius", radius)?;
     check_finite("height", height)?;
@@ -313,6 +348,13 @@ pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error> 
 /// [`truncated_prism_volume`] gives the volume under one triangle.
 /// [`average_end_area_volume`] handles earthwork along a line.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#grid_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn grid_volume<T: Float>(
     heights: &[T],
     columns: usize,
@@ -396,6 +438,13 @@ pub fn grid_volume<T: Float>(
 /// [`grid_volume`] sums a whole height grid.
 /// [`prismoidal_volume`] handles solids along a length.
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/volume.md#truncated_prism_volume`.
+///
+/// - elementary-plane-and-solid, missing (nobody read it).
+///
+/// Gap: textbook source not read (read: none, locator missing).
 pub fn truncated_prism_volume<T: Float>(
     vertices: &[[T; 2]; 3],
     heights: [T; 3],
@@ -473,6 +522,11 @@ mod uncertain_forms {
     /// # See also
     /// [`prismoidal_volume`], [`prismoidal_volume_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`prismoidal_volume`].
+    ///
+    /// Gap: same-as prismoidal_volume, which is incomplete.
     pub fn prismoidal_volume_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -498,6 +552,11 @@ mod uncertain_forms {
     /// # See also
     /// [`prismoidal_volume`], [`prismoidal_volume_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`prismoidal_volume`].
+    ///
+    /// Gap: same-as prismoidal_volume, which is incomplete.
     pub fn prismoidal_volume_u<T: Float>(
         a1: Measured<T>,
         am: Measured<T>,
@@ -554,6 +613,11 @@ mod uncertain_forms {
     /// # See also
     /// [`average_end_area_volume`], [`average_end_area_volume_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`average_end_area_volume`].
+    ///
+    /// Gap: same-as average_end_area_volume, which is incomplete.
     pub fn average_end_area_volume_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -579,6 +643,11 @@ mod uncertain_forms {
     /// # See also
     /// [`average_end_area_volume`], [`average_end_area_volume_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`average_end_area_volume`].
+    ///
+    /// Gap: same-as average_end_area_volume, which is incomplete.
     pub fn average_end_area_volume_u<T: Float>(
         a1: Measured<T>,
         a2: Measured<T>,
@@ -638,6 +707,11 @@ mod uncertain_forms {
     /// # See also
     /// [`frustum_volume`], [`frustum_volume_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`frustum_volume`].
+    ///
+    /// Gap: same-as frustum_volume, which is incomplete.
     pub fn frustum_volume_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -663,6 +737,11 @@ mod uncertain_forms {
     /// # See also
     /// [`frustum_volume`], [`frustum_volume_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`frustum_volume`].
+    ///
+    /// Gap: same-as frustum_volume, which is incomplete.
     pub fn frustum_volume_u<T: Float>(
         a1: Measured<T>,
         a2: Measured<T>,
@@ -723,6 +802,11 @@ mod uncertain_forms {
     /// # See also
     /// [`cone_frustum_volume`], [`cone_frustum_volume_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`cone_frustum_volume`].
+    ///
+    /// Gap: same-as cone_frustum_volume, which is incomplete.
     pub fn cone_frustum_volume_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -748,6 +832,11 @@ mod uncertain_forms {
     /// # See also
     /// [`cone_frustum_volume`], [`cone_frustum_volume_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`cone_frustum_volume`].
+    ///
+    /// Gap: same-as cone_frustum_volume, which is incomplete.
     pub fn cone_frustum_volume_u<T: Float>(
         r1: Measured<T>,
         r2: Measured<T>,
@@ -822,6 +911,11 @@ mod uncertain_forms {
     /// # See also
     /// [`truncated_prism_volume`], [`truncated_prism_volume_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`truncated_prism_volume`].
+    ///
+    /// Gap: same-as truncated_prism_volume, which is incomplete.
     pub fn truncated_prism_volume_propagate<T: Float>(
         values: [T; 9],
         std_dev: [T; 9],
@@ -849,6 +943,11 @@ mod uncertain_forms {
     /// # See also
     /// [`truncated_prism_volume`], [`truncated_prism_volume_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`truncated_prism_volume`].
+    ///
+    /// Gap: same-as truncated_prism_volume, which is incomplete.
     pub fn truncated_prism_volume_u<T: Float>(
         p1: [Measured<T>; 2],
         p2: [Measured<T>; 2],
@@ -912,6 +1011,11 @@ mod uncertain_forms {
     /// # See also
     /// [`spherical_cap_volume`], [`spherical_cap_volume_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`spherical_cap_volume`].
+    ///
+    /// Gap: same-as spherical_cap_volume, which is incomplete.
     pub fn spherical_cap_volume_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -937,6 +1041,11 @@ mod uncertain_forms {
     /// # See also
     /// [`spherical_cap_volume`], [`spherical_cap_volume_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as [`spherical_cap_volume`].
+    ///
+    /// Gap: same-as spherical_cap_volume, which is incomplete.
     pub fn spherical_cap_volume_u<T: Float>(
         radius: Measured<T>,
         height: Measured<T>,
