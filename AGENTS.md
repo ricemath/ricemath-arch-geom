@@ -94,6 +94,8 @@
 
 ## 6. Quality rules
 
+0. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md`; `python3 -I tools/bibliography.py --check` (a gate step) fails otherwise. A function with no read source stays in `docs/missing-citations.txt` with a reason; that list only gets shorter. A function whose only named source is a paid standard stays in that list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25"; no function is in that state today.
+
 1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.
 2. The crate is `no_std` without the default feature `std`. It allocates nothing. All transcendental
    math goes through `libm` (through the `Float` trait), so results are bit-identical on every platform.
