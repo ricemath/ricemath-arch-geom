@@ -72,7 +72,6 @@ const MEMBERS = [
 const LISTS = new Set(["polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset", "polygon_triangulate"]);
 /** @type {Record<string, string>} */
 const FIELDS = {
-  truncated_prism_volume: "volume",
   winder_tread: "narrow_width walkline_width wide_width area",
   flight_clear_height: "vertical normal",
   stair_landings: "risers flights landings risers_longest risers_shortest riser landing_height total_run",
@@ -119,6 +118,7 @@ const UNCERTAIN_OUTPUTS = {
   hip_valley_at_corner: "plan_length length pitch plan_angle dihedral",
   finite_overhang_shade: "fraction",
   spiral_stair_layout: "risers riser treads tread_angle walkline_tread walkline_angle rise_per_turn",
+  truncated_prism_volume: "volume",
   winder_tread: "narrow_width walkline_width wide_width area",
   flight_clear_height: "vertical normal",
   winder_clear_height: "clear_height",
