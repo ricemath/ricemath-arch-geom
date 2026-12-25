@@ -25,7 +25,9 @@ export async function fixtures(): Promise<string[]> {
     ...(await readdir(new URL("data/", root)))
       .filter(
         (name) =>
-          name.endsWith(".tsv") && !name.endsWith("_f32.tsv") && !name.startsWith("uncertain_reference"),
+          name.endsWith(".tsv") &&
+          !name.endsWith("_f32.tsv") &&
+          !name.startsWith("uncertain_reference"),
       )
       .map((name) => `data/${name}`),
   ];
