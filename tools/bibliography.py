@@ -310,40 +310,21 @@ def rewrite_rust(root, modules, functions, gaps, found):
     for module in modules:
         path = root / "src" / f"{module}.rs"
         lines = read_text(path).splitlines()
-        edits = {}
-        for name, (mod, i) in found.items():
-            if mod != module or name.endswith("::*") or "::" in name:
-                continue
-            entry = functions.get(name)
-            if entry is not None:
-                edits[i] = (name, entry)
-        result = []
-        i = 0
-        skip_from = {}
-        for line in lines:
-            i += 1
-        new = []
+        kept = []
         idx = 0
         while idx < len(lines):
-            line = lines[idx]
-            if line.strip() == MARK:
-                # drop the old block: this line and the `///` lines up to the end of the doc block
-                indent = line[: len(line) - len(line.lstrip())]
-                while idx < len(lines) and lines[idx].lstrip().startswith("///") and not (
-                    lines[idx].lstrip().startswith("/// # ") and lines[idx].strip() != MARK
-                ):
+            if lines[idx].strip() == MARK:
+                # drop the old block: it runs to the end of the doc block
+                while idx < len(lines) and lines[idx].lstrip().startswith("///"):
                     idx += 1
-                    if idx < len(lines) and lines[idx].strip() == MARK:
-                        break
                 continue
-            new.append(line)
+            kept.append(lines[idx])
             idx += 1
-        # map old function lines to new positions by name
         final = []
-        for idx, line in enumerate(new):
+        for line in kept:
             m = FN_RE.match(line)
             name = m.group(2) if m else None
-            if name and name in functions and (module, name) and found.get(name, (None,))[0] == module:
+            if name in functions and found.get(name, (None,))[0] == module:
                 j = len(final)
                 while j > 0 and final[j - 1].lstrip().startswith("#["):
                     j -= 1
