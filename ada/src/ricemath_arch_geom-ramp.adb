@@ -137,13 +137,17 @@ package body Ricemath_Arch_Geom.Ramp is
       end;
    end Resultant_Slope;
    function Sigma
+     (Gradient : U.Real_Array; Std : U.Real_Array; C : U.Matrix) return Real;
+
+   function Sigma
      (Gradient : U.Real_Array; Std : U.Real_Array; C : U.Matrix) return Real
    is
       V : Real := 0.0;
    begin
       for I in Gradient'Range loop
          for J in Gradient'Range loop
-            V := V + Gradient (I) * Std (I) * C (I, J) * Std (J) * Gradient (J);
+            V :=
+              V + Gradient (I) * Std (I) * C (I, J) * Std (J) * Gradient (J);
          end loop;
       end loop;
       return Sqrt (Maximum (V, 0.0));
@@ -184,26 +188,32 @@ package body Ricemath_Arch_Geom.Ramp is
             Landing.Std_Dev];
          Q    : constant Real := Rise / Lim;
          Spread : constant Real :=
-           2.0 * Sigma ([1.0 / Lim, 0.0, -Rise / (Lim * Lim), 0.0], Std,
-                        Correlation);
-         Seam : constant Boolean :=
-           Maximum (Ceil (Q - Spread), 1.0) /= Maximum (Ceil (Q + Spread), 1.0);
+           2.0
+           * Sigma
+               ([1.0 / Lim, 0.0, -Rise / (Lim * Lim), 0.0], Std, Correlation);
+         Seam   : constant Boolean :=
+           Maximum (Ceil (Q - Spread), 1.0)
+           /= Maximum (Ceil (Q + Spread), 1.0);
          DRR  : constant U.Real_Array := [1.0 / N, 0.0, 0.0, 0.0];
-         DRL  : constant U.Real_Array := [1.0 / (N * Sl), -V.Run_Length / Sl, 0.0, 0.0];
+         DRL  : constant U.Real_Array :=
+           [1.0 / (N * Sl), -V.Run_Length / Sl, 0.0, 0.0];
          H    : constant Real := V.Slope_Length;
          DSL  : constant U.Real_Array :=
            [(V.Run_Length * DRL (1) + V.Run_Rise * DRR (1)) / H,
             (V.Run_Length * DRL (2)) / H, 0.0, 0.0];
          DTL  : constant U.Real_Array :=
            [N * DRL (1), N * DRL (2), 0.0, N - 1.0];
-         DAN  : constant U.Real_Array := [0.0, 1.0 / (1.0 + Sl * Sl), 0.0, 0.0];
+         DAN  : constant U.Real_Array :=
+           [0.0, 1.0 / (1.0 + Sl * Sl), 0.0, 0.0];
          Gone : constant String :=
            "run count changes within two standard deviations of "
            & "total_rise / max_run_rise";
          function Pick (Value : Real; G : U.Real_Array) return U.Output
          is (if Seam
              then U.Unavailable_Output (Value, 4, Gone)
-             else U.Propagate (Value, Ins, U.Usable_Gradient (Ins, G), Correlation));
+             else
+               U.Propagate
+                 (Value, Ins, U.Usable_Gradient (Ins, G), Correlation));
       begin
          return
            (Ok           => True,
@@ -213,7 +223,8 @@ package body Ricemath_Arch_Geom.Ramp is
             Slope_Length => Pick (V.Slope_Length, DSL),
             Total_Length => Pick (V.Total_Length, DTL),
             Angle        =>
-              U.Propagate (V.Angle, Ins, U.Usable_Gradient (Ins, DAN), Correlation));
+              U.Propagate
+                (V.Angle, Ins, U.Usable_Gradient (Ins, DAN), Correlation));
       end;
    end Ramp_Layout;
 
@@ -254,9 +265,13 @@ package body Ricemath_Arch_Geom.Ramp is
          L   : constant Real := Hypot (R * Tn, Rs);
          function One (Value : Real; G : U.Real_Array) return U.Output is
             O : constant U.Output :=
-              U.Propagate (Value, Ins, U.Usable_Gradient (Ins, G), Correlation);
+              U.Propagate
+                (Value, Ins, U.Usable_Gradient (Ins, G), Correlation);
          begin
-            return (if Near and then O.Ok then U.With_Near_Limit (O, "width") else O);
+            return
+              (if Near and then O.Ok
+               then U.With_Near_Limit (O, "width")
+               else O);
          end One;
       begin
          return
