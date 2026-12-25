@@ -1906,16 +1906,33 @@ Check every result that a design depends on.
 Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-arch-geom/releases).
 A tag that starts with `v` or `c-v` makes the workflow build and attach them.
 
-The archive name is `ricemath-arch-geom-capi-<version>-<target>.tar.gz`.
+The normal archive name is `ricemath-arch-geom-capi-<version>-<target>.tar.gz`.
+An archive for a fixed processor level has the level at the end: `ricemath-arch-geom-capi-<version>-<target>-<level>.tar.gz`.
 On Windows, the name ends in `.zip`.
 
-These targets are supported:
+Use the normal (baseline) archive unless you have a reason to pick another. It runs on every processor of its target.
 
-- `x86_64-unknown-linux-gnu`
-- `aarch64-unknown-linux-gnu`
-- `x86_64-apple-darwin`
-- `aarch64-apple-darwin`
-- `x86_64-pc-windows-msvc`
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| `ricemath-arch-geom-capi-<version>-x86_64-unknown-linux-gnu` | Linux, x86-64 | baseline | Normal and recommended |
+| `ricemath-arch-geom-capi-<version>-aarch64-unknown-linux-gnu` | Linux, ARM64 | baseline | Normal and recommended |
+| `ricemath-arch-geom-capi-<version>-x86_64-apple-darwin` | macOS, Intel | baseline | Normal and recommended |
+| `ricemath-arch-geom-capi-<version>-aarch64-apple-darwin` | macOS, Apple silicon | baseline | Normal and recommended |
+| `ricemath-arch-geom-capi-<version>-x86_64-pc-windows-msvc` | Windows, x86-64 | baseline | Normal and recommended |
+| `ricemath-arch-geom-capi-<version>-aarch64-pc-windows-msvc` | Windows, ARM64 | baseline | Normal and recommended |
+| `ricemath-arch-geom-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64 | x86-64-v3 | Processors with AVX2 |
+| `ricemath-arch-geom-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64 | x86-64-v4 | Processors with AVX-512 |
+| `ricemath-arch-geom-capi-<version>-x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64 | x86-64-v3 | Processors with AVX2 |
+| `ricemath-arch-geom-capi-<version>-x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64 | x86-64-v4 | Processors with AVX-512 |
+
+The level builds use `-C target-feature=-fma`, so that no fused multiply-add changes a result bit.
+Each one gives the same bits as the baseline build.
+A level archive is replayed against the baseline results before release.
+When the build runner has no x86-64-v4, the release text says `<target> <level>: built and not run`.
+
+A program stops on a processor below the level of its archive.
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows `x86-64-v3 (supported, searched)` or `x86-64-v4 (supported, searched)` for each level that the processor has.
 
 Each archive holds the C99 header, the shared library, the static library and the license files.
 
