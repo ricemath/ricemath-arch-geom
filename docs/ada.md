@@ -14,16 +14,21 @@ You choose the units and the limits for each check.
 ## Install
 
 - Ada 2022 compiler (GNAT) and the Alire tool.
-- Add the library to your Alire crate:
 
-```sh
-alr with ricemath_arch_geom
-```
+The library is not in the Alire index yet. Until then, make a copy of this repository and use it from
+the copy.
 
-- Or build it from a clone. Use the project file `ada/ricemath_arch_geom.gpr`:
+To use it in your Alire crate, run this command in your crate. `<path of the copy>` is the folder of the
+copy:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
+alr with ricemath_arch_geom --use=<path of the copy>/ada
+```
+
+To build it without Alire, use the project file `ada/ricemath_arch_geom.gpr`:
+
+```sh
 cd ricemath-arch-geom/ada
 gprbuild -P ricemath_arch_geom.gpr -p
 ```

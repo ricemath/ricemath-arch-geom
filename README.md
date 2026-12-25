@@ -19,7 +19,7 @@ A check compares with the limits that you give. Check every result that a design
 
 Perl users: run `cpanm Math::RiceMath::ArchGeom`. See [docs/perl.md](docs/perl.md).
 
-Ada users: run `alr with ricemath_arch_geom`. See [docs/ada.md](docs/ada.md).
+Ada users: the library is not in the Alire index yet. See [docs/ada.md](docs/ada.md) for the steps to use it from the source.
 
 ## Install
 
