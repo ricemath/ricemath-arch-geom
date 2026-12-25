@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Replay;
@@ -164,6 +165,13 @@ procedure Expansion_Tests is
    end Examples;
 
    procedure Measured_Cuts is
+      procedure Check (C : Boolean; M : String) is
+      begin
+         if not C then
+            Ada.Text_IO.Put_Line (M);
+         end if;
+         AUnit.Assertions.Assert (C, M);
+      end Check;
       --  The slopes of the measured form agree with central differences of the
       --  plain call; the value has the plain bits.
       Single : constant Boolean := Real'Machine_Mantissa = 24;
@@ -183,9 +191,9 @@ procedure Expansion_Tests is
       Neg   : constant A.Rafter_Cuts_Output :=
         A.Rafter_Cuts (A.U.Measured'(-1.0, 0.0), A.U.Measured'(Pb, 0.0));
    begin
-      Assert (M.Ok and then Plain.Ok, "measured cuts ok");
-      Assert (A.U.Value (M.Backing_A) = Plain.Value.Backing_A, "bits a");
-      Assert (A.U.Value (M.Side_Cut_B) = Plain.Value.Side_Cut_B, "bits b");
+      Check (M.Ok and then Plain.Ok, "measured cuts ok");
+      Check (A.U.Value (M.Backing_A) = Plain.Value.Backing_A, "bits a");
+      Check (A.U.Value (M.Side_Cut_B) = Plain.Value.Side_Cut_B, "bits b");
       declare
          Ga : constant A.U.Real_Array := A.U.Gradient (M.Backing_A);
          Gb : constant A.U.Real_Array := A.U.Gradient (M.Backing_B);
@@ -194,25 +202,25 @@ procedure Expansion_Tests is
          function Near (X, Y : Real) return Boolean
          is (abs (X - Y) <= Gate * Real'Max (1.0, abs Y));
       begin
-         Assert
+         Check
            (Near (Ga (1), (Up_A.Value.Backing_A - Dn_A.Value.Backing_A) / (2.0 * H))
             and then Near (Ga (2), (Up_B.Value.Backing_A - Dn_B.Value.Backing_A) / (2.0 * H)),
             "slope backing a");
-         Assert
+         Check
            (Near (Gb (1), (Up_A.Value.Backing_B - Dn_A.Value.Backing_B) / (2.0 * H))
             and then Near (Gb (2), (Up_B.Value.Backing_B - Dn_B.Value.Backing_B) / (2.0 * H)),
             "slope backing b");
-         Assert
+         Check
            (Near (Gc (1), (Up_A.Value.Side_Cut_A - Dn_A.Value.Side_Cut_A) / (2.0 * H))
             and then Near (Gc (2), (Up_B.Value.Side_Cut_A - Dn_B.Value.Side_Cut_A) / (2.0 * H)),
             "slope side a");
-         Assert
+         Check
            (Near (Gd (1), (Up_A.Value.Side_Cut_B - Dn_A.Value.Side_Cut_B) / (2.0 * H))
             and then Near (Gd (2), (Up_B.Value.Side_Cut_B - Dn_B.Value.Side_Cut_B) / (2.0 * H)),
             "slope side b");
       end;
-      Assert (not Bad.Ok, "negative standard deviation fails");
-      Assert (not Neg.Ok, "plain input error passes through");
+      Check (not Bad.Ok, "negative standard deviation fails");
+      Check (not Neg.Ok, "plain input error passes through");
    end Measured_Cuts;
 
 begin
