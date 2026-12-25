@@ -240,4 +240,79 @@ package body Ricemath_Arch_Geom.Volume is
       end;
    end Cone_Frustum_Volume;
 
+   function Prismoidal_Volume
+     (A1, Am, A2, Length : U.Measured) return U.Output
+   is (Prismoidal_Volume (A1, Am, A2, Length, U.Identity (4)));
+
+   function Prismoidal_Volume
+     (A1, Am, A2, Length : U.Measured; Correlation : U.Matrix)
+      return U.Output
+   is
+      X : constant T.Result :=
+        Prismoidal_Volume (A1.Value, Am.Value, A2.Value, Length.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      declare
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("a1", A1, 0.0, F.Infinity),
+            U.Make_Input ("am", Am, 0.0, F.Infinity),
+            U.Make_Input ("a2", A2, 0.0, F.Infinity),
+            U.Make_Input ("length", Length, 0.0, F.Infinity)];
+      begin
+         return
+           U.Propagate
+             (X.Value,
+              Ins,
+              U.Usable_Gradient
+                (Ins,
+                 [Length.Value / 6.0,
+                  4.0 * Length.Value / 6.0,
+                  Length.Value / 6.0,
+                  (A1.Value + 4.0 * Am.Value + A2.Value) / 6.0]),
+              Correlation);
+      end;
+   end Prismoidal_Volume;
+
+   function Spherical_Cap_Volume (Radius, Height : U.Measured) return U.Output
+   is (Spherical_Cap_Volume (Radius, Height, U.Identity (2)));
+
+   function Spherical_Cap_Volume
+     (Radius, Height : U.Measured; Correlation : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Spherical_Cap_Volume (Radius.Value, Height.Value);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      declare
+         R      : constant Real := Radius.Value;
+         H      : constant Real := Height.Value;
+         Ins    : constant U.Input_Array :=
+           [U.Make_Input ("radius", Radius, 0.0, F.Infinity),
+            U.Make_Input ("height", Height, 0.0, F.Infinity)];
+         Spread : constant Real :=
+           2.0 * F.Hypot (Radius.Std_Dev * (-2.0), Height.Std_Dev);
+         O      : U.Output :=
+           U.Propagate
+             (X.Value,
+              Ins,
+              U.Usable_Gradient (Ins, [Pi * H * H, Pi * H * (2.0 * R - H)]),
+              Correlation);
+      begin
+         if O.Ok
+           and then O.Flag.Kind = U.No_Note
+           and then Spread > 0.0
+           and then H + Spread >= 2.0 * R
+         then
+            O.Flag.Kind := U.Near_Limit;
+            O.Flag.Text (1 .. 6) := "height";
+            O.Flag.Last := 6;
+         end if;
+         return O;
+      end;
+   end Spherical_Cap_Volume;
+
 end Ricemath_Arch_Geom.Volume;

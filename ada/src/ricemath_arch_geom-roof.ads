@@ -32,6 +32,11 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    --  bit. The optional Correlation is in argument order; the default is
    --  the identity.
 
+   function Roof_Surface_Area (Plan_Area, Pitch : U.Measured) return U.Output;
+   function Roof_Surface_Area
+     (Plan_Area, Pitch : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: (hypot(1, pitch), plan_area * pitch / hypot(1, pitch)).
+
    function Gable_End_Area (Span, Pitch : U.Measured) return U.Output;
    function Gable_End_Area
      (Span, Pitch : U.Measured; Correlation : U.Matrix) return U.Output;
