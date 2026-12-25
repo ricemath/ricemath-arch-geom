@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-arch-geom",
+ "ricemath-arch-geom-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-arch-geom"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-arch-geom-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-arch-geom",
 ]
 
 [[package]]

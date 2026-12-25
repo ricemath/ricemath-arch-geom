@@ -1348,7 +1348,7 @@ Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
 - Reading the value of an unavailable output raises `P.U.Unavailable_Error`.
 - A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
 
-Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor` and `Rafter_Length`. The other functions follow in a later change.
+Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume` and `Gable_End_Area`. The other functions follow in later changes. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
 
 ### Measured helpers
 
@@ -1440,4 +1440,12 @@ function Bad_Std_Dev (Name : String) return Error;
 
 ```ada
 function Propagate (Nominal : Real; Inputs : Input_Array; Gradient : Real_Array; Correlation : Matrix) return Output;
+```
+
+### Usable_Gradient
+
+**In plain words:** Sets a slope that is not finite to zero for an input with a zero standard deviation. Other slopes stay, so that `Propagate` gives the unavailable output.
+
+```ada
+function Usable_Gradient (Inputs : Input_Array; Gradient : Real_Array) return Real_Array;
 ```

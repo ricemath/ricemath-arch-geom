@@ -111,9 +111,12 @@ def test_pyproject_builds_with_maturin() -> None:
     maturin = data["tool"]["maturin"]
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmatharchgeom._native_pyo3"
-    assert any(f.startswith("pyo3/abi3") for f in maturin["features"])
+    assert "pyo3/extension-module" in maturin["features"]
     cargo = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8")
-    assert re.search(r'pyo3 = \{ version = "=0\.30\.1", features = \[[^]]*"abi3-py311"', cargo)
+    assert re.search(
+        r'pyo3 = \{ version = "=0\.30\.1", features = \["extension-module"\] \}', cargo
+    )
+    assert 'abi3 = ["pyo3/abi3-py311"]' in cargo
 
 
 def test_workflow_builds_and_publishes_on_py_tags() -> None:
