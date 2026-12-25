@@ -541,7 +541,7 @@ step "Python: source package holds the Rust sources, no built library, installs 
 SDIST_DIR="$PWD/target/sdist"
 mkdir -p "$SDIST_DIR"
 find "$SDIST_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.tar.gz' -delete
-(cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin sdist --quiet --out "$SDIST_DIR")
+(cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin sdist --out "$SDIST_DIR" >/dev/null)
 python3 -I - "$SDIST_DIR" <<'PY_SDIST'
 import sys
 import tarfile

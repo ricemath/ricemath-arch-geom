@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-import subprocess
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -21,7 +21,9 @@ def test_four_threads_match_one_thread() -> None:
     assert len(records) == count
     serial = [outcome(record) for record in records]
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
-        runs = [pool.submit(lambda: [outcome(record) for record in records]) for _ in range(THREADS)]
+        runs = [
+            pool.submit(lambda: [outcome(record) for record in records]) for _ in range(THREADS)
+        ]
         for run in runs:
             assert run.result() == serial
 
@@ -36,5 +38,6 @@ def test_import_keeps_the_gil_off() -> None:
         "import pyrmatharchgeom\n"
         "raise SystemExit(0 if not sys._is_gil_enabled() else 1)\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True)
-    assert done.returncode == 0, done.stderr.decode()
+    pid = os.posix_spawn(sys.executable, [sys.executable, "-c", code], os.environ)
+    _, status = os.waitpid(pid, 0)
+    assert status == 0
