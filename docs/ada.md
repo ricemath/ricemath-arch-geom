@@ -1367,6 +1367,14 @@ The measured forms are `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafte
 `Overhang_Shade`, `Overhang_Projection`, `Fin_Shade`, `Rafter_Cuts`, `Arc_From_Chord_Rise` and
 `Arc_From_Radius_Angle`. The two arc forms return a `Measured_Segment` with one `U.Output` for each of the six fields.
 `Rafter_Cuts` is in `Expansion` and returns one `U.Output` for each of its four angles.
+`Finite_Overhang_Shade` (in `Shade`) and `Overhang_Fins_Shade` (in `Expansion`) take a `Measured_Overhang` (projection, gap, left, right) and measured window values, and return one `U.Output`. `Stair_Landings` (in `Expansion`) returns a `Measured_Landings` with the exact counts `Risers` and `Flights` and one `U.Output` for each of `Riser`, `Landing_Height` and `Total_Run`; a length is unavailable when a riser or flight count can change within two standard deviations.
+
+```ada
+Plain : constant E.Landing_Results.Result := E.Stair_Landings (3.0, 0.18, 1.4, 0.28, 1.0);   --  plain call
+Meas  : constant E.Measured_Landings := E.Stair_Landings
+  ((3.0, 0.001), (0.18, 0.0005), (1.4, 0.001), (0.28, 0.002), (1.0, 0.003));
+--  measured call: E.U.Std_Dev (Meas.Total_Run) is the standard deviation of the run
+```
 
 ### Measured helpers
 
