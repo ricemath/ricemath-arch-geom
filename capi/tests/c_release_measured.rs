@@ -5,10 +5,14 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
+
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
 const DOC: &str = include_str!("../../docs/c-api.md");
 
-fn run_measured_example() -> String {
+#[cfg(all(unix, not(target_env = "musl")))]
+fn run_measured_example() -> Option<String> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let profile = if cfg!(debug_assertions) {
@@ -28,6 +32,9 @@ fn run_measured_example() -> String {
         }
         assert!(build.current_dir(&root).status().expect("cargo").success());
     }
+    if !tool_present::tool_present("cc", "--version") {
+        return None;
+    }
     let exe = tmp.join("example_measured_c");
     let cc = Command::new("cc")
         .current_dir(&root)
@@ -45,18 +52,22 @@ fn run_measured_example() -> String {
     );
     let run = Command::new(&exe).output().expect("run");
     assert!(run.status.success());
-    String::from_utf8_lossy(&run.stdout).into_owned()
+    Some(String::from_utf8_lossy(&run.stdout).into_owned())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn expected_block() -> String {
     let marker = "<!-- expected output of capi/examples/example_measured.c -->\n```text\n";
     let rest = DOC.split(marker).nth(1).unwrap_or("");
     rest.split("```").next().unwrap_or("").to_string()
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn measured_example_matches_page() {
-    assert_eq!(run_measured_example(), expected_block());
+    if let Some(out) = run_measured_example() {
+        assert_eq!(out, expected_block());
+    }
 }
 
 #[test]

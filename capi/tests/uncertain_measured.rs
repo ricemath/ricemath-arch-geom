@@ -1,12 +1,17 @@
 //! Builds and runs `capi/tests/uncertain_measured.c` (C99) against the static library, and checks
 //! that the header declares both measured precisions for every in-scope function.
 use std::path::PathBuf;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn target_dir() -> PathBuf {
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let profile = if cfg!(debug_assertions) {
@@ -17,6 +22,7 @@ fn target_dir() -> PathBuf {
     tmp.join("..").join(profile)
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c99_caller_checks_measured_calls() {
     let profile = target_dir();
@@ -28,6 +34,9 @@ fn c99_caller_checks_measured_calls() {
             build.arg("--release");
         }
         assert!(build.current_dir(root()).status().expect("cargo").success());
+    }
+    if !tool_present::tool_present("cc", "--version") {
+        return;
     }
     let exe = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("uncertain_measured_c");
     let cc = Command::new("cc")

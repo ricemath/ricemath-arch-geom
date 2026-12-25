@@ -3,8 +3,13 @@
 
 use std::fs;
 use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::Command;
 
+#[cfg(unix)]
+mod tool_present;
+
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run(cmd: &mut Command) -> Result<(), Box<dyn core::error::Error>> {
     let out = cmd.output()?;
     if out.status.success() {
@@ -18,6 +23,7 @@ fn run(cmd: &mut Command) -> Result<(), Box<dyn core::error::Error>> {
     .into())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn r_uncertain_tests_pass() -> Result<(), Box<dyn core::error::Error>> {
     // Given the R package and the built C library, when testthat runs test-uncertain.R, then
@@ -31,7 +37,7 @@ fn r_uncertain_tests_pass() -> Result<(), Box<dyn core::error::Error>> {
                 .starts_with("libricemath_arch_geom_capi")
         })
     });
-    if !built || Command::new("Rscript").arg("--version").output().is_err() {
+    if !built || !tool_present::tool_present("Rscript", "--version") {
         return Ok(());
     }
     let tmp = std::env::temp_dir().join(format!("archgeom-r-{}", std::process::id()));

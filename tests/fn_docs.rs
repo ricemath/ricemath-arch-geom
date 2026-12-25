@@ -2,8 +2,11 @@
 
 mod common;
 
+#[cfg(unix)]
 use std::process::Command;
 
+#[cfg(unix)]
+mod tool_present;
 use common::Case;
 use ricemath_arch_geom::{Error, Float, ramp_check};
 
@@ -22,8 +25,12 @@ fn documented_ramp_check_method_matches_fixture_rows() {
     assert!(stats.rows > 0);
 }
 
+#[cfg(unix)]
 #[test]
 fn public_function_docs_and_rejection_cases_pass() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     for args in [Vec::<&str>::new(), vec!["--self-test"]] {
         let output = Command::new("python3")
             .arg("-I")
