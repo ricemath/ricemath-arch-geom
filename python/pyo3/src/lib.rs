@@ -10,6 +10,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_arch_geom::{Error, pitch};
 
+mod keep;
+
 /// The full name of this module.
 const MODULE: &str = "pyrmatharchgeom._native_pyo3";
 /// Status of an invalid input.
@@ -237,8 +239,8 @@ scalar_fn!(
 );
 
 /// The module `pyrmatharchgeom._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = make_class(
