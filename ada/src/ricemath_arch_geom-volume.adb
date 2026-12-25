@@ -303,7 +303,7 @@ package body Ricemath_Arch_Geom.Volume is
               Correlation);
       begin
          if O.Ok
-           and then O.Flag.Kind = U.No_Note
+           and then U."=" (O.Flag.Kind, U.No_Note)
            and then Spread > 0.0
            and then H + Spread >= 2.0 * R
          then

@@ -67,7 +67,10 @@ package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
 
    function Cone_Frustum_Volume (R1, R2, Height : U.Measured) return U.Output;
    function Cone_Frustum_Volume
-     (R1, R2, Height : U.Measured;
+     (R1, R2, Height : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: ((2 r1 + r2) h pi/3, (r1 + 2 r2) h pi/3,
+   --  (r1^2 + r1 r2 + r2^2) pi/3).
+
    function Prismoidal_Volume
      (A1, Am, A2, Length : U.Measured) return U.Output;
    function Prismoidal_Volume
@@ -79,8 +82,6 @@ package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
    function Spherical_Cap_Volume
      (Radius, Height : U.Measured; Correlation : U.Matrix) return U.Output;
    --  Gradient: (pi h^2, pi h (2 r - h)). Near_Limit names height when
-   --  height + 2 sigma reaches 2 radius (the rule of the Rust core). Correlation : U.Matrix) return U.Output;
-   --  Gradient: ((2 r1 + r2) h pi/3, (r1 + 2 r2) h pi/3,
-   --  (r1^2 + r1 r2 + r2^2) pi/3).
+   --  height + 2 sigma reaches 2 radius (the rule of the Rust core).
 
 end Ricemath_Arch_Geom.Volume;
