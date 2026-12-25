@@ -374,4 +374,146 @@ package body Ricemath_Arch_Geom.Shade is
          return Shaded_Output (X.Value, Ins, V, G, Correlation, Kink);
       end;
    end Fin_Shade;
+   function Shadow_Angles
+     (Altitude, Azimuth, Wall_Azimuth : U.Measured) return Measured_Angles
+   is (Shadow_Angles (Altitude, Azimuth, Wall_Azimuth, U.Identity (3)));
+
+   function Shadow_Angles
+     (Altitude, Azimuth, Wall_Azimuth : U.Measured; Correlation : U.Matrix)
+      return Measured_Angles
+   is
+      X : constant Angles_Result :=
+        Shadow_Angles (Altitude.Value, Azimuth.Value, Wall_Azimuth.Value);
+      function Sigma (G : U.Real_Array) return Real;
+      function Sigma (G : U.Real_Array) return Real is
+         Std : constant U.Real_Array :=
+           [Altitude.Std_Dev, Azimuth.Std_Dev, Wall_Azimuth.Std_Dev];
+         V   : Real := 0.0;
+      begin
+         for I in 1 .. 3 loop
+            for J in 1 .. 3 loop
+               V := V + G (I) * Std (I) * Correlation (I, J) * Std (J) * G (J);
+            end loop;
+         end loop;
+         return Sqrt (Maximum (V, 0.0));
+      end Sigma;
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         Ins    : constant U.Input_Array :=
+           [U.Make_Input ("altitude", Altitude, -Half_Pi, Half_Pi),
+            U.Make_Input ("azimuth", Azimuth, -Tau, Tau),
+            U.Make_Input ("wall_azimuth", Wall_Azimuth, -Tau, Tau)];
+         Raw    : constant Real := Azimuth.Value - Wall_Azimuth.Value;
+         Gd     : constant U.Real_Array := [0.0, 1.0, -1.0];
+         Sd     : constant Real := Sigma (Gd);
+         Wrap   : constant Real :=
+           (Real'Rounding ((Raw / Pi - 1.0) / 2.0) * 2.0 + 1.0) * Pi;
+         Al     : constant Real := Altitude.Value;
+         Y      : constant Real := Sin (Al);
+         Cx     : constant Real := Cos (Al);
+         C      : constant Real := Cos (Raw);
+         Xv     : constant Real := Cx * C;
+         Gy     : constant U.Real_Array := [Cx, 0.0, 0.0];
+         Gx     : constant U.Real_Array :=
+           [-Y * C, -Cx * Sin (Raw), Cx * Sin (Raw)];
+         Spread : constant Real := Hypot (Sigma (Gy), Sigma (Gx));
+         Reach  : constant Real := Hypot (Y, Xv);
+         D2     : constant Real := Y * Y + Xv * Xv;
+         Gv     : constant U.Real_Array :=
+           [(Xv * Gy (1) - Y * Gx (1)) / D2,
+            (Xv * Gy (2) - Y * Gx (2)) / D2,
+            (Xv * Gy (3) - Y * Gx (3)) / D2];
+         H_Bad  : constant Boolean :=
+           Sd > 0.0 and then Absolute (Raw - Wrap) <= 2.0 * Sd;
+         V_Bad  : constant Boolean :=
+           Reach = 0.0 or else (Spread > 0.0 and then Reach <= 2.0 * Spread);
+         H_Out  : constant U.Output :=
+           (if H_Bad
+            then
+              U.Unavailable_Output
+                (X.Value.Horizontal,
+                 3,
+                 "azimuth difference wraps within two standard deviations")
+            else
+              U.Propagate
+                (X.Value.Horizontal,
+                 Ins,
+                 U.Usable_Gradient (Ins, Gd),
+                 Correlation));
+         V_Out  : constant U.Output :=
+           (if V_Bad
+            then
+              U.Unavailable_Output
+                (X.Value.Vertical,
+                 3,
+                 "vertical angle has no single slope where altitude and the "
+                 & "horizontal cosine are both near 0")
+            else
+              U.Propagate
+                (X.Value.Vertical,
+                 Ins,
+                 U.Usable_Gradient (Ins, Gv),
+                 Correlation));
+      begin
+         if not H_Out.Ok then
+            return (Ok => False, Failure => H_Out.Failure);
+         end if;
+         return
+           (Ok         => True,
+            Horizontal => H_Out,
+            Vertical   => V_Out,
+            Facing     => X.Value.Facing);
+      end;
+   end Shadow_Angles;
+
+   function Finite_Overhang_Shade
+     (Overhang                                        : Measured_Overhang;
+      Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured)
+      return U.Output
+   is (Finite_Overhang_Shade
+         (Overhang,
+          Width,
+          Height,
+          Vertical_Angle,
+          Horizontal_Angle,
+          U.Identity (8)));
+
+   function Finite_Overhang_Shade
+     (Overhang                                        : Measured_Overhang;
+      Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured;
+      Correlation                                     : U.Matrix)
+      return U.Output
+   is
+      X : constant T.Result :=
+        Finite_Overhang_Shade
+          ((Projection => Overhang.Projection.Value,
+            Gap        => Overhang.Gap.Value,
+            Left       => Overhang.Left.Value,
+            Right      => Overhang.Right.Value),
+           Width.Value,
+           Height.Value,
+           Vertical_Angle.Value,
+           Horizontal_Angle.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      return
+        W.Propagate_Window
+          (X.Value,
+           [U.Make_Input ("projection", Overhang.Projection, 0.0, Infinity),
+            U.Make_Input ("gap", Overhang.Gap, 0.0, Infinity),
+            U.Make_Input ("left", Overhang.Left, 0.0, Infinity),
+            U.Make_Input ("right", Overhang.Right, 0.0, Infinity),
+            U.Make_Input ("width", Width, 0.0, Infinity),
+            U.Make_Input ("height", Height, 0.0, Infinity),
+            U.Make_Input ("vertical_angle", Vertical_Angle, 0.0, Half_Pi),
+            U.Make_Input
+              ("horizontal_angle", Horizontal_Angle, -Half_Pi, Half_Pi)],
+           False,
+           Correlation);
+   end Finite_Overhang_Shade;
 end Ricemath_Arch_Geom.Shade;

@@ -1348,7 +1348,33 @@ Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
 - Reading the value of an unavailable output raises `P.U.Unavailable_Error`.
 - A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
 
-Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection` and `Fin_Shade`. The other functions follow in later changes. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
+Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection`, `Fin_Shade`, `Rafter_Cuts`, `Arc_From_Chord_Rise`, `Arc_From_Radius_Angle` and `Truncated_Prism_Volume` (nine measured inputs). The other functions with an uncertainty form in the C header follow in later changes; `tools/check_ada_uncertain_coverage.py` in the gate names each one that is still missing. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
+
+### Uncertainty examples
+
+A plain call and a measured call of the same function. The plain call has no standard deviation:
+
+```ada
+Plain : constant P.T.Result := P.Resultant_Slope (0.04, 0.03);   --  plain call
+Meas  : constant P.U.Output := P.Resultant_Slope
+  ((Value => 0.04, Std_Dev => 0.001), (Value => 0.03, Std_Dev => 0.001));
+--  measured call: P.U.Value (Meas) has the bits of the plain value; P.U.Std_Dev (Meas) is the result
+```
+
+The measured forms are `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`,
+`Roof_Surface_Area`, `Gable_End_Area`, `Prismoidal_Volume`, `Average_End_Area_Volume`, `Frustum_Volume`,
+`Cone_Frustum_Volume`, `Spherical_Cap_Volume`, `Truncated_Prism_Volume`, `Resultant_Slope`,
+`Overhang_Shade`, `Overhang_Projection`, `Fin_Shade`, `Rafter_Cuts`, `Arc_From_Chord_Rise` and
+`Arc_From_Radius_Angle`. The two arc forms return a `Measured_Segment` with one `U.Output` for each of the six fields.
+`Rafter_Cuts` is in `Expansion` and returns one `U.Output` for each of its four angles.
+`Finite_Overhang_Shade` (in `Shade`) and `Overhang_Fins_Shade` (in `Expansion`) take a `Measured_Overhang` (projection, gap, left, right) and measured window values, and return one `U.Output`. `Stair_Landings` (in `Expansion`) returns a `Measured_Landings` with the exact counts `Risers` and `Flights` and one `U.Output` for each of `Riser`, `Landing_Height` and `Total_Run`; a length is unavailable when a riser or flight count can change within two standard deviations.
+
+```ada
+Plain : constant E.Landing_Results.Result := E.Stair_Landings (3.0, 0.18, 1.4, 0.28, 1.0);   --  plain call
+Meas  : constant E.Measured_Landings := E.Stair_Landings
+  ((3.0, 0.001), (0.18, 0.0005), (1.4, 0.001), (0.28, 0.002), (1.0, 0.003));
+--  measured call: E.U.Std_Dev (Meas.Total_Run) is the standard deviation of the run
+```
 
 ### Measured helpers
 
@@ -1440,6 +1466,14 @@ function Bad_Std_Dev (Name : String) return Error;
 
 ```ada
 function Propagate (Nominal : Real; Inputs : Input_Array; Gradient : Real_Array; Correlation : Matrix) return Output;
+```
+
+### Propagate_Window
+
+**In plain words:** Works out the measured shaded fraction of a window below a plate, with or without fins. `Finite_Overhang_Shade` and `Overhang_Fins_Shade` call it. It is in the generic package `Ricemath_Arch_Geom.Window_Trace`.
+
+```ada
+function Propagate_Window (Nominal : Real; Inputs : U.Input_Array; With_Fin : Boolean; Correlation : U.Matrix) return U.Output;
 ```
 
 ### Usable_Gradient

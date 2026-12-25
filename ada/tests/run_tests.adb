@@ -13,6 +13,7 @@ with Ramp_Tests;
 with Shade_Tests;
 with Stair_Tests;
 with Uncertain_Second_Tests;
+with Uncertain_Third_Tests;
 with Expansion_Tests;
 with Polygon_Tests;
 with Polygon_Tools_Tests;
@@ -128,6 +129,17 @@ procedure Run_Tests is
       Double;
    end Test_Uncertain_Second;
 
+   procedure Test_Uncertain_Third
+     (T : in out AUnit.Test_Cases.Test_Case'Class)
+   is
+      pragma Unreferenced (T);
+      procedure Single is new Uncertain_Third_Tests (Float);
+      procedure Double is new Uncertain_Third_Tests (Long_Float);
+   begin
+      Single;
+      Double;
+   end Test_Uncertain_Third;
+
    procedure Test_Stair (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
       procedure Single is new Stair_Tests (Float);
@@ -233,6 +245,10 @@ procedure Run_Tests is
         (T,
          Test_Uncertain_Second'Unrestricted_Access,
          "Second-half uncertainty forms");
+      Register_Routine
+        (T,
+         Test_Uncertain_Third'Unrestricted_Access,
+         "Window and landing uncertainty forms");
       Register_Routine (T, Test_Stair'Unrestricted_Access, "Stair fixtures and Rust tests");
       Register_Routine (T, Test_Volume'Unrestricted_Access, "Volume fixtures and Rust tests");
       Register_Routine (T, Test_Doc_Example'Unrestricted_Access, "Page example equals program");

@@ -110,4 +110,114 @@ is
       end;
    end Arc_From_Radius_Angle;
 
+   type Gradient_Table is array (1 .. 6) of U.Real_Array (1 .. 2);
+
+   function Pack
+     (X           : Segment;
+      Ins         : U.Input_Array;
+      G           : Gradient_Table;
+      Correlation : U.Matrix) return Measured_Segment;
+
+   function Pack
+     (X           : Segment;
+      Ins         : U.Input_Array;
+      G           : Gradient_Table;
+      Correlation : U.Matrix) return Measured_Segment
+   is
+      function One (V : Real; K : Positive) return U.Output
+      is (U.Propagate (V, Ins, U.Usable_Gradient (Ins, G (K)), Correlation));
+   begin
+      return
+        (Ok         => True,
+         Radius     => One (X.Radius, 1),
+         Angle      => One (X.Angle, 2),
+         Chord      => One (X.Chord, 3),
+         Rise       => One (X.Rise, 4),
+         Arc_Length => One (X.Arc_Length, 5),
+         Area       => One (X.Area, 6));
+   end Pack;
+
+   function Arc_From_Chord_Rise
+     (Chord, Rise : U.Measured) return Measured_Segment
+   is (Arc_From_Chord_Rise (Chord, Rise, U.Identity (2)));
+
+   function Arc_From_Chord_Rise
+     (Chord, Rise : U.Measured; Correlation : U.Matrix) return Measured_Segment
+   is
+      X : constant Segment_Result :=
+        Arc_From_Chord_Rise (Chord.Value, Rise.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         C   : constant Real := Chord.Value;
+         S   : constant Real := Rise.Value;
+         R   : constant Real := X.Value.Radius;
+         A   : constant Real := X.Value.Angle;
+         Q   : constant Real := F.Two * S / C;
+         K   : constant Real := 4.0 / (1.0 + Q * Q);
+         DRC : constant Real := C / (4.0 * S);
+         DRS : constant Real := (1.0 - C * C / (4.0 * S * S)) / 2.0;
+         DAC : constant Real := K * (-F.Two * S / (C * C));
+         DAS : constant Real := K * (F.Two / C);
+         DS  : constant Real := R * (A - F.Sin (A));
+         DA  : constant Real := R * R * (1.0 - F.Cos (A)) / 2.0;
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("chord", Chord, 0.0, F.Infinity),
+            U.Make_Input ("rise", Rise, 0.0, F.Infinity)];
+      begin
+         return
+           Pack
+             (X.Value,
+              Ins,
+              [[DRC, DRS],
+               [DAC, DAS],
+               [1.0, 0.0],
+               [0.0, 1.0],
+               [A * DRC + R * DAC, A * DRS + R * DAS],
+               [DS * DRC + DA * DAC, DS * DRS + DA * DAS]],
+              Correlation);
+      end;
+   end Arc_From_Chord_Rise;
+
+   function Arc_From_Radius_Angle
+     (Radius, Angle : U.Measured) return Measured_Segment
+   is (Arc_From_Radius_Angle (Radius, Angle, U.Identity (2)));
+
+   function Arc_From_Radius_Angle
+     (Radius, Angle : U.Measured; Correlation : U.Matrix)
+      return Measured_Segment
+   is
+      X : constant Segment_Result :=
+        Arc_From_Radius_Angle (Radius.Value, Angle.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         R   : constant Real := Radius.Value;
+         A   : constant Real := Angle.Value;
+         S2  : constant Real := F.Sin (A * F.Half);
+         C2  : constant Real := F.Cos (A * F.Half);
+         S4  : constant Real := F.Sin (A * 0.25);
+         C4  : constant Real := F.Cos (A * 0.25);
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("radius", Radius, 0.0, F.Infinity),
+            U.Make_Input ("angle", Angle, 0.0, F.Tau)];
+      begin
+         return
+           Pack
+             (X.Value,
+              Ins,
+              [[1.0, 0.0],
+               [0.0, 1.0],
+               [F.Two * S2, R * C2],
+               [F.Two * S4 * S4, R * S4 * C4],
+               [A, R],
+               [R * (A - F.Sin (A)), R * R * (1.0 - F.Cos (A)) / 2.0]],
+              Correlation);
+      end;
+   end Arc_From_Radius_Angle;
+
 end Ricemath_Arch_Geom.Arc;

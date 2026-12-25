@@ -266,6 +266,56 @@ procedure Volume_Tests is
       Assert (Seen = 5, "five reference rows were read");
    end Reference_Rows;
 
+   procedure Prism_Reference_Rows is
+      use A.U;
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      --  Given the array reference rows, when the nine-input measured form
+      --  runs, then value, standard deviation and gradient agree.
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference_arrays.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            V, S, G : Real_Array (1 .. 9);
+            NV, NS, NG : Natural;
+            function M (K : Positive) return Measured
+            is ((Value => V (K), Std_Dev => S (K)));
+         begin
+            if Field (Line, 1) = "truncated_prism_volume" then
+               Split (Field (Line, 2), V, NV);
+               Split (Field (Line, 3), S, NS);
+               Split (Field (Line, 6), G, NG);
+               declare
+                  O : constant Output :=
+                    A.Truncated_Prism_Volume
+                      (M (1), M (2), M (3), M (4), M (5), M (6), M (7), M (8),
+                       M (9));
+               begin
+                  Assert (O.Ok, "prism: measured call failed");
+                  Assert (Near (Value (O), Real'Value (Field (Line, 4))),
+                          "prism: value");
+                  Assert (Near (Std_Dev (O), Real'Value (Field (Line, 5))),
+                          "prism: std_dev");
+                  for K in 1 .. NG loop
+                     Assert (Near (Gradient (O) (K), G (K)), "prism: gradient");
+                  end loop;
+                  Assert
+                    (Value (O)
+                     = A.Truncated_Prism_Volume
+                         ([(V (1), V (2)), (V (3), V (4)), (V (5), V (6))],
+                          [V (7), V (8), V (9)]).Value,
+                     "prism bits");
+               end;
+               Seen := Seen + 1;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 2, "two prism rows were read");
+   end Prism_Reference_Rows;
+
    procedure Measured_Behaviour is
       use A.U;
       O : Output;
@@ -412,6 +462,7 @@ begin
    Grid_Properties;
    Input_Errors;
    Reference_Rows;
+   Prism_Reference_Rows;
    Measured_Behaviour;
    Second_Half_Behaviour;
    Gable_Behaviour;

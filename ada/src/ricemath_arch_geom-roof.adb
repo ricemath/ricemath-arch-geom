@@ -133,4 +133,134 @@ package body Ricemath_Arch_Geom.Roof is
            Correlation);
    end Gable_End_Area;
 
+   --  Forward-mode derivatives over up to four inputs, for the gradients.
+   type Dual is record
+      V : Real;
+      G : U.Real_Array (1 .. 4);
+   end record;
+
+   function Var (X : Real; K : Positive) return Dual
+   is (V => X, G => [for I in 1 .. 4 => (if I = K then 1.0 else 0.0)]);
+   function Lit (X : Real) return Dual
+   is (V => X, G => [others => 0.0]);
+   function "+" (A, B : Dual) return Dual
+   is (V => A.V + B.V, G => [for I in 1 .. 4 => A.G (I) + B.G (I)]);
+   function "-" (A, B : Dual) return Dual
+   is (V => A.V - B.V, G => [for I in 1 .. 4 => A.G (I) - B.G (I)]);
+   function "*" (A, B : Dual) return Dual
+   is (V => A.V * B.V,
+       G => [for I in 1 .. 4 => A.G (I) * B.V + A.V * B.G (I)]);
+   function "/" (A, B : Dual) return Dual
+   is (V => A.V / B.V,
+       G =>
+         [for I in 1 .. 4 => (A.G (I) * B.V - A.V * B.G (I)) / (B.V * B.V)]);
+   function Dual_Hypot (A, B : Dual) return Dual
+   is (V => Hypot (A.V, B.V),
+       G =>
+         [for I in 1 .. 4 =>
+            (A.V * A.G (I) + B.V * B.G (I)) / Hypot (A.V, B.V)]);
+   function Dual_Atan2 (Y, X : Dual) return Dual
+   is (V => Atan2 (Y.V, X.V),
+       G =>
+         [for I in 1 .. 4 =>
+            (X.V * Y.G (I) - Y.V * X.G (I)) / (X.V * X.V + Y.V * Y.V)]);
+   function Dual_Atan (A : Dual) return Dual
+   is (V => Atan (A.V), G => [for I in 1 .. 4 => A.G (I) / (1.0 + A.V * A.V)]);
+   function Dual_Sin (A : Dual) return Dual
+   is (V => Sin (A.V), G => [for I in 1 .. 4 => Cos (A.V) * A.G (I)]);
+   function Dual_Cos (A : Dual) return Dual
+   is (V => Cos (A.V), G => [for I in 1 .. 4 => -Sin (A.V) * A.G (I)]);
+
+   function Hip_Valley
+     (Rise, Pitch_A, Pitch_B : U.Measured) return Measured_Hip
+   is (Hip_Valley (Rise, Pitch_A, Pitch_B, U.Identity (3)));
+
+   function Hip_Valley
+     (Rise, Pitch_A, Pitch_B : U.Measured; Correlation : U.Matrix)
+      return Measured_Hip
+   is
+      X : constant Hip_Result :=
+        Hip_Valley (Rise.Value, Pitch_A.Value, Pitch_B.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         R    : constant Dual := Var (Rise.Value, 1);
+         A    : constant Dual := Var (Pitch_A.Value, 2);
+         B    : constant Dual := Var (Pitch_B.Value, 3);
+         Plan : constant Dual := Dual_Hypot (R / A, R / B);
+         AB   : constant Dual := A * B;
+         Ins  : constant U.Input_Array :=
+           [U.Make_Input ("rise", Rise, 0.0, Infinity),
+            U.Make_Input ("pitch_a", Pitch_A, 0.0, Infinity),
+            U.Make_Input ("pitch_b", Pitch_B, 0.0, Infinity)];
+         function One (Value : Real; D : Dual) return U.Output
+         is (U.Propagate
+               (Value,
+                Ins,
+                U.Usable_Gradient (Ins, D.G (1 .. 3)),
+                Correlation));
+      begin
+         return
+           (Ok          => True,
+            Plan_Length => One (X.Value.Plan_Length, Plan),
+            Length      => One (X.Value.Length, Dual_Hypot (Plan, R)),
+            Pitch       => One (X.Value.Pitch, R / Plan),
+            Plan_Angle  => One (X.Value.Plan_Angle, Dual_Atan2 (B, A)),
+            Dihedral    =>
+              One
+                (X.Value.Dihedral,
+                 Dual_Atan (Dual_Hypot (Dual_Hypot (A, B), AB))));
+      end;
+   end Hip_Valley;
+
+   function Hip_Valley_At_Corner
+     (Rise, Pitch_A, Pitch_B, Corner : U.Measured) return Measured_Hip
+   is (Hip_Valley_At_Corner (Rise, Pitch_A, Pitch_B, Corner, U.Identity (4)));
+
+   function Hip_Valley_At_Corner
+     (Rise, Pitch_A, Pitch_B, Corner : U.Measured; Correlation : U.Matrix)
+      return Measured_Hip
+   is
+      X : constant Hip_Result :=
+        Hip_Valley_At_Corner
+          (Rise.Value, Pitch_A.Value, Pitch_B.Value, Corner.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         R     : constant Dual := Var (Rise.Value, 1);
+         A     : constant Dual := Var (Pitch_A.Value, 2);
+         B     : constant Dual := Var (Pitch_B.Value, 3);
+         Co    : constant Dual := Var (Corner.Value, 4);
+         S     : constant Dual := Dual_Sin (Co);
+         C     : constant Dual := Dual_Cos (Co);
+         RA    : constant Dual := R / A;
+         RB    : constant Dual := R / B;
+         PX    : constant Dual := (RB + RA * C) / S;
+         Plan  : constant Dual := Dual_Hypot (PX, RA);
+         AB    : constant Dual := A * B;
+         Cross : constant Dual :=
+           Dual_Hypot (Dual_Hypot (A + B * C, B * S), AB * S);
+         Ins   : constant U.Input_Array :=
+           [U.Make_Input ("rise", Rise, 0.0, Infinity),
+            U.Make_Input ("pitch_a", Pitch_A, 0.0, Infinity),
+            U.Make_Input ("pitch_b", Pitch_B, 0.0, Infinity),
+            U.Make_Input ("corner", Corner, 0.0, Pi)];
+         function One (Value : Real; D : Dual) return U.Output
+         is (U.Propagate
+               (Value, Ins, U.Usable_Gradient (Ins, D.G), Correlation));
+      begin
+         return
+           (Ok          => True,
+            Plan_Length => One (X.Value.Plan_Length, Plan),
+            Length      => One (X.Value.Length, Dual_Hypot (Plan, R)),
+            Pitch       => One (X.Value.Pitch, R / Plan),
+            Plan_Angle  => One (X.Value.Plan_Angle, Dual_Atan2 (RA, PX)),
+            Dihedral    =>
+              One (X.Value.Dihedral, Dual_Atan2 (Cross, Lit (1.0) - AB * C)));
+      end;
+   end Hip_Valley_At_Corner;
 end Ricemath_Arch_Geom.Roof;

@@ -1,6 +1,8 @@
 --  Circular arcs: the port of src/arc.rs. Lengths use one unit, areas its
 --  square, angles are radians. An error is a value, not an exception.
 
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
@@ -8,6 +10,7 @@ package Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
 
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
 
    type Segment is record
       Radius     : Real := 0.0;
@@ -47,5 +50,36 @@ package Ricemath_Arch_Geom.Arc with SPARK_Mode => Off is
    --  Errors: Invalid_Input "radius" when not finite and > 0; "angle" when
    --  not finite or outside (0, 2 pi), checked in that order;
    --  Not_Finite when a result field is not finite.
+
+   type Measured_Segment (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Radius     : U.Output;
+            Angle      : U.Output;
+            Chord      : U.Output;
+            Rise       : U.Output;
+            Arc_Length : U.Output;
+            Area       : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+
+   --  Measured overloads. Each field has the nominal value of the plain
+   --  result, bit for bit, and the full gradient over the two inputs.
+   --  The default correlation is the identity.
+   function Arc_From_Chord_Rise
+     (Chord, Rise : U.Measured) return Measured_Segment;
+   function Arc_From_Chord_Rise
+     (Chord, Rise : U.Measured; Correlation : U.Matrix)
+      return Measured_Segment;
+   function Arc_From_Radius_Angle
+     (Radius, Angle : U.Measured) return Measured_Segment;
+   function Arc_From_Radius_Angle
+     (Radius, Angle : U.Measured; Correlation : U.Matrix)
+      return Measured_Segment;
+   --  Inputs in plain order: (chord, rise) and (radius, angle). Radius and
+   --  chord and rise are bounded below by 0, angle by 0 and 2 pi.
 
 end Ricemath_Arch_Geom.Arc;

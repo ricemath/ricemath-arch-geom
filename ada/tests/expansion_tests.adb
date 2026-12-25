@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Replay;
@@ -163,8 +164,154 @@ procedure Expansion_Tests is
         "grid short buffer unchanged");
    end Examples;
 
+   procedure Measured_Cuts is
+      procedure Check (C : Boolean; M : String) is
+      begin
+         if not C then
+            Ada.Text_IO.Put_Line (M);
+         end if;
+         AUnit.Assertions.Assert (C, M);
+      end Check;
+      --  The slopes of the measured form agree with central differences of the
+      --  plain call; the value has the plain bits.
+      Single : constant Boolean := Real'Machine_Mantissa = 24;
+      H    : constant Real := (if Single then 1.0E-2 else 1.0E-4);
+      Pa   : constant Real := 0.75;
+      Pb   : constant Real := 1.25;
+      M    : constant A.Rafter_Cuts_Output :=
+        A.Rafter_Cuts (A.U.Measured'(Pa, 0.01), A.U.Measured'(Pb, 0.02));
+      Plain : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb);
+      Up_A  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa + H, Pb);
+      Dn_A  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa - H, Pb);
+      Up_B  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb + H);
+      Dn_B  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb - H);
+      Gate  : constant Real := (if Single then 2.0E-2 else 1.0E-6);
+      Bad   : constant A.Rafter_Cuts_Output :=
+        A.Rafter_Cuts (A.U.Measured'(Pa, -1.0), A.U.Measured'(Pb, 0.02));
+      Neg   : constant A.Rafter_Cuts_Output :=
+        A.Rafter_Cuts (A.U.Measured'(-1.0, 0.0), A.U.Measured'(Pb, 0.0));
+   begin
+      Check (M.Ok and then Plain.Ok, "measured cuts ok");
+      Check (A.U.Value (M.Backing_A) = Plain.Value.Backing_A, "bits a");
+      Check (A.U.Value (M.Side_Cut_B) = Plain.Value.Side_Cut_B, "bits b");
+      declare
+         Ga : constant A.U.Real_Array := A.U.Gradient (M.Backing_A);
+         Gb : constant A.U.Real_Array := A.U.Gradient (M.Backing_B);
+         Gc : constant A.U.Real_Array := A.U.Gradient (M.Side_Cut_A);
+         Gd : constant A.U.Real_Array := A.U.Gradient (M.Side_Cut_B);
+         function Near (X, Y : Real) return Boolean
+         is (abs (X - Y) <= Gate * Real'Max (1.0, abs Y));
+      begin
+         Check
+           (Near (Ga (1), (Up_A.Value.Backing_A - Dn_A.Value.Backing_A) / (2.0 * H))
+            and then Near (Ga (2), (Up_B.Value.Backing_A - Dn_B.Value.Backing_A) / (2.0 * H)),
+            "slope backing a");
+         Check
+           (Near (Gb (1), (Up_A.Value.Backing_B - Dn_A.Value.Backing_B) / (2.0 * H))
+            and then Near (Gb (2), (Up_B.Value.Backing_B - Dn_B.Value.Backing_B) / (2.0 * H)),
+            "slope backing b");
+         Check
+           (Near (Gc (1), (Up_A.Value.Side_Cut_A - Dn_A.Value.Side_Cut_A) / (2.0 * H))
+            and then Near (Gc (2), (Up_B.Value.Side_Cut_A - Dn_B.Value.Side_Cut_A) / (2.0 * H)),
+            "slope side a");
+         Check
+           (Near (Gd (1), (Up_A.Value.Side_Cut_B - Dn_A.Value.Side_Cut_B) / (2.0 * H))
+            and then Near (Gd (2), (Up_B.Value.Side_Cut_B - Dn_B.Value.Side_Cut_B) / (2.0 * H)),
+            "slope side b");
+      end;
+      Check (not Bad.Ok, "negative standard deviation fails");
+      Check (not Neg.Ok, "plain input error passes through");
+   end Measured_Cuts;
+
+   procedure Measured_Stair is
+      procedure Check (C : Boolean; Msg : String) is
+      begin
+         if not C then
+            Ada.Text_IO.Put_Line (Msg);
+         end if;
+         AUnit.Assertions.Assert (C, Msg);
+      end Check;
+      --  Slopes of the measured forms agree with central differences of the
+      --  plain calls; values keep the plain bits.
+      Single : constant Boolean := Real'Machine_Mantissa = 24;
+      H      : constant Real := (if Single then 1.0E-2 else 1.0E-4);
+      Gate   : constant Real := (if Single then 5.0E-2 else 1.0E-6);
+      function Near (X, Y : Real) return Boolean
+      is (abs (X - Y) <= Gate * Real'Max (1.0, abs Y));
+      function M (V : Real) return A.U.Measured
+      is (A.U.Measured'(V, 0.01));
+      Wt : constant A.Measured_Winder_Tread :=
+        A.Winder_Tread (M (1.0), M (0.1), M (0.9), M (0.5));
+      Wp : constant A.Winder_Results.Result :=
+        A.Winder_Tread (1.0, 0.1, 0.9, 0.5);
+      Fc : constant A.Measured_Clearance :=
+        A.Flight_Clear_Height (M (2.8), M (3.6), M (1.0), M (2.1));
+      Fp : constant A.Clearance_Results.Result :=
+        A.Flight_Clear_Height (2.8, 3.6, 1.0, 2.1);
+      Wc : constant A.U.Output :=
+        A.Winder_Clear_Height (M (1.5), M (0.5), M (0.5), M (2.1));
+      Hs : constant A.U.Output :=
+        A.Headroom_Opening_Start (M (2.8), M (3.6), M (2.5), M (2.0));
+      Bad : constant A.Measured_Winder_Tread :=
+        A.Winder_Tread
+          (A.U.Measured'(1.0, -1.0), M (0.1), M (0.9), M (0.5));
+      Neg : constant A.U.Output :=
+        A.Headroom_Opening_Start (M (-1.0), M (3.6), M (2.5), M (2.0));
+   begin
+      Check (Wt.Ok and then Wp.Ok, "measured winder tread ok");
+      Check (A.U.Value (Wt.Area) = Wp.Value.Area, "winder area bits");
+      Check (Fc.Ok and then Fp.Ok, "measured flight clearance ok");
+      Check (A.U.Value (Fc.Normal) = Fp.Value.Normal, "flight normal bits");
+      Check (not Bad.Ok, "negative standard deviation fails");
+      Check (not Neg.Ok, "plain input error passes through");
+      declare
+         Gw : constant A.U.Real_Array := A.U.Gradient (Wt.Area);
+         Gv : constant A.U.Real_Array := A.U.Gradient (Fc.Vertical);
+         Gn : constant A.U.Real_Array := A.U.Gradient (Fc.Normal);
+         Gc : constant A.U.Real_Array := A.U.Gradient (Wc);
+         Gh : constant A.U.Real_Array := A.U.Gradient (Hs);
+      begin
+         Check
+           (Near (Gw (1), (A.Winder_Tread (1.0 + H, 0.1, 0.9, 0.5).Value.Area
+                           - A.Winder_Tread (1.0 - H, 0.1, 0.9, 0.5).Value.Area)
+                          / (2.0 * H))
+            and then Near (Gw (3), (A.Winder_Tread (1.0, 0.1, 0.9 + H, 0.5).Value.Area
+                           - A.Winder_Tread (1.0, 0.1, 0.9 - H, 0.5).Value.Area)
+                          / (2.0 * H)),
+            "slope winder area");
+         Check
+           (Near (Gv (2), (A.Flight_Clear_Height (2.8, 3.6 + H, 1.0, 2.1).Value.Vertical
+                           - A.Flight_Clear_Height (2.8, 3.6 - H, 1.0, 2.1).Value.Vertical)
+                          / (2.0 * H)),
+            "slope flight vertical");
+         Check
+           (Near (Gn (1), (A.Flight_Clear_Height (2.8 + H, 3.6, 1.0, 2.1).Value.Normal
+                           - A.Flight_Clear_Height (2.8 - H, 3.6, 1.0, 2.1).Value.Normal)
+                          / (2.0 * H))
+            and then Near (Gn (2), (A.Flight_Clear_Height (2.8, 3.6 + H, 1.0, 2.1).Value.Normal
+                           - A.Flight_Clear_Height (2.8, 3.6 - H, 1.0, 2.1).Value.Normal)
+                          / (2.0 * H)),
+            "slope flight normal");
+         Check
+           (Near (Gc (1), (A.Winder_Clear_Height (1.5 + H, 0.5, 0.5, 2.1).Value
+                           - A.Winder_Clear_Height (1.5 - H, 0.5, 0.5, 2.1).Value)
+                          / (2.0 * H)),
+            "slope winder clear height");
+         Check
+           (Near (Gh (2), (A.Headroom_Opening_Start (2.8, 3.6 + H, 2.5, 2.0).Value
+                           - A.Headroom_Opening_Start (2.8, 3.6 - H, 2.5, 2.0).Value)
+                          / (2.0 * H))
+            and then Near (Gh (1), (A.Headroom_Opening_Start (2.8 + H, 3.6, 2.5, 2.0).Value
+                           - A.Headroom_Opening_Start (2.8 - H, 3.6, 2.5, 2.0).Value)
+                          / (2.0 * H)),
+            "slope headroom start");
+      end;
+   end Measured_Stair;
+
 begin
    Examples;
+   Measured_Cuts;
+   Measured_Stair;
    Rows ("stair_winder", "winder_tread");
    Rows ("stair_headroom", "flight_clear_height");
    Rows ("stair_headroom", "winder_clear_height");

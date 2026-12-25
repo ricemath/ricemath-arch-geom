@@ -1,4 +1,5 @@
 with Ricemath_Arch_Geom.Uncertain;
+with Ricemath_Arch_Geom.Window_Trace;
 
 generic
    type Real is digits <>;
@@ -7,6 +8,7 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
    package U is new Ricemath_Arch_Geom.Uncertain (Real);
+   package W is new Ricemath_Arch_Geom.Window_Trace (Real, U);
    package Angles_Result_Type is new Generic_Result (T.Shadow_Angles);
    subtype Angles_Result is Angles_Result_Type.Result;
    --  Angles use radians; lengths share one unit; fractions are unitless.
@@ -57,4 +59,41 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
       Correlation                              : U.Matrix) return U.Output;
    --  Fin_Shade is unavailable in the slope of horizontal_angle near 0
    --  where the output is not flat (the rule of the Rust core).
+   type Measured_Angles (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Horizontal, Vertical : U.Output;
+            Facing               : Boolean := False;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   function Shadow_Angles
+     (Altitude, Azimuth, Wall_Azimuth : U.Measured) return Measured_Angles;
+   function Shadow_Angles
+     (Altitude, Azimuth, Wall_Azimuth : U.Measured; Correlation : U.Matrix)
+      return Measured_Angles;
+   --  Measured form. The horizontal output is unavailable when the azimuth
+   --  difference wraps within two standard deviations; the vertical output
+   --  is unavailable where altitude and the horizontal cosine are both near
+   --  0. Facing is the plain flag. When both outputs are unavailable, both
+   --  carry the unavailable note.
+   type Measured_Overhang is record
+      Projection, Gap, Left, Right : U.Measured;
+   end record;
+   function Finite_Overhang_Shade
+     (Overhang                                        : Measured_Overhang;
+      Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured)
+      return U.Output;
+   function Finite_Overhang_Shade
+     (Overhang                                        : Measured_Overhang;
+      Width, Height, Vertical_Angle, Horizontal_Angle : U.Measured;
+      Correlation                                     : U.Matrix)
+      return U.Output;
+   --  Measured form. Inputs in order: projection, gap, left, right, width,
+   --  height, vertical_angle, horizontal_angle. Each branch of the plain
+   --  call gives the full gradient; the side with the largest standard
+   --  deviation is used and the near_limit note names the first input that
+   --  reaches a branch change within two standard deviations.
 end Ricemath_Arch_Geom.Shade;

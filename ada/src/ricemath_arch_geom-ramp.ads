@@ -47,4 +47,47 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
      (Running, Cross : U.Measured; Correlation : U.Matrix) return U.Output;
    --  Gradient: (running/h, cross/h). Unavailable at the origin, and when
    --  h <= 2 hypot(std_dev running, std_dev cross) with a std_dev > 0.
+   type Measured_Layout (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Runs         : Natural := 0;
+            Run_Rise     : U.Output;
+            Run_Length   : U.Output;
+            Slope_Length : U.Output;
+            Total_Length : U.Output;
+            Angle        : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   type Measured_Curved (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Inner         : U.Output;
+            Centre        : U.Output;
+            Outer         : U.Output;
+            Centre_Length : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   function Ramp_Layout
+     (Total_Rise, Max_Slope, Max_Run_Rise, Landing : U.Measured)
+      return Measured_Layout;
+   function Ramp_Layout
+     (Total_Rise, Max_Slope, Max_Run_Rise, Landing : U.Measured;
+      Correlation                                  : U.Matrix)
+      return Measured_Layout;
+   --  Runs is an exact count. The four outputs that use the count are
+   --  unavailable when the count changes within two standard deviations of
+   --  total_rise / max_run_rise; Angle stays available.
+   function Curved_Ramp_Slopes
+     (Rise, Turn, Centre_Radius, Width : U.Measured) return Measured_Curved;
+   function Curved_Ramp_Slopes
+     (Rise, Turn, Centre_Radius, Width : U.Measured; Correlation : U.Matrix)
+      return Measured_Curved;
+   --  Full gradient. Near_Limit names width when centre_radius - width/2
+   --  is within two standard deviations of zero.
 end Ricemath_Arch_Geom.Ramp;

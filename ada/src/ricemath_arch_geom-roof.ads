@@ -43,4 +43,30 @@ package Ricemath_Arch_Geom.Roof with SPARK_Mode => Off is
    --  Gradient: (span * pitch / 2, span^2 / 4). Limits: span >= 0,
    --  pitch >= 0.
 
+   type Measured_Hip (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Plan_Length : U.Output;
+            Length      : U.Output;
+            Pitch       : U.Output;
+            Plan_Angle  : U.Output;
+            Dihedral    : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   function Hip_Valley
+     (Rise, Pitch_A, Pitch_B : U.Measured) return Measured_Hip;
+   function Hip_Valley
+     (Rise, Pitch_A, Pitch_B : U.Measured; Correlation : U.Matrix)
+      return Measured_Hip;
+   function Hip_Valley_At_Corner
+     (Rise, Pitch_A, Pitch_B, Corner : U.Measured) return Measured_Hip;
+   function Hip_Valley_At_Corner
+     (Rise, Pitch_A, Pitch_B, Corner : U.Measured; Correlation : U.Matrix)
+      return Measured_Hip;
+   --  Each field has the plain nominal value, bit for bit, and the full
+   --  gradient in argument order. Corner is limited to (0, pi); the other
+   --  inputs are bounded below by 0.
 end Ricemath_Arch_Geom.Roof;
