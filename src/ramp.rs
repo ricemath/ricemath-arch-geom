@@ -106,7 +106,7 @@ pub struct CurvedRampSlopes<T> {
 ///
 /// Method: `docs/methods/ramp.md#curved_ramp_slopes`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn curved_ramp_slopes<T: Float>(
@@ -166,7 +166,7 @@ pub fn curved_ramp_slopes<T: Float>(
 ///
 /// Method: `docs/methods/ramp.md#resultant_slope`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error> {

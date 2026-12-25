@@ -178,7 +178,7 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 ///
 /// Method: `docs/methods/roof.md#hip_valley_at_corner`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn hip_valley_at_corner<T: Float>(

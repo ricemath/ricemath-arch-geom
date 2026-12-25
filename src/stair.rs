@@ -341,7 +341,7 @@ pub struct SpiralStairLayout<T> {
 ///
 /// Method: `docs/methods/stair.md#spiral_stair_layout`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn spiral_stair_layout<T: Float>(

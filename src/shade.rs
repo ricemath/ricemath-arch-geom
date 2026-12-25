@@ -368,7 +368,7 @@ pub struct FiniteOverhang<T> {
 ///
 /// Method: `docs/methods/shade.md#finite_overhang_shade`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn finite_overhang_shade<T: Float>(

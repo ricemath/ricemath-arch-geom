@@ -76,7 +76,7 @@ pub struct WinderTread<T> {
 ///
 /// Method: `docs/methods/stair_winder.md#winder_tread`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn winder_tread<T: Float>(

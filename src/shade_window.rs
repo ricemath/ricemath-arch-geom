@@ -145,7 +145,7 @@ fn check_common<T: Float>(
 ///
 /// Method: `docs/methods/shade_window.md#overhang_fins_shade`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn overhang_fins_shade<T: Float>(
@@ -256,7 +256,7 @@ pub struct WindowGrid<T> {
 ///
 /// Method: `docs/methods/shade_window.md#window_grid_shade`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn window_grid_shade<T: Float>(

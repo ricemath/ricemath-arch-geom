@@ -44,7 +44,7 @@ impl core::error::Error for BatchError {}
 ///
 /// Method: `docs/methods/batch.md#batch_kernel`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

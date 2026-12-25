@@ -99,7 +99,7 @@ pub struct LandingLayout<T> {
 ///
 /// Method: `docs/methods/stair_headroom.md#flight_clear_height`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn flight_clear_height<T: Float>(
@@ -162,7 +162,7 @@ pub fn flight_clear_height<T: Float>(
 ///
 /// Method: `docs/methods/stair_headroom.md#winder_clear_height`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn winder_clear_height<T: Float>(
@@ -221,7 +221,7 @@ pub fn winder_clear_height<T: Float>(
 ///
 /// Method: `docs/methods/stair_headroom.md#headroom_opening_start`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn headroom_opening_start<T: Float>(
@@ -282,7 +282,7 @@ pub fn headroom_opening_start<T: Float>(
 ///
 /// Method: `docs/methods/stair_headroom.md#stair_landings`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn stair_landings<T: Float>(

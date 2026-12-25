@@ -107,7 +107,7 @@ fn angle<T: Float>(u: V<T>, v: V<T>) -> T {
 ///
 /// Method: `docs/methods/rafter_cuts.md#rafter_cuts`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error> {

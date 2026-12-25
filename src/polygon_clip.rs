@@ -36,7 +36,7 @@ use crate::{Float, PolygonToolsError};
 ///
 /// Method: `docs/methods/polygon_clip.md#polygon_clip_half_plane`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn polygon_clip_half_plane<T: Float>(
@@ -139,7 +139,7 @@ fn cut<T: Float>(
 ///
 /// Method: `docs/methods/polygon_clip.md#polygon_clip_convex`.
 ///
-/// - No source text was read; the method is derived in this repository.
+/// - No source text was read; the method is derived here.
 ///
 /// Gap: derivation not yet written in the method section.
 pub fn polygon_clip_convex<T: Float>(
