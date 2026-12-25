@@ -955,6 +955,7 @@ package body Ricemath_Arch_Geom.Expansion is
          Moving : array (1 .. 5) of Positive := [others => 1];
          Moved  : Natural := 0;
 
+         function Sigma (G : U.Real_Array) return Real;
          function Sigma (G : U.Real_Array) return Real is
             S : Real := 0.0;
          begin
@@ -982,6 +983,7 @@ package body Ricemath_Arch_Geom.Expansion is
                when 2 => [Ceil (P.N / P.G) / P.N, 0.0, 0.0, 0.0, 0.0],
                when others => [0.0, 0.0, 0.0, P.N - P.G, P.G - 1.0]);
 
+         function Make (K : Positive; Plain : Real) return U.Output;
          function Make (K : Positive; Plain : Real) return U.Output is
             Nominal  : constant Real := Length_Value (K, Pair);
             Gradient : U.Real_Array := Length_Gradient (K, Pair);

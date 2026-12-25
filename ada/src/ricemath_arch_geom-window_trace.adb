@@ -13,6 +13,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
    Got      : Signature := [others => False];
    Count    : Natural := 0;
 
+   function Pick (Natural_Choice : Boolean) return Boolean;
    function Pick (Natural_Choice : Boolean) return Boolean is
       Chosen : constant Boolean :=
         (if Forced then Force_At (Count) else Natural_Choice);
@@ -30,6 +31,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
    function Const (X : Real) return Dual
    is (V => X, G => [others => 0.0]);
 
+   function Var (X : Real; K : Positive) return Dual;
    function Var (X : Real; K : Positive) return Dual is
       D : Dual := (V => X, G => [others => 0.0]);
    begin
@@ -37,6 +39,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return D;
    end Var;
 
+   function "+" (A, B : Dual) return Dual;
    function "+" (A, B : Dual) return Dual is
       D : Dual;
    begin
@@ -47,6 +50,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return D;
    end "+";
 
+   function "-" (A, B : Dual) return Dual;
    function "-" (A, B : Dual) return Dual is
       D : Dual;
    begin
@@ -57,6 +61,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return D;
    end "-";
 
+   function "*" (A, B : Dual) return Dual;
    function "*" (A, B : Dual) return Dual is
       D : Dual;
    begin
@@ -67,6 +72,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return D;
    end "*";
 
+   function "/" (A, B : Dual) return Dual;
    function "/" (A, B : Dual) return Dual is
       D : Dual;
    begin
@@ -77,6 +83,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return D;
    end "/";
 
+   function Dsin (A : Dual) return Dual;
    function Dsin (A : Dual) return Dual is
       D : Dual;
       C : constant Real := Cos (A.V);
@@ -88,6 +95,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return D;
    end Dsin;
 
+   function Dcos (A : Dual) return Dual;
    function Dcos (A : Dual) return Dual is
       D : Dual;
       S : constant Real := Sin (A.V);
@@ -102,6 +110,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
    function Min_Of (A, B : Dual) return Dual
    is (if Pick (A.V <= B.V) then A else B);
 
+   function Fraction_Of (X : Dual) return Dual;
    function Fraction_Of (X : Dual) return Dual is
       Low  : constant Boolean := Pick (X.V <= 0.0);
       High : constant Boolean := Pick (X.V >= 1.0);
@@ -109,6 +118,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return (if Low then Const (0.0) elsif High then Const (1.0) else X);
    end Fraction_Of;
 
+   function Clip (X, Limit : Dual) return Dual;
    function Clip (X, Limit : Dual) return Dual is
       Low  : constant Boolean := Pick (X.V < 0.0);
       M    : constant Dual := (if Low then Const (0.0) else X);
@@ -122,6 +132,8 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
    end record;
 
    function Shaded
+     (S : Win; V, T, Span, U_At : Dual) return Dual;
+   function Shaded
      (S : Win; V, T, Span, U_At : Dual) return Dual
    is
       M      : constant Dual := Min_Of (S.P, (Span - U_At) / T);
@@ -129,6 +141,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       return Fraction_Of ((M * V - S.Gap) / S.H);
    end Shaded;
 
+   function Fraction (S : Win) return Dual;
    function Fraction (S : Win) return Dual is
       Half     : constant Dual := Const (0.5);
       V        : constant Dual := Dsin (S.Vert) / Dcos (S.Vert);
@@ -164,6 +177,8 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
 
    subtype Raw_Array is U.Real_Array (1 .. 9);
 
+   function Evaluate
+     (Raw : Raw_Array; With_Fin : Boolean) return Dual;
    function Evaluate
      (Raw : Raw_Array; With_Fin : Boolean) return Dual
    is
@@ -201,6 +216,13 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       Force     : Boolean;
       Force_Sig : Signature;
       D         : out Dual;
+      Sig       : out Signature);
+   procedure Run_Once
+     (Raw       : Raw_Array;
+      With_Fin  : Boolean;
+      Force     : Boolean;
+      Force_Sig : Signature;
+      D         : out Dual;
       Sig       : out Signature) is
    begin
       Forced := Force;
@@ -212,6 +234,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       Forced := False;
    end Run_Once;
 
+   function Usable (D : Dual) return Boolean;
    function Usable (D : Dual) return Boolean is
    begin
       if not Is_Finite (D.V) then
@@ -244,6 +267,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
       Warn     : Natural := 0;
       None     : constant Signature := [others => False];
 
+      function Sigma (G : U.Real_Array) return Real;
       function Sigma (G : U.Real_Array) return Real is
          V : Real := 0.0;
       begin
@@ -255,6 +279,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
          return Sqrt (Maximum (V, 0.0));
       end Sigma;
 
+      procedure Try (X : Raw_Array; Who : Positive);
       procedure Try (X : Raw_Array; Who : Positive) is
          Dx, Side : Dual;
          Sx, Sg   : Signature;
@@ -280,6 +305,7 @@ package body Ricemath_Arch_Geom.Window_Trace with SPARK_Mode => Off is
          end;
       end Try;
 
+      function Slope (Shift : Real) return Real;
       function Slope (Shift : Real) return Real is
          X : Raw_Array := Raw;
          D : Dual;
