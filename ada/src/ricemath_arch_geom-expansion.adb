@@ -207,16 +207,14 @@ package body Ricemath_Arch_Geom.Expansion is
          Hb  : constant Real := Hypot (1.0, Pb);
 
          function Backing
-           (P, Q, Dnp, Dnq, Nominal : Real; Swap : Boolean) return U.Output;
+           (P, Dnp, Dnq, Nominal : Real; Swap : Boolean) return U.Output;
          function Backing
-           (P, Q, Dnp, Dnq, Nominal : Real; Swap : Boolean) return U.Output
+           (P, Dnp, Dnq, Nominal : Real; Swap : Boolean) return U.Output
          is
-            --  atan (p*p / (q*n)) with its slopes for p and q.
-            Qv  : constant Real := P * P / (Q * Nn);
-            Dp  : constant Real :=
-              2.0 * P / (Q * Nn) - P * P * Dnp / (Q * Nn * Nn);
-            Dq  : constant Real :=
-              -P * P / (Q * Q * Nn) - P * P * Dnq / (Q * Nn * Nn);
+            --  atan (p*p / n) with its slopes for p and the other pitch.
+            Qv  : constant Real := P * P / Nn;
+            Dp  : constant Real := 2.0 * P / Nn - P * P * Dnp / (Nn * Nn);
+            Dq  : constant Real := -P * P * Dnq / (Nn * Nn);
             Den : constant Real := 1.0 + Qv * Qv;
          begin
             return
@@ -232,9 +230,9 @@ package body Ricemath_Arch_Geom.Expansion is
          end Backing;
 
          Ba : constant U.Output :=
-           Backing (Pa, Pb, Dna, Dnb, X.Value.Backing_A, False);
+           Backing (Pa, Dna, Dnb, X.Value.Backing_A, False);
          Bb : constant U.Output :=
-           Backing (Pb, Pa, Dnb, Dna, X.Value.Backing_B, True);
+           Backing (Pb, Dnb, Dna, X.Value.Backing_B, True);
          Da : constant Real := Pa * Pa + Pb * Pb * Ha * Ha;
          Db : constant Real := Pb * Pb + Pa * Pa * Hb * Hb;
          Sa : constant U.Output :=

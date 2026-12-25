@@ -202,11 +202,6 @@ procedure Expansion_Tests is
          function Near (X, Y : Real) return Boolean
          is (abs (X - Y) <= Gate * Real'Max (1.0, abs Y));
       begin
-         Ada.Text_IO.Put_Line
-           (Real'Image (Ga (1)) & Real'Image (Ga (2)) & Real'Image
-              ((Up_A.Value.Backing_A - Dn_A.Value.Backing_A) / (2.0 * H))
-            & Real'Image
-              ((Up_B.Value.Backing_A - Dn_B.Value.Backing_A) / (2.0 * H)));
          Check
            (Near (Ga (1), (Up_A.Value.Backing_A - Dn_A.Value.Backing_A) / (2.0 * H))
             and then Near (Ga (2), (Up_B.Value.Backing_A - Dn_B.Value.Backing_A) / (2.0 * H)),
