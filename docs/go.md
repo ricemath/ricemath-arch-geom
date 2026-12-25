@@ -421,3 +421,8 @@ uncertain call has the same bits as the plain result. The code is `ExamplePitchA
 `go/example_uncertain_test.go`. The functions that have an uncertain form are listed in
 [uncertainty-scope.md](uncertainty-scope.md).
 
+
+These calls also have an uncertain form: `ShadowAnglesU`, `OverhangShadeU`, `OverhangProjectionU`,
+`FinShadeU`, `StairLayoutU`, `SpiralStairLayoutU` and `TruncatedPrismVolumeU`. Each has a
+`Propagate` call with a correlation matrix. They are native Go code. The uncertain forms of
+`FiniteOverhangShade`, `OverhangFinsShade` and `StairLandings` are not written yet.
