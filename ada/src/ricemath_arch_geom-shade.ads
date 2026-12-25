@@ -57,4 +57,24 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
       Correlation                              : U.Matrix) return U.Output;
    --  Fin_Shade is unavailable in the slope of horizontal_angle near 0
    --  where the output is not flat (the rule of the Rust core).
+   type Measured_Angles (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Horizontal, Vertical : U.Output;
+            Facing               : Boolean := False;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   function Shadow_Angles
+     (Altitude, Azimuth, Wall_Azimuth : U.Measured) return Measured_Angles;
+   function Shadow_Angles
+     (Altitude, Azimuth, Wall_Azimuth : U.Measured; Correlation : U.Matrix)
+      return Measured_Angles;
+   --  Measured form. The horizontal output is unavailable when the azimuth
+   --  difference wraps within two standard deviations; the vertical output
+   --  is unavailable where altitude and the horizontal cosine are both near
+   --  0. Facing is the plain flag. When both outputs are unavailable, both
+   --  carry the unavailable note.
 end Ricemath_Arch_Geom.Shade;
