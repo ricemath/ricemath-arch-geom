@@ -178,7 +178,6 @@ procedure Volume_Tests is
    --  Measured overloads (volume and gable end area).
 
    package Ro is new Ricemath_Arch_Geom.Roof (Real);
-   use A.U;
 
    Tol : constant Real := (if Single then 1.0E-3 else 1.0E-9);
 
@@ -201,7 +200,7 @@ procedure Volume_Tests is
       return Line (From .. Line'Last);
    end Field;
 
-   procedure Split (Line : String; Parts : out Real_Array; N : out Natural) is
+   procedure Split (Line : String; Parts : out A.U.Real_Array; N : out Natural) is
       From : Positive := Line'First;
    begin
       N := 0;
@@ -215,6 +214,7 @@ procedure Volume_Tests is
    end Split;
 
    procedure Reference_Rows is
+      use A.U;
       File : Ada.Text_IO.File_Type;
       Seen : Natural := 0;
    begin
@@ -262,6 +262,7 @@ procedure Volume_Tests is
    end Reference_Rows;
 
    procedure Measured_Behaviour is
+      use A.U;
       O : Output;
    begin
       --  Given the same values, when plain and measured calls run, then
@@ -275,9 +276,6 @@ procedure Volume_Tests is
       Assert
         (Value (A.Cone_Frustum_Volume ((1.0, 0.01), (2.0, 0.02), (3.0, 0.05)))
          = A.Cone_Frustum_Volume (1.0, 2.0, 3.0).Value, "cone bits");
-      Assert
-        (Value (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01)))
-         = Ro.Gable_End_Area (8.0, 0.5).Value, "gable bits");
       --  Given a full correlation, then the variance is the correlated sum.
       O := A.Average_End_Area_Volume
         ((4.0, 0.1), (6.0, 0.2), (3.0, 0.05),
@@ -295,14 +293,6 @@ procedure Volume_Tests is
                               ((4.0, 0.1), (6.0, 0.2), (3.0, 0.05)))),
             "correlation changes the deviation");
       end;
-      O := Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01), [[1.0, 0.5], [0.5, 1.0]]);
-      Assert (O.Ok and then Std_Dev (O) /= Std_Dev (Ro.Gable_End_Area
-                                                       ((8.0, 0.1), (0.5, 0.01))),
-              "gable correlation");
-      --  Given a bad correlation, then the call fails.
-      Assert (not Ro.Gable_End_Area
-                    ((8.0, 0.1), (0.5, 0.01), [[1.0, 2.0], [2.0, 1.0]]).Ok,
-              "bad correlation");
       --  Given a seam input (area 0 under a root), then a spread input is
       --  unavailable and an exact input has a zero slope.
       O := A.Frustum_Volume ((0.0, 0.1), (9.0, 0.2), (3.0, 0.05));
@@ -314,14 +304,35 @@ procedure Volume_Tests is
       --  Given an interval that reaches a limit, then the note names it.
       O := A.Average_End_Area_Volume ((1.0, 0.6), (6.0, 0.1), (3.0, 0.05));
       Assert (Image (Note_Of (O)) = "near_limit: a1", "near limit");
-      Assert (Image (Note_Of (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.3))))
-              = "near_limit: pitch", "gable near limit");
       --  Given an invalid nominal input, then the plain error is returned.
       O := A.Cone_Frustum_Volume ((-1.0, 0.1), (2.0, 0.1), (3.0, 0.1));
       Assert (not O.Ok and then Message (O.Failure)
               = Message (A.Cone_Frustum_Volume (-1.0, 2.0, 3.0).Failure),
               "plain error");
    end Measured_Behaviour;
+   procedure Gable_Behaviour is
+      use Ro.U;
+      O : Output;
+   begin
+      Assert
+        (Value (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01)))
+         = Ro.Gable_End_Area (8.0, 0.5).Value, "gable bits");
+      O := Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01), [[1.0, 0.5], [0.5, 1.0]]);
+      Assert
+        (O.Ok
+         and then not Near
+                        (Std_Dev (O),
+                         Std_Dev (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01)))),
+         "gable correlation");
+      Assert
+        (not Ro.Gable_End_Area
+               ((8.0, 0.1), (0.5, 0.01), [[1.0, 2.0], [2.0, 1.0]]).Ok,
+         "bad correlation");
+      Assert (Image (Note_Of (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.3))))
+              = "near_limit: pitch", "gable near limit");
+      O := Ro.Gable_End_Area ((-8.0, 0.1), (0.5, 0.3));
+      Assert (not O.Ok, "gable plain error");
+   end Gable_Behaviour;
 begin
    --  Given every volume row, when replayed in each type, then values and errors match.
    Rows ("cases", "prismoidal_volume", 10, (if Single then 5 else 4));
@@ -354,4 +365,5 @@ begin
    Input_Errors;
    Reference_Rows;
    Measured_Behaviour;
+   Gable_Behaviour;
 end Volume_Tests;
