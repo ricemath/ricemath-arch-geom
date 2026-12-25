@@ -669,7 +669,11 @@ package body Ricemath_Arch_Geom.Expansion is
          function Make (Nom : Real; G : U.Real_Array) return U.Output
          is (Make_Output
                (Nom, Ins, G, Correlation, Extra, "walkline_distance"));
+         Probe : constant U.Output := Make (V.Narrow_Width, [0.0, 0.0, 0.0, 0.0]);
       begin
+         if not Probe.Ok then
+            return (Ok => False, Failure => Probe.Failure);
+         end if;
          return
            (Ok             => True,
             Narrow_Width   =>
@@ -736,7 +740,11 @@ package body Ricemath_Arch_Geom.Expansion is
             - V.Vertical * L * L / (H2 * H2 * H2),
             Gv (3) * L / H2,
             Gv (4) * L / H2];
+         Probe : constant U.Output := Make_Output (V.Vertical, Ins, [0.0, 0.0, 0.0, 0.0], Correlation, False, "");
       begin
+         if not Probe.Ok then
+            return (Ok => False, Failure => Probe.Failure);
+         end if;
          return
            (Ok       => True,
             Vertical =>
