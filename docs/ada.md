@@ -1468,6 +1468,14 @@ function Bad_Std_Dev (Name : String) return Error;
 function Propagate (Nominal : Real; Inputs : Input_Array; Gradient : Real_Array; Correlation : Matrix) return Output;
 ```
 
+### Propagate_Window
+
+**In plain words:** Works out the measured shaded fraction of a window below a plate, with or without fins. `Finite_Overhang_Shade` and `Overhang_Fins_Shade` call it. It is in the generic package `Ricemath_Arch_Geom.Window_Trace`.
+
+```ada
+function Propagate_Window (Nominal : Real; Inputs : U.Input_Array; With_Fin : Boolean; Correlation : U.Matrix) return U.Output;
+```
+
 ### Usable_Gradient
 
 **In plain words:** Sets a slope that is not finite to zero for an input with a zero standard deviation. Other slopes stay, so that `Propagate` gives the unavailable output.
