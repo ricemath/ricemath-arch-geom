@@ -327,14 +327,6 @@ procedure Volume_Tests is
       Assert
         (Value (A.Spherical_Cap_Volume ((2.0, 0.02), (1.5, 0.01)))
          = A.Spherical_Cap_Volume (2.0, 1.5).Value, "cap bits");
-      Assert
-        (Ro.U.Value (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01)))
-         = Ro.Roof_Surface_Area (50.0, 0.5).Value, "roof area bits");
-      Assert
-        (Near
-           (Ro.U.Gradient (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01))) (1),
-            A.F.Sqrt (1.25)),
-         "roof area gradient");
       --  Given a correlation that is not zero, then the deviation changes.
       O := A.Prismoidal_Volume
         ((4.0, 0.1), (5.0, 0.2), (6.0, 0.1), (3.0, 0.05),
@@ -366,6 +358,13 @@ procedure Volume_Tests is
       Assert
         (Value (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01)))
          = Ro.Gable_End_Area (8.0, 0.5).Value, "gable bits");
+      Assert
+        (Value (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01)))
+         = Ro.Roof_Surface_Area (50.0, 0.5).Value, "roof area bits");
+      Assert
+        (Near (Gradient (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01))) (1),
+               Ro.F.Sqrt (1.25)),
+         "roof area gradient");
       O := Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01), [[1.0, 0.5], [0.5, 1.0]]);
       Assert
         (O.Ok
