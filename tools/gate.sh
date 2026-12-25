@@ -452,7 +452,19 @@ else
 fi
 step "Ada: gnatcheck"
 if command -v gnatcheck >/dev/null 2>&1; then
-  (cd ada && gnatcheck -q -P ricemath_arch_geom.gpr -rules -from=gnatcheck.rules)
+  # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
+  gnat_out="$ADA_OBJ/gnatcheck.out"
+  rm -f "$gnat_out"
+  if ! (cd ada && gnatcheck -q -P ricemath_arch_geom.gpr -rules -from=gnatcheck.rules); then
+    echo "gnatcheck found rule violations; report: $gnat_out"
+    if [ -f "$gnat_out" ] && grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"; then
+      grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"
+    else
+      echo "no finding with file, line and column in $gnat_out; gnatcheck output follows:"
+      if [ -f "$gnat_out" ]; then cat "$gnat_out"; else echo "(no file at $gnat_out)"; fi
+    fi
+    exit 1
+  fi
 else
   echo "SKIPPED: gnatcheck"
 fi
