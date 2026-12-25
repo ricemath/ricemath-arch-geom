@@ -2,6 +2,7 @@
 
 ## Language bindings (unreleased)
 
+- Ada: Measured overloads (value and standard deviation per input, optional correlation) for `Ramp_Layout`, `Curved_Ramp_Slopes`, `Stair_Layout`, `Spiral_Stair_Layout`, `Hip_Valley` and `Hip_Valley_At_Corner`. `tools/check_ada_uncertain_coverage.py` lists the functions that still have no form.
 - Uncertainty: `truncated_prism_volume_propagate` and `truncated_prism_volume_u` (Rust), and `rm_arch_geom_truncated_prism_volume_propagate`, `_u` and their `_f32` forms (C) take the 9 numbers of the triangle corners and heights. A new gate check (`tools/check_uncertain_scope.py`) fails when an in-scope function of the scope page has no C uncertainty form. The Fortran and MATLAB bindings keep no same-name form for it because the plain call takes arrays.
 - Python: wheels.yml builds a source package (it needs no built C library: the pyo3 module holds the C functions) and wheels for free-threaded Python 3.14t; both are `extra-` artifacts that the publish job does not take.
 - C release: add archives for Windows on ARM64 and for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results). The baseline archives keep their names.
