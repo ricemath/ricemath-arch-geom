@@ -626,6 +626,51 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 
 **It fails when:** The ring or a number is invalid, arithmetic overflows, the buffer is too small (`BufferTooSmall` with the needed count), the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The return code is not zero; read `detail`.
 
+**Example of the polygon calls:** this program, `fortran/example/polygon.f90`, splits, clips and offsets a square. Its output is:
+
+```fortran
+program polygon
+  use, intrinsic :: iso_c_binding
+  use ricemath_archgeom
+  implicit none
+  type(rm_archgeom_error_detail) :: detail
+  real(c_double) :: square(8), clip(8), line_start(2), line_end(2), out(16)
+  real(c_double) :: scratch_a(16), scratch_b(16)
+  integer(c_size_t) :: triangles(3), work(4), count
+  integer(c_int32_t) :: code
+  square = [0.0_c_double, 0.0_c_double, 4.0_c_double, 0.0_c_double, &
+      4.0_c_double, 4.0_c_double, 0.0_c_double, 4.0_c_double]
+  clip = [1.0_c_double, 1.0_c_double, 5.0_c_double, 1.0_c_double, &
+      5.0_c_double, 5.0_c_double, 1.0_c_double, 5.0_c_double]
+  line_start = [2.0_c_double, 0.0_c_double]
+  line_end = [2.0_c_double, 4.0_c_double]
+  code = rm_archgeom_polygon_triangulate(square, 4_c_size_t, triangles(1), 2_c_size_t, &
+      work(1), 4_c_size_t, count, detail)
+  if (code /= RM_ARCHGEOM_OK) stop 1
+  print '(a,i0)', 'polygon_triangulate triangles: ', count
+  code = rm_archgeom_polygon_clip_half_plane(square, 4_c_size_t, line_start, line_end, &
+      out(1), 8_c_size_t, count, detail)
+  if (code /= RM_ARCHGEOM_OK) stop 1
+  print '(a,i0)', 'polygon_clip_half_plane vertices: ', count
+  code = rm_archgeom_polygon_clip_convex(square, 4_c_size_t, clip, 4_c_size_t, out(1), &
+      8_c_size_t, scratch_a(1), 16_c_size_t, scratch_b(1), 16_c_size_t, count, detail)
+  if (code /= RM_ARCHGEOM_OK) stop 1
+  print '(a,i0)', 'polygon_clip_convex vertices: ', count
+  code = rm_archgeom_polygon_offset(square, 4_c_size_t, -0.5_c_double, 2.0_c_double, &
+      out(1), 8_c_size_t, count, detail)
+  if (code /= RM_ARCHGEOM_OK) stop 1
+  print '(a,i0,a,es24.12)', 'polygon_offset vertices: ', count, ' first x: ', out(1)
+end program polygon
+```
+
+<!-- expected output of fortran/example/polygon.f90 -->
+```text
+polygon_triangulate triangles: 2
+polygon_clip_half_plane vertices: 4
+polygon_clip_convex vertices: 4
+polygon_offset vertices: 4 first x:       5.000000000000E-01
+```
+
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
 The batch functions are in the Rust library only.
@@ -673,6 +718,7 @@ All numeric inputs must be finite. Invalid inputs and overflow use the error han
 
 The complete [example](example/stair_framing.f90) runs all nine calls. Its output is:
 
+<!-- expected output of fortran/example/stair_framing.f90 -->
 ```text
 winder_tread narrow_width:       1.092604979688E+00
 flight_clear_height vertical:       3.500000000000E+00
