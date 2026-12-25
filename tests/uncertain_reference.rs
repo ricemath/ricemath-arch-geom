@@ -5,7 +5,7 @@ use ricemath_arch_geom::pitch::{
 };
 use ricemath_arch_geom::volume::{
     average_end_area_volume_propagate, cone_frustum_volume_propagate, frustum_volume_propagate,
-    prismoidal_volume_propagate, spherical_cap_volume_propagate,
+    prismoidal_volume_propagate, spherical_cap_volume_propagate, truncated_prism_volume_propagate,
 };
 
 fn list(text: &str) -> Vec<f64> {
@@ -19,7 +19,11 @@ fn close(got: f64, want: f64) {
 
 #[test]
 fn reference_table_agrees_at_1e_9() {
-    let text = include_str!("data/uncertain_reference.tsv");
+    let text = [
+        include_str!("data/uncertain_reference.tsv"),
+        include_str!("data/uncertain_reference_arrays.tsv"),
+    ]
+    .concat();
     let mut rows = 0;
     for line in text.lines() {
         let f: Vec<&str> = line.split('\t').collect();
@@ -71,6 +75,12 @@ fn reference_table_agrees_at_1e_9() {
                 let p = spherical_cap_volume_propagate([x[0], x[1]], [u[0], u[1]], None).unwrap();
                 (p.output.value, p.output.std_dev, p.gradient.to_vec())
             }
+            "truncated_prism_volume" => {
+                let xs: [f64; 9] = x.clone().try_into().unwrap();
+                let us: [f64; 9] = u.clone().try_into().unwrap();
+                let p = truncated_prism_volume_propagate(xs, us, None).unwrap();
+                (p.output.value, p.output.std_dev, p.gradient.to_vec())
+            }
             other => panic!("unknown function {other}"),
         };
         close(got_value, value);
@@ -81,5 +91,5 @@ fn reference_table_agrees_at_1e_9() {
         }
         rows += 1;
     }
-    assert_eq!(rows, 11);
+    assert_eq!(rows, 13);
 }

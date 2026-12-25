@@ -420,7 +420,7 @@ pub use uncertain_forms::*;
 mod uncertain_forms {
     use super::{
         Float, average_end_area_volume, cone_frustum_volume, frustum_volume, prismoidal_volume,
-        spherical_cap_volume,
+        spherical_cap_volume, truncated_prism_volume,
     };
     use crate::uncertain::{Measured, Plan, Propagated, Uncertain, UncertainError};
 
@@ -756,6 +756,111 @@ mod uncertain_forms {
         Ok(cone_frustum_volume_run(
             [r1.value(), r2.value(), height.value()],
             [r1.std_dev(), r2.std_dev(), height.std_dev()],
+            None,
+            false,
+        )?
+        .output)
+    }
+
+    const ANY: (f64, f64) = (f64::NEG_INFINITY, f64::INFINITY);
+
+    fn truncated_prism_volume_run<T: Float>(
+        values: [T; 9],
+        std_dev: [T; 9],
+        correlation: Option<[[T; 9]; 9]>,
+        strict: bool,
+    ) -> Result<Propagated<T, 9>, UncertainError> {
+        let [x1, y1, x2, y2, x3, y3, h1, h2, h3] = values;
+        let nominal = truncated_prism_volume(&[[x1, y1], [x2, y2], [x3, y3]], [h1, h2, h3])?;
+        let [x1, y1, x2, y2, x3, y3, h1, h2, h3] = values.map(Float::to_f64);
+        // V = |D| (h1 + h2 + h3) / 6 with D twice the signed area; D is not zero here.
+        let d = (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1);
+        let sum = h1 + h2 + h3;
+        let k = d.signum() * sum / 6.0;
+        let wh = d.abs() / 6.0;
+        let gradient = [
+            k * (y2 - y3),
+            k * (x3 - x2),
+            k * (y3 - y1),
+            k * (x1 - x3),
+            k * (y1 - y2),
+            k * (x2 - x1),
+            wh,
+            wh,
+            wh,
+        ];
+        Plan {
+            nominal,
+            values,
+            std_dev,
+            correlation,
+            names: ["x1", "y1", "x2", "y2", "x3", "y3", "h1", "h2", "h3"],
+            bounds: [ANY; 9],
+            gradient,
+            extra_warning: None,
+            reasons: [NO_SLOPE; 9],
+            strict,
+        }
+        .run()
+    }
+
+    /// Full gradient and covariance propagation for [`truncated_prism_volume`].
+    /// # Usage
+    /// Inputs in order: x1, y1, x2, y2, x3, y3 (the triangle corners), h1, h2, h3 (the heights).
+    /// The gradient holds every partial derivative, also of an exact input. A triangle of zero
+    /// area is the plain error. A partial that has no single value makes the output unavailable.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation or correlation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::volume::truncated_prism_volume_propagate;
+    /// let v = [0.0_f64, 0.0, 2.0, 0.0, 0.0, 2.0, 1.0, 2.0, 3.0];
+    /// assert!(truncated_prism_volume_propagate(v, [0.01; 9], None).is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`truncated_prism_volume`], [`truncated_prism_volume_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn truncated_prism_volume_propagate<T: Float>(
+        values: [T; 9],
+        std_dev: [T; 9],
+        correlation: Option<[[T; 9]; 9]>,
+    ) -> Result<Propagated<T, 9>, UncertainError> {
+        truncated_prism_volume_run(values, std_dev, correlation, true)
+    }
+
+    /// Measured inputs for [`truncated_prism_volume`]: three corners as x and y, then three heights.
+    /// # Usage
+    /// Same units and ranges as the plain call; exact inputs give `std_dev` 0.
+    /// # Errors
+    /// Returns the plain error, an invalid standard deviation, or unavailable.
+    /// # Examples
+    /// ```
+    /// use ricemath_arch_geom::{volume::truncated_prism_volume_u, uncertain::Measured};
+    /// let m = |v: f64| Measured::new(v, 0.01).unwrap();
+    /// let r = truncated_prism_volume_u(
+    ///     [m(0.0), m(0.0)], [m(2.0), m(0.0)], [m(0.0), m(2.0)], [m(1.0), m(2.0), m(3.0)],
+    /// );
+    /// assert!(r.is_ok());
+    /// ```
+    /// # How it fits
+    /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
+    /// # See also
+    /// [`truncated_prism_volume`], [`truncated_prism_volume_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    pub fn truncated_prism_volume_u<T: Float>(
+        p1: [Measured<T>; 2],
+        p2: [Measured<T>; 2],
+        p3: [Measured<T>; 2],
+        heights: [Measured<T>; 3],
+    ) -> Result<Uncertain<T>, UncertainError> {
+        let all = [
+            p1[0], p1[1], p2[0], p2[1], p3[0], p3[1], heights[0], heights[1], heights[2],
+        ];
+        Ok(truncated_prism_volume_run(
+            all.map(Measured::value),
+            all.map(Measured::std_dev),
             None,
             false,
         )?

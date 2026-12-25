@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function of the C library crate.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 222] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 226] = [
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_arc_from_chord_rise_f32_u as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_arc_from_chord_rise_propagate as *mut ()),
     AtomicPtr::new(
@@ -167,6 +167,14 @@ pub(crate) static KEEP: [AtomicPtr<()>; 222] = [
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_stair_layout_propagate as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_stair_layout_propagate_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_stair_layout_u as *mut ()),
+    AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_truncated_prism_volume_f32_u as *mut ()),
+    AtomicPtr::new(
+        ricemath_arch_geom_capi::rm_arch_geom_truncated_prism_volume_propagate as *mut (),
+    ),
+    AtomicPtr::new(
+        ricemath_arch_geom_capi::rm_arch_geom_truncated_prism_volume_propagate_f32 as *mut (),
+    ),
+    AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_truncated_prism_volume_u as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_winder_clear_height_f32_u as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_winder_clear_height_propagate as *mut ()),
     AtomicPtr::new(

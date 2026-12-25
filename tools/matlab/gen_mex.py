@@ -73,6 +73,10 @@ STRUCT_INPUTS = {
 }
 
 
+# The plain call takes arrays; the MATLAB uncertain table takes one number for each input.
+ARRAY_INPUT_FORMS = ("truncated_prism_volume",)
+
+
 def parse(text: str) -> tuple[Structs, list[Function]]:
     """Return (structs, functions); a function is a dict with name, comment, params."""
     structs = {}
@@ -297,7 +301,7 @@ def build_table(structs: Structs, bound: Bound, unc: dict[str, tuple[list[str], 
         lines.append(thunk(func, inputs, out_type, structs, 32))
         nout = len(fields) if fields is not None else 1
         tail = "NULL, NULL, NULL, 0, 0"
-        if name in unc:
+        if name in unc and name not in ARRAY_INPUT_FORMS:
             ins, outs = unc[name]
             names = [f for _, f in fields] if fields is not None else outs
             if ins != inputs or [o for o in names if o in outs] != outs:
