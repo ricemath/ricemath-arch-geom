@@ -98,9 +98,18 @@ A *packed* argument is one array of numbers: flat coordinate pairs for vertices,
 | [`sphericalCapVolume`](#sphericalcapvolume) | Finds the volume of a rounded cap cut from a sphere. |
 | [`arcFromChordRise`](#arcfromchordrise) | Finds the circle size and curved length of an arch from its width and rise. |
 | [`arcFromRadiusAngle`](#arcfromradiusangle) | Finds the size of a circular arc when you know its circle radius and angle. |
+| [`polygonTriangulate`](#polygontriangulate) | Splits a polygon into triangles using its existing corners. |
+| [`polygonClipHalfPlane`](#polygoncliphalfplane) | Keeps the part of a polygon on the left of a line. |
+| [`polygonClipConvex`](#polygonclipconvex) | Keeps the part of a polygon inside a convex polygon. |
+| [`polygonOffset`](#polygonoffset) | Grows or shrinks a polygon by a distance, with sharp corners cut at a limit. |
 | [`stairLayout`](#stairlayout) | Splits a stair height into equal steps. |
 | [`stairCheck`](#staircheck) | Checks a stair step against the limits you supply. |
 | [`spiralStairLayout`](#spiralstairlayout) | Splits a turning stair into equal steps. |
+| [`winderTread`](#windertread) | Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. |
+| [`flightClearHeight`](#flightclearheight) | Gives the clear height between the nosing line of a straight flight and an opening or flight above. |
+| [`winderClearHeight`](#winderclearheight) | Gives the clear height straight up under an opening above a winder flight. |
+| [`headroomOpeningStart`](#headroomopeningstart) | Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need. |
+| [`stairLandings`](#stairlandings) | Splits a tall stair into equal risers and into flights with landings between them. |
 | [`rampLayout`](#ramplayout) | Splits a ramp into equal sloping runs with level landings between them. |
 | [`rampCheck`](#rampcheck) | Checks a ramp run against the slope and height limits you supply. |
 | [`curvedRampSlopes`](#curvedrampslopes) | Tells you how steep a curved ramp is at its inner edge, centre and outer edge. |
@@ -115,6 +124,10 @@ A *packed* argument is one array of numbers: flat coordinate pairs for vertices,
 | [`overhangProjection`](#overhangprojection) | Finds how far an overhang must reach to shade a chosen part of a window. |
 | [`finShade`](#finshade) | Finds the part of a window's width shaded by a side fin. |
 | [`finiteOverhangShade`](#finiteoverhangshade) | Finds the part of a window's area shaded by an overhang with a limited width. |
+| [`overhangFinsShade`](#overhangfinsshade) | Finds the part of a window's area shaded by an overhang with side fins. |
+| [`windowGridShade`](#windowgridshade) | Finds the shaded area of a grid of equal windows under one overhang with fins. |
+| [`rafterCuts`](#raftercuts) | Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. |
+| [`hipRoofFraming`](#hiproofframing) | Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. |
 The batch functions are in the Rust library only.
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
@@ -711,157 +724,6 @@ console.log(m.f64.arcFromRadiusAngle(5, 1));
 ```
 
 - **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
-
-### `polygonTriangulate`
-
-- **In plain words:** Splits a polygon into triangles using its existing corners.
-
-- **Call:**
-
-```ts
-polygonTriangulate(vertices: NumericArray): readonly number[];
-```
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
-
-- **Result:** `readonly number[]`. Vertex indices in threes; each three is one triangle. A ring with n points gives n - 2 triangles.
-
-- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring is invalid. Read `error.input` and `error.reason`, then correct that input.
-
-- **Single precision:** `m.f32.polygonTriangulate` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
-
-- **Example:**
-
-```js
-console.log(m.f64.polygonTriangulate([0, 0, 2, 0, 2, 2, 0, 2]));
-```
-
-```text
-[ 3, 0, 1, 1, 2, 3 ]
-```
-
-- **Method:** Remove convex ears that contain no other active vertex.
-
-### `polygonClipHalfPlane`
-
-- **In plain words:** Keeps the part of a polygon on the left of a line.
-
-- **Call:**
-
-```ts
-polygonClipHalfPlane(line_start_x: number, line_start_y: number, line_end_x: number, line_end_y: number, vertices: NumericArray): readonly number[];
-```
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `line_start_x`, `line_start_y` | `number` | L | first point of the line | different from the second point |
-| `line_end_x`, `line_end_y` | `number` | L | second point of the line | different from the first point |
-| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
-
-- **Result:** `readonly number[]`. Packed x, y pairs of the clipped ring. The list is empty for an empty or boundary-only contact.
-
-- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring or line is invalid, the result is disconnected or degenerate. Read `error.input` and `error.reason`, then correct that input.
-
-- **Single precision:** `m.f32.polygonClipHalfPlane` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
-
-- **Example:**
-
-```js
-console.log(m.f64.polygonClipHalfPlane(1, 0, 1, 2, [0, 0, 2, 0, 2, 2, 0, 2]));
-```
-
-```text
-[
-  0, 0, 1, 0,
-  1, 2, 0, 2
-]
-```
-
-- **Method:** Intersect edges using their signed distances from the line.
-
-### `polygonClipConvex`
-
-- **In plain words:** Keeps the part of a polygon inside a convex polygon.
-
-- **Call:**
-
-```ts
-polygonClipConvex(vertices: NumericArray, clip: NumericArray): readonly number[];
-```
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
-| `clip` | `NumericArray` | L | x, y pairs of the clip ring | strictly convex |
-
-- **Result:** `readonly number[]`. Packed x, y pairs of the clipped ring. The list is empty for an empty or boundary-only contact.
-
-- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: A ring is invalid, the clip is not strictly convex, a cut is disconnected or degenerate. Read `error.input` and `error.reason`, then correct that input.
-
-- **Single precision:** `m.f32.polygonClipConvex` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
-
-- **Example:**
-
-```js
-console.log(m.f64.polygonClipConvex([0, 0, 4, 0, 4, 4, 0, 4], [1, 1, 5, 1, 5, 5, 1, 5]));
-```
-
-```text
-[
-  4, 1, 4, 4,
-  1, 4, 1, 1
-]
-```
-
-- **Method:** Apply one closed half-plane cut for each clip edge.
-
-### `polygonOffset`
-
-- **In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
-
-- **Call:**
-
-```ts
-polygonOffset(distance: number, miter_limit: number, vertices: NumericArray): readonly number[];
-```
-
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `distance` | `number` | L | signed offset distance | positive outward, negative inward |
-| `miter_limit` | `number` | — | limit for sharp corners | at least 1 |
-| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
-
-- **Result:** `readonly number[]`. Packed x, y pairs of the offset ring, in the same order direction as the input. Each corner gives one point, or two where it is cut.
-
-- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring or a number is invalid, the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). Read `error.input` and `error.reason`, then correct that input.
-
-- **Single precision:** `m.f32.polygonOffset` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
-
-- **Example:**
-
-```js
-console.log(m.f64.polygonOffset(-0.5, 2, [0, 0, 4, 0, 4, 4, 0, 4]));
-```
-
-```text
-[
-  0.5, 0.5, 3.5,
-  0.5, 3.5, 3.5,
-  0.5, 3.5
-]
-```
-
-- **Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
 
 ### `stairLayout`
 
@@ -1604,6 +1466,157 @@ console.log(m.f64.truncatedPrismVolume(0, 0, 4, 0, 0, 3, 1, 2, 3));
 ```
 
 - **Method:** Multiplies the triangle area by the mean of its three corner heights.
+
+### `polygonTriangulate`
+
+- **In plain words:** Splits a polygon into triangles using its existing corners.
+
+- **Call:**
+
+```ts
+polygonTriangulate(vertices: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+
+- **Result:** `readonly number[]`. Vertex indices in threes; each three is one triangle. A ring with n points gives n - 2 triangles.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring is invalid. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonTriangulate` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonTriangulate([0, 0, 2, 0, 2, 2, 0, 2]));
+```
+
+```text
+[ 3, 0, 1, 1, 2, 3 ]
+```
+
+- **Method:** Remove convex ears that contain no other active vertex.
+
+### `polygonClipHalfPlane`
+
+- **In plain words:** Keeps the part of a polygon on the left of a line.
+
+- **Call:**
+
+```ts
+polygonClipHalfPlane(line_start_x: number, line_start_y: number, line_end_x: number, line_end_y: number, vertices: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line_start_x`, `line_start_y` | `number` | L | first point of the line | different from the second point |
+| `line_end_x`, `line_end_y` | `number` | L | second point of the line | different from the first point |
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+
+- **Result:** `readonly number[]`. Packed x, y pairs of the clipped ring. The list is empty for an empty or boundary-only contact.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring or line is invalid, the result is disconnected or degenerate. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonClipHalfPlane` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonClipHalfPlane(1, 0, 1, 2, [0, 0, 2, 0, 2, 2, 0, 2]));
+```
+
+```text
+[
+  0, 0, 1, 0,
+  1, 2, 0, 2
+]
+```
+
+- **Method:** Intersect edges using their signed distances from the line.
+
+### `polygonClipConvex`
+
+- **In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+- **Call:**
+
+```ts
+polygonClipConvex(vertices: NumericArray, clip: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+| `clip` | `NumericArray` | L | x, y pairs of the clip ring | strictly convex |
+
+- **Result:** `readonly number[]`. Packed x, y pairs of the clipped ring. The list is empty for an empty or boundary-only contact.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: A ring is invalid, the clip is not strictly convex, a cut is disconnected or degenerate. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonClipConvex` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonClipConvex([0, 0, 4, 0, 4, 4, 0, 4], [1, 1, 5, 1, 5, 5, 1, 5]));
+```
+
+```text
+[
+  4, 1, 4, 4,
+  1, 4, 1, 1
+]
+```
+
+- **Method:** Apply one closed half-plane cut for each clip edge.
+
+### `polygonOffset`
+
+- **In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+- **Call:**
+
+```ts
+polygonOffset(distance: number, miter_limit: number, vertices: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `distance` | `number` | L | signed offset distance | positive outward, negative inward |
+| `miter_limit` | `number` | — | limit for sharp corners | at least 1 |
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+
+- **Result:** `readonly number[]`. Packed x, y pairs of the offset ring, in the same order direction as the input. Each corner gives one point, or two where it is cut.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring or a number is invalid, the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonOffset` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonOffset(-0.5, 2, [0, 0, 4, 0, 4, 4, 0, 4]));
+```
+
+```text
+[
+  0.5, 0.5, 3.5,
+  0.5, 3.5, 3.5,
+  0.5, 3.5
+]
+```
+
+- **Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
 
 ### `shadowAngles`
 

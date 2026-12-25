@@ -254,54 +254,6 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 
 **It fails when:** An input is not finite or is outside its range, or a result is not finite.
 
-### polygon_triangulate
-
-**In plain words:** Splits a polygon into triangles using its existing corners.
-
-**Fortran call:** `code = rm_archgeom_polygon_triangulate(vertices, vertices_len, output, output_len, scratch, scratch_len, count, detail)`
-
-**Inputs:** `vertices` (x and y pairs, L), at least three points, a simple ring; `vertices_len`, the number of points; `output`, `output_len`, room for integer index triples; `scratch`, `scratch_len`, work space of integer indices (one per point); `count` receives the triangle count.
-
-**Result:** `count` is the triangle count; `output` holds triangle corners as zero-based original vertex indices.
-
-**It fails when:** The ring is invalid, arithmetic overflows, or a buffer is too small. The return code is not zero; read `detail`.
-
-### polygon_clip_half_plane
-
-**In plain words:** Keeps the part of a polygon on the left of a line.
-
-**Fortran call:** `code = rm_archgeom_polygon_clip_half_plane(vertices, vertices_len, line_start, line_end, output, output_len, count, detail)`
-
-**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `line_start`, `line_end` (x and y, L), two different points of the line; `output`, `output_len`, room for x and y pairs; `count` receives the vertex count.
-
-**Result:** `count` is the retained vertex count, or zero for an empty or boundary-only contact; `output` holds the x and y pairs.
-
-**It fails when:** The ring or line is invalid, arithmetic overflows, the result is disconnected or degenerate, or output is too small. The return code is not zero; read `detail`.
-
-### polygon_clip_convex
-
-**In plain words:** Keeps the part of a polygon inside a convex polygon.
-
-**Fortran call:** `code = rm_archgeom_polygon_clip_convex(vertices, vertices_len, clip, clip_len, output, output_len, scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail)`
-
-**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `clip` (x and y pairs, L) and `clip_len`, a strictly convex ring; `output`, `scratch_a`, `scratch_b` with their lengths, room for x and y pairs; `count` receives the vertex count.
-
-**Result:** `count` is the retained vertex count, or zero for an empty or boundary-only contact; `output` holds the x and y pairs.
-
-**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, a cut is disconnected or degenerate, or a buffer is too small. The return code is not zero; read `detail`.
-
-### polygon_offset
-
-**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
-
-**Fortran call:** `code = rm_archgeom_polygon_offset(vertices, vertices_len, distance, miter_limit, output, output_len, count, detail)`
-
-**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `distance` (L), positive outward, negative inward; `miter_limit` (no unit), at least 1; `output`, `output_len`, room for x and y pairs; `count` receives the vertex count.
-
-**Result:** `count` is the vertex count of the offset ring, in the same direction order as the input; `output` holds the x and y pairs. Each corner gives one vertex, or two where it is cut.
-
-**It fails when:** The ring or a number is invalid, arithmetic overflows, the buffer is too small (`BufferTooSmall` with the needed count), the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The return code is not zero; read `detail`.
-
 ### stair_layout
 
 **In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
@@ -625,6 +577,54 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 **Result:** Signed volume (L³).
 
 **It fails when:** A coordinate or height is not finite, the calculated triangle area is zero or NaN, or the volume is not finite.
+
+### polygon_triangulate
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+**Fortran call:** `code = rm_archgeom_polygon_triangulate(vertices, vertices_len, output, output_len, scratch, scratch_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L), at least three points, a simple ring; `vertices_len`, the number of points; `output`, `output_len`, room for integer index triples; `scratch`, `scratch_len`, work space of integer indices (one per point); `count` receives the triangle count.
+
+**Result:** `count` is the triangle count; `output` holds triangle corners as zero-based original vertex indices.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a buffer is too small. The return code is not zero; read `detail`.
+
+### polygon_clip_half_plane
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+**Fortran call:** `code = rm_archgeom_polygon_clip_half_plane(vertices, vertices_len, line_start, line_end, output, output_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `line_start`, `line_end` (x and y, L), two different points of the line; `output`, `output_len`, room for x and y pairs; `count` receives the vertex count.
+
+**Result:** `count` is the retained vertex count, or zero for an empty or boundary-only contact; `output` holds the x and y pairs.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, the result is disconnected or degenerate, or output is too small. The return code is not zero; read `detail`.
+
+### polygon_clip_convex
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+**Fortran call:** `code = rm_archgeom_polygon_clip_convex(vertices, vertices_len, clip, clip_len, output, output_len, scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `clip` (x and y pairs, L) and `clip_len`, a strictly convex ring; `output`, `scratch_a`, `scratch_b` with their lengths, room for x and y pairs; `count` receives the vertex count.
+
+**Result:** `count` is the retained vertex count, or zero for an empty or boundary-only contact; `output` holds the x and y pairs.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, a cut is disconnected or degenerate, or a buffer is too small. The return code is not zero; read `detail`.
+
+### polygon_offset
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+**Fortran call:** `code = rm_archgeom_polygon_offset(vertices, vertices_len, distance, miter_limit, output, output_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `distance` (L), positive outward, negative inward; `miter_limit` (no unit), at least 1; `output`, `output_len`, room for x and y pairs; `count` receives the vertex count.
+
+**Result:** `count` is the vertex count of the offset ring, in the same direction order as the input; `output` holds the x and y pairs. Each corner gives one vertex, or two where it is cut.
+
+**It fails when:** The ring or a number is invalid, arithmetic overflows, the buffer is too small (`BufferTooSmall` with the needed count), the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The return code is not zero; read `detail`.
 
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 

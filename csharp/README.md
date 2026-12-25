@@ -440,6 +440,62 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 
 **Method:** Multiplies the triangle area by the mean of its three corner heights.
 
+### PolygonTriangulate
+
+**C#:** `ArchGeom.PolygonTriangulate(ReadOnlySpan<double> vertices)` gives `int[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+**Inputs:** `vertices`, x and y pairs in one length unit, at least three points, a simple ring.
+
+**Result:** `int[]`: zero-based vertex indices in threes; each three is one triangle.
+
+**It fails when:** The ring is invalid. The call throws `ArchGeomException`.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
+### PolygonClipHalfPlane
+
+**C#:** `ArchGeom.PolygonClipHalfPlane(ReadOnlySpan<double> vertices, ReadOnlySpan<double> lineStart, ReadOnlySpan<double> lineEnd)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+**Inputs:** `vertices`, x and y pairs in one length unit; `lineStart` and `lineEnd`, two different points of the line (x, y), in the same unit.
+
+**Result:** `double[]`: x and y pairs of the clipped ring. The array is empty for an empty or boundary-only contact.
+
+**It fails when:** The ring or line is invalid, the result is disconnected or degenerate. The call throws `ArchGeomException`.
+
+**Method:** Intersect edges using their signed distances from the line.
+
+### PolygonClipConvex
+
+**C#:** `ArchGeom.PolygonClipConvex(ReadOnlySpan<double> vertices, ReadOnlySpan<double> clip)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+**Inputs:** `vertices`, x and y pairs in one length unit; `clip`, a strictly convex ring in the same unit.
+
+**Result:** `double[]`: x and y pairs of the clipped ring. The array is empty for an empty or boundary-only contact.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, a cut is disconnected or degenerate. The call throws `ArchGeomException`.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
+
+### PolygonOffset
+
+**C#:** `ArchGeom.PolygonOffset(ReadOnlySpan<double> vertices, double distance, double miterLimit)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+**Inputs:** `vertices`, x and y pairs in one length unit; `distance` (L), positive outward, negative inward; `miterLimit` (no unit), at least 1.
+
+**Result:** `double[]`: x and y pairs of the offset ring, in the same direction order as the input.
+
+**It fails when:** The ring or a number is invalid, the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The call throws `ArchGeomException`.
+
+**Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
+
 ## Solid volumes
 
 ### PrismoidalVolume
@@ -732,62 +788,6 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 Not in this language: prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
 Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite
-
-### PolygonTriangulate
-
-**C#:** `ArchGeom.PolygonTriangulate(ReadOnlySpan<double> vertices)` gives `int[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
-
-**In plain words:** Splits a polygon into triangles using its existing corners.
-
-**Inputs:** `vertices`, x and y pairs in one length unit, at least three points, a simple ring.
-
-**Result:** `int[]`: zero-based vertex indices in threes; each three is one triangle.
-
-**It fails when:** The ring is invalid. The call throws `ArchGeomException`.
-
-**Method:** Remove convex ears that contain no other active vertex.
-
-### PolygonClipHalfPlane
-
-**C#:** `ArchGeom.PolygonClipHalfPlane(ReadOnlySpan<double> vertices, ReadOnlySpan<double> lineStart, ReadOnlySpan<double> lineEnd)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
-
-**In plain words:** Keeps the part of a polygon on the left of a line.
-
-**Inputs:** `vertices`, x and y pairs in one length unit; `lineStart` and `lineEnd`, two different points of the line (x, y), in the same unit.
-
-**Result:** `double[]`: x and y pairs of the clipped ring. The array is empty for an empty or boundary-only contact.
-
-**It fails when:** The ring or line is invalid, the result is disconnected or degenerate. The call throws `ArchGeomException`.
-
-**Method:** Intersect edges using their signed distances from the line.
-
-### PolygonClipConvex
-
-**C#:** `ArchGeom.PolygonClipConvex(ReadOnlySpan<double> vertices, ReadOnlySpan<double> clip)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
-
-**In plain words:** Keeps the part of a polygon inside a convex polygon.
-
-**Inputs:** `vertices`, x and y pairs in one length unit; `clip`, a strictly convex ring in the same unit.
-
-**Result:** `double[]`: x and y pairs of the clipped ring. The array is empty for an empty or boundary-only contact.
-
-**It fails when:** A ring is invalid, the clip is not strictly convex, a cut is disconnected or degenerate. The call throws `ArchGeomException`.
-
-**Method:** Apply one closed half-plane cut for each clip edge.
-
-### PolygonOffset
-
-**C#:** `ArchGeom.PolygonOffset(ReadOnlySpan<double> vertices, double distance, double miterLimit)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
-
-**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
-
-**Inputs:** `vertices`, x and y pairs in one length unit; `distance` (L), positive outward, negative inward; `miterLimit` (no unit), at least 1.
-
-**Result:** `double[]`: x and y pairs of the offset ring, in the same direction order as the input.
-
-**It fails when:** The ring or a number is invalid, the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The call throws `ArchGeomException`.
-
-**Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
 
 ### C functions without a C# method
 
