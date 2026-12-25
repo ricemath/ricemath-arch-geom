@@ -106,4 +106,54 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
    --  Positive window size; spacing >=0; counts in 1..2^24. Grid fields first.
    --  Writes areas row by row from the top, left to right. Total is their sum.
    --  Short buffer writes nothing; other failures may leave partial output.
+   type Measured_Winder_Tread (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Narrow_Width, Walkline_Width, Wide_Width, Area : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   type Measured_Clearance (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Vertical, Normal : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   --  Measured forms of the stair clearance functions. Each output has the
+   --  plain value, its standard deviation, the full gradient and the note.
+   --  A near_limit note also shows when a dependent pair of inputs comes
+   --  within two standard deviations of its limit.
+   function Winder_Tread
+     (Angle, Inner_Distance, Stair_Width, Walkline_Distance : U.Measured)
+      return Measured_Winder_Tread;
+   function Winder_Tread
+     (Angle, Inner_Distance, Stair_Width, Walkline_Distance : U.Measured;
+      Correlation                                           : U.Matrix)
+      return Measured_Winder_Tread;
+   function Flight_Clear_Height
+     (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured)
+      return Measured_Clearance;
+   function Flight_Clear_Height
+     (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured;
+      Correlation                                           : U.Matrix)
+      return Measured_Clearance;
+   function Winder_Clear_Height
+     (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured)
+      return U.Output;
+   function Winder_Clear_Height
+     (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured;
+      Correlation                                       : U.Matrix)
+      return U.Output;
+   function Headroom_Opening_Start
+     (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured)
+      return U.Output;
+   function Headroom_Opening_Start
+     (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured;
+      Correlation                                       : U.Matrix)
+      return U.Output;
 end Ricemath_Arch_Geom.Expansion;

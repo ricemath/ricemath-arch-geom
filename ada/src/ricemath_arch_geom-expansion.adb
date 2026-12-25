@@ -544,4 +544,290 @@ package body Ricemath_Arch_Geom.Expansion is
       end loop;
       Result.Written := Index;
    end Window_Grid_Shade;
+   --  Measured forms of the stair clearance functions.
+
+   function Pair_Warning
+     (Gradient : U.Real_Array;
+      Std      : U.Real_Array;
+      C        : U.Matrix;
+      A, B     : Real) return Boolean;
+   --  True when A - B reaches 0 within two standard deviations of the
+   --  difference (the rule of the Rust core).
+
+   function Pair_Warning
+     (Gradient : U.Real_Array;
+      Std      : U.Real_Array;
+      C        : U.Matrix;
+      A, B     : Real) return Boolean
+   is
+      V : Real := 0.0;
+   begin
+      for I in Gradient'Range loop
+         for J in Gradient'Range loop
+            V :=
+              V + Gradient (I) * Std (I) * C (I, J) * Std (J) * Gradient (J);
+         end loop;
+      end loop;
+      declare
+         Spread : constant Real := 2.0 * Sqrt (Maximum (V, 0.0));
+      begin
+         return Spread > 0.0 and then A - B + Spread >= 0.0;
+      end;
+   end Pair_Warning;
+
+   function Four_Inputs
+     (Names : String; A, B, C, D : U.Measured) return U.Input_Array;
+
+   function Four_Inputs
+     (Names : String; A, B, C, D : U.Measured) return U.Input_Array
+   is
+      --  Names holds four names joined by commas.
+      Start : Positive := Names'First;
+      Parts : array (1 .. 4) of String (1 .. Max_Text) :=
+        [others => [others => ' ']];
+      Lens  : array (1 .. 4) of Natural := [others => 0];
+      K     : Positive := 1;
+   begin
+      for I in Names'Range loop
+         if Names (I) = ',' or else I = Names'Last then
+            declare
+               Stop : constant Positive :=
+                 (if Names (I) = ',' then I - 1 else I);
+            begin
+               Lens (K) := Stop - Start + 1;
+               Parts (K) (1 .. Lens (K)) := Names (Start .. Stop);
+               K := K + 1;
+               Start := I + 1;
+            end;
+         end if;
+      end loop;
+      return
+        [U.Make_Input (Parts (1) (1 .. Lens (1)), A, 0.0, Infinity),
+         U.Make_Input (Parts (2) (1 .. Lens (2)), B, 0.0, Infinity),
+         U.Make_Input (Parts (3) (1 .. Lens (3)), C, 0.0, Infinity),
+         U.Make_Input (Parts (4) (1 .. Lens (4)), D, 0.0, Infinity)];
+   end Four_Inputs;
+
+   function Make_Output
+     (Nominal : Real;
+      Ins     : U.Input_Array;
+      G       : U.Real_Array;
+      C       : U.Matrix;
+      Extra   : Boolean;
+      Name    : String) return U.Output;
+
+   function Make_Output
+     (Nominal : Real;
+      Ins     : U.Input_Array;
+      G       : U.Real_Array;
+      C       : U.Matrix;
+      Extra   : Boolean;
+      Name    : String) return U.Output
+   is
+      O : constant U.Output :=
+        U.Propagate (Nominal, Ins, U.Usable_Gradient (Ins, G), C);
+   begin
+      return (if Extra and then O.Ok then U.With_Near_Limit (O, Name) else O);
+   end Make_Output;
+
+   function Winder_Tread
+     (Angle, Inner_Distance, Stair_Width, Walkline_Distance : U.Measured)
+      return Measured_Winder_Tread
+   is (Winder_Tread
+         (Angle, Inner_Distance, Stair_Width, Walkline_Distance,
+          U.Identity (4)));
+
+   function Winder_Tread
+     (Angle, Inner_Distance, Stair_Width, Walkline_Distance : U.Measured;
+      Correlation                                           : U.Matrix)
+      return Measured_Winder_Tread
+   is
+      X : constant Winder_Results.Result :=
+        Winder_Tread
+          (Angle.Value, Inner_Distance.Value, Stair_Width.Value,
+           Walkline_Distance.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         V   : constant Winder_Tread_Value := X.Value;
+         Ins : constant U.Input_Array :=
+           Four_Inputs
+             ("angle,inner_distance,stair_width,walkline_distance",
+              Angle, Inner_Distance, Stair_Width, Walkline_Distance);
+         D   : constant Real := Inner_Distance.Value;
+         W   : constant Real := Stair_Width.Value;
+         K   : constant Real := Walkline_Distance.Value;
+         T2  : constant Real := Tan (Angle.Value * 0.5);
+         Dt  : constant Real := (1.0 + T2 * T2) * 0.5;
+         Std : constant U.Real_Array :=
+           [Angle.Std_Dev, Inner_Distance.Std_Dev, Stair_Width.Std_Dev,
+            Walkline_Distance.Std_Dev];
+         Extra : constant Boolean :=
+           Pair_Warning ([0.0, 0.0, -1.0, 1.0], Std, Correlation, K, W);
+         function Make (Nom : Real; G : U.Real_Array) return U.Output
+         is (Make_Output
+               (Nom, Ins, G, Correlation, Extra, "walkline_distance"));
+      begin
+         return
+           (Ok             => True,
+            Narrow_Width   =>
+              Make (V.Narrow_Width, [2.0 * D * Dt, 2.0 * T2, 0.0, 0.0]),
+            Walkline_Width =>
+              Make
+                (V.Walkline_Width,
+                 [2.0 * (D + K) * Dt, 2.0 * T2, 0.0, 2.0 * T2]),
+            Wide_Width     =>
+              Make
+                (V.Wide_Width,
+                 [2.0 * (D + W) * Dt, 2.0 * T2, 2.0 * T2, 0.0]),
+            Area           =>
+              Make
+                (V.Area,
+                 [Dt * W * (2.0 * D + W),
+                  2.0 * T2 * W,
+                  T2 * (2.0 * D + 2.0 * W),
+                  0.0]));
+      end;
+   end Winder_Tread;
+
+   function Flight_Clear_Height
+     (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured)
+      return Measured_Clearance
+   is (Flight_Clear_Height
+         (Total_Rise, Total_Run, Opening_Start, Opening_Height,
+          U.Identity (4)));
+
+   function Flight_Clear_Height
+     (Total_Rise, Total_Run, Opening_Start, Opening_Height : U.Measured;
+      Correlation                                           : U.Matrix)
+      return Measured_Clearance
+   is
+      X : constant Clearance_Results.Result :=
+        Flight_Clear_Height
+          (Total_Rise.Value, Total_Run.Value, Opening_Start.Value,
+           Opening_Height.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         V   : constant Flight_Clearance := X.Value;
+         Ins : constant U.Input_Array :=
+           Four_Inputs
+             ("total_rise,total_run,opening_start,opening_height",
+              Total_Rise, Total_Run, Opening_Start, Opening_Height);
+         R   : constant Real := Total_Rise.Value;
+         L   : constant Real := Total_Run.Value;
+         S   : constant Real := Opening_Start.Value;
+         H2  : constant Real := Hypot (R, L);
+         Std : constant U.Real_Array :=
+           [Total_Rise.Std_Dev, Total_Run.Std_Dev, Opening_Start.Std_Dev,
+            Opening_Height.Std_Dev];
+         Extra : constant Boolean :=
+           Pair_Warning ([0.0, -1.0, 1.0, 0.0], Std, Correlation, S, L);
+         --  Vertical = h - r*s/l; Normal = Vertical*l/hypot(r,l).
+         Gv : constant U.Real_Array :=
+           [-S / L, R * S / (L * L), -R / L, 1.0];
+         Gn : constant U.Real_Array :=
+           [Gv (1) * L / H2 - V.Vertical * L * R / (H2 * H2 * H2),
+            (Gv (2) * L + V.Vertical) / H2
+            - V.Vertical * L * L / (H2 * H2 * H2),
+            Gv (3) * L / H2,
+            Gv (4) * L / H2];
+      begin
+         return
+           (Ok       => True,
+            Vertical =>
+              Make_Output
+                (V.Vertical, Ins, Gv, Correlation, Extra, "opening_start"),
+            Normal   =>
+              Make_Output
+                (V.Normal, Ins, Gn, Correlation, Extra, "opening_start"));
+      end;
+   end Flight_Clear_Height;
+
+   function Winder_Clear_Height
+     (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured)
+      return U.Output
+   is (Winder_Clear_Height
+         (Turn, Winder_Rise, Opening_Angle, Opening_Height, U.Identity (4)));
+
+   function Winder_Clear_Height
+     (Turn, Winder_Rise, Opening_Angle, Opening_Height : U.Measured;
+      Correlation                                       : U.Matrix)
+      return U.Output
+   is
+      X : constant T.Result :=
+        Winder_Clear_Height
+          (Turn.Value, Winder_Rise.Value, Opening_Angle.Value,
+           Opening_Height.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         Ins : constant U.Input_Array :=
+           Four_Inputs
+             ("turn,winder_rise,opening_angle,opening_height",
+              Turn, Winder_Rise, Opening_Angle, Opening_Height);
+         Tn  : constant Real := Turn.Value;
+         R   : constant Real := Winder_Rise.Value;
+         A   : constant Real := Opening_Angle.Value;
+         Std : constant U.Real_Array :=
+           [Turn.Std_Dev, Winder_Rise.Std_Dev, Opening_Angle.Std_Dev,
+            Opening_Height.Std_Dev];
+         Extra : constant Boolean :=
+           Pair_Warning ([-1.0, 0.0, 1.0, 0.0], Std, Correlation, A, Tn);
+      begin
+         return
+           Make_Output
+             (X.Value, Ins,
+              [R * A / (Tn * Tn), -A / Tn, -R / Tn, 1.0],
+              Correlation, Extra, "opening_angle");
+      end;
+   end Winder_Clear_Height;
+
+   function Headroom_Opening_Start
+     (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured)
+      return U.Output
+   is (Headroom_Opening_Start
+         (Total_Rise, Total_Run, Opening_Height, Min_Clear, U.Identity (4)));
+
+   function Headroom_Opening_Start
+     (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured;
+      Correlation                                       : U.Matrix)
+      return U.Output
+   is
+      X : constant T.Result :=
+        Headroom_Opening_Start
+          (Total_Rise.Value, Total_Run.Value, Opening_Height.Value,
+           Min_Clear.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         Ins : constant U.Input_Array :=
+           Four_Inputs
+             ("total_rise,total_run,opening_height,min_clear",
+              Total_Rise, Total_Run, Opening_Height, Min_Clear);
+         R   : constant Real := Total_Rise.Value;
+         L   : constant Real := Total_Run.Value;
+         H   : constant Real := Opening_Height.Value;
+         C   : constant Real := Min_Clear.Value;
+         Std : constant U.Real_Array :=
+           [Total_Rise.Std_Dev, Total_Run.Std_Dev, Opening_Height.Std_Dev,
+            Min_Clear.Std_Dev];
+         Extra : constant Boolean :=
+           Pair_Warning ([0.0, 0.0, -1.0, 1.0], Std, Correlation, C, H);
+      begin
+         return
+           Make_Output
+             (X.Value, Ins,
+              [-(H - C) * L / (R * R), (H - C) / R, L / R, -L / R],
+              Correlation, Extra, "min_clear");
+      end;
+   end Headroom_Opening_Start;
 end Ricemath_Arch_Geom.Expansion;
