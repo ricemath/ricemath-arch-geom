@@ -394,21 +394,22 @@ fn polygon_clip_convex_data<T: Float>(g: &[Vec<T>]) -> Result<Vec<T>, Error> {
         &mut [[T::ZERO; 2]; 32],
         &mut [[T::ZERO; 2]; 32],
     )
-    .unwrap();
+    .map_err(|_| Error::NotFinite)?;
     Ok(clip_values(&out, n))
 }
 
 fn polygon_clip_half_plane_data<T: Float>(g: &[Vec<T>]) -> Result<Vec<T>, Error> {
     let r = rings(g);
     let mut out = [[T::ZERO; 2]; 32];
-    let n = polygon_clip_half_plane(&r[0], r[1][0], r[1][1], &mut out).unwrap();
+    let n =
+        polygon_clip_half_plane(&r[0], r[1][0], r[1][1], &mut out).map_err(|_| Error::NotFinite)?;
     Ok(clip_values(&out, n))
 }
 
 fn polygon_offset_data<T: Float>(g: &[Vec<T>]) -> Result<Vec<T>, Error> {
     let points = rings(&g[..1]);
     let mut out = vec![[T::ZERO; 2]; 2 * g[0].len()];
-    let n = polygon_offset(&points[0], g[1][0], g[1][1], &mut out).unwrap();
+    let n = polygon_offset(&points[0], g[1][0], g[1][1], &mut out).map_err(|_| Error::NotFinite)?;
     Ok(clip_values(&out, n))
 }
 
@@ -567,7 +568,9 @@ fn truncated_prism_volume_data<T: Float>(g: &[Vec<T>]) -> Result<Vec<T>, Error> 
 
 /// The functions that are replayed from a data file of their own: the function, the f64 file, the
 /// f32 file and the adapter. The order is the order of the new lines of the report.
-fn data_functions<T: Float>() -> Vec<(&'static str, &'static str, Data<T>)> {
+type DataEntry<T> = (&'static str, &'static str, Data<T>);
+
+fn data_functions_0<T: Float>() -> Vec<DataEntry<T>> {
     let wide = T::MANTISSA_DIGITS == 53;
     let pick = |a: &'static str, b: &'static str| if wide { a } else { b };
     vec![
@@ -615,6 +618,13 @@ fn data_functions<T: Float>() -> Vec<(&'static str, &'static str, Data<T>)> {
             ),
             rafter_cuts_data,
         ),
+    ]
+}
+
+fn data_functions_1<T: Float>() -> Vec<DataEntry<T>> {
+    let wide = T::MANTISSA_DIGITS == 53;
+    let pick = |a: &'static str, b: &'static str| if wide { a } else { b };
+    vec![
         (
             "curved_ramp_slopes",
             pick(
@@ -671,6 +681,13 @@ fn data_functions<T: Float>() -> Vec<(&'static str, &'static str, Data<T>)> {
             ),
             spiral_stair_layout_data,
         ),
+    ]
+}
+
+fn data_functions_2<T: Float>() -> Vec<DataEntry<T>> {
+    let wide = T::MANTISSA_DIGITS == 53;
+    let pick = |a: &'static str, b: &'static str| if wide { a } else { b };
+    vec![
         (
             "flight_clear_height",
             pick(
@@ -728,6 +745,13 @@ fn data_functions<T: Float>() -> Vec<(&'static str, &'static str, Data<T>)> {
             truncated_prism_volume_data,
         ),
     ]
+}
+
+fn data_functions<T: Float>() -> Vec<DataEntry<T>> {
+    let mut all = data_functions_0();
+    all.extend(data_functions_1());
+    all.extend(data_functions_2());
+    all
 }
 
 fn kind_of<T: Float>() -> &'static str {
