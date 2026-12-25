@@ -295,6 +295,7 @@ echo '#include "ricemath_archgeom.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pe
 step "C library: uncertainty header, exports and C99 test"
 python3 -I tools/gen_capi_uncertain.py --check
 python3 -I tools/check_uncertain_scope.py
+python3 -I tools/check_ada_uncertain_coverage.py
 python3 -I tools/gen_xll_uncertain.py --check
 nm -D --defined-only target/release/libricemath_arch_geom_capi.so | awk '{print $NF}' | grep '^rm_arch_geom_' | sort > target/capi/exported-uncertain
 sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_arch_geom_[a-z0-9_]+)\(.*/\1/p' capi/include/ricemath_arch_geom_uncertain.h | sort > target/capi/declared-uncertain
