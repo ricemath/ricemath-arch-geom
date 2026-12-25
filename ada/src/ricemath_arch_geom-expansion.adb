@@ -179,6 +179,80 @@ package body Ricemath_Arch_Geom.Expansion is
          else (False, Not_Finite_Error));
    end Rafter_Cuts;
 
+   function Rafter_Cuts (Pitch_A, Pitch_B : U.Measured) return Rafter_Cuts_Output
+   is (Rafter_Cuts (Pitch_A, Pitch_B, U.Identity (2)));
+
+   function Rafter_Cuts
+     (Pitch_A, Pitch_B : U.Measured; Correlation : U.Matrix)
+      return Rafter_Cuts_Output
+   is
+      X : constant Cut_Results.Result :=
+        Rafter_Cuts (Pitch_A.Value, Pitch_B.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         Pa  : constant Real := Pitch_A.Value;
+         Pb  : constant Real := Pitch_B.Value;
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("pitch_a", Pitch_A, 0.0, F.Infinity),
+            U.Make_Input ("pitch_b", Pitch_B, 0.0, F.Infinity)];
+         Nn  : constant Real :=
+           Hypot (Hypot (Pa, Pb), Pa * Pb);
+         Dna : constant Real := Pa * (1.0 + Pb * Pb) / Nn;
+         Dnb : constant Real := Pb * (1.0 + Pa * Pa) / Nn;
+         Ha  : constant Real := Hypot (1.0, Pa);
+         Hb  : constant Real := Hypot (1.0, Pb);
+
+         function Backing
+           (P, Q, Dnp, Dnq : Real; Nominal : Real; Swap : Boolean) return U.Output
+         is
+            --  atan (p*p / (q*n)) with its slopes for p and q.
+            Qv  : constant Real := P * P / (Q * Nn);
+            Dp  : constant Real := 2.0 * P / (Q * Nn) - P * P * Dnp / (Q * Nn * Nn);
+            Dq  : constant Real :=
+              -P * P / (Q * Q * Nn) - P * P * Dnq / (Q * Nn * Nn);
+            Den : constant Real := 1.0 + Qv * Qv;
+         begin
+            return
+              U.Propagate
+                (Nominal,
+                 Ins,
+                 U.Usable_Gradient
+                   (Ins,
+                    (if Swap then [Dq / Den, Dp / Den] else [Dp / Den, Dq / Den])),
+                 Correlation);
+         end Backing;
+
+         Ba : constant U.Output :=
+           Backing (Pa, Pb, Dna, Dnb, X.Value.Backing_A, False);
+         Bb : constant U.Output :=
+           Backing (Pb, Pa, Dnb, Dna, X.Value.Backing_B, True);
+         Da : constant Real := Pa * Pa + Pb * Pb * Ha * Ha;
+         Db : constant Real := Pb * Pb + Pa * Pa * Hb * Hb;
+         Sa : constant U.Output :=
+           U.Propagate
+             (X.Value.Side_Cut_A,
+              Ins,
+              U.Usable_Gradient
+                (Ins, [(Pa * Pb * Pa / Ha - Pb * Ha) / Da, Pa * Ha / Da]),
+              Correlation);
+         Sb : constant U.Output :=
+           U.Propagate
+             (X.Value.Side_Cut_B,
+              Ins,
+              U.Usable_Gradient
+                (Ins, [Pb * Hb / Db, (Pa * Pb * Pb / Hb - Pa * Hb) / Db]),
+              Correlation);
+      begin
+         if not Ba.Ok then
+            return (Ok => False, Failure => Ba.Failure);
+         end if;
+         return (True, Ba, Bb, Sa, Sb);
+      end;
+   end Rafter_Cuts;
+
    procedure Hip_Roof_Framing
      (Length, Width, Pitch, Spacing : Real;
       Output                        : in out Rafter_Groups;

@@ -1,9 +1,12 @@
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
    type Winder_Tread_Value is record
       Narrow_Width, Walkline_Width, Wide_Width, Area : Real := 0.0;
    end record;
@@ -63,6 +66,21 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
    --  Counts <=2^24, flights<=risers.
    function Rafter_Cuts (Pitch_A, Pitch_B : Real) return Cut_Results.Result;
    --  Positive finite rise/run ratios; returns four angles in radians.
+   type Rafter_Cuts_Output (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Backing_A, Backing_B, Side_Cut_A, Side_Cut_B : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   function Rafter_Cuts (Pitch_A, Pitch_B : U.Measured) return Rafter_Cuts_Output;
+   function Rafter_Cuts
+     (Pitch_A, Pitch_B : U.Measured; Correlation : U.Matrix)
+      return Rafter_Cuts_Output;
+   --  Measured form: each angle with its standard deviation, gradient and
+   --  note, from the full gradient and the correlation matrix.
    procedure Hip_Roof_Framing
      (Length, Width, Pitch, Spacing : Real;
       Output                        : in out Rafter_Groups;
