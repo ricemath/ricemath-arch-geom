@@ -47,10 +47,10 @@ FUNCTIONS = {
 }
 
 
-def main() -> None:
+def main(functions: dict | None = None, table: str = "uncertain_reference.tsv") -> None:
     """Write the reference table."""
     rows = []
-    for name, (n, f, points) in FUNCTIONS.items():
+    for name, (n, f, points) in (functions or FUNCTIONS).items():
         for point in points:
             xs = [mp.mpf(v) for v in point[:n]]
             us = [mp.mpf(v) for v in point[n:]]
@@ -68,7 +68,7 @@ def main() -> None:
                     ]
                 )
             )
-    out = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference.tsv"
+    out = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / table
     out.write_text("\n".join(rows) + "\n")
 
 

@@ -6,11 +6,7 @@ name, values, std_devs, value, std_dev, gradient). Points are inside the clamps.
 """
 from __future__ import annotations
 
-import importlib
-import pathlib
-
-mp = importlib.import_module("mpmath")
-mp.mp.dps = 50
+from uncertain_reference import main, mp  # mp precision (50 digits) is set there
 
 FUNCTIONS = {
     "resultant_slope": (
@@ -36,30 +32,5 @@ FUNCTIONS = {
 }
 
 
-def main() -> None:
-    """Write the reference table."""
-    rows = []
-    for name, (n, f, points) in FUNCTIONS.items():
-        for point in points:
-            xs = [mp.mpf(v) for v in point[:n]]
-            us = [mp.mpf(v) for v in point[n:]]
-            grad = [mp.diff(f, xs, tuple(int(i == j) for j in range(n))) for i in range(n)]
-            sd = mp.sqrt(sum((a * b) ** 2 for a, b in zip(grad, us, strict=True)))
-            rows.append(
-                "\t".join(
-                    [
-                        name,
-                        ",".join(repr(v) for v in point[:n]),
-                        ",".join(repr(v) for v in point[n:]),
-                        mp.nstr(f(*xs), 30),
-                        mp.nstr(sd, 30),
-                        ",".join(mp.nstr(d, 30) for d in grad),
-                    ]
-                )
-            )
-    out = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "uncertain_reference_ada2.tsv"
-    out.write_text("\n".join(rows) + "\n")
-
-
 if __name__ == "__main__":
-    main()
+    main(FUNCTIONS, "uncertain_reference_ada2.tsv")
