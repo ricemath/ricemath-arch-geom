@@ -1,3 +1,0 @@
-- start: plan = edit tools/gate.sh gnatcheck step to print findings from gnatcheck.out, delete old file first; prove with temp function; checksum + CHANGELOG line
-- edited gate.sh gnatcheck step + CHANGELOG line; bash -n OK; fake-tool run blocked by permissions; gnatcheck not installed here so no live proof
-- last: committing; no checksum file found in repo for gate.sh
