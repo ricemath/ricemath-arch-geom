@@ -31,8 +31,9 @@ def main() -> int:
         for suffix in ("", "_f32"):
             if f"rm_arch_geom_{name}_propagate{suffix}(" not in header:
                 missing.append(f"{name}_propagate{suffix}")
-        if not re.search(rf"rm_arch_geom_{name}(_f32)?_u\(", header):
-            missing.append(f"{name}_u")
+        for form in (f"{name}_u", f"{name}_f32_u"):
+            if f"rm_arch_geom_{form}(" not in header:
+                missing.append(form)
     if missing:
         print("scope page lists in-scope functions with no C form: " + ", ".join(missing), file=sys.stderr)
         return 1

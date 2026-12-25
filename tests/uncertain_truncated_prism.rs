@@ -1,7 +1,7 @@
 //! `truncated_prism_volume_propagate` and `_u`: correlation, orientation seam, exact inputs, errors.
 
-use ricemath_arch_geom::truncated_prism_volume;
 use ricemath_arch_geom::uncertain::{Measured, UncertainError};
+use ricemath_arch_geom::volume::truncated_prism_volume;
 use ricemath_arch_geom::volume::{truncated_prism_volume_propagate, truncated_prism_volume_u};
 
 const V: [f64; 9] = [0.5, 0.25, 4.0, 0.5, 1.0, 3.0, 1.0, 2.0, 3.5];
@@ -9,18 +9,29 @@ const V: [f64; 9] = [0.5, 0.25, 4.0, 0.5, 1.0, 3.0, 1.0, 2.0, 3.5];
 #[test]
 fn nominal_equals_plain_call_and_gradient_matches_difference() {
     let p = truncated_prism_volume_propagate(V, [0.01; 9], None).unwrap();
-    let plain = truncated_prism_volume(&[[V[0], V[1]], [V[2], V[3]], [V[4], V[5]]], [V[6], V[7], V[8]])
-        .unwrap();
+    let plain = truncated_prism_volume(
+        &[[V[0], V[1]], [V[2], V[3]], [V[4], V[5]]],
+        [V[6], V[7], V[8]],
+    )
+    .unwrap();
     assert_eq!(p.output.value, plain);
     for i in 0..9 {
         let f = |d: f64| {
             let mut w = V;
             w[i] += d;
-            truncated_prism_volume(&[[w[0], w[1]], [w[2], w[3]], [w[4], w[5]]], [w[6], w[7], w[8]]).unwrap()
+            truncated_prism_volume(
+                &[[w[0], w[1]], [w[2], w[3]], [w[4], w[5]]],
+                [w[6], w[7], w[8]],
+            )
+            .unwrap()
         };
         let h = 1e-6;
         let fd = (f(h) - f(-h)) / (2.0 * h);
-        assert!((fd - p.gradient[i]).abs() < 1e-7, "input {i}: {fd} vs {}", p.gradient[i]);
+        assert!(
+            (fd - p.gradient[i]).abs() < 1e-7,
+            "input {i}: {fd} vs {}",
+            p.gradient[i]
+        );
     }
 }
 

@@ -859,8 +859,8 @@ mod uncertain_forms {
             p1[0], p1[1], p2[0], p2[1], p3[0], p3[1], heights[0], heights[1], heights[2],
         ];
         Ok(truncated_prism_volume_run(
-            all.map(|m| m.value()),
-            all.map(|m| m.std_dev()),
+            all.map(Measured::value),
+            all.map(Measured::std_dev),
             None,
             false,
         )?
