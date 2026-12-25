@@ -175,6 +175,153 @@ procedure Volume_Tests is
          = Not_Finite,
          "overflow is an error value");
    end Input_Errors;
+   --  Measured overloads (volume and gable end area).
+
+   package Ro is new Ricemath_Arch_Geom.Roof (Real);
+   use A.U;
+
+   Tol : constant Real := (if Single then 1.0E-3 else 1.0E-9);
+
+   function Near (X, Y : Real) return Boolean
+   is (abs (X - Y) <= Tol * Real'Max (1.0, abs Y));
+
+   function Field (Line : String; Index : Positive) return String is
+      From  : Positive := Line'First;
+      Count : Positive := 1;
+   begin
+      for K in Line'Range loop
+         if Line (K) = ASCII.HT then
+            if Count = Index then
+               return Line (From .. K - 1);
+            end if;
+            Count := Count + 1;
+            From := K + 1;
+         end if;
+      end loop;
+      return Line (From .. Line'Last);
+   end Field;
+
+   procedure Split (Line : String; Parts : out Real_Array; N : out Natural) is
+      From : Positive := Line'First;
+   begin
+      N := 0;
+      for K in Line'First .. Line'Last + 1 loop
+         if K > Line'Last or else Line (K) = ',' then
+            N := N + 1;
+            Parts (N) := Real'Value (Line (From .. K - 1));
+            From := K + 1;
+         end if;
+      end loop;
+   end Split;
+
+   procedure Reference_Rows is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      --  Given the reference rows, when the measured forms run, then value,
+      --  standard deviation and gradient agree with them.
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Name : constant String := Field (Line, 1);
+            V, S, G : Real_Array (1 .. 8);
+            NV, NS, NG : Natural;
+            O : Output;
+            function M (K : Positive) return Measured
+            is ((Value => V (K), Std_Dev => S (K)));
+         begin
+            if Name in "average_end_area_volume" | "frustum_volume"
+                     | "cone_frustum_volume"
+            then
+               Split (Field (Line, 2), V, NV);
+               Split (Field (Line, 3), S, NS);
+               Split (Field (Line, 6), G, NG);
+               if Name = "average_end_area_volume" then
+                  O := A.Average_End_Area_Volume (M (1), M (2), M (3));
+               elsif Name = "frustum_volume" then
+                  O := A.Frustum_Volume (M (1), M (2), M (3));
+               else
+                  O := A.Cone_Frustum_Volume (M (1), M (2), M (3));
+               end if;
+               Assert (O.Ok, Name & ": measured call failed");
+               Assert (Near (Value (O), Real'Value (Field (Line, 4))),
+                       Name & ": value");
+               Assert (Near (Std_Dev (O), Real'Value (Field (Line, 5))),
+                       Name & ": std_dev");
+               for K in 1 .. NG loop
+                  Assert (Near (Gradient (O) (K), G (K)), Name & ": gradient");
+               end loop;
+               Seen := Seen + 1;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 3, "three reference rows were read");
+   end Reference_Rows;
+
+   procedure Measured_Behaviour is
+      O : Output;
+   begin
+      --  Given the same values, when plain and measured calls run, then
+      --  the values have the same bits.
+      Assert
+        (Value (A.Average_End_Area_Volume ((4.0, 0.1), (6.0, 0.2), (3.0, 0.05)))
+         = A.Average_End_Area_Volume (4.0, 6.0, 3.0).Value, "average bits");
+      Assert
+        (Value (A.Frustum_Volume ((4.0, 0.1), (9.0, 0.2), (3.0, 0.05)))
+         = A.Frustum_Volume (4.0, 9.0, 3.0).Value, "frustum bits");
+      Assert
+        (Value (A.Cone_Frustum_Volume ((1.0, 0.01), (2.0, 0.02), (3.0, 0.05)))
+         = A.Cone_Frustum_Volume (1.0, 2.0, 3.0).Value, "cone bits");
+      Assert
+        (Value (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01)))
+         = Ro.Gable_End_Area (8.0, 0.5).Value, "gable bits");
+      --  Given a full correlation, then the variance is the correlated sum.
+      O := A.Average_End_Area_Volume
+        ((4.0, 0.1), (6.0, 0.2), (3.0, 0.05),
+         [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]]);
+      declare
+         G   : constant Real_Array := Gradient (O);
+         Sum : constant Real := G (1) * 0.1 + G (2) * 0.2;
+         Var : constant Real := Sum * Sum + (G (3) * 0.05) ** 2;
+      begin
+         Assert (Near (Std_Dev (O), A.F.Sqrt (Var)), "correlated variance");
+         Assert
+           (not Near
+                  (Std_Dev (O),
+                   Std_Dev (A.Average_End_Area_Volume
+                              ((4.0, 0.1), (6.0, 0.2), (3.0, 0.05)))),
+            "correlation changes the deviation");
+      end;
+      O := Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.01), [[1.0, 0.5], [0.5, 1.0]]);
+      Assert (O.Ok and then Std_Dev (O) /= Std_Dev (Ro.Gable_End_Area
+                                                       ((8.0, 0.1), (0.5, 0.01))),
+              "gable correlation");
+      --  Given a bad correlation, then the call fails.
+      Assert (not Ro.Gable_End_Area
+                    ((8.0, 0.1), (0.5, 0.01), [[1.0, 2.0], [2.0, 1.0]]).Ok,
+              "bad correlation");
+      --  Given a seam input (area 0 under a root), then a spread input is
+      --  unavailable and an exact input has a zero slope.
+      O := A.Frustum_Volume ((0.0, 0.1), (9.0, 0.2), (3.0, 0.05));
+      Assert (O.Ok and then not Is_Available (O), "seam unavailable");
+      Assert (Note_Of (O).Kind = Unavailable, "seam note");
+      O := A.Frustum_Volume ((0.0, 0.0), (9.0, 0.2), (3.0, 0.05));
+      Assert (O.Ok and then Is_Available (O) and then Gradient (O) (1) = 0.0,
+              "exact seam input");
+      --  Given an interval that reaches a limit, then the note names it.
+      O := A.Average_End_Area_Volume ((1.0, 0.6), (6.0, 0.1), (3.0, 0.05));
+      Assert (Image (Note_Of (O)) = "near_limit: a1", "near limit");
+      Assert (Image (Note_Of (Ro.Gable_End_Area ((8.0, 0.1), (0.5, 0.3))))
+              = "near_limit: pitch", "gable near limit");
+      --  Given an invalid nominal input, then the plain error is returned.
+      O := A.Cone_Frustum_Volume ((-1.0, 0.1), (2.0, 0.1), (3.0, 0.1));
+      Assert (not O.Ok and then Message (O.Failure)
+              = Message (A.Cone_Frustum_Volume (-1.0, 2.0, 3.0).Failure),
+              "plain error");
+   end Measured_Behaviour;
 begin
    --  Given every volume row, when replayed in each type, then values and errors match.
    Rows ("cases", "prismoidal_volume", 10, (if Single then 5 else 4));
@@ -205,4 +352,6 @@ begin
    Solid_Properties;
    Grid_Properties;
    Input_Errors;
+   Reference_Rows;
+   Measured_Behaviour;
 end Volume_Tests;
