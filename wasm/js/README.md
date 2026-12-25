@@ -98,10 +98,6 @@ A *packed* argument is one array of numbers: flat coordinate pairs for vertices,
 | [`sphericalCapVolume`](#sphericalcapvolume) | Finds the volume of a rounded cap cut from a sphere. |
 | [`arcFromChordRise`](#arcfromchordrise) | Finds the circle size and curved length of an arch from its width and rise. |
 | [`arcFromRadiusAngle`](#arcfromradiusangle) | Finds the size of a circular arc when you know its circle radius and angle. |
-| [`polygonTriangulate`](#polygontriangulate) | Splits a polygon into triangles using its existing corners. |
-| [`polygonClipHalfPlane`](#polygoncliphalfplane) | Keeps the part of a polygon on the left of a line. |
-| [`polygonClipConvex`](#polygonclipconvex) | Keeps the part of a polygon inside a convex polygon. |
-| [`polygonOffset`](#polygonoffset) | Grows or shrinks a polygon by a distance, with sharp corners cut at a limit. |
 | [`stairLayout`](#stairlayout) | Splits a stair height into equal steps. |
 | [`stairCheck`](#staircheck) | Checks a stair step against the limits you supply. |
 | [`spiralStairLayout`](#spiralstairlayout) | Splits a turning stair into equal steps. |
@@ -119,6 +115,10 @@ A *packed* argument is one array of numbers: flat coordinate pairs for vertices,
 | [`polygonVolumeUnderPlane`](#polygonvolumeunderplane) | Finds how much space lies between a flat base shape and a sloping surface. |
 | [`gridVolume`](#gridvolume) | Finds the volume above or below a chosen height from a grid of measured heights. |
 | [`truncatedPrismVolume`](#truncatedprismvolume) | Finds the volume over a triangular base with a height at each corner. |
+| [`polygonTriangulate`](#polygontriangulate) | Splits a polygon into triangles using its existing corners. |
+| [`polygonClipHalfPlane`](#polygoncliphalfplane) | Keeps the part of a polygon on the left of a line. |
+| [`polygonClipConvex`](#polygonclipconvex) | Keeps the part of a polygon inside a convex polygon. |
+| [`polygonOffset`](#polygonoffset) | Grows or shrinks a polygon by a distance, with sharp corners cut at a limit. |
 | [`shadowAngles`](#shadowangles) | Tells you where the sun is relative to a wall. |
 | [`overhangShade`](#overhangshade) | Finds the part of a window's height shaded by an overhang. |
 | [`overhangProjection`](#overhangprojection) | Finds how far an overhang must reach to shade a chosen part of a window. |
