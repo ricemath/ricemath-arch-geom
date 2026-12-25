@@ -127,4 +127,161 @@ package body Ricemath_Arch_Geom.Stair is
          then (True, V)
          else (False, Not_Finite_Error));
    end Spiral_Stair_Layout;
+   function Seam_Between
+     (Q, Spread : Real) return Boolean;
+
+   function Seam_Between (Q, Spread : Real) return Boolean
+   is (Maximum (Ceil (Q - Spread), 1.0) /= Maximum (Ceil (Q + Spread), 1.0));
+
+   function Spread_Of
+     (Gradient : U.Real_Array; Std : U.Real_Array; C : U.Matrix) return Real;
+
+   function Spread_Of
+     (Gradient : U.Real_Array; Std : U.Real_Array; C : U.Matrix) return Real
+   is
+      V : Real := 0.0;
+   begin
+      for I in Gradient'Range loop
+         for J in Gradient'Range loop
+            V :=
+              V + Gradient (I) * Std (I) * C (I, J) * Std (J) * Gradient (J);
+         end loop;
+      end loop;
+      return 2.0 * Sqrt (Maximum (V, 0.0));
+   end Spread_Of;
+
+   Seam_Text : constant String :=
+     "riser count changes within two standard deviations of "
+     & "total_rise / max_riser";
+
+   function Stair_Layout
+     (Total_Rise, Max_Riser, Tread : U.Measured) return Measured_Layout
+   is (Stair_Layout (Total_Rise, Max_Riser, Tread, U.Identity (3)));
+
+   function Stair_Layout
+     (Total_Rise, Max_Riser, Tread : U.Measured; Correlation : U.Matrix)
+      return Measured_Layout
+   is
+      X : constant Layout_Result :=
+        Stair_Layout (Total_Rise.Value, Max_Riser.Value, Tread.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         V   : constant Layout := X.Value;
+         N   : constant Real := Real (V.Risers);
+         Tn  : constant Real := N - 1.0;
+         Ri  : constant Real := V.Riser;
+         Run : constant Real := Tread.Value;
+         H   : constant Real := Hypot (Ri, Run);
+         H2  : constant Real := Ri * Ri + Run * Run;
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("total_rise", Total_Rise, 0.0, Infinity),
+            U.Make_Input ("max_riser", Max_Riser, 0.0, Infinity),
+            U.Make_Input ("tread", Tread, 0.0, Infinity)];
+         Std : constant U.Real_Array :=
+           [Total_Rise.Std_Dev, Max_Riser.Std_Dev, Tread.Std_Dev];
+         Q   : constant Real := Total_Rise.Value / Max_Riser.Value;
+         Seam : constant Boolean :=
+           Seam_Between
+             (Q,
+              Spread_Of
+                ([1.0 / Max_Riser.Value,
+                  -Total_Rise.Value / (Max_Riser.Value * Max_Riser.Value),
+                  0.0],
+                 Std,
+                 Correlation));
+         function Pick (Value : Real; G : U.Real_Array) return U.Output
+         is (if Seam
+             then U.Unavailable_Output (Value, 3, Seam_Text)
+             else
+               U.Propagate
+                 (Value, Ins, U.Usable_Gradient (Ins, G), Correlation));
+      begin
+         return
+           (Ok          => True,
+            Risers      => V.Risers,
+            Treads      => V.Treads,
+            Riser       => Pick (V.Riser, [1.0 / N, 0.0, 0.0]),
+            Total_Run   => Pick (V.Total_Run, [0.0, 0.0, Tn]),
+            Angle       =>
+              Pick (V.Angle, [Run / H2 / N, 0.0, -Ri / H2]),
+            Nosing_Line =>
+              Pick (V.Nosing, [Tn * Ri / H / N, 0.0, Tn * Run / H]),
+            Step_Sum    => Pick (V.Step_Sum, [2.0 / N, 0.0, 1.0]));
+      end;
+   end Stair_Layout;
+
+   function Spiral_Stair_Layout
+     (Total_Rise, Max_Riser, Turn, Walkline_Radius : U.Measured)
+      return Measured_Spiral
+   is (Spiral_Stair_Layout
+         (Total_Rise, Max_Riser, Turn, Walkline_Radius, U.Identity (4)));
+
+   function Spiral_Stair_Layout
+     (Total_Rise, Max_Riser, Turn, Walkline_Radius : U.Measured;
+      Correlation                                  : U.Matrix)
+      return Measured_Spiral
+   is
+      X : constant Spiral_Result :=
+        Spiral_Stair_Layout
+          (Total_Rise.Value, Max_Riser.Value, Turn.Value,
+           Walkline_Radius.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         V    : constant Spiral := X.Value;
+         N    : constant Real := Real (V.Risers);
+         Tn   : constant Real := N - 1.0;
+         Ri   : constant Real := V.Riser;
+         Rad  : constant Real := Walkline_Radius.Value;
+         Ta   : constant Real := V.Tread_Angle;
+         W    : constant Real := V.Walkline_Tread;
+         H2   : constant Real := Ri * Ri + W * W;
+         Ins  : constant U.Input_Array :=
+           [U.Make_Input ("total_rise", Total_Rise, 0.0, Infinity),
+            U.Make_Input ("max_riser", Max_Riser, 0.0, Infinity),
+            U.Make_Input ("turn", Turn, 0.0, Infinity),
+            U.Make_Input ("walkline_radius", Walkline_Radius, 0.0, Infinity)];
+         Std  : constant U.Real_Array :=
+           [Total_Rise.Std_Dev, Max_Riser.Std_Dev, Turn.Std_Dev,
+            Walkline_Radius.Std_Dev];
+         Q    : constant Real := Total_Rise.Value / Max_Riser.Value;
+         Seam : constant Boolean :=
+           Seam_Between
+             (Q,
+              Spread_Of
+                ([1.0 / Max_Riser.Value,
+                  -Total_Rise.Value / (Max_Riser.Value * Max_Riser.Value),
+                  0.0,
+                  0.0],
+                 Std,
+                 Correlation));
+         function Pick (Value : Real; G : U.Real_Array) return U.Output
+         is (if Seam
+             then U.Unavailable_Output (Value, 4, Seam_Text)
+             else
+               U.Propagate
+                 (Value, Ins, U.Usable_Gradient (Ins, G), Correlation));
+      begin
+         return
+           (Ok             => True,
+            Risers         => V.Risers,
+            Treads         => V.Treads,
+            Riser          => Pick (V.Riser, [1.0 / N, 0.0, 0.0, 0.0]),
+            Tread_Angle    => Pick (Ta, [0.0, 0.0, 1.0 / Tn, 0.0]),
+            Walkline_Tread => Pick (W, [0.0, 0.0, Rad / Tn, Ta]),
+            Walkline_Angle =>
+              Pick
+                (V.Walkline_Angle,
+                 [W / H2 / N, 0.0, -Ri / H2 * Rad / Tn, -Ri / H2 * Ta]),
+            Rise_Per_Turn  =>
+              Pick
+                (V.Rise_Per_Turn,
+                 [Tau / Ta / N, 0.0, -Ri * Tau / (Ta * Ta) / Tn, 0.0]));
+      end;
+   end Spiral_Stair_Layout;
 end Ricemath_Arch_Geom.Stair;

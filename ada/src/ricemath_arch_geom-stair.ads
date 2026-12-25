@@ -1,9 +1,12 @@
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Stair with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
    type Layout is record
       Risers, Treads                            : Natural := 0;
       Riser, Total_Run, Angle, Nosing, Step_Sum : Real := 0.0;
@@ -49,4 +52,49 @@ package Ricemath_Arch_Geom.Stair with SPARK_Mode => Off is
    --  walk_angle=atan2(riser,walk); rise_per_turn=riser*(2*pi/tread_angle).
    --  Turn and angles in radians. Errors: inputs >0; n>2^24 or t<1 name
    --  max_riser; Not_Finite for nonfinite results.
+   type Measured_Layout (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Risers      : Natural := 0;
+            Treads      : Natural := 0;
+            Riser       : U.Output;
+            Total_Run   : U.Output;
+            Angle       : U.Output;
+            Nosing_Line : U.Output;
+            Step_Sum    : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   type Measured_Spiral (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Risers         : Natural := 0;
+            Treads         : Natural := 0;
+            Riser          : U.Output;
+            Tread_Angle    : U.Output;
+            Walkline_Tread : U.Output;
+            Walkline_Angle : U.Output;
+            Rise_Per_Turn  : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   --  Measured overloads. Risers and treads are exact counts. When the
+   --  riser count changes within two standard deviations of
+   --  total_rise / max_riser, every output is unavailable.
+   function Stair_Layout
+     (Total_Rise, Max_Riser, Tread : U.Measured) return Measured_Layout;
+   function Stair_Layout
+     (Total_Rise, Max_Riser, Tread : U.Measured; Correlation : U.Matrix)
+      return Measured_Layout;
+   function Spiral_Stair_Layout
+     (Total_Rise, Max_Riser, Turn, Walkline_Radius : U.Measured)
+      return Measured_Spiral;
+   function Spiral_Stair_Layout
+     (Total_Rise, Max_Riser, Turn, Walkline_Radius : U.Measured;
+      Correlation                                  : U.Matrix)
+      return Measured_Spiral;
 end Ricemath_Arch_Geom.Stair;
