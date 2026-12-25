@@ -6,3 +6,4 @@ JS examples run on built wasm (target/jsx, ignored). Next: gen script target/gen
 gen.py written (target/gen.py); running it for js/cs/f
 sections+index in place; next: page tests, claims about 'all functions', examples verify (C#, Fortran polygon), check_pages gate
 fortran polygon example + tests/fortran_pages.rs written; running
+C#, JS, Fortran examples verified; final commit
