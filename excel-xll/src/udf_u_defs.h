@@ -217,6 +217,13 @@ XLOPER12 *xll_stair_layout_u(double a0, double a1, double a2, double s0, double 
     const double s[] = {s0, s1, s2};
     return u_call(rm_arch_geom_stair_layout_propagate, 3, 7, v, s, names_stair_layout);
 }
+static const char *const names_truncated_prism_volume[] = {"x1", "y1", "x2", "y2", "x3", "y3", "h1", "h2", "h3"};
+__declspec(dllexport) XLOPER12 *xll_truncated_prism_volume_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double s0, double s1, double s2, double s3, double s4, double s5, double s6, double s7, double s8);
+XLOPER12 *xll_truncated_prism_volume_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double s0, double s1, double s2, double s3, double s4, double s5, double s6, double s7, double s8) {
+    const double v[] = {a0, a1, a2, a3, a4, a5, a6, a7, a8};
+    const double s[] = {s0, s1, s2, s3, s4, s5, s6, s7, s8};
+    return u_call(rm_arch_geom_truncated_prism_volume_propagate, 9, 1, v, s, names_truncated_prism_volume);
+}
 static const char *const names_winder_clear_height[] = {"turn", "winder_rise", "opening_angle", "opening_height"};
 __declspec(dllexport) XLOPER12 *xll_winder_clear_height_u(double a0, double a1, double a2, double a3, double s0, double s1, double s2, double s3);
 XLOPER12 *xll_winder_clear_height_u(double a0, double a1, double a2, double a3, double s0, double s1, double s2, double s3) {
