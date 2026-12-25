@@ -73,7 +73,8 @@ STRUCT_INPUTS = {
 }
 
 
-# The plain call takes arrays; the MATLAB uncertain table takes one number for each input.
+# The plain call takes arrays; the uncertain table has one number for each input. The caller
+# passes the same arrays: a number array, or a struct array with the fields value and std_dev.
 ARRAY_INPUT_FORMS = ("truncated_prism_volume",)
 
 
@@ -301,10 +302,10 @@ def build_table(structs: Structs, bound: Bound, unc: dict[str, tuple[list[str], 
         lines.append(thunk(func, inputs, out_type, structs, 32))
         nout = len(fields) if fields is not None else 1
         tail = "NULL, NULL, NULL, 0, 0"
-        if name in unc and name not in ARRAY_INPUT_FORMS:
+        if name in unc:
             ins, outs = unc[name]
             names = [f for _, f in fields] if fields is not None else outs
-            if ins != inputs or [o for o in names if o in outs] != outs:
+            if (ins != inputs and name not in ARRAY_INPUT_FORMS) or [o for o in names if o in outs] != outs:
                 sys.exit(f"uncertain header disagrees with the plain call of {name}")
             lines.extend((
                 f"static const char *const rm_mex_in_{name}[] = {{{quote_all(ins)}}};",

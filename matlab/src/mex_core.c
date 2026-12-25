@@ -546,6 +546,36 @@ static void rm_unc_read(const mxArray *arg, size_t k, double *v, double *s, int 
     }
 }
 
+/* Array forms: the plain call takes arrays, so the uncertain call takes the same arrays. Each is a
+ * number array (exact inputs) or a struct array with the fields value and std_dev. */
+static void rm_unc_read_array(const mxArray *arg, size_t want, size_t at, double *v, double *s,
+                              int *single)
+{
+    if (mxGetNumberOfElements(arg) != want) {
+        mexErrMsgIdAndTxt(RM_ID_PREFIX "size", "an array argument has the wrong number of elements");
+    }
+    for (size_t i = 0; i < want; i++) {
+        if (mxIsStruct(arg)) {
+            const mxArray *value = mxGetField(arg, i, "value");
+            const mxArray *dev = mxGetField(arg, i, "std_dev");
+            if (value == NULL || dev == NULL) {
+                mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", RM_RECORD_TEXT);
+                return;
+            }
+            v[at + i] = rm_unc_number(value, single, at + i == 0U);
+            s[at + i] = rm_unc_number(dev, single, 0);
+        } else {
+            rm_check_arg(arg);
+            if (at + i != 0U && mxIsSingle(arg) != *single) {
+                mexErrMsgIdAndTxt(RM_ID_PREFIX "invalid_input", "mixed double and single arguments");
+            }
+            *single = mxIsSingle(arg);
+            v[at + i] = *single ? (double)((const float *)mxGetData(arg))[i] : mxGetPr(arg)[i];
+            s[at + i] = 0.0;
+        }
+    }
+}
+
 static mxArray *rm_unc_scalar(double value, int single)
 {
     mxArray *out = mxCreateNumericMatrix(1, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
@@ -614,8 +644,14 @@ static mxArray *rm_uncertain(const rm_mex_entry *entry, const mxArray *const *ar
     double grad[RM_MAX_UNC_GRAD] = {0.0};
     int32_t note[RM_MAX_OUT] = {0};
     int single = 0;
-    for (size_t k = 0; k < entry->nin_u; k++) {
-        rm_unc_read(args[k], k, v, s, &single);
+    if (entry->nin_u != entry->nargs) {
+        /* truncated_prism_volume: 6 vertex numbers, then 3 heights. */
+        rm_unc_read_array(args[0], 6U, 0U, v, s, &single);
+        rm_unc_read_array(args[1], 3U, 6U, v, s, &single);
+    } else {
+        for (size_t k = 0; k < entry->nin_u; k++) {
+            rm_unc_read(args[k], k, v, s, &single);
+        }
     }
     rm_archgeom_error_detail detail = {0};
     const int32_t code = entry->unc(single, v, s, val, sd, note, grad, &detail);

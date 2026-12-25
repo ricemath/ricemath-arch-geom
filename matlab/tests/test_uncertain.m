@@ -7,6 +7,7 @@ function test_uncertain()
     independent_sum();
     outputs_without_deviation();
     single_class();
+    truncated_prism_arrays();
 end
 
 function m = measured(value, deviation)
@@ -102,4 +103,24 @@ end
 function single_class()
     r = ricemath.archgeom.pitch_angle(single(1), measured(single(2), single(0.1)));
     assert(strcmp(class(r.value), 'single') && strcmp(class(r.gradient), 'single'));
+end
+
+function truncated_prism_arrays()
+%TRUNCATED_PRISM_ARRAYS  The array form takes struct arrays with value and std_dev.
+    f = @ricemath.archgeom.truncated_prism_volume;
+    pts = struct('value', {0, 0, 2, 0, 0, 2}, 'std_dev', 0.01);
+    hts = struct('value', {1, 2, 3}, 'std_dev', 0.01);
+    r = f(pts, hts);
+    plain = f([0, 0, 2, 0, 0, 2], [1, 2, 3]);
+    assert(isequal(num2hex(r.value), num2hex(plain)));
+    assert(numel(r.gradient) == 9 && r.std_dev > 0);
+    mixed = f([0, 0, 2, 0, 0, 2], hts);
+    assert(isequal(num2hex(mixed.value), num2hex(plain)));
+    bad = struct('value', {0, 0, 1, 1, 2, 2}, 'std_dev', 0.01);
+    try
+        f(bad, hts);
+        error('test:none', 'no error');
+    catch e
+        assert(strcmp(e.identifier, 'ricemath:archgeom:invalid_input'), e.identifier);
+    end
 end
