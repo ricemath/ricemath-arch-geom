@@ -163,8 +163,60 @@ procedure Expansion_Tests is
         "grid short buffer unchanged");
    end Examples;
 
+   procedure Measured_Cuts is
+      --  The slopes of the measured form agree with central differences of the
+      --  plain call; the value has the plain bits.
+      H    : constant Real := 1.0E-4;
+      Pa   : constant Real := 0.75;
+      Pb   : constant Real := 1.25;
+      M    : constant A.Rafter_Cuts_Output :=
+        A.Rafter_Cuts (A.U.Measured'(Pa, 0.01), A.U.Measured'(Pb, 0.02));
+      Plain : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb);
+      Up_A  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa + H, Pb);
+      Dn_A  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa - H, Pb);
+      Up_B  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb + H);
+      Dn_B  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb - H);
+      Gate  : constant Real := 1.0E-3;
+      Bad   : constant A.Rafter_Cuts_Output :=
+        A.Rafter_Cuts (A.U.Measured'(Pa, -1.0), A.U.Measured'(Pb, 0.02));
+      Neg   : constant A.Rafter_Cuts_Output :=
+        A.Rafter_Cuts (A.U.Measured'(-1.0, 0.0), A.U.Measured'(Pb, 0.0));
+   begin
+      Assert (M.Ok and then Plain.Ok, "measured cuts ok");
+      Assert (A.U.Value (M.Backing_A) = Plain.Value.Backing_A, "bits a");
+      Assert (A.U.Value (M.Side_Cut_B) = Plain.Value.Side_Cut_B, "bits b");
+      declare
+         Ga : constant A.U.Real_Array := A.U.Gradient (M.Backing_A);
+         Gb : constant A.U.Real_Array := A.U.Gradient (M.Backing_B);
+         Gc : constant A.U.Real_Array := A.U.Gradient (M.Side_Cut_A);
+         Gd : constant A.U.Real_Array := A.U.Gradient (M.Side_Cut_B);
+         function Near (X, Y : Real) return Boolean
+         is (abs (X - Y) <= Gate * Real'Max (1.0, abs Y));
+      begin
+         Assert
+           (Near (Ga (1), (Up_A.Value.Backing_A - Dn_A.Value.Backing_A) / (2.0 * H))
+            and then Near (Ga (2), (Up_B.Value.Backing_A - Dn_B.Value.Backing_A) / (2.0 * H)),
+            "slope backing a");
+         Assert
+           (Near (Gb (1), (Up_A.Value.Backing_B - Dn_A.Value.Backing_B) / (2.0 * H))
+            and then Near (Gb (2), (Up_B.Value.Backing_B - Dn_B.Value.Backing_B) / (2.0 * H)),
+            "slope backing b");
+         Assert
+           (Near (Gc (1), (Up_A.Value.Side_Cut_A - Dn_A.Value.Side_Cut_A) / (2.0 * H))
+            and then Near (Gc (2), (Up_B.Value.Side_Cut_A - Dn_B.Value.Side_Cut_A) / (2.0 * H)),
+            "slope side a");
+         Assert
+           (Near (Gd (1), (Up_A.Value.Side_Cut_B - Dn_A.Value.Side_Cut_B) / (2.0 * H))
+            and then Near (Gd (2), (Up_B.Value.Side_Cut_B - Dn_B.Value.Side_Cut_B) / (2.0 * H)),
+            "slope side b");
+      end;
+      Assert (not Bad.Ok, "negative standard deviation fails");
+      Assert (not Neg.Ok, "plain input error passes through");
+   end Measured_Cuts;
+
 begin
    Examples;
+   Measured_Cuts;
    Rows ("stair_winder", "winder_tread");
    Rows ("stair_headroom", "flight_clear_height");
    Rows ("stair_headroom", "winder_clear_height");
