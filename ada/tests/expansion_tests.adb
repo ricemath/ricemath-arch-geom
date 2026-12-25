@@ -166,7 +166,8 @@ procedure Expansion_Tests is
    procedure Measured_Cuts is
       --  The slopes of the measured form agree with central differences of the
       --  plain call; the value has the plain bits.
-      H    : constant Real := 1.0E-4;
+      Single : constant Boolean := Real'Machine_Mantissa = 24;
+      H    : constant Real := (if Single then 1.0E-2 else 1.0E-4);
       Pa   : constant Real := 0.75;
       Pb   : constant Real := 1.25;
       M    : constant A.Rafter_Cuts_Output :=
@@ -176,7 +177,7 @@ procedure Expansion_Tests is
       Dn_A  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa - H, Pb);
       Up_B  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb + H);
       Dn_B  : constant A.Cut_Results.Result := A.Rafter_Cuts (Pa, Pb - H);
-      Gate  : constant Real := 1.0E-3;
+      Gate  : constant Real := (if Single then 2.0E-2 else 1.0E-6);
       Bad   : constant A.Rafter_Cuts_Output :=
         A.Rafter_Cuts (A.U.Measured'(Pa, -1.0), A.U.Measured'(Pb, 0.02));
       Neg   : constant A.Rafter_Cuts_Output :=
