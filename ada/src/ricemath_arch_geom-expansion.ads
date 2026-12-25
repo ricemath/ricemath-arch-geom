@@ -1,4 +1,5 @@
 with Ricemath_Arch_Geom.Uncertain;
+with Ricemath_Arch_Geom.Window_Trace;
 
 generic
    type Real is digits <>;
@@ -7,6 +8,7 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
    package U is new Ricemath_Arch_Geom.Uncertain (Real);
+   package W is new Ricemath_Arch_Geom.Window_Trace (Real, U);
    type Winder_Tread_Value is record
       Narrow_Width, Walkline_Width, Wide_Width, Area : Real := 0.0;
    end record;
@@ -156,4 +158,46 @@ package Ricemath_Arch_Geom.Expansion with SPARK_Mode => Off is
      (Total_Rise, Total_Run, Opening_Height, Min_Clear : U.Measured;
       Correlation                                       : U.Matrix)
       return U.Output;
+   type Measured_Overhang is record
+      Projection, Gap, Left, Right : U.Measured;
+   end record;
+   function Overhang_Fins_Shade
+     (Plate                                                           :
+        Measured_Overhang;
+      Fin_Projection, Width, Height, Vertical_Angle, Horizontal_Angle :
+        U.Measured) return U.Output;
+   function Overhang_Fins_Shade
+     (Plate                                                           :
+        Measured_Overhang;
+      Fin_Projection, Width, Height, Vertical_Angle, Horizontal_Angle :
+        U.Measured;
+      Correlation                                                     :
+        U.Matrix) return U.Output;
+   --  Measured form. Inputs in order: projection, gap, left, right,
+   --  fin_projection, width, height, vertical_angle, horizontal_angle.
+   --  Same seam and near_limit rules as Finite_Overhang_Shade.
+   type Measured_Landings (Ok : Boolean := True) is record
+      case Ok is
+         when True =>
+            Risers, Flights : Natural := 0;
+            Riser           : U.Output;
+            Landing_Height  : U.Output;
+            Total_Run       : U.Output;
+
+         when False =>
+            Failure : Error := Not_Finite_Error;
+      end case;
+   end record;
+   function Stair_Landings
+     (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
+        U.Measured) return Measured_Landings;
+   function Stair_Landings
+     (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
+        U.Measured;
+      Correlation                                                         :
+        U.Matrix) return Measured_Landings;
+   --  Measured form. Risers and flights are exact counts. Where a riser or
+   --  flight count can change within two standard deviations, a length
+   --  whose step is at most 1 percent of its standard deviation carries the
+   --  near_limit note; any other length is unavailable.
 end Ricemath_Arch_Geom.Expansion;

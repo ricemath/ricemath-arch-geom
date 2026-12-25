@@ -841,4 +841,238 @@ package body Ricemath_Arch_Geom.Expansion is
               Correlation, Extra, "min_clear");
       end;
    end Headroom_Opening_Start;
+
+   function Overhang_Fins_Shade
+     (Plate                                                           :
+        Measured_Overhang;
+      Fin_Projection, Width, Height, Vertical_Angle, Horizontal_Angle :
+        U.Measured) return U.Output
+   is (Overhang_Fins_Shade
+         (Plate, Fin_Projection, Width, Height, Vertical_Angle,
+          Horizontal_Angle, U.Identity (9)));
+
+   function Overhang_Fins_Shade
+     (Plate                                                           :
+        Measured_Overhang;
+      Fin_Projection, Width, Height, Vertical_Angle, Horizontal_Angle :
+        U.Measured;
+      Correlation                                                     :
+        U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Overhang_Fins_Shade
+          ((Projection => Plate.Projection.Value,
+            Gap        => Plate.Gap.Value,
+            Left       => Plate.Left.Value,
+            Right      => Plate.Right.Value),
+           Fin_Projection.Value, Width.Value, Height.Value,
+           Vertical_Angle.Value, Horizontal_Angle.Value);
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      return
+        W.Propagate_Window
+          (X.Value,
+           [U.Make_Input ("projection", Plate.Projection, 0.0, Infinity),
+            U.Make_Input ("gap", Plate.Gap, 0.0, Infinity),
+            U.Make_Input ("left", Plate.Left, 0.0, Infinity),
+            U.Make_Input ("right", Plate.Right, 0.0, Infinity),
+            U.Make_Input ("fin_projection", Fin_Projection, 0.0, Infinity),
+            U.Make_Input ("width", Width, 0.0, Infinity),
+            U.Make_Input ("height", Height, 0.0, Infinity),
+            U.Make_Input ("vertical_angle", Vertical_Angle, 0.0, Half_Pi),
+            U.Make_Input
+              ("horizontal_angle", Horizontal_Angle, -Half_Pi, Half_Pi)],
+           True,
+           Correlation);
+   end Overhang_Fins_Shade;
+
+   function Stair_Landings
+     (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
+        U.Measured) return Measured_Landings
+   is (Stair_Landings
+         (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth,
+          Landing_Depth, U.Identity (5)));
+
+   type Count_Pair is record
+      N, G : Real := 0.0;
+   end record;
+   type Pair_List is array (1 .. 32) of Count_Pair;
+
+   function Landing_Counts
+     (Raw : U.Real_Array; Valid : out Boolean) return Count_Pair;
+   function Landing_Counts
+     (Raw : U.Real_Array; Valid : out Boolean) return Count_Pair
+   is
+      P : Count_Pair;
+   begin
+      Valid := False;
+      if not (Raw (1) > 0.0 and then Raw (2) > 0.0 and then Raw (3) > 0.0)
+      then
+         return P;
+      end if;
+      P.N := Maximum (Ceil (Raw (1) / Raw (2)), 1.0);
+      P.G := Maximum (Ceil (Raw (1) / Raw (3)), 1.0);
+      Valid := P.G <= P.N and then Is_Finite (P.N) and then Is_Finite (P.G);
+      return P;
+   end Landing_Counts;
+
+   function Stair_Landings
+     (Total_Rise, Max_Riser, Max_Flight_Rise, Tread_Depth, Landing_Depth :
+        U.Measured;
+      Correlation                                                         :
+        U.Matrix) return Measured_Landings
+   is
+      X : constant Landing_Results.Result :=
+        Stair_Landings
+          (Total_Rise.Value, Max_Riser.Value, Max_Flight_Rise.Value,
+           Tread_Depth.Value, Landing_Depth.Value);
+      Jump : constant String :=
+        "a riser or flight count changes within two standard deviations";
+   begin
+      if not X.Ok then
+         return (Ok => False, Failure => X.Failure);
+      end if;
+      declare
+         V     : constant Landing_Layout := X.Value;
+         Ins   : constant U.Input_Array :=
+           [U.Make_Input ("total_rise", Total_Rise, 0.0, Infinity),
+            U.Make_Input ("max_riser", Max_Riser, 0.0, Infinity),
+            U.Make_Input ("max_flight_rise", Max_Flight_Rise, 0.0, Infinity),
+            U.Make_Input ("tread_depth", Tread_Depth, 0.0, Infinity),
+            U.Make_Input ("landing_depth", Landing_Depth, 0.0, Infinity)];
+         Raw   : constant U.Real_Array :=
+           [Total_Rise.Value, Max_Riser.Value, Max_Flight_Rise.Value,
+            Tread_Depth.Value, Landing_Depth.Value];
+         Std   : constant U.Real_Array :=
+           [Total_Rise.Std_Dev, Max_Riser.Std_Dev, Max_Flight_Rise.Std_Dev,
+            Tread_Depth.Std_Dev, Landing_Depth.Std_Dev];
+         Pair  : constant Count_Pair :=
+           (N => Real (V.Risers), G => Real (V.Flights));
+         Sides : Pair_List;
+         Len   : Natural := 0;
+         Moving : array (1 .. 5) of Positive := [others => 1];
+         Moved  : Natural := 0;
+
+         function Sigma (G : U.Real_Array) return Real is
+            S : Real := 0.0;
+         begin
+            for I in 1 .. 5 loop
+               for J in 1 .. 5 loop
+                  S :=
+                    S + G (I) * Std (I) * Correlation (I, J) * Std (J) * G (J);
+               end loop;
+            end loop;
+            return Sqrt (Maximum (S, 0.0));
+         end Sigma;
+
+         --  Length K (1 riser, 2 landing height, 3 total run) for counts P.
+         function Length_Value (K : Positive; P : Count_Pair) return Real
+         is (case K is
+               when 1 => Raw (1) / P.N,
+               when 2 => Raw (1) / P.N * Ceil (P.N / P.G),
+               when others =>
+                 (P.N - P.G) * Raw (4) + (P.G - 1.0) * Raw (5));
+
+         function Length_Gradient
+           (K : Positive; P : Count_Pair) return U.Real_Array
+         is (case K is
+               when 1 => [1.0 / P.N, 0.0, 0.0, 0.0, 0.0],
+               when 2 => [Ceil (P.N / P.G) / P.N, 0.0, 0.0, 0.0, 0.0],
+               when others => [0.0, 0.0, 0.0, P.N - P.G, P.G - 1.0]);
+
+         function Make (K : Positive; Plain : Real) return U.Output is
+            Nominal  : constant Real := Length_Value (K, Pair);
+            Gradient : U.Real_Array := Length_Gradient (K, Pair);
+            U_Best   : Real := Sigma (Gradient);
+            Step     : Real := 0.0;
+         begin
+            for S in 1 .. Len loop
+               declare
+                  Side_G : constant U.Real_Array :=
+                    Length_Gradient (K, Sides (S));
+                  Side_U : constant Real := Sigma (Side_G);
+               begin
+                  Step :=
+                    Maximum
+                      (Step, Absolute (Length_Value (K, Sides (S)) - Nominal));
+                  if Side_U > U_Best then
+                     U_Best := Side_U;
+                     Gradient := Side_G;
+                  end if;
+               end;
+            end loop;
+            if Len > 0 then
+               if Step > 0.01 * U_Best then
+                  return U.Unavailable_Output (Plain, 5, Jump);
+               end if;
+               if U_Best > 0.0 then
+                  for I in Gradient'Range loop
+                     Gradient (I) := Gradient (I) * ((U_Best + Step) / U_Best);
+                  end loop;
+               end if;
+            end if;
+            declare
+               R : constant U.Output :=
+                 U.Propagate
+                   (Plain, Ins, U.Usable_Gradient (Ins, Gradient),
+                    Correlation);
+            begin
+               if Len > 0 and then Moved > 0 and then R.Ok then
+                  return
+                    U.With_Near_Limit
+                      (R,
+                       Ins (Moving (1)).Name (1 .. Ins (Moving (1)).Last));
+               end if;
+               return R;
+            end;
+         end Make;
+      begin
+         for I in 1 .. 5 loop
+            if Std (I) > 0.0 then
+               Moved := Moved + 1;
+               Moving (Moved) := I;
+            end if;
+         end loop;
+         for C in 0 .. 2 ** Moved - 1 loop
+            declare
+               P  : Count_Pair;
+               Ok : Boolean;
+               Pt : U.Real_Array := Raw;
+            begin
+               for K in 1 .. Moved loop
+                  Pt (Moving (K)) :=
+                    Pt (Moving (K))
+                    + (if (C / 2 ** (K - 1)) mod 2 = 1
+                       then 2.0 * Std (Moving (K))
+                       else -2.0 * Std (Moving (K)));
+               end loop;
+               P := Landing_Counts (Pt, Ok);
+               if Ok and then (P.N /= Pair.N or else P.G /= Pair.G) then
+                  declare
+                     Seen : Boolean := False;
+                  begin
+                     for S in 1 .. Len loop
+                        if Sides (S).N = P.N and then Sides (S).G = P.G then
+                           Seen := True;
+                        end if;
+                     end loop;
+                     if not Seen then
+                        Len := Len + 1;
+                        Sides (Len) := P;
+                     end if;
+                  end;
+               end if;
+            end;
+         end loop;
+         return
+           (Ok             => True,
+            Risers         => V.Risers,
+            Flights        => V.Flights,
+            Riser          => Make (1, V.Riser),
+            Landing_Height => Make (2, V.Landing_Height),
+            Total_Run      => Make (3, V.Total_Run));
+      end;
+   end Stair_Landings;
 end Ricemath_Arch_Geom.Expansion;
