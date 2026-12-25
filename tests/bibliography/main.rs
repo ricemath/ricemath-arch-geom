@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SRC: &str = "/// Alpha.\npub fn alpha() {}\n";
-const WORKS: &str = "[brent1973]\nkind = \"paper\"\nauthors = [\"Brent\"]\ntitle = \"A title\"\nchecked = \"no\"\n";
+const WORKS: &str =
+    "[brent1973]\nkind = \"paper\"\nauthors = [\"Brent\"]\ntitle = \"A title\"\nchecked = \"no\"\n";
 const METHOD: &str = "# Methods\n\n## alpha\n\nDerivation: from the stated equations.\n";
 
 fn tool() -> PathBuf {
@@ -16,7 +17,13 @@ fn tool() -> PathBuf {
 fn sample(name: &str, functions: &str, gaps: &str, first: &str, src: &str) -> PathBuf {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("bib_{name}"));
     let _ = fs::remove_dir_all(&dir);
-    for sub in ["src", "docs/bibliography", "docs/methods", "docs/pages", "spec"] {
+    for sub in [
+        "src",
+        "docs/bibliography",
+        "docs/methods",
+        "docs/pages",
+        "spec",
+    ] {
         fs::create_dir_all(dir.join(sub)).unwrap();
     }
     fs::write(dir.join("src/m.rs"), src).unwrap();
@@ -36,7 +43,10 @@ fn run(dir: &Path, flag: &str) -> (bool, String) {
         .arg(dir)
         .output()
         .expect("python3 runs");
-    (out.status.success(), String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout))
+    (
+        out.status.success(),
+        String::from_utf8_lossy(&out.stderr).into_owned() + &String::from_utf8_lossy(&out.stdout),
+    )
 }
 
 fn fails_with(dir: &Path, text: &str) {
@@ -53,7 +63,11 @@ fn a_good_sample_passes_after_write() {
     assert!(run(&dir, "--write").0);
     let (ok, out) = run(&dir, "--check");
     assert!(ok, "{out}");
-    assert!(fs::read_to_string(dir.join("src/m.rs")).unwrap().contains("# References"));
+    assert!(
+        fs::read_to_string(dir.join("src/m.rs"))
+            .unwrap()
+            .contains("# References")
+    );
 }
 
 #[test]
@@ -80,12 +94,17 @@ fn a_complete_function_in_the_gap_list_fails() {
 fn a_gap_name_not_in_first_gaps_fails() {
     let dir = sample("newgap", DERIVED, "alpha\twhy\n", "", SRC);
     fs::write(dir.join("docs/methods/m.md"), "## alpha\n\ntext only\n").unwrap();
-    fails_with(&dir, "alpha: in docs/missing-citations.txt but not in first-gaps.txt");
+    fails_with(
+        &dir,
+        "alpha: in docs/missing-citations.txt but not in first-gaps.txt",
+    );
 }
 
 #[test]
 fn a_name_that_is_not_in_src_fails() {
-    let f = format!("{DERIVED}\n[\"beta\"]\nkind = \"derived\"\nmethod = \"docs/methods/m.md#alpha\"\n");
+    let f = format!(
+        "{DERIVED}\n[\"beta\"]\nkind = \"derived\"\nmethod = \"docs/methods/m.md#alpha\"\n"
+    );
     let dir = sample("nosrc", &f, "", "", SRC);
     fails_with(&dir, "beta: the function does not exist in src/");
 }
