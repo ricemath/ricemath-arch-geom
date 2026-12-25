@@ -263,6 +263,8 @@ package body Ricemath_Arch_Geom.Ramp is
          Near : constant Boolean :=
            RI <= 2.0 * Sigma ([0.0, 0.0, 1.0, -0.5], Std, Correlation);
          L   : constant Real := Hypot (R * Tn, Rs);
+         function One (Value : Real; G : U.Real_Array) return U.Output;
+
          function One (Value : Real; G : U.Real_Array) return U.Output is
             O : constant U.Output :=
               U.Propagate
