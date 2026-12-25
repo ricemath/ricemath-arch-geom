@@ -488,7 +488,12 @@ def planned_files(root: Path, modules: list[str]) -> tuple[dict[Path, str], list
         pattern = r"<!-- bibliography -->.*?<!-- /bibliography -->"
         text = re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
     elif text:
-        text = f"{text.rstrip(chr(10))}\n\n{line}\n"
+        footer = "<!-- user-page -->"
+        body = text.rstrip(chr(10))
+        if body.endswith(footer):
+            text = f"{body[: -len(footer)].rstrip(chr(10))}\n\n{line}\n\n{footer}\n"
+        else:
+            text = f"{body}\n\n{line}\n"
     if text:
         files[readme] = text
     return files, errors
