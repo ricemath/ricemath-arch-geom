@@ -233,7 +233,8 @@ procedure Volume_Tests is
             is ((Value => V (K), Std_Dev => S (K)));
          begin
             if Name in "average_end_area_volume" | "frustum_volume"
-                     | "cone_frustum_volume"
+                     | "cone_frustum_volume" | "prismoidal_volume"
+                     | "spherical_cap_volume"
             then
                Split (Field (Line, 2), V, NV);
                Split (Field (Line, 3), S, NS);
@@ -242,6 +243,10 @@ procedure Volume_Tests is
                   O := A.Average_End_Area_Volume (M (1), M (2), M (3));
                elsif Name = "frustum_volume" then
                   O := A.Frustum_Volume (M (1), M (2), M (3));
+               elsif Name = "prismoidal_volume" then
+                  O := A.Prismoidal_Volume (M (1), M (2), M (3), M (4));
+               elsif Name = "spherical_cap_volume" then
+                  O := A.Spherical_Cap_Volume (M (1), M (2));
                else
                   O := A.Cone_Frustum_Volume (M (1), M (2), M (3));
                end if;
@@ -258,7 +263,7 @@ procedure Volume_Tests is
          end;
       end loop;
       Ada.Text_IO.Close (File);
-      Assert (Seen = 3, "three reference rows were read");
+      Assert (Seen = 5, "five reference rows were read");
    end Reference_Rows;
 
    procedure Measured_Behaviour is
@@ -310,6 +315,50 @@ procedure Volume_Tests is
               = Message (A.Cone_Frustum_Volume (-1.0, 2.0, 3.0).Failure),
               "plain error");
    end Measured_Behaviour;
+   procedure Second_Half_Behaviour is
+      use A.U;
+      O : Output;
+   begin
+      --  Given the same values, then the plain and measured values share bits.
+      Assert
+        (Value (A.Prismoidal_Volume
+                  ((4.0, 0.1), (5.0, 0.2), (6.0, 0.1), (3.0, 0.05)))
+         = A.Prismoidal_Volume (4.0, 5.0, 6.0, 3.0).Value, "prismoidal bits");
+      Assert
+        (Value (A.Spherical_Cap_Volume ((2.0, 0.02), (1.5, 0.01)))
+         = A.Spherical_Cap_Volume (2.0, 1.5).Value, "cap bits");
+      Assert
+        (Ro.U.Value (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01)))
+         = Ro.Roof_Surface_Area (50.0, 0.5).Value, "roof area bits");
+      Assert
+        (Ro.U.Near
+           (Ro.U.Gradient (Ro.Roof_Surface_Area ((50.0, 0.5), (0.5, 0.01))) (1),
+            A.F.Sqrt (1.25)),
+         "roof area gradient");
+      --  Given a correlation that is not zero, then the deviation changes.
+      O := A.Prismoidal_Volume
+        ((4.0, 0.1), (5.0, 0.2), (6.0, 0.1), (3.0, 0.05),
+         [[1.0, 0.5, 0.0, 0.0], [0.5, 1.0, 0.0, 0.0],
+          [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]);
+      Assert
+        (O.Ok
+         and then not Near
+                        (Std_Dev (O),
+                         Std_Dev (A.Prismoidal_Volume
+                                    ((4.0, 0.1), (5.0, 0.2), (6.0, 0.1),
+                                     (3.0, 0.05)))),
+         "prismoidal correlation");
+      --  Given an interval that reaches a limit, then the note names it.
+      O := A.Prismoidal_Volume ((1.0, 0.6), (5.0, 0.1), (6.0, 0.1), (3.0, 0.05));
+      Assert (Image (Note_Of (O)) = "near_limit: a1", "prismoidal near limit");
+      O := A.Spherical_Cap_Volume ((2.0, 0.02), (3.9, 0.1));
+      Assert (Image (Note_Of (O)) = "near_limit: height", "cap near limit");
+      --  Given a seam (height 0), the exact radius keeps a finite slope.
+      O := A.Spherical_Cap_Volume ((2.0, 0.0), (0.0, 0.0));
+      Assert (O.Ok and then Is_Available (O), "cap exact seam");
+      O := A.Spherical_Cap_Volume ((2.0, 0.1), (5.0, 0.1));
+      Assert (not O.Ok, "cap plain error");
+   end Second_Half_Behaviour;
    procedure Gable_Behaviour is
       use Ro.U;
       O : Output;
