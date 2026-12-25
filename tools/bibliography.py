@@ -407,7 +407,8 @@ def doc_block(name: str, entry: Table, gaps: dict[str, str], indent: str) -> lis
     pad = indent + "///"
     lines = [f"{indent}{MARK}", pad]
     if entry.get("kind") == "same-as":
-        lines.append(f"{pad} Same method as [`{entry['of']}`].")
+        target = entry["of"]
+        lines.append(f"{pad} Same method as `{target}`.")
     else:
         lines.extend((f"{pad} Method: `{entry['method']}`.", pad))
         refs = entry.get("refs", [])

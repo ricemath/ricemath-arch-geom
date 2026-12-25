@@ -430,7 +430,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`overhang_fins_shade`].
+    /// Same method as `overhang_fins_shade`.
     ///
     /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_propagate<T: Float>(
@@ -465,7 +465,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`overhang_fins_shade`].
+    /// Same method as `overhang_fins_shade`.
     ///
     /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_u<T: Float>(

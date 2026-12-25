@@ -457,7 +457,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`shadow_angles`].
+    /// Same method as `shadow_angles`.
     ///
     /// Gap: same-as `shadow_angles`, which is incomplete.
     pub fn shadow_angles_propagate<T: Float>(
@@ -530,7 +530,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`shadow_angles`].
+    /// Same method as `shadow_angles`.
     ///
     /// Gap: same-as `shadow_angles`, which is incomplete.
     pub fn shadow_angles_u<T: Float>(
@@ -591,7 +591,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`overhang_shade`].
+    /// Same method as `overhang_shade`.
     ///
     /// Gap: same-as `overhang_shade`, which is incomplete.
     pub fn overhang_shade_propagate<T: Float>(
@@ -649,7 +649,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`overhang_shade`].
+    /// Same method as `overhang_shade`.
     ///
     /// Gap: same-as `overhang_shade`, which is incomplete.
     pub fn overhang_shade_u<T: Float>(
@@ -723,7 +723,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`overhang_projection`].
+    /// Same method as `overhang_projection`.
     ///
     /// Gap: same-as `overhang_projection`, which is incomplete.
     pub fn overhang_projection_propagate<T: Float>(
@@ -752,7 +752,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`overhang_projection`].
+    /// Same method as `overhang_projection`.
     ///
     /// Gap: same-as `overhang_projection`, which is incomplete.
     pub fn overhang_projection_u<T: Float>(
@@ -878,7 +878,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`finite_overhang_shade`].
+    /// Same method as `finite_overhang_shade`.
     ///
     /// Gap: same-as `finite_overhang_shade`, which is incomplete.
     pub fn finite_overhang_shade_propagate<T: Float>(
@@ -909,7 +909,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`finite_overhang_shade`].
+    /// Same method as `finite_overhang_shade`.
     ///
     /// Gap: same-as `finite_overhang_shade`, which is incomplete.
     pub fn finite_overhang_shade_u<T: Float>(
@@ -1018,7 +1018,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`fin_shade`].
+    /// Same method as `fin_shade`.
     ///
     /// Gap: same-as `fin_shade`, which is incomplete.
     pub fn fin_shade_propagate<T: Float>(
@@ -1047,7 +1047,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`fin_shade`].
+    /// Same method as `fin_shade`.
     ///
     /// Gap: same-as `fin_shade`, which is incomplete.
     pub fn fin_shade_u<T: Float>(

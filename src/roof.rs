@@ -349,7 +349,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`roof_surface_area`].
+    /// Same method as `roof_surface_area`.
     ///
     /// Gap: same-as `roof_surface_area`, which is incomplete.
     pub fn roof_surface_area_propagate<T: Float>(
@@ -392,7 +392,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`roof_surface_area`].
+    /// Same method as `roof_surface_area`.
     ///
     /// Gap: same-as `roof_surface_area`, which is incomplete.
     pub fn roof_surface_area_u<T: Float>(
@@ -426,7 +426,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`gable_end_area`].
+    /// Same method as `gable_end_area`.
     ///
     /// Gap: same-as `gable_end_area`, which is incomplete.
     pub fn gable_end_area_propagate<T: Float>(
@@ -469,7 +469,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`gable_end_area`].
+    /// Same method as `gable_end_area`.
     ///
     /// Gap: same-as `gable_end_area`, which is incomplete.
     pub fn gable_end_area_u<T: Float>(
@@ -503,7 +503,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`hip_valley`].
+    /// Same method as `hip_valley`.
     ///
     /// Gap: same-as `hip_valley`, which is incomplete.
     pub fn hip_valley_propagate<T: Float>(
@@ -573,7 +573,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`hip_valley`].
+    /// Same method as `hip_valley`.
     ///
     /// Gap: same-as `hip_valley`, which is incomplete.
     pub fn hip_valley_u<T: Float>(
@@ -614,7 +614,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`hip_valley_at_corner`].
+    /// Same method as `hip_valley_at_corner`.
     ///
     /// Gap: same-as `hip_valley_at_corner`, which is incomplete.
     pub fn hip_valley_at_corner_propagate<T: Float>(
@@ -688,7 +688,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`hip_valley_at_corner`].
+    /// Same method as `hip_valley_at_corner`.
     ///
     /// Gap: same-as `hip_valley_at_corner`, which is incomplete.
     pub fn hip_valley_at_corner_u<T: Float>(

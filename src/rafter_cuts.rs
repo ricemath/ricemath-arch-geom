@@ -150,7 +150,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`rafter_cuts`].
+    /// Same method as `rafter_cuts`.
     ///
     /// Gap: same-as `rafter_cuts`, which is incomplete.
     pub fn rafter_cuts_propagate<T: Float>(
@@ -221,7 +221,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`rafter_cuts`].
+    /// Same method as `rafter_cuts`.
     ///
     /// Gap: same-as `rafter_cuts`, which is incomplete.
     pub fn rafter_cuts_u<T: Float>(

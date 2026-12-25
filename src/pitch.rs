@@ -237,7 +237,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`pitch_angle`].
+    /// Same method as `pitch_angle`.
     ///
     /// Gap: same-as `pitch_angle`, which is incomplete.
     pub fn pitch_angle_propagate<T: Float>(
@@ -282,7 +282,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`pitch_angle`].
+    /// Same method as `pitch_angle`.
     ///
     /// Gap: same-as `pitch_angle`, which is incomplete.
     pub fn pitch_angle_u<T: Float>(
@@ -316,7 +316,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`pitch_from_angle`].
+    /// Same method as `pitch_from_angle`.
     ///
     /// Gap: same-as `pitch_from_angle`, which is incomplete.
     pub fn pitch_from_angle_propagate<T: Float>(
@@ -356,7 +356,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`pitch_from_angle`].
+    /// Same method as `pitch_from_angle`.
     ///
     /// Gap: same-as `pitch_from_angle`, which is incomplete.
     pub fn pitch_from_angle_u<T: Float>(
@@ -384,7 +384,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`slope_factor`].
+    /// Same method as `slope_factor`.
     ///
     /// Gap: same-as `slope_factor`, which is incomplete.
     pub fn slope_factor_propagate<T: Float>(
@@ -424,7 +424,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`slope_factor`].
+    /// Same method as `slope_factor`.
     ///
     /// Gap: same-as `slope_factor`, which is incomplete.
     pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
@@ -450,7 +450,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`rafter_length`].
+    /// Same method as `rafter_length`.
     ///
     /// Gap: same-as `rafter_length`, which is incomplete.
     pub fn rafter_length_propagate<T: Float>(
@@ -496,7 +496,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`rafter_length`].
+    /// Same method as `rafter_length`.
     ///
     /// Gap: same-as `rafter_length`, which is incomplete.
     pub fn rafter_length_u<T: Float>(

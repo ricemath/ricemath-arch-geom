@@ -389,7 +389,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`curved_ramp_slopes`].
+    /// Same method as `curved_ramp_slopes`.
     ///
     /// Gap: same-as `curved_ramp_slopes`, which is incomplete.
     pub fn curved_ramp_slopes_propagate<T: Float>(
@@ -466,7 +466,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`curved_ramp_slopes`].
+    /// Same method as `curved_ramp_slopes`.
     ///
     /// Gap: same-as `curved_ramp_slopes`, which is incomplete.
     pub fn curved_ramp_slopes_u<T: Float>(
@@ -516,7 +516,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`resultant_slope`].
+    /// Same method as `resultant_slope`.
     ///
     /// Gap: same-as `resultant_slope`, which is incomplete.
     pub fn resultant_slope_propagate<T: Float>(
@@ -561,7 +561,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`resultant_slope`].
+    /// Same method as `resultant_slope`.
     ///
     /// Gap: same-as `resultant_slope`, which is incomplete.
     pub fn resultant_slope_u<T: Float>(
@@ -603,7 +603,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`ramp_layout`].
+    /// Same method as `ramp_layout`.
     ///
     /// Gap: same-as `ramp_layout`, which is incomplete.
     pub fn ramp_layout_propagate<T: Float>(
@@ -668,7 +668,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`ramp_layout`].
+    /// Same method as `ramp_layout`.
     ///
     /// Gap: same-as `ramp_layout`, which is incomplete.
     pub fn ramp_layout_u<T: Float>(

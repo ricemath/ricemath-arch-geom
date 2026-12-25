@@ -218,7 +218,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`winder_tread`].
+    /// Same method as `winder_tread`.
     ///
     /// Gap: same-as `winder_tread`, which is incomplete.
     pub fn winder_tread_propagate<T: Float>(
@@ -247,7 +247,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`winder_tread`].
+    /// Same method as `winder_tread`.
     ///
     /// Gap: same-as `winder_tread`, which is incomplete.
     pub fn winder_tread_u<T: Float>(

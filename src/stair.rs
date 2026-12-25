@@ -465,7 +465,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`stair_layout`].
+    /// Same method as `stair_layout`.
     ///
     /// Gap: same-as `stair_layout`, which is incomplete.
     pub fn stair_layout_propagate<T: Float>(
@@ -522,7 +522,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`stair_layout`].
+    /// Same method as `stair_layout`.
     ///
     /// Gap: same-as `stair_layout`, which is incomplete.
     pub fn stair_layout_u<T: Float>(
@@ -565,7 +565,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`spiral_stair_layout`].
+    /// Same method as `spiral_stair_layout`.
     ///
     /// Gap: same-as `spiral_stair_layout`, which is incomplete.
     pub fn spiral_stair_layout_propagate<T: Float>(
@@ -625,7 +625,7 @@ mod uncertain_forms {
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
-    /// Same method as [`spiral_stair_layout`].
+    /// Same method as `spiral_stair_layout`.
     ///
     /// Gap: same-as `spiral_stair_layout`, which is incomplete.
     pub fn spiral_stair_layout_u<T: Float>(

@@ -69,7 +69,7 @@ pub fn batch_kernel() -> &'static str {
 /// [`crate::prismoidal_volume`]. Citation: none cited.
 /// # References
 ///
-/// Same method as [`prismoidal_volume`].
+/// Same method as `prismoidal_volume`.
 ///
 /// Gap: same-as `prismoidal_volume`, which is incomplete.
 pub fn prismoidal_volume_batch<T: Float>(
@@ -98,7 +98,7 @@ pub fn prismoidal_volume_batch<T: Float>(
 /// [`crate::average_end_area_volume`]. Citation: none cited.
 /// # References
 ///
-/// Same method as [`average_end_area_volume`].
+/// Same method as `average_end_area_volume`.
 ///
 /// Gap: same-as `average_end_area_volume`, which is incomplete.
 pub fn average_end_area_volume_batch<T: Float>(
@@ -126,7 +126,7 @@ pub fn average_end_area_volume_batch<T: Float>(
 /// [`crate::frustum_volume`]. Citation: none cited.
 /// # References
 ///
-/// Same method as [`frustum_volume`].
+/// Same method as `frustum_volume`.
 ///
 /// Gap: same-as `frustum_volume`, which is incomplete.
 pub fn frustum_volume_batch<T: Float>(
@@ -154,7 +154,7 @@ pub fn frustum_volume_batch<T: Float>(
 /// [`crate::cone_frustum_volume`]. Citation: none cited.
 /// # References
 ///
-/// Same method as [`cone_frustum_volume`].
+/// Same method as `cone_frustum_volume`.
 ///
 /// Gap: same-as `cone_frustum_volume`, which is incomplete.
 pub fn cone_frustum_volume_batch<T: Float>(
@@ -182,7 +182,7 @@ pub fn cone_frustum_volume_batch<T: Float>(
 /// [`crate::spherical_cap_volume`]. Citation: none cited.
 /// # References
 ///
-/// Same method as [`spherical_cap_volume`].
+/// Same method as `spherical_cap_volume`.
 ///
 /// Gap: same-as `spherical_cap_volume`, which is incomplete.
 pub fn spherical_cap_volume_batch<T: Float>(
