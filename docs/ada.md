@@ -1348,7 +1348,7 @@ Out_1 : constant P.U.Output := P.Slope_Factor ((Value => 0.5, Std_Dev => 0.01));
 - Reading the value of an unavailable output raises `P.U.Unavailable_Error`.
 - A negative, infinite or NaN standard deviation gives an error that names `std_dev`.
 
-Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume` and `Gable_End_Area`. The other functions follow in later changes. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
+Measured overloads exist for `Pitch_Angle`, `Pitch_From_Angle`, `Slope_Factor`, `Rafter_Length`, `Average_End_Area_Volume`, `Frustum_Volume`, `Cone_Frustum_Volume`, `Gable_End_Area`, `Resultant_Slope`, `Overhang_Shade`, `Overhang_Projection` and `Fin_Shade`. The other functions follow in later changes. A slope that is not finite for an input with a standard deviation above zero gives an unavailable output.
 
 ### Measured helpers
 
@@ -1448,4 +1448,20 @@ function Propagate (Nominal : Real; Inputs : Input_Array; Gradient : Real_Array;
 
 ```ada
 function Usable_Gradient (Inputs : Input_Array; Gradient : Real_Array) return Real_Array;
+```
+
+### Unavailable_Output
+
+**In plain words:** Makes the unavailable output. It keeps the plain value and gives a reason. Reading the standard deviation raises `Unavailable_Error`.
+
+```ada
+function Unavailable_Output (Nominal : Real; Count : Natural; Reason : String) return Output;
+```
+
+### With_Near_Limit
+
+**In plain words:** Sets the note `near_limit` with an input name when the output has no note yet.
+
+```ada
+function With_Near_Limit (O : Output; Name : String) return Output;
 ```

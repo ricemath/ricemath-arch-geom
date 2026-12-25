@@ -28,3 +28,23 @@ Feature: Ada uncertainty forms, first half of the missing list
     Given a seam input and a near-limit input
     When the new form runs
     Then the unavailable output and the near_limit warning are the same as in the Rust core
+
+  Scenario: Remaining functions have uncertainty forms
+    Given the functions with a _u or _propagate form in capi/include/ that ada/ does not have
+    When the second half is written
+    Then Resultant_Slope, Overhang_Shade, Overhang_Projection and Fin_Shade have Measured overloads and the other functions are named in the commit message as remaining
+
+  Scenario: Second half agrees with the reference
+    Given the rows of tests/data/uncertain_reference_ada2.tsv made by tools/oracle/uncertain_reference_ada2.py
+    When the Ada form runs on the inputs of each row
+    Then the value, the standard deviation and the gradient agree within the tolerance of the Ada tests
+
+  Scenario: Second half value has the plain bits
+    Given the same input values
+    When the plain call and the new uncertain call run
+    Then the two values have the same bits
+
+  Scenario: Second half correlated, seam and near-limit inputs
+    Given a correlated, a seam and a near-limit input
+    When the new form runs
+    Then the standard deviation, the unavailable output and the near_limit warning are as in the Rust core
