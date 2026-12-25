@@ -74,7 +74,7 @@ fn missing(
         match (report.contains(name), listed) {
             (false, None) => bad.push(format!("{name}: not in the report, not in NOT_IN_REPORT")),
             (true, Some(_)) => bad.push(format!("{name}: in the report and in NOT_IN_REPORT")),
-            (false, Some((_, reason))) if reason.is_empty() => {
+            (false, Some((_, ""))) => {
                 bad.push(format!("{name}: NOT_IN_REPORT has no reason"));
             }
             _ => {}
