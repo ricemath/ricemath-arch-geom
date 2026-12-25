@@ -37,12 +37,12 @@ fn generated_files_are_current() -> Res<()> {
 #[test]
 fn every_scoped_function_has_an_uncertain_thunk() -> Res<()> {
     let table = fs::read_to_string(root().join("matlab/generated/ricemath_archgeom_mex_table.h"))?;
-    // truncated_prism_volume takes vertex arrays and has no propagate export in the C library.
+    // Every scoped function has a thunk; truncated_prism_volume takes the arrays of the plain call.
     let missing: Vec<String> = scoped_functions()?
         .into_iter()
         .filter(|name| !table.contains(&format!("rm_mex_u_{name}(")))
         .collect();
-    assert_eq!(missing, ["truncated_prism_volume"]);
+    assert!(missing.is_empty(), "no uncertain thunk for {missing:?}");
     Ok(())
 }
 

@@ -1092,6 +1092,8 @@ fprintf('%.12g\n', ricemath.archgeom.truncated_prism_volume([0, 0, 4, 0, 0, 3], 
 
 All numeric inputs must be finite. Invalid inputs and overflow use the error handling described on this page. The single precision forms take the same inputs and return the same fields.
 
+- **Uncertain inputs:** give `vertices` and `heights` as struct arrays with the fields `value` and `std_dev` (one element for each number), or mix them with plain number arrays. The result is a struct with `value`, `std_dev`, `gradient` (9 numbers) and `unavailable`.
+
 ### Examples
 
 ```matlab

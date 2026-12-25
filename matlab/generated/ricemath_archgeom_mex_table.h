@@ -1976,6 +1976,56 @@ static int32_t rm_mex_truncated_prism_volume_32(const void *const *in, const siz
     return rm_archgeom_truncated_prism_volume_f32((const float *)in[0], (const float *)in[1], out, detail);
 }
 
+static const char *const rm_mex_in_truncated_prism_volume[] = {"x1", "y1", "x2", "y2", "x3", "y3", "h1", "h2", "h3"};
+static const char *const rm_mex_out_truncated_prism_volume[] = {"volume"};
+static int32_t rm_mex_u_truncated_prism_volume(int single, const double *v, const double *s,
+    double *val, double *sd, int32_t *note, double *grad,
+    rm_archgeom_error_detail *detail)
+{
+    int32_t code = 0;
+    if (single) {
+        rm_measured_f32 in[9];
+        rm_measured_out_f32 o[1];
+        float g[9];
+        for (size_t i = 0; i < 9U; i++) {
+            in[i].value = (float)v[i];
+            in[i].std_dev = (float)s[i];
+        }
+        code = rm_arch_geom_truncated_prism_volume_propagate_f32(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 9U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    else {
+        rm_measured in[9];
+        rm_measured_out o[1];
+        double g[9];
+        for (size_t i = 0; i < 9U; i++) {
+            in[i].value = (double)v[i];
+            in[i].std_dev = (double)s[i];
+        }
+        code = rm_arch_geom_truncated_prism_volume_propagate(in, NULL, o, g, detail);
+        if (code == 0) {
+            for (size_t k = 0; k < 1U; k++) {
+                val[k] = (double)o[k].value;
+                sd[k] = (double)o[k].std_dev;
+                note[k] = o[k].note;
+            }
+            for (size_t k = 0; k < 9U; k++) {
+                grad[k] = (double)g[k];
+            }
+        }
+    }
+    return code;
+}
+
 static const char *const rm_mex_fields_winder_tread[] = {"narrow_width", "walkline_width", "wide_width", "area"};
 static int32_t rm_mex_winder_tread_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
@@ -2534,7 +2584,7 @@ static const rm_mex_entry rm_mex_table[] = {
     {"polygon_clip_half_plane", 3, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
     {"polygon_clip_convex", 2, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
     {"grid_volume", 5, 1, 0, 4, NULL, rm_mex_grid_volume_64, rm_mex_grid_volume_32, NULL, NULL, NULL, 0, 0},
-    {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32, NULL, NULL, NULL, 0, 0},
+    {"truncated_prism_volume", 2, 1, 0, 5, NULL, rm_mex_truncated_prism_volume_64, rm_mex_truncated_prism_volume_32, rm_mex_u_truncated_prism_volume, rm_mex_in_truncated_prism_volume, rm_mex_out_truncated_prism_volume, 9, 1},
     {"winder_tread", 4, 4, 1, 0, rm_mex_fields_winder_tread, rm_mex_winder_tread_64, rm_mex_winder_tread_32, rm_mex_u_winder_tread, rm_mex_in_winder_tread, rm_mex_out_winder_tread, 4, 4},
     {"flight_clear_height", 4, 2, 1, 0, rm_mex_fields_flight_clear_height, rm_mex_flight_clear_height_64, rm_mex_flight_clear_height_32, rm_mex_u_flight_clear_height, rm_mex_in_flight_clear_height, rm_mex_out_flight_clear_height, 4, 2},
     {"winder_clear_height", 4, 1, 0, 0, NULL, rm_mex_winder_clear_height_64, rm_mex_winder_clear_height_32, rm_mex_u_winder_clear_height, rm_mex_in_winder_clear_height, rm_mex_out_winder_clear_height, 4, 1},

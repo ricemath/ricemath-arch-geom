@@ -72,29 +72,8 @@ fn every_in_scope_function_has_a_go_uncertain_form() -> Result<(), Box<dyn core:
         }
         count += 1;
     }
-    // These in-scope functions have no Go uncertain form yet: a follow-up row ports them. The list
-    // may only shrink; when a function is ported, remove it here.
-    let known_gap = [
-        "fin_shade",
-        "finite_overhang_shade",
-        "overhang_fins_shade",
-        "overhang_projection",
-        "overhang_shade",
-        "shadow_angles",
-        "spiral_stair_layout",
-        "stair_landings",
-        "stair_layout",
-        "truncated_prism_volume",
-    ];
-    let mut expected: Vec<String> = known_gap
-        .iter()
-        .flat_map(|n| {
-            ["U", "Propagate"]
-                .iter()
-                .map(move |s| format!("{n}: no Go {s} form"))
-        })
-        .collect();
-    expected.sort();
+    // Every in-scope function has a Go uncertain form: the gap list is empty and stays empty.
+    let expected: Vec<String> = Vec::new();
     missing.sort();
     assert_eq!(missing, expected, "the gap list changed");
     assert!(count > 20, "too few in-scope rows: {count}");

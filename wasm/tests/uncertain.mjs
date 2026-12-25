@@ -58,6 +58,16 @@ test('variance is the sum of squared gradient times deviation for independent in
   assert.equal(volume.gradient[3] === 0, false);
 });
 
+// Scenario: JavaScript truncated prism volume with uncertainty.
+test('truncatedPrismVolume has an uncertainty form with 9 partials', () => {
+  const m = (value) => ({ value, stdDev: 0.01 });
+  const r = mod.f64.truncatedPrismVolume(m(0), m(0), m(2), m(0), m(0), m(2), m(1), m(2), m(3));
+  assert.equal(r.value, mod.f64.truncatedPrismVolume(0, 0, 2, 0, 0, 2, 1, 2, 3));
+  assert.equal(r.gradient.length, 9);
+  assert(r.stdDev > 0);
+  assert.throws(() => mod.f64.truncatedPrismVolume(m(0), m(0), m(1), m(1), m(2), m(2), m(1), m(2), m(3)), { code: 'invalid_input' });
+});
+
 // Scenario: Plain JavaScript compatibility.
 test('plain calls keep their results, errors and result types', () => {
   assert.equal(typeof mod.f64.pitchAngle(1, 2), 'number');
