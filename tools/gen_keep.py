@@ -18,6 +18,7 @@ HEADERS = (
 )
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_arch_geom_capi"
+WIDTH = 100
 DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_\w+)\(", re.MULTILINE)
 
 
@@ -43,7 +44,11 @@ def render(names: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(names)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{name} as *mut ())," for name in names]
+    for name in names:
+        line = f"    AtomicPtr::new({CRATE}::{name} as *mut ()),"
+        if len(line) > WIDTH:  # the wrap that rustfmt makes
+            line = f"    AtomicPtr::new(\n        {CRATE}::{name} as *mut (),\n    ),"
+        lines.append(line)
     lines += ["];", ""]
     return "\n".join(lines)
 

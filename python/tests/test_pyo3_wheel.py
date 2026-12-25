@@ -113,7 +113,9 @@ def test_pyproject_builds_with_maturin() -> None:
     assert maturin["module-name"] == "pyrmatharchgeom._native_pyo3"
     assert "pyo3/extension-module" in maturin["features"]
     cargo = (ROOT / "python" / "pyo3" / "Cargo.toml").read_text(encoding="utf-8")
-    assert re.search(r'pyo3 = \{ version = "=0\.30\.1", features = \["extension-module"\] \}', cargo)
+    assert re.search(
+        r'pyo3 = \{ version = "=0\.30\.1", features = \["extension-module"\] \}', cargo
+    )
     assert 'abi3 = ["pyo3/abi3-py311"]' in cargo
 
 
