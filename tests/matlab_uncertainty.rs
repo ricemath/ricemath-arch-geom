@@ -3,7 +3,11 @@
 
 use std::fs;
 use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 type Res<T> = Result<T, Box<dyn core::error::Error>>;
 
@@ -20,8 +24,12 @@ fn scoped_functions() -> Res<Vec<String>> {
         .collect())
 }
 
+#[cfg(unix)]
 #[test]
 fn generated_files_are_current() -> Res<()> {
+    if !tool_present::tool_present("python3", "--version") {
+        return Ok(());
+    }
     let out = Command::new("python3")
         .args(["-I", "tools/matlab/gen_mex.py", "--check"])
         .current_dir(root())
@@ -73,13 +81,17 @@ fn usage_page_order() -> Res<()> {
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn octave_replays_the_reference() -> Res<()> {
-    if Command::new("mkoctfile").arg("--version").output().is_err() {
+    if !tool_present::tool_present("mkoctfile", "--version") {
         return Ok(());
     }
     let lib = root().join("target/release/libricemath_arch_geom_capi.a");
     if !lib.is_file() {
+        return Ok(());
+    }
+    if !tool_present::tool_present("octave", "--version") {
         return Ok(());
     }
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("matlab_uncertainty");

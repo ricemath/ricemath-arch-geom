@@ -3,10 +3,15 @@
 
 use std::fs;
 use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 type Res<T> = Result<T, Box<dyn core::error::Error>>;
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn library() -> Res<PathBuf> {
     let tmp = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     let profile = if cfg!(debug_assertions) {
@@ -30,6 +35,7 @@ fn library() -> Res<PathBuf> {
 }
 
 /// Compile one COBOL program against the C library and run it; returns its output.
+#[cfg(all(unix, not(target_env = "musl")))]
 fn run(name: &str, source: &str) -> Res<String> {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("cobol_{name}"));
     fs::create_dir_all(&dir)?;
@@ -55,6 +61,7 @@ fn run(name: &str, source: &str) -> Res<String> {
     Ok(String::from_utf8_lossy(&ran.stdout).into_owned())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 fn expected_block(page: &str, example: &str) -> Res<String> {
     let marker = format!("<!-- expected output of {example} -->\n```text\n");
     let rest = page.split(&marker).nth(1).ok_or("marker")?;
@@ -93,8 +100,12 @@ fn every_in_scope_function_has_a_u_entry() -> Res<()> {
     Ok(())
 }
 
+#[cfg(unix)]
 #[test]
 fn generated_files_are_current() -> Res<()> {
+    if !tool_present::tool_present("python3", "--version") {
+        return Ok(());
+    }
     let out = Command::new("python3")
         .args(["-I", "cobol/gen_measured.py", "--check"])
         .output()?;
@@ -106,23 +117,35 @@ fn generated_files_are_current() -> Res<()> {
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn measured_example_matches_page() -> Res<()> {
+    if !tool_present::tool_present("cobc", "--version") {
+        return Ok(());
+    }
     let out = run("example", "cobol/examples/measured.cob")?;
     let page = fs::read_to_string("cobol/USAGE.md")?;
     assert_eq!(out, expected_block(&page, "cobol/examples/measured.cob")?);
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn reference_table_agrees_in_cobol() -> Res<()> {
+    if !tool_present::tool_present("cobc", "--version") {
+        return Ok(());
+    }
     let out = run("reference", "cobol/test/measured_reference.cob")?;
     assert!(out.contains("reference rows ok: 11"), "{out}");
     Ok(())
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn diagnostics_notes_and_correlation() -> Res<()> {
+    if !tool_present::tool_present("cobc", "--version") {
+        return Ok(());
+    }
     let out = run("measured", "cobol/test/measured.cob")?;
     assert!(out.contains("measured checks ok"), "{out}");
     Ok(())

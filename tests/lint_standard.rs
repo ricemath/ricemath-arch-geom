@@ -8,8 +8,11 @@ fn float_conversions_need_no_lint_exceptions() {
     assert!(!source.contains(concat!("#[ex", "pect(")));
 }
 
+#[cfg(unix)]
 use std::process::Command;
 
+#[cfg(unix)]
+mod tool_present;
 use common::Case;
 use ricemath_arch_geom::{Error, Float, ramp_check};
 
@@ -28,8 +31,12 @@ fn lint_changes_preserve_fixture_replay() {
     assert!(stats.rows > 0);
 }
 
+#[cfg(unix)]
 #[test]
 fn lint_standard_and_direct_and_conditional_rejection_cases_pass() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     for args in [Vec::<&str>::new(), vec!["--self-test"]] {
         let output = Command::new("python3")
             .arg("-I")
