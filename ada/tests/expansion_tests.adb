@@ -223,9 +223,88 @@ procedure Expansion_Tests is
       Check (not Neg.Ok, "plain input error passes through");
    end Measured_Cuts;
 
+   procedure Measured_Stair is
+      --  Slopes of the measured forms agree with central differences of the
+      --  plain calls; values keep the plain bits.
+      Single : constant Boolean := Real'Machine_Mantissa = 24;
+      H      : constant Real := (if Single then 1.0E-2 else 1.0E-4);
+      Gate   : constant Real := (if Single then 5.0E-2 else 1.0E-6);
+      function Near (X, Y : Real) return Boolean
+      is (abs (X - Y) <= Gate * Real'Max (1.0, abs Y));
+      function M (V : Real) return A.U.Measured
+      is (A.U.Measured'(V, 0.01));
+      Wt : constant A.Measured_Winder_Tread :=
+        A.Winder_Tread (M (1.0), M (0.1), M (0.9), M (0.5));
+      Wp : constant A.Winder_Results.Result :=
+        A.Winder_Tread (1.0, 0.1, 0.9, 0.5);
+      Fc : constant A.Measured_Clearance :=
+        A.Flight_Clear_Height (M (2.8), M (3.6), M (1.0), M (2.1));
+      Fp : constant A.Clearance_Results.Result :=
+        A.Flight_Clear_Height (2.8, 3.6, 1.0, 2.1);
+      Wc : constant A.U.Output :=
+        A.Winder_Clear_Height (M (1.5), M (0.5), M (0.5), M (2.1));
+      Hs : constant A.U.Output :=
+        A.Headroom_Opening_Start (M (2.8), M (3.6), M (2.5), M (2.0));
+      Bad : constant A.Measured_Winder_Tread :=
+        A.Winder_Tread
+          (A.U.Measured'(1.0, -1.0), M (0.1), M (0.9), M (0.5));
+      Neg : constant A.U.Output :=
+        A.Headroom_Opening_Start (M (-1.0), M (3.6), M (2.5), M (2.0));
+   begin
+      Assert (Wt.Ok and then Wp.Ok, "measured winder tread ok");
+      Assert (A.U.Value (Wt.Area) = Wp.Value.Area, "winder area bits");
+      Assert (Fc.Ok and then Fp.Ok, "measured flight clearance ok");
+      Assert (A.U.Value (Fc.Normal) = Fp.Value.Normal, "flight normal bits");
+      Assert (not Bad.Ok, "negative standard deviation fails");
+      Assert (not Neg.Ok, "plain input error passes through");
+      declare
+         Gw : constant A.U.Real_Array := A.U.Gradient (Wt.Area);
+         Gv : constant A.U.Real_Array := A.U.Gradient (Fc.Vertical);
+         Gn : constant A.U.Real_Array := A.U.Gradient (Fc.Normal);
+         Gc : constant A.U.Real_Array := A.U.Gradient (Wc);
+         Gh : constant A.U.Real_Array := A.U.Gradient (Hs);
+      begin
+         Assert
+           (Near (Gw (1), (A.Winder_Tread (1.0 + H, 0.1, 0.9, 0.5).Value.Area
+                           - A.Winder_Tread (1.0 - H, 0.1, 0.9, 0.5).Value.Area)
+                          / (2.0 * H))
+            and then Near (Gw (3), (A.Winder_Tread (1.0, 0.1, 0.9 + H, 0.5).Value.Area
+                           - A.Winder_Tread (1.0, 0.1, 0.9 - H, 0.5).Value.Area)
+                          / (2.0 * H)),
+            "slope winder area");
+         Assert
+           (Near (Gv (2), (A.Flight_Clear_Height (2.8, 3.6 + H, 1.0, 2.1).Value.Vertical
+                           - A.Flight_Clear_Height (2.8, 3.6 - H, 1.0, 2.1).Value.Vertical)
+                          / (2.0 * H)),
+            "slope flight vertical");
+         Assert
+           (Near (Gn (1), (A.Flight_Clear_Height (2.8 + H, 3.6, 1.0, 2.1).Value.Normal
+                           - A.Flight_Clear_Height (2.8 - H, 3.6, 1.0, 2.1).Value.Normal)
+                          / (2.0 * H))
+            and then Near (Gn (2), (A.Flight_Clear_Height (2.8, 3.6 + H, 1.0, 2.1).Value.Normal
+                           - A.Flight_Clear_Height (2.8, 3.6 - H, 1.0, 2.1).Value.Normal)
+                          / (2.0 * H)),
+            "slope flight normal");
+         Assert
+           (Near (Gc (1), (A.Winder_Clear_Height (1.5 + H, 0.5, 0.5, 2.1).Value
+                           - A.Winder_Clear_Height (1.5 - H, 0.5, 0.5, 2.1).Value)
+                          / (2.0 * H)),
+            "slope winder clear height");
+         Assert
+           (Near (Gh (2), (A.Headroom_Opening_Start (2.8, 3.6 + H, 2.5, 2.0).Value
+                           - A.Headroom_Opening_Start (2.8, 3.6 - H, 2.5, 2.0).Value)
+                          / (2.0 * H))
+            and then Near (Gh (1), (A.Headroom_Opening_Start (2.8 + H, 3.6, 2.5, 2.0).Value
+                           - A.Headroom_Opening_Start (2.8 - H, 3.6, 2.5, 2.0).Value)
+                          / (2.0 * H)),
+            "slope headroom start");
+      end;
+   end Measured_Stair;
+
 begin
    Examples;
    Measured_Cuts;
+   Measured_Stair;
    Rows ("stair_winder", "winder_tread");
    Rows ("stair_headroom", "flight_clear_height");
    Rows ("stair_headroom", "winder_clear_height");
