@@ -15,6 +15,7 @@ with Stair_Tests;
 with Expansion_Tests;
 with Polygon_Tests;
 with Polygon_Tools_Tests;
+with Ricemath_Arch_Geom.Roof;
 with Ricemath_Arch_Geom.Volume;
 with Ada.Strings.Unbounded;
 with Ricemath_Arch_Geom;

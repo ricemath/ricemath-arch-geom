@@ -82,6 +82,13 @@ package Ricemath_Arch_Geom.Uncertain with SPARK_Mode => Off is
    function Note_Of (O : Output) return Note
    with Pre => O.Ok;
 
+   function Usable_Gradient
+     (Inputs : Input_Array; Gradient : Real_Array) return Real_Array
+   with Pre => Gradient'Length = Inputs'Length;
+   --  A slope that is not finite becomes 0.0 for an input with a zero
+   --  standard deviation; for any other input it stays, so that Propagate
+   --  gives the unavailable output (the rule of the Rust core).
+
    function Bad_Std_Dev (Name : String) return Error;
    --  The error for a negative, infinite or NaN standard deviation.
 
