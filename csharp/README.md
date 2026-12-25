@@ -1,6 +1,6 @@
 # archgeom, for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-arch-geom/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-arch-geom/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-arch-geom/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-arch-geom/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-arch-geom/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-arch-geom/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-arch-geom/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-arch-geom/blob/main/cobol/README.md)
 
 This library is a set of calculations for computer programs that work with building shapes.
 It works out lengths, areas and volumes from numbers that you give.
@@ -15,7 +15,25 @@ repository through `LibraryImport`. It uses no other package. F# and Visual Basi
 ## Install
 
 - .NET 10 or newer.
-- Add the package. It holds the C library, so you install no other file:
+The package is not on NuGet yet. Until then, build it from the source:
+
+```sh
+git clone https://github.com/ricemath/ricemath-arch-geom
+cd ricemath-arch-geom
+cargo build --release -p ricemath-arch-geom-capi
+dotnet build csharp/src/RiceMath.ArchGeom.csproj -c Release
+dotnet add <your project>.csproj reference csharp/src/RiceMath.ArchGeom.csproj
+export RICEMATH_ARCH_GEOM_LIB=$PWD/target/release/libricemath_arch_geom_capi.so
+```
+
+- Use .NET 10 or newer.
+- The variable `RICEMATH_ARCH_GEOM_LIB` names the C library file. On macOS the file ends in `.dylib`.
+  On Windows it is `ricemath_arch_geom_capi.dll`.
+- The library file is looked for in this order: the file named by the environment variable
+  `RICEMATH_ARCH_GEOM_LIB`, the library of the package, and then the system library path.
+  If none works, the error names the variable and the file name that it expected.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.ArchGeom
@@ -24,24 +42,7 @@ dotnet add package RiceMath.ArchGeom
 - The package has the C library `ricemath_arch_geom_capi` in `runtimes/<rid>/native/` for these platforms:
   `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 - No library is in the package for `win-arm64`: the release workflows do not build that platform. On
-  that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB` (see below).
-- To build from a checkout instead:
-
-```sh
-git clone https://github.com/ricemath/ricemath-arch-geom
-cd ricemath-arch-geom
-cargo build --release -p ricemath-arch-geom-capi
-dotnet build csharp/src/RiceMath.ArchGeom.csproj -c Release
-```
-
-- Then add a reference to the built `RiceMath.ArchGeom.dll` in your project.
-- The library file is looked for in this order: the file named by the environment variable
-  `RICEMATH_ARCH_GEOM_LIB`, the library of the package, and then the system library path.
-  If none works, the error names the variable and the file name that it expected.
-
-```sh
-export RICEMATH_ARCH_GEOM_LIB=$PWD/target/release/libricemath_arch_geom_capi.so
-```
+  that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB`.
 
 ## Quick start
 
