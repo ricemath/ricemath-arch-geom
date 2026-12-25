@@ -35,6 +35,8 @@ FOOTER = ("---\n"
     "<!-- user-page -->")
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+LANGUAGE_PAGES = {"docs/ada.md": "Ada", "wasm/js/README.md": "JavaScript",
+                  "csharp/README.md": "C#", "fortran/README.md": "Fortran"}
 HEADERS = re.compile(r"^### +`?([\w:]+)`?(?:\(\))? *$", re.MULTILINE)
 
 
@@ -143,7 +145,7 @@ def catalog_for_page(reference: str, path: str) -> dict[str, str]:
     catalog = paragraphs(reference)
     if path in ("README.md", "docs/pages/functions.md"):
         return catalog
-    language = "Go" if path.startswith("go/") else "Ada" if path == "docs/ada.md" else ""
+    language = LANGUAGE_PAGES.get(path) or ("Go" if path.startswith("go/") else "")
     unavailable = set()
     for name, block in sections(reference):
         availability = re.search(r"\*\*Availability:\*\* ([^\n]+)", block)
@@ -211,6 +213,19 @@ def check_glossary(path: str, text: str) -> list[str]:
     return errors
 
 
+def glossary_self_test() -> None:
+    """Given glossary text, when its rules break, then name the fault."""
+    glossary = ('## Words to know\n\n- A [<abbr title="A corner point.">vertex</abbr>]'
+                '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
+    assert not check_glossary("functions.md", glossary)
+    assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
+    assert not check_glossary("functions.md", "`vertex`\n\n" + glossary)
+    assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
+    assert check_glossary("functions.md", glossary.replace(
+        '<abbr title="A corner point.">vertex</abbr>', "vertex"))
+    assert check_glossary("functions.md", "")
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -254,6 +269,14 @@ def self_test() -> None:
     assert catalog_for_page(native_reference, "go/README.md") == catalog
     assert catalog_for_page(native_reference, "docs/ada.md") == catalog
     assert not catalog_for_page(native_reference, "docs/excel.md")
+    # Given a function that the page language has, then the page needs its section.
+    for page_path, name in (("wasm/js/README.md", "JavaScript"), ("csharp/README.md", "C#"),
+                            ("fortran/README.md", "Fortran")):
+        listed = reference + f"\n**Availability:** Rust and {name}.\n"
+        assert catalog_for_page(listed, page_path) == catalog
+        assert not catalog_for_page(listed, "go/README.md")
+        other = reference + "\n**Availability:** Rust and Ada.\n"
+        assert not catalog_for_page(other, page_path)
     assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
     # Given two related calls, when their explanations break, then identify the fault.
@@ -275,15 +298,7 @@ def self_test() -> None:
     ):
         errors = check_explanations("functions.md", explained.replace(before, after))
         assert any(fault in error for error in errors), errors
-    glossary = ('## Words to know\n\n- A [<abbr title="A corner point.">vertex</abbr>]'
-                '(https://en.wikipedia.org/wiki/Vertex_(geometry)) is a corner.\n')
-    assert not check_glossary("functions.md", glossary)
-    assert check_glossary("functions.md", "A vertex.\n\n" + glossary)
-    assert not check_glossary("functions.md", "`vertex`\n\n" + glossary)
-    assert check_glossary("functions.md", glossary.replace('title="A corner point."', 'title=""'))
-    assert check_glossary("functions.md", glossary.replace(
-        '<abbr title="A corner point.">vertex</abbr>', "vertex"))
-    assert check_glossary("functions.md", "")
+    glossary_self_test()
     print("check_pages self-test: OK")
 
 

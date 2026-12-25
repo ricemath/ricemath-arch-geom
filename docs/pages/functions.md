@@ -342,7 +342,7 @@ The usual order of calls in each group:
 
 **Example:** `winder_tread(FRAC_PI_2, 1.0, 3.0, 1.5)` gives widths 2, 5 and 8.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Uncertain form:** `winder_tread_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `winder_tread_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
@@ -364,7 +364,7 @@ The usual order of calls in each group:
 
 **Example:** `flight_clear_height(3.0, 4.0, 2.0, 5.0)` gives 3.5 straight up.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Uncertain form:** `flight_clear_height_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `flight_clear_height_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
@@ -386,7 +386,7 @@ The usual order of calls in each group:
 
 **Example:** `winder_clear_height(1.5, 1.0, 0.75, 4.0)` gives 3.5.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Uncertain form:** `winder_clear_height_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `winder_clear_height_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
@@ -408,7 +408,7 @@ The usual order of calls in each group:
 
 **Example:** `headroom_opening_start(3.0, 4.0, 5.0, 3.5)` gives 2.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Uncertain form:** `headroom_opening_start_u` takes each number as a measured value with a standard deviation and gives the same value with a standard deviation; `headroom_opening_start_propagate` also gives the gradient. A nominal value within 2 standard deviations of an input limit gives a warning. It has one formula over its whole input range, so it has no corner and no jump.
 
@@ -430,7 +430,7 @@ The usual order of calls in each group:
 
 **Example:** `stair_landings(3.0, 0.25, 1.5, 0.25, 1.0)` gives 12 risers, 2 flights and 1 landing.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 ## Ramps
 
@@ -884,7 +884,7 @@ The usual order of calls in each group:
 
 **How it fits:** It extends [finite_overhang_shade](#finite_overhang_shade). [window_grid_shade](#window_grid_shade) repeats it for a grid of windows.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2.
 
@@ -904,7 +904,7 @@ The usual order of calls in each group:
 
 **How it fits:** It uses the same single-window model as [overhang_fins_shade](#overhang_fins_shade). Use [overhang_fins_shade](#overhang_fins_shade) when you have only one window.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** `overhang` (`FiniteOverhang`); `fin_projection` (L), not negative; `grid` (`WindowGrid`): window size, spacings and the number of columns and rows; `vertical_angle`, `horizontal_angle` (radians), as for `overhang_fins_shade`; `out`, a buffer with one slot per window.
 
@@ -924,7 +924,7 @@ The usual order of calls in each group:
 
 **How it fits:** Use the same pitches as for [hip_valley](#hip_valley). [hip_roof_framing](#hip_roof_framing) lists the rafters of a whole hip roof with their lengths.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** `pitch_a`, `pitch_b` (rise over run, no unit), each finite and greater than 0.
 
@@ -944,7 +944,7 @@ The usual order of calls in each group:
 
 **How it fits:** It uses the same slope factor as [slope_factor](#slope_factor). [rafter_cuts](#rafter_cuts) gives the saw angles for the hips and the jacks. [hip_valley](#hip_valley) describes a single hip.
 
-**Availability:** Rust, Go and Ada.
+**Availability:** Rust, Go, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** `length`, `width` (L), plan size with width not above length; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive; `out`, a buffer of rafter groups.
 
@@ -1378,7 +1378,7 @@ All three calls accept `f32` or `f64`. They allocate no memory.
 
 **How it fits:** The ring rules are the same as for [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the same shape. The corners of each triangle refer to your vertex list.
 
-**Availability:** Rust and Ada.
+**Availability:** Rust, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** vertices in one length unit; output triangle slots and scratch indices.
 
@@ -1411,7 +1411,7 @@ The triangles follow the input's clockwise or counterclockwise order.
 
 **How it fits:** [polygon_clip_convex](#polygon_clip_convex) repeats this cut for each edge of a convex polygon. [polygon_offset](#polygon_offset) and [polygon_triangulate](#polygon_triangulate) use the same ring rules.
 
-**Availability:** Rust and Ada.
+**Availability:** Rust, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** vertices and two different line points in one length unit; output vertex slots.
 
@@ -1444,7 +1444,7 @@ A buffer error gives the exact number of vertex slots needed and leaves output u
 
 **How it fits:** It builds on [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the clipped shape.
 
-**Availability:** Rust and Ada.
+**Availability:** Rust, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** vertices and a strictly convex clip in one length unit; output and two scratch buffers.
 
@@ -1487,7 +1487,7 @@ can behave differently in `f32` and `f64`. See the module docs for the determina
 
 **How it fits:** Use it to grow or shrink a floor outline by a distance such as a wall thickness. Its ring rules are those of [polygon_clip_half_plane](#polygon_clip_half_plane). [polygon_props](#polygon_props) gives the area of the new ring.
 
-**Availability:** Rust and Ada.
+**Availability:** Rust, Ada, JavaScript, C# and Fortran.
 
 **Inputs:** vertices and a signed distance in one length unit (positive outward, negative inward); a miter limit of at least 1 (no unit); an output buffer.
 

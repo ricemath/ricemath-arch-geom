@@ -39,6 +39,7 @@ internal static class Program
         UncertainTest.Run(root);
         ErrorTest.Run();
         PolygonToolsTest.Run();
+        PageExampleTest.Run(root);
         ThreadTest.Run();
         return Check.Finish("csharp tests") == 0 ? 0 : 1;
     }
@@ -327,5 +328,46 @@ internal static partial class ReplayTest
         }
 
         Check.Finish("ReplayTest");
+    }
+}
+
+internal static class PageExampleTest
+{
+    private static string Show(IEnumerable<double> ring) =>
+        string.Join(" ", ring.Select(v => v.ToString("F1", CultureInfo.InvariantCulture)));
+
+    // Given csharp/README.md, when the stair, framing, shade and polygon examples run, then the page shows their output.
+    internal static void Run(string root)
+    {
+        string page = File.ReadAllText(Path.Combine(root, "csharp/README.md"));
+        var tread = ArchGeom.WinderTread(Math.PI / 2, 1.0, 3.0, 1.5);
+        var flight = ArchGeom.FlightClearHeight(3.0, 5.0, 1.0, 2.5);
+        var landings = ArchGeom.StairLandings(3.0, 0.25, 1.5, 0.3, 1.0);
+        var cuts = ArchGeom.RafterCuts(0.5, 0.75);
+        var plate = new FiniteOverhang(0.5, 0.2, 0.3, 0.3);
+        var grid = new WindowGrid(1.0, 1.5, 0.2, 0.2, 2, 2);
+        double[] square = { 0, 0, 4, 0, 4, 4, 0, 4 };
+        double[] other = { 1, 1, 5, 1, 5, 5, 1, 5 };
+        double[] small = { 0, 0, 2, 0, 2, 2, 0, 2 };
+        string[] lines =
+        {
+            string.Create(CultureInfo.InvariantCulture, $"winder tread narrow width: {tread.NarrowWidth:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"flight clear height: {flight.Vertical:F4} {flight.Normal:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"winder clear height: {ArchGeom.WinderClearHeight(Math.PI / 2, 1.5, Math.PI / 4, 2.5):F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"headroom opening start: {ArchGeom.HeadroomOpeningStart(3.0, 5.0, 2.5, 2.0):F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"stair landings: {landings.Risers} {landings.Flights} {landings.TotalRun:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"rafter cuts: {cuts.BackingA:F4} {cuts.SideCutA:F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"hip roof framing groups: {ArchGeom.HipRoofFraming(10.0, 6.0, 0.5, 0.6).Length}"),
+            string.Create(CultureInfo.InvariantCulture, $"overhang fins shade: {ArchGeom.OverhangFinsShade(plate, 0.2, 2.0, 1.5, 0.8, 0.7):F4}"),
+            string.Create(CultureInfo.InvariantCulture, $"window grid shade: {ArchGeom.WindowGridShade(plate, 0.2, grid, 0.8, 0.7).Total:F4}"),
+            "triangulate: " + string.Join(" ", ArchGeom.PolygonTriangulate(small)),
+            "clip half plane: " + Show(ArchGeom.PolygonClipHalfPlane(small, new double[] { 1, 0 }, new double[] { 1, 2 })),
+            "clip convex: " + Show(ArchGeom.PolygonClipConvex(square, other)),
+            "offset: " + Show(ArchGeom.PolygonOffset(square, -0.5, 2.0)),
+        };
+        foreach (string line in lines)
+        {
+            Check.That(page.Contains("\n" + line + "\n", StringComparison.Ordinal), "the page shows: " + line);
+        }
     }
 }

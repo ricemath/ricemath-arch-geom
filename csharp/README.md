@@ -240,6 +240,76 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 
 **Method:** Divides the height into equal risers and the turn among the treads.
 
+### WinderTread
+
+**C#:** `ArchGeom.WinderTread(double angle, double innerDistance, double stairWidth, double walklineDistance)` gives `WinderTreadResult`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+**Inputs:** `angle` (radians), turn of the tread, above 0 and below pi; `innerDistance` (L), pivot to narrow end, not negative; `stairWidth` (L), narrow end to wide end, positive; `walklineDistance` (L), narrow end to the walking line, from 0 to `stairWidth`.
+
+**Result:** `WinderTreadResult`: `NarrowWidth`, `WalklineWidth`, `WideWidth` (L) and `Area` (L squared).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The call throws `ArchGeomException`.
+
+**Method:** The width at a distance d from the pivot is 2 d tan(angle / 2).
+
+### FlightClearHeight
+
+**C#:** `ArchGeom.FlightClearHeight(double totalRise, double totalRun, double openingStart, double openingHeight)` gives `FlightClearanceResult`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+**Inputs:** `totalRise` (L), `totalRun` (L), positive; `openingStart` (L), distance from the first riser to the opening edge, from 0 to `totalRun`; `openingHeight` (L), height of the edge above the lower floor, positive.
+
+**Result:** `FlightClearanceResult`: `Vertical`, the clear height straight up (L), and `Normal`, the clear height square to the nosing line (L).
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The call throws `ArchGeomException`.
+
+**Method:** Height of the edge minus the height of the nosing line at that distance.
+
+### WinderClearHeight
+
+**C#:** `ArchGeom.WinderClearHeight(double turn, double winderRise, double openingAngle, double openingHeight)` gives `double`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+**Inputs:** `turn` (radians), positive; `winderRise` (L), positive; `openingAngle` (radians), from 0 to `turn`; `openingHeight` (L), positive.
+
+**Result:** Clear height (L).
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows. The call throws `ArchGeomException`.
+
+**Method:** Nosing height is taken as proportional to the turn angle.
+
+### HeadroomOpeningStart
+
+**C#:** `ArchGeom.HeadroomOpeningStart(double totalRise, double totalRun, double openingHeight, double minClear)` gives `double`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+**Inputs:** `totalRise` (L), `totalRun` (L), `openingHeight` (L) and `minClear` (L), all positive; `minClear` not above `openingHeight`.
+
+**Result:** Distance (L). It can exceed `totalRun`.
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows. The call throws `ArchGeomException`.
+
+**Method:** Solves the clear-height line for the distance.
+
+### StairLandings
+
+**C#:** `ArchGeom.StairLandings(double totalRise, double maxRiser, double maxFlightRise, double treadDepth, double landingDepth)` gives `LandingLayoutResult`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+**Inputs:** `totalRise` (L), `maxRiser` (L), `maxFlightRise` (L) and `treadDepth` (L), positive; `landingDepth` (L), not negative.
+
+**Result:** `LandingLayoutResult`: the counts `Risers`, `Flights`, `Landings`, `RisersLongest` and `RisersShortest`; `Riser` and `LandingHeight` (L); `TotalRun` (L).
+
+**It fails when:** An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows. The call throws `ArchGeomException`.
+
+**Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
+
 ## Ramps
 
 ### RampLayout
@@ -369,6 +439,84 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 **It fails when:** A coordinate or height is not finite, the calculated triangle area is zero or NaN, or the volume is not finite.
 
 **Method:** Multiplies the triangle area by the mean of its three corner heights.
+
+### PolygonTriangulate
+
+**C#:** `ArchGeom.PolygonTriangulate(ReadOnlySpan<double> vertices)` gives `int[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+**Inputs:** `vertices`, x and y pairs in one length unit, at least three points, a simple ring.
+
+**Result:** `int[]`: zero-based vertex indices in threes; each three is one triangle.
+
+**It fails when:** The ring is invalid. The call throws `ArchGeomException`.
+
+**Method:** Remove convex ears that contain no other active vertex.
+
+### PolygonClipHalfPlane
+
+**C#:** `ArchGeom.PolygonClipHalfPlane(ReadOnlySpan<double> vertices, ReadOnlySpan<double> lineStart, ReadOnlySpan<double> lineEnd)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+**Inputs:** `vertices`, x and y pairs in one length unit; `lineStart` and `lineEnd`, two different points of the line (x, y), in the same unit.
+
+**Result:** `double[]`: x and y pairs of the clipped ring. The array is empty for an empty or boundary-only contact.
+
+**It fails when:** The ring or line is invalid, the result is disconnected or degenerate. The call throws `ArchGeomException`.
+
+**Method:** Intersect edges using their signed distances from the line.
+
+### PolygonClipConvex
+
+**C#:** `ArchGeom.PolygonClipConvex(ReadOnlySpan<double> vertices, ReadOnlySpan<double> clip)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+**Inputs:** `vertices`, x and y pairs in one length unit; `clip`, a strictly convex ring in the same unit.
+
+**Result:** `double[]`: x and y pairs of the clipped ring. The array is empty for an empty or boundary-only contact.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, a cut is disconnected or degenerate. The call throws `ArchGeomException`.
+
+**Method:** Apply one closed half-plane cut for each clip edge.
+
+### PolygonOffset
+
+**C#:** `ArchGeom.PolygonOffset(ReadOnlySpan<double> vertices, double distance, double miterLimit)` gives `double[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+**Inputs:** `vertices`, x and y pairs in one length unit; `distance` (L), positive outward, negative inward; `miterLimit` (no unit), at least 1.
+
+**Result:** `double[]`: x and y pairs of the offset ring, in the same direction order as the input.
+
+**It fails when:** The ring or a number is invalid, the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The call throws `ArchGeomException`.
+
+**Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
+
+**Example of the polygon calls:**
+
+```csharp
+double[] square = { 0, 0, 4, 0, 4, 4, 0, 4 };
+double[] other = { 1, 1, 5, 1, 5, 5, 1, 5 };
+string Show(IEnumerable<double> ring) =>
+    string.Join(" ", ring.Select(v => v.ToString("F1", CultureInfo.InvariantCulture)));
+Console.WriteLine("triangulate: " + string.Join(" ", ArchGeom.PolygonTriangulate(new double[] { 0, 0, 2, 0, 2, 2, 0, 2 })));
+Console.WriteLine("clip half plane: " + Show(ArchGeom.PolygonClipHalfPlane(new double[] { 0, 0, 2, 0, 2, 2, 0, 2 }, new double[] { 1, 0 }, new double[] { 1, 2 })));
+Console.WriteLine("clip convex: " + Show(ArchGeom.PolygonClipConvex(square, other)));
+Console.WriteLine("offset: " + Show(ArchGeom.PolygonOffset(square, -0.5, 2.0)));
+```
+
+The output is:
+
+```text
+triangulate: 3 0 1 1 2 3
+clip half plane: 0.0 0.0 1.0 0.0 1.0 2.0 0.0 2.0
+clip convex: 4.0 1.0 4.0 4.0 1.0 4.0 1.0 1.0
+offset: 0.5 0.5 3.5 0.5 3.5 3.5 0.5 3.5
+```
 
 ## Solid volumes
 
@@ -571,6 +719,96 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 **It fails when:** An input or overhang field is not finite or is outside its range, or a checked calculation is not finite.
 
 **Method:** Integrates the clipped shadow height across the window width.
+
+### OverhangFinsShade
+
+**C#:** `ArchGeom.OverhangFinsShade(FiniteOverhang overhang, double finProjection, double width, double height, double verticalAngle, double horizontalAngle)` gives `double`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+**Inputs:** `overhang` (`FiniteOverhang`): `Projection` (L), positive reach from the wall; `Gap` (L), nonnegative height above the window; `Left`, `Right` (L), nonnegative extensions past the window edges. `finProjection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `verticalAngle` (radians), at least 0 and less than pi/2; `horizontalAngle` (radians), greater than -pi/2 and less than pi/2.
+
+**Result:** Shaded window area fraction, from 0 through 1, with no unit. An overlap counts once.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The call throws `ArchGeomException`.
+
+**Method:** Takes the exact union of the overhang shadow and the fin shadow on the window plane.
+
+### WindowGridShade
+
+**C#:** `ArchGeom.WindowGridShade(FiniteOverhang overhang, double finProjection, WindowGrid grid, double verticalAngle, double horizontalAngle)` gives `WindowGridShadeResult`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+**Inputs:** `overhang` (`FiniteOverhang`): `Projection` (L), positive reach from the wall; `Gap` (L), nonnegative height above the window; `Left`, `Right` (L), nonnegative extensions past the window edges. `finProjection` (L), not negative; `grid` (`WindowGrid`): `WindowWidth`, `WindowHeight` (L), positive; `SpacingX`, `SpacingY` (L), not negative; `Columns`, `Rows`, positive counts; `verticalAngle`, `horizontalAngle` (radians), as for `OverhangFinsShade`.
+
+**Result:** `WindowGridShadeResult`: `Cells`, the shaded area of each window in row-major order (L squared), and `Total`, their sum (L squared).
+
+**It fails when:** An input is outside its range, or a result overflows. The call throws `ArchGeomException`.
+
+**Method:** Moves the window across the grid and sums the shaded area of each window.
+
+### RafterCuts
+
+**C#:** `ArchGeom.RafterCuts(double pitchA, double pitchB)` gives `RafterCutsResult`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+**Inputs:** `pitchA`, `pitchB` (rise over run, no unit), each finite and greater than 0.
+
+**Result:** `RafterCutsResult`: `BackingA`, `BackingB`, `SideCutA` and `SideCutB` (radians).
+
+**It fails when:** A pitch is not finite or not greater than 0, or a result is not finite. The call throws `ArchGeomException`.
+
+**Method:** Measures the angles between the plane normals and the hip line direction.
+
+### HipRoofFraming
+
+**C#:** `ArchGeom.HipRoofFraming(double length, double width, double pitch, double spacing)` gives `RafterGroup[]`. The `float` overload takes `float` values and gives the `F32` form of the result.
+
+**In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+**Inputs:** `length`, `width` (L), plan size, positive, with `width` not above `length`; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive.
+
+**Result:** `RafterGroup[]`. Each group has `Kind` (0 common, 1 hip, 2 jack), `Count` and `Length` (L). Common and hip groups come before the jack groups.
+
+**It fails when:** An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length. The call throws `ArchGeomException`.
+
+**Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
+
+**Example of the stair, roof framing and shade calls:**
+
+```csharp
+var tread = ArchGeom.WinderTread(Math.PI / 2, 1.0, 3.0, 1.5);
+Console.WriteLine($"winder tread narrow width: {tread.NarrowWidth:F4}");
+var flight = ArchGeom.FlightClearHeight(3.0, 5.0, 1.0, 2.5);
+Console.WriteLine($"flight clear height: {flight.Vertical:F4} {flight.Normal:F4}");
+Console.WriteLine($"winder clear height: {ArchGeom.WinderClearHeight(Math.PI / 2, 1.5, Math.PI / 4, 2.5):F4}");
+Console.WriteLine($"headroom opening start: {ArchGeom.HeadroomOpeningStart(3.0, 5.0, 2.5, 2.0):F4}");
+var landings = ArchGeom.StairLandings(3.0, 0.25, 1.5, 0.3, 1.0);
+Console.WriteLine($"stair landings: {landings.Risers} {landings.Flights} {landings.TotalRun:F4}");
+var cuts = ArchGeom.RafterCuts(0.5, 0.75);
+Console.WriteLine($"rafter cuts: {cuts.BackingA:F4} {cuts.SideCutA:F4}");
+Console.WriteLine($"hip roof framing groups: {ArchGeom.HipRoofFraming(10.0, 6.0, 0.5, 0.6).Length}");
+var plate = new FiniteOverhang(0.5, 0.2, 0.3, 0.3);
+Console.WriteLine($"overhang fins shade: {ArchGeom.OverhangFinsShade(plate, 0.2, 2.0, 1.5, 0.8, 0.7):F4}");
+var grid = new WindowGrid(1.0, 1.5, 0.2, 0.2, 2, 2);
+Console.WriteLine($"window grid shade: {ArchGeom.WindowGridShade(plate, 0.2, grid, 0.8, 0.7).Total:F4}");
+```
+
+The output is:
+
+```text
+winder tread narrow width: 2.0000
+flight clear height: 1.9000 1.6292
+winder clear height: 1.7500
+headroom opening start: 0.8333
+stair landings: 12 2 4.0000
+rafter cuts: 0.2507 1.0331
+hip roof framing groups: 6
+overhang fins shade: 0.2764
+window grid shade: 1.0820
+```
 
 ## Circular arcs
 

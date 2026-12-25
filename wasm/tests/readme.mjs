@@ -81,3 +81,33 @@ test('no line names the old repository, and the check names the line', () => {
   const bad = oldNameLines(`ok\nsee ${OLD_NAME} here\n`);
   assert.deepEqual(bad, [`2: see ${OLD_NAME} here`]);
 });
+
+const LISTED = ['winderTread', 'flightClearHeight', 'winderClearHeight', 'headroomOpeningStart', 'stairLandings',
+  'rafterCuts', 'hipRoofFraming', 'overhangFinsShade', 'windowGridShade', 'polygonTriangulate',
+  'polygonClipHalfPlane', 'polygonClipConvex', 'polygonOffset'];
+
+test('each stair, framing, shade and polygon section has an example that prints its text', () => {
+  // Given the section of each function, when its js block runs on the built package, then it prints the text block.
+  const wasm = [join(root, 'target', 'wasm', 'arch-geom.wasm'), join(pkgDir, 'arch-geom.wasm'),
+    join(root, 'target', 'wasm32-unknown-unknown', 'release', 'ricemath_arch_geom_wasm.wasm')].find(existsSync);
+  assert(wasm, 'no built arch-geom.wasm');
+  const tmp = mkdtempSync(join(tmpdir(), 'arch-geom-sections-'));
+  try {
+    const target = join(tmp, 'node_modules', '@ricemath', 'arch-geom');
+    mkdirSync(target, { recursive: true });
+    for (const f of ['package.json', 'arch-geom.js']) copyFileSync(join(pkgDir, f), join(target, f));
+    copyFileSync(wasm, join(target, 'arch-geom.wasm'));
+    for (const name of LISTED) {
+      const start = text.indexOf(`### \`${name}\`\n`);
+      assert(start >= 0, `no section for ${name}`);
+      const section = text.slice(start + 1).split(/\n### |\n## /)[0];
+      const m = /```js\n([\s\S]*?)```\n\n```text\n([\s\S]*?)```/.exec(section);
+      assert(m, `no example with output in ${name}`);
+      writeFileSync(join(tmp, 'example.mjs'), `import { load } from "@ricemath/arch-geom";\nconst m = await load();\n${m[1]}`);
+      const out = execFileSync(process.execPath, [join(tmp, 'example.mjs')], { cwd: tmp, encoding: 'utf8' });
+      assert.equal(out.trim(), m[2].trim(), name);
+    }
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
