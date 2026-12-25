@@ -616,7 +616,7 @@ The usual order of calls in each group:
 
 ## Solid volumes
 
-**Uncertain form:** none yet; call `truncated_prism_volume` with plain numbers. It has one formula over its whole input range, so it has no corner and no jump.
+**Uncertain form:** the C library has `truncated_prism_volume_u` for the nine numbers x1, y1, x2, y2, x3, y3, h1, h2, h3. Go has `TruncatedPrismVolumeU` and `TruncatedPrismVolumePropagate`. JavaScript takes `{ value, stdDev }` records for the nine numbers. MATLAB takes the two arrays of the plain call as number arrays or as struct arrays with the fields `value` and `std_dev`. The function has one formula over its whole input range, so it has no corner and no jump.
 
 ### prismoidal_volume
 

@@ -378,7 +378,7 @@ console.log(Math.sqrt(variance).toFixed(6));
 - A result that has no usable uncertainty (a jump of the formula) is `null` in `value`, `stdDev` and `gradient`, and `unavailable` maps its output name to the reason. When no output remains, the call throws an `ArchGeomError` with the code `unavailable`.
 - A `stdDev` that is negative, infinite or NaN throws the code `bad_std_dev` and names the input. A nominal value outside the range throws `invalid_input`, as in a plain call.
 - An object of the RiceMath `Uncertain` class is rejected, because its correlations would be lost. Pass `{ value, stdDev }` records.
-- The functions without an uncertainty form (`stairCheck`, `rampCheck`, the polygon calls, `gridVolume`, `truncatedPrismVolume`, `hipRoofFraming`, `windowGridShade`) accept numbers only.
+- The functions without an uncertainty form (`stairCheck`, `rampCheck`, the polygon calls, `gridVolume`, `hipRoofFraming`, `windowGridShade`) accept numbers only.
 
 ## Tests and proof of equal bits
 
