@@ -496,6 +496,28 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 
 **Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
 
+**Example of the polygon calls:**
+
+```csharp
+double[] square = { 0, 0, 4, 0, 4, 4, 0, 4 };
+double[] other = { 1, 1, 5, 1, 5, 5, 1, 5 };
+string Show(IEnumerable<double> ring) =>
+    string.Join(" ", ring.Select(v => v.ToString("F1", CultureInfo.InvariantCulture)));
+Console.WriteLine("triangulate: " + string.Join(" ", ArchGeom.PolygonTriangulate(new double[] { 0, 0, 2, 0, 2, 2, 0, 2 })));
+Console.WriteLine("clip half plane: " + Show(ArchGeom.PolygonClipHalfPlane(new double[] { 0, 0, 2, 0, 2, 2, 0, 2 }, new double[] { 1, 0 }, new double[] { 1, 2 })));
+Console.WriteLine("clip convex: " + Show(ArchGeom.PolygonClipConvex(square, other)));
+Console.WriteLine("offset: " + Show(ArchGeom.PolygonOffset(square, -0.5, 2.0)));
+```
+
+The output is:
+
+```text
+triangulate: 3 0 1 1 2 3
+clip half plane: 0.0 0.0 1.0 0.0 1.0 2.0 0.0 2.0
+clip convex: 4.0 1.0 4.0 4.0 1.0 4.0 1.0 1.0
+offset: 0.5 0.5 3.5 0.5 3.5 3.5 0.5 3.5
+```
+
 ## Solid volumes
 
 ### PrismoidalVolume
@@ -753,6 +775,40 @@ PascalCase. Where the text of an input says `plan_area`, the C# input is `planAr
 **It fails when:** An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length. The call throws `ArchGeomException`.
 
 **Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
+
+**Example of the stair, roof framing and shade calls:**
+
+```csharp
+var tread = ArchGeom.WinderTread(Math.PI / 2, 1.0, 3.0, 1.5);
+Console.WriteLine($"winder tread narrow width: {tread.NarrowWidth:F4}");
+var flight = ArchGeom.FlightClearHeight(3.0, 5.0, 1.0, 2.5);
+Console.WriteLine($"flight clear height: {flight.Vertical:F4} {flight.Normal:F4}");
+Console.WriteLine($"winder clear height: {ArchGeom.WinderClearHeight(Math.PI / 2, 1.5, Math.PI / 4, 2.5):F4}");
+Console.WriteLine($"headroom opening start: {ArchGeom.HeadroomOpeningStart(3.0, 5.0, 2.5, 2.0):F4}");
+var landings = ArchGeom.StairLandings(3.0, 0.25, 1.5, 0.3, 1.0);
+Console.WriteLine($"stair landings: {landings.Risers} {landings.Flights} {landings.TotalRun:F4}");
+var cuts = ArchGeom.RafterCuts(0.5, 0.75);
+Console.WriteLine($"rafter cuts: {cuts.BackingA:F4} {cuts.SideCutA:F4}");
+Console.WriteLine($"hip roof framing groups: {ArchGeom.HipRoofFraming(10.0, 6.0, 0.5, 0.6).Length}");
+var plate = new FiniteOverhang(0.5, 0.2, 0.3, 0.3);
+Console.WriteLine($"overhang fins shade: {ArchGeom.OverhangFinsShade(plate, 0.2, 2.0, 1.5, 0.8, 0.7):F4}");
+var grid = new WindowGrid(1.0, 1.5, 0.2, 0.2, 2, 2);
+Console.WriteLine($"window grid shade: {ArchGeom.WindowGridShade(plate, 0.2, grid, 0.8, 0.7).Total:F4}");
+```
+
+The output is:
+
+```text
+winder tread narrow width: 2.0000
+flight clear height: 1.9000 1.6292
+winder clear height: 1.7500
+headroom opening start: 0.8333
+stair landings: 12 2 4.0000
+rafter cuts: 0.2507 1.0331
+hip roof framing groups: 6
+overhang fins shade: 0.2764
+window grid shade: 1.0820
+```
 
 ## Circular arcs
 
