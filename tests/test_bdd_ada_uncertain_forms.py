@@ -27,7 +27,8 @@ def test_First_half_has_uncertainty_forms() -> None:
     _scenario("First half has uncertainty forms")
     for name in ("Average_End_Area_Volume", "Frustum_Volume", "Cone_Frustum_Volume"):
         assert f"function {name}\n     (" in VOLUME or f"function {name} (" in VOLUME
-        assert f"{name} (" in VOLUME and "U.Measured" in VOLUME
+        assert f"{name} (" in VOLUME
+        assert "U.Measured" in VOLUME
     assert "function Gable_End_Area (Span, Pitch : U.Measured) return U.Output;" in ROOF
 
 
@@ -41,16 +42,19 @@ def test_First_half_agrees_with_the_reference() -> None:
 def test_Uncertain_value_has_the_plain_bits() -> None:
     """Prove the scenario Uncertain value has the plain bits."""
     _scenario("Uncertain value has the plain bits")
-    assert '"average bits"' in TESTS and '"gable bits"' in TESTS
+    assert '"average bits"' in TESTS
+    assert '"gable bits"' in TESTS
 
 
 def test_Correlated_inputs() -> None:
     """Prove the scenario Correlated inputs."""
     _scenario("Correlated inputs")
-    assert '"correlated variance"' in TESTS and '"gable correlation"' in TESTS
+    assert '"correlated variance"' in TESTS
+    assert '"gable correlation"' in TESTS
 
 
 def test_Seam_and_near_limit_inputs() -> None:
     """Prove the scenario Seam and near-limit inputs."""
     _scenario("Seam and near-limit inputs")
-    assert '"seam unavailable"' in TESTS and '"near limit"' in TESTS
+    assert '"seam unavailable"' in TESTS
+    assert '"near limit"' in TESTS
