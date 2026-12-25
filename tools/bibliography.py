@@ -155,6 +155,95 @@ def load(root):
     return works, functions, gaps, first, errors
 
 
+def check_works(works, errors):
+    for key, work in works.items():
+        if work.get("kind") not in WORK_KINDS:
+            errors.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
+        for field in ("authors", "title", "checked"):
+            if field not in work:
+                errors.append(f"work {key}: write the field '{field}' in works.toml")
+
+
+def check_refs(name, entry, works, errors):
+    for ref in entry.get("refs", []):
+        if ref.get("work") not in works:
+            errors.append(f"{name}: ref names the work '{ref.get('work')}', which is not in works.toml")
+        read = ref.get("read")
+        if read not in READS:
+            errors.append(f"{name}: ref read must be direct, via or none")
+        if ref.get("role") not in ROLES:
+            errors.append(f"{name}: ref role must be one of {sorted(ROLES)}")
+        if read == "via" and ref.get("via") not in works:
+            errors.append(f"{name}: read via needs `via` = the key of the work that was read")
+        if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
+            errors.append(f"{name}: a {read} ref needs a locator that was read")
+
+
+def check_entry(root, name, entry, functions, found, errors):
+    if name.endswith("::*"):
+        if not any(n.startswith(name[:-1]) for n in found):
+            errors.append(f"{name}: no such type with public methods in src/")
+    elif name not in found:
+        errors.append(f"{name}: the function does not exist in src/ (remove the entry)")
+    kind = entry.get("kind")
+    if kind not in KINDS:
+        errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    if kind == "same-as":
+        if entry.get("of") not in functions and entry.get("of") not in found:
+            errors.append(f"{name}: same-as needs `of` = the plain function")
+        if entry.get("refs"):
+            errors.append(f"{name}: a same-as entry has no refs")
+        return
+    method = entry.get("method", "")
+    path, _, frag = method.partition("#")
+    if not method or not frag:
+        errors.append(f"{name}: write method = \"docs/methods/<module>.md#<heading>\"")
+    elif frag not in method_sections(root, Path(path).stem):
+        errors.append(f"{name}: the heading '#{frag}' is missing in {path}")
+
+
+def check_completeness(names, tables, sections_of, errors):
+    works, functions, gaps, found = tables
+    for name in sorted(found):
+        if entry_for(functions, name) is None and name not in gaps:
+            errors.append(f"{name}: public function with no entry; add it to functions.toml (or the gap list with a reason)")
+    for name in sorted(names):
+        if name.endswith("::*") or name not in found:
+            continue
+        ok, why = is_complete(name, functions, works, sections_of)
+        if ok and name in gaps:
+            errors.append(f"{name}: complete, remove it from docs/missing-citations.txt")
+        if not ok and name not in gaps and entry_for(functions, name) is not None:
+            errors.append(f"{name}: incomplete ({why}); add it to docs/missing-citations.txt with a reason")
+
+
+def check_gaps(gaps, functions, found, first, errors):
+    for name, reason in gaps.items():
+        if name not in found and name not in functions:
+            errors.append(f"{name}: in docs/missing-citations.txt but not in src/")
+        if name not in first:
+            errors.append(f"{name}: in docs/missing-citations.txt but not in first-gaps.txt (the gap list only gets shorter)")
+        if not reason.strip():
+            errors.append(f"{name}: write a reason after a tab in docs/missing-citations.txt")
+
+
+def read_rank(read):
+    return READS.get(read, 0) if isinstance(read, str) else 0
+
+
+def check_spec(root, works, functions, errors):
+    for fname, work, read in read_spec_citations(root):
+        if work not in works:
+            errors.append(f"spec/{fname}: citation names the work '{work}', which is not in works.toml")
+            continue
+        best = max(
+            (read_rank(r.get("read")) for e in functions.values() for r in e.get("refs", []) if r.get("work") == work),
+            default=0,
+        )
+        if read_rank(read) > best:
+            errors.append(f"spec/{fname}: read '{read}' for '{work}' says more than the register")
+
+
 def check_register(root, modules):
     works, functions, gaps, first, errors = load(root)
     found = scan_functions(root, modules)
@@ -167,74 +256,14 @@ def check_register(root, modules):
             cache[module] = method_sections(root, module)
         return cache[module].get(frag, "")
 
-    for key, work in works.items():
-        if work.get("kind") not in WORK_KINDS:
-            errors.append(f"work {key}: kind must be one of {sorted(WORK_KINDS)}")
-        for field in ("authors", "title", "checked"):
-            if field not in work:
-                errors.append(f"work {key}: write the field '{field}' in works.toml")
+    check_works(works, errors)
     for name, entry in functions.items():
-        base = name.split("::")[0] if name.endswith("::*") else name
-        if name.endswith("::*"):
-            if not any(n.startswith(base + "::") for n in found):
-                errors.append(f"{name}: no such type with public methods in src/")
-        elif name not in found:
-            errors.append(f"{name}: the function does not exist in src/ (remove the entry)")
-        kind = entry.get("kind")
-        if kind not in KINDS:
-            errors.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if kind == "same-as":
-            if entry.get("of") not in functions and entry.get("of") not in found:
-                errors.append(f"{name}: same-as needs `of` = the plain function")
-            if entry.get("refs"):
-                errors.append(f"{name}: a same-as entry has no refs")
-        else:
-            method = entry.get("method", "")
-            path, _, frag = method.partition("#")
-            if not method or not frag:
-                errors.append(f"{name}: write method = \"docs/methods/<module>.md#<heading>\"")
-            elif frag not in method_sections(root, Path(path).stem):
-                errors.append(f"{name}: the heading '#{frag}' is missing in {path}")
-        for ref in entry.get("refs", []):
-            if ref.get("work") not in works:
-                errors.append(f"{name}: ref names the work '{ref.get('work')}', which is not in works.toml")
-            read = ref.get("read")
-            if read not in READS:
-                errors.append(f"{name}: ref read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                errors.append(f"{name}: ref role must be one of {sorted(ROLES)}")
-            if read == "via" and ref.get("via") not in works:
-                errors.append(f"{name}: read via needs `via` = the key of the work that was read")
-            if read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                errors.append(f"{name}: a {read} ref needs a locator that was read")
-    for name in sorted(found):
-        if entry_for(functions, name) is None and name not in gaps:
-            errors.append(f"{name}: public function with no entry; add it to functions.toml (or the gap list with a reason)")
-    for name in sorted(set(functions) | set(found) | set(gaps)):
-        if name.endswith("::*") or name not in found:
-            continue
-        ok, why = is_complete(name, functions, works, sections_of)
-        if ok and name in gaps:
-            errors.append(f"{name}: complete, remove it from docs/missing-citations.txt")
-        if not ok and name not in gaps and entry_for(functions, name) is not None:
-            errors.append(f"{name}: incomplete ({why}); add it to docs/missing-citations.txt with a reason")
-    for name, reason in gaps.items():
-        if name not in found and name not in functions:
-            errors.append(f"{name}: in docs/missing-citations.txt but not in src/")
-        if name not in first:
-            errors.append(f"{name}: in docs/missing-citations.txt but not in first-gaps.txt (the gap list only gets shorter)")
-        if not reason.strip():
-            errors.append(f"{name}: write a reason after a tab in docs/missing-citations.txt")
-    for fname, work, read in read_spec_citations(root):
-        if work not in works:
-            errors.append(f"spec/{fname}: citation names the work '{work}', which is not in works.toml")
-            continue
-        best = max(
-            (READS.get(r.get("read"), 0) for e in functions.values() for r in e.get("refs", []) if r.get("work") == work),
-            default=0,
-        )
-        if READS.get(read, 0) > best:
-            errors.append(f"spec/{fname}: read '{read}' for '{work}' says more than the register")
+        check_entry(root, name, entry, functions, found, errors)
+        check_refs(name, entry, works, errors)
+    names = set(functions) | set(found) | set(gaps)
+    check_completeness(names, (works, functions, gaps, found), sections_of, errors)
+    check_gaps(gaps, functions, found, first, errors)
+    check_spec(root, works, functions, errors)
     return errors, works, functions, gaps, found, sections_of
 
 
@@ -358,7 +387,7 @@ def planned_files(root, modules):
     text = read_text(readme)
     line = "<!-- bibliography -->" + readme_line(works, functions, gaps, found) + "<!-- /bibliography -->"
     if "<!-- bibliography -->" in text:
-        text = re.sub(r"<!-- bibliography -->.*?<!-- /bibliography -->", lambda _: line, text, flags=re.S)
+        text = re.sub(r"<!-- bibliography -->.*?<!-- /bibliography -->", lambda _: line, text, flags=re.DOTALL)
     elif text:
         text = text.rstrip("\n") + "\n\n" + line + "\n"
     if text:
