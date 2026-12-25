@@ -53,7 +53,8 @@ def main() -> None:
     text = render(exported_names())
     if "--check" in sys.argv[1:]:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != text:
-            print("gate: ERROR: python/pyo3/src/keep.rs is stale: run python3 -I tools/gen_keep.py", file=sys.stderr)
+            message = "python/pyo3/src/keep.rs is stale: run python3 -I tools/gen_keep.py"
+            print(f"gate: ERROR: {message}", file=sys.stderr)
             sys.exit(1)
         print(f"keep.rs lists all {len(exported_names())} exported C functions")
         return

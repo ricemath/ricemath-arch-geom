@@ -63,6 +63,8 @@ def publish_problems(jobs: dict[str, list[str]]) -> list[str]:
         problems.append("job publish environment is not pypi with the pyrmatharchgeom url")
     if "refs/tags/py-v" not in body:
         problems.append("job publish does not run only on py-v* tags")
+    if "pattern: wheels-*" not in body:
+        problems.append("job publish does not take only the wheels-* artifacts")
     if "pypa/gh-action-pypi-publish@" not in body or "packages-dir: dist" not in body:
         problems.append("job publish does not publish dist with pypa/gh-action-pypi-publish")
     if "python/pyproject.toml" not in body:
@@ -123,10 +125,20 @@ def linux_item_problems(name: str, item: str, runners: list[str]) -> list[str]:
     return problems
 
 
+def extra_only(job: Sequence[str]) -> bool:
+    """Tell whether the job uploads artifacts and all of them have names that start with extra-."""
+    lines = [line for line in job if not line.lstrip().startswith("#")]
+    uploads = [item for item in list_items(lines) if "actions/upload-artifact@" in item]
+    names = [re.search(r"^\s+name:\s*(\S+)", item, re.MULTILINE) for item in uploads]
+    return bool(names) and all(m is not None and m.group(1).startswith("extra-") for m in names)
+
+
 def linux_problems(jobs: dict[str, list[str]]) -> list[str]:
-    """Return the problems of the Linux builds."""
+    """Return the problems of the Linux builds (a job with only extra- artifacts is not checked)."""
     problems = []
     for name, job in jobs.items():
+        if extra_only(job):
+            continue
         lines = [line for line in job if not line.lstrip().startswith("#")]
         runners = sorted(set(UBUNTU.findall("\n".join(lines))))
         for item in list_items(lines):
@@ -154,6 +166,13 @@ GOOD = """jobs:
 """
 
 
+UPLOAD = """      - uses: actions/upload-artifact@0000000000000000000000000000000000000000
+        with:
+          name: {}
+          path: x
+"""
+
+
 def self_test() -> list[str]:
     """Return the failures of the Linux rules on known workflows (empty when they work)."""
     entry = "{ os: ubuntu-24.04-arm, arch: aarch64 }"
@@ -168,11 +187,19 @@ def self_test() -> list[str]:
         (GOOD.replace("before-script-linux", "before-script"), "does not build the C library"),
         (GOOD.replace("        if: runner.os != 'Linux'\n", ""), "also runs on Linux"),
     ]
+    host = GOOD.replace("        if: runner.os != 'Linux'\n", "")
+    extra = host.replace("steps:\n", "steps:\n" + UPLOAD.format("extra-sdist"), 1)
+    plain = host.replace("steps:\n", "steps:\n" + UPLOAD.format("wheels-x"), 1)
+    first = UPLOAD.format("extra-sdist")
+    mixed = extra.replace(first, first + UPLOAD.format("wheels-x"))
+    bad += [(plain, "also runs on Linux"), (mixed, "also runs on Linux")]
     failures = [
         f"bad workflow {number} not rejected with {wanted!r}"
         for number, (text, wanted) in enumerate(bad, 1)
         if not any(wanted in problem for problem in linux_problems(jobs_of(text.splitlines())))
     ]
+    extra_jobs = jobs_of(extra.splitlines())
+    failures += [f"extra- workflow rejected: {x}" for x in linux_problems(extra_jobs)]
     failures += [f"good workflow rejected: {x}" for x in linux_problems(jobs_of(GOOD.splitlines()))]
     return failures
 
