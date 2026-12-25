@@ -712,6 +712,157 @@ console.log(m.f64.arcFromRadiusAngle(5, 1));
 
 - **Method:** Uses circle geometry and a small-angle series for segment area to reduce rounding loss.
 
+### `polygonTriangulate`
+
+- **In plain words:** Splits a polygon into triangles using its existing corners.
+
+- **Call:**
+
+```ts
+polygonTriangulate(vertices: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+
+- **Result:** `readonly number[]`. Vertex indices in threes; each three is one triangle. A ring with n points gives n - 2 triangles.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring is invalid. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonTriangulate` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonTriangulate([0, 0, 2, 0, 2, 2, 0, 2]));
+```
+
+```text
+[ 3, 0, 1, 1, 2, 3 ]
+```
+
+- **Method:** Remove convex ears that contain no other active vertex.
+
+### `polygonClipHalfPlane`
+
+- **In plain words:** Keeps the part of a polygon on the left of a line.
+
+- **Call:**
+
+```ts
+polygonClipHalfPlane(line_start_x: number, line_start_y: number, line_end_x: number, line_end_y: number, vertices: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `line_start_x`, `line_start_y` | `number` | L | first point of the line | different from the second point |
+| `line_end_x`, `line_end_y` | `number` | L | second point of the line | different from the first point |
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+
+- **Result:** `readonly number[]`. Packed x, y pairs of the clipped ring. The list is empty for an empty or boundary-only contact.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring or line is invalid, the result is disconnected or degenerate. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonClipHalfPlane` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonClipHalfPlane(1, 0, 1, 2, [0, 0, 2, 0, 2, 2, 0, 2]));
+```
+
+```text
+[
+  0, 0, 1, 0,
+  1, 2, 0, 2
+]
+```
+
+- **Method:** Intersect edges using their signed distances from the line.
+
+### `polygonClipConvex`
+
+- **In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+- **Call:**
+
+```ts
+polygonClipConvex(vertices: NumericArray, clip: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+| `clip` | `NumericArray` | L | x, y pairs of the clip ring | strictly convex |
+
+- **Result:** `readonly number[]`. Packed x, y pairs of the clipped ring. The list is empty for an empty or boundary-only contact.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: A ring is invalid, the clip is not strictly convex, a cut is disconnected or degenerate. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonClipConvex` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonClipConvex([0, 0, 4, 0, 4, 4, 0, 4], [1, 1, 5, 1, 5, 5, 1, 5]));
+```
+
+```text
+[
+  4, 1, 4, 4,
+  1, 4, 1, 1
+]
+```
+
+- **Method:** Apply one closed half-plane cut for each clip edge.
+
+### `polygonOffset`
+
+- **In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+- **Call:**
+
+```ts
+polygonOffset(distance: number, miter_limit: number, vertices: NumericArray): readonly number[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `distance` | `number` | L | signed offset distance | positive outward, negative inward |
+| `miter_limit` | `number` | — | limit for sharp corners | at least 1 |
+| `vertices` | `NumericArray` | L | x, y pairs of the ring | at least three points; a simple ring |
+
+- **Result:** `readonly number[]`. Packed x, y pairs of the offset ring, in the same order direction as the input. Each corner gives one point, or two where it is cut.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: The ring or a number is invalid, the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.polygonOffset` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.polygonOffset(-0.5, 2, [0, 0, 4, 0, 4, 4, 0, 4]));
+```
+
+```text
+[
+  0.5, 0.5, 3.5,
+  0.5, 3.5, 3.5,
+  0.5, 3.5
+]
+```
+
+- **Method:** Shift each edge line by the distance and meet neighbours at the mitre tip. Where the shifted lines diverge and the tip is farther than the limit times the distance from the vertex, use a bevel of two vertices instead.
+
 ### `stairLayout`
 
 - **In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
@@ -867,6 +1018,206 @@ console.log(m.f64.spiralStairLayout(3, 0.2, 6, 1));
 ```
 
 - **Method:** Divides the height into equal risers and the turn among the treads.
+
+### `winderTread`
+
+- **In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+- **Call:**
+
+```ts
+winderTread(angle: number, inner_distance: number, stair_width: number, walkline_distance: number): WinderTread;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `angle` | `number` | rad | turn of the tread | above 0 and below pi |
+| `inner_distance` | `number` | L | pivot to narrow end | nonnegative |
+| `stair_width` | `number` | L | narrow end to wide end | positive |
+| `walkline_distance` | `number` | L | narrow end to the walking line | from 0 to stair_width |
+
+- **Result:** `WinderTread`, a frozen object: `narrow_width`, `walkline_width` and `wide_width` (L) and `area` (L²).
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not finite or is outside its range, or a result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.winderTread` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.winderTread(Math.PI / 2, 1, 3, 1.5));
+```
+
+```text
+{
+  narrow_width: 1.9999999999999998,
+  walkline_width: 4.999999999999999,
+  wide_width: 7.999999999999999,
+  area: 14.999999999999998
+}
+```
+
+- **Method:** The width at a distance d from the pivot is 2 d tan(angle / 2).
+
+### `flightClearHeight`
+
+- **In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+- **Call:**
+
+```ts
+flightClearHeight(total_rise: number, total_run: number, opening_start: number, opening_height: number): FlightClearance;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `total_rise` | `number` | L | total height of the flight | positive |
+| `total_run` | `number` | L | total length of the flight | positive |
+| `opening_start` | `number` | L | distance from the first riser to the opening edge | from 0 to total_run |
+| `opening_height` | `number` | L | height of the edge above the lower floor | positive |
+
+- **Result:** `FlightClearance`, a frozen object: `vertical`, the clear height straight up (L), and `normal`, the clear height square to the nosing line (L).
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not finite or is outside its range, or a result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.flightClearHeight` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.flightClearHeight(3, 5, 1, 2.5));
+```
+
+```text
+{ vertical: 1.9, normal: 1.6292365588538338 }
+```
+
+- **Method:** Height of the edge minus the height of the nosing line at that distance.
+
+### `winderClearHeight`
+
+- **In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+- **Call:**
+
+```ts
+winderClearHeight(turn: number, winder_rise: number, opening_angle: number, opening_height: number): number;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `turn` | `number` | rad | total turn of the winders | positive |
+| `winder_rise` | `number` | L | rise of the winders | positive |
+| `opening_angle` | `number` | rad | turn angle of the opening edge | from 0 to turn |
+| `opening_height` | `number` | L | height of the edge above the lower floor | positive |
+
+- **Result:** `number`. Clear height in L.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not finite or is outside its range, or the result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.winderClearHeight` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.winderClearHeight(Math.PI / 2, 1.5, Math.PI / 4, 2.5));
+```
+
+```text
+1.75
+```
+
+- **Method:** Nosing height is taken as proportional to the turn angle.
+
+### `headroomOpeningStart`
+
+- **In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+- **Call:**
+
+```ts
+headroomOpeningStart(total_rise: number, total_run: number, opening_height: number, min_clear: number): number;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `total_rise` | `number` | L | total height of the flight | positive |
+| `total_run` | `number` | L | total length of the flight | positive |
+| `opening_height` | `number` | L | height of the edge above the lower floor | positive |
+| `min_clear` | `number` | L | smallest clear height that you need | positive, not above opening_height |
+
+- **Result:** `number`. Distance from the first riser in L. It can exceed `total_run`.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not finite or is outside its range, or the result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.headroomOpeningStart` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.headroomOpeningStart(3, 5, 2.5, 2));
+```
+
+```text
+0.8333333333333334
+```
+
+- **Method:** Solves the clear-height line for the distance.
+
+### `stairLandings`
+
+- **In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+- **Call:**
+
+```ts
+stairLandings(total_rise: number, max_riser: number, max_flight_rise: number, tread_depth: number, landing_depth: number): LandingLayout;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `total_rise` | `number` | L | total height | positive |
+| `max_riser` | `number` | L | largest step height | positive |
+| `max_flight_rise` | `number` | L | largest height of one flight | positive |
+| `tread_depth` | `number` | L | depth of one tread | positive |
+| `landing_depth` | `number` | L | depth of one landing | nonnegative |
+
+- **Result:** `LandingLayout`, a frozen object: the counts `risers`, `flights`, `landings`, `risers_longest` and `risers_shortest`; `riser` and `landing_height` (L); `total_run` (L).
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.stairLandings` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.stairLandings(3, 0.25, 1.5, 0.3, 1));
+```
+
+```text
+{
+  risers: 12,
+  flights: 2,
+  landings: 1,
+  risers_longest: 6,
+  risers_shortest: 6,
+  riser: 0.25,
+  landing_height: 1.5,
+  total_run: 4
+}
+```
+
+- **Method:** Rounds both counts up; each landing takes the place of the last tread of a flight.
 
 ### `rampLayout`
 
@@ -1447,6 +1798,181 @@ console.log(m.f64.finiteOverhangShade(0.5, 0.2, 0.3, 0.3, 2, 1.5, 0.8, 0.7));
 ```
 
 - **Method:** Integrates the clipped shadow height across the window width.
+
+### `overhangFinsShade`
+
+- **In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+- **Call:**
+
+```ts
+overhangFinsShade(projection: number, gap: number, left: number, right: number, fin_projection: number, width: number, height: number, vertical_angle: number, horizontal_angle: number): number;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `projection` | `number` | L | reach of the overhang from the wall | positive |
+| `gap` | `number` | L | height of the overhang above the window | nonnegative |
+| `left` | `number` | L | overhang extension past the left window edge | nonnegative |
+| `right` | `number` | L | overhang extension past the right window edge | nonnegative |
+| `fin_projection` | `number` | L | fin depth | nonnegative |
+| `width` | `number` | L | window width | positive |
+| `height` | `number` | L | window height | positive |
+| `vertical_angle` | `number` | rad | vertical shadow angle | at least 0 and less than pi/2 |
+| `horizontal_angle` | `number` | rad | horizontal shadow angle | greater than -pi/2 and less than pi/2 |
+
+- **Result:** `number`. Shaded window area fraction, from 0 through 1, with no unit. An overlap counts once.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not finite or is outside its range, or a result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.overhangFinsShade` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.overhangFinsShade(0.5, 0.2, 0.3, 0.3, 0.2, 2, 1.5, 0.8, 0.7));
+```
+
+```text
+0.276430449046594
+```
+
+- **Method:** Takes the exact union of the overhang shadow and the fin shadow on the window plane.
+
+### `windowGridShade`
+
+- **In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+- **Call:**
+
+```ts
+windowGridShade(projection: number, gap: number, left: number, right: number, fin_projection: number, window_width: number, window_height: number, spacing_x: number, spacing_y: number, columns: number, rows: number, vertical_angle: number, horizontal_angle: number): WindowGridShade;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `projection` | `number` | L | reach of the overhang from the wall | positive |
+| `gap` | `number` | L | height of the overhang above the window | nonnegative |
+| `left` | `number` | L | overhang extension past the left window edge | nonnegative |
+| `right` | `number` | L | overhang extension past the right window edge | nonnegative |
+| `fin_projection` | `number` | L | fin depth | nonnegative |
+| `window_width` | `number` | L | width of one window | positive |
+| `window_height` | `number` | L | height of one window | positive |
+| `spacing_x` | `number` | L | gap between window columns | nonnegative |
+| `spacing_y` | `number` | L | gap between window rows | nonnegative |
+| `columns` | `number` | count | number of window columns | positive integer |
+| `rows` | `number` | count | number of window rows | positive integer |
+| `vertical_angle` | `number` | rad | vertical shadow angle | at least 0 and less than pi/2 |
+| `horizontal_angle` | `number` | rad | horizontal shadow angle | greater than -pi/2 and less than pi/2 |
+
+- **Result:** `WindowGridShade`, a frozen object: `cells`, the shaded area of each window in row-major order (L²), and `total`, their sum (L²).
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is outside its range, or a result overflows. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.windowGridShade` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.windowGridShade(0.5, 0.2, 0.3, 0.3, 0.2, 1, 1.5, 0.2, 0.2, 2, 2, 0.8, 0.7));
+```
+
+```text
+{
+  cells: [ 0.31481927852518204, 0.5144720686145997, 0, 0.2526865141389238 ],
+  total: 1.0819778612787057
+}
+```
+
+- **Method:** Moves the window across the grid and sums the shaded area of each window.
+
+### `rafterCuts`
+
+- **In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+- **Call:**
+
+```ts
+rafterCuts(pitch_a: number, pitch_b: number): RafterCuts;
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pitch_a` | `number` | — | rise over run of the first roof plane | finite and greater than 0 |
+| `pitch_b` | `number` | — | rise over run of the second roof plane | finite and greater than 0 |
+
+- **Result:** `RafterCuts`, a frozen object: `backing_a`, `backing_b`, `side_cut_a` and `side_cut_b` in radians.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: A pitch is not finite or not greater than 0, or a result is not finite. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.rafterCuts` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.rafterCuts(0.5, 0.75));
+```
+
+```text
+{
+  backing_a: 0.25068692312303453,
+  backing_b: 0.522710087975713,
+  side_cut_a: 1.0331130737016903,
+  side_cut_b: 0.6947382761967031
+}
+```
+
+- **Method:** Measures the angles between the plane normals and the hip line direction.
+
+### `hipRoofFraming`
+
+- **In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+- **Call:**
+
+```ts
+hipRoofFraming(length: number, width: number, pitch: number, spacing: number): readonly RafterGroup[];
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `number` | L | plan length of the roof | positive, not below width |
+| `width` | `number` | L | plan width of the roof | positive |
+| `pitch` | `number` | — | rise over run | positive |
+| `spacing` | `number` | L | rafter spacing | positive |
+
+- **Result:** `readonly RafterGroup[]`. Each group has `kind` (0 common, 1 hip, 2 jack), `count` and `length` (L). Common and hip groups come before the jack groups.
+
+- **Errors:** The call throws `ArchGeomError` (`code` `invalid_input` or `not_finite`) when this happens: An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length. Read `error.input` and `error.reason`, then correct that input.
+
+- **Single precision:** `m.f32.hipRoofFraming` takes the same arguments. It rounds the inputs to f32, calculates in f32 and widens the result to a JavaScript number.
+
+- **Example:**
+
+```js
+console.log(m.f64.hipRoofFraming(10, 6, 0.5, 0.6));
+```
+
+```text
+[
+  { kind: 0, count: 14, length: 3.3541019662496847 },
+  { kind: 1, count: 4, length: 4.500000000000001 },
+  { kind: 2, count: 8, length: 0.6708203932499369 },
+  { kind: 2, count: 8, length: 1.3416407864998738 },
+  { kind: 2, count: 8, length: 2.0124611797498106 },
+  { kind: 2, count: 8, length: 2.6832815729997477 }
+]
+```
+
+- **Method:** Places rafters at each spacing and takes each length from the plan run and the rise.
 
 ## Uncertain inputs
 

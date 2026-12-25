@@ -254,6 +254,54 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 
 **It fails when:** An input is not finite or is outside its range, or a result is not finite.
 
+### polygon_triangulate
+
+**In plain words:** Splits a polygon into triangles using its existing corners.
+
+**Fortran call:** `code = rm_archgeom_polygon_triangulate(vertices, vertices_len, output, output_len, scratch, scratch_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L), at least three points, a simple ring; `vertices_len`, the number of points; `output`, `output_len`, room for integer index triples; `scratch`, `scratch_len`, work space of integer indices (one per point); `count` receives the triangle count.
+
+**Result:** `count` is the triangle count; `output` holds triangle corners as zero-based original vertex indices.
+
+**It fails when:** The ring is invalid, arithmetic overflows, or a buffer is too small. The return code is not zero; read `detail`.
+
+### polygon_clip_half_plane
+
+**In plain words:** Keeps the part of a polygon on the left of a line.
+
+**Fortran call:** `code = rm_archgeom_polygon_clip_half_plane(vertices, vertices_len, line_start, line_end, output, output_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `line_start`, `line_end` (x and y, L), two different points of the line; `output`, `output_len`, room for x and y pairs; `count` receives the vertex count.
+
+**Result:** `count` is the retained vertex count, or zero for an empty or boundary-only contact; `output` holds the x and y pairs.
+
+**It fails when:** The ring or line is invalid, arithmetic overflows, the result is disconnected or degenerate, or output is too small. The return code is not zero; read `detail`.
+
+### polygon_clip_convex
+
+**In plain words:** Keeps the part of a polygon inside a convex polygon.
+
+**Fortran call:** `code = rm_archgeom_polygon_clip_convex(vertices, vertices_len, clip, clip_len, output, output_len, scratch_a, scratch_a_len, scratch_b, scratch_b_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `clip` (x and y pairs, L) and `clip_len`, a strictly convex ring; `output`, `scratch_a`, `scratch_b` with their lengths, room for x and y pairs; `count` receives the vertex count.
+
+**Result:** `count` is the retained vertex count, or zero for an empty or boundary-only contact; `output` holds the x and y pairs.
+
+**It fails when:** A ring is invalid, the clip is not strictly convex, arithmetic overflows, a cut is disconnected or degenerate, or a buffer is too small. The return code is not zero; read `detail`.
+
+### polygon_offset
+
+**In plain words:** Grows or shrinks a polygon by a distance, with sharp corners cut at a limit.
+
+**Fortran call:** `code = rm_archgeom_polygon_offset(vertices, vertices_len, distance, miter_limit, output, output_len, count, detail)`
+
+**Inputs:** `vertices` (x and y pairs, L) and `vertices_len`, the number of points; `distance` (L), positive outward, negative inward; `miter_limit` (no unit), at least 1; `output`, `output_len`, room for x and y pairs; `count` receives the vertex count.
+
+**Result:** `count` is the vertex count of the offset ring, in the same direction order as the input; `output` holds the x and y pairs. Each corner gives one vertex, or two where it is cut.
+
+**It fails when:** The ring or a number is invalid, arithmetic overflows, the buffer is too small (`BufferTooSmall` with the needed count), the polygon vanishes (`Vanished`), or the offset ring crosses or touches itself or splits (`SelfIntersecting`). The return code is not zero; read `detail`.
+
 ### stair_layout
 
 **In plain words:** Splits a stair height into equal steps. Use it to find the number of steps and the floor space for a straight stair.
@@ -434,6 +482,54 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 
 **It fails when:** An input or overhang field is not finite or is outside its range, or a checked calculation is not finite.
 
+### overhang_fins_shade
+
+**In plain words:** Finds the part of a window's area shaded by an overhang with side fins. Use it when fins stand at the window sides as well as the overhang above. With no fins the result equals the overhang alone.
+
+**Fortran call:** `code = rm_archgeom_overhang_fins_shade(overhang, fin_projection, width, height, vertical_angle, horizontal_angle, out, detail)`
+
+**Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), fin depth, not negative; `width`, `height` (L), window sizes, positive; `vertical_angle` (radians), at least 0 and less than pi/2; `horizontal_angle` (radians), greater than -pi/2 and less than pi/2.
+
+**Result:** Shaded window area fraction, from 0 through 1, with no unit. The value is in `out`.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The return code is not zero; read `detail`.
+
+### window_grid_shade
+
+**In plain words:** Finds the shaded area of a grid of equal windows under one overhang with fins. You give a buffer that receives the shaded area of each window.
+
+**Fortran call:** `code = rm_archgeom_window_grid_shade(overhang, fin_projection, grid, vertical_angle, horizontal_angle, cells, out_len, out, detail)`
+
+**Inputs:** `overhang` (`FiniteOverhang`), as for the finite overhang; `fin_projection` (L), not negative; `grid` (`WindowGrid`): window size, spacings and the number of columns and rows; `vertical_angle`, `horizontal_angle` (radians), as for `overhang_fins_shade`; `cells` with `out_len`, room for one area per window.
+
+**Result:** `out` is the total shaded area (L squared). Each element of `cells` is the shaded area of one window.
+
+**It fails when:** An input is outside its range, the buffer is too small (the error holds the needed length and nothing is written), or a result overflows. The return code is not zero; read `detail`.
+
+### rafter_cuts
+
+**In plain words:** Finds the backing angle and side-cut angles of a hip or valley rafter at a right-angle corner. Use it to set saw cuts for the two roof pitches.
+
+**Fortran call:** `code = rm_archgeom_rafter_cuts(pitch_a, pitch_b, out, detail)`
+
+**Inputs:** `pitch_a`, `pitch_b` (rise over run, no unit), each finite and greater than 0.
+
+**Result:** `RafterCuts`: backing angles and side-cut angles for both roof planes (radians). The value is in `out`.
+
+**It fails when:** A pitch is not finite or not greater than 0, or a result is not finite. The return code is not zero; read `detail`.
+
+### hip_roof_framing
+
+**In plain words:** Lists the common, hip and jack rafters of a rectangular hip roof with their counts and lengths. You give a buffer for the list.
+
+**Fortran call:** `code = rm_archgeom_hip_roof_framing(length, width, pitch, spacing, groups, out_len, written, detail)`
+
+**Inputs:** `length`, `width` (L), plan size with width not above length; `pitch` (rise over run), positive; `spacing` (L), rafter spacing, positive; `groups` with `out_len`, room for `rafter_group` records; `written` receives the number of groups.
+
+**Result:** `written` is the number of groups. Each group has an integer `kind` (0 common, 1 hip, 2 jack), an integer `count` and a `length` (L). Common and hip groups come before the jack groups.
+
+**It fails when:** An input is not valid, too many spacings fit, or a result overflows. When the buffer is too small, the error holds the needed length. The return code is not zero; read `detail`.
+
 ### spiral_stair_layout
 
 **In plain words:** Splits a turning stair into equal steps. Use it to find tread sizes along the path where a person walks.
@@ -445,6 +541,66 @@ Vertices are one array of x, y pairs; `vertices_len` is the number of pairs.
 **Result:** `SpiralStairLayout`: riser and tread counts; riser height (L); tread angle (radians); tread length along the walkline (L); walkline slope angle (radians); height gained per full turn (L).
 
 **It fails when:** An input is not finite or positive, the count exceeds 16,777,216 risers, only one riser is needed, or a result overflows.
+
+### winder_tread
+
+**In plain words:** Gives the width of a wedge-shaped winder tread at its narrow end, at the walking line and at its wide end. Use it to compare tread widths with limits that you choose.
+
+**Fortran call:** `code = rm_archgeom_winder_tread(angle, inner_distance, stair_width, walkline_distance, out, detail)`
+
+**Inputs:** `angle` (radians), turn of the tread, above 0 and below PI; `inner_distance` (L), pivot to narrow end, not negative; `stair_width` (L), narrow end to wide end, positive; `walkline_distance` (L), narrow end to walking line, from 0 to `stair_width`.
+
+**Result:** `WinderTread`: narrow, walkline and wide widths (L); tread area (L squared). The value is in `out`.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The return code is not zero; read `detail`.
+
+### flight_clear_height
+
+**In plain words:** Gives the clear height between the nosing line of a straight flight and an opening or flight above.
+
+**Fortran call:** `code = rm_archgeom_flight_clear_height(total_rise, total_run, opening_start, opening_height, out, detail)`
+
+**Inputs:** `total_rise` (L), positive; `total_run` (L), positive; `opening_start` (L), distance from the first riser to the opening edge, from 0 to `total_run`; `opening_height` (L), height of the edge above the lower floor, positive.
+
+**Result:** `FlightClearance`: clear height straight up (L), and square to the nosing line (L). The value is in `out`.
+
+**It fails when:** An input is not finite or is outside its range, or a result overflows. The return code is not zero; read `detail`.
+
+### winder_clear_height
+
+**In plain words:** Gives the clear height straight up under an opening above a winder flight.
+
+**Fortran call:** `code = rm_archgeom_winder_clear_height(turn, winder_rise, opening_angle, opening_height, out, detail)`
+
+**Inputs:** `turn` (radians), positive; `winder_rise` (L), positive; `opening_angle` (radians), from 0 to `turn`; `opening_height` (L), positive.
+
+**Result:** Clear height (L). The value is in `out`.
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows. The return code is not zero; read `detail`.
+
+### headroom_opening_start
+
+**In plain words:** Gives the smallest distance from the first riser at which an opening edge keeps the clear height that you need.
+
+**Fortran call:** `code = rm_archgeom_headroom_opening_start(total_rise, total_run, opening_height, min_clear, out, detail)`
+
+**Inputs:** `total_rise` (L), `total_run` (L), `opening_height` (L) and `min_clear` (L), all positive; `min_clear` not above `opening_height`.
+
+**Result:** Distance (L). It can exceed `total_run`. The value is in `out`.
+
+**It fails when:** An input is not finite or is outside its range, or the result overflows. The return code is not zero; read `detail`.
+
+### stair_landings
+
+**In plain words:** Splits a tall stair into equal risers and into flights with landings between them.
+
+**Fortran call:** `code = rm_archgeom_stair_landings(total_rise, max_riser, max_flight_rise, tread_depth, landing_depth, out, detail)`
+
+**Inputs:** `total_rise` (L), `max_riser` (L), `max_flight_rise` (L) and `tread_depth` (L), positive; `landing_depth` (L), not negative.
+
+**Result:** `LandingLayout`: counts of risers, flights, landings, risers of the longest and the shortest flight; riser height (L); height of the first landing (L); total horizontal length (L). The value is in `out`.
+
+**It fails when:** An input is not finite or is outside its range, a count exceeds 16,777,216, there are more flights than risers, or a result overflows. The return code is not zero; read `detail`.
 
 ### grid_volume
 
