@@ -10,7 +10,7 @@ package Ricemath_Arch_Geom.Uncertain with SPARK_Mode => Off is
 
    package F is new Generic_Floats (Real);
 
-   Max_Inputs : constant := 8;
+   Max_Inputs : constant := 9;
 
    Unavailable_Error : exception;
    --  Raised when the value of an unavailable output is read.

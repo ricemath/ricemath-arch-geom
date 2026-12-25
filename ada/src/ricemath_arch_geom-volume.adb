@@ -313,4 +313,58 @@ package body Ricemath_Arch_Geom.Volume is
       end;
    end Spherical_Cap_Volume;
 
+   function Truncated_Prism_Volume
+     (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3 : U.Measured) return U.Output
+   is (Truncated_Prism_Volume
+         (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3, U.Identity (9)));
+
+   function Truncated_Prism_Volume
+     (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3 : U.Measured;
+      Correlation                          : U.Matrix) return U.Output
+   is
+      X : constant T.Result :=
+        Truncated_Prism_Volume
+          ([(X1.Value, Y1.Value), (X2.Value, Y2.Value), (X3.Value, Y3.Value)],
+           [H1.Value, H2.Value, H3.Value]);
+   begin
+      if not X.Ok then
+         return Lift (X);
+      end if;
+      declare
+         D   : constant Real :=
+           (X2.Value - X1.Value) * (Y3.Value - Y1.Value)
+           - (X3.Value - X1.Value) * (Y2.Value - Y1.Value);
+         Sum : constant Real := H1.Value + H2.Value + H3.Value;
+         K   : constant Real := (if D < 0.0 then -Sum else Sum) / 6.0;
+         WH  : constant Real := abs D / 6.0;
+         Ins : constant U.Input_Array :=
+           [U.Make_Input ("x1", X1, -F.Infinity, F.Infinity),
+            U.Make_Input ("y1", Y1, -F.Infinity, F.Infinity),
+            U.Make_Input ("x2", X2, -F.Infinity, F.Infinity),
+            U.Make_Input ("y2", Y2, -F.Infinity, F.Infinity),
+            U.Make_Input ("x3", X3, -F.Infinity, F.Infinity),
+            U.Make_Input ("y3", Y3, -F.Infinity, F.Infinity),
+            U.Make_Input ("h1", H1, -F.Infinity, F.Infinity),
+            U.Make_Input ("h2", H2, -F.Infinity, F.Infinity),
+            U.Make_Input ("h3", H3, -F.Infinity, F.Infinity)];
+      begin
+         return
+           U.Propagate
+             (X.Value,
+              Ins,
+              U.Usable_Gradient
+                (Ins,
+                 [K * (Y2.Value - Y3.Value),
+                  K * (X3.Value - X2.Value),
+                  K * (Y3.Value - Y1.Value),
+                  K * (X1.Value - X3.Value),
+                  K * (Y1.Value - Y2.Value),
+                  K * (X2.Value - X1.Value),
+                  WH,
+                  WH,
+                  WH]),
+              Correlation);
+      end;
+   end Truncated_Prism_Volume;
+
 end Ricemath_Arch_Geom.Volume;

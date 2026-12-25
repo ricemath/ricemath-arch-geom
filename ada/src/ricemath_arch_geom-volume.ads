@@ -83,4 +83,13 @@ package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
    --  Gradient: (pi h^2, pi h (2 r - h)). Near_Limit names height when
    --  height + 2 sigma reaches 2 radius (the rule of the Rust core).
 
+   function Truncated_Prism_Volume
+     (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3 : U.Measured) return U.Output;
+   function Truncated_Prism_Volume
+     (X1, Y1, X2, Y2, X3, Y3, H1, H2, H3 : U.Measured;
+      Correlation                          : U.Matrix) return U.Output;
+   --  Nine inputs in this order. With d = (x2-x1)(y3-y1) - (x3-x1)(y2-y1)
+   --  and k = sign (d) (h1+h2+h3)/6 the gradient is: k (y2-y3), k (x3-x2),
+   --  k (y3-y1), k (x1-x3), k (y1-y2), k (x2-x1), |d|/6 for each height.
+
 end Ricemath_Arch_Geom.Volume;
