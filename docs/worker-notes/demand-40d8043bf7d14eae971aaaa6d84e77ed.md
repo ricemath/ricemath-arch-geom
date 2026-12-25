@@ -3,3 +3,4 @@ start: verify prior work (go shade/stair, wasm, matlab truncated_prism), run gat
 gate: lint fixed; remaining Go U forms: finite_overhang_shade, overhang_fins_shade, stair_landings; then empty gap list in tests/go_uncertainty_delivery.rs
 porting window_trace to Go (go/uncertain_window.go) for finite_overhang_shade, overhang_fins_shade; seam gradient for stair_landings
 go: 3 forms written+committed; next tests, gap list, docs
+tests pass for go forms; gap list empty; next docs (go.md, functions.md, CHANGELOG), gate

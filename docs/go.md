@@ -423,6 +423,6 @@ uncertain call has the same bits as the plain result. The code is `ExamplePitchA
 
 
 These calls also have an uncertain form: `ShadowAnglesU`, `OverhangShadeU`, `OverhangProjectionU`,
-`FinShadeU`, `StairLayoutU`, `SpiralStairLayoutU` and `TruncatedPrismVolumeU`. Each has a
-`Propagate` call with a correlation matrix. They are native Go code. The uncertain forms of
-`FiniteOverhangShade`, `OverhangFinsShade` and `StairLandings` are not written yet.
+`FinShadeU`, `StairLayoutU`, `SpiralStairLayoutU`, `TruncatedPrismVolumeU`,
+`FiniteOverhangShadeU`, `OverhangFinsShadeU` and `StairLandingsU`. Each has a
+`Propagate` call with a correlation matrix. They are native Go code.
