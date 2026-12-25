@@ -162,10 +162,12 @@ package body Ricemath_Arch_Geom.Volume is
       begin
          return
            U.Propagate
-             (X.Value, Ins,
+             (X.Value,
+              Ins,
               U.Usable_Gradient
                 (Ins,
-                 [Length.Value / 2.0, Length.Value / 2.0,
+                 [Length.Value / 2.0,
+                  Length.Value / 2.0,
                   (A1.Value + A2.Value) / 2.0]),
               Correlation);
       end;
@@ -193,7 +195,8 @@ package body Ricemath_Arch_Geom.Volume is
       begin
          return
            U.Propagate
-             (X.Value, Ins,
+             (X.Value,
+              Ins,
               U.Usable_Gradient
                 (Ins,
                  [(1.0 + S2 / (2.0 * S1)) * Height.Value / 3.0,
@@ -226,7 +229,8 @@ package body Ricemath_Arch_Geom.Volume is
       begin
          return
            U.Propagate
-             (X.Value, Ins,
+             (X.Value,
+              Ins,
               U.Usable_Gradient
                 (Ins,
                  [(2.0 * A + B) * H / 3.0 * F.Pi,
