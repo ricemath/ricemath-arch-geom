@@ -241,6 +241,25 @@
                    RETURNING CONE-FRUSTUM-VOLUME-U-CODE
            END-IF
            .
+       RUN-TRUNCATED-PRISM-VOLUME-U.
+           IF TRUNCATED-PRISM-VOLUME-U-USE-CORR = 0
+               CALL STATIC "rm_arch_geom_truncated_prism_volume_propagate" USING
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-IN(1)
+                   BY VALUE U-NULL
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-OUT(1)
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-GRAD(1)
+                   BY REFERENCE U-DETAIL
+                   RETURNING TRUNCATED-PRISM-VOLUME-U-CODE
+           ELSE
+               CALL STATIC "rm_arch_geom_truncated_prism_volume_propagate" USING
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-IN(1)
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-CORR(1)
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-OUT(1)
+                   BY REFERENCE TRUNCATED-PRISM-VOLUME-U-GRAD(1)
+                   BY REFERENCE U-DETAIL
+                   RETURNING TRUNCATED-PRISM-VOLUME-U-CODE
+           END-IF
+           .
        RUN-SPHERICAL-CAP-VOLUME-U.
            IF SPHERICAL-CAP-VOLUME-U-USE-CORR = 0
                CALL STATIC "rm_arch_geom_spherical_cap_volume_propagate" USING

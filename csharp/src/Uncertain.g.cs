@@ -45,6 +45,9 @@ internal static unsafe partial class Native
     [LibraryImport(Library, EntryPoint = "rm_arch_geom_cone_frustum_volume_propagate")]
     internal static partial int ConeFrustumVolumePropagate(Measured* inputs, double* correlation, MeasuredOutNative* output, double* gradient, ErrorDetailNative* detail);
 
+    [LibraryImport(Library, EntryPoint = "rm_arch_geom_truncated_prism_volume_propagate")]
+    internal static partial int TruncatedPrismVolumePropagate(Measured* inputs, double* correlation, MeasuredOutNative* output, double* gradient, ErrorDetailNative* detail);
+
     [LibraryImport(Library, EntryPoint = "rm_arch_geom_spherical_cap_volume_propagate")]
     internal static partial int SphericalCapVolumePropagate(Measured* inputs, double* correlation, MeasuredOutNative* output, double* gradient, ErrorDetailNative* detail);
 
@@ -479,6 +482,37 @@ public static unsafe partial class ArchGeom
 
         ArchGeomException.ThrowIfFailed(code, in detail);
         return Uncertain.Build(ConeFrustumVolumeInputs, ConeFrustumVolumeOutputs, output, gradient);
+    }
+
+    private static readonly string[] TruncatedPrismVolumeInputs = { "x1", "y1", "x2", "y2", "x3", "y3", "h1", "h2", "h3" };
+    private static readonly string[] TruncatedPrismVolumeOutputs = { "volume" };
+
+    /// <summary>Truncated prism volume with uncertainty: one <see cref="Measured"/> for each input, in the order of the plain call.</summary>
+    public static PropagationResult TruncatedPrismVolume(Measured x1, Measured y1, Measured x2, Measured y2, Measured x3, Measured y3, Measured h1, Measured h2, Measured h3)
+    {
+        Span<Measured> inputs = stackalloc Measured[] { x1, y1, x2, y2, x3, y3, h1, h2, h3 };
+        return TruncatedPrismVolumePropagate(inputs);
+    }
+
+    /// <summary>Truncated prism volume with uncertainty, over spans and an optional
+    /// correlation matrix (row-major, 9 by 9).</summary>
+    public static PropagationResult TruncatedPrismVolumePropagate(ReadOnlySpan<Measured> inputs, ReadOnlySpan<double> correlation = default)
+    {
+        Uncertain.CheckShape(inputs, correlation, 9);
+        Span<MeasuredOutNative> output = stackalloc MeasuredOutNative[1];
+        Span<double> gradient = stackalloc double[9];
+        ErrorDetailNative detail = default;
+        int code;
+        fixed (Measured* i = inputs)
+        fixed (double* c = correlation)
+        fixed (MeasuredOutNative* o = output)
+        fixed (double* g = gradient)
+        {
+            code = Native.TruncatedPrismVolumePropagate(i, c, o, g, &detail);
+        }
+
+        ArchGeomException.ThrowIfFailed(code, in detail);
+        return Uncertain.Build(TruncatedPrismVolumeInputs, TruncatedPrismVolumeOutputs, output, gradient);
     }
 
     private static readonly string[] SphericalCapVolumeInputs = { "radius", "height" };
