@@ -1,9 +1,12 @@
+with Ricemath_Arch_Geom.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
    --  Float arithmetic and elementary functions need SPARK_Mode Off.
    package F is new Generic_Floats (Real);
    package T is new Generic_Types (Real);
+   package U is new Ricemath_Arch_Geom.Uncertain (Real);
    type Layout is record
       Runs                                                    : Natural := 0;
       Run_Rise, Run_Length, Slope_Length, Total_Length, Angle : Real := 0.0;
@@ -36,4 +39,12 @@ package Ricemath_Arch_Geom.Ramp with SPARK_Mode => Off is
    --  Errors: inputs >0, then width <2*centre_radius.
    function Resultant_Slope (Running, Cross : Real) return T.Result;
    --  hypot(running,cross), unitless. Errors: nonfinite inputs or overflow.
+   --  Measured overloads. The nominal value is the plain result, bit for
+   --  bit. The optional Correlation is a matrix in argument order; the
+   --  default is the identity.
+   function Resultant_Slope (Running, Cross : U.Measured) return U.Output;
+   function Resultant_Slope
+     (Running, Cross : U.Measured; Correlation : U.Matrix) return U.Output;
+   --  Gradient: (running/h, cross/h). Unavailable at the origin, and when
+   --  h <= 2 hypot(std_dev running, std_dev cross) with a std_dev > 0.
 end Ricemath_Arch_Geom.Ramp;

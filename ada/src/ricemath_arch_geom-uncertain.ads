@@ -89,6 +89,16 @@ package Ricemath_Arch_Geom.Uncertain with SPARK_Mode => Off is
    --  standard deviation; for any other input it stays, so that Propagate
    --  gives the unavailable output (the rule of the Rust core).
 
+   function Unavailable_Output
+     (Nominal : Real; Count : Natural; Reason : String) return Output
+   with Pre => Count <= Max_Inputs;
+   --  The unavailable output: the nominal value is kept, reading the
+   --  standard deviation raises Unavailable_Error.
+
+   function With_Near_Limit (O : Output; Name : String) return Output
+   with Pre => O.Ok;
+   --  Sets the near_limit note to Name when the output has no note yet.
+
    function Bad_Std_Dev (Name : String) return Error;
    --  The error for a negative, infinite or NaN standard deviation.
 
