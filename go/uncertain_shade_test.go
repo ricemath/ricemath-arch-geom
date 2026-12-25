@@ -100,6 +100,10 @@ func TestUncertainStairAndShadowForms(t *testing.T) {
 	if err != nil || su.Risers != sp.Risers || su.TreadAngle.Value != sp.TreadAngle || su.RisePerTurn.StdDev <= 0 || su.WalklineTread.StdDev <= 0 {
 		t.Errorf("spiral: %+v %v", su, err)
 	}
+}
+
+// Scenario: Go shadow angle and fin forms keep the plain nominal values.
+func TestUncertainShadowAndFinForms(t *testing.T) {
 	ps := must(NewShadowAngles(0.6, 1.2, 0.4))
 	sh, err := ShadowAnglesU(Measured[float64]{Value: 0.6, StdDev: 0.01}, Measured[float64]{Value: 1.2, StdDev: 0.01}, Exact(0.4))
 	if err != nil || sh.Horizontal.Value != ps.Horizontal || sh.Vertical.Value != ps.Vertical || sh.Facing != ps.Facing || sh.Vertical.StdDev <= 0 || sh.Horizontal.StdDev <= 0 {

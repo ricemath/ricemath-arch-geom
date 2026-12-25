@@ -166,45 +166,11 @@ func windowCalc[T Float](nominal T, names []string, m []Measured[T], corr [][]T,
 			grad = append(grad[:0], side.g...)
 		}
 	}
-	first := 0
-	if len(moving) > 0 {
-		first = moving[0]
-	}
-	if len(moving) <= 10 {
-		for c := 0; c < 1<<len(moving); c++ {
-			x := append([]float64(nil), raw...)
-			for k, i := range moving {
-				step := 2 * sd[i]
-				if (c>>k)&1 == 1 {
-					x[i] += step
-				} else {
-					x[i] -= step
-				}
-			}
-			visit(x, first)
-		}
-	}
-	for _, i := range moving {
-		for _, s := range []float64{-2, 2} {
-			x := append([]float64(nil), raw...)
-			x[i] += s * sd[i]
-			visit(x, i)
-		}
-	}
+	probeCorners(raw, sd, moving, visit)
 	reason := noSlope
-	h := raw[hIndex]
-	if h == 0 || (sd[hIndex] > 0 && math.Abs(h) <= 2*sd[hIndex]) {
-		slope := func(shift float64) float64 {
-			x := append([]float64(nil), raw...)
-			x[hIndex] = shift
-			d, _ := runOnce(eval, x, nil)
-			return d.g[hIndex]
-		}
-		a, c := slope(1e-9), slope(-1e-9)
-		if math.Abs(a-c) > 1e-9*(1+math.Abs(a)+math.Abs(c)) {
-			grad[hIndex] = math.NaN()
-			reason = windowKink
-		}
+	if windowKinked(eval, raw, sd, hIndex) {
+		grad[hIndex] = math.NaN()
+		reason = windowKink
 	}
 	return calc[T]{nominal, names, m, corr, b, grad, warn, reason, strict, nil}.run()
 }
@@ -273,4 +239,50 @@ func OverhangFinsShadePropagate[T Float](values, stdDev []T, correlation [][]T) 
 		return Uncertain[T]{}, err
 	}
 	return overhangFinsShadeCalc(m, correlation, true)
+}
+
+// probeCorners calls visit with the points at plus or minus two standard deviations of the
+// moving inputs (all combinations when there are at most 10 of them, and each axis alone).
+func probeCorners(raw, sd []float64, moving []int, visit func(x []float64, who int)) {
+	first := 0
+	if len(moving) > 0 {
+		first = moving[0]
+	}
+	if len(moving) <= 10 {
+		for c := 0; c < 1<<len(moving); c++ {
+			x := append([]float64(nil), raw...)
+			for k, i := range moving {
+				step := 2 * sd[i]
+				if (c>>k)&1 == 1 {
+					x[i] += step
+				} else {
+					x[i] -= step
+				}
+			}
+			visit(x, first)
+		}
+	}
+	for _, i := range moving {
+		for _, s := range []float64{-2, 2} {
+			x := append([]float64(nil), raw...)
+			x[i] += s * sd[i]
+			visit(x, i)
+		}
+	}
+}
+
+// windowKinked is true when the slope for the horizontal angle depends on the direction.
+func windowKinked(eval windowEval, raw, sd []float64, hIndex int) bool {
+	h := raw[hIndex]
+	if !(h == 0 || (sd[hIndex] > 0 && math.Abs(h) <= 2*sd[hIndex])) {
+		return false
+	}
+	slope := func(shift float64) float64 {
+		x := append([]float64(nil), raw...)
+		x[hIndex] = shift
+		d, _ := runOnce(eval, x, nil)
+		return d.g[hIndex]
+	}
+	a, c := slope(1e-9), slope(-1e-9)
+	return math.Abs(a-c) > 1e-9*(1+math.Abs(a)+math.Abs(c))
 }

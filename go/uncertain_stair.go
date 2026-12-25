@@ -185,57 +185,16 @@ func stairLandingsCalc[T Float](m []Measured[T], corr [][]T, strict bool) (Landi
 			}
 		}
 	}
-	pn, pg := float64(nom.Risers), float64(nom.Flights)
-	unit := landingLengths(raw, pn, pg)
-	var sides [][2]float64
-	for c := 0; c < 1<<len(moving); c++ {
-		x := append([]float64(nil), raw...)
-		for k, i := range moving {
-			if (c>>k)&1 == 1 {
-				x[i] += 2 * sd[i]
-			} else {
-				x[i] -= 2 * sd[i]
-			}
-		}
-		n, g, ok := landingCounts(x)
-		if !ok || (n == pn && g == pg) {
-			continue
-		}
-		dup := false
-		for _, s := range sides {
-			dup = dup || (s[0] == n && s[1] == g)
-		}
-		if !dup {
-			sides = append(sides, [2]float64{n, g})
-		}
-	}
+	unit := landingLengths(raw, float64(nom.Risers), float64(nom.Flights))
+	sides := landingSides(raw, sd, moving, float64(nom.Risers), float64(nom.Flights))
 	extra := ""
 	if len(sides) > 0 {
 		extra = near
 	}
 	make1 := func(k int, value T) (Uncertain[T], error) {
-		grad := unit[k].g
-		u, step := f.sigma(grad), 0.0
-		for _, s := range sides {
-			side := landingLengths(raw, s[0], s[1])[k]
-			step = math.Max(step, math.Abs(side.v-unit[k].v))
-			if su := f.sigma(side.g); su > u {
-				u, grad = su, side.g
-			}
-		}
-		if len(sides) > 0 {
-			if step > 0.01*u {
-				return unavailable(value, landingJump), nil
-			}
-			scale := 1.0
-			if u > 0 {
-				scale = (u + step) / u
-			}
-			scaled := make([]float64, len(grad))
-			for i := range grad {
-				scaled[i] = grad[i] * scale
-			}
-			grad = scaled
+		grad, ok := landingGradient(f, raw, unit[k], k, sides)
+		if !ok {
+			return unavailable(value, landingJump), nil
 		}
 		return fieldCalc(calc[T]{value, names, m, corr, b, grad, extra, landingJump, strict, nil})
 	}
@@ -267,4 +226,60 @@ func StairLandingsPropagate[T Float](values, stdDev []T, correlation [][]T) (Lan
 		return LandingLayoutUncertainty[T]{}, err
 	}
 	return stairLandingsCalc(m, correlation, true)
+}
+
+// landingSides lists the other count pairs that a point within two standard deviations gives.
+func landingSides(raw, sd []float64, moving []int, pn, pg float64) [][2]float64 {
+	var sides [][2]float64
+	for c := 0; c < 1<<len(moving); c++ {
+		x := append([]float64(nil), raw...)
+		for k, i := range moving {
+			if (c>>k)&1 == 1 {
+				x[i] += 2 * sd[i]
+			} else {
+				x[i] -= 2 * sd[i]
+			}
+		}
+		n, g, ok := landingCounts(x)
+		if !ok || (n == pn && g == pg) {
+			continue
+		}
+		dup := false
+		for _, s := range sides {
+			dup = dup || (s[0] == n && s[1] == g)
+		}
+		if !dup {
+			sides = append(sides, [2]float64{n, g})
+		}
+	}
+	return sides
+}
+
+// landingGradient is the gradient of one length after the seam rule: the side with the largest
+// standard deviation, scaled by (u + s) / u at a corner. It is not ok at a jump.
+func landingGradient(f *factorSet, raw []float64, unit dual, k int, sides [][2]float64) ([]float64, bool) {
+	grad := unit.g
+	u, step := f.sigma(grad), 0.0
+	for _, s := range sides {
+		side := landingLengths(raw, s[0], s[1])[k]
+		step = math.Max(step, math.Abs(side.v-unit.v))
+		if su := f.sigma(side.g); su > u {
+			u, grad = su, side.g
+		}
+	}
+	if len(sides) == 0 {
+		return grad, true
+	}
+	if step > 0.01*u {
+		return nil, false
+	}
+	scale := 1.0
+	if u > 0 {
+		scale = (u + step) / u
+	}
+	scaled := make([]float64, len(grad))
+	for i := range grad {
+		scaled[i] = grad[i] * scale
+	}
+	return scaled, true
 }
