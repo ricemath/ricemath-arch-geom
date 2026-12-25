@@ -261,10 +261,11 @@ Plain formula and `_U` formula side by side:
 | `ARCHGEOM.SPIRAL_STAIR_LAYOUT_U` | `ARCHGEOM.SPIRAL_STAIR_LAYOUT` inputs, then one standard deviation each | `rm_arch_geom_spiral_stair_layout_propagate` |
 | `ARCHGEOM.STAIR_LANDINGS_U` | `ARCHGEOM.STAIR_LANDINGS` inputs, then one standard deviation each | `rm_arch_geom_stair_landings_propagate` |
 | `ARCHGEOM.STAIR_LAYOUT_U` | `ARCHGEOM.STAIR_LAYOUT` inputs, then one standard deviation each | `rm_arch_geom_stair_layout_propagate` |
+| `ARCHGEOM.TRUNCATED_PRISM_VOLUME_U` | the nine scalar inputs x1, y1, x2, y2, x3, y3, h1, h2, h3, then one standard deviation each | `rm_arch_geom_truncated_prism_volume_propagate` |
 | `ARCHGEOM.WINDER_CLEAR_HEIGHT_U` | `ARCHGEOM.WINDER_CLEAR_HEIGHT` inputs, then one standard deviation each | `rm_arch_geom_winder_clear_height_propagate` |
 | `ARCHGEOM.WINDER_TREAD_U` | `ARCHGEOM.WINDER_TREAD` inputs, then one standard deviation each | `rm_arch_geom_winder_tread_propagate` |
 
-`truncated_prism_volume` has no uncertainty form in the library yet, so it has no `_U` function. The polygon functions, `GRID_VOLUME` and the flag functions (`RAMP_CHECK`, `STAIR_CHECK`) are not in scope.
+`ARCHGEOM.TRUNCATED_PRISM_VOLUME_U` takes the nine corner and height numbers as single cells, not the ranges of the plain function. The polygon functions, `GRID_VOLUME` and the flag functions (`RAMP_CHECK`, `STAIR_CHECK`) are not in scope.
 
 ## Errors
 
