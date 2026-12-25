@@ -211,8 +211,8 @@ package body Ricemath_Arch_Geom.Shade is
       C       : U.Matrix;
       Kink    : Boolean := False) return U.Output;
 
-   function Spread (Ins : U.Input_Array; G : U.Real_Array; C : U.Matrix)
-      return Real
+   function Spread
+     (Ins : U.Input_Array; G : U.Real_Array; C : U.Matrix) return Real
    is
       O : constant U.Output := U.Propagate (0.0, Ins, G, C);
    begin
@@ -229,12 +229,12 @@ package body Ricemath_Arch_Geom.Shade is
       C       : U.Matrix;
       Kink    : Boolean := False) return U.Output
    is
-      S    : constant Real := 2.0 * Spread (Ins, G, C);
-      Near : constant Boolean :=
+      S     : constant Real := 2.0 * Spread (Ins, G, C);
+      Near  : constant Boolean :=
         S > 0.0
         and then ((V - S <= 0.0 and then V + S >= 0.0)
                   or else (V - S <= 1.0 and then V + S >= 1.0));
-      Z    : constant U.Real_Array (G'Range) := [others => 0.0];
+      Z     : constant U.Real_Array (G'Range) := [others => 0.0];
       Use_G : constant U.Real_Array :=
         (if (V >= 0.0 and then V <= 1.0) or else Near then G else Z);
       Out_G : U.Real_Array := Use_G;
@@ -270,12 +270,12 @@ package body Ricemath_Arch_Geom.Shade is
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         P  : constant Real := Projection.Value;
-         Tn : constant Real :=
+         P   : constant Real := Projection.Value;
+         Tn  : constant Real :=
            Sin (Vertical_Angle.Value) / Cos (Vertical_Angle.Value);
-         Cs : constant Real := Cos (Vertical_Angle.Value);
-         H  : constant Real := Height.Value;
-         V  : constant Real := (P * Tn - Gap.Value) / H;
+         Cs  : constant Real := Cos (Vertical_Angle.Value);
+         H   : constant Real := Height.Value;
+         V   : constant Real := (P * Tn - Gap.Value) / H;
          Ins : constant U.Input_Array :=
            [U.Make_Input ("projection", Projection, 0.0, Infinity),
             U.Make_Input ("gap", Gap, 0.0, Infinity),
@@ -338,7 +338,7 @@ package body Ricemath_Arch_Geom.Shade is
 
    function Fin_Shade
      (Projection, Gap, Width, Horizontal_Angle : U.Measured;
-      Correlation                               : U.Matrix) return U.Output
+      Correlation                              : U.Matrix) return U.Output
    is
       X : constant T.Result :=
         Fin_Shade
@@ -348,24 +348,24 @@ package body Ricemath_Arch_Geom.Shade is
          return (Ok => False, Failure => X.Failure);
       end if;
       declare
-         A    : constant Real := Horizontal_Angle.Value;
-         Sg   : constant Real := (if A < 0.0 then -1.0 else 1.0);
-         Cs   : constant Real := Cos (A);
-         Tn   : constant Real := Sg * (Sin (A) / Cs);
-         W    : constant Real := Width.Value;
-         P    : constant Real := Projection.Value;
-         V    : constant Real := (P * Tn - Gap.Value) / W;
-         Ins  : constant U.Input_Array :=
+         A     : constant Real := Horizontal_Angle.Value;
+         Sg    : constant Real := (if A < 0.0 then -1.0 else 1.0);
+         Cs    : constant Real := Cos (A);
+         Tn    : constant Real := Sg * (Sin (A) / Cs);
+         W     : constant Real := Width.Value;
+         P     : constant Real := Projection.Value;
+         V     : constant Real := (P * Tn - Gap.Value) / W;
+         Ins   : constant U.Input_Array :=
            [U.Make_Input ("projection", Projection, 0.0, Infinity),
             U.Make_Input ("gap", Gap, 0.0, Infinity),
             U.Make_Input ("width", Width, 0.0, Infinity),
             U.Make_Input
               ("horizontal_angle", Horizontal_Angle, -Half_Pi, Half_Pi)];
-         G    : constant U.Real_Array :=
+         G     : constant U.Real_Array :=
            [Tn / W, -1.0 / W, -V / W, P * Sg / (Cs * Cs) / W];
-         Sd   : constant Real := Horizontal_Angle.Std_Dev;
+         Sd    : constant Real := Horizontal_Angle.Std_Dev;
          Reach : constant Real := P * Tan (Absolute (A) + 2.0 * Sd);
-         Kink : constant Boolean :=
+         Kink  : constant Boolean :=
            (A = 0.0 and then Gap.Value = 0.0)
            or else (Sd > 0.0
                     and then Absolute (A) <= 2.0 * Sd

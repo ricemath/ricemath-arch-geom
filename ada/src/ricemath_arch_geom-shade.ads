@@ -54,7 +54,7 @@ package Ricemath_Arch_Geom.Shade with SPARK_Mode => Off is
      (Projection, Gap, Width, Horizontal_Angle : U.Measured) return U.Output;
    function Fin_Shade
      (Projection, Gap, Width, Horizontal_Angle : U.Measured;
-      Correlation                               : U.Matrix) return U.Output;
+      Correlation                              : U.Matrix) return U.Output;
    --  Fin_Shade is unavailable in the slope of horizontal_angle near 0
    --  where the output is not flat (the rule of the Rust core).
 end Ricemath_Arch_Geom.Shade;

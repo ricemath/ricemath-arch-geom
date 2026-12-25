@@ -108,8 +108,7 @@ package body Ricemath_Arch_Geom.Roof is
            U.Propagate
              (X.Value,
               Ins,
-              U.Usable_Gradient
-                (Ins, [H, Plan_Area.Value * Pitch.Value / H]),
+              U.Usable_Gradient (Ins, [H, Plan_Area.Value * Pitch.Value / H]),
               Correlation);
       end;
    end Roof_Surface_Area;

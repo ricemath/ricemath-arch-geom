@@ -116,7 +116,9 @@ package body Ricemath_Arch_Geom.Ramp is
             U.Make_Input ("cross", Cross, -Infinity, Infinity)];
       begin
          if Spread > 0.0
-           and then (Is_Nan (Spread) or else Is_Nan (H) or else H = 0.0
+           and then (Is_Nan (Spread)
+                     or else Is_Nan (H)
+                     or else H = 0.0
                      or else H <= 2.0 * Spread)
          then
             return
@@ -130,8 +132,7 @@ package body Ricemath_Arch_Geom.Ramp is
            U.Propagate
              (H,
               Ins,
-              U.Usable_Gradient
-                (Ins, [Running.Value / H, Cross.Value / H]),
+              U.Usable_Gradient (Ins, [Running.Value / H, Cross.Value / H]),
               Correlation);
       end;
    end Resultant_Slope;

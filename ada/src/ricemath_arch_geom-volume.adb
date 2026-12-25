@@ -240,13 +240,11 @@ package body Ricemath_Arch_Geom.Volume is
       end;
    end Cone_Frustum_Volume;
 
-   function Prismoidal_Volume
-     (A1, Am, A2, Length : U.Measured) return U.Output
+   function Prismoidal_Volume (A1, Am, A2, Length : U.Measured) return U.Output
    is (Prismoidal_Volume (A1, Am, A2, Length, U.Identity (4)));
 
    function Prismoidal_Volume
-     (A1, Am, A2, Length : U.Measured; Correlation : U.Matrix)
-      return U.Output
+     (A1, Am, A2, Length : U.Measured; Correlation : U.Matrix) return U.Output
    is
       X : constant T.Result :=
         Prismoidal_Volume (A1.Value, Am.Value, A2.Value, Length.Value);

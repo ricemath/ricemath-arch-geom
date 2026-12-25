@@ -74,8 +74,7 @@ package Ricemath_Arch_Geom.Volume with SPARK_Mode => Off is
    function Prismoidal_Volume
      (A1, Am, A2, Length : U.Measured) return U.Output;
    function Prismoidal_Volume
-     (A1, Am, A2, Length : U.Measured; Correlation : U.Matrix)
-      return U.Output;
+     (A1, Am, A2, Length : U.Measured; Correlation : U.Matrix) return U.Output;
    --  Gradient: (length/6, 4 length/6, length/6, (a1 + 4 am + a2)/6).
 
    function Spherical_Cap_Volume (Radius, Height : U.Measured) return U.Output;
