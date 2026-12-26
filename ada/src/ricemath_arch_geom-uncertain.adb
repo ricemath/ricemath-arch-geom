@@ -85,6 +85,12 @@ is
          ("std_dev", "of input " & Name & " is negative, infinite or NaN"));
 
    function Std_Devs_Bad
+     (Inputs : Input_Array; Failure : out Error) return Boolean;
+
+   function Correlation_Bad
+     (N : Natural; Correlation : Matrix; Failure : out Error) return Boolean;
+
+   function Std_Devs_Bad
      (Inputs : Input_Array; Failure : out Error) return Boolean
    is
    begin
