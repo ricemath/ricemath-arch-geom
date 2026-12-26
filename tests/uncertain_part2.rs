@@ -14,7 +14,7 @@ fn ok<T>(f: Result<Uncertain<T>, Unavailable>) -> Result<Uncertain<T>, Uncertain
 }
 
 fn m(v: f64, u: f64) -> Result<Measured<f64>, UncertainError> {
-    Measured::new(v, u)
+    Ok(Measured::new(v, u)?)
 }
 
 #[test]

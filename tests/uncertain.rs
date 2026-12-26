@@ -30,7 +30,7 @@ fn pitch_nominal_bits_and_exact_inputs() {
 fn measured_validation_and_displays() {
     for std in [-1.0, f64::INFINITY, f64::NAN] {
         assert!(matches!(
-            Measured::new(1.0, std),
+            Measured::new(1.0, std).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { input: "" })
         ));
     }
