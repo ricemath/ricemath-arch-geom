@@ -82,8 +82,8 @@ fn stair_design_examples_and_bits() {
     );
     close(o.riser, 175.0);
     close(o.total_run, 4200.0);
-    close(o.angle, 0.558599315344);
-    close(o.nosing_line, 4952.84009433);
+    close(o.angle, 0.558_599_315_344);
+    close(o.nosing_line, 4_952.840_094_33);
     close(o.step_sum, 630.0);
     close(o.opening_start, 750.0);
     let lim: StairLimits<f64> = StairLimits {
@@ -106,7 +106,7 @@ fn stair_design_examples_and_bits() {
     assert_eq!(o.risers, 16);
     close(o.riser, 187.5);
     close(o.total_run, 3750.0);
-    close(o.angle, 0.643501108793);
+    close(o.angle, 0.643_501_108_793);
     close(o.nosing_line, 4687.5);
     close(o.step_sum, 625.0);
     close(o.opening_start, 875.0);
@@ -118,20 +118,20 @@ fn roof_areas_examples_and_bits() {
     let (code, o, _) = roof(c::RM_ARCHGEOM_ROOF_GABLE, 10.0, 8.0, 0.5, 0.5);
     assert_eq!(code, 0);
     close(o.plan_area, 99.0);
-    close(o.roof_area, 110.685364886);
+    close(o.roof_area, 110.685_364_886);
     close(o.eave_length, 22.0);
     close(o.ridge_length, 11.0);
-    close(o.rake_length, 20.1246117975);
+    close(o.rake_length, 20.124_611_797_5);
     assert_eq!(o.hip_length, 0.0);
     close(o.gable_wall_area, 16.0);
     close(o.rise, 2.25);
-    close(o.rafter_length, 5.03115294937);
+    close(o.rafter_length, 5.031_152_949_37);
     let r = roof_areas(RoofKind::Gable, 10.0, 8.0, 0.5, 0.5).unwrap();
     assert_eq!(o, c::RmArchgeomRoofAreasResult::from(r));
     let (code, o, _) = roof(c::RM_ARCHGEOM_ROOF_HIP, 12.0, 8.0, 0.75, 0.5);
     assert_eq!(code, 0);
     close(o.roof_area, 146.25);
-    close(o.hip_length, 28.8140590684);
+    close(o.hip_length, 28.814_059_068_4);
     close(o.eave_length, 44.0);
     close(o.ridge_length, 4.0);
     close(o.rafter_length, 5.625);
