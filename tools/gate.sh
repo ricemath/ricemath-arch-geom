@@ -201,6 +201,102 @@ except (OSError, ValueError) as error:
     sys.exit(f"gate: ERROR: crates.io package: {error}")
 PY_PACKAGE
 
+step "crates.io package: tests run from the unpacked package with no python3, node or git"
+python3 -I - <<'PY_UNPACKED'
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+ROOT = pathlib.Path.cwd()
+TOOLS = ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar")
+STUBS = ("python3", "node", "git")
+
+
+def package_crate():
+    """Run cargo package and return the one .crate file; build it from the file list when cargo cannot resolve."""
+    for old in (ROOT / "target" / "package").glob("ricemath-arch-geom-*.crate"):
+        old.unlink()
+    run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+    crates = sorted((ROOT / "target" / "package").glob("ricemath-arch-geom-*.crate"))
+    if run.returncode == 0:
+        if len(crates) != 1:
+            raise ValueError(f"expected exactly one .crate file, found {len(crates)}")
+        return crates[0], False
+    # The shared number crate is not on the registry yet: pack the file list of cargo package --list.
+    listing = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                             capture_output=True, text=True, check=False)
+    if listing.returncode:
+        raise ValueError(f"cargo package failed: {run.stderr.strip()}")
+    version = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M).group(1)
+    crate = pathlib.Path(tempfile.mkdtemp(prefix="pkgcrate.")) / f"ricemath-arch-geom-{version}.crate"
+    with tarfile.open(crate, "w:gz") as tar:
+        for line in listing.stdout.split():
+            if (ROOT / line).is_file() and not line.endswith(".orig"):
+                tar.add(ROOT / line, f"ricemath-arch-geom-{version}/{line}")
+    return crate, True
+
+
+def make_path(folder):
+    """Make a bin folder with links to the build tools and stubs that end with 127."""
+    folder.mkdir()
+    for name in TOOLS:
+        found = shutil.which(name)
+        if found:
+            (folder / name).symlink_to(found)
+    for name in STUBS:
+        stub = folder / name
+        stub.write_text(f"#!/bin/sh\necho '{name}: not available in the package test' >&2\nexit 127\n")
+        stub.chmod(0o755)
+
+
+work = pathlib.Path(tempfile.mkdtemp(prefix="pkgtest."))
+try:
+    crate, _built = package_crate()
+    unpacked = work / "unpacked"
+    unpacked.mkdir()
+    with tarfile.open(crate) as tar:
+        tar.extractall(unpacked, filter="data")
+    (package_dir,) = [p for p in unpacked.iterdir() if p.name.startswith("ricemath-arch-geom-")]
+    manifest = package_dir / "Cargo.toml"
+    text = manifest.read_text()
+    if _built:
+        # Cargo writes the manifest of a real package without the members of the workspace.
+        manifest.write_text(re.sub(r'^members = .*$', 'members = []', text, flags=re.M))
+    text = manifest.read_text()
+    vendored = str(ROOT / "vendor/generated/num-core")
+    if "[patch.crates-io]" in text:
+        manifest.write_text(text.replace('path = "vendor/generated/num-core"', f'path = "{vendored}"'))
+    else:
+        # Offline: use the checked copy of the number crate until it is published.
+        with manifest.open("a") as handle:
+            handle.write(f'\n[patch.crates-io]\nricemath-core = {{ path = "{vendored}" }}\n')
+    make_path(work / "bin")
+    env = dict(os.environ, PATH=str(work / "bin"), CARGO_TARGET_DIR=str(ROOT / "target" / "package-test"))
+    for name in ("HOME", "CARGO_HOME", "RUSTUP_HOME", "RUSTUP_TOOLCHAIN"):
+        if name in os.environ:
+            env[name] = os.environ[name]
+    run = subprocess.run([shutil.which("cargo", path=os.environ["PATH"]), "test", "--offline"],
+                         cwd=package_dir, env=env, capture_output=True, text=True, check=False)
+    if run.returncode:
+        sys.stdout.write(run.stdout[-20000:])
+        sys.stderr.write(run.stderr[-20000:])
+        raise ValueError(f"cargo test in the unpacked package ended with exit {run.returncode}")
+    counts = [int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout)]
+    print(f"unpacked package: {sum(counts)} tests passed in {len(counts)} test programs")
+    if sum(counts) == 0:
+        raise ValueError("no test ran in the unpacked package")
+except (OSError, ValueError, tarfile.TarError) as error:
+    sys.exit(f"gate: ERROR: unpacked package: {error}")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_UNPACKED
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
