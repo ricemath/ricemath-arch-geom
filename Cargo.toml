@@ -17,6 +17,17 @@ include = [
     # section "crates.io package").
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/lint_standard.rs",
     "!/tests/sverif.rs", "!/tests/validation_report.rs",
+    # Tests that read documents or other folders of the repository, or start python3, node or git.
+    "!/tests/cobol_measured.rs", "!/tests/csharp_uncertainty_delivery.rs",
+    "!/tests/docs_rustdoc.rs", "!/tests/doc_uncertainty.rs", "!/tests/fortran_measured.rs",
+    "!/tests/fortran_pages.rs", "!/tests/go_uncertainty_delivery.rs",
+    "!/tests/java_uncertainty_delivery.rs", "!/tests/matlab_uncertainty.rs",
+    "!/tests/python_r_uncertainty_delivery.rs", "!/tests/readme_for_users.rs",
+    "!/tests/r_uncertain.rs", "!/tests/uncertainty_scope_table.rs",
+    "!/tests/validation_report_coverage.rs",
+    "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/test_bdd_*.py", "!/tests/features/**",
+    "!/tests/stair_fixture_isolation.mjs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/plain_api_write.rs", "!/tests/plain_api_support/**", "!/tests/data/plain_api.txt",
 ]
 
 [lib]

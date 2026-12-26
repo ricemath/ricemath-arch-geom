@@ -2,6 +2,7 @@
 
 ## Language bindings (unreleased)
 
+- Gate and release CI: the crate package is tested as a user gets it (unpacked in a new folder, no python3, node or git). `include` in `Cargo.toml` leaves out the tests that read the repository or start another program; they still run in the gate. `.github/cross.toml` is new.
 - Gate: the Ada gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on `PATH` when that folder exists and keeps SKIPPED only when gnatcheck is still missing. `ada/gnatcheck.rules` names the rule `Metrics_Cyclomatic_Complexity:20` (the old name was unknown to gnatcheck). `Propagate` in the Ada uncertain package moved its input checks into two private helpers; no result changed.
 
 - Rust API change (for release 0.2.0; the package version is unchanged): `uncertain::Measured`, `Warning`, `WarningKind`, `Uncertain`, `Unavailable` and `Field` are now the shared types of `ricemath-core` (`num_core::measured`), re-exported at the same paths, and `uncertain::Fraction` is exported. `Measured::new` returns `num_core::measured::UncertainError`, which has `From` into the `UncertainError` of this library with the same input names and texts; `Measured::value` and `std_dev` take `&self`. No result, warning or error text changed.
