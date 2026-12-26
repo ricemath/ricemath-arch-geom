@@ -105,7 +105,8 @@ functions! {
     45, stair_design, [total_rise, max_riser, tread, riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max, opening_height, min_clear], { design_stair(*total_rise, *max_riser, *tread, stair::StairLimits { riser_min: *riser_min, riser_max: *riser_max, tread_min: *tread_min, tread_max: *tread_max, step_sum_min: *step_sum_min, step_sum_max: *step_sum_max }, *opening_height, *min_clear) };
     46, roof_areas, [kind, length, width, pitch, overhang], { areas_of_roof(kind.to_f64(), *length, *width, *pitch, *overhang) };
 }
-/// A complete stair: the flight, the three flags, `all_ok` and the opening start (NaN when absent).
+/// A complete stair: the flight, the three flags, `all_ok`, the opening start (NaN when absent)
+/// and the flag `has_opening_start`, in the order of the C struct.
 fn design_stair<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -125,7 +126,7 @@ fn design_stair<T: Float>(
         d.layout.total_run.to_f64(), d.layout.angle.to_f64(), d.layout.nosing_line.to_f64(),
         d.layout.step_sum.to_f64(), flag(d.check.riser_ok), flag(d.check.tread_ok),
         flag(d.check.step_sum_ok), flag(d.all_ok),
-        d.opening_start.map_or(f64::NAN, Float::to_f64),
+        d.opening_start.map_or(f64::NAN, Float::to_f64), flag(d.opening_start.is_some()),
     ])
 }
 /// Roof areas and lengths; `kind` is 0 for a gable roof and 1 for a hip roof.
@@ -428,7 +429,7 @@ mod tests {
         call::<f64>(45, &args, &mut out).unwrap();
         let lim: stair::StairLimits<f64> = stair::StairLimits { riser_min: 150.0, riser_max: 190.0, tread_min: 250.0, tread_max: 320.0, step_sum_min: 590.0, step_sum_max: 650.0 };
         let d = whole_task::stair_design(2800.0, 175.0, 280.0, &lim, 2500.0, 2000.0).unwrap();
-        assert_eq!(out.len(), 12);
+        assert_eq!(out.len(), 13);
         assert_eq!(out[4].to_bits(), d.layout.angle.to_bits());
         assert_eq!(out[11].to_bits(), d.opening_start.unwrap().to_bits());
         assert_eq!((out[0], out[10]), (16.0, 1.0));

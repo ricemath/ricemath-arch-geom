@@ -74,7 +74,7 @@ const MEMBERS = [
 const LISTS = new Set(["polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset", "polygon_triangulate"]);
 /** @type {Record<string, string>} */
 const FIELDS = {
-  stair_design: "risers riser treads total_run angle nosing_line step_sum ?riser_ok ?tread_ok ?step_sum_ok ?all_ok opening_start",
+  stair_design: "risers riser treads total_run angle nosing_line step_sum ?riser_ok ?tread_ok ?step_sum_ok ?all_ok opening_start has_opening_start",
   roof_areas: "plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length",
   winder_tread: "narrow_width walkline_width wide_width area",
   flight_clear_height: "vertical normal",
@@ -322,7 +322,7 @@ export async function load(source) {
         if (LISTS.has(name)) return Object.freeze(values);
         const fields = FIELDS[name];
         if (!fields) return values[0];
-        return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>
+        return Object.freeze(Object.fromEntries(fields.split(" ").filter(field => field !== "has_opening_start").map((field, i) =>
           [field.replace(/^\?/, ""), field.startsWith("?") ? Boolean(values[i])
             : name === "stair_design" && field === "opening_start" && Number.isNaN(values[i]) ? null : values[i]])));
       };
