@@ -9,7 +9,15 @@ from time import monotonic
 
 import pyrmatharchgeom as ag
 
-from .test_replay import FUNCTIONS, IDENTIFIERS, Record, arguments, bits, decode, read_records
+from .test_replay import (
+    FUNCTIONS,
+    IDENTIFIERS,
+    Record,
+    arguments,
+    bits,
+    decode,
+    read_records,
+)
 
 
 def outcome(record: Record) -> tuple[object, ...]:

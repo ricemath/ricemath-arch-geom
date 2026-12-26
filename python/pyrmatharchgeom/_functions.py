@@ -115,11 +115,7 @@ WindowGrid = _dataclass("WindowGrid", _STRUCTS["window_grid"])
 RafterGroup = _dataclass("RafterGroup", _STRUCTS["rafter_group"])
 
 
-class RoofKind(enum.IntEnum):
-    """The shape of a rectangle house roof; the values are the C constants."""
-
-    GABLE = 0
-    HIP = 1
+RoofKind = enum.IntEnum("RoofKind", {"GABLE": 0, "HIP": 1})
 
 
 StairDesign = dataclasses.make_dataclass(
@@ -140,7 +136,7 @@ StairDesign = dataclasses.make_dataclass(
     ],
     frozen=True,
 )
-StairDesign.__doc__ = """A complete straight stair: the layout, the three checks and the opening.
+_STAIR_DOC = """A complete straight stair: the layout, the three checks and the opening.
 
 Lengths use one unit (the caller's); `angle` is in radians. `risers` and `treads` are counts,
 `riser`, `total_run`, `nosing_line`, `step_sum` and `opening_start` are lengths. The four flags
@@ -152,7 +148,7 @@ Example: `stair_design(2800, 175, 280, limits, 2500, 2000)` gives `risers` 16, `
 `total_run` 4200, `step_sum` 630, `opening_start` 750 and `all_ok` true.
 """
 RoofAreas = _dataclass("RoofAreas", _STRUCTS["roof_areas_result"])
-RoofAreas.__doc__ = """Areas and lengths of a rectangle roof, in one caller unit and its square.
+_ROOF_DOC = """Areas and lengths of a rectangle roof, in one caller unit and its square.
 
 `plan_area` and `roof_area` are areas; `eave_length`, `ridge_length`, `rake_length`,
 `hip_length` and `rafter_length` are lengths; `gable_wall_area` is an area; `rise` is a height.
@@ -161,6 +157,8 @@ RoofAreas.__doc__ = """Areas and lengths of a rectangle roof, in one caller unit
 Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5)` gives `plan_area` 99, `roof_area`
 110.685364886 and `gable_wall_area` 16.
 """
+for _record, _text in ((StairDesign, _STAIR_DOC), (RoofAreas, _ROOF_DOC)):
+    setattr(_record, "__doc__", _text)  # noqa: B010
 
 
 def _stair_design(out: ctypes.Structure) -> object:
@@ -316,6 +314,26 @@ def _ring(
         raise
 
 
+def _holes(scalar: type[ctypes.c_float | ctypes.c_double], value: Any) -> list[Any]:
+    rings = [_ring(scalar, ring) for ring in value]
+    pointers = (ctypes.POINTER(scalar) * len(rings))(
+        *(ctypes.cast(array, ctypes.POINTER(scalar)) for array, _ in rings),
+    )
+    lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
+    return [pointers, lengths, len(rings)]
+
+
+def _record_pointer(
+    name: str,
+    value: Any,
+    scalar: type[ctypes.c_float | ctypes.c_double],
+) -> Any:
+    kind = "stair_limits" if name == "limits" else "finite_overhang"
+    native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
+    native_value = native_type(*dataclasses.astuple(value))
+    return ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar))
+
+
 def _arguments(
     params: tuple[str, ...],
     values: tuple[Any, ...],
@@ -332,12 +350,7 @@ def _arguments(
                 raise ValueError(message)
             arguments += [array] if triangle else [array, count]
         elif name == "holes":
-            rings = [_ring(scalar, ring) for ring in value]
-            pointers = (ctypes.POINTER(scalar) * len(rings))(
-                *(ctypes.cast(array, ctypes.POINTER(scalar)) for array, _ in rings),
-            )
-            lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
-            arguments += [pointers, lengths, len(rings)]
+            arguments += _holes(scalar, value)
         elif name == "heights":
             if triangle and len(value) != _TRIANGLE:
                 message = "heights must contain three values"
@@ -345,10 +358,7 @@ def _arguments(
             array = (scalar * len(value))(*value)
             arguments += [array, len(value)] if function_name == "grid_volume" else [array]
         elif name == "limits" or (name == "overhang" and function_name != "roof_areas"):
-            kind = "stair_limits" if name == "limits" else "finite_overhang"
-            native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
-            native_value = native_type(*dataclasses.astuple(value))
-            arguments.append(ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar)))
+            arguments.append(_record_pointer(name, value, scalar))
         elif name == "kind":
             arguments.append(int(value))
         else:
@@ -373,7 +383,8 @@ def _make(
 
     def call(*args: object, **kwargs: object) -> object:
         bound = call.__signature__.bind(*args, **kwargs).arguments  # type: ignore[attr-defined]
-        out, detail = out_type(), _native.Detail()
+        out: Any = out_type()
+        detail = _native.Detail()
         code = function(
             *_arguments(params, tuple(bound[p] for p in params), scalar, name),
             ctypes.byref(out),
