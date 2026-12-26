@@ -808,8 +808,7 @@ fi
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test tests/stair_fixture_isolation.mjs
-trim_results 41 < target/wasm/fixture_results.tsv > target/wasm/fixture_results_excel.tsv
-RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/wasm/fixture_results_excel.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
