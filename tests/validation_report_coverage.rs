@@ -7,7 +7,7 @@ use std::path::Path;
 
 /// Functions with a section in `docs/pages/functions.md` that have no reference rows of their own.
 /// A name here must not be in the report. Do not call these checked against reference values.
-const NOT_IN_REPORT: [(&str, &str); 6] = [
+const NOT_IN_REPORT: [(&str, &str); 8] = [
     (
         "batch_kernel",
         "names the active batch method; no geometry, no reference rows",
@@ -31,6 +31,14 @@ const NOT_IN_REPORT: [(&str, &str); 6] = [
     (
         "spherical_cap_volume_batch",
         "lane loop of spherical_cap_volume; checked against the scalar function",
+    ),
+    (
+        "stair_design",
+        "record of stair_layout, stair_check and headroom_opening_start; checked against the direct calls and worked examples",
+    ),
+    (
+        "roof_areas",
+        "record built from slope_factor, roof_surface_area and gable_end_area; checked against the direct calls and worked examples",
     ),
 ];
 
