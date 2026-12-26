@@ -18,21 +18,21 @@ use crate::stair::{StairCheck, StairLayout, StairLimits, stair_check, stair_layo
 use crate::stair_headroom::headroom_opening_start;
 
 /// A complete straight stair: the layout, the check against caller limits and the opening.
-/// Units: caller's length unit; radians for angles. Range: finite. Example: see [`stair_design`]. Citation: none cited. Evaluated in `f32` or `f64`.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct StairDesign<T> {
     /// The result of [`stair_layout`].
-    /// Units: caller's length unit; radians for angles. Example: see [`stair_design`]. Citation: none cited. Evaluated in `f32` or `f64`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub layout: StairLayout<T>,
     /// The result of [`stair_check`] on the riser of the layout and the tread.
-    /// Units: none (flags). Example: see [`stair_design`]. Citation: none cited. Evaluated in `f32` or `f64`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub check: StairCheck,
     /// Whether the three flags of `check` are true.
-    /// Units: none (flag). Example: see [`stair_design`]. Citation: none cited. Evaluated in `f32` or `f64`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub all_ok: bool,
     /// The smallest horizontal distance from the first riser to the opening edge that keeps
     /// the clear height; `None` when the flight has no tread.
-    /// Units: caller's length unit. Example: see [`stair_design`]. Citation: none cited. Evaluated in `f32` or `f64`.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub opening_start: Option<T>,
 }
 
@@ -78,7 +78,7 @@ pub struct StairDesign<T> {
 ///
 /// # See also
 ///
-/// [`roof_areas`] is the roof counterpart. Citation: none cited.
+/// [`roof_areas`] is the roof counterpart. Citation: none cited. Evaluated in `f32` or `f64`.
 /// # References
 ///
 /// Method: `docs/methods/whole_task.md#stair_design`.
@@ -118,7 +118,7 @@ pub fn stair_design<T: Float>(
 }
 
 /// The shape of a rectangle house roof.
-/// Units: none. Example: see [`roof_areas`]. Citation: none cited.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RoofKind {
     /// Two planes; the ridge is parallel to `length`.
@@ -128,35 +128,35 @@ pub enum RoofKind {
 }
 
 /// Areas and lengths of a rectangle roof. `F` is the number type, or an uncertain field.
-/// Units: caller's length unit and its square. Example: see [`roof_areas`]. Citation: none cited. Evaluated in `f32` or `f64`.
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RoofAreas<F> {
     /// Plan area `L W` with the overhang included.
-    /// Units: length unit squared. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub plan_area: F,
     /// Sloped area of all planes, [`roof_surface_area`] of the plan area.
-    /// Units: length unit squared. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub roof_area: F,
     /// Total length of the eaves.
-    /// Units: length unit. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub eave_length: F,
     /// Length of the ridge.
-    /// Units: length unit. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub ridge_length: F,
     /// Total length of the rakes (gable roof only, else 0).
-    /// Units: length unit. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub rake_length: F,
     /// Total length of the four hips (hip roof only, else 0).
-    /// Units: length unit. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub hip_length: F,
     /// Area of the two gable walls without the overhang (gable roof only, else 0).
-    /// Units: length unit squared. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub gable_wall_area: F,
     /// Height from the eave edge to the ridge.
-    /// Units: length unit. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub rise: F,
     /// Length of a rafter from the eave edge to the ridge.
-    /// Units: length unit. Example: see [`roof_areas`]. Citation: none cited.
+    /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
     pub rafter_length: F,
 }
 
@@ -217,7 +217,7 @@ fn check_roof_inputs<T: Float>(
 ///
 /// # See also
 ///
-/// [`stair_design`] is the stair counterpart. Citation: none cited.
+/// [`stair_design`] is the stair counterpart. Citation: none cited. Evaluated in `f32` or `f64`.
 /// # References
 ///
 /// Method: `docs/methods/whole_task.md#roof_areas`.
@@ -291,6 +291,7 @@ mod uncertain_forms {
     /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
     /// # See also
     /// [`roof_areas`], [`roof_areas_u`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
     /// Same method as `roof_areas`.
@@ -376,6 +377,7 @@ mod uncertain_forms {
     /// Pairs the plain call with its uncertain form; see [`crate::uncertain`].
     /// # See also
     /// [`roof_areas`], [`roof_areas_propagate`]. Citation: none cited.
+    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
     /// # References
     ///
     /// Same method as `roof_areas`.
