@@ -456,6 +456,7 @@ else
   echo "SKIPPED: gnatformat"
 fi
 step "Ada: gnatcheck"
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 if command -v gnatcheck >/dev/null 2>&1; then
   # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
   gnat_out="$ADA_OBJ/gnatcheck.out"
