@@ -91,8 +91,7 @@ is
      (N : Natural; Correlation : Matrix; Failure : out Error) return Boolean;
 
    function Std_Devs_Bad
-     (Inputs : Input_Array; Failure : out Error) return Boolean
-   is
+     (Inputs : Input_Array; Failure : out Error) return Boolean is
    begin
       Failure := Invalid ("std_dev", "unchecked");
       for K in Inputs'Range loop
@@ -109,8 +108,7 @@ is
    end Std_Devs_Bad;
 
    function Correlation_Bad
-     (N : Natural; Correlation : Matrix; Failure : out Error) return Boolean
-   is
+     (N : Natural; Correlation : Matrix; Failure : out Error) return Boolean is
    begin
       Failure := Invalid ("correlation", "unchecked");
       if N > 0
