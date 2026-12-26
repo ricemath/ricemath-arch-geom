@@ -314,8 +314,8 @@ def _ring(
         raise
 
 
-def _holes(scalar: type[ctypes.c_float | ctypes.c_double], value: Any) -> list[Any]:
-    rings = [_ring(scalar, ring) for ring in value]
+def _holes(scalar: type[ctypes.c_float | ctypes.c_double], value: object) -> list[Any]:
+    rings = [_ring(scalar, ring) for ring in cast("Any", value)]
     pointers = (ctypes.POINTER(scalar) * len(rings))(
         *(ctypes.cast(array, ctypes.POINTER(scalar)) for array, _ in rings),
     )
@@ -325,12 +325,12 @@ def _holes(scalar: type[ctypes.c_float | ctypes.c_double], value: Any) -> list[A
 
 def _record_pointer(
     name: str,
-    value: Any,
+    value: object,
     scalar: type[ctypes.c_float | ctypes.c_double],
-) -> Any:
+) -> object:
     kind = "stair_limits" if name == "limits" else "finite_overhang"
     native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
-    native_value = native_type(*dataclasses.astuple(value))
+    native_value = native_type(*dataclasses.astuple(cast("Any", value)))
     return ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar))
 
 
