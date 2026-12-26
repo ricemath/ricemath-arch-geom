@@ -584,6 +584,8 @@ __all__ += ["overhang_projection_f32", "overhang_shade", "overhang_shade_f32", "
 __all__ += ["prismoidal_volume_f32", "shadow_angles", "shadow_angles_f32", "spherical_cap_volume"]
 __all__ += ["spherical_cap_volume_f32", "spiral_stair_layout", "spiral_stair_layout_f32"]
 __all__ += ["stair_check", "stair_check_f32", "stair_layout", "stair_layout_f32"]
+__all__ += ["RoofAreas", "RoofKind", "StairDesign", "roof_areas", "roof_areas_f32"]
+__all__ += ["stair_design", "stair_design_f32"]
 __all__ += ["truncated_prism_volume", "truncated_prism_volume_f32"]
 
 @dataclass(frozen=True)
