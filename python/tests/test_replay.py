@@ -138,6 +138,15 @@ def rings(values: list[float]) -> list[list[tuple[float, float]]]:
     return result
 
 
+def whole_arguments(name: str, values: list[float]) -> list[object]:
+    """Adapt numbered-call arguments of the whole-task functions."""
+    if name == "stair_check":
+        return [*values[:2], ag.StairLimits(*values[2:])]
+    if name == "stair_design":
+        return [*values[:3], ag.StairLimits(*values[3:9]), *values[9:]]
+    return [ag.RoofKind(values[0]), *values[1:]]
+
+
 def arguments(name: str, values: list[float]) -> list[object]:
     """Adapt numbered-call arguments to public functions and input dataclasses."""
     if name in {"polygon_props", "polygon_volume_under_plane"}:
@@ -151,12 +160,8 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name == "window_grid_shade":
         grid = ag.WindowGrid(*values[5:11])
         return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
-    if name == "stair_check":
-        return [*values[:2], ag.StairLimits(*values[2:])]
-    if name == "stair_design":
-        return [*values[:3], ag.StairLimits(*values[3:9]), *values[9:]]
-    if name == "roof_areas":
-        return [ag.RoofKind(values[0]), *values[1:]]
+    if name in {"stair_check", "stair_design", "roof_areas"}:
+        return whole_arguments(name, values)
     if name == "grid_volume":
         values_out: list[object] = [values[4:], values[0], *values[1:4]]
     elif name == "truncated_prism_volume":

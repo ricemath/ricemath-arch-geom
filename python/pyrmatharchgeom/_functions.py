@@ -8,7 +8,7 @@ import dataclasses
 import enum
 import inspect
 from itertools import chain
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from . import _native
 from ._errors import check
@@ -163,8 +163,9 @@ Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5)` gives `plan_area` 99, `ro
 """
 
 
-def _stair_design(out: Any) -> Any:
+def _stair_design(out: ctypes.Structure) -> object:
     """Make the record from the C struct: `has_opening_start` gives `None` for an absent start."""
+    out = cast("Any", out)
     return StairDesign(
         risers=out.risers,
         riser=out.riser,
@@ -394,7 +395,7 @@ def _make(
     for attribute, value in (
         ("__name__", full_name),
         ("__qualname__", full_name),
-        ("__doc__", doc + ("\n\nSingle precision." if "\n" in doc and single else " Single precision." if single else "")),
+        ("__doc__", doc + _single_note(doc, single=single)),
     ):
         setattr(call, attribute, value)
     call.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
@@ -403,24 +404,36 @@ def _make(
     return call
 
 
+def _single_note(doc: str, *, single: bool) -> str:
+    """Give the note that marks the single-precision twin."""
+    if not single:
+        return ""
+    return "\n\nSingle precision." if "\n" in doc else " Single precision."
+
+
 PART4 = (
     (
         "stair_design",
         ("total_rise", "max_riser", "tread", "limits", "opening_height", "min_clear"),
-        "A complete straight stair: layout, three checks and the opening start, in one record.\n\n"
-        "Lengths use one unit, angles are radians. `limits` is a `StairLimits`. The result is a\n"
-        "`StairDesign`; its `opening_start` is `None` when the flight has no tread. The inputs are\n"
-        "plain numbers: for a measured input use `stair_layout_u`.\n\n"
-        "Example: `stair_design(2800, 175, 280, limits, 2500, 2000).risers` is 16.",
+        (
+            "A complete straight stair: layout, three checks and the opening start.\n\n"
+            "Lengths use one unit, angles are radians. `limits` is a `StairLimits`. The\n"
+            "result is a `StairDesign`; its `opening_start` is `None` when the flight has\n"
+            "no tread. The inputs are plain numbers: for a measured input use\n"
+            "`stair_layout_u`.\n\n"
+            "Example: `stair_design(2800, 175, 280, limits, 2500, 2000).risers` is 16."
+        ),
     ),
     (
         "roof_areas",
         ("kind", "length", "width", "pitch", "overhang"),
-        "Areas and lengths of a rectangle house roof, in one record.\n\n"
-        "`kind` is a `RoofKind`. `length`, `width` and `overhang` use one unit; `pitch` is\n"
-        "rise over run. The result is a `RoofAreas`. The inputs are plain numbers: for a measured\n"
-        "input use `roof_surface_area_u` and `gable_end_area_u`.\n\n"
-        "Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5).plan_area` is 99.",
+        (
+            "Areas and lengths of a rectangle house roof, in one record.\n\n"
+            "`kind` is a `RoofKind`. `length`, `width` and `overhang` use one unit; `pitch`\n"
+            "is rise over run. The result is a `RoofAreas`. The inputs are plain numbers:\n"
+            "for a measured input use `roof_surface_area_u` and `gable_end_area_u`.\n\n"
+            "Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5).plan_area` is 99."
+        ),
     ),
 )
 FUNCTIONS: dict[str, Callable[..., Any]] = {}
