@@ -68,7 +68,7 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
 # The whole-task calls follow the polygon tools in the numbered order (ids 45 and 46).
 WHOLE_TASK = ("stair_design", "roof_areas")
 NAMES = tuple(name for name in FUNCTIONS if name not in WHOLE_TASK)
-IDENTIFIERS = {**dict(enumerate(NAMES)), 45: "stair_design", 46: "roof_areas"}
+IDENTIFIERS = dict(enumerate(NAMES)) | {45: "stair_design", 46: "roof_areas"}
 # The C polygon buffer APIs are implemented; their Python wrappers are still pending:
 # offset, clipping (half-plane and convex) and triangulation.
 WAITING_FOR_C_BINDINGS = frozenset(
