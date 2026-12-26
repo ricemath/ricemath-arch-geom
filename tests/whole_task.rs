@@ -1,11 +1,10 @@
 //! Whole-task records: worked examples, equality with the direct calls, and bad inputs.
+use ricemath_arch_geom::stair_headroom::headroom_opening_start;
 use ricemath_arch_geom::uncertain::Measured;
 use ricemath_arch_geom::whole_task::{RoofKind, roof_areas, roof_areas_u, stair_design};
 use ricemath_arch_geom::{
-    Error, StairLimits, gable_end_area, roof_surface_area, slope_factor, stair_check,
-    stair_layout,
+    Error, StairLimits, gable_end_area, roof_surface_area, slope_factor, stair_check, stair_layout,
 };
-use ricemath_arch_geom::stair_headroom::headroom_opening_start;
 
 fn limits() -> StairLimits<f64> {
     StairLimits {
@@ -37,7 +36,7 @@ fn stair_worked_examples() {
     near(d.layout.riser, 175.0);
     near(d.layout.total_run, 4200.0);
     near(d.layout.angle, 0.558_599_315_344);
-    near(d.layout.nosing_line, 4952.840_094_33);
+    near(d.layout.nosing_line, 4_952.840_094_33);
     near(d.layout.step_sum, 630.0);
     near(d.opening_start.unwrap(), 750.0);
     assert!(d.all_ok);
@@ -73,16 +72,37 @@ fn stair_bad_inputs() {
     let l = limits();
     let bad = [f64::NAN, f64::INFINITY, 0.0, -1.0];
     for b in bad {
-        assert_eq!(name(stair_design(b, 175.0, 280.0, &l, 2500.0, 2000.0).unwrap_err()), "total_rise");
-        assert_eq!(name(stair_design(2800.0, b, 280.0, &l, 2500.0, 2000.0).unwrap_err()), "max_riser");
-        assert_eq!(name(stair_design(2800.0, 175.0, b, &l, 2500.0, 2000.0).unwrap_err()), "tread");
-        assert_eq!(name(stair_design(2800.0, 175.0, 280.0, &l, b, 2000.0).unwrap_err()), "opening_height");
-        assert_eq!(name(stair_design(2800.0, 175.0, 280.0, &l, 2500.0, b).unwrap_err()), "min_clear");
+        assert_eq!(
+            name(stair_design(b, 175.0, 280.0, &l, 2500.0, 2000.0).unwrap_err()),
+            "total_rise"
+        );
+        assert_eq!(
+            name(stair_design(2800.0, b, 280.0, &l, 2500.0, 2000.0).unwrap_err()),
+            "max_riser"
+        );
+        assert_eq!(
+            name(stair_design(2800.0, 175.0, b, &l, 2500.0, 2000.0).unwrap_err()),
+            "tread"
+        );
+        assert_eq!(
+            name(stair_design(2800.0, 175.0, 280.0, &l, b, 2000.0).unwrap_err()),
+            "opening_height"
+        );
+        assert_eq!(
+            name(stair_design(2800.0, 175.0, 280.0, &l, 2500.0, b).unwrap_err()),
+            "min_clear"
+        );
     }
     let mut bl = limits();
     bl.riser_max = f64::NAN;
-    assert_eq!(name(stair_design(2800.0, 175.0, 280.0, &bl, 2500.0, 2000.0).unwrap_err()), "riser_max");
-    assert_eq!(name(stair_design(2800.0, 175.0, 280.0, &l, 1000.0, 2000.0).unwrap_err()), "min_clear");
+    assert_eq!(
+        name(stair_design(2800.0, 175.0, 280.0, &bl, 2500.0, 2000.0).unwrap_err()),
+        "riser_max"
+    );
+    assert_eq!(
+        name(stair_design(2800.0, 175.0, 280.0, &l, 1000.0, 2000.0).unwrap_err()),
+        "min_clear"
+    );
 }
 
 #[test]
@@ -118,8 +138,14 @@ fn gable_end_area_is_one_wall() {
 fn roof_equals_direct_calls() {
     let g = roof_areas(RoofKind::Gable, 10.0_f64, 8.0, 0.5, 0.5).unwrap();
     let f = slope_factor(0.5_f64).unwrap();
-    assert_eq!(g.roof_area.to_bits(), roof_surface_area(99.0_f64, 0.5).unwrap().to_bits());
-    assert_eq!(g.gable_wall_area.to_bits(), (2.0 * gable_end_area(8.0_f64, 0.5).unwrap()).to_bits());
+    assert_eq!(
+        g.roof_area.to_bits(),
+        roof_surface_area(99.0_f64, 0.5).unwrap().to_bits()
+    );
+    assert_eq!(
+        g.gable_wall_area.to_bits(),
+        (2.0 * gable_end_area(8.0_f64, 0.5).unwrap()).to_bits()
+    );
     assert_eq!(g.rafter_length.to_bits(), (4.5 * f).to_bits());
 }
 
@@ -127,16 +153,31 @@ fn roof_equals_direct_calls() {
 fn roof_bad_inputs() {
     for kind in [RoofKind::Gable, RoofKind::Hip] {
         for b in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
-            assert_eq!(name(roof_areas(kind, b, 8.0, 0.5, 0.5).unwrap_err()), "length");
-            assert_eq!(name(roof_areas(kind, 10.0, b, 0.5, 0.5).unwrap_err()), "width");
-            assert_eq!(name(roof_areas(kind, 10.0, 8.0, b, 0.5).unwrap_err()), "pitch");
+            assert_eq!(
+                name(roof_areas(kind, b, 8.0, 0.5, 0.5).unwrap_err()),
+                "length"
+            );
+            assert_eq!(
+                name(roof_areas(kind, 10.0, b, 0.5, 0.5).unwrap_err()),
+                "width"
+            );
+            assert_eq!(
+                name(roof_areas(kind, 10.0, 8.0, b, 0.5).unwrap_err()),
+                "pitch"
+            );
         }
         for b in [f64::NAN, f64::INFINITY, -1.0] {
-            assert_eq!(name(roof_areas(kind, 10.0, 8.0, 0.5, b).unwrap_err()), "overhang");
+            assert_eq!(
+                name(roof_areas(kind, 10.0, 8.0, 0.5, b).unwrap_err()),
+                "overhang"
+            );
         }
         assert!(roof_areas(kind, 10.0, 8.0, 0.5, 0.0).is_ok());
     }
-    assert_eq!(name(roof_areas(RoofKind::Hip, 7.0, 8.0, 0.5, 0.5).unwrap_err()), "length");
+    assert_eq!(
+        name(roof_areas(RoofKind::Hip, 7.0, 8.0, 0.5, 0.5).unwrap_err()),
+        "length"
+    );
     assert!(roof_areas(RoofKind::Gable, 7.0, 8.0, 0.5, 0.5).is_ok());
     assert!(roof_areas(RoofKind::Gable, 1e308, 1e308, 0.5, 0.0).is_err());
 }
@@ -149,7 +190,8 @@ fn roof_u_nominal_and_derivative() {
     assert_eq!(u.roof_area.unwrap().value.to_bits(), p.roof_area.to_bits());
     // plan_area = (length + 2o)(width + 2o): variance from the four inputs, o shared.
     let (l, w) = (13.0_f64, 9.0_f64);
-    let var = (w * 0.01_f64).powi(2) + (l * 0.01_f64).powi(2) + ((2.0 * w + 2.0 * l) * 0.01_f64).powi(2);
+    let var =
+        (w * 0.01_f64).powi(2) + (l * 0.01_f64).powi(2) + ((2.0 * w + 2.0 * l) * 0.01_f64).powi(2);
     near(u.plan_area.unwrap().std_dev, var.sqrt());
 }
 
@@ -177,7 +219,11 @@ fn fields_of(name: &str, a: &[f64]) -> Result<Vec<f64>, Error> {
             d.opening_start.unwrap_or(0.0),
         ])
     } else {
-        let kind = if a[0] == 0.0 { RoofKind::Gable } else { RoofKind::Hip };
+        let kind = if a[0] == 0.0 {
+            RoofKind::Gable
+        } else {
+            RoofKind::Hip
+        };
         let r = roof_areas(kind, a[1], a[2], a[3], a[4])?;
         Ok(vec![
             r.plan_area,
@@ -206,8 +252,11 @@ fn oracle_rows_replay() {
             continue;
         }
         let index: usize = c[4].parse().unwrap();
-        let (o, scale, k): (f64, f64, f64) =
-            (c[6].parse().unwrap(), c[7].parse().unwrap(), c[8].parse().unwrap());
+        let (o, scale, k): (f64, f64, f64) = (
+            c[6].parse().unwrap(),
+            c[7].parse().unwrap(),
+            c[8].parse().unwrap(),
+        );
         let y = result.unwrap()[index];
         assert!((y - o).abs() <= k * f64::EPSILON * scale, "{line}: {y}");
         checked += 1;

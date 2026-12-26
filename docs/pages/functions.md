@@ -1547,3 +1547,12 @@ and [Excel page](../excel.md).
 
 **Uncertain form:** none. `polygon_offset` takes plain numbers only.
 
+
+## Whole tasks (in Rust now)
+
+These two functions give one record for a whole task. They are in Rust only now, in the module `ricemath_arch_geom::whole_task`; they are not at the crate root, and the other languages do not have them yet.
+
+- `stair_design`: A complete straight stair in one record. It gives the layout of `stair_layout`, the check of `stair_check` against your own limits, `all_ok`, and the smallest distance from the first riser to the edge of an opening that keeps the clear height (`headroom_opening_start`). The distance is `None` when the flight has no tread. Inputs: `total_rise`, `max_riser`, `tread`, the limits, `opening_height` and `min_clear`, in one length unit. **Example:** `stair_design(2800, 175, 280, limits, 2500, 2000)` gives 16 risers, a riser of 175 and an opening start of 750.
+- `roof_areas`: The areas and lengths of a gable or hip roof over a rectangle house: plan area, roof area, eave, ridge, rake and hip lengths, gable wall area, rise and rafter length. The overhang is horizontal and equal on all sides. The areas have no waste for cutting: you add it. **Example:** `roof_areas(Gable, 10, 8, 0.5, 0.5)` gives a plan area of 99 and a roof area of 110.685.
+
+**Uncertain form:** `roof_areas_u` takes the lengths and the pitch as measured values and gives each field with a standard deviation, computed through the whole formula from the original inputs. `stair_design` has no uncertain form because the number of risers is a step; use `stair_layout_u` for the layout.

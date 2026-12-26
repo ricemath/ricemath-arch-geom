@@ -73,7 +73,8 @@ pub struct StairDesign<T> {
 ///
 /// # How it fits
 ///
-/// It calls the three functions named above and keeps their results unchanged.
+/// It calls [`stair_layout`], [`stair_check`] and [`headroom_opening_start`] and keeps their
+/// results unchanged.
 ///
 /// # See also
 ///
@@ -171,7 +172,10 @@ fn check_roof_inputs<T: Float>(
     check_positive("pitch", pitch)?;
     check_nonnegative("overhang", overhang)?;
     if kind == RoofKind::Hip && length < width {
-        return Err(invalid("length", "must not be less than width for a hip roof"));
+        return Err(invalid(
+            "length",
+            "must not be less than width for a hip roof",
+        ));
     }
     Ok(())
 }
@@ -270,9 +274,7 @@ pub fn roof_areas<T: Float>(
 mod uncertain_forms {
     use super::{Float, RoofAreas, RoofKind, check_roof_inputs, roof_areas};
     use crate::uncertain::dual::D;
-    use crate::uncertain::{
-        Context, Field, Measured, Propagated, UncertainError, field,
-    };
+    use crate::uncertain::{Context, Field, Measured, Propagated, UncertainError, field};
 
     /// Full gradient and covariance propagation for [`roof_areas`], one result per field.
     /// # Usage
@@ -386,7 +388,12 @@ mod uncertain_forms {
     ) -> Result<RoofAreas<Field<T>>, UncertainError> {
         let r = roof_areas_propagate(
             kind,
-            [length.value(), width.value(), pitch.value(), overhang.value()],
+            [
+                length.value(),
+                width.value(),
+                pitch.value(),
+                overhang.value(),
+            ],
             [
                 length.std_dev(),
                 width.std_dev(),
