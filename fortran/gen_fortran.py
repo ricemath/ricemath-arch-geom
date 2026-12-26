@@ -300,7 +300,9 @@ def generic_case(name: str, params: list, structs: dict, suffix: str) -> list:
             args.append(special)
         elif not stars:
             taken += 1
-            args.append(f"real(a({taken}), {real})")
+            # An int32_t scalar (the roof kind) is a whole number in the fixture.
+            args.append(f"int(a({taken}), c_int32_t)" if kind == "int32_t"
+                        else f"real(a({taken}), {real})")
         elif const:
             decls.append(f"type({kind}) :: in")
             for _, field in structs[kind]:

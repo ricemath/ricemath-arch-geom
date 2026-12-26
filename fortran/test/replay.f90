@@ -1385,7 +1385,7 @@ contains
       if (precision == 'f64') then
         block
           type(rm_archgeom_roof_areas_result) :: out
-          code = rm_archgeom_roof_areas(real(a(1), c_double), real(a(2), c_double), real(a(3), c_double), &
+          code = rm_archgeom_roof_areas(int(a(1), c_int32_t), real(a(2), c_double), real(a(3), c_double), &
               real(a(4), c_double), real(a(5), c_double), out, detail)
           if (code == 0) then
             call put(real(out%plan_area, c_double))
@@ -1402,7 +1402,7 @@ contains
       else
         block
           type(rm_archgeom_roof_areas_result_f32) :: out
-          code = rm_archgeom_roof_areas_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+          code = rm_archgeom_roof_areas_f32(int(a(1), c_int32_t), real(a(2), c_float), real(a(3), &
               c_float), real(a(4), c_float), real(a(5), c_float), out, detail)
           if (code == 0) then
             call put(real(out%plan_area, c_double))
