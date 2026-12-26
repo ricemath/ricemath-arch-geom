@@ -28,7 +28,8 @@ const FILES: [(&str, &str); 12] = files![
 ];
 
 /// Files with one table for both precisions: the status column is the same, the values are re-run.
-const SHARED: [&str; 4] = [
+const SHARED: [&str; 5] = [
+    include_str!("../../tests/data/whole_task.tsv"),
     include_str!("../../tests/data/polygon_tools/polygon_clip_half_plane.tsv"),
     include_str!("../../tests/data/polygon_tools/polygon_clip_convex.tsv"),
     include_str!("../../tests/data/polygon_tools/polygon_offset.tsv"),

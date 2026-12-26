@@ -24,6 +24,10 @@
        COPY "rm-archgeom-stair-layout-result.cpy" REPLACING ==:P:== BY ==S-STAIR-LAYOUT-RESULT==.
        COPY "rm-archgeom-stair-layout-result-f32.cpy" REPLACING ==:P:== BY ==S-STAIR-LAYOUT-RESULT-F32==.
        COPY "rm-archgeom-stair-check-result.cpy" REPLACING ==:P:== BY ==S-STAIR-CHECK-RESULT==.
+       COPY "rm-archgeom-stair-design-result.cpy" REPLACING ==:P:== BY ==S-STAIR-DESIGN-RESULT==.
+       COPY "rm-archgeom-stair-design-result-f32.cpy" REPLACING ==:P:== BY ==S-STAIR-DESIGN-RESULT-F32==.
+       COPY "rm-archgeom-roof-areas-result.cpy" REPLACING ==:P:== BY ==S-ROOF-AREAS-RESULT==.
+       COPY "rm-archgeom-roof-areas-result-f32.cpy" REPLACING ==:P:== BY ==S-ROOF-AREAS-RESULT-F32==.
        COPY "rm-archgeom-ramp-layout-result.cpy" REPLACING ==:P:== BY ==S-RAMP-LAYOUT-RESULT==.
        COPY "rm-archgeom-ramp-layout-result-f32.cpy" REPLACING ==:P:== BY ==S-RAMP-LAYOUT-RESULT-F32==.
        COPY "rm-archgeom-curved-ramp-slopes-result.cpy" REPLACING ==:P:== BY ==S-CURVED-RAMP-SLOPES-RESULT==.
@@ -94,7 +98,7 @@
        01 CELL-BUFFER-F.
            05 CELL-F COMP-1 OCCURS 8192.
        01 SEEN-TAB.
-           05 SEEN-ID OCCURS 45.
+           05 SEEN-ID OCCURS 47.
                10 SEEN-P PIC 9 OCCURS 2.
        01 OUT-D COMP-2.
        01 OUT-F COMP-1.
@@ -174,7 +178,7 @@
                MOVE 2 TO RETURN-CODE
                STOP RUN
            END-IF
-           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 45
+           PERFORM VARYING K FROM 1 BY 1 UNTIL K > 47
                IF SEEN-P(K, 1) = 0 OR SEEN-P(K, 2) = 0
                    DISPLAY "a function or precision has no row"
                        UPON SYSERR
@@ -628,6 +632,18 @@
                        PERFORM CASE-44-F32
                    ELSE
                        PERFORM CASE-44-F64
+                   END-IF
+               WHEN 45
+                   IF F-PREC = "f32"
+                       PERFORM CASE-45-F32
+                   ELSE
+                       PERFORM CASE-45-F64
+                   END-IF
+               WHEN 46
+                   IF F-PREC = "f32"
+                       PERFORM CASE-46-F32
+                   ELSE
+                       PERFORM CASE-46-F64
                    END-IF
                WHEN OTHER
                    DISPLAY "unknown function number" UPON SYSERR
@@ -2353,6 +2369,164 @@
                    ADD 1 TO GCOUNT
                    MOVE TRI-OUT(B) TO G-VAL(GCOUNT)
                END-PERFORM
+           END-IF
+           .
+       CASE-45-F64.
+           MOVE A-VAL(4) TO S-STAIR-LIMITS-RISER-MIN
+           MOVE A-VAL(5) TO S-STAIR-LIMITS-RISER-MAX
+           MOVE A-VAL(6) TO S-STAIR-LIMITS-TREAD-MIN
+           MOVE A-VAL(7) TO S-STAIR-LIMITS-TREAD-MAX
+           MOVE A-VAL(8) TO S-STAIR-LIMITS-STEP-SUM-MIN
+           MOVE A-VAL(9) TO S-STAIR-LIMITS-STEP-SUM-MAX
+           CALL STATIC "rm_archgeom_stair_design" USING
+               BY VALUE A-VAL(1)
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY REFERENCE S-STAIR-LIMITS
+               BY VALUE A-VAL(10)
+               BY VALUE A-VAL(11)
+               BY REFERENCE S-STAIR-DESIGN-RESULT
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-RISERS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-RISER TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-TREADS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-TOTAL-RUN TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-ANGLE TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-NOSING-LINE TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-STEP-SUM TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-RISER-OK TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-TREAD-OK TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-STEP-SUM-OK TO G-VAL(GCOUNT)
+               MOVE S-STAIR-DESIGN-RESULT-ALL-OK TO ALLOK-V
+               PERFORM CHECK-ALL-OK
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-OPENING-START TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-HAS-OPENING-START TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-45-F32.
+           PERFORM COPY-TO-F32
+           MOVE A-VAL(4) TO S-STAIR-LIMITS-F32-RISER-MIN
+           MOVE A-VAL(5) TO S-STAIR-LIMITS-F32-RISER-MAX
+           MOVE A-VAL(6) TO S-STAIR-LIMITS-F32-TREAD-MIN
+           MOVE A-VAL(7) TO S-STAIR-LIMITS-F32-TREAD-MAX
+           MOVE A-VAL(8) TO S-STAIR-LIMITS-F32-STEP-SUM-MIN
+           MOVE A-VAL(9) TO S-STAIR-LIMITS-F32-STEP-SUM-MAX
+           CALL STATIC "rm_cobol_stair_design_f32" USING
+               BY VALUE FARR(1)
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY REFERENCE S-STAIR-LIMITS-F32
+               BY VALUE FARR(10)
+               BY VALUE FARR(11)
+               BY REFERENCE S-STAIR-DESIGN-RESULT-F32
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-RISERS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-RISER TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-TREADS TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-TOTAL-RUN TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-ANGLE TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-NOSING-LINE TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-STEP-SUM TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-RISER-OK TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-TREAD-OK TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-STEP-SUM-OK TO G-VAL(GCOUNT)
+               MOVE S-STAIR-DESIGN-RESULT-F32-ALL-OK TO ALLOK-V
+               PERFORM CHECK-ALL-OK
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-OPENING-START TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-STAIR-DESIGN-RESULT-F32-HAS-OPENING-START TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-46-F64.
+           MOVE A-VAL(1) TO SZ-1
+           CALL STATIC "rm_archgeom_roof_areas" USING
+               BY VALUE SZ-1
+               BY VALUE A-VAL(2)
+               BY VALUE A-VAL(3)
+               BY VALUE A-VAL(4)
+               BY VALUE A-VAL(5)
+               BY REFERENCE S-ROOF-AREAS-RESULT
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-PLAN-AREA TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-ROOF-AREA TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-EAVE-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-RIDGE-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-RAKE-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-HIP-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-GABLE-WALL-AREA TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-RISE TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-RAFTER-LENGTH TO G-VAL(GCOUNT)
+           END-IF
+           .
+       CASE-46-F32.
+           PERFORM COPY-TO-F32
+           MOVE A-VAL(1) TO SZ-1
+           CALL STATIC "rm_cobol_roof_areas_f32" USING
+               BY VALUE SZ-1
+               BY VALUE FARR(2)
+               BY VALUE FARR(3)
+               BY VALUE FARR(4)
+               BY VALUE FARR(5)
+               BY REFERENCE S-ROOF-AREAS-RESULT-F32
+               BY REFERENCE DETAIL-REC
+               RETURNING CODE-V
+           IF CODE-V = 0
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-PLAN-AREA TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-ROOF-AREA TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-EAVE-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-RIDGE-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-RAKE-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-HIP-LENGTH TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-GABLE-WALL-AREA TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-RISE TO G-VAL(GCOUNT)
+               ADD 1 TO GCOUNT
+               MOVE S-ROOF-AREAS-RESULT-F32-RAFTER-LENGTH TO G-VAL(GCOUNT)
            END-IF
            .
        END PROGRAM REPLAY.

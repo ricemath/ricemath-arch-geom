@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import ctypes
 import dataclasses
+import enum
 import inspect
 from itertools import chain
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from . import _native
 from ._errors import check
@@ -20,12 +21,13 @@ _TRIANGLE = 3
 _RINGS = {"vertices", "outer"}
 
 
-def _dataclass(name: str, fields: tuple[tuple[str, str], ...]) -> type:
+def _dataclass(name: str, fields: tuple[tuple[str, str], ...], doc: str = "") -> type:
     types = {"d": float, "u": int, "i": bool}
     return dataclasses.make_dataclass(
         name,
         [(field, types[kind]) for field, kind in fields],
         frozen=True,
+        namespace={"__doc__": doc} if doc else None,
     )
 
 
@@ -79,6 +81,24 @@ _STRUCTS = {
         ("rows", "u"),
     ),
     "rafter_group": (("kind", "u"), ("count", "u"), ("length", "d")),
+    "stair_design_result": (
+        *_STAIR_PREFIX,
+        *_floats("total_run", "angle", "nosing_line", "step_sum"),
+        *((f, "i") for f in ("riser_ok", "tread_ok", "step_sum_ok", "all_ok")),
+        ("opening_start", "d"),
+        ("has_opening_start", "i"),
+    ),
+    "roof_areas_result": _floats(
+        "plan_area",
+        "roof_area",
+        "eave_length",
+        "ridge_length",
+        "rake_length",
+        "hip_length",
+        "gable_wall_area",
+        "rise",
+        "rafter_length",
+    ),
 }
 _native.STRUCTS.update(_STRUCTS)
 _CLASSES.update({(k, s): _struct(k, single=s) for k in _STRUCTS for s in (False, True)})
@@ -94,7 +114,76 @@ LandingLayout = _dataclass("LandingLayout", _STRUCTS["landing_layout_result"])
 RafterCuts = _dataclass("RafterCuts", _STRUCTS["rafter_cuts_result"])
 WindowGrid = _dataclass("WindowGrid", _STRUCTS["window_grid"])
 RafterGroup = _dataclass("RafterGroup", _STRUCTS["rafter_group"])
+
+
+RoofKind = enum.IntEnum("RoofKind", {"GABLE": 0, "HIP": 1})
+
+
+_STAIR_DOC = """A complete straight stair: the layout, the three checks and the opening.
+
+Lengths use one unit (the caller's); `angle` is in radians. `risers` and `treads` are counts,
+`riser`, `total_run`, `nosing_line`, `step_sum` and `opening_start` are lengths. The four flags
+are `bool`; `all_ok` is true when the other three are. `opening_start` is the smallest horizontal
+distance from the first riser to the opening edge that keeps the clear height, or `None` when the
+flight has no tread.
+
+Example: `stair_design(2800, 175, 280, limits, 2500, 2000)` gives `risers` 16, `treads` 15,
+`total_run` 4200, `step_sum` 630, `opening_start` 750 and `all_ok` true.
+"""
+StairDesign = dataclasses.make_dataclass(
+    "StairDesign",
+    [
+        ("risers", int),
+        ("riser", float),
+        ("treads", int),
+        ("total_run", float),
+        ("angle", float),
+        ("nosing_line", float),
+        ("step_sum", float),
+        ("riser_ok", bool),
+        ("tread_ok", bool),
+        ("step_sum_ok", bool),
+        ("all_ok", bool),
+        ("opening_start", "float | None"),
+    ],
+    frozen=True,
+    namespace={"__doc__": _STAIR_DOC},
+)
+_ROOF_DOC = """Areas and lengths of a rectangle roof, in one caller unit and its square.
+
+`plan_area` and `roof_area` are areas; `eave_length`, `ridge_length`, `rake_length`,
+`hip_length` and `rafter_length` are lengths; `gable_wall_area` is an area; `rise` is a height.
+`rake_length` and `gable_wall_area` are 0 for a hip roof; `hip_length` is 0 for a gable roof.
+
+Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5)` gives `plan_area` 99, `roof_area`
+110.685364886 and `gable_wall_area` 16.
+"""
+RoofAreas = _dataclass("RoofAreas", _STRUCTS["roof_areas_result"], _ROOF_DOC)
+
+
+def _stair_design(out: ctypes.Structure) -> object:
+    """Make the record from the C struct: `has_opening_start` gives `None` for an absent start."""
+    out = cast("Any", out)
+    return StairDesign(
+        risers=out.risers,
+        riser=out.riser,
+        treads=out.treads,
+        total_run=out.total_run,
+        angle=out.angle,
+        nosing_line=out.nosing_line,
+        step_sum=out.step_sum,
+        riser_ok=bool(out.riser_ok),
+        tread_ok=bool(out.tread_ok),
+        step_sum_ok=bool(out.step_sum_ok),
+        all_ok=bool(out.all_ok),
+        opening_start=out.opening_start if out.has_opening_start else None,
+    )
+
+
+_BUILDERS = {"stair_design_result": _stair_design}
 _RESULTS.update(
+    stair_design_result=StairDesign,
+    roof_areas_result=RoofAreas,
     winder_tread_result=WinderTread,
     flight_clearance_result=FlightClearance,
     landing_layout_result=LandingLayout,
@@ -205,6 +294,9 @@ for _name, _params, _doc in (*PART2, *PART3):
     _out = _OUTS.get(_name, _name + "_result")
     _PROTOTYPES[_name] = (_kinds, _out if _out in _STRUCTS else "scalar")
 
+_PROTOTYPES["stair_design"] = (("val", "val", "val", "arr", "val", "val"), "stair_design_result")
+_PROTOTYPES["roof_areas"] = (("int", "val", "val", "val", "val"), "roof_areas_result")
+_PARAM_KINDS["kind"] = "int"
 _native.PROTOTYPES = tuple((n, k, o) for n, (k, o) in _PROTOTYPES.items())
 
 
@@ -220,6 +312,26 @@ def _ring(
             message = "array elements must be plain numbers: uncertain values are not accepted"
             raise TypeError(message) from None
         raise
+
+
+def _holes(scalar: type[ctypes.c_float | ctypes.c_double], value: object) -> list[Any]:
+    rings = [_ring(scalar, ring) for ring in cast("Any", value)]
+    pointers = (ctypes.POINTER(scalar) * len(rings))(
+        *(ctypes.cast(array, ctypes.POINTER(scalar)) for array, _ in rings),
+    )
+    lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
+    return [pointers, lengths, len(rings)]
+
+
+def _record_pointer(
+    name: str,
+    value: object,
+    scalar: type[ctypes.c_float | ctypes.c_double],
+) -> object:
+    kind = "stair_limits" if name == "limits" else "finite_overhang"
+    native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
+    native_value = native_type(*dataclasses.astuple(cast("Any", value)))
+    return ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar))
 
 
 def _arguments(
@@ -238,23 +350,17 @@ def _arguments(
                 raise ValueError(message)
             arguments += [array] if triangle else [array, count]
         elif name == "holes":
-            rings = [_ring(scalar, ring) for ring in value]
-            pointers = (ctypes.POINTER(scalar) * len(rings))(
-                *(ctypes.cast(array, ctypes.POINTER(scalar)) for array, _ in rings),
-            )
-            lengths = (ctypes.c_size_t * len(rings))(*(count for _, count in rings))
-            arguments += [pointers, lengths, len(rings)]
+            arguments += _holes(scalar, value)
         elif name == "heights":
             if triangle and len(value) != _TRIANGLE:
                 message = "heights must contain three values"
                 raise ValueError(message)
             array = (scalar * len(value))(*value)
             arguments += [array, len(value)] if function_name == "grid_volume" else [array]
-        elif name in {"limits", "overhang"}:
-            kind = "stair_limits" if name == "limits" else "finite_overhang"
-            native_type = _native.result_struct(kind, single=scalar is ctypes.c_float)
-            native_value = native_type(*dataclasses.astuple(value))
-            arguments.append(ctypes.cast(ctypes.pointer(native_value), ctypes.POINTER(scalar)))
+        elif name == "limits" or (name == "overhang" and function_name != "roof_areas"):
+            arguments.append(_record_pointer(name, value, scalar))
+        elif name == "kind":
+            arguments.append(int(value))
         else:
             arguments.append(value if name == "columns" else float(value))
     return arguments
@@ -277,7 +383,8 @@ def _make(
 
     def call(*args: object, **kwargs: object) -> object:
         bound = call.__signature__.bind(*args, **kwargs).arguments  # type: ignore[attr-defined]
-        out, detail = out_type(), _native.Detail()
+        out: Any = out_type()
+        detail = _native.Detail()
         code = function(
             *_arguments(params, tuple(bound[p] for p in params), scalar, name),
             ctypes.byref(out),
@@ -286,6 +393,8 @@ def _make(
         check(code, detail)
         if result_class is None:
             return out.value
+        if out_kind in _BUILDERS:
+            return _BUILDERS[out_kind](out)
         return result_class(
             **{
                 f: (bool(getattr(out, f)) if kind == "i" else getattr(out, f))
@@ -297,7 +406,7 @@ def _make(
     for attribute, value in (
         ("__name__", full_name),
         ("__qualname__", full_name),
-        ("__doc__", doc + (" Single precision." if single else "")),
+        ("__doc__", doc + _single_note(doc, single=single)),
     ):
         setattr(call, attribute, value)
     call.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
@@ -306,8 +415,40 @@ def _make(
     return call
 
 
+def _single_note(doc: str, *, single: bool) -> str:
+    """Give the note that marks the single-precision twin."""
+    if not single:
+        return ""
+    return "\n\nSingle precision." if "\n" in doc else " Single precision."
+
+
+PART4 = (
+    (
+        "stair_design",
+        ("total_rise", "max_riser", "tread", "limits", "opening_height", "min_clear"),
+        (
+            "A complete straight stair: layout, three checks and the opening start.\n\n"
+            "Lengths use one unit, angles are radians. `limits` is a `StairLimits`. The\n"
+            "result is a `StairDesign`; its `opening_start` is `None` when the flight has\n"
+            "no tread. The inputs are plain numbers: for a measured input use\n"
+            "`stair_layout_u`.\n\n"
+            "Example: `stair_design(2800, 175, 280, limits, 2500, 2000).risers` is 16."
+        ),
+    ),
+    (
+        "roof_areas",
+        ("kind", "length", "width", "pitch", "overhang"),
+        (
+            "Areas and lengths of a rectangle house roof, in one record.\n\n"
+            "`kind` is a `RoofKind`. `length`, `width` and `overhang` use one unit; `pitch`\n"
+            "is rise over run. The result is a `RoofAreas`. The inputs are plain numbers:\n"
+            "for a measured input use `roof_surface_area_u` and `gable_end_area_u`.\n\n"
+            "Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5).plan_area` is 99."
+        ),
+    ),
+)
 FUNCTIONS: dict[str, Callable[..., Any]] = {}
-for _name, _params, _doc in (*TABLE, *PART2, *PART3):
+for _name, _params, _doc in (*TABLE, *PART2, *PART3, *PART4):
     for _single in (False, True):
         _function = _make(_name, _params, _doc, single=_single)
         FUNCTIONS[_function.__name__] = _function

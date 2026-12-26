@@ -7,7 +7,7 @@ program replay
   use ricemath_archgeom
   implicit none
 
-  integer, parameter :: functions = 45
+  integer, parameter :: functions = 47
   character(len=262144) :: line
   character(len=4096) :: path
   character(len=:), allocatable :: precision, field, expected
@@ -1320,6 +1320,100 @@ contains
             do g = 1, 3 * int(written)
               call put(real(tri(g), c_double))
             end do
+          end if
+        end block
+      end if
+    case (45)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_stair_limits) :: in
+          type(rm_archgeom_stair_design_result) :: out
+          in%riser_min = real(a(4), c_double)
+          in%riser_max = real(a(5), c_double)
+          in%tread_min = real(a(6), c_double)
+          in%tread_max = real(a(7), c_double)
+          in%step_sum_min = real(a(8), c_double)
+          in%step_sum_max = real(a(9), c_double)
+          code = rm_archgeom_stair_design(real(a(1), c_double), real(a(2), c_double), real(a(3), &
+              c_double), in, real(a(10), c_double), real(a(11), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%risers, c_double))
+            call put(real(out%riser, c_double))
+            call put(real(out%treads, c_double))
+            call put(real(out%total_run, c_double))
+            call put(real(out%angle, c_double))
+            call put(real(out%nosing_line, c_double))
+            call put(real(out%step_sum, c_double))
+            call put(real(out%riser_ok, c_double))
+            call put(real(out%tread_ok, c_double))
+            call put(real(out%step_sum_ok, c_double))
+            if (code == 0) call check_all_ok(out%all_ok, got(1:count))
+            call put(real(out%opening_start, c_double))
+            call put(real(out%has_opening_start, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_stair_limits_f32) :: in
+          type(rm_archgeom_stair_design_result_f32) :: out
+          in%riser_min = real(a(4), c_float)
+          in%riser_max = real(a(5), c_float)
+          in%tread_min = real(a(6), c_float)
+          in%tread_max = real(a(7), c_float)
+          in%step_sum_min = real(a(8), c_float)
+          in%step_sum_max = real(a(9), c_float)
+          code = rm_archgeom_stair_design_f32(real(a(1), c_float), real(a(2), c_float), real(a(3), &
+              c_float), in, real(a(10), c_float), real(a(11), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%risers, c_double))
+            call put(real(out%riser, c_double))
+            call put(real(out%treads, c_double))
+            call put(real(out%total_run, c_double))
+            call put(real(out%angle, c_double))
+            call put(real(out%nosing_line, c_double))
+            call put(real(out%step_sum, c_double))
+            call put(real(out%riser_ok, c_double))
+            call put(real(out%tread_ok, c_double))
+            call put(real(out%step_sum_ok, c_double))
+            if (code == 0) call check_all_ok(out%all_ok, got(1:count))
+            call put(real(out%opening_start, c_double))
+            call put(real(out%has_opening_start, c_double))
+          end if
+        end block
+      end if
+    case (46)
+      if (precision == 'f64') then
+        block
+          type(rm_archgeom_roof_areas_result) :: out
+          code = rm_archgeom_roof_areas(int(a(1), c_int32_t), real(a(2), c_double), real(a(3), c_double), &
+              real(a(4), c_double), real(a(5), c_double), out, detail)
+          if (code == 0) then
+            call put(real(out%plan_area, c_double))
+            call put(real(out%roof_area, c_double))
+            call put(real(out%eave_length, c_double))
+            call put(real(out%ridge_length, c_double))
+            call put(real(out%rake_length, c_double))
+            call put(real(out%hip_length, c_double))
+            call put(real(out%gable_wall_area, c_double))
+            call put(real(out%rise, c_double))
+            call put(real(out%rafter_length, c_double))
+          end if
+        end block
+      else
+        block
+          type(rm_archgeom_roof_areas_result_f32) :: out
+          code = rm_archgeom_roof_areas_f32(int(a(1), c_int32_t), real(a(2), c_float), real(a(3), &
+              c_float), real(a(4), c_float), real(a(5), c_float), out, detail)
+          if (code == 0) then
+            call put(real(out%plan_area, c_double))
+            call put(real(out%roof_area, c_double))
+            call put(real(out%eave_length, c_double))
+            call put(real(out%ridge_length, c_double))
+            call put(real(out%rake_length, c_double))
+            call put(real(out%hip_length, c_double))
+            call put(real(out%gable_wall_area, c_double))
+            call put(real(out%rise, c_double))
+            call put(real(out%rafter_length, c_double))
           end if
         end block
       end if

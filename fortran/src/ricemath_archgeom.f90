@@ -10,6 +10,8 @@ module ricemath_archgeom
   integer(c_int32_t), parameter :: RM_ARCHGEOM_NULL_POINTER = 3
   integer(c_int32_t), parameter :: RM_ARCHGEOM_PANIC = 4
   integer(c_int32_t), parameter :: RM_ARCHGEOM_UNKNOWN_ERROR = 5
+  integer(c_int32_t), parameter :: RM_ARCHGEOM_ROOF_GABLE = 0
+  integer(c_int32_t), parameter :: RM_ARCHGEOM_ROOF_HIP = 1
   integer(c_int32_t), parameter :: RM_ARCHGEOM_DETAIL_EXPECTED = 1
   integer(c_int32_t), parameter :: RM_ARCHGEOM_DETAIL_FOUND = 2
   integer(c_int32_t), parameter :: RM_ARCHGEOM_DETAIL_INDEX = 4
@@ -88,6 +90,62 @@ module ricemath_archgeom
     integer(c_int32_t) :: step_sum_ok
     integer(c_int32_t) :: all_ok
   end type rm_archgeom_stair_check_result
+
+  type, bind(c) :: rm_archgeom_stair_design_result
+    integer(c_int32_t) :: risers
+    real(c_double) :: riser
+    integer(c_int32_t) :: treads
+    real(c_double) :: total_run
+    real(c_double) :: angle
+    real(c_double) :: nosing_line
+    real(c_double) :: step_sum
+    integer(c_int32_t) :: riser_ok
+    integer(c_int32_t) :: tread_ok
+    integer(c_int32_t) :: step_sum_ok
+    integer(c_int32_t) :: all_ok
+    real(c_double) :: opening_start
+    integer(c_int32_t) :: has_opening_start
+  end type rm_archgeom_stair_design_result
+
+  type, bind(c) :: rm_archgeom_stair_design_result_f32
+    integer(c_int32_t) :: risers
+    real(c_float) :: riser
+    integer(c_int32_t) :: treads
+    real(c_float) :: total_run
+    real(c_float) :: angle
+    real(c_float) :: nosing_line
+    real(c_float) :: step_sum
+    integer(c_int32_t) :: riser_ok
+    integer(c_int32_t) :: tread_ok
+    integer(c_int32_t) :: step_sum_ok
+    integer(c_int32_t) :: all_ok
+    real(c_float) :: opening_start
+    integer(c_int32_t) :: has_opening_start
+  end type rm_archgeom_stair_design_result_f32
+
+  type, bind(c) :: rm_archgeom_roof_areas_result
+    real(c_double) :: plan_area
+    real(c_double) :: roof_area
+    real(c_double) :: eave_length
+    real(c_double) :: ridge_length
+    real(c_double) :: rake_length
+    real(c_double) :: hip_length
+    real(c_double) :: gable_wall_area
+    real(c_double) :: rise
+    real(c_double) :: rafter_length
+  end type rm_archgeom_roof_areas_result
+
+  type, bind(c) :: rm_archgeom_roof_areas_result_f32
+    real(c_float) :: plan_area
+    real(c_float) :: roof_area
+    real(c_float) :: eave_length
+    real(c_float) :: ridge_length
+    real(c_float) :: rake_length
+    real(c_float) :: hip_length
+    real(c_float) :: gable_wall_area
+    real(c_float) :: rise
+    real(c_float) :: rafter_length
+  end type rm_archgeom_roof_areas_result_f32
 
   type, bind(c) :: rm_archgeom_ramp_layout_result
     integer(c_int32_t) :: runs
@@ -631,6 +689,62 @@ module ricemath_archgeom
       type(rm_archgeom_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function rm_archgeom_stair_check_f32
+
+    function rm_archgeom_stair_design(total_rise, max_riser, tread, limits, opening_height, &
+        min_clear, out, detail) bind(c, name="rm_archgeom_stair_design") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_stair_design_result, &
+          rm_archgeom_stair_limits
+      real(c_double), value :: total_rise
+      real(c_double), value :: max_riser
+      real(c_double), value :: tread
+      type(rm_archgeom_stair_limits), intent(in) :: limits
+      real(c_double), value :: opening_height
+      real(c_double), value :: min_clear
+      type(rm_archgeom_stair_design_result), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_stair_design
+
+    function rm_archgeom_stair_design_f32(total_rise, max_riser, tread, limits, opening_height, &
+        min_clear, out, detail) bind(c, name="rm_archgeom_stair_design_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, &
+          rm_archgeom_stair_design_result_f32, rm_archgeom_stair_limits_f32
+      real(c_float), value :: total_rise
+      real(c_float), value :: max_riser
+      real(c_float), value :: tread
+      type(rm_archgeom_stair_limits_f32), intent(in) :: limits
+      real(c_float), value :: opening_height
+      real(c_float), value :: min_clear
+      type(rm_archgeom_stair_design_result_f32), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_stair_design_f32
+
+    function rm_archgeom_roof_areas(kind, length, width, pitch, overhang, out, detail) bind(c, &
+        name="rm_archgeom_roof_areas") result(code)
+      import :: c_double, c_int32_t, rm_archgeom_error_detail, rm_archgeom_roof_areas_result
+      integer(c_int32_t), value :: kind
+      real(c_double), value :: length
+      real(c_double), value :: width
+      real(c_double), value :: pitch
+      real(c_double), value :: overhang
+      type(rm_archgeom_roof_areas_result), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_roof_areas
+
+    function rm_archgeom_roof_areas_f32(kind, length, width, pitch, overhang, out, &
+        detail) bind(c, name="rm_archgeom_roof_areas_f32") result(code)
+      import :: c_float, c_int32_t, rm_archgeom_error_detail, rm_archgeom_roof_areas_result_f32
+      integer(c_int32_t), value :: kind
+      real(c_float), value :: length
+      real(c_float), value :: width
+      real(c_float), value :: pitch
+      real(c_float), value :: overhang
+      type(rm_archgeom_roof_areas_result_f32), intent(inout) :: out
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_archgeom_roof_areas_f32
 
     function rm_archgeom_ramp_layout(total_rise, max_slope, max_run_rise, landing, out, &
         detail) bind(c, name="rm_archgeom_ramp_layout") result(code)

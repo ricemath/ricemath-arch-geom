@@ -36,6 +36,18 @@ export type UncertainWarning = Readonly<{ kind: "near_limit"; input: string; out
 export type Uncertain = Readonly<{ value: number | null; stdDev: number | null; gradient: readonly number[] | null; warnings: readonly UncertainWarning[]; unavailable: Readonly<Record<string, string>> }>;
 /** Result of a measured call with several outputs, keyed by output name. */
 export type UncertainFields<K extends string> = Readonly<{ value: Readonly<Record<K, number | null>>; stdDev: Readonly<Record<K, number | null>>; gradient: Readonly<Record<K, readonly number[] | null>>; warnings: readonly UncertainWarning[]; unavailable: Readonly<Record<string, string>> }>;
+/** A complete stair; `opening_start` is `null` when the flight has no tread. */
+export type StairDesign = Readonly<{
+  risers: number; riser: number; treads: number; total_run: number; angle: number;
+  nosing_line: number; step_sum: number; riser_ok: boolean; tread_ok: boolean;
+  step_sum_ok: boolean; all_ok: boolean; opening_start: number | null;
+}>;
+/** Areas and lengths of a rectangle roof. */
+export type RoofAreas = Readonly<{
+  plan_area: number; roof_area: number; eave_length: number; ridge_length: number;
+  rake_length: number; hip_length: number; gable_wall_area: number; rise: number;
+  rafter_length: number;
+}>;
 export interface Functions {
   winderTread(angle: number, inner_distance: number, stair_width: number, walkline_distance: number): WinderTread;
   winderTread(angle: Input, inner_distance: Input, stair_width: Input, walkline_distance: Input): UncertainFields<"narrow_width" | "walkline_width" | "wide_width" | "area">;
@@ -94,6 +106,10 @@ export interface Functions {
   arcFromRadiusAngle(radius: Input, angle: Input): UncertainFields<"radius" | "angle" | "chord" | "rise" | "arc_length" | "area">;
   stairLayout(total_rise: number, max_riser: number, tread: number): StairLayout;
   stairLayout(total_rise: Input, max_riser: Input, tread: Input): UncertainFields<"risers" | "riser" | "treads" | "total_run" | "angle" | "nosing_line" | "step_sum">;
+  /** A complete stair in one call. Plain numbers only; for a measured input use `stairLayout`, `roofSurfaceArea` and `gableEndArea`. */
+  stairDesign(total_rise: number, max_riser: number, tread: number, riser_min: number, riser_max: number, tread_min: number, tread_max: number, step_sum_min: number, step_sum_max: number, opening_height: number, min_clear: number): StairDesign;
+  /** Areas and lengths of a roof; `kind` is 0 for a gable roof and 1 for a hip roof. */
+  roofAreas(kind: 0 | 1, length: number, width: number, pitch: number, overhang: number): RoofAreas;
   stairCheck(riser: number, tread: number, riser_min: number, riser_max: number, tread_min: number, tread_max: number, step_sum_min: number, step_sum_max: number): StairCheck;
   rampLayout(total_rise: number, max_slope: number, max_run_rise: number, landing: number): RampLayout;
   rampLayout(total_rise: Input, max_slope: Input, max_run_rise: Input, landing: Input): UncertainFields<"runs" | "run_rise" | "run_length" | "slope_length" | "total_length" | "angle">;

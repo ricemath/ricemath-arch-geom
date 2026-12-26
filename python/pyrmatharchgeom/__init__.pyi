@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 from collections.abc import Sequence
 from dataclasses import dataclass
+from enum import IntEnum
 from types import ModuleType
 from typing import Any, ClassVar, Protocol, TypeAlias, overload
 
@@ -346,6 +347,37 @@ class StairLayout:
     step_sum: _F
 
 @dataclass(frozen=True)
+class StairDesign:
+    risers: int
+    riser: _F
+    treads: int
+    total_run: _F
+    angle: _F
+    nosing_line: _F
+    step_sum: _F
+    riser_ok: bool
+    tread_ok: bool
+    step_sum_ok: bool
+    all_ok: bool
+    opening_start: _F | None
+
+@dataclass(frozen=True)
+class RoofAreas:
+    plan_area: _F
+    roof_area: _F
+    eave_length: _F
+    ridge_length: _F
+    rake_length: _F
+    hip_length: _F
+    gable_wall_area: _F
+    rise: _F
+    rafter_length: _F
+
+class RoofKind(IntEnum):
+    GABLE = 0
+    HIP = 1
+
+@dataclass(frozen=True)
 class StairCheck:
     riser_ok: bool
     tread_ok: bool
@@ -450,6 +482,24 @@ def stair_layout(total_rise: _M, max_riser: _M, tread: _M) -> _Result: ...
 def stair_layout_f32(total_rise: _F, max_riser: _F, tread: _F) -> StairLayout: ...
 @overload
 def stair_layout_f32(total_rise: _M, max_riser: _M, tread: _M) -> _Result: ...
+def stair_design(
+    total_rise: _F,
+    max_riser: _F,
+    tread: _F,
+    limits: StairLimits,
+    opening_height: _F,
+    min_clear: _F,
+) -> StairDesign: ...
+def stair_design_f32(
+    total_rise: _F,
+    max_riser: _F,
+    tread: _F,
+    limits: StairLimits,
+    opening_height: _F,
+    min_clear: _F,
+) -> StairDesign: ...
+def roof_areas(kind: RoofKind, length: _F, width: _F, pitch: _F, overhang: _F) -> RoofAreas: ...
+def roof_areas_f32(kind: RoofKind, length: _F, width: _F, pitch: _F, overhang: _F) -> RoofAreas: ...
 def stair_check(riser: _F, tread: _F, limits: StairLimits) -> StairCheck: ...
 def stair_check_f32(riser: _F, tread: _F, limits: StairLimits) -> StairCheck: ...
 @overload
@@ -534,6 +584,8 @@ __all__ += ["overhang_projection_f32", "overhang_shade", "overhang_shade_f32", "
 __all__ += ["prismoidal_volume_f32", "shadow_angles", "shadow_angles_f32", "spherical_cap_volume"]
 __all__ += ["spherical_cap_volume_f32", "spiral_stair_layout", "spiral_stair_layout_f32"]
 __all__ += ["stair_check", "stair_check_f32", "stair_layout", "stair_layout_f32"]
+__all__ += ["RoofAreas", "RoofKind", "StairDesign", "roof_areas", "roof_areas_f32"]
+__all__ += ["stair_design", "stair_design_f32"]
 __all__ += ["truncated_prism_volume", "truncated_prism_volume_f32"]
 
 @dataclass(frozen=True)

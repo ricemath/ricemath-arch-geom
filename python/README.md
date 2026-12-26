@@ -87,7 +87,7 @@ error: pitch: must be finite and not negative
 - A function that returns a result class gives a frozen dataclass. Read its fields by name, for example `stair.risers`.
 
 - Roof pitch and rafters: [`pitch_angle`](#pitch_angle), [`pitch_from_angle`](#pitch_from_angle), [`slope_factor`](#slope_factor), [`rafter_length`](#rafter_length)
-- Stairs: [`stair_layout`](#stair_layout), [`stair_check`](#stair_check), [`spiral_stair_layout`](#spiral_stair_layout)
+- Stairs: [`stair_layout`](#stair_layout), [`stair_check`](#stair_check), [`spiral_stair_layout`](#spiral_stair_layout), [`stair_design`](#stair_design), [`roof_areas`](#roof_areas)
 - Ramps and slopes: [`ramp_layout`](#ramp_layout), [`ramp_check`](#ramp_check), [`curved_ramp_slopes`](#curved_ramp_slopes), [`resultant_slope`](#resultant_slope)
 - Polygons and grids: [`polygon_props`](#polygon_props), [`polygon_volume_under_plane`](#polygon_volume_under_plane), [`polygon_with_holes_props`](#polygon_with_holes_props), [`grid_volume`](#grid_volume), [`truncated_prism_volume`](#truncated_prism_volume)
 - Solid volumes: [`prismoidal_volume`](#prismoidal_volume), [`average_end_area_volume`](#average_end_area_volume), [`frustum_volume`](#frustum_volume), [`cone_frustum_volume`](#cone_frustum_volume), [`spherical_cap_volume`](#spherical_cap_volume)
@@ -291,6 +291,102 @@ StairLayout(risers=15, riser=7.2, treads=14, total_run=154.0, angle=0.5795639852
 ```
 
 - **Method:** Rounds the required riser count up, then divides the height equally.
+
+### `stair_design`
+
+- **In plain words:** Gives a whole straight stair in one call: the steps, the three checks and where the floor opening can start. Use it when you want the complete answer and not several small results.
+
+- **Call:** `def stair_design(total_rise: float, max_riser: float, tread: float, limits: StairLimits, opening_height: float, min_clear: float) -> StairDesign`
+- **f32 form:** `stair_design_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `total_rise` | `float` | L | floor-to-floor height | positive |
+  | `max_riser` | `float` | L | your largest permitted step height | positive |
+  | `tread` | `float` | L | depth of each tread | positive |
+  | `limits` | `StairLimits` | L | your riser, tread and step-sum limits | finite |
+  | `opening_height` | `float` | L | height of the floor opening above the lower floor | positive |
+  | `min_clear` | `float` | L | smallest clear height under the opening edge | positive |
+
+  The inputs are plain numbers. A caller with measured inputs uses `stair_layout_u`.
+
+- **Result:**
+
+  Type `StairDesign`: the fields of `StairLayout`, the three checks, `all_ok` and `opening_start`.
+
+  Fields of `StairDesign` (a frozen dataclass):
+
+  - `risers` (`int`): number of risers.
+  - `riser` (`float`): height of each riser (L).
+  - `treads` (`int`): number of treads.
+  - `total_run` (`float`): total horizontal run (L).
+  - `angle` (`float`): stair angle (radians).
+  - `nosing_line` (`float`): length of the nosing line (L).
+  - `step_sum` (`float`): sum of one riser and one tread (L).
+  - `riser_ok`, `tread_ok`, `step_sum_ok`, `all_ok` (`bool`): the checks against `limits`.
+  - `opening_start` (`float | None`): smallest start of the opening (L), or `None` when it is absent.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is not finite or is outside its range. The message names the argument. Correct the input.
+  - `NotFiniteError` (also an `ArithmeticError`): the result is too large for a `float`. Use smaller input values.
+
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+limits = ag.StairLimits(150.0, 190.0, 250.0, 320.0, 590.0, 650.0)
+print(ag.stair_design(2800.0, 175.0, 280.0, limits, 2500.0, 2000.0).risers)
+```
+
+```text
+16
+```
+
+- **Method:** Calls the layout, the check and the opening start one after the other and joins the results.
+
+### `roof_areas`
+
+- **In plain words:** Gives the areas and the lengths of a gable or hip roof on a rectangle house in one call. Use it for takeoff of the roof surface, the eave, the ridge and the hips.
+
+- **Call:** `def roof_areas(kind: RoofKind, length: float, width: float, pitch: float, overhang: float) -> RoofAreas`
+- **f32 form:** `roof_areas_f32` has the same arguments and result. It rounds the inputs to f32 and calculates in f32.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `kind` | `RoofKind` | none | `RoofKind.GABLE` or `RoofKind.HIP` | one of the two |
+  | `length` | `float` | L | house length | positive |
+  | `width` | `float` | L | house width | positive |
+  | `pitch` | `float` | ratio, no unit | rise over run | positive |
+  | `overhang` | `float` | L | eave overhang | nonnegative |
+
+  The inputs are plain numbers. A caller with measured inputs uses `roof_surface_area_u` and `gable_end_area_u`.
+
+- **Result:**
+
+  Type `RoofAreas` (a frozen dataclass) with `plan_area`, `roof_area`, `eave_length`, `ridge_length`, `rake_length`, `hip_length`, `gable_wall_area`, `rise` and `rafter_length`, all `float`. `rake_length` and `gable_wall_area` are 0 for a hip roof; `hip_length` is 0 for a gable roof.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is not finite or is outside its range. The message names the argument. Correct the input.
+  - `NotFiniteError` (also an `ArithmeticError`): the result is too large for a `float`. Use smaller input values.
+
+- **Example:**
+
+```python
+import pyrmatharchgeom as ag
+
+print(ag.roof_areas(ag.RoofKind.GABLE, 10.0, 8.0, 0.5, 0.5).plan_area)
+```
+
+```text
+99.0
+```
+
+- **Method:** Adds the overhang to the plan, then scales the plan area by the slope factor.
 
 ### `stair_check`
 
