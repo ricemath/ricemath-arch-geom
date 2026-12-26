@@ -74,8 +74,7 @@ const MEMBERS = [
 const LISTS = new Set(["polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset", "polygon_triangulate"]);
 /** @type {Record<string, string>} */
 const FIELDS = {
-  stair_design: "risers riser treads total_run angle nosing_line step_sum ?riser_ok ?tread_ok ?step_sum_ok ?all_ok opening_start has_opening_start",
-  roof_areas: "plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length",
+    roof_areas: "plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length",
   winder_tread: "narrow_width walkline_width wide_width area",
   flight_clear_height: "vertical normal",
   stair_landings: "risers flights landings risers_longest risers_shortest riser landing_height total_run",
@@ -320,11 +319,19 @@ export async function load(source) {
           cells: Object.freeze(values.slice(0, -1)), total: values.at(-1),
         });
         if (LISTS.has(name)) return Object.freeze(values);
+        if (name === "stair_design") {
+          const [risers, riser, treads, total_run, angle, nosing_line, step_sum, a, b, c, start, has] = values;
+          return Object.freeze({
+            risers, riser, treads, total_run, angle, nosing_line, step_sum,
+            riser_ok: Boolean(a), tread_ok: Boolean(b), step_sum_ok: Boolean(c),
+            all_ok: Boolean(a && b && c), opening_start: has ? start : null,
+          });
+        }
         const fields = FIELDS[name];
         if (!fields) return values[0];
-        return Object.freeze(Object.fromEntries(fields.split(" ").filter(field => field !== "has_opening_start").map((field, i) =>
+        return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>
           [field.replace(/^\?/, ""), field.startsWith("?") ? Boolean(values[i])
-            : name === "stair_design" && field === "opening_start" && Number.isNaN(values[i]) ? null : values[i]])));
+            : values[i]])));
       };
       return [member, fn];
     });
