@@ -1,23 +1,5 @@
 # Public functions. Form: docs/bibliography/README.md
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured-accessors"
-refs = []
-note = "The plain accessors value and std_dev."
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-refs = []
-note = "Simple helper; the definition is in the method section."
-
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-refs = []
-note = "Simple helper; the definition is in the method section."
-
 ["RampCheck::all_ok"]
 kind = "definition"
 method = "docs/methods/ramp.md#rampcheckall_ok"
