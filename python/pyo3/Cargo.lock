@@ -105,6 +105,7 @@ dependencies = [
  "pyo3",
  "ricemath-arch-geom",
  "ricemath-arch-geom-capi",
+ "ricemath-core",
 ]
 
 [[package]]

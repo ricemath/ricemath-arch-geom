@@ -52,9 +52,5 @@ features = ["pyo3/extension-module"]
 locked = true
 # The ctypes layer: its Python files come from python-source; the C library of capi/ is
 # copied into pyrmatharchgeom/_lib/ before the build (tools/gate.sh, .github/workflows/wheels.yml).
-include = [
-    { path = "pyrmatharchgeom/_lib/*", format = "wheel" },
-    # The checked copy of ricemath-core: [patch.crates-io] of python/pyo3/Cargo.toml needs it.
-    { path = "../vendor/generated/num-core/**", format = "sdist" },
-]
+include = [{ path = "pyrmatharchgeom/_lib/*", format = "wheel" }]
 exclude = [{ path = "**/__pycache__/**", format = "wheel" }]
