@@ -53,7 +53,7 @@ let p = polygon_props(&corners).unwrap();           // area 12, perimeter 14, ce
 
 ## Numbers with an uncertainty
 
-The measured-value types of the `_u` forms (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (crate `ricemath-core`), so a measured value of one library goes into a `_u` function of another with no conversion.
+The measured-value types of the `_u` forms (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (the package `ricemath-core`), so a measured value of one library goes into a `_u` function of another as it is.
 
 ## Words to know
 
