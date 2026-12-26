@@ -2,6 +2,8 @@
 
 ## Language bindings (unreleased)
 
+- CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests only; `task/...` branch pushes no longer queue a run, and a new push cancels the older run of the same ref except for tags and `release/` refs.
+
 - C# and Fortran: `truncated_prism_volume` measured form (`TruncatedPrismVolume` / `TruncatedPrismVolumePropagate` in C#, `rm_archgeom_truncated_prism_volume` with `type(rm_measured)` arrays in Fortran), replayed against the uncertainty reference table.
 
 - Gate: when the Ada gnatcheck step fails, it prints each finding (file, line and column, with the rule text) from `gnatcheck.out` in the Ada object folder, or the gnatcheck output and the path it looked for, and it deletes an old `gnatcheck.out` before the run.
