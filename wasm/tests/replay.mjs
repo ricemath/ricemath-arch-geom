@@ -58,7 +58,7 @@ for (const line of lines) {
       const result = m[type][member](...memberArgs(name, inputs));
       const flat = name === 'hip_roof_framing' ? result.flatMap(Object.values)
         : name === 'window_grid_shade' ? [...result.cells, result.total]
-        : typeof result === 'number' ? [result] : Object.values(result);
+        : typeof result === 'number' ? [result] : Object.values(result).map(v => v === null ? NaN : v);
       assert.deepEqual(flat.map(bits), direct.map(bits), name);
     }
     actual = direct.map(bits).join(',') || '-';

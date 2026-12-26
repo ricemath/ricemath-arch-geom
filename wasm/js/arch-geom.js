@@ -57,6 +57,8 @@ const MEMBERS = [
   ["winderTread", "winder_tread", "angle inner_distance stair_width walkline_distance"],
   ["flightClearHeight", "flight_clear_height", "total_rise total_run opening_start opening_height"],
   ["winderClearHeight", "winder_clear_height", "turn winder_rise opening_angle opening_height"],
+  ["stairDesign", "stair_design", "total_rise max_riser tread riser_min riser_max tread_min tread_max step_sum_min step_sum_max opening_height min_clear"],
+  ["roofAreas", "roof_areas", "kind length width pitch overhang"],
   ["headroomOpeningStart", "headroom_opening_start", "total_rise total_run opening_height min_clear"],
   ["stairLandings", "stair_landings", "total_rise max_riser max_flight_rise tread_depth landing_depth"],
   ["rafterCuts", "rafter_cuts", "pitch_a pitch_b"],
@@ -72,6 +74,8 @@ const MEMBERS = [
 const LISTS = new Set(["polygon_clip_half_plane", "polygon_clip_convex", "polygon_offset", "polygon_triangulate"]);
 /** @type {Record<string, string>} */
 const FIELDS = {
+  stair_design: "risers riser treads total_run angle nosing_line step_sum ?riser_ok ?tread_ok ?step_sum_ok ?all_ok opening_start",
+  roof_areas: "plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length",
   winder_tread: "narrow_width walkline_width wide_width area",
   flight_clear_height: "vertical normal",
   stair_landings: "risers flights landings risers_longest risers_shortest riser landing_height total_run",
@@ -319,7 +323,8 @@ export async function load(source) {
         const fields = FIELDS[name];
         if (!fields) return values[0];
         return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>
-          [field.replace(/^\?/, ""), field.startsWith("?") ? Boolean(values[i]) : values[i]])));
+          [field.replace(/^\?/, ""), field.startsWith("?") ? Boolean(values[i])
+            : name === "stair_design" && field === "opening_start" && Number.isNaN(values[i]) ? null : values[i]])));
       };
       return [member, fn];
     });
