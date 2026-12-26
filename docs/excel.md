@@ -82,12 +82,14 @@ Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Fl
 - [`RAMP_CHECK`](#ramp_check)
 - [`RAMP_LAYOUT`](#ramp_layout)
 - [`RESULTANT_SLOPE`](#resultant_slope)
+- [`ROOF_AREAS`](#roof_areas)
 - [`ROOF_SURFACE_AREA`](#roof_surface_area)
 - [`SHADOW_ANGLES`](#shadow_angles)
 - [`SLOPE_FACTOR`](#slope_factor)
 - [`SPHERICAL_CAP_VOLUME`](#spherical_cap_volume)
 - [`SPIRAL_STAIR_LAYOUT`](#spiral_stair_layout)
 - [`STAIR_CHECK`](#stair_check)
+- [`STAIR_DESIGN`](#stair_design)
 - [`STAIR_LAYOUT`](#stair_layout)
 - [`TRUNCATED_PRISM_VOLUME`](#truncated_prism_volume)
 
@@ -845,6 +847,26 @@ TRUE | TRUE
 0.0538516480713
 ```
 
+### `ROOF_AREAS`
+
+**In plain words:** Gives the areas and edge lengths of a gable or hip roof in one call. Use it for a takeoff of a whole roof. A caller with measured inputs uses `ROOF_SURFACE_AREA_U` and `GABLE_END_AREA_U`.
+
+- **Call:** `=ARCHGEOM.ROOF_AREAS(kind, length, width, pitch, overhang)`
+- **Inputs:** `kind` is 0 for a gable roof and 1 for a hip roof. `length` and `width` are positive finite lengths. `pitch` is a finite rise over run, not negative. `overhang` is a finite length, not negative.
+- **Result:** One row that spills into 9 cells, in this order: `plan_area`, `roof_area`, `eave_length`, `ridge_length`, `rake_length`, `hip_length`, `gable_wall_area`, `rise`, `rafter_length`.
+- **Errors:** An input is not finite or is outside its range. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** The plan area includes the overhang. The roof area is the plan area times the slope factor. The rafter length follows from the half span and the pitch.
+
+**Example:**
+
+```excel
+=ARCHGEOM.ROOF_AREAS(0, 10, 8, 0.5, 0.5)
+```
+
+```text
+99 | 110.685364886 | 22 | 11 | 20.1246117975 | 0 | 16 | 2.25 | 5.03115294937
+```
+
 ### `ROOF_SURFACE_AREA`
 
 **In plain words:** Finds how much sloping roof surface covers a horizontal area. Use it to estimate the area of roofing material for one roof plane.
@@ -1002,6 +1024,26 @@ TRUE | TRUE
 
 ```text
 TRUE | TRUE | FALSE
+```
+
+### `STAIR_DESIGN`
+
+**In plain words:** Gives a complete stair in one call: the layout, the three checks and the start of the headroom opening. A caller with measured inputs uses `STAIR_LAYOUT_U`.
+
+- **Call:** `=ARCHGEOM.STAIR_DESIGN(total_rise, max_riser, tread, limits, opening_height, min_clear)`
+- **Inputs:** `total_rise`, `max_riser` and `tread` are positive finite lengths. `limits` is six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max, with min not above max. `opening_height` and `min_clear` are finite lengths.
+- **Result:** One row that spills into 12 cells, in this order: `risers`, `riser`, `treads`, `total_run`, `angle` (radians), `nosing_line`, `step_sum`, `riser_ok`, `tread_ok`, `step_sum_ok`, `opening_start`, and a last flag that is TRUE when `opening_start` has a value. When the stair has no opening start, `opening_start` is NaN and the flag is FALSE.
+- **Errors:** An input or limit is not finite or is outside its range. The cell shows `#NUM!` and the hover message names the input. Correct the input that the message names.
+- **Method:** Splits the rise into equal risers, sets the run from the treads, then compares the riser, tread and step sum with inclusive limits.
+
+**Example:**
+
+```excel
+=ARCHGEOM.STAIR_DESIGN(2800, 175, 280, {150,190,250,320,590,650}, 2500, 2000)
+```
+
+```text
+16 | 175 | 15 | 4200 | 0.558599315344 | 4952.84009433 | 630 | TRUE | TRUE | TRUE | 750 | TRUE
 ```
 
 ### `STAIR_LAYOUT`
