@@ -49,7 +49,7 @@ def oracle(name: str, a: list[float]) -> list:
         riser = rise / n
         run = (n - 1) * tread
         s = 2 * riser + tread
-        ok = (lim[0] <= riser <= lim[1]) and (lim[2] <= tread <= lim[3]) and (lim[4] <= s <= lim[5])
+        ok = lim[0] <= riser <= lim[1] and lim[2] <= tread <= lim[3] and lim[4] <= s <= lim[5]
         start = (height - clear) * run / rise if n > 1 else mp.mpf(0)
         return [n, riser, n - 1, run, mp.atan2(riser, tread), (n - 1) * mp.hypot(riser, tread),
                 s, int(ok), start]
@@ -86,7 +86,8 @@ def route_x(name: str, a: list[float]) -> list[float]:
     if kind == 0:
         mid = [big_l * 2, big_l, half * f * 4, 0.0, width * width * pitch * 0.5]
     else:
-        mid = [(big_l + big_w) * 2, big_l - big_w, 0.0, half * 4 * math.sqrt(2 + pitch * pitch), 0.0]
+        hip = half * 4 * math.sqrt(2 + pitch * pitch)
+        mid = [(big_l + big_w) * 2, big_l - big_w, 0.0, hip, 0.0]
     return [plan, plan * f, *mid, half * pitch, half * f]
 
 
@@ -102,18 +103,20 @@ def generate(date: str) -> None:
     for name, plist in cases.items():
         for case, args in enumerate(plist):
             exact, xs = oracle(name, args), route_x(name, args)
-            for index, (o, x) in enumerate(zip(exact, xs, strict=True)):
-                o = mp.mpf(o)
+            for index, (exact_value, x) in enumerate(zip(exact, xs, strict=True)):
+                o = mp.mpf(exact_value)
                 scale = abs(float(o)) or 1.0
                 if abs(float(o) - x) > 1e-9 * scale:
-                    raise SystemExit(f"routes O and X differ: {name} case {case} index {index}")
+                    message = f"routes O and X differ: {name} case {case} index {index}"
+                    raise SystemExit(message)
                 largest = max(largest, abs(o - mp.mpf(x)) / scale)
                 rows.append([name, "-", f"c{case}", ",".join(map(repr, args)), index, "-",
                              float(o), scale, 64, x])
         for case, (args, error) in enumerate(ERRORS[name]):
             rows.append([name, "-", f"e{case}", ",".join(map(repr, args)), 0,
                          f"InvalidInput:{error}", "-", "-", "-", "-"])
-    header = [(f"# generator: tools/oracle/gen_whole_task.py 1.0; python {platform.python_version()}; "
+    header = [(f"# generator: tools/oracle/gen_whole_task.py 1.0; "
+               f"python {platform.python_version()}; "
                f"mpmath {mp.__version__}; date {date}; precision: 60 digits; inputs float64; "
                f"O/X max {float(largest):.3e}; O: |y-o| <= k*eps*scale; "
                "X: |y-x| <= k*eps*scale + |x-o|; scale=|o| (1 for zero); "
