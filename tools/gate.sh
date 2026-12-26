@@ -17,9 +17,10 @@ step() { printf '\n== %s\n' "$*"; }
 trim_results() {
   python3 -I -c 'import sys
 limit = int(sys.argv[1])
+resume = int(sys.argv[2]) if len(sys.argv) > 2 else limit
 rows = [l for l in sys.stdin.read().splitlines() if not l.startswith("END ")]
-kept = [l for l in rows if int(l.split("\t")[2]) < limit]
-sys.stdout.write("\n".join([*kept, "END %d" % len(kept)]) + "\n")' "$1"
+kept = [l for l in rows if int(l.split("\t")[2]) < limit or int(l.split("\t")[2]) >= resume]
+sys.stdout.write("\n".join([*kept, "END %d" % len(kept)]) + "\n")' "$@"
 }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
@@ -632,7 +633,7 @@ export RICEMATH_ARCH_GEOM_PYO3="$PWD/python/pyo3/target/debug/lib_native_pyo3.so
 test -s "$RICEMATH_ARCH_GEOM_PYO3"
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
-cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 > target/python/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fixture_results | trim_results 41 45 > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
