@@ -2,6 +2,8 @@
 
 ## Language bindings (unreleased)
 
+- Gate: the Ada AUnit step finds `aunit.gpr` (adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to `GPR_PROJECT_PATH`), fails and names the missing tool instead of printing SKIPPED, runs `run_tests` from the repository root, keeps its exit status and prints the count of tests run; no Ada result changed.
+
 - CI: the GitHub `gate` workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests only; `task/...` branch pushes no longer queue a run, and a new push cancels the older run of the same ref except for tags and `release/` refs.
 
 - C# and Fortran: `truncated_prism_volume` measured form (`TruncatedPrismVolume` / `TruncatedPrismVolumePropagate` in C#, `rm_archgeom_truncated_prism_volume` with `type(rm_measured)` arrays in Fortran), replayed against the uncertainty reference table.

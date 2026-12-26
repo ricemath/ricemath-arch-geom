@@ -156,8 +156,12 @@ for (const [name, workflow, status] of [
 test("only repository file guards can skip checks", () => {
   for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
     if (line.trim() === `echo "${arm64Skip}"`) continue;
-    assert.match(line, /SKIPPED: (?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit|no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
+    assert.match(line, /SKIPPED: (?:gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
   }
+  assert.doesNotMatch(gate, /SKIPPED: (?:gprbuild|AUnit|aunit)/);
+  assert.match(gate, /fail "Ada AUnit tests need gprbuild, which is missing"/);
+  assert.match(gate, /fail "Ada AUnit tests need AUnit \(aunit\.gpr\), which is missing"/);
+  assert.match(gate, /GPR_PROJECT_PATH=.*\/usr\/share\/gpr:\/usr\/local\/share\/gpr:\$HOME\/\.local\/share\/gpr/);
   assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
   const raceStep = gate.split('step "Go: tests with the race detector, benchmarks once"')[1]?.split("\nstep ")[0];
   assert.ok(raceStep);
