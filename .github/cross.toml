@@ -1,0 +1,11 @@
+# Used by cross in the emulated jobs. The QEMU 5.1.0 of the cross images calculates wrongly on s390x and
+# powerpc64le: the runner runs these two targets with the new QEMU (installed by the step before).
+[target.i686-unknown-linux-gnu]
+[target.armv7-unknown-linux-gnueabihf]
+[target.riscv64gc-unknown-linux-gnu]
+
+[target.s390x-unknown-linux-gnu]
+runner = "native"
+
+[target.powerpc64le-unknown-linux-gnu]
+runner = "native"
