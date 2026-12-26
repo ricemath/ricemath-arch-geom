@@ -1,7 +1,8 @@
 //! Whole-task records: a complete stair, and the areas and lengths of a roof, in one call.
 //!
-//! [`stair_design`] joins [`stair_layout`], [`stair_check`] and [`headroom_opening_start`]
-//! in one record. [`roof_areas`] gives the plan area, the sloped area, the edge lengths and
+//! [`stair_design`](crate::whole_task::stair_design) joins [`stair_layout`], [`stair_check`] and
+//! [`headroom_opening_start`](crate::stair_headroom::headroom_opening_start)
+//! in one record. [`roof_areas`](crate::whole_task::roof_areas) gives the plan area, the sloped area, the edge lengths and
 //! the gable wall area of a rectangle house with a gable roof or a hip roof. Each field is
 //! the result of a public function of this crate; no formula is written a second time,
 //! except the sums of lengths and the hip length `4 (W/2) sqrt(2 + pitch^2)`.
