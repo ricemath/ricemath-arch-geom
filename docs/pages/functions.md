@@ -1552,7 +1552,38 @@ and [Excel page](../excel.md).
 
 These two functions give one record for a whole task. They are in Rust only now, in the module `ricemath_arch_geom::whole_task`; they are not at the crate root, and the other languages do not have them yet.
 
-- `stair_design`: A complete straight stair in one record. It gives the layout of `stair_layout`, the check of `stair_check` against your own limits, `all_ok`, and the smallest distance from the first riser to the edge of an opening that keeps the clear height (`headroom_opening_start`). The distance is `None` when the flight has no tread. Inputs: `total_rise`, `max_riser`, `tread`, the limits, `opening_height` and `min_clear`, in one length unit. **Example:** `stair_design(2800, 175, 280, limits, 2500, 2000)` gives 16 risers, a riser of 175 and an opening start of 750.
-- `roof_areas`: The areas and lengths of a gable or hip roof over a rectangle house: plan area, roof area, eave, ridge, rake and hip lengths, gable wall area, rise and rafter length. The overhang is horizontal and equal on all sides. The areas have no waste for cutting: you add it. **Example:** `roof_areas(Gable, 10, 8, 0.5, 0.5)` gives a plan area of 99 and a roof area of 110.685.
+### stair_design
 
-**Uncertain form:** `roof_areas_u` takes the lengths and the pitch as measured values and gives each field with a standard deviation, computed through the whole formula from the original inputs. `stair_design` has no uncertain form because the number of risers is a step; use `stair_layout_u` for the layout.
+**In plain words:** Gives a complete straight stair in one record. Use it to get the layout, the check against your own limits and the opening distance in one call.
+
+**More detail:** A [staircase](https://en.wikipedia.org/wiki/Stairs) needs equal risers and a clear height at the opening. The record holds the layout of `stair_layout`, the check of `stair_check` against your limits, `all_ok`, and the smallest distance from the first riser to the edge of an opening that keeps the clear height (`headroom_opening_start`). The distance is `None` when the flight has no tread. The library has no building code values: the limits come from you.
+
+**How it fits:** It joins [stair_layout](#stair_layout), [stair_check](#stair_check) and [headroom_opening_start](#headroom_opening_start).
+
+**Inputs:** `total_rise`, `max_riser`, `tread`, the limits, `opening_height` (lower side of the opening edge above the lower floor) and `min_clear`, in one length unit.
+
+**Result:** `StairDesign`: the layout, the check, `all_ok` and `opening_start`. **Example:** `stair_design(2800, 175, 280, limits, 2500, 2000)` gives 16 risers, a riser of 175 and an opening start of 750.
+
+**It fails when:** An input is not finite or is outside its range, or a part fails.
+
+**Method:** Calls the three functions above and joins their results.
+
+**Uncertain form:** none. The number of risers is a step; use `stair_layout_u` for the layout.
+
+### roof_areas
+
+**In plain words:** Gives the areas and lengths of a gable or hip roof over a rectangle house. The areas have no waste for cutting: you add it.
+
+**More detail:** A [gable roof](https://en.wikipedia.org/wiki/Gable_roof) and a hip roof have a plan area and a larger sloped area. The overhang is horizontal and equal on all sides. The record has plan area, roof area, eave, ridge, rake and hip lengths, gable wall area, rise and rafter length.
+
+**How it fits:** It uses [slope_factor](#slope_factor) and the area functions of the roof pitch section.
+
+**Inputs:** `kind` (gable or hip), `length`, `width` and `overhang` (L), `pitch` (rise over run, above 0).
+
+**Result:** `RoofAreas`. **Example:** `roof_areas(Gable, 10, 8, 0.5, 0.5)` gives a plan area of 99 and a roof area of 110.685.
+
+**It fails when:** A length or the pitch is not finite or not above 0, the overhang is below 0, or a hip roof has a length below the width.
+
+**Method:** Plan area times the slope factor, with the edge lengths from the rafter length.
+
+**Uncertain form:** `roof_areas_u` takes the lengths and the pitch as measured values and gives each field with a standard deviation, computed through the whole formula from the original inputs.
