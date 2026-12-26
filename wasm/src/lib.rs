@@ -420,6 +420,32 @@ mod tests {
     parity!( spiral_stair_layout, 29, [3.1, 0.7, 4.1, 2.3], [total_rise, max_riser, turn, walkline_radius], { let r = stair::spiral_stair_layout(*total_rise, *max_riser, *turn, *walkline_radius) .unwrap(); Ok(vec![ f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.tread_angle.to_f64(), r.walkline_tread.to_f64(), r.walkline_angle.to_f64(), r.rise_per_turn.to_f64(), ]) } );
     parity!( grid_volume, 30, [2., 1.1, 2.3, 0.4, 1.2, 2.3, 3.4, 4.5], [columns, dx, dy, datum, h @ ..], { let r = volume::grid_volume(h, count(columns.to_f64())?, *dx, *dy, *datum).unwrap(); Ok(vec![r.to_f64()]) } );
     parity!( truncated_prism_volume, 31, [0., 0., 3.1, 0., 0., 2.3, 1.1, 2.3, 3.4], [x1, y1, x2, y2, x3, y3, h1, h2, h3], { let r = volume::truncated_prism_volume( &[[*x1, *y1], [*x2, *y2], [*x3, *y3]], [*h1, *h2, *h3], ) .unwrap(); Ok(vec![r.to_f64()]) } );
+    // Given the worked examples, when the numbered calls run, then values and bits match core.
+    #[test]
+    fn whole_task_calls() {
+        let mut out = Vec::new();
+        let args = [2800.0, 175.0, 280.0, 150.0, 190.0, 250.0, 320.0, 590.0, 650.0, 2500.0, 2000.0];
+        call::<f64>(45, &args, &mut out).unwrap();
+        let lim: stair::StairLimits<f64> = stair::StairLimits { riser_min: 150.0, riser_max: 190.0, tread_min: 250.0, tread_max: 320.0, step_sum_min: 590.0, step_sum_max: 650.0 };
+        let d = whole_task::stair_design(2800.0, 175.0, 280.0, &lim, 2500.0, 2000.0).unwrap();
+        assert_eq!(out.len(), 12);
+        assert_eq!(out[4].to_bits(), d.layout.angle.to_bits());
+        assert_eq!(out[11].to_bits(), d.opening_start.unwrap().to_bits());
+        assert_eq!((out[0], out[10]), (16.0, 1.0));
+        call::<f64>(46, &[1.0, 12.0, 8.0, 0.75, 0.5], &mut out).unwrap();
+        let r = whole_task::roof_areas::<f64>(whole_task::RoofKind::Hip, 12.0, 8.0, 0.75, 0.5).unwrap();
+        assert_eq!(out[5].to_bits(), r.hip_length.to_bits());
+        assert_eq!(out[1].to_bits(), r.roof_area.to_bits());
+        // An invalid kind and a NaN input give the code of the argument and its name.
+        STATE.with_borrow_mut(|s| { s.args = vec![2.0, 10.0, 8.0, 0.5, 0.5]; s.out = vec![]; s.valid = true; });
+        assert_eq!(run::<f64>(46), 257);
+        STATE.with_borrow(|s| assert_eq!(s.detail.field.iter().take(4).map(|b| b.to_ne_bytes()[0]).collect::<Vec<_>>(), b"kind"));
+        let mut bad = args;
+        bad[9] = f64::NAN;
+        STATE.with_borrow_mut(|s| { s.args = bad.to_vec(); s.out = vec![]; s.valid = true; });
+        assert_eq!(run::<f64>(45) & 255, 1);
+        assert_eq!(run::<f64>(45) >> 8, 5);
+    }
     #[test]
     fn bad_call_clears_output() {
         let mut out = vec![42.0];
