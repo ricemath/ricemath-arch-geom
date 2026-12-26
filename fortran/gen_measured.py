@@ -45,6 +45,8 @@ def functions() -> list:
             args.append((words[-1], OVERHANG in param))
         flat = sum(4 if over else 1 for _, over in args)
         if name in ARRAY_INPUT_FORMS:
+            found.append((name, [("vertices(6)", False), ("heights(3)", False)],
+                          ins.split(", "), outs.split(", ")))
             continue
         assert flat == len(ins.split(", ")), name
         found.append((name, args, ins.split(", "), outs.split(", ")))
@@ -54,7 +56,7 @@ def functions() -> list:
 def wrapper(name: str, args: list, ins: list, outs: list) -> list:
     """Write the measured function and its generic interface."""
     short = "rm_archgeom_" + name
-    names = ", ".join(a for a, _ in args)
+    names = ", ".join(a.split("(")[0] for a, _ in args)
     n, m = len(ins), len(outs)
     out = [f"  function {short}_measured({names}, result, correlation, detail) result(code)"]
     for arg, over in args:
@@ -67,9 +69,15 @@ def wrapper(name: str, args: list, ins: list, outs: list) -> list:
             f"    type(rm_measured) :: inputs({n})",
             f"    type(rm_measured_out) :: outs({m})",
             f"    real(c_double) :: grad({n * m}), cor({n}, {n})"]
-    parts = [f"{a}%{f}" if over else a for a, over in args
-             for f in (("projection", "gap", "left", "right") if over else ("",))]
-    parts = [p.rstrip("%") for p in parts]
+    parts = []
+    for a, over in args:
+        if over:
+            parts.extend(f"{a}%{f}" for f in ("projection", "gap", "left", "right"))
+        elif "(" in a:
+            base, count = a[:-1].split("(")
+            parts.extend(f"{base}({idx})" for idx in range(1, int(count) + 1))
+        else:
+            parts.append(a)
     out.append(f"    inputs = [{', '.join('rm_measured_copy(' + p + ')' for p in parts)}]")
     out += ["    if (present(correlation)) then",
             f"      if (size(correlation, 1) /= {n} .or. size(correlation, 2) /= {n}) then",
@@ -252,11 +260,15 @@ def reference(funcs: list) -> str:
         if len(outs) != 1:
             continue
         pos, parts = 0, []
-        for _, over in args:
+        for arg, over in args:
             if over:
                 parts.append("rm_measured_overhang(" + ", ".join(
                     f"m({pos + k})" for k in range(1, 5)) + ")")
                 pos += 4
+            elif "(" in arg:
+                count = int(arg[:-1].split("(")[1])
+                parts.append(f"m({pos + 1}:{pos + count})")
+                pos += count
             else:
                 pos += 1
                 parts.append(f"m({pos})")
@@ -304,9 +316,6 @@ def reference(funcs: list) -> str:
     code = -1
     select case (trim(name))
 {chr(10).join(cases)}
-    case ('truncated_prism_volume')
-      ! The plain call takes arrays, so Fortran has no measured form to replay.
-      cycle
     case default
       error stop 'reference row of an unknown function'
     end select
@@ -363,11 +372,15 @@ def identity_cases(funcs: list) -> str:
         if len(outs) != 1:
             continue
         pos, parts = 0, []
-        for _, over in args:
+        for arg, over in args:
             if over:
                 parts.append("rm_measured_overhang(" + ", ".join(
                     f"m({pos + k})" for k in range(1, 5)) + ")")
                 pos += 4
+            elif "(" in arg:
+                count = int(arg[:-1].split("(")[1])
+                parts.append(f"m({pos + 1}:{pos + count})")
+                pos += count
             else:
                 pos += 1
                 parts.append(f"m({pos})")

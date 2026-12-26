@@ -13,6 +13,7 @@ module ricemath_archgeom_measured
       rm_plain_average_end_area_volume => rm_archgeom_average_end_area_volume, &
       rm_plain_frustum_volume => rm_archgeom_frustum_volume, &
       rm_plain_cone_frustum_volume => rm_archgeom_cone_frustum_volume, &
+      rm_plain_truncated_prism_volume => rm_archgeom_truncated_prism_volume, &
       rm_plain_spherical_cap_volume => rm_archgeom_spherical_cap_volume, &
       rm_plain_arc_from_chord_rise => rm_archgeom_arc_from_chord_rise, &
       rm_plain_arc_from_radius_angle => rm_archgeom_arc_from_radius_angle, &
@@ -214,6 +215,18 @@ module ricemath_archgeom_measured
       type(rm_archgeom_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: code
     end function rm_arch_geom_cone_frustum_volume_propagate
+
+    function rm_arch_geom_truncated_prism_volume_propagate(inputs, correlation, out, gradient, &
+        detail) &
+        bind(c, name="rm_arch_geom_truncated_prism_volume_propagate") result(code)
+      import :: c_double, c_int32_t, rm_measured, rm_measured_out, rm_archgeom_error_detail
+      type(rm_measured), intent(in) :: inputs(*)
+      real(c_double), intent(in), optional :: correlation(*)
+      type(rm_measured_out), intent(inout) :: out(*)
+      real(c_double), intent(inout), optional :: gradient(*)
+      type(rm_archgeom_error_detail), intent(inout), optional :: detail
+      integer(c_int32_t) :: code
+    end function rm_arch_geom_truncated_prism_volume_propagate
 
     function rm_arch_geom_spherical_cap_volume_propagate(inputs, correlation, out, gradient, &
         detail) &
@@ -495,6 +508,10 @@ module ricemath_archgeom_measured
     procedure :: rm_plain_cone_frustum_volume
     module procedure rm_archgeom_cone_frustum_volume_measured
   end interface rm_archgeom_cone_frustum_volume
+  interface rm_archgeom_truncated_prism_volume
+    procedure :: rm_plain_truncated_prism_volume
+    module procedure rm_archgeom_truncated_prism_volume_measured
+  end interface rm_archgeom_truncated_prism_volume
   interface rm_archgeom_spherical_cap_volume
     procedure :: rm_plain_spherical_cap_volume
     module procedure rm_archgeom_spherical_cap_volume_measured
@@ -974,6 +991,36 @@ contains
     end if
     if (code == RM_ARCHGEOM_OK) call fill(result, 3, 1, outs, grad)
   end function rm_archgeom_cone_frustum_volume_measured
+
+  function rm_archgeom_truncated_prism_volume_measured(vertices, heights, result, correlation, &
+      detail) result(code)
+    type(rm_measured), intent(in) :: vertices(6)
+    type(rm_measured), intent(in) :: heights(3)
+    type(rm_measured_result), intent(inout) :: result
+    real(c_double), intent(in), optional :: correlation(:, :)
+    type(rm_archgeom_error_detail), intent(inout), optional :: detail
+    integer(c_int32_t) :: code
+    type(rm_measured) :: inputs(9)
+    type(rm_measured_out) :: outs(1)
+    real(c_double) :: grad(9), cor(9, 9)
+    inputs = [rm_measured_copy(vertices(1)), rm_measured_copy(vertices(2)), &
+        rm_measured_copy(vertices(3)), rm_measured_copy(vertices(4)), &
+        rm_measured_copy(vertices(5)), rm_measured_copy(vertices(6)), &
+        rm_measured_copy(heights(1)), rm_measured_copy(heights(2)), rm_measured_copy(heights(3))]
+    if (present(correlation)) then
+      if (size(correlation, 1) /= 9 .or. size(correlation, 2) /= 9) then
+        code = RM_ARCH_GEOM_BAD_CORRELATION
+        call bad_shape(detail)
+        return
+      end if
+      cor = transpose(correlation)
+      code = rm_arch_geom_truncated_prism_volume_propagate(inputs, cor, outs, grad, detail)
+    else
+      code = rm_arch_geom_truncated_prism_volume_propagate(inputs, out=outs, gradient=grad, &
+          detail=detail)
+    end if
+    if (code == RM_ARCHGEOM_OK) call fill(result, 9, 1, outs, grad)
+  end function rm_archgeom_truncated_prism_volume_measured
 
   function rm_archgeom_spherical_cap_volume_measured(radius, height, result, correlation, &
       detail) result(code)

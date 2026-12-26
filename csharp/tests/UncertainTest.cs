@@ -9,9 +9,6 @@ namespace RiceMath.ArchGeom.Tests;
 
 internal static class UncertainTest
 {
-    // The one in-scope function without a C export; csharp/README.md names it.
-    private const string NoExport = "truncated_prism_volume";
-
     private static string Pascal(string name) =>
         string.Concat(name.Split('_').Select(p => char.ToUpperInvariant(p[0]) + p.Substring(1)));
 
@@ -138,6 +135,21 @@ internal static class UncertainTest
         }
 
         Check.That(outside?.Kind == ErrorKind.InvalidInput, "a nominal value outside its range is an error");
+        ArchGeomException? prismInvalid = null;
+        try
+        {
+            ArchGeom.TruncatedPrismVolume(
+                new Measured(0.0, 0.01), new Measured(0.0, 0.01),
+                new Measured(1.0, 0.01), new Measured(0.0, 0.01),
+                new Measured(2.0, 0.01), new Measured(0.0, 0.01),
+                new Measured(1.0, 0.01), new Measured(1.0, 0.01), new Measured(1.0, 0.01));
+        }
+        catch (ArchGeomException e)
+        {
+            prismInvalid = e;
+        }
+
+        Check.That(prismInvalid?.Kind == ErrorKind.InvalidInput, "truncated_prism_volume invalid input is an error");
         double correlated = ArchGeom.PitchAnglePropagate(new[] { new Measured(1.0, 0.01), new Measured(2.0, 0.02) }, new[] { 1.0, 0.5, 0.5, 1.0 }).StdDev;
         double independent = ArchGeom.PitchAngle(new Measured(1.0, 0.01), new Measured(2.0, 0.02)).StdDev;
         Check.That(correlated != independent, "the correlation matrix changes std_dev");
@@ -150,7 +162,7 @@ internal static class UncertainTest
         var names = Regex.Matches(scope, @"^\| `(\w+)` \| in scope \|", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
         Check.That(names.Count > 30, "in-scope functions found: " + names.Count);
         MethodInfo[] methods = typeof(ArchGeom).GetMethods(BindingFlags.Public | BindingFlags.Static);
-        foreach (string name in names.Where(n => n != NoExport))
+        foreach (string name in names)
         {
             bool overload = methods.Any(m => m.Name == Pascal(name) && m.ReturnType == typeof(PropagationResult)
                 && m.GetParameters().All(p => p.ParameterType == typeof(Measured)));

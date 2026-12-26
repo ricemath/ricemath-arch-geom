@@ -2,6 +2,8 @@
 
 ## Language bindings (unreleased)
 
+- C# and Fortran: `truncated_prism_volume` measured form (`TruncatedPrismVolume` / `TruncatedPrismVolumePropagate` in C#, `rm_archgeom_truncated_prism_volume` with `type(rm_measured)` arrays in Fortran), replayed against the uncertainty reference table.
+
 - Gate: when the Ada gnatcheck step fails, it prints each finding (file, line and column, with the rule text) from `gnatcheck.out` in the Ada object folder, or the gnatcheck output and the path it looked for, and it deletes an old `gnatcheck.out` before the run.
 - Go, JavaScript and MATLAB: uncertainty forms for truncated_prism_volume (JavaScript and MATLAB; MATLAB takes the same two arrays as the plain call, as number arrays or struct arrays with `value` and `std_dev`) and, in Go, `ShadowAnglesU`, `OverhangShadeU`, `OverhangProjectionU`, `FinShadeU`, `StairLayoutU`, `SpiralStairLayoutU`, `TruncatedPrismVolumeU` with a `Propagate` form for each, written in native Go. Go also has `FiniteOverhangShadeU`, `OverhangFinsShadeU` and `StairLandingsU`, each with a `Propagate` form.
 - Ada: Measured overloads (value and standard deviation per input, optional correlation) for `Ramp_Layout`, `Curved_Ramp_Slopes`, `Stair_Layout`, `Spiral_Stair_Layout`, `Hip_Valley` and `Hip_Valley_At_Corner`. `tools/check_ada_uncertain_coverage.py` lists the functions that still have no form.

@@ -85,13 +85,10 @@ fn every_in_scope_function_has_a_same_name_generic() -> Res<()> {
     let mut covered = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
         let name = line.split('`').nth(1).ok_or("name")?;
-        if !header.contains(&format!("rm_arch_geom_{name}_propagate("))
-            || name == "truncated_prism_volume"
-        {
-            // The plain call takes arrays of numbers, so the Fortran generic has no same-name form.
-            assert_eq!(name, "truncated_prism_volume");
-            continue;
-        }
+        assert!(
+            header.contains(&format!("rm_arch_geom_{name}_propagate(")),
+            "missing _propagate export for {name}"
+        );
         covered += 1;
         assert!(
             measured.contains(&format!("interface rm_archgeom_{name}\n")),
@@ -103,7 +100,7 @@ fn every_in_scope_function_has_a_same_name_generic() -> Res<()> {
         );
         assert!(measured.contains(&format!("name=\"rm_arch_geom_{name}_propagate\"")));
     }
-    assert_eq!(covered, 32);
+    assert_eq!(covered, 33);
     Ok(())
 }
 
