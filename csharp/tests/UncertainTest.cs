@@ -141,8 +141,8 @@ internal static class UncertainTest
             ArchGeom.TruncatedPrismVolume(
                 new Measured(0.0, 0.01), new Measured(0.0, 0.01),
                 new Measured(1.0, 0.01), new Measured(0.0, 0.01),
-                new Measured(0.0, 0.01), new Measured(1.0, 0.01),
-                new Measured(-1.0, 0.01), new Measured(1.0, 0.01), new Measured(1.0, 0.01));
+                new Measured(2.0, 0.01), new Measured(0.0, 0.01),
+                new Measured(1.0, 0.01), new Measured(1.0, 0.01), new Measured(1.0, 0.01));
         }
         catch (ArchGeomException e)
         {

@@ -806,5 +806,4 @@ the status is 0.
 
 Plain calls do not change: the plain procedures, their signatures, results and error messages stay as in
 the sections above, and they need no new argument. The measured calls exist for `real(c_double)`
-only, and `truncated_prism_volume` has no measured form because the C library has no `_propagate`
-function for it.
+only.
