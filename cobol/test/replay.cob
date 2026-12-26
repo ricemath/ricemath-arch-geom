@@ -2465,8 +2465,9 @@
            END-IF
            .
        CASE-46-F64.
+           MOVE A-VAL(1) TO SZ-1
            CALL STATIC "rm_archgeom_roof_areas" USING
-               BY VALUE A-VAL(1)
+               BY VALUE SZ-1
                BY VALUE A-VAL(2)
                BY VALUE A-VAL(3)
                BY VALUE A-VAL(4)
@@ -2497,8 +2498,9 @@
            .
        CASE-46-F32.
            PERFORM COPY-TO-F32
+           MOVE A-VAL(1) TO SZ-1
            CALL STATIC "rm_cobol_roof_areas_f32" USING
-               BY VALUE FARR(1)
+               BY VALUE SZ-1
                BY VALUE FARR(2)
                BY VALUE FARR(3)
                BY VALUE FARR(4)

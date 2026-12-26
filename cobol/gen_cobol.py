@@ -166,6 +166,10 @@ def special_arg(short: str, param: str, table: str, lines: list) -> str | None:
         drop = 3 if short == "polygon_volume_under_plane" else 0
         lines.append(f"           COMPUTE SZ-1 = (N - {drop}) / 2")
         return "BY VALUE SZ-1"
+    if short == "roof_areas" and param == "kind":
+        # The roof kind is an int32_t constant: take it from the first number as an integer.
+        lines.append(f"           MOVE {TABLE}(1) TO SZ-1")
+        return "BY VALUE SZ-1"
     if short == "grid_volume" and param != "out":
         return grid_arg(param, table, lines)
     if short == "truncated_prism_volume" and param != "out":
@@ -292,6 +296,7 @@ def ordinary_case(name: str, params: list, structs: dict, *, f32: bool) -> list:
         special = special_arg(short, param, table, lines)
         if special is not None:
             args.append(special)
+            taken += short == "roof_areas" and param == "kind"
         elif not stars:
             taken += 1
             args.append(f"BY VALUE {table}({taken})")
