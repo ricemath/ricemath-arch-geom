@@ -17,7 +17,7 @@ step() { printf '\n== %s\n' "$*"; }
 trim_results() {
   python3 -I -c 'import sys
 limit = int(sys.argv[1])
-resume = int(sys.argv[2]) if len(sys.argv) > 2 else limit
+resume = int(sys.argv[2]) if len(sys.argv) > 2 else 1 << 60
 rows = [l for l in sys.stdin.read().splitlines() if not l.startswith("END ")]
 kept = [l for l in rows if int(l.split("\t")[2]) < limit or int(l.split("\t")[2]) >= resume]
 sys.stdout.write("\n".join([*kept, "END %d" % len(kept)]) + "\n")' "$@"
