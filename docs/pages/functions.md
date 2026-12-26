@@ -1568,6 +1568,8 @@ These two functions give one record for a whole task. They are in Rust only now,
 
 **Method:** Calls the three functions above and joins their results.
 
+**Availability:** Rust.
+
 **Uncertain form:** none. The number of risers is a step; use `stair_layout_u` for the layout.
 
 ### roof_areas
@@ -1585,5 +1587,7 @@ These two functions give one record for a whole task. They are in Rust only now,
 **It fails when:** A length or the pitch is not finite or not above 0, the overhang is below 0, or a hip roof has a length below the width.
 
 **Method:** Plan area times the slope factor, with the edge lengths from the rafter length.
+
+**Availability:** Rust.
 
 **Uncertain form:** `roof_areas_u` takes the lengths and the pitch as measured values and gives each field with a standard deviation, computed through the whole formula from the original inputs.
