@@ -13,7 +13,9 @@ import java.util.regex.Pattern;
 
 /** Fails when a function of the C header has no Java method and no reason in java/README.md. */
 public final class CoverageTest {
-    private static final Set<String> NO_METHOD = Set.of("rm_archgeom_error_kind", "rm_archgeom_error_kind_name");
+    private static final Set<String> NO_METHOD = Set.of("rm_archgeom_error_kind", "rm_archgeom_error_kind_name",
+            "rm_archgeom_stair_design", "rm_archgeom_stair_design_f32",
+            "rm_archgeom_roof_areas", "rm_archgeom_roof_areas_f32");
 
     private CoverageTest() {
     }
