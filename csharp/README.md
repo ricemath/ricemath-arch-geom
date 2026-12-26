@@ -944,6 +944,8 @@ The C# files are in [the csharp folder](https://github.com/ricemath/ricemath-arc
 
 - `error_kind`: turns a status code into a kind; the assembly does this inside the exception, so no code reaches you.
 - `error_kind_name`: turns a kind into its name; use the `ErrorKind` enum and `ToString()` instead.
+- `stair_design`: It gives a record of several results; the single functions that it joins are in this language.
+- `roof_areas`: It gives a record of several results; the single functions that it joins are in this language.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
