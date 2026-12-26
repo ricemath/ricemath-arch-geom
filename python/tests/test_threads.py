@@ -9,12 +9,12 @@ from time import monotonic
 
 import pyrmatharchgeom as ag
 
-from .test_replay import FUNCTIONS, NAMES, Record, arguments, bits, decode, read_records
+from .test_replay import FUNCTIONS, IDENTIFIERS, Record, arguments, bits, decode, read_records
 
 
 def outcome(record: Record) -> tuple[object, ...]:
     """Capture result bits and types, or the exception class and complete detail."""
-    name = NAMES[record.identifier]
+    name = IDENTIFIERS[record.identifier]
     function, integers = FUNCTIONS[name]
     values = decode(record.arguments)
     for position in integers:
@@ -43,7 +43,7 @@ def test_threads_match_serial_bits() -> None:
     records, count = read_records()
     assert len(records) == count
     assert {(row.precision, row.identifier) for row in records} == {
-        (precision, identifier) for precision in ("f64", "f32") for identifier in range(len(NAMES))
+        (precision, identifier) for precision in ("f64", "f32") for identifier in IDENTIFIERS
     }
     serial = [outcome(record) for record in records]
     # The C library has no state; each call makes its own detail struct.

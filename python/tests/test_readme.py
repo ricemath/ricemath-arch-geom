@@ -55,7 +55,7 @@ def test_each_function_has_a_full_section() -> None:
         for name in ag.__all__
         if name.islower() and not name.endswith("_f32") and callable(getattr(ag, name))
     )
-    assert len(names) == 41
+    assert len(names) == 43
     for name in names:
         match = re.search(rf"^### `{name}`\n(.*?)(?=^#{{2,3}} )", README, re.MULTILINE | re.DOTALL)
         assert match, name
