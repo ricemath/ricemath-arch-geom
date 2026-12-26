@@ -33,7 +33,9 @@ fn check(workflow: &str) -> Result<(), String> {
     for name in ["native", "musl"] {
         let text = job(workflow, name).ok_or(format!("no job {name}"))?;
         if !text.contains(r#""$#" -ne 1"#) && !text.contains(r#""${#crates[@]}" -ne 1"#) {
-            return Err(format!("job {name} does not check for exactly one .crate file"));
+            return Err(format!(
+                "job {name} does not check for exactly one .crate file"
+            ));
         }
     }
     let native = job(workflow, "native").ok_or("no job native")?;
