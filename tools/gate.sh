@@ -482,7 +482,7 @@ rm -rf "$ADA_OBJ/tests"
 gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p -f run_tests.adb
 ada_test_out="$ADA_OBJ/aunit.out"
 ada_test_status=0
-(cd ada/tests && "$ADA_OBJ/tests/run_tests") > "$ada_test_out" 2>&1 || ada_test_status=$?
+"$ADA_OBJ/tests/run_tests" > "$ada_test_out" 2>&1 || ada_test_status=$?
 cat "$ada_test_out"
 test "$ada_test_status" -eq 0 || fail "the Ada AUnit tests failed (exit $ada_test_status)"
 grep -Eq 'Total Tests Run: *[1-9]' "$ada_test_out" || fail "the Ada AUnit output has no count of tests run"
