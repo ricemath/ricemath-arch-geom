@@ -2,15 +2,17 @@ name: whole_task
 module: whole_task
 status: implemented
 row: ARCHGEOM-WHOLE-STAIR-AND-ROOF-1-RS
-items: [stair_design, roof_areas, roof_areas_propagate, roof_areas_u, StairDesign, RoofAreas, RoofKind]
+items: [stair_design, roof_areas, StairDesign, RoofAreas]
 signatures: |
   pub struct StairDesign<T>
   pub struct RoofAreas<F>
   pub enum RoofKind
   pub fn stair_design<T: Float>(total_rise: T, max_riser: T, tread: T, limits: &StairLimits<T>, opening_height: T, min_clear: T) -> Result<StairDesign<T>, Error>
   pub fn roof_areas<T: Float>(kind: RoofKind, length: T, width: T, pitch: T, overhang: T) -> Result<RoofAreas<T>, Error>
+  pub fn roof_areas_propagate<T: Float>(kind: RoofKind, values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>) -> Result<RoofAreas<Result<Propagated<T, 4>, Unavailable>>, UncertainError>
+  pub fn roof_areas_u<T: Float>(kind: RoofKind, length: Measured<T>, width: Measured<T>, pitch: Measured<T>, overhang: Measured<T>) -> Result<RoofAreas<Field<T>>, UncertainError>
 summary: "a complete straight stair, and the areas and lengths of a rectangle house roof, each in one record"
-fixture: none
+fixture: ../data/whole_task.tsv stair_design
 formula: "stair_design joins stair_layout, stair_check and headroom_opening_start; roof_areas: L=length+2*overhang; W=width+2*overhang; plan_area=L*W; roof_area=roof_surface_area(plan_area,pitch); rise=W/2*pitch; rafter_length=W/2*slope_factor(pitch); gable: eave=2L, ridge=L, rake=4*(W/2)*f, wall=2*gable_end_area(width,pitch); hip: eave=2(L+W), ridge=L-W, hip=4*(W/2)*sqrt(2+pitch^2)"
 range_note: "lengths finite and above 0, pitch above 0, overhang 0 or more; Hip needs length not less than width; nonfinite results give NotFinite"
 citations:
@@ -18,6 +20,12 @@ citations:
     locator: "missing"
     read: none
 validation:
+  - route: O
+    what: "60-digit mpmath closed form of the documented formulas (tools/oracle/gen_whole_task.py)"
+    test: tests/whole_task.rs
+  - route: X
+    what: "float64 math with another operation order; the generator stops when O and X differ"
+    test: tests/whole_task.rs
   - route: P
     what: "worked examples calculated apart from the crate; each field equals the direct call of its function (same bits); one bad input for each argument"
     test: tests/whole_task.rs

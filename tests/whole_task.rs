@@ -152,3 +152,65 @@ fn roof_u_nominal_and_derivative() {
     let var = (w * 0.01_f64).powi(2) + (l * 0.01_f64).powi(2) + ((2.0 * w + 2.0 * l) * 0.01_f64).powi(2);
     near(u.plan_area.unwrap().std_dev, var.sqrt());
 }
+
+fn fields_of(name: &str, a: &[f64]) -> Result<Vec<f64>, Error> {
+    if name == "stair_design" {
+        let l = StairLimits {
+            riser_min: a[3],
+            riser_max: a[4],
+            tread_min: a[5],
+            tread_max: a[6],
+            step_sum_min: a[7],
+            step_sum_max: a[8],
+        };
+        let d = stair_design(a[0], a[1], a[2], &l, a[9], a[10])?;
+        let g = d.layout;
+        Ok(vec![
+            f64::from(g.risers),
+            g.riser,
+            f64::from(g.treads),
+            g.total_run,
+            g.angle,
+            g.nosing_line,
+            g.step_sum,
+            f64::from(u8::from(d.all_ok)),
+            d.opening_start.unwrap_or(0.0),
+        ])
+    } else {
+        let kind = if a[0] == 0.0 { RoofKind::Gable } else { RoofKind::Hip };
+        let r = roof_areas(kind, a[1], a[2], a[3], a[4])?;
+        Ok(vec![
+            r.plan_area,
+            r.roof_area,
+            r.eave_length,
+            r.ridge_length,
+            r.rake_length,
+            r.hip_length,
+            r.gable_wall_area,
+            r.rise,
+            r.rafter_length,
+        ])
+    }
+}
+
+#[test]
+fn oracle_rows_replay() {
+    let text = include_str!("data/whole_task.tsv");
+    let mut checked = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let args: Vec<f64> = c[3].split(',').map(|v| v.parse().unwrap()).collect();
+        let result = fields_of(c[0], &args);
+        if let Some(arg) = c[5].strip_prefix("InvalidInput:") {
+            assert_eq!(name(result.unwrap_err()), arg, "{line}");
+            continue;
+        }
+        let index: usize = c[4].parse().unwrap();
+        let (o, scale, k): (f64, f64, f64) =
+            (c[6].parse().unwrap(), c[7].parse().unwrap(), c[8].parse().unwrap());
+        let y = result.unwrap()[index];
+        assert!((y - o).abs() <= k * f64::EPSILON * scale, "{line}: {y}");
+        checked += 1;
+    }
+    assert!(checked > 60);
+}
