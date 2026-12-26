@@ -62,6 +62,8 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
     "hip_roof_framing": (ag.hip_roof_framing, ()),
     "overhang_fins_shade": (ag.overhang_fins_shade, ()),
     "window_grid_shade": (ag.window_grid_shade, (9, 10)),
+    "stair_design": (ag.stair_design, ()),
+    "roof_areas": (ag.roof_areas, (0,)),
 }
 NAMES = tuple(FUNCTIONS)
 # The C polygon buffer APIs are implemented; their Python wrappers are still pending:
@@ -148,6 +150,10 @@ def arguments(name: str, values: list[float]) -> list[object]:
         return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
     if name == "stair_check":
         return [*values[:2], ag.StairLimits(*values[2:])]
+    if name == "stair_design":
+        return [*values[:3], ag.StairLimits(*values[3:9]), *values[9:]]
+    if name == "roof_areas":
+        return [ag.RoofKind(values[0]), *values[1:]]
     if name == "grid_volume":
         values_out: list[object] = [values[4:], values[0], *values[1:4]]
     elif name == "truncated_prism_volume":
@@ -191,6 +197,13 @@ def compare_call(record: Record) -> str | None:
             outputs = [float(v) for group in result for v in vars(group).values()]
         elif isinstance(result, ag.WindowGridShade):
             outputs = [*map(float, result.cells), float(result.total)]
+        elif isinstance(result, ag.StairDesign):
+            # The numbered result has the three flags, the start (NaN when absent) and its flag.
+            fields = vars(result)
+            start = fields["opening_start"]
+            outputs = [float(v) for k, v in fields.items() if k not in {"all_ok", "opening_start"}]
+            assert fields["all_ok"] == all(outputs[7:10]), "incorrect all_ok flag"
+            outputs += [float("nan") if start is None else start, float(start is not None)]
         elif dataclasses.is_dataclass(result) and not isinstance(result, type):
             outputs = [float(value) for value in vars(result).values()]
         else:
