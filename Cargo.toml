@@ -25,8 +25,9 @@ include = [
     "!/tests/python_r_uncertainty_delivery.rs", "!/tests/readme_for_users.rs",
     "!/tests/r_uncertain.rs", "!/tests/uncertainty_scope_table.rs",
     "!/tests/validation_report_coverage.rs",
-    "!/tests/tool_present/**", "!/tests/test_bdd_*.py", "!/tests/features/**",
-    "!/tests/stair_fixture_isolation.mjs",
+    "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/test_bdd_*.py", "!/tests/features/**",
+    "!/tests/stair_fixture_isolation.mjs", "!/tests/plain_api_unchanged.rs",
+    "!/tests/plain_api_write.rs", "!/tests/plain_api_support/**", "!/tests/data/plain_api.txt",
 ]
 
 [lib]
