@@ -1,6 +1,7 @@
 //! First-order propagation of standard deviations. Inputs retain their physical units.
 //! Nominal values use the plain functions; derivatives and covariance use f64, including
-//! for f32 callers. No source text was read; the chain rule and covariance identity suffice.
+//! for f32 callers. The measured-value types are those of `ricemath-core` (`num_core::measured`),
+//! shared by the ricemath libraries and re-exported here. No source text was read; the chain rule and covariance identity suffice.
 
 use crate::{Error, Float};
 use core::fmt;
