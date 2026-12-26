@@ -40,6 +40,8 @@ function argumentsFor(name: string, a: number[]): unknown[] {
       return [pairs(a)];
     case "stair_check":
       return [...a.slice(0, 2), [a.slice(2)]];
+    case "stair_design":
+      return [...a.slice(0, 3), a.slice(3, 9), ...a.slice(9)];
     case "finite_overhang_shade":
       return [[a.slice(0, 4)], ...a.slice(4)];
     case "grid_volume":
