@@ -13,10 +13,10 @@ refs = []
 note = "Simple helper; the definition is in the method section."
 
 ["arc_from_chord_rise"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/arc.md#arc_from_chord_rise"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["arc_from_chord_rise_propagate"]
 kind = "same-as"
@@ -27,10 +27,10 @@ kind = "same-as"
 of = "arc_from_chord_rise"
 
 ["arc_from_radius_angle"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/arc.md#arc_from_radius_angle"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["arc_from_radius_angle_propagate"]
 kind = "same-as"
@@ -41,10 +41,10 @@ kind = "same-as"
 of = "arc_from_radius_angle"
 
 ["average_end_area_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#average_end_area_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["average_end_area_volume_batch"]
 kind = "same-as"
@@ -65,10 +65,10 @@ refs = []
 note = "Simple helper; the definition is in the method section."
 
 ["cone_frustum_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#cone_frustum_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["cone_frustum_volume_batch"]
 kind = "same-as"
@@ -139,10 +139,10 @@ kind = "same-as"
 of = "flight_clear_height"
 
 ["frustum_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#frustum_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["frustum_volume_batch"]
 kind = "same-as"
@@ -157,10 +157,10 @@ kind = "same-as"
 of = "frustum_volume"
 
 ["gable_end_area"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/roof.md#gable_end_area"
-refs = [{ work = "roof-framing-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["gable_end_area_propagate"]
 kind = "same-as"
@@ -171,10 +171,10 @@ kind = "same-as"
 of = "gable_end_area"
 
 ["grid_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#grid_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["headroom_opening_start"]
 kind = "derived"
@@ -197,10 +197,10 @@ refs = []
 note = "Derived in this repository; no source text was read."
 
 ["hip_valley"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/roof.md#hip_valley"
-refs = [{ work = "roof-framing-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["hip_valley_at_corner"]
 kind = "derived"
@@ -267,10 +267,10 @@ kind = "same-as"
 of = "overhang_shade"
 
 ["pitch_angle"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pitch.md#pitch_angle"
-refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["pitch_angle_propagate"]
 kind = "same-as"
@@ -281,10 +281,10 @@ kind = "same-as"
 of = "pitch_angle"
 
 ["pitch_from_angle"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pitch.md#pitch_from_angle"
-refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["pitch_from_angle_propagate"]
 kind = "same-as"
@@ -337,10 +337,10 @@ refs = [{ work = "mpmath-and-numpy-bsd", locator = "missing", read = "none", rol
 note = "The source names no book; it was not read."
 
 ["prismoidal_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#prismoidal_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["prismoidal_volume_batch"]
 kind = "same-as"
@@ -369,10 +369,10 @@ kind = "same-as"
 of = "rafter_cuts"
 
 ["rafter_length"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pitch.md#rafter_length"
-refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["rafter_length_propagate"]
 kind = "same-as"
@@ -383,16 +383,16 @@ kind = "same-as"
 of = "rafter_length"
 
 ["ramp_check"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ramp.md#ramp_check"
-refs = [{ work = "ramp-geometry-slope-runs", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["ramp_layout"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/ramp.md#ramp_layout"
-refs = [{ work = "ramp-geometry-slope-runs", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["ramp_layout_propagate"]
 kind = "same-as"
@@ -417,10 +417,10 @@ kind = "same-as"
 of = "resultant_slope"
 
 ["roof_surface_area"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/roof.md#roof_surface_area"
-refs = [{ work = "roof-framing-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["roof_surface_area_propagate"]
 kind = "same-as"
@@ -445,10 +445,10 @@ kind = "same-as"
 of = "shadow_angles"
 
 ["slope_factor"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/pitch.md#slope_factor"
-refs = [{ work = "roof-framing-geometry-pitch", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["slope_factor_propagate"]
 kind = "same-as"
@@ -459,10 +459,10 @@ kind = "same-as"
 of = "slope_factor"
 
 ["spherical_cap_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#spherical_cap_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["spherical_cap_volume_batch"]
 kind = "same-as"
@@ -491,10 +491,10 @@ kind = "same-as"
 of = "spiral_stair_layout"
 
 ["stair_check"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/stair.md#stair_check"
-refs = [{ work = "stair-geometry-riser-and", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["stair_landings"]
 kind = "derived"
@@ -511,10 +511,10 @@ kind = "same-as"
 of = "stair_landings"
 
 ["stair_layout"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/stair.md#stair_layout"
-refs = [{ work = "stair-geometry-riser-and", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["stair_layout_propagate"]
 kind = "same-as"
@@ -525,10 +525,10 @@ kind = "same-as"
 of = "stair_layout"
 
 ["truncated_prism_volume"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/volume.md#truncated_prism_volume"
-refs = [{ work = "elementary-plane-and-solid", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["truncated_prism_volume_propagate"]
 kind = "same-as"

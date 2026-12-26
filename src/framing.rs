@@ -98,8 +98,6 @@ const MAX_STEPS: u32 = 1_000_000;
 /// Method: `docs/methods/framing.md#hip_roof_framing`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn hip_roof_framing<T: Float>(
     length: T,
     width: T,

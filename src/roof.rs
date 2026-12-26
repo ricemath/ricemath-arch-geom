@@ -114,9 +114,7 @@ pub struct HipValley<T> {
 ///
 /// Method: `docs/methods/roof.md#hip_valley`.
 ///
-/// - roof-framing-geometry-of, missing (nobody read it).
-///
-/// Gap: textbook source not read (`read: none`, locator missing).
+/// - No source text was read; the method is derived here.
 pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error> {
     check_positive("rise", rise)?;
     check_positive("pitch_a", pitch_a)?;
@@ -179,8 +177,6 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 /// Method: `docs/methods/roof.md#hip_valley_at_corner`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn hip_valley_at_corner<T: Float>(
     rise: T,
     pitch_a: T,
@@ -257,9 +253,7 @@ pub fn hip_valley_at_corner<T: Float>(
 ///
 /// Method: `docs/methods/roof.md#roof_surface_area`.
 ///
-/// - roof-framing-geometry-of, missing (nobody read it).
-///
-/// Gap: textbook source not read (`read: none`, locator missing).
+/// - No source text was read; the method is derived here.
 pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
     check_positive("plan_area", plan_area)?;
     check_nonnegative("pitch", pitch)?;
@@ -310,9 +304,7 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 ///
 /// Method: `docs/methods/roof.md#gable_end_area`.
 ///
-/// - roof-framing-geometry-of, missing (nobody read it).
-///
-/// Gap: textbook source not read (`read: none`, locator missing).
+/// - No source text was read; the method is derived here.
 pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_nonnegative("pitch", pitch)?;
@@ -350,8 +342,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `roof_surface_area`.
-    ///
-    /// Gap: same-as `roof_surface_area`, which is incomplete.
     pub fn roof_surface_area_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -393,8 +383,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `roof_surface_area`.
-    ///
-    /// Gap: same-as `roof_surface_area`, which is incomplete.
     pub fn roof_surface_area_u<T: Float>(
         plan_area: Measured<T>,
         pitch: Measured<T>,
@@ -427,8 +415,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `gable_end_area`.
-    ///
-    /// Gap: same-as `gable_end_area`, which is incomplete.
     pub fn gable_end_area_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -470,8 +456,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `gable_end_area`.
-    ///
-    /// Gap: same-as `gable_end_area`, which is incomplete.
     pub fn gable_end_area_u<T: Float>(
         span: Measured<T>,
         pitch: Measured<T>,
@@ -504,8 +488,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `hip_valley`.
-    ///
-    /// Gap: same-as `hip_valley`, which is incomplete.
     pub fn hip_valley_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -574,8 +556,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `hip_valley`.
-    ///
-    /// Gap: same-as `hip_valley`, which is incomplete.
     pub fn hip_valley_u<T: Float>(
         rise: Measured<T>,
         pitch_a: Measured<T>,
@@ -615,8 +595,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `hip_valley_at_corner`.
-    ///
-    /// Gap: same-as `hip_valley_at_corner`, which is incomplete.
     pub fn hip_valley_at_corner_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -689,8 +667,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `hip_valley_at_corner`.
-    ///
-    /// Gap: same-as `hip_valley_at_corner`, which is incomplete.
     pub fn hip_valley_at_corner_u<T: Float>(
         rise: Measured<T>,
         pitch_a: Measured<T>,

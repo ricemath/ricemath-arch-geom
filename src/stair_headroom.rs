@@ -100,8 +100,6 @@ pub struct LandingLayout<T> {
 /// Method: `docs/methods/stair_headroom.md#flight_clear_height`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn flight_clear_height<T: Float>(
     total_rise: T,
     total_run: T,
@@ -163,8 +161,6 @@ pub fn flight_clear_height<T: Float>(
 /// Method: `docs/methods/stair_headroom.md#winder_clear_height`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn winder_clear_height<T: Float>(
     turn: T,
     winder_rise: T,
@@ -222,8 +218,6 @@ pub fn winder_clear_height<T: Float>(
 /// Method: `docs/methods/stair_headroom.md#headroom_opening_start`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn headroom_opening_start<T: Float>(
     total_rise: T,
     total_run: T,
@@ -283,8 +277,6 @@ pub fn headroom_opening_start<T: Float>(
 /// Method: `docs/methods/stair_headroom.md#stair_landings`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn stair_landings<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -432,8 +424,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `flight_clear_height`.
-    ///
-    /// Gap: same-as `flight_clear_height`, which is incomplete.
     pub fn flight_clear_height_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -461,8 +451,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `flight_clear_height`.
-    ///
-    /// Gap: same-as `flight_clear_height`, which is incomplete.
     pub fn flight_clear_height_u<T: Float>(
         total_rise: Measured<T>,
         total_run: Measured<T>,
@@ -544,8 +532,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `winder_clear_height`.
-    ///
-    /// Gap: same-as `winder_clear_height`, which is incomplete.
     pub fn winder_clear_height_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -573,8 +559,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `winder_clear_height`.
-    ///
-    /// Gap: same-as `winder_clear_height`, which is incomplete.
     pub fn winder_clear_height_u<T: Float>(
         turn: Measured<T>,
         winder_rise: Measured<T>,
@@ -646,8 +630,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `headroom_opening_start`.
-    ///
-    /// Gap: same-as `headroom_opening_start`, which is incomplete.
     pub fn headroom_opening_start_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -675,8 +657,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `headroom_opening_start`.
-    ///
-    /// Gap: same-as `headroom_opening_start`, which is incomplete.
     pub fn headroom_opening_start_u<T: Float>(
         total_rise: Measured<T>,
         total_run: Measured<T>,
@@ -906,8 +886,6 @@ mod landings_forms {
     /// # References
     ///
     /// Same method as `stair_landings`.
-    ///
-    /// Gap: same-as `stair_landings`, which is incomplete.
     pub fn stair_landings_propagate<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],
@@ -935,8 +913,6 @@ mod landings_forms {
     /// # References
     ///
     /// Same method as `stair_landings`.
-    ///
-    /// Gap: same-as `stair_landings`, which is incomplete.
     pub fn stair_landings_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,
