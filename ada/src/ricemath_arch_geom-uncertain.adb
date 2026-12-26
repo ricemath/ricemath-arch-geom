@@ -84,38 +84,35 @@ is
    is (Invalid
          ("std_dev", "of input " & Name & " is negative, infinite or NaN"));
 
-   function Propagate
-     (Nominal     : Real;
-      Inputs      : Input_Array;
-      Gradient    : Real_Array;
-      Correlation : Matrix) return Output
+   function Std_Devs_Bad
+     (Inputs : Input_Array; Failure : out Error) return Boolean
    is
-      N        : constant Natural := Inputs'Length;
-      Variance : Real := 0.0;
-      Result   : Output (True);
-      Finite   : Boolean;
-      First_I  : constant Integer := Inputs'First;
-      First_G  : constant Integer := Gradient'First;
    begin
+      Failure := Invalid ("std_dev", "unchecked");
       for K in Inputs'Range loop
          declare
             S : constant Real := Inputs (K).Datum.Std_Dev;
          begin
             if F.Is_Nan (S) or else not F.Is_Finite (S) or else S < 0.0 then
-               return
-                 (Ok      => False,
-                  Failure =>
-                    Bad_Std_Dev (Inputs (K).Name (1 .. Inputs (K).Last)));
+               Failure := Bad_Std_Dev (Inputs (K).Name (1 .. Inputs (K).Last));
+               return True;
             end if;
          end;
       end loop;
+      return False;
+   end Std_Devs_Bad;
 
+   function Correlation_Bad
+     (N : Natural; Correlation : Matrix; Failure : out Error) return Boolean
+   is
+   begin
+      Failure := Invalid ("correlation", "unchecked");
       if N > 0
         and then (Correlation'Length (1) /= N
                   or else Correlation'Length (2) /= N)
       then
-         return
-           (Ok => False, Failure => Invalid ("correlation", "must be square"));
+         Failure := Invalid ("correlation", "must be square");
+         return True;
       end if;
       for I in 1 .. N loop
          for J in 1 .. N loop
@@ -134,16 +131,39 @@ is
                  or else R /= RT
                  or else (I = J and then R /= 1.0)
                then
-                  return
-                    (Ok      => False,
-                     Failure =>
-                       Invalid
-                         ("correlation",
-                          "must be symmetric, unit diagonal, within [-1, 1]"));
+                  Failure :=
+                    Invalid
+                      ("correlation",
+                       "must be symmetric, unit diagonal, within [-1, 1]");
+                  return True;
                end if;
             end;
          end loop;
       end loop;
+      return False;
+   end Correlation_Bad;
+
+   function Propagate
+     (Nominal     : Real;
+      Inputs      : Input_Array;
+      Gradient    : Real_Array;
+      Correlation : Matrix) return Output
+   is
+      N        : constant Natural := Inputs'Length;
+      Variance : Real := 0.0;
+      Result   : Output (True);
+      Finite   : Boolean;
+      Bad      : Error;
+      First_I  : constant Integer := Inputs'First;
+      First_G  : constant Integer := Gradient'First;
+   begin
+      if Std_Devs_Bad (Inputs, Bad) then
+         return (Ok => False, Failure => Bad);
+      end if;
+
+      if Correlation_Bad (N, Correlation, Bad) then
+         return (Ok => False, Failure => Bad);
+      end if;
 
       for I in 1 .. N loop
          for J in 1 .. N loop
