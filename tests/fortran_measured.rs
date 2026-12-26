@@ -85,9 +85,10 @@ fn every_in_scope_function_has_a_same_name_generic() -> Res<()> {
     let mut covered = 0;
     for line in scope.lines().filter(|l| l.contains("| in scope |")) {
         let name = line.split('`').nth(1).ok_or("name")?;
-        if !header.contains(&format!("rm_arch_geom_{name}_propagate(")) {
-            panic!("missing _propagate export for {name}");
-        }
+        assert!(
+            header.contains(&format!("rm_arch_geom_{name}_propagate(")),
+            "missing _propagate export for {name}"
+        );
         covered += 1;
         assert!(
             measured.contains(&format!("interface rm_archgeom_{name}\n")),
