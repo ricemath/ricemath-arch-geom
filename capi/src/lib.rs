@@ -364,7 +364,9 @@ pub struct RmArchgeomStairDesignResult<T> {
     /// 1 when `opening_start` has a value, else 0.
     pub has_opening_start: i32,
 }
-impl<T: ricemath_arch_geom::Float> From<whole_task::StairDesign<T>> for RmArchgeomStairDesignResult<T> {
+impl<T: ricemath_arch_geom::Float> From<whole_task::StairDesign<T>>
+    for RmArchgeomStairDesignResult<T>
+{
     fn from(d: whole_task::StairDesign<T>) -> Self {
         Self {
             risers: d.layout.risers,

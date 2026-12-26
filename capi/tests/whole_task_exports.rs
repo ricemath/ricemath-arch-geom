@@ -11,24 +11,55 @@ fn zero<R>() -> R {
 }
 
 fn field(d: &c::RmArchgeomErrorDetail) -> String {
-    let bytes: Vec<u8> = d.field.iter().map(|v| v.to_ne_bytes()[0]).take_while(|b| *b != 0).collect();
+    let bytes: Vec<u8> = d
+        .field
+        .iter()
+        .map(|v| v.to_ne_bytes()[0])
+        .take_while(|b| *b != 0)
+        .collect();
     String::from_utf8(bytes).unwrap()
 }
 
 const LIM: c::RmArchgeomStairLimits<f64> = c::RmArchgeomStairLimits {
-    riser_min: 150.0, riser_max: 190.0, tread_min: 250.0, tread_max: 320.0,
-    step_sum_min: 590.0, step_sum_max: 650.0,
+    riser_min: 150.0,
+    riser_max: 190.0,
+    tread_min: 250.0,
+    tread_max: 320.0,
+    step_sum_min: 590.0,
+    step_sum_max: 650.0,
 };
 
-fn design(rise: f64, riser: f64, tread: f64, oh: f64, mc: f64) -> (i32, c::RmArchgeomStairDesignResult<f64>, c::RmArchgeomErrorDetail) {
+fn design(
+    rise: f64,
+    riser: f64,
+    tread: f64,
+    oh: f64,
+    mc: f64,
+) -> (
+    i32,
+    c::RmArchgeomStairDesignResult<f64>,
+    c::RmArchgeomErrorDetail,
+) {
     let mut out = zero();
     let mut d = zero();
     // SAFETY: valid limits, output and detail pointers.
-    let code = unsafe { c::rm_archgeom_stair_design(rise, riser, tread, &LIM, oh, mc, &raw mut out, &raw mut d) };
+    let code = unsafe {
+        c::rm_archgeom_stair_design(rise, riser, tread, &LIM, oh, mc, &raw mut out, &raw mut d)
+    };
     (code, out, d)
 }
 
-fn roof(kind: i32, l: f64, w: f64, p: f64, o: f64) -> (i32, c::RmArchgeomRoofAreasResult<f64>, c::RmArchgeomErrorDetail) {
+fn roof(
+    kind: i32,
+    l: f64,
+    w: f64,
+    p: f64,
+    o: f64,
+) -> (
+    i32,
+    c::RmArchgeomRoofAreasResult<f64>,
+    c::RmArchgeomErrorDetail,
+) {
     let mut out = zero();
     let mut d = zero();
     // SAFETY: valid output and detail pointers.
@@ -45,18 +76,31 @@ fn close(a: f64, b: f64) {
 fn stair_design_examples_and_bits() {
     let (code, o, _) = design(2800.0, 175.0, 280.0, 2500.0, 2000.0);
     assert_eq!(code, 0);
-    assert_eq!((o.risers, o.treads, o.all_ok, o.has_opening_start), (16, 15, 1, 1));
+    assert_eq!(
+        (o.risers, o.treads, o.all_ok, o.has_opening_start),
+        (16, 15, 1, 1)
+    );
     close(o.riser, 175.0);
     close(o.total_run, 4200.0);
     close(o.angle, 0.558599315344);
     close(o.nosing_line, 4952.84009433);
     close(o.step_sum, 630.0);
     close(o.opening_start, 750.0);
-    let lim: StairLimits<f64> = StairLimits { riser_min: 150.0, riser_max: 190.0, tread_min: 250.0, tread_max: 320.0, step_sum_min: 590.0, step_sum_max: 650.0 };
+    let lim: StairLimits<f64> = StairLimits {
+        riser_min: 150.0,
+        riser_max: 190.0,
+        tread_min: 250.0,
+        tread_max: 320.0,
+        step_sum_min: 590.0,
+        step_sum_max: 650.0,
+    };
     let r = stair_design(2800.0, 175.0, 280.0, &lim, 2500.0, 2000.0).unwrap();
     assert_eq!(o.angle.to_bits(), r.layout.angle.to_bits());
     assert_eq!(o.nosing_line.to_bits(), r.layout.nosing_line.to_bits());
-    assert_eq!(o.opening_start.to_bits(), r.opening_start.unwrap().to_bits());
+    assert_eq!(
+        o.opening_start.to_bits(),
+        r.opening_start.unwrap().to_bits()
+    );
     let (code, o, _) = design(3000.0, 190.0, 250.0, 2700.0, 2000.0);
     assert_eq!(code, 0);
     assert_eq!(o.risers, 16);
@@ -120,10 +164,23 @@ fn null_pointers_are_refused() {
     let mut out = zero::<c::RmArchgeomStairDesignResult<f64>>();
     let mut d = zero::<c::RmArchgeomErrorDetail>();
     // SAFETY: the null limits is the case under test; the others are valid.
-    let code = unsafe { c::rm_archgeom_stair_design(2800.0, 175.0, 280.0, core::ptr::null(), 2500.0, 2000.0, &raw mut out, &raw mut d) };
+    let code = unsafe {
+        c::rm_archgeom_stair_design(
+            2800.0,
+            175.0,
+            280.0,
+            core::ptr::null(),
+            2500.0,
+            2000.0,
+            &raw mut out,
+            &raw mut d,
+        )
+    };
     assert_eq!((code, field(&d).as_str()), (3 + 256 * 4, "limits"));
     let mut d = zero::<c::RmArchgeomErrorDetail>();
     // SAFETY: the null output is the case under test.
-    let code = unsafe { c::rm_archgeom_roof_areas(0, 10.0, 8.0, 0.5, 0.5, core::ptr::null_mut(), &raw mut d) };
+    let code = unsafe {
+        c::rm_archgeom_roof_areas(0, 10.0, 8.0, 0.5, 0.5, core::ptr::null_mut(), &raw mut d)
+    };
     assert_eq!((code, field(&d).as_str()), (3 + 256 * 6, "out"));
 }

@@ -115,37 +115,89 @@ fn design_stair<T: Float>(
     opening_height: T,
     min_clear: T,
 ) -> Result<Vec<f64>, Fault> {
-    let d = whole_task::stair_design(total_rise, max_riser, tread, &limits, opening_height, min_clear)
-        .map_err(|e| {
-            core_fault(&e, &[&["total_rise"], &["max_riser"], &["tread"],
-                &["limits", "riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"],
-                &["opening_height"], &["min_clear"]])
-        })?;
+    let d = whole_task::stair_design(
+        total_rise,
+        max_riser,
+        tread,
+        &limits,
+        opening_height,
+        min_clear,
+    )
+    .map_err(|e| {
+        core_fault(
+            &e,
+            &[
+                &["total_rise"],
+                &["max_riser"],
+                &["tread"],
+                &[
+                    "limits",
+                    "riser_min",
+                    "riser_max",
+                    "tread_min",
+                    "tread_max",
+                    "step_sum_min",
+                    "step_sum_max",
+                ],
+                &["opening_height"],
+                &["min_clear"],
+            ],
+        )
+    })?;
     Ok(vec![
-        f64::from(d.layout.risers), d.layout.riser.to_f64(), f64::from(d.layout.treads),
-        d.layout.total_run.to_f64(), d.layout.angle.to_f64(), d.layout.nosing_line.to_f64(),
-        d.layout.step_sum.to_f64(), flag(d.check.riser_ok), flag(d.check.tread_ok),
+        f64::from(d.layout.risers),
+        d.layout.riser.to_f64(),
+        f64::from(d.layout.treads),
+        d.layout.total_run.to_f64(),
+        d.layout.angle.to_f64(),
+        d.layout.nosing_line.to_f64(),
+        d.layout.step_sum.to_f64(),
+        flag(d.check.riser_ok),
+        flag(d.check.tread_ok),
         flag(d.check.step_sum_ok),
-        d.opening_start.map_or(f64::NAN, Float::to_f64), flag(d.opening_start.is_some()),
+        d.opening_start.map_or(f64::NAN, Float::to_f64),
+        flag(d.opening_start.is_some()),
     ])
 }
 /// Roof areas and lengths; `kind` is 0 for a gable roof and 1 for a hip roof.
-fn areas_of_roof<T: Float>(kind: f64, length: T, width: T, pitch: T, overhang: T) -> Result<Vec<f64>, Fault> {
-    let names: &[&[&str]] = &[&["kind"], &["length"], &["width"], &["pitch"], &["overhang"]];
+fn areas_of_roof<T: Float>(
+    kind: f64,
+    length: T,
+    width: T,
+    pitch: T,
+    overhang: T,
+) -> Result<Vec<f64>, Fault> {
+    let names: &[&[&str]] = &[
+        &["kind"],
+        &["length"],
+        &["width"],
+        &["pitch"],
+        &["overhang"],
+    ];
     let kind = if kind.to_bits() == 0.0_f64.to_bits() {
         whole_task::RoofKind::Gable
     } else if kind.to_bits() == 1.0_f64.to_bits() {
         whole_task::RoofKind::Hip
     } else {
         return Err(core_fault(
-            &ricemath_arch_geom::Error::InvalidInput { name: "kind", reason: "must be 0 (gable) or 1 (hip)" },
+            &ricemath_arch_geom::Error::InvalidInput {
+                name: "kind",
+                reason: "must be 0 (gable) or 1 (hip)",
+            },
             names,
         ));
     };
-    let r = whole_task::roof_areas(kind, length, width, pitch, overhang).map_err(|e| core_fault(&e, names))?;
+    let r = whole_task::roof_areas(kind, length, width, pitch, overhang)
+        .map_err(|e| core_fault(&e, names))?;
     Ok(vec![
-        r.plan_area.to_f64(), r.roof_area.to_f64(), r.eave_length.to_f64(), r.ridge_length.to_f64(),
-        r.rake_length.to_f64(), r.hip_length.to_f64(), r.gable_wall_area.to_f64(), r.rise.to_f64(),
+        r.plan_area.to_f64(),
+        r.roof_area.to_f64(),
+        r.eave_length.to_f64(),
+        r.ridge_length.to_f64(),
+        r.rake_length.to_f64(),
+        r.hip_length.to_f64(),
+        r.gable_wall_area.to_f64(),
+        r.rise.to_f64(),
         r.rafter_length.to_f64(),
     ])
 }
