@@ -82,9 +82,7 @@ pub struct StairDesign<T> {
 ///
 /// Method: `docs/methods/whole_task.md#stair_design`.
 ///
-/// - No source text was read; the method is the join of the called functions.
-///
-/// Gap: derivation not needed; locator missing.
+/// - No source text was read; the method is derived here.
 pub fn stair_design<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -220,9 +218,7 @@ fn check_roof_inputs<T: Float>(
 ///
 /// Method: `docs/methods/whole_task.md#roof_areas`.
 ///
-/// - No source text was read; the method is plane geometry.
-///
-/// Gap: locator missing.
+/// - No source text was read; the method is derived here.
 pub fn roof_areas<T: Float>(
     kind: RoofKind,
     length: T,
@@ -296,8 +292,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `roof_areas`.
-    ///
-    /// Gap: locator missing.
     pub fn roof_areas_propagate<T: Float>(
         kind: RoofKind,
         values: [T; 4],
@@ -383,8 +377,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `roof_areas`.
-    ///
-    /// Gap: locator missing.
     pub fn roof_areas_u<T: Float>(
         kind: RoofKind,
         length: Measured<T>,

@@ -10,9 +10,9 @@ Equation (symbols and units are in the spec `spec/whole_task.yaml`): L=length+2*
 
 Range and errors: lengths finite and above 0, pitch above 0, overhang 0 or more; Hip needs length not less than width; nonfinite results give NotFinite.
 
-Steps of the code: not yet written here (gap).
+Derivation: the plan is a rectangle `L` by `W` with the overhang on all sides. Every plane has the same pitch, so the sloped area is the plan area times the slope factor. The rafter runs `W/2` in plan from the eave edge to the ridge, so its length is `W/2` times the slope factor and its rise is `W/2` times the pitch. A gable roof has two eaves of length `L`, one ridge of length `L` and four rake edges of length `(W/2) f`. A hip roof with equal pitch has the eaves around the plan, a ridge `L - W` long, and four hips; each hip has the plan run `(W/2) sqrt(2)` and the rise `(W/2) pitch`, so its length is `(W/2) sqrt(2 + pitch^2)`.
 
-Source: plane geometry of a rectangle roof; derived in the module doc. This repository derives it; the full derivation is not yet written (gap).
+Source: plane geometry of a rectangle roof. No source text was read.
 
 ## stair_design
 
@@ -22,6 +22,6 @@ Equation (symbols and units are in the spec `spec/whole_task.yaml`): the join of
 
 Range and errors: as the three functions; opening_height and min_clear above 0 with min_clear not above opening_height; no opening start when the flight has no tread.
 
-Steps of the code: not yet written here (gap).
+Derivation: the function calls the three functions in the order of the equation and keeps their results unchanged. The opening start is `None` when the flight has no tread, because the run is 0 and the opening start is not defined.
 
-Source: join of the stair functions; derived in the module doc. This repository derives it; the full derivation is not yet written (gap).
+Source: join of the stair functions. No source text was read.
