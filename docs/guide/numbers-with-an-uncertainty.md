@@ -108,3 +108,7 @@ calls at the edges of the range.
 
 - [Roof pitch angle, slope factor and rafter length](roof-pitch-and-rafter-length.md)
 - [All functions](../pages/functions.md)
+
+## Shared types
+
+The measured-value types are shared by the ricemath libraries (crate `ricemath-core`). A measured value made for one library goes into a `_u` function of another with no conversion.

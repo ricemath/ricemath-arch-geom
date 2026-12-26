@@ -933,8 +933,8 @@ mod uncertain_forms {
             horizontal_angle,
         ];
         Ok(finite_overhang_run(
-            all.map(Measured::value),
-            all.map(Measured::std_dev),
+            all.map(|m| m.value()),
+            all.map(|m| m.std_dev()),
             None,
             false,
         )?

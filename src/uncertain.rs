@@ -1,160 +1,14 @@
 //! First-order propagation of standard deviations. Inputs retain their physical units.
 //! Nominal values use the plain functions; derivatives and covariance use f64, including
-//! for f32 callers. No source text was read; the chain rule and covariance identity suffice.
+//! for f32 callers. The measured-value types are those of `ricemath-core` (`num_core::measured`),
+//! shared by the ricemath libraries and re-exported here. No source text was read; the chain rule and covariance identity suffice.
 
 use crate::{Error, Float};
 use core::fmt;
 
-/// A nominal number and its nonnegative standard deviation, in the same units.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
-impl<T: Float> Measured<T> {
-    /// Check a standard deviation; the receiving calculation checks the nominal value.
-    /// # Usage
-    /// Supply a finite, nonnegative standard deviation in the units of `value`.
-    /// # Errors
-    /// Returns `BadStdDev` for negative or nonfinite standard deviations.
-    /// # Examples
-    /// ```
-    /// use ricemath_arch_geom::uncertain::Measured;
-    /// assert_eq!(Measured::new(2.0, 0.1).unwrap().value(), 2.0);
-    /// ```
-    /// # How it fits
-    /// Build one [`Measured`] for each input of a `_u` function.
-    /// # See also
-    /// [`Self::exact`] constructs an exact input. Citation: none cited.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Construct a number with zero standard deviation.
-    /// # Usage
-    /// The receiving calculation checks the nominal range.
-    /// # Examples
-    /// ```
-    /// use ricemath_arch_geom::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0).std_dev(), 0.0);
-    /// ```
-    /// # How it fits
-    /// Use it for an input with no uncertainty; see [`Measured`].
-    /// # See also
-    /// [`Self::new`]. Citation: none cited; units are those of the input.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Read the nominal number.
-    /// # Usage
-    /// Returns the original value without conversion, in its original units.
-    /// # Examples
-    /// ```
-    /// use ricemath_arch_geom::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0).value(), 2.0);
-    /// ```
-    /// # How it fits
-    /// Read back what [`Measured::new`] stored.
-    /// # See also
-    /// [`Self::std_dev`]. Citation: none cited.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    #[must_use]
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Read the standard deviation.
-    /// # Usage
-    /// Zero denotes an exact input; units are those of the nominal value.
-    /// # Examples
-    /// ```
-    /// use ricemath_arch_geom::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0).std_dev(), 0.0);
-    /// ```
-    /// # How it fits
-    /// Read back what [`Measured::new`] stored.
-    /// # See also
-    /// [`Self::value`]. Citation: none cited.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    #[must_use]
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-
-/// A condition that does not prevent returning an uncertain number.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-#[non_exhaustive]
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WarningKind {
-    /// An input's two-standard-deviation interval reaches a limit or a corner.
-    NearLimit,
-}
-/// Identifies the input responsible for a warning.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// The warning classification.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub kind: WarningKind,
-    /// The plain argument name, or the quantity that decides a branch.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// A nominal output and its standard deviation, in the units of that output.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-#[must_use]
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Uncertain<T> {
-    /// The unmodified plain result.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub value: T,
-    /// Propagated standard deviation.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub std_dev: T,
-    /// A limit or corner warning, if present.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning {
-            write!(f, " (warning: {warning})")?;
-        }
-        Ok(())
-    }
-}
-/// The reason an individual output has no meaningful first-order uncertainty.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Names the input or seam that prevents propagation.
-    /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One independently available output of a multi-output call.
-/// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
 /// An uncertain output and all partial derivatives, including exact inputs.
 /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -185,6 +39,20 @@ pub enum UncertainError {
     Unavailable(Unavailable),
     /// The nominal plain call failed.
     Plain(Error),
+}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(value: num_core::measured::UncertainError) -> Self {
+        match value {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(value) => Self::Unavailable(value),
+            _ => Self::Unavailable(Unavailable {
+                reason: "uncertainty cannot be represented",
+            }),
+        }
+    }
 }
 impl From<Error> for UncertainError {
     fn from(value: Error) -> Self {

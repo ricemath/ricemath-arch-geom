@@ -51,6 +51,10 @@ let p = polygon_props(&corners).unwrap();           // area 12, perimeter 14, ce
 
 ![A right triangle that shows the run, the rise, the rafter length and the slope angle of a 6 in 12 roof](../images/roof-pitch-triangle.svg)
 
+## Numbers with an uncertainty
+
+The measured-value types of the `_u` forms (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (the package `ricemath-core`), so a measured value of one library goes into a `_u` function of another as it is.
+
 ## Words to know
 
 Each term links to its English Wikipedia article where one exists. A term with a hover definition shows a short definition when you point at it.
