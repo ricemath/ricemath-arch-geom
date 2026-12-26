@@ -39,6 +39,7 @@ COVERED = [
     "stair_winder",
     "uncertain",
     "volume",
+    "whole_task",
 ]
 # In these modules only the listed types count (the other impls are not in this part).
 ONLY_TYPES = {"uncertain": {"Measured"}}

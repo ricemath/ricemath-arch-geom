@@ -106,6 +106,8 @@ pub mod stair_headroom;
 pub mod stair_winder;
 /// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
 pub mod volume;
+/// Units: caller's units; radians for angles. Range: finite. Example: see `tests/`. Citation: none cited. Evaluated in `f32` or `f64`.
+pub mod whole_task;
 
 pub use batch::{
     BatchError, average_end_area_volume_batch, batch_kernel, cone_frustum_volume_batch,

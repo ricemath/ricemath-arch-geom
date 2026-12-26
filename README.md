@@ -2928,11 +2928,25 @@ See the [function catalog](docs/pages/functions.md) for buffers, units, errors a
 
 See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
 
+## Whole tasks (Rust)
+
+### `stair_design`
+
+**In plain words:** Gives a complete straight stair in one record. Use it to get the layout, the check against your own limits and the opening distance in one call.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
+### `roof_areas`
+
+**In plain words:** Gives the areas and lengths of a gable or hip roof over a rectangle house. The areas have no waste for cutting: you add it.
+
+See the [function catalog](docs/pages/functions.md) for buffers, units, errors and a Rust example.
+
 Stair winders, clear heights, landings, rafter cuts, framing lists and window-grid shading
 are available through the C library and its language bindings. See the
 [C examples](docs/c-api.md#stair-openings-framing-and-window-grids).
 
-<!-- bibliography -->Sources and methods: 119 of 119 public functions have a register entry; 116 are in the gap list ([docs/bibliography/README.md](docs/bibliography/README.md)).<!-- /bibliography -->
+<!-- bibliography -->Sources and methods: 123 of 123 public functions have a register entry; 116 are in the gap list ([docs/bibliography/README.md](docs/bibliography/README.md)).<!-- /bibliography -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -41,6 +41,7 @@ def ins(limits: str) -> tuple[str, str]:
 ARR = "takes arrays or slices of numbers"
 BATCH = "batch function: works on arrays"
 FLAG = "returns pass or fail flags, not numbers"
+REC = "returns a record of many results; each part has its own form for uncertain numbers"
 HELP = "helper, not a calculation on real numbers"
 
 FUNCS = {
@@ -98,6 +99,8 @@ FUNCS = {
         "walkline_distance <= stair_width"
     ),
     "stair_check": out(FLAG),
+    "stair_design": out(REC),
+    "roof_areas": out(REC),
     "ramp_check": out(FLAG),
     "all_ok": out(FLAG),
     "grid_volume": out(ARR),
@@ -127,7 +130,12 @@ def public_names() -> list[str]:
         names.update(
             re.findall(r"^\s*pub fn ([a-z_0-9]+)", path.read_text(encoding="utf-8"), re.MULTILINE)
         )
-    return sorted(names)
+    forms = ("_propagate", "_u")  # the uncertain forms are part of their plain function
+    return sorted(
+        n
+        for n in names
+        if not any(n.endswith(f) and n[: -len(f)] in names for f in forms)
+    )
 
 
 def one_sided(f: Callable[[_mpf], _mpf], x: _mpf, side: int) -> _mpf:

@@ -50,6 +50,7 @@ batch or SIMD function, or is a helper. The plain call of every function stays u
 | `ramp_check` | not in scope | returns pass or fail flags, not numbers |
 | `ramp_layout` | in scope | total_rise, max_slope, max_run_rise > 0, landing >= 0; at most 16 777 216 runs |
 | `resultant_slope` | in scope | running, cross finite |
+| `roof_areas` | not in scope | returns a record of many results; each part has its own form for uncertain numbers |
 | `roof_surface_area` | in scope | plan_area > 0, pitch >= 0 |
 | `shadow_angles` | in scope | altitude in [-pi/2, pi/2]; azimuth, wall_azimuth in [-2 pi, 2 pi] |
 | `slope_factor` | in scope | pitch >= 0, finite |
@@ -57,6 +58,7 @@ batch or SIMD function, or is a helper. The plain call of every function stays u
 | `spherical_cap_volume_batch` | not in scope | batch function: works on arrays |
 | `spiral_stair_layout` | in scope | total_rise, max_riser, turn, walkline_radius > 0; at least 2 risers |
 | `stair_check` | not in scope | returns pass or fail flags, not numbers |
+| `stair_design` | not in scope | returns a record of many results; each part has its own form for uncertain numbers |
 | `stair_landings` | in scope | total_rise, max_riser, max_flight_rise, tread_depth > 0, landing_depth >= 0 |
 | `stair_layout` | in scope | total_rise, max_riser, tread > 0; at most 16 777 216 risers |
 | `truncated_prism_volume` | in scope | 9 finite numbers; triangle area > 0 |

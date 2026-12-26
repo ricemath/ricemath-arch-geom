@@ -572,3 +572,22 @@ method = "docs/methods/shade_window.md#window_grid_shade"
 refs = []
 note = "Derived in this repository; no source text was read."
 
+["roof_areas"]
+kind = "derived"
+method = "docs/methods/whole_task.md#roof_areas"
+refs = []
+note = "Derived in this repository; no source text was read."
+
+["roof_areas_propagate"]
+kind = "same-as"
+of = "roof_areas"
+
+["roof_areas_u"]
+kind = "same-as"
+of = "roof_areas"
+
+["stair_design"]
+kind = "derived"
+method = "docs/methods/whole_task.md#stair_design"
+refs = []
+note = "Derived in this repository; no source text was read."
