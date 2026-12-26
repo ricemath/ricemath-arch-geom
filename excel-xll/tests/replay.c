@@ -87,6 +87,15 @@ static ReplayRow replay_rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
+/* Header functions with no cell function, each with its reason. */
+static const struct { const char *name; const char *reason; } xll_exempt[] = {
+    {"stair_design", "It gives a record of several results; the single functions that it joins are in this language."},
+    {"roof_areas", "It gives a record of several results; the single functions that it joins are in this language."},
+};
+static int xll_is_exempt(const char *name) {
+    for (size_t j = 0; j < sizeof xll_exempt / sizeof xll_exempt[0]; ++j) { if (strcmp(xll_exempt[j].name, name) == 0 && xll_exempt[j].reason[0] != '\0') { return 1; } }
+    return 0;
+}
 unsigned xll_coverage(HMODULE module) {
     FILE *header = fopen("capi/include/ricemath_archgeom.h", "r");
     if (header == NULL) { return 1; }
@@ -94,7 +103,7 @@ unsigned xll_coverage(HMODULE module) {
     while (fgets(line, sizeof line, header) != NULL) {
         if (strncmp(line, prefix, sizeof prefix - 1) != 0) { continue; }
         char *name = line + sizeof prefix - 1; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
-        if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 || xll_is_exempt(name)) { continue; }
         char proc[2052]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
         for (size_t j = 0; j < sizeof replay_rows / sizeof replay_rows[0]; ++j) { found += (unsigned)(strcmp(replay_rows[j].name, name) == 0); }
         if (found != 1 || GetProcAddress(module, proc) == NULL) { ++missing; (void)printf("missing UDF: rm_archgeom_%s\n", name); }
