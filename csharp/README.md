@@ -915,8 +915,7 @@ An output that is unavailable (a jump across a place where the formula changes) 
 to read its `Value` or `StdDev` throws an `ArchGeomException` of kind `Unavailable` with the reason. A call
 with no usable output also throws that kind. A nominal value outside the range is an error, as in the plain call.
 
-Every function marked as in scope in `docs/uncertainty-scope.md` has these forms, except
-`truncated_prism_volume`: the C library has no `_propagate` export for it yet. The overloads take
+Every function marked as in scope in `docs/uncertainty-scope.md` has these forms. The overloads take
 `double` values; the `float` calls are plain calls only.
 
 ## Number types
