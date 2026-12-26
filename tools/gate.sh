@@ -234,7 +234,7 @@ def package_crate():
     if listing.returncode:
         raise ValueError(f"cargo package failed: {run.stderr.strip()}")
     version = re.search(r'^version\s*=\s*"([^"]+)"', (ROOT / "Cargo.toml").read_text(), re.M).group(1)
-    crate = pathlib.Path(tempfile.mkdtemp(prefix="pkgcrate.")) / f"ricemath-arch-geom-{version}.crate"
+    crate = pathlib.Path(tempfile.mkdtemp(prefix="pkgcrate.", dir=work)) / f"ricemath-arch-geom-{version}.crate"
     with tarfile.open(crate, "w:gz") as tar:
         for line in listing.stdout.split():
             if (ROOT / line).is_file() and not line.endswith(".orig"):
@@ -262,6 +262,8 @@ try:
     unpacked.mkdir()
     with tarfile.open(crate) as tar:
         tar.extractall(unpacked, filter="data")
+    for item in unpacked.rglob("*"):
+        os.utime(item)  # new mtimes: cargo must not reuse a test program of an earlier folder
     (package_dir,) = [p for p in unpacked.iterdir() if p.name.startswith("ricemath-arch-geom-")]
     manifest = package_dir / "Cargo.toml"
     text = manifest.read_text()
