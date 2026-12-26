@@ -141,6 +141,13 @@ fn check_common<T: Float>(
 /// [`finite_overhang_shade`](crate::shade::finite_overhang_shade), [`fin_shade`](crate::fin_shade).
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade_window.md#overhang_fins_shade`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn overhang_fins_shade<T: Float>(
     overhang: &FiniteOverhang<T>,
     fin_projection: T,
@@ -245,6 +252,13 @@ pub struct WindowGrid<T> {
 /// [`overhang_fins_shade`] for one window.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade_window.md#window_grid_shade`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn window_grid_shade<T: Float>(
     overhang: &FiniteOverhang<T>,
     fin_projection: T,
@@ -414,6 +428,11 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_fins_shade`], [`overhang_fins_shade_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `overhang_fins_shade`.
+    ///
+    /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_propagate<T: Float>(
         values: [T; 9],
         std_dev: [T; 9],
@@ -444,6 +463,11 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_fins_shade`], [`overhang_fins_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `overhang_fins_shade`.
+    ///
+    /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

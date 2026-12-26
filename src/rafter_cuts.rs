@@ -103,6 +103,13 @@ fn angle<T: Float>(u: V<T>, v: V<T>) -> T {
 /// [`hip_valley`](crate::hip_valley): the length and plan angle of the same line.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/rafter_cuts.md#rafter_cuts`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error> {
     check_positive("pitch_a", pitch_a)?;
     check_positive("pitch_b", pitch_b)?;
@@ -141,6 +148,11 @@ mod uncertain_forms {
     /// # See also
     /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `rafter_cuts`.
+    ///
+    /// Gap: same-as `rafter_cuts`, which is incomplete.
     pub fn rafter_cuts_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -207,6 +219,11 @@ mod uncertain_forms {
     /// # See also
     /// [`rafter_cuts`], [`rafter_cuts_u`], [`rafter_cuts_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `rafter_cuts`.
+    ///
+    /// Gap: same-as `rafter_cuts`, which is incomplete.
     pub fn rafter_cuts_u<T: Float>(
         pitch_a: Measured<T>,
         pitch_b: Measured<T>,

@@ -67,6 +67,13 @@ pub struct ShadowAngles<T> {
 /// - [`fin_shade`]: use the horizontal angle.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade.md#shadow_angles`.
+///
+/// - shadow-angle-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn shadow_angles<T: Float>(
     altitude: T,
     azimuth: T,
@@ -148,6 +155,13 @@ pub fn shadow_angles<T: Float>(
 /// - [`shadow_angles`]: the angles.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade.md#overhang_shade`.
+///
+/// - shadow-angle-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn overhang_shade<T: Float>(
     projection: T,
     gap: T,
@@ -204,6 +218,13 @@ pub fn overhang_shade<T: Float>(
 /// - [`shadow_angles`]: the vertical angle.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade.md#overhang_projection`.
+///
+/// - shadow-angle-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn overhang_projection<T: Float>(
     gap: T,
     height: T,
@@ -265,6 +286,13 @@ pub fn overhang_projection<T: Float>(
 /// - [`shadow_angles`]: the horizontal angle.
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade.md#fin_shade`.
+///
+/// - shadow-angle-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn fin_shade<T: Float>(
     projection: T,
     gap: T,
@@ -336,6 +364,13 @@ pub struct FiniteOverhang<T> {
 /// # See also
 /// [`overhang_shade`] for an infinitely long plate; [`fin_shade`] for a vertical fin.
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/shade.md#finite_overhang_shade`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn finite_overhang_shade<T: Float>(
     overhang: &FiniteOverhang<T>,
     width: T,
@@ -420,6 +455,11 @@ mod uncertain_forms {
     /// # See also
     /// [`shadow_angles`], [`shadow_angles_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `shadow_angles`.
+    ///
+    /// Gap: same-as `shadow_angles`, which is incomplete.
     pub fn shadow_angles_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -488,6 +528,11 @@ mod uncertain_forms {
     /// # See also
     /// [`shadow_angles`], [`shadow_angles_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `shadow_angles`.
+    ///
+    /// Gap: same-as `shadow_angles`, which is incomplete.
     pub fn shadow_angles_u<T: Float>(
         altitude: Measured<T>,
         azimuth: Measured<T>,
@@ -544,6 +589,11 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_shade`], [`overhang_shade_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `overhang_shade`.
+    ///
+    /// Gap: same-as `overhang_shade`, which is incomplete.
     pub fn overhang_shade_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -597,6 +647,11 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_shade`], [`overhang_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `overhang_shade`.
+    ///
+    /// Gap: same-as `overhang_shade`, which is incomplete.
     pub fn overhang_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,
@@ -666,6 +721,11 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_projection`], [`overhang_projection_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `overhang_projection`.
+    ///
+    /// Gap: same-as `overhang_projection`, which is incomplete.
     pub fn overhang_projection_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -690,6 +750,11 @@ mod uncertain_forms {
     /// # See also
     /// [`overhang_projection`], [`overhang_projection_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `overhang_projection`.
+    ///
+    /// Gap: same-as `overhang_projection`, which is incomplete.
     pub fn overhang_projection_u<T: Float>(
         gap: Measured<T>,
         height: Measured<T>,
@@ -811,6 +876,11 @@ mod uncertain_forms {
     /// # See also
     /// [`finite_overhang_shade`], [`finite_overhang_shade_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `finite_overhang_shade`.
+    ///
+    /// Gap: same-as `finite_overhang_shade`, which is incomplete.
     pub fn finite_overhang_shade_propagate<T: Float>(
         values: [T; 8],
         std_dev: [T; 8],
@@ -837,6 +907,11 @@ mod uncertain_forms {
     /// # See also
     /// [`finite_overhang_shade`], [`finite_overhang_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `finite_overhang_shade`.
+    ///
+    /// Gap: same-as `finite_overhang_shade`, which is incomplete.
     pub fn finite_overhang_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,
@@ -941,6 +1016,11 @@ mod uncertain_forms {
     /// # See also
     /// [`fin_shade`], [`fin_shade_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `fin_shade`.
+    ///
+    /// Gap: same-as `fin_shade`, which is incomplete.
     pub fn fin_shade_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -965,6 +1045,11 @@ mod uncertain_forms {
     /// # See also
     /// [`fin_shade`], [`fin_shade_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `fin_shade`.
+    ///
+    /// Gap: same-as `fin_shade`, which is incomplete.
     pub fn fin_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

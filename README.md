@@ -2932,6 +2932,8 @@ Stair winders, clear heights, landings, rafter cuts, framing lists and window-gr
 are available through the C library and its language bindings. See the
 [C examples](docs/c-api.md#stair-openings-framing-and-window-grids).
 
+<!-- bibliography -->Sources and methods: 123 of 123 public functions have a register entry; 116 are in the gap list ([docs/bibliography/README.md](docs/bibliography/README.md)).<!-- /bibliography -->
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

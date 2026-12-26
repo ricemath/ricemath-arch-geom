@@ -8,7 +8,7 @@
    was read for the methods). To add a source: check its licence, then add a row to
    `PROVENANCE.md` first.
 2. **Source denylist. Do not read, download, run or copy:** Numerical Recipes (any edition, book code or
-   text), GSL and any other GPL or LGPL code. Papers, reports and books may be read.
+   text), GSL and any other GPL or LGPL code. Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures. Write "the formula is published in ..."; never write that a paper makes a work public domain.
 3. No upstream code is ported. Write the Rust code new from the mathematics in the spec and the stub doc.
    No book was read (`read: none`). No code of a CAD, BIM, takeoff, stair or solar program or library
    was read or copied, and a row does not write their code from memory. mpmath and numpy are reference
@@ -93,6 +93,8 @@
    machine of the seed session.
 
 ## 6. Quality rules
+
+0. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md`; `python3 -I tools/bibliography.py --check` (a gate step) fails otherwise. A function with no read source stays in `docs/missing-citations.txt` with a reason; that list only gets shorter. A function whose only named source is a paid standard stays in that list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25"; no function is in that state today.
 
 1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.
 2. The crate is `no_std` without the default feature `std`. It allocates nothing. All transcendental

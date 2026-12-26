@@ -72,6 +72,13 @@ pub struct WinderTread<T> {
 /// [`crate::stair::stair_check`] checks a width against a limit. `flight_clear_height` is in
 /// [`crate::stair_headroom`].
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/stair_winder.md#winder_tread`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn winder_tread<T: Float>(
     angle: T,
     inner_distance: T,
@@ -209,6 +216,11 @@ mod uncertain_forms {
     /// # See also
     /// [`winder_tread`], [`winder_tread_u`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `winder_tread`.
+    ///
+    /// Gap: same-as `winder_tread`, which is incomplete.
     pub fn winder_tread_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -233,6 +245,11 @@ mod uncertain_forms {
     /// # See also
     /// [`winder_tread`], [`winder_tread_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `winder_tread`.
+    ///
+    /// Gap: same-as `winder_tread`, which is incomplete.
     pub fn winder_tread_u<T: Float>(
         angle: Measured<T>,
         inner_distance: Measured<T>,

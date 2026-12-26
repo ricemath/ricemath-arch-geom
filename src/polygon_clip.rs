@@ -32,6 +32,13 @@ use crate::{Float, PolygonToolsError};
 ///
 /// # See also
 /// [`polygon_clip_convex`], [`crate::polygon_triangulate()`].
+/// # References
+///
+/// Method: `docs/methods/polygon_clip.md#polygon_clip_half_plane`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn polygon_clip_half_plane<T: Float>(
     vertices: &[[T; 2]],
     line_start: [T; 2],
@@ -128,6 +135,13 @@ fn cut<T: Float>(
 ///
 /// # See also
 /// [`polygon_clip_half_plane`], [`crate::polygon_props`].
+/// # References
+///
+/// Method: `docs/methods/polygon_clip.md#polygon_clip_convex`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn polygon_clip_convex<T: Float>(
     vertices: &[[T; 2]],
     clip: &[[T; 2]],

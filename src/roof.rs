@@ -110,6 +110,13 @@ pub struct HipValley<T> {
 /// - [`roof_surface_area`]: area of a plane.
 ///
 /// Citation: none cited.
+/// # References
+///
+/// Method: `docs/methods/roof.md#hip_valley`.
+///
+/// - roof-framing-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error> {
     check_positive("rise", rise)?;
     check_positive("pitch_a", pitch_a)?;
@@ -167,6 +174,13 @@ pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley
 ///
 /// [`hip_valley`] for right corners; [`roof_surface_area`] for one roof plane.
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/roof.md#hip_valley_at_corner`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn hip_valley_at_corner<T: Float>(
     rise: T,
     pitch_a: T,
@@ -239,6 +253,13 @@ pub fn hip_valley_at_corner<T: Float>(
 /// - [`gable_end_area`]: the gable wall area.
 ///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/roof.md#roof_surface_area`.
+///
+/// - roof-framing-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
     check_positive("plan_area", plan_area)?;
     check_nonnegative("pitch", pitch)?;
@@ -285,6 +306,13 @@ pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error> {
 /// - [`slope_factor`](crate::slope_factor): the slope factor.
 ///
 /// Units: caller's units; radians for angles. Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/roof.md#gable_end_area`.
+///
+/// - roof-framing-geometry-of, missing (nobody read it).
+///
+/// Gap: textbook source not read (`read: none`, locator missing).
 pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_nonnegative("pitch", pitch)?;
@@ -319,6 +347,11 @@ mod uncertain_forms {
     /// # See also
     /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `roof_surface_area`.
+    ///
+    /// Gap: same-as `roof_surface_area`, which is incomplete.
     pub fn roof_surface_area_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -357,6 +390,11 @@ mod uncertain_forms {
     /// # See also
     /// [`roof_surface_area`], [`roof_surface_area_u`], [`roof_surface_area_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `roof_surface_area`.
+    ///
+    /// Gap: same-as `roof_surface_area`, which is incomplete.
     pub fn roof_surface_area_u<T: Float>(
         plan_area: Measured<T>,
         pitch: Measured<T>,
@@ -386,6 +424,11 @@ mod uncertain_forms {
     /// # See also
     /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `gable_end_area`.
+    ///
+    /// Gap: same-as `gable_end_area`, which is incomplete.
     pub fn gable_end_area_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -424,6 +467,11 @@ mod uncertain_forms {
     /// # See also
     /// [`gable_end_area`], [`gable_end_area_u`], [`gable_end_area_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `gable_end_area`.
+    ///
+    /// Gap: same-as `gable_end_area`, which is incomplete.
     pub fn gable_end_area_u<T: Float>(
         span: Measured<T>,
         pitch: Measured<T>,
@@ -453,6 +501,11 @@ mod uncertain_forms {
     /// # See also
     /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `hip_valley`.
+    ///
+    /// Gap: same-as `hip_valley`, which is incomplete.
     pub fn hip_valley_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -518,6 +571,11 @@ mod uncertain_forms {
     /// # See also
     /// [`hip_valley`], [`hip_valley_u`], [`hip_valley_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `hip_valley`.
+    ///
+    /// Gap: same-as `hip_valley`, which is incomplete.
     pub fn hip_valley_u<T: Float>(
         rise: Measured<T>,
         pitch_a: Measured<T>,
@@ -554,6 +612,11 @@ mod uncertain_forms {
     /// # See also
     /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `hip_valley_at_corner`.
+    ///
+    /// Gap: same-as `hip_valley_at_corner`, which is incomplete.
     pub fn hip_valley_at_corner_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -623,6 +686,11 @@ mod uncertain_forms {
     /// # See also
     /// [`hip_valley_at_corner`], [`hip_valley_at_corner_u`], [`hip_valley_at_corner_propagate`]. Citation: none cited.
     /// Units follow the plain call; values are finite; see the example in the crate docs; citation: none cited; f32 is evaluated in f64.
+    /// # References
+    ///
+    /// Same method as `hip_valley_at_corner`.
+    ///
+    /// Gap: same-as `hip_valley_at_corner`, which is incomplete.
     pub fn hip_valley_at_corner_u<T: Float>(
         rise: Measured<T>,
         pitch_a: Measured<T>,

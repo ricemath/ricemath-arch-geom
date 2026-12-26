@@ -93,6 +93,13 @@ const MAX_STEPS: u32 = 1_000_000;
 /// [`rafter_length`](crate::rafter_length), [`hip_valley`](crate::hip_valley).
 ///
 /// Citation: none cited. Evaluated in `f32` or `f64`.
+/// # References
+///
+/// Method: `docs/methods/framing.md#hip_roof_framing`.
+///
+/// - No source text was read; the method is derived here.
+///
+/// Gap: derivation not yet written in the method section.
 pub fn hip_roof_framing<T: Float>(
     length: T,
     width: T,
