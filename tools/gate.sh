@@ -436,17 +436,15 @@ tar -cf - go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+export GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr:/usr/local/share/gpr:$HOME/.local/share/gpr"
 ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
 ada_before=$(git status --porcelain --ignored=no -- ada)
 step "Ada: build with warnings as errors (ada/)"
-if command -v gprbuild >/dev/null 2>&1; then
-  (cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
-  gprbuild -q -j2 -P ada/ricemath_arch_geom_tests.gpr -p run_expansion_tests.adb
-  "$ADA_OBJ/tests/run_expansion_tests"
-else
-  echo "SKIPPED: gprbuild"
-fi
+command -v gprbuild >/dev/null 2>&1 || fail "Ada AUnit tests need gprbuild, which is missing"
+(cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
+gprbuild -q -j2 -P ada/ricemath_arch_geom_tests.gpr -p run_expansion_tests.adb
+"$ADA_OBJ/tests/run_expansion_tests"
 step "Ada: gnatformat --check"
 if command -v gnatformat >/dev/null 2>&1; then
   (cd ada && gnatformat --check -P ricemath_arch_geom.gpr)
@@ -478,12 +476,16 @@ else
   echo "SKIPPED: gnatprove"
 fi
 step "Ada: AUnit tests, Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -q -P aunit >/dev/null 2>&1; then
-  gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p
-  "$ADA_OBJ/tests/run_tests"
-else
-  echo "SKIPPED: AUnit"
-fi
+command -v gprbuild >/dev/null 2>&1 || fail "Ada AUnit tests need gprbuild, which is missing"
+gprls -q -P aunit >/dev/null 2>&1 || fail "Ada AUnit tests need AUnit (aunit.gpr), which is missing"
+rm -rf "$ADA_OBJ/tests"
+gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p -f run_tests.adb
+ada_test_out="$ADA_OBJ/aunit.out"
+ada_test_status=0
+"$ADA_OBJ/tests/run_tests" > "$ada_test_out" 2>&1 || ada_test_status=$?
+cat "$ada_test_out"
+test "$ada_test_status" -eq 0 || fail "the Ada AUnit tests failed (exit $ada_test_status)"
+grep -Eq 'Total Tests Run: *[1-9]' "$ada_test_out" || fail "the Ada AUnit output has no count of tests run"
 step "Ada: the build left no file under ada/"
 test "$(git status --porcelain --ignored=no -- ada)" = "$ada_before" || fail "the Ada steps changed files under ada/"
 
