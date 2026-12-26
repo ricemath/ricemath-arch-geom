@@ -140,7 +140,7 @@ int32_t rm_archgeom_stair_check_f32(float riser, float tread, const rm_archgeom_
 /* A complete straight stair: layout, three checks and the opening start; `has_opening_start` is 0 when absent. */
 int32_t rm_archgeom_stair_design(double total_rise, double max_riser, double tread, const rm_archgeom_stair_limits *limits, double opening_height, double min_clear, rm_archgeom_stair_design_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_stair_design_f32(float total_rise, float max_riser, float tread, const rm_archgeom_stair_limits_f32 *limits, float opening_height, float min_clear, rm_archgeom_stair_design_result_f32 *out, rm_archgeom_error_detail *detail);
-/* Areas and lengths of a rectangle roof; `kind` is RM_ARCHGEOM_ROOF_GABLE or RM_ARCHGEOM_ROOF_HIP. */
+/* Areas and lengths of a rectangle roof; `kind` is `RM_ARCHGEOM_ROOF_GABLE` or `RM_ARCHGEOM_ROOF_HIP`. */
 int32_t rm_archgeom_roof_areas(int32_t kind, double length, double width, double pitch, double overhang, rm_archgeom_roof_areas_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_roof_areas_f32(int32_t kind, float length, float width, float pitch, float overhang, rm_archgeom_roof_areas_result_f32 *out, rm_archgeom_error_detail *detail);
 /* A ramp layout, in length units and radians. */
