@@ -64,6 +64,14 @@ int32_t rm_cobol_stair_check_f32(double riser, double tread, const rm_archgeom_s
 int32_t rm_cobol_stair_check_f32(double riser, double tread, const rm_archgeom_stair_limits_f32 *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail) {
     return rm_archgeom_stair_check_f32((float)riser, (float)tread, limits, out, detail);
 }
+int32_t rm_cobol_stair_design_f32(double total_rise, double max_riser, double tread, const rm_archgeom_stair_limits_f32 *limits, double opening_height, double min_clear, rm_archgeom_stair_design_result_f32 *out, rm_archgeom_error_detail *detail);
+int32_t rm_cobol_stair_design_f32(double total_rise, double max_riser, double tread, const rm_archgeom_stair_limits_f32 *limits, double opening_height, double min_clear, rm_archgeom_stair_design_result_f32 *out, rm_archgeom_error_detail *detail) {
+    return rm_archgeom_stair_design_f32((float)total_rise, (float)max_riser, (float)tread, limits, (float)opening_height, (float)min_clear, out, detail);
+}
+int32_t rm_cobol_roof_areas_f32(int32_t kind, double length, double width, double pitch, double overhang, rm_archgeom_roof_areas_result_f32 *out, rm_archgeom_error_detail *detail);
+int32_t rm_cobol_roof_areas_f32(int32_t kind, double length, double width, double pitch, double overhang, rm_archgeom_roof_areas_result_f32 *out, rm_archgeom_error_detail *detail) {
+    return rm_archgeom_roof_areas_f32(kind, (float)length, (float)width, (float)pitch, (float)overhang, out, detail);
+}
 int32_t rm_cobol_ramp_layout_f32(double total_rise, double max_slope, double max_run_rise, double landing, rm_archgeom_ramp_layout_result_f32 *out, rm_archgeom_error_detail *detail);
 int32_t rm_cobol_ramp_layout_f32(double total_rise, double max_slope, double max_run_rise, double landing, rm_archgeom_ramp_layout_result_f32 *out, rm_archgeom_error_detail *detail) {
     return rm_archgeom_ramp_layout_f32((float)total_rise, (float)max_slope, (float)max_run_rise, (float)landing, out, detail);

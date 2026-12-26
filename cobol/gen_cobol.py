@@ -31,6 +31,8 @@ CONSTANT_TEXT = {
     "RM_ARCHGEOM_NULL_POINTER": "A pointer is null.",
     "RM_ARCHGEOM_PANIC": "The library caught an internal failure.",
     "RM_ARCHGEOM_UNKNOWN_ERROR": "The error is of an unknown kind.",
+    "RM_ARCHGEOM_ROOF_GABLE": "Roof kind: two planes.",
+    "RM_ARCHGEOM_ROOF_HIP": "Roof kind: four planes.",
     "RM_ARCHGEOM_DETAIL_EXPECTED": "Bit of set: expected count is given.",
     "RM_ARCHGEOM_DETAIL_FOUND": "Bit of set: found count is given.",
     "RM_ARCHGEOM_DETAIL_INDEX": "Bit of set: index is given.",
