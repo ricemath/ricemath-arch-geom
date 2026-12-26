@@ -2816,7 +2816,7 @@ See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for
 
 ## Numbers with an uncertainty
 
-If you know how exact each input is, give a standard deviation with it. Each plain call has a form with the suffix `_u`.
+If you know how exact each input is, give a standard deviation with it. Each plain call has a form with the suffix `_u`. The measured-value types (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (crate `ricemath-core`, alias `num_core`), so a `Measured` value of one library goes into a `_u` function of another with no conversion.
 
 ```rust
 use ricemath_arch_geom::{
@@ -2932,7 +2932,7 @@ Stair winders, clear heights, landings, rafter cuts, framing lists and window-gr
 are available through the C library and its language bindings. See the
 [C examples](docs/c-api.md#stair-openings-framing-and-window-grids).
 
-<!-- bibliography -->Sources and methods: 123 of 123 public functions have a register entry; 116 are in the gap list ([docs/bibliography/README.md](docs/bibliography/README.md)).<!-- /bibliography -->
+<!-- bibliography -->Sources and methods: 119 of 119 public functions have a register entry; 116 are in the gap list ([docs/bibliography/README.md](docs/bibliography/README.md)).<!-- /bibliography -->
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
