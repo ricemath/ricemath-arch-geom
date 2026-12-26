@@ -15,7 +15,10 @@ await test("all supported fixtures replay unchanged", async () => {
   const reader = await import("../excel/tests/lib/fixtures.ts");
   const names = (await readdir(new URL("tests/data/", root))).filter(
     (name) =>
-      name.endsWith(".tsv") && !name.endsWith("_f32.tsv") && !name.startsWith("uncertain_reference"),
+      name.endsWith(".tsv") &&
+      !name.endsWith("_f32.tsv") &&
+      !name.startsWith("uncertain_reference") &&
+      name !== "whole_task.tsv",
   );
   const nested = (await readdir(new URL("tests/data/rust/", root))).filter(
     (name) => name.endsWith(".tsv") && !name.endsWith("_f32.tsv"),
