@@ -21,12 +21,13 @@ _TRIANGLE = 3
 _RINGS = {"vertices", "outer"}
 
 
-def _dataclass(name: str, fields: tuple[tuple[str, str], ...]) -> type:
+def _dataclass(name: str, fields: tuple[tuple[str, str], ...], doc: str = "") -> type:
     types = {"d": float, "u": int, "i": bool}
     return dataclasses.make_dataclass(
         name,
         [(field, types[kind]) for field, kind in fields],
         frozen=True,
+        namespace={"__doc__": doc} if doc else None,
     )
 
 
@@ -118,6 +119,17 @@ RafterGroup = _dataclass("RafterGroup", _STRUCTS["rafter_group"])
 RoofKind = enum.IntEnum("RoofKind", {"GABLE": 0, "HIP": 1})
 
 
+_STAIR_DOC = """A complete straight stair: the layout, the three checks and the opening.
+
+Lengths use one unit (the caller's); `angle` is in radians. `risers` and `treads` are counts,
+`riser`, `total_run`, `nosing_line`, `step_sum` and `opening_start` are lengths. The four flags
+are `bool`; `all_ok` is true when the other three are. `opening_start` is the smallest horizontal
+distance from the first riser to the opening edge that keeps the clear height, or `None` when the
+flight has no tread.
+
+Example: `stair_design(2800, 175, 280, limits, 2500, 2000)` gives `risers` 16, `treads` 15,
+`total_run` 4200, `step_sum` 630, `opening_start` 750 and `all_ok` true.
+"""
 StairDesign = dataclasses.make_dataclass(
     "StairDesign",
     [
@@ -135,19 +147,8 @@ StairDesign = dataclasses.make_dataclass(
         ("opening_start", "float | None"),
     ],
     frozen=True,
+    namespace={"__doc__": _STAIR_DOC},
 )
-_STAIR_DOC = """A complete straight stair: the layout, the three checks and the opening.
-
-Lengths use one unit (the caller's); `angle` is in radians. `risers` and `treads` are counts,
-`riser`, `total_run`, `nosing_line`, `step_sum` and `opening_start` are lengths. The four flags
-are `bool`; `all_ok` is true when the other three are. `opening_start` is the smallest horizontal
-distance from the first riser to the opening edge that keeps the clear height, or `None` when the
-flight has no tread.
-
-Example: `stair_design(2800, 175, 280, limits, 2500, 2000)` gives `risers` 16, `treads` 15,
-`total_run` 4200, `step_sum` 630, `opening_start` 750 and `all_ok` true.
-"""
-RoofAreas = _dataclass("RoofAreas", _STRUCTS["roof_areas_result"])
 _ROOF_DOC = """Areas and lengths of a rectangle roof, in one caller unit and its square.
 
 `plan_area` and `roof_area` are areas; `eave_length`, `ridge_length`, `rake_length`,
@@ -157,8 +158,7 @@ _ROOF_DOC = """Areas and lengths of a rectangle roof, in one caller unit and its
 Example: `roof_areas(RoofKind.GABLE, 10, 8, 0.5, 0.5)` gives `plan_area` 99, `roof_area`
 110.685364886 and `gable_wall_area` 16.
 """
-for _record, _text in ((StairDesign, _STAIR_DOC), (RoofAreas, _ROOF_DOC)):
-    setattr(_record, "__doc__", _text)  # noqa: B010
+RoofAreas = _dataclass("RoofAreas", _STRUCTS["roof_areas_result"], _ROOF_DOC)
 
 
 def _stair_design(out: ctypes.Structure) -> object:
