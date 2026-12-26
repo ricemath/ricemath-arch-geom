@@ -952,8 +952,8 @@ mod landings_forms {
             landing_depth,
         ];
         let f = landings_run(
-            all.map(Measured::value),
-            all.map(Measured::std_dev),
+            all.map(|m| m.value()),
+            all.map(|m| m.std_dev()),
             None,
             false,
         )?;
