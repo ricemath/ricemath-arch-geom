@@ -40,6 +40,8 @@ extern "C" {
 #define RM_ARCHGEOM_NULL_POINTER 3
 #define RM_ARCHGEOM_PANIC 4
 #define RM_ARCHGEOM_UNKNOWN_ERROR 5
+#define RM_ARCHGEOM_ROOF_GABLE 0
+#define RM_ARCHGEOM_ROOF_HIP 1
 #define RM_ARCHGEOM_DETAIL_EXPECTED 1
 #define RM_ARCHGEOM_DETAIL_FOUND 2
 #define RM_ARCHGEOM_DETAIL_INDEX 4
@@ -53,6 +55,10 @@ typedef struct { float radius; float angle; float chord; float rise; float arc_l
 typedef struct { uint32_t risers; double riser; uint32_t treads; double total_run; double angle; double nosing_line; double step_sum; } rm_archgeom_stair_layout_result;
 typedef struct { uint32_t risers; float riser; uint32_t treads; float total_run; float angle; float nosing_line; float step_sum; } rm_archgeom_stair_layout_result_f32;
 typedef struct { int32_t riser_ok; int32_t tread_ok; int32_t step_sum_ok; int32_t all_ok; } rm_archgeom_stair_check_result;
+typedef struct { uint32_t risers; double riser; uint32_t treads; double total_run; double angle; double nosing_line; double step_sum; int32_t riser_ok; int32_t tread_ok; int32_t step_sum_ok; int32_t all_ok; double opening_start; int32_t has_opening_start; } rm_archgeom_stair_design_result;
+typedef struct { uint32_t risers; float riser; uint32_t treads; float total_run; float angle; float nosing_line; float step_sum; int32_t riser_ok; int32_t tread_ok; int32_t step_sum_ok; int32_t all_ok; float opening_start; int32_t has_opening_start; } rm_archgeom_stair_design_result_f32;
+typedef struct { double plan_area; double roof_area; double eave_length; double ridge_length; double rake_length; double hip_length; double gable_wall_area; double rise; double rafter_length; } rm_archgeom_roof_areas_result;
+typedef struct { float plan_area; float roof_area; float eave_length; float ridge_length; float rake_length; float hip_length; float gable_wall_area; float rise; float rafter_length; } rm_archgeom_roof_areas_result_f32;
 typedef struct { uint32_t runs; double run_rise; double run_length; double slope_length; double total_length; double angle; } rm_archgeom_ramp_layout_result;
 typedef struct { uint32_t runs; float run_rise; float run_length; float slope_length; float total_length; float angle; } rm_archgeom_ramp_layout_result_f32;
 typedef struct { double inner; double centre; double outer; double centre_length; } rm_archgeom_curved_ramp_slopes_result;
@@ -131,6 +137,12 @@ int32_t rm_archgeom_stair_layout_f32(float total_rise, float max_riser, float tr
 /* Checks a stair against caller-supplied limits. */
 int32_t rm_archgeom_stair_check(double riser, double tread, const rm_archgeom_stair_limits *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_stair_check_f32(float riser, float tread, const rm_archgeom_stair_limits_f32 *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail);
+/* A complete straight stair: layout, three checks and the opening start; `has_opening_start` is 0 when absent. */
+int32_t rm_archgeom_stair_design(double total_rise, double max_riser, double tread, const rm_archgeom_stair_limits *limits, double opening_height, double min_clear, rm_archgeom_stair_design_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_stair_design_f32(float total_rise, float max_riser, float tread, const rm_archgeom_stair_limits_f32 *limits, float opening_height, float min_clear, rm_archgeom_stair_design_result_f32 *out, rm_archgeom_error_detail *detail);
+/* Areas and lengths of a rectangle roof; `kind` is `RM_ARCHGEOM_ROOF_GABLE` or `RM_ARCHGEOM_ROOF_HIP`. */
+int32_t rm_archgeom_roof_areas(int32_t kind, double length, double width, double pitch, double overhang, rm_archgeom_roof_areas_result *out, rm_archgeom_error_detail *detail);
+int32_t rm_archgeom_roof_areas_f32(int32_t kind, float length, float width, float pitch, float overhang, rm_archgeom_roof_areas_result_f32 *out, rm_archgeom_error_detail *detail);
 /* A ramp layout, in length units and radians. */
 int32_t rm_archgeom_ramp_layout(double total_rise, double max_slope, double max_run_rise, double landing, rm_archgeom_ramp_layout_result *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_ramp_layout_f32(float total_rise, float max_slope, float max_run_rise, float landing, rm_archgeom_ramp_layout_result_f32 *out, rm_archgeom_error_detail *detail);

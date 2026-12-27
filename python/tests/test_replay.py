@@ -62,8 +62,13 @@ FUNCTIONS: dict[str, tuple[Callable[..., object], tuple[int, ...]]] = {
     "hip_roof_framing": (ag.hip_roof_framing, ()),
     "overhang_fins_shade": (ag.overhang_fins_shade, ()),
     "window_grid_shade": (ag.window_grid_shade, (9, 10)),
+    "stair_design": (ag.stair_design, ()),
+    "roof_areas": (ag.roof_areas, (0,)),
 }
-NAMES = tuple(FUNCTIONS)
+# The whole-task calls follow the polygon tools in the numbered order (ids 45 and 46).
+WHOLE_TASK = ("stair_design", "roof_areas")
+NAMES = tuple(name for name in FUNCTIONS if name not in WHOLE_TASK)
+IDENTIFIERS = dict(enumerate(NAMES)) | {45: "stair_design", 46: "roof_areas"}
 # The C polygon buffer APIs are implemented; their Python wrappers are still pending:
 # offset, clipping (half-plane and convex) and triangulation.
 WAITING_FOR_C_BINDINGS = frozenset(
@@ -133,6 +138,15 @@ def rings(values: list[float]) -> list[list[tuple[float, float]]]:
     return result
 
 
+def whole_arguments(name: str, values: list[float]) -> list[object]:
+    """Adapt numbered-call arguments of the whole-task functions."""
+    if name == "stair_check":
+        return [*values[:2], ag.StairLimits(*values[2:])]
+    if name == "stair_design":
+        return [*values[:3], ag.StairLimits(*values[3:9]), *values[9:]]
+    return [ag.RoofKind(values[0]), *values[1:]]
+
+
 def arguments(name: str, values: list[float]) -> list[object]:
     """Adapt numbered-call arguments to public functions and input dataclasses."""
     if name in {"polygon_props", "polygon_volume_under_plane"}:
@@ -146,8 +160,8 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name == "window_grid_shade":
         grid = ag.WindowGrid(*values[5:11])
         return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
-    if name == "stair_check":
-        return [*values[:2], ag.StairLimits(*values[2:])]
+    if name in {"stair_check", "stair_design", "roof_areas"}:
+        return whole_arguments(name, values)
     if name == "grid_volume":
         values_out: list[object] = [values[4:], values[0], *values[1:4]]
     elif name == "truncated_prism_volume":
@@ -174,7 +188,7 @@ def c_status(name: str, status: int) -> int:
 
 def compare_call(record: Record) -> str | None:
     """Compare one public call; return a diagnostic on any status, field or bit difference."""
-    name = NAMES[record.identifier]
+    name = IDENTIFIERS[record.identifier]
     function, integers = FUNCTIONS[name]
     values = decode(record.arguments)
     for position in integers:
@@ -191,6 +205,13 @@ def compare_call(record: Record) -> str | None:
             outputs = [float(v) for group in result for v in vars(group).values()]
         elif isinstance(result, ag.WindowGridShade):
             outputs = [*map(float, result.cells), float(result.total)]
+        elif isinstance(result, ag.StairDesign):
+            # The numbered result has the three flags, the start (NaN when absent) and its flag.
+            fields = vars(result)
+            start = fields["opening_start"]
+            outputs = [float(v) for k, v in fields.items() if k not in {"all_ok", "opening_start"}]
+            assert fields["all_ok"] == all(outputs[7:10]), "incorrect all_ok flag"
+            outputs += [float("nan") if start is None else start, float(start is not None)]
         elif dataclasses.is_dataclass(result) and not isinstance(result, type):
             outputs = [float(value) for value in vars(result).values()]
         else:
@@ -251,13 +272,15 @@ def test_every_function_covered() -> None:
     } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
     # Only the four pending polygon wrappers may be absent from Python. Every other
     # C export must be covered, even when it has no numbered WebAssembly call.
-    assert c_names - WAITING_FOR_C_BINDINGS == set(NAMES), (
+    assert c_names - WAITING_FOR_C_BINDINGS == {*NAMES, *WHOLE_TASK}, (
         "C API and Python wrapper functions differ"
     )
     assert set(wasm_names) - c_names <= WAITING_FOR_C_BINDINGS, "unlisted function without C API"
     assert [(int(i), name) for i, name in numbered][: len(NAMES)] == list(enumerate(NAMES))
     seen = {(row.precision, row.identifier) for row in records}
-    assert seen == {(precision, i) for precision in ("f64", "f32") for i in range(len(NAMES))}
+    assert seen == {
+        (precision, i) for precision in ("f64", "f32") for i in (*range(len(NAMES)), 45, 46)
+    }
     for name, (function, _) in FUNCTIONS.items():
         assert function is getattr(ag, name)
         assert callable(getattr(ag, name + "_f32"))
@@ -313,7 +336,7 @@ def test_compare_call_detects_differences() -> None:
     records, _ = read_records()
     success = next(row for row in records if row.status == 0)
     error = next(
-        row for row in records if c_status(NAMES[row.identifier], row.status) != row.status
+        row for row in records if c_status(IDENTIFIERS[row.identifier], row.status) != row.status
     )
     assert compare_call(success) is None
     assert compare_call(error) is None

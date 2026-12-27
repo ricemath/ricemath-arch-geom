@@ -27,9 +27,7 @@ export async function fixtures(): Promise<string[]> {
         (name) =>
           name.endsWith(".tsv") &&
           !name.endsWith("_f32.tsv") &&
-          !name.startsWith("uncertain_reference") &&
-          // Rust only for now: the wasm module has no whole_task functions yet.
-          name !== "whole_task.tsv",
+          !name.startsWith("uncertain_reference"),
       )
       .map((name) => `data/${name}`),
   ];

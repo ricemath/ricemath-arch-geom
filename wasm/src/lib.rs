@@ -3,7 +3,7 @@ use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_arch_geom::{
     Float, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
-    stair_headroom, stair_winder, volume,
+    stair_headroom, stair_winder, volume, whole_task,
 };
 use ricemath_arch_geom_capi as capi;
 mod uncertain;
@@ -36,7 +36,7 @@ fn flag(v: bool) -> f64 {
 macro_rules! functions {
     ($( $id:literal, $name:ident, $pattern:pat, $body:expr; )*) => {
         /// Function numbers follow C computing export order, then core module order.
-        pub const FUNCTION_NAMES: [&CStr; 45] = [$(functions!(@name $name)),*];
+        pub const FUNCTION_NAMES: [&CStr; 47] = [$(functions!(@name $name)),*];
         /// Calls the core, rounding floating arguments to T and widening results to f64.
         /// # Errors
         /// Returns `BadCall` for malformed lists and `Core` for rejected geometry.
@@ -102,6 +102,104 @@ functions! {
     42, polygon_clip_convex, v, { clip_convex(v) };
     43, polygon_offset, [distance, miter_limit, v @ ..], { offset_ring(*distance, *miter_limit, v) };
     44, polygon_triangulate, v, { triangulate_ring(v) };
+    45, stair_design, [total_rise, max_riser, tread, riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max, opening_height, min_clear], { design_stair(*total_rise, *max_riser, *tread, stair::StairLimits { riser_min: *riser_min, riser_max: *riser_max, tread_min: *tread_min, tread_max: *tread_max, step_sum_min: *step_sum_min, step_sum_max: *step_sum_max }, *opening_height, *min_clear) };
+    46, roof_areas, [kind, length, width, pitch, overhang], { areas_of_roof(kind.to_f64(), *length, *width, *pitch, *overhang) };
+}
+/// A complete stair: the flight, the three flags, the opening start (NaN when absent) and the
+/// flag `has_opening_start`, in the order of the C struct without `all_ok` (the caller derives it).
+fn design_stair<T: Float>(
+    total_rise: T,
+    max_riser: T,
+    tread: T,
+    limits: stair::StairLimits<T>,
+    opening_height: T,
+    min_clear: T,
+) -> Result<Vec<f64>, Fault> {
+    let d = whole_task::stair_design(
+        total_rise,
+        max_riser,
+        tread,
+        &limits,
+        opening_height,
+        min_clear,
+    )
+    .map_err(|e| {
+        core_fault(
+            &e,
+            &[
+                &["total_rise"],
+                &["max_riser"],
+                &["tread"],
+                &[
+                    "limits",
+                    "riser_min",
+                    "riser_max",
+                    "tread_min",
+                    "tread_max",
+                    "step_sum_min",
+                    "step_sum_max",
+                ],
+                &["opening_height"],
+                &["min_clear"],
+            ],
+        )
+    })?;
+    Ok(vec![
+        f64::from(d.layout.risers),
+        d.layout.riser.to_f64(),
+        f64::from(d.layout.treads),
+        d.layout.total_run.to_f64(),
+        d.layout.angle.to_f64(),
+        d.layout.nosing_line.to_f64(),
+        d.layout.step_sum.to_f64(),
+        flag(d.check.riser_ok),
+        flag(d.check.tread_ok),
+        flag(d.check.step_sum_ok),
+        d.opening_start.map_or(f64::NAN, Float::to_f64),
+        flag(d.opening_start.is_some()),
+    ])
+}
+/// Roof areas and lengths; `kind` is 0 for a gable roof and 1 for a hip roof.
+fn areas_of_roof<T: Float>(
+    kind: f64,
+    length: T,
+    width: T,
+    pitch: T,
+    overhang: T,
+) -> Result<Vec<f64>, Fault> {
+    let names: &[&[&str]] = &[
+        &["kind"],
+        &["length"],
+        &["width"],
+        &["pitch"],
+        &["overhang"],
+    ];
+    let kind = if kind.to_bits() == 0.0_f64.to_bits() {
+        whole_task::RoofKind::Gable
+    } else if kind.to_bits() == 1.0_f64.to_bits() {
+        whole_task::RoofKind::Hip
+    } else {
+        return Err(core_fault(
+            &ricemath_arch_geom::Error::InvalidInput {
+                name: "kind",
+                reason: "must be 0 (gable) or 1 (hip)",
+            },
+            names,
+        ));
+    };
+    let r = whole_task::roof_areas(kind, length, width, pitch, overhang)
+        .map_err(|e| core_fault(&e, names))?;
+    Ok(vec![
+        r.plan_area.to_f64(),
+        r.roof_area.to_f64(),
+        r.eave_length.to_f64(),
+        r.ridge_length.to_f64(),
+        r.rake_length.to_f64(),
+        r.hip_length.to_f64(),
+        r.gable_wall_area.to_f64(),
+        r.rise.to_f64(),
+        r.rafter_length.to_f64(),
+    ])
 }
 /// Core error with C attribution.
 fn core_fault(e: &ricemath_arch_geom::Error, params: &[&[&str]]) -> Fault {
@@ -375,6 +473,32 @@ mod tests {
     parity!( spiral_stair_layout, 29, [3.1, 0.7, 4.1, 2.3], [total_rise, max_riser, turn, walkline_radius], { let r = stair::spiral_stair_layout(*total_rise, *max_riser, *turn, *walkline_radius) .unwrap(); Ok(vec![ f64::from(r.risers), r.riser.to_f64(), f64::from(r.treads), r.tread_angle.to_f64(), r.walkline_tread.to_f64(), r.walkline_angle.to_f64(), r.rise_per_turn.to_f64(), ]) } );
     parity!( grid_volume, 30, [2., 1.1, 2.3, 0.4, 1.2, 2.3, 3.4, 4.5], [columns, dx, dy, datum, h @ ..], { let r = volume::grid_volume(h, count(columns.to_f64())?, *dx, *dy, *datum).unwrap(); Ok(vec![r.to_f64()]) } );
     parity!( truncated_prism_volume, 31, [0., 0., 3.1, 0., 0., 2.3, 1.1, 2.3, 3.4], [x1, y1, x2, y2, x3, y3, h1, h2, h3], { let r = volume::truncated_prism_volume( &[[*x1, *y1], [*x2, *y2], [*x3, *y3]], [*h1, *h2, *h3], ) .unwrap(); Ok(vec![r.to_f64()]) } );
+    // Given the worked examples, when the numbered calls run, then values and bits match core.
+    #[test]
+    fn whole_task_calls() {
+        let mut out = Vec::new();
+        let args = [2800.0, 175.0, 280.0, 150.0, 190.0, 250.0, 320.0, 590.0, 650.0, 2500.0, 2000.0];
+        call::<f64>(45, &args, &mut out).unwrap();
+        let lim: stair::StairLimits<f64> = stair::StairLimits { riser_min: 150.0, riser_max: 190.0, tread_min: 250.0, tread_max: 320.0, step_sum_min: 590.0, step_sum_max: 650.0 };
+        let d = whole_task::stair_design(2800.0, 175.0, 280.0, &lim, 2500.0, 2000.0).unwrap();
+        assert_eq!(out.len(), 12);
+        assert_eq!(out[4].to_bits(), d.layout.angle.to_bits());
+        assert_eq!(out[10].to_bits(), d.opening_start.unwrap().to_bits());
+        assert_eq!((out[0], out[11]), (16.0, 1.0));
+        call::<f64>(46, &[1.0, 12.0, 8.0, 0.75, 0.5], &mut out).unwrap();
+        let r = whole_task::roof_areas::<f64>(whole_task::RoofKind::Hip, 12.0, 8.0, 0.75, 0.5).unwrap();
+        assert_eq!(out[5].to_bits(), r.hip_length.to_bits());
+        assert_eq!(out[1].to_bits(), r.roof_area.to_bits());
+        // An invalid kind and a NaN input give the code of the argument and its name.
+        STATE.with_borrow_mut(|s| { s.args = vec![2.0, 10.0, 8.0, 0.5, 0.5]; s.out = vec![]; s.valid = true; });
+        assert_eq!(run::<f64>(46), 257);
+        STATE.with_borrow(|s| assert_eq!(s.detail.field.iter().take(4).map(|b| b.to_ne_bytes()[0]).collect::<Vec<_>>(), b"kind"));
+        let mut bad = args;
+        bad[9] = f64::NAN;
+        STATE.with_borrow_mut(|s| { s.args = bad.to_vec(); s.out = vec![]; s.valid = true; });
+        assert_eq!(run::<f64>(45) & 255, 1);
+        assert_eq!(run::<f64>(45) >> 8, 5);
+    }
     #[test]
     fn bad_call_clears_output() {
         let mut out = vec![42.0];
@@ -397,7 +521,7 @@ mod tests {
                 assert!(header.contains(&declaration), "missing {declaration}");
             }
         }
-        assert_eq!(rm_archgeom_wasm_function_count(), 45);
+        assert_eq!(rm_archgeom_wasm_function_count(), 47);
     }
     // Given invalid geometry in each module, both precisions return C codes and core fields.
     #[test]

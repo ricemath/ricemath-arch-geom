@@ -7,7 +7,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function of the C library crate.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 226] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 230] = [
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_arc_from_chord_rise_f32_u as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_arch_geom_arc_from_chord_rise_propagate as *mut ()),
     AtomicPtr::new(
@@ -253,6 +253,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 226] = [
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_ramp_layout_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_resultant_slope as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_resultant_slope_f32 as *mut ()),
+    AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_roof_areas as *mut ()),
+    AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_roof_areas_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_roof_surface_area as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_roof_surface_area_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_shadow_angles as *mut ()),
@@ -265,6 +267,8 @@ pub(crate) static KEEP: [AtomicPtr<()>; 226] = [
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_spiral_stair_layout_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_check as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_check_f32 as *mut ()),
+    AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_design as *mut ()),
+    AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_design_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_landings as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_landings_f32 as *mut ()),
     AtomicPtr::new(ricemath_arch_geom_capi::rm_archgeom_stair_layout as *mut ()),

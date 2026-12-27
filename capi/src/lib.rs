@@ -4,7 +4,7 @@ use core::ffi::c_char;
 mod uncertain_abi;
 use ricemath_arch_geom::{
     Error, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
-    stair_headroom, stair_winder, volume,
+    stair_headroom, stair_winder, volume, whole_task,
 };
 pub use uncertain_abi::*;
 // Core functions return errors. A static library is the last Rust artifact of a firmware
@@ -28,6 +28,10 @@ pub const RM_ARCHGEOM_NULL_POINTER: i32 = 3;
 pub const RM_ARCHGEOM_PANIC: i32 = 4;
 /// An error variant unknown to this version.
 pub const RM_ARCHGEOM_UNKNOWN_ERROR: i32 = 5;
+/// Roof kind: two planes, the ridge parallel to `length`.
+pub const RM_ARCHGEOM_ROOF_GABLE: i32 = 0;
+/// Roof kind: four planes with equal pitch; needs `length` at least `width`.
+pub const RM_ARCHGEOM_ROOF_HIP: i32 = 1;
 /// The expected count is present.
 pub const RM_ARCHGEOM_DETAIL_EXPECTED: u32 = 1;
 /// The found count is present.
@@ -328,6 +332,80 @@ c_result!(RmArchgeomStairCheckResult, stair::StairCheck, v, "C stair checks; eac
     step_sum_ok: i32 => i32::from(v.step_sum_ok), "Step sum is within caller limits.";
     all_ok: i32 => i32::from(v.all_ok()), "All checks pass.";
 });
+/// C record of a complete stair; lengths use the caller's unit, angles are radians.
+/// `opening_start` is NaN and `has_opening_start` is 0 when the flight has no tread.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmArchgeomStairDesignResult<T> {
+    /// Number of risers.
+    pub risers: u32,
+    /// Height of each riser.
+    pub riser: T,
+    /// Number of treads.
+    pub treads: u32,
+    /// Horizontal length of all treads.
+    pub total_run: T,
+    /// Pitch line angle, in radians.
+    pub angle: T,
+    /// Length along the nosings.
+    pub nosing_line: T,
+    /// Twice the riser plus the tread.
+    pub step_sum: T,
+    /// Riser is within caller limits (0 or 1).
+    pub riser_ok: i32,
+    /// Tread is within caller limits (0 or 1).
+    pub tread_ok: i32,
+    /// Step sum is within caller limits (0 or 1).
+    pub step_sum_ok: i32,
+    /// All three checks pass (0 or 1).
+    pub all_ok: i32,
+    /// Smallest horizontal distance from the first riser to the opening edge; NaN when absent.
+    pub opening_start: T,
+    /// 1 when `opening_start` has a value, else 0.
+    pub has_opening_start: i32,
+}
+impl<T: ricemath_arch_geom::Float> From<whole_task::StairDesign<T>>
+    for RmArchgeomStairDesignResult<T>
+{
+    fn from(d: whole_task::StairDesign<T>) -> Self {
+        Self {
+            risers: d.layout.risers,
+            riser: d.layout.riser,
+            treads: d.layout.treads,
+            total_run: d.layout.total_run,
+            angle: d.layout.angle,
+            nosing_line: d.layout.nosing_line,
+            step_sum: d.layout.step_sum,
+            riser_ok: i32::from(d.check.riser_ok),
+            tread_ok: i32::from(d.check.tread_ok),
+            step_sum_ok: i32::from(d.check.step_sum_ok),
+            all_ok: i32::from(d.all_ok),
+            opening_start: d.opening_start.unwrap_or(T::NAN),
+            has_opening_start: i32::from(d.opening_start.is_some()),
+        }
+    }
+}
+c_result!(RmArchgeomRoofAreasResult<T>, whole_task::RoofAreas<T>, v, "C areas and lengths of a rectangle roof; areas use the squared caller unit.", {
+    plan_area: T => v.plan_area, "Plan area with the overhang included.";
+    roof_area: T => v.roof_area, "Sloped area of all planes.";
+    eave_length: T => v.eave_length, "Total length of the eaves.";
+    ridge_length: T => v.ridge_length, "Length of the ridge.";
+    rake_length: T => v.rake_length, "Total length of the rakes (gable only, else 0).";
+    hip_length: T => v.hip_length, "Total length of the four hips (hip only, else 0).";
+    gable_wall_area: T => v.gable_wall_area, "Area of the two gable walls (gable only, else 0).";
+    rise: T => v.rise, "Height from the eave edge to the ridge.";
+    rafter_length: T => v.rafter_length, "Length of a rafter from the eave edge to the ridge.";
+});
+fn roof_kind_of(kind: i32) -> Result<whole_task::RoofKind, Error> {
+    match kind {
+        RM_ARCHGEOM_ROOF_GABLE => Ok(whole_task::RoofKind::Gable),
+        RM_ARCHGEOM_ROOF_HIP => Ok(whole_task::RoofKind::Hip),
+        _ => Err(Error::InvalidInput {
+            name: "kind",
+            reason: "must be RM_ARCHGEOM_ROOF_GABLE or RM_ARCHGEOM_ROOF_HIP",
+        }),
+    }
+}
 c_result!(RmArchgeomRampLayoutResult<T>, ramp::RampLayout<T>, v, "C ramp layout; lengths use the caller's unit.", {
     runs: u32 => v.runs, "Number of equal runs.";
     run_rise: T => v.run_rise, "Rise of one run.";
@@ -756,6 +834,9 @@ macro_rules! abi {
     (out_spiral, $t:ty) => { *mut RmArchgeomSpiralStairLayoutResult<$t> };
     (out_stair, $t:ty) => { *mut RmArchgeomStairLayoutResult<$t> };
     (out_stair_check, $t:ty) => { *mut RmArchgeomStairCheckResult };
+    (out_design, $t:ty) => { *mut RmArchgeomStairDesignResult<$t> };
+    (out_roof, $t:ty) => { *mut RmArchgeomRoofAreasResult<$t> };
+    (roof_kind, $t:ty) => { i32 };
     (out_ramp, $t:ty) => { *mut RmArchgeomRampLayoutResult<$t> };
     (out_ramp_check, $t:ty) => { *mut RmArchgeomRampCheckResult };
     (out_curved, $t:ty) => { *mut RmArchgeomCurvedRampSlopesResult<$t> };
@@ -779,6 +860,7 @@ macro_rules! abi {
 macro_rules! null {
     (val, $a:ident) => { false };
     (len, $a:ident) => { false };
+    (roof_kind, $a:ident) => { false };
     ($kind:ident, $a:ident) => { $a.is_null() };
 }
 #[rustfmt::skip]
@@ -854,6 +936,8 @@ export!("The arc geometry, in length units, radians and squared length units.", 
 
 export!("A straight stair layout, in length units and radians.", rm_archgeom_stair_layout, rm_archgeom_stair_layout_f32, (total_rise: val, max_riser: val, tread: val, out: out_stair), put(out, stair::stair_layout(total_rise, max_riser, tread)));
 export!("Checks a stair against caller-supplied limits.", rm_archgeom_stair_check, rm_archgeom_stair_check_f32, (riser: val, tread: val, limits: limits, out: out_stair_check), put(out, stair::stair_check(riser, tread, &stair::StairLimits::from(limits.read()))));
+export!("A complete straight stair: layout, three checks and the opening start; `has_opening_start` is 0 when absent.", rm_archgeom_stair_design, rm_archgeom_stair_design_f32, (total_rise: val, max_riser: val, tread: val, limits: limits, opening_height: val, min_clear: val, out: out_design), put(out, whole_task::stair_design(total_rise, max_riser, tread, &stair::StairLimits::from(limits.read()), opening_height, min_clear)));
+export!("Areas and lengths of a rectangle roof; `kind` is `RM_ARCHGEOM_ROOF_GABLE` or `RM_ARCHGEOM_ROOF_HIP`.", rm_archgeom_roof_areas, rm_archgeom_roof_areas_f32, (kind: roof_kind, length: val, width: val, pitch: val, overhang: val, out: out_roof), put(out, roof_kind_of(kind).and_then(|k| whole_task::roof_areas(k, length, width, pitch, overhang))));
 export!("A ramp layout, in length units and radians.", rm_archgeom_ramp_layout, rm_archgeom_ramp_layout_f32, (total_rise: val, max_slope: val, max_run_rise: val, landing: val, out: out_ramp), put(out, ramp::ramp_layout(total_rise, max_slope, max_run_rise, landing)));
 export!("Checks a ramp against caller-supplied limits.", rm_archgeom_ramp_check, rm_archgeom_ramp_check_f32, (rise: val, run: val, max_slope: val, max_run_rise: val, out: out_ramp_check), put(out, ramp::ramp_check(rise, run, max_slope, max_run_rise)));
 export!("Polygon properties; `vertices` holds `2 * vertices_len` numbers as x,y pairs.", rm_archgeom_polygon_props, rm_archgeom_polygon_props_f32, (vertices: arr, vertices_len: len, out: out_polygon), put(out, polygon::polygon_props(slice(vertices.cast(), vertices_len))));

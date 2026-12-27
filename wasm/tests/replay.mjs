@@ -56,7 +56,8 @@ for (const line of lines) {
       const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
       assert.equal(typeof m[type][member], 'function', name);
       const result = m[type][member](...memberArgs(name, inputs));
-      const flat = name === 'hip_roof_framing' ? result.flatMap(Object.values)
+      const flat = name === 'stair_design' ? [result.risers, result.riser, result.treads, result.total_run, result.angle, result.nosing_line, result.step_sum, result.riser_ok, result.tread_ok, result.step_sum_ok, result.opening_start ?? NaN, result.opening_start === null ? 0 : 1]
+        : name === 'hip_roof_framing' ? result.flatMap(Object.values)
         : name === 'window_grid_shade' ? [...result.cells, result.total]
         : typeof result === 'number' ? [result] : Object.values(result);
       assert.deepEqual(flat.map(bits), direct.map(bits), name);

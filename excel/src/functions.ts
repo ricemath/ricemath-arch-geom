@@ -252,6 +252,59 @@ export const sphericalCapVolume = (radius: N, height: N): N =>
  * @returns Row: riser_ok, tread_ok, step_sum_ok (booleans). */
 export const stairCheck = (riser: N, tread: N, limits: Range): Row =>
   row(() => engine().f64.stairCheck(riser, tread, ...(packed(limits, 6, "limits") as Six)));
+/** A complete stair: layout, the three checks and the start of the headroom opening.
+ * @customfunction STAIR_DESIGN
+ * @param total_rise Positive finite total rise.
+ * @param max_riser Positive finite largest riser.
+ * @param tread Positive finite tread length.
+ * @param limits Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max.
+ * @param opening_height Finite length of the opening above the flight.
+ * @param min_clear Finite smallest clear height.
+ * @returns Row: risers, riser, treads, total_run, angle (rad), nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, opening_start (NaN when absent), has_opening_start. */
+export const stairDesign = (
+  total_rise: N,
+  max_riser: N,
+  tread: N,
+  limits: Range,
+  opening_height: N,
+  min_clear: N,
+): Row =>
+  call(() => {
+    const r = engine().f64.stairDesign(
+      total_rise,
+      max_riser,
+      tread,
+      ...(packed(limits, 6, "limits") as Six),
+      opening_height,
+      min_clear,
+    );
+    return [
+      [
+        r.risers,
+        r.riser,
+        r.treads,
+        r.total_run,
+        r.angle,
+        r.nosing_line,
+        r.step_sum,
+        r.riser_ok,
+        r.tread_ok,
+        r.step_sum_ok,
+        r.opening_start ?? Number.NaN,
+        r.opening_start !== null,
+      ],
+    ];
+  });
+/** Areas and lengths of a rectangle roof.
+ * @customfunction ROOF_AREAS
+ * @param kind 0 for a gable roof, 1 for a hip roof.
+ * @param length Positive finite building length.
+ * @param width Positive finite building width.
+ * @param pitch Not negative finite pitch (rise / run).
+ * @param overhang Not negative finite eave overhang.
+ * @returns Row: plan_area, roof_area, eave_length, ridge_length, rake_length, hip_length, gable_wall_area, rise, rafter_length. */
+export const roofAreas = (kind: N, length: N, width: N, pitch: N, overhang: N): Row =>
+  row(() => engine().f64.roofAreas(kind as 0 | 1, length, width, pitch, overhang));
 /** Polygon properties with disjoint holes; containment is not checked.
  * @customfunction POLYGON_WITH_HOLES_PROPS
  * @param outer Finite coordinate pairs in length units, one vertex per row; at least three, nonzero area.

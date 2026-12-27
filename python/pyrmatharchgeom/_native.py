@@ -148,6 +148,7 @@ def _argtypes(kinds: tuple[str, ...], out: str, *, single: bool) -> list[object]
         "val": scalar,
         "arr": ctypes.POINTER(scalar),
         "len": ctypes.c_size_t,
+        "int": ctypes.c_int32,
         "rings": ctypes.POINTER(ctypes.POINTER(scalar)),
         "lens": ctypes.POINTER(ctypes.c_size_t),
     }

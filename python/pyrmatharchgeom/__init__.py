@@ -42,9 +42,12 @@ from ._functions import (
     RafterGroup,
     RampCheck,
     RampLayout,
+    RoofAreas,
+    RoofKind,
     ShadowAngles,
     SpiralStairLayout,
     StairCheck,
+    StairDesign,
     StairLayout,
     StairLimits,
     WinderTread,
@@ -156,6 +159,8 @@ stair_landings, stair_landings_f32 = pair("stair_landings")
 rafter_cuts, rafter_cuts_f32 = pair("rafter_cuts")
 overhang_fins_shade, overhang_fins_shade_f32 = pair("overhang_fins_shade")
 truncated_prism_volume, truncated_prism_volume_f32 = pair("truncated_prism_volume")
+stair_design, stair_design_f32 = pair("stair_design")
+roof_areas, roof_areas_f32 = pair("roof_areas")
 
 pitch_angle = _from_pyo3("pitch_angle", pitch_angle)
 pitch_angle_f32 = _from_pyo3("pitch_angle_f32", pitch_angle_f32)
@@ -190,9 +195,12 @@ __all__ = [
     "RafterGroup",
     "RampCheck",
     "RampLayout",
+    "RoofAreas",
+    "RoofKind",
     "ShadowAngles",
     "SpiralStairLayout",
     "StairCheck",
+    "StairDesign",
     "StairLayout",
     "StairLimits",
     "UnknownError",
@@ -257,6 +265,8 @@ __all__ = [
     "ramp_layout_f32",
     "resultant_slope",
     "resultant_slope_f32",
+    "roof_areas",
+    "roof_areas_f32",
     "roof_surface_area",
     "roof_surface_area_f32",
     "shadow_angles",
@@ -269,6 +279,8 @@ __all__ = [
     "spiral_stair_layout_f32",
     "stair_check",
     "stair_check_f32",
+    "stair_design",
+    "stair_design_f32",
     "stair_landings",
     "stair_landings_f32",
     "stair_layout",

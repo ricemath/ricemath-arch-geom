@@ -658,6 +658,10 @@ The C header has two functions that have no method: `rm_archgeom_error_kind` and
 inside `ArchGeomException`, because a status code never goes back to you as a number. Use `kind()` and
 `getMessage()` instead.
 
+The C header also has `rm_archgeom_stair_design`, `rm_archgeom_stair_design_f32`,
+`rm_archgeom_roof_areas` and `rm_archgeom_roof_areas_f32`. Java has no method for them. Reason: It gives a
+record of several results; the single functions that it joins are in this language.
+
 ## Number types
 
 The `double` form uses 64-bit numbers and the `float` form uses 32-bit numbers. A `float` result of a

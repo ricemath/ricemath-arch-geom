@@ -177,10 +177,14 @@ and three heights. `limits` and `overhang` take the input dataclasses below.
 | `slope_factor_f32`(pitch) | `rm_archgeom_slope_factor_f32` | `float` |
 | `spherical_cap_volume`(radius, height) | `rm_archgeom_spherical_cap_volume` | `float` |
 | `spherical_cap_volume_f32`(radius, height) | `rm_archgeom_spherical_cap_volume_f32` | `float` |
+| `roof_areas`(kind, length, width, pitch, overhang) | `rm_archgeom_roof_areas` | `RoofAreas` |
+| `roof_areas_f32`(kind, length, width, pitch, overhang) | `rm_archgeom_roof_areas_f32` | `RoofAreas` |
 | `spiral_stair_layout`(total_rise, max_riser, turn, walkline_radius) | `rm_archgeom_spiral_stair_layout` | `SpiralStairLayout` |
 | `spiral_stair_layout_f32`(total_rise, max_riser, turn, walkline_radius) | `rm_archgeom_spiral_stair_layout_f32` | `SpiralStairLayout` |
 | `stair_check`(riser, tread, limits) | `rm_archgeom_stair_check` | `StairCheck` |
 | `stair_check_f32`(riser, tread, limits) | `rm_archgeom_stair_check_f32` | `StairCheck` |
+| `stair_design`(total_rise, max_riser, tread, limits, opening_height, min_clear) | `rm_archgeom_stair_design` | `StairDesign` |
+| `stair_design_f32`(total_rise, max_riser, tread, limits, opening_height, min_clear) | `rm_archgeom_stair_design_f32` | `StairDesign` |
 | `stair_layout`(total_rise, max_riser, tread) | `rm_archgeom_stair_layout` | `StairLayout` |
 | `stair_layout_f32`(total_rise, max_riser, tread) | `rm_archgeom_stair_layout_f32` | `StairLayout` |
 | `truncated_prism_volume`(vertices, heights) | `rm_archgeom_truncated_prism_volume` | `float` |
@@ -236,6 +240,9 @@ floating fields use `float` in both precisions.
 | `RafterGroup` | `kind`, `count`, `length` | Result |
 | `WindowGrid` | `window_width`, `window_height`, `spacing_x`, `spacing_y`, `columns`, `rows` | Input |
 | `WindowGridShade` | `cells`, `total` | Result |
+| `StairDesign` | `risers`, `riser`, `treads`, `total_run`, `angle`, `nosing_line`, `step_sum`, `riser_ok`, `tread_ok`, `step_sum_ok`, `all_ok`, `opening_start` (`None` when absent) | Result |
+| `RoofAreas` | `plan_area`, `roof_area`, `eave_length`, `ridge_length`, `rake_length`, `hip_length`, `gable_wall_area`, `rise`, `rafter_length` | Result |
+| `RoofKind` | `GABLE`, `HIP` | Input (enum) |
 
 Computing calls raise `ArchGeomError` subclasses when the C status is nonzero:
 

@@ -789,6 +789,94 @@
       }
     },
     {
+      "id": "STAIR_DESIGN",
+      "name": "STAIR_DESIGN",
+      "description": "A complete stair: layout, the three checks and the start of the headroom opening.",
+      "parameters": [
+        {
+          "name": "total_rise",
+          "description": "Positive finite total rise.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "max_riser",
+          "description": "Positive finite largest riser.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "tread",
+          "description": "Positive finite tread length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "limits",
+          "description": "Six finite nonnegative lengths: riser_min, riser_max, tread_min, tread_max, step_sum_min, step_sum_max; min <= max.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "opening_height",
+          "description": "Finite length of the opening above the flight.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_clear",
+          "description": "Finite smallest clear height.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOF_AREAS",
+      "name": "ROOF_AREAS",
+      "description": "Areas and lengths of a rectangle roof.",
+      "parameters": [
+        {
+          "name": "kind",
+          "description": "0 for a gable roof, 1 for a hip roof.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "length",
+          "description": "Positive finite building length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Positive finite building width.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pitch",
+          "description": "Not negative finite pitch (rise / run).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "overhang",
+          "description": "Not negative finite eave overhang.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "POLYGON_WITH_HOLES_PROPS",
       "name": "POLYGON_WITH_HOLES_PROPS",
       "description": "Polygon properties with disjoint holes; containment is not checked.",

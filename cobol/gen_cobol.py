@@ -31,6 +31,8 @@ CONSTANT_TEXT = {
     "RM_ARCHGEOM_NULL_POINTER": "A pointer is null.",
     "RM_ARCHGEOM_PANIC": "The library caught an internal failure.",
     "RM_ARCHGEOM_UNKNOWN_ERROR": "The error is of an unknown kind.",
+    "RM_ARCHGEOM_ROOF_GABLE": "Roof kind: two planes.",
+    "RM_ARCHGEOM_ROOF_HIP": "Roof kind: four planes.",
     "RM_ARCHGEOM_DETAIL_EXPECTED": "Bit of set: expected count is given.",
     "RM_ARCHGEOM_DETAIL_FOUND": "Bit of set: found count is given.",
     "RM_ARCHGEOM_DETAIL_INDEX": "Bit of set: index is given.",
@@ -164,6 +166,10 @@ def special_arg(short: str, param: str, table: str, lines: list) -> str | None:
         drop = 3 if short == "polygon_volume_under_plane" else 0
         lines.append(f"           COMPUTE SZ-1 = (N - {drop}) / 2")
         return "BY VALUE SZ-1"
+    if short == "roof_areas" and param == "kind":
+        # The roof kind is an int32_t constant: take it from the first number as an integer.
+        lines.append(f"           MOVE {TABLE}(1) TO SZ-1")
+        return "BY VALUE SZ-1"
     if short == "grid_volume" and param != "out":
         return grid_arg(param, table, lines)
     if short == "truncated_prism_volume" and param != "out":
@@ -290,6 +296,7 @@ def ordinary_case(name: str, params: list, structs: dict, *, f32: bool) -> list:
         special = special_arg(short, param, table, lines)
         if special is not None:
             args.append(special)
+            taken += short == "roof_areas" and param == "kind"
         elif not stars:
             taken += 1
             args.append(f"BY VALUE {table}({taken})")

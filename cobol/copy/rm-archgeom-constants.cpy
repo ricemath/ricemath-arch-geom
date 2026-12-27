@@ -12,6 +12,10 @@
        78 RM-ARCHGEOM-PANIC VALUE 4.
       *> The error is of an unknown kind.
        78 RM-ARCHGEOM-UNKNOWN-ERROR VALUE 5.
+      *> Roof kind: two planes.
+       78 RM-ARCHGEOM-ROOF-GABLE VALUE 0.
+      *> Roof kind: four planes.
+       78 RM-ARCHGEOM-ROOF-HIP VALUE 1.
       *> Bit of set: expected count is given.
        78 RM-ARCHGEOM-DETAIL-EXPECTED VALUE 1.
       *> Bit of set: found count is given.
