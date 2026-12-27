@@ -19,14 +19,6 @@ const unsafe fn view<T, U, const A: usize>(a: &[T; A]) -> &[U; A] {
     unsafe { &*core::ptr::from_ref(a).cast::<[U; A]>() }
 }
 
-/// The same as `view`, for a mutable array.
-/// # Safety
-/// As for `view`.
-const unsafe fn view_mut<T, U, const A: usize>(a: &mut [T; A]) -> &mut [U; A] {
-    // SAFETY: same size and alignment, by the contract above.
-    unsafe { &mut *core::ptr::from_mut(a).cast::<[U; A]>() }
-}
-
 const PRISMOIDAL: u8 = 0;
 const AVERAGE_END_AREA: u8 = 1;
 const FRUSTUM: u8 = 2;
@@ -77,7 +69,11 @@ macro_rules! kernel {
             let pos = |v: $v| $and(gt0(v), fin(v));
             let redo = |at: usize| -> Result<$t, Error> {
                 fix(core::array::from_fn(|k| {
-                    inputs.get(k).and_then(|s| s.get(at)).copied().unwrap_or(0.0)
+                    inputs
+                        .get(k)
+                        .and_then(|s| s.get(at))
+                        .copied()
+                        .unwrap_or(0.0)
                 }))
             };
             let n = out.len();
@@ -108,7 +104,10 @@ macro_rules! kernel {
                     ),
                     CONE_FRUSTUM => (
                         $mul(
-                            $mul($add($add($mul(p, p), $mul(p, q)), $mul(q, q)), $div(r, three)),
+                            $mul(
+                                $add($add($mul(p, p), $mul(p, q)), $mul(q, q)),
+                                $div(r, three),
+                            ),
                             pi,
                         ),
                         $and($and(nonneg(p), nonneg(q)), pos(r)),
@@ -203,18 +202,31 @@ pub(super) fn run<T: Float, const N: usize>(
             let a = unsafe { view::<f64, T, N>(&a) };
             scalar(*a).map(|v| {
                 // SAFETY: `T` is `f64`, as above.
-                unsafe { view::<T, f64, 1>(&[v]) }[0]
+                let arr = [v];
+                let one = unsafe { view::<T, f64, 1>(&arr) };
+                one[0]
             })
         };
-        // SAFETY: the caller found the AVX2 feature of this processor, and the slices have the
-        // length of the output.
-        unsafe {
-            match code {
-                PRISMOIDAL => eval_f64::<PRISMOIDAL, N>(&inputs, output, &fix),
-                AVERAGE_END_AREA => eval_f64::<AVERAGE_END_AREA, N>(&inputs, output, &fix),
-                FRUSTUM => eval_f64::<FRUSTUM, N>(&inputs, output, &fix),
-                CONE_FRUSTUM => eval_f64::<CONE_FRUSTUM, N>(&inputs, output, &fix),
-                _ => eval_f64::<SPHERICAL_CAP, N>(&inputs, output, &fix),
+        match code {
+            PRISMOIDAL => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f64::<PRISMOIDAL, N>(&inputs, output, &fix) }
+            }
+            AVERAGE_END_AREA => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f64::<AVERAGE_END_AREA, N>(&inputs, output, &fix) }
+            }
+            FRUSTUM => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f64::<FRUSTUM, N>(&inputs, output, &fix) }
+            }
+            CONE_FRUSTUM => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f64::<CONE_FRUSTUM, N>(&inputs, output, &fix) }
+            }
+            _ => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f64::<SPHERICAL_CAP, N>(&inputs, output, &fix) }
             }
         }
     } else {
@@ -227,18 +239,31 @@ pub(super) fn run<T: Float, const N: usize>(
             let a = unsafe { view::<f32, T, N>(&a) };
             scalar(*a).map(|v| {
                 // SAFETY: `T` is `f32`, as above.
-                unsafe { view::<T, f32, 1>(&[v]) }[0]
+                let arr = [v];
+                let one = unsafe { view::<T, f32, 1>(&arr) };
+                one[0]
             })
         };
-        // SAFETY: the caller found the AVX2 feature of this processor, and the slices have the
-        // length of the output.
-        unsafe {
-            match code {
-                PRISMOIDAL => eval_f32::<PRISMOIDAL, N>(&inputs, output, &fix),
-                AVERAGE_END_AREA => eval_f32::<AVERAGE_END_AREA, N>(&inputs, output, &fix),
-                FRUSTUM => eval_f32::<FRUSTUM, N>(&inputs, output, &fix),
-                CONE_FRUSTUM => eval_f32::<CONE_FRUSTUM, N>(&inputs, output, &fix),
-                _ => eval_f32::<SPHERICAL_CAP, N>(&inputs, output, &fix),
+        match code {
+            PRISMOIDAL => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f32::<PRISMOIDAL, N>(&inputs, output, &fix) }
+            }
+            AVERAGE_END_AREA => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f32::<AVERAGE_END_AREA, N>(&inputs, output, &fix) }
+            }
+            FRUSTUM => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f32::<FRUSTUM, N>(&inputs, output, &fix) }
+            }
+            CONE_FRUSTUM => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f32::<CONE_FRUSTUM, N>(&inputs, output, &fix) }
+            }
+            _ => {
+                // SAFETY: AVX2 was found by the caller; the slices have the output length.
+                unsafe { eval_f32::<SPHERICAL_CAP, N>(&inputs, output, &fix) }
             }
         }
     }
