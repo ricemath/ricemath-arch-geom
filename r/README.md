@@ -9,7 +9,7 @@ For example, you can find the length of a sloping roof beam from its horizontal 
 You can also find how much a roof shade covers a window.
 You choose the units and the limits for each check.
 
-`archgeom` is the R package of this library, version 0.1.1. It calls the shared C library of this repository. The R code has no geometry formulas of its own. Each function takes the argument `single`; with `single = TRUE` the library computes in single precision.
+`archgeom` is the R package of this library, version 0.1.1. It links the C library of this repository as a static library, so the installed package does not need the build folder. The R code has no geometry formulas of its own. Each function takes the argument `single`; with `single = TRUE` the library computes in single precision.
 
 ## Install
 
@@ -530,25 +530,32 @@ library(archgeom)
 plain <- pitch_angle(rise = 3, run = 12)
 cat(sprintf("plain: %.6f\n", plain))
 
-# A small class of independent measured values: nominal, std_dev and the terms of each base value.
-meas <- function(nominal, terms) structure(list(nominal = nominal, terms = terms,
-  std_dev = sqrt(sum(vapply(terms, function(t) (t[1] * t[2])^2, 0)))), class = "uncertain")
-base_var <- function(nominal, sd, id) meas(nominal, stats::setNames(list(c(1, sd)), id))
+# A small class of independent measured values: the nominal value, the standard deviation, the
+# base quantities (d, the derivative of each, and sds, their standard deviations) and the operators.
+base_var <- function(nominal, sd, id) {
+  structure(list(nominal = nominal, std_dev = sd, id = id, d = stats::setNames(1, id),
+                 sds = stats::setNames(sd, id), cov = NULL), class = "uncertain")
+}
 Ops.uncertain <- function(e1, e2) {
-  num <- function(x) if (inherits(x, "uncertain")) x$nominal else x
-  trm <- function(x) if (inherits(x, "uncertain")) x$terms else list()
-  k <- switch(.Generic, "+" = 1, "-" = -1, NA)
+  u <- function(x) if (inherits(x, "uncertain")) unclass(x) else list(nominal = x, d = numeric(0), sds = numeric(0))
   if (.Generic == "*") {
     f <- if (inherits(e1, "uncertain")) e2 else e1
-    u <- if (inherits(e1, "uncertain")) e1 else e2
-    return(meas(f * u$nominal, lapply(u$terms, function(t) c(f * t[1], t[2]))))
+    x <- if (inherits(e1, "uncertain")) u(e1) else u(e2)
+    return(structure(list(nominal = f * x$nominal, std_dev = abs(f) * x$std_dev, id = NULL,
+                          d = f * x$d, sds = x$sds, cov = NULL), class = "uncertain"))
   }
-  t1 <- trm(e1); t2 <- lapply(trm(e2), function(t) c(k * t[1], t[2]))
-  for (n in names(t2)) t1[[n]] <- if (n %in% names(t1)) c(t1[[n]][1] + t2[[n]][1], t2[[n]][2]) else t2[[n]]
-  if (missing(e2)) stop("unary operator not supported")
-  meas(if (.Generic == "+") num(e1) + num(e2) else num(e1) - num(e2), t1)
+  a <- u(e1)
+  b <- u(e2)
+  k <- if (.Generic == "+") 1 else -1
+  d <- c(a$d, k * b$d)
+  sds <- c(a$sds, b$sds)
+  sds <- sds[!duplicated(names(sds))]
+  sd <- sqrt(sum(d^2 * sds[names(d)]^2))
+  structure(list(nominal = a$nominal + k * b$nominal, std_dev = sd, id = NULL, d = d,
+                 sds = sds, cov = NULL), class = "uncertain")
 }
-
+# The package calls the operators from its own code, so the method is registered for them.
+registerS3method("Ops", "uncertain", Ops.uncertain)
 rise <- base_var(3, 0.1, "rise")
 run <- base_var(12, 0.2, "run")
 angle <- pitch_angle(rise, run)
