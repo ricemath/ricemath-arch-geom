@@ -29,7 +29,7 @@ pub struct ArcSegment<T> {
     /// Range: finite. Citation: none cited. Evaluated in `f32` or `f64`.
     pub arc_length: T,
     /// Area between the chord and the arc, in the length unit squared; >= 0. Example: `pi / 2` for a half circle of radius 1.
-    /// Each field is evaluated in the caller's type `T` (D45); no citation is attached (`read: none`).
+    /// Each field is evaluated in the caller's type `T`. Citation: none cited.
     /// Range: finite.
     pub area: T,
 }

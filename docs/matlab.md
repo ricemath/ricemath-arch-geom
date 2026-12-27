@@ -1261,7 +1261,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust libraries and system link flags for other platforms. The gate has no MATLAB licence and does not run this build. MATLAB `checkcode` and build verification are owner steps (D54). MATLAB uses source folders and its own MEX binary;
+Adjust libraries and system link flags for other platforms. This build needs a MATLAB licence. MATLAB `checkcode` and build verification are checks that you can run. MATLAB uses source folders and its own MEX binary;
 `pkg` is Octave-only.
 
 ### API
