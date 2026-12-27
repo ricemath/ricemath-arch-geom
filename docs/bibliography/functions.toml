@@ -497,10 +497,12 @@ refs = []
 note = "Derived in this repository; no source text was read."
 
 ["stair_landings"]
-kind = "derived"
+kind = "algorithm"
 method = "docs/methods/stair_headroom.md#stair_landings"
 refs = []
 note = "Derived in this repository; no source text was read."
+
+note = "differs from the source: counts flights by max_flight_rise, not an allowance of risers per flight; rounding can exceed the flight rise"
 
 ["stair_landings_propagate"]
 kind = "same-as"
