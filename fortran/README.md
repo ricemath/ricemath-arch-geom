@@ -679,24 +679,6 @@ Not in this language: StairCheck::all_ok, RampCheck::all_ok, Float::from_f64, Fl
 
 The Rust number methods are not public functions in Fortran.
 
-## Release notes
-
-### Fortran 0.1.1
-
-- First Fortran release in this repository. It has the functions of the C library.
-
-## Help
-
-Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
-The source is in the [fortran folder](https://github.com/ricemath/ricemath-arch-geom/tree/main/fortran).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Stair openings, framing and window grids
 
 ## Stair, framing and shading calls
@@ -807,3 +789,21 @@ the status is 0.
 Plain calls do not change: the plain procedures, their signatures, results and error messages stay as in
 the sections above, and they need no new argument. The measured calls exist for `real(c_double)`
 only.
+
+## Release notes
+
+### Fortran 0.1.1
+
+- First Fortran release in this repository. It has the functions of the C library.
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
+The source is in the [fortran folder](https://github.com/ricemath/ricemath-arch-geom/tree/main/fortran).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

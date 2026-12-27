@@ -564,27 +564,6 @@ The plain call and the measured call have the same name. Plain calls do not chan
 have the same bits as before, and the measured code is not loaded for plain numbers. The in-scope
 functions are listed in [uncertainty-scope.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/uncertainty-scope.md).
 
-## Release notes
-
-Newest first.
-
-### Rust 0.1.1, 2026-12-08
-
-- R support is in this repository, in no package registry. Build it from a checkout, as in Install.
-
-## Help
-
-Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
-
-The source of this package is in the [r folder](https://github.com/ricemath/ricemath-arch-geom/tree/main/r).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Stair, framing and shading calls
 
 | Plain call | Inputs and units | Result |
@@ -666,3 +645,24 @@ print(polygon_offset(square, -1, 2))
 ```
 
 A rejected ring raises an `archgeom_error`; the R session goes on.
+
+## Release notes
+
+Newest first.
+
+### Rust 0.1.1, 2026-12-08
+
+- R support is in this repository, in no package registry. Build it from a checkout, as in Install.
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
+
+The source of this package is in the [r folder](https://github.com/ricemath/ricemath-arch-geom/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

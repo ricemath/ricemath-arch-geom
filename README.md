@@ -2017,7 +2017,7 @@ Fields of `ArcSegment`:
 | `chord` | `f32` or `f64` | Straight distance between the arc's ends, in the length unit; >= 0. Example: 2 for a half circle of radius 1. Range: finite. Citation: none cited. Evaluated in `f32` or `f64`. |
 | `rise` | `f32` or `f64` | Largest distance from the chord to the arc, in the length unit; >= 0. Example: 1 for a half circle of radius 1. Range: finite. Citation: none cited. Evaluated in `f32` or `f64`. |
 | `arc_length` | `f32` or `f64` | Length along the arc, in the length unit; `radius * angle`. Example: `pi` for a half circle of radius 1. Range: finite. Citation: none cited. Evaluated in `f32` or `f64`. |
-| `area` | `f32` or `f64` | Area between the chord and the arc, in the length unit squared; >= 0. Example: `pi / 2` for a half circle of radius 1. Each field is evaluated in the caller's type `T` (D45); no citation is attached (`read: none`). Range: finite. |
+| `area` | `f32` or `f64` | Area between the chord and the arc, in the length unit squared; >= 0. Example: `pi / 2` for a half circle of radius 1. Each field is evaluated in the caller's type `T`. Citation: none cited. Range: finite. |
 
 - **Errors:**
 

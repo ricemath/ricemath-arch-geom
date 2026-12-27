@@ -1308,27 +1308,6 @@ One shaded area 1.5; total 1.5.
 **Method:** Moves the window across the grid and sums the shaded area of each window.
 
 
-## Release notes
-
-Newest first. These are the notes that an Ada user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
-
-### Ada 0.1.1
-
-- First Ada release in this repository. It has the pitch, polygon, ramp, roof, shade, stair, volume and arc functions of this page.
-- It is generic over `Float` and `Long_Float`. It needs no other library.
-- The Alire index shows the text of `ada/alire.toml`.
-
-## Help
-
-Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Numbers with an uncertainty
 
 The plain call is unchanged. This is the plain call:
@@ -1504,3 +1483,24 @@ function Unavailable_Output (Nominal : Real; Count : Natural; Reason : String) r
 ```ada
 function With_Near_Limit (O : Output; Name : String) return Output;
 ```
+
+## Release notes
+
+Newest first. These are the notes that an Ada user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).
+
+### Ada 0.1.1
+
+- First Ada release in this repository. It has the pitch, polygon, ramp, roof, shade, stair, volume and arc functions of this page.
+- It is generic over `Float` and `Long_Float`. It needs no other library.
+- The Alire index shows the text of `ada/alire.toml`.
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-arch-geom/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

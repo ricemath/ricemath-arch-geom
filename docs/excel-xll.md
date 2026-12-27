@@ -1,14 +1,51 @@
 # Excel XLL
 
-## Status
-
-The XLL supports **64-bit Excel for Windows only**. It is not published and is
-not signed. Owner decision D55: this add-in is never code-signed. The build has
-no signing step, certificate placeholder or certificate requirement.
-
 The XLL calls the f64 C library over the Rust core. It provides pure geometry;
 every design limit comes from the caller. Lengths must use one consistent unit.
 Check results before using them in a design.
+
+## Install
+
+The XLL supports **64-bit Excel for Windows only**. It is not published and is
+not signed. The add-in is never code-signed. The build has
+no signing step, certificate placeholder or certificate requirement.
+
+### Build
+
+Run from the repository root. The XLL build needs `x86_64-w64-mingw32-gcc` and the
+installed Rust target `x86_64-pc-windows-gnu`.
+
+Build the static C library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-arch-geom-capi
+```
+
+Then link `excel-xll/src/xll.c` with
+`target/x86_64-pc-windows-gnu/release/libricemath_arch_geom_capi.a`,
+`-static-libgcc -shared`, and the native libraries reported by
+`cargo rustc -- --print native-static-libs`. The output to copy is
+`target/xll/ricemath_archgeom.xll`.
+
+### Install and unblock
+
+1. Build the XLL or get a build from the maker of this library. Copy `ricemath_archgeom.xll` to
+   a trusted folder that you control on the Windows computer.
+2. For a downloaded file, right-click the XLL, select **Properties**, tick
+   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
+   The Unblock box appears only when Windows has marked the file as downloaded.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At the
+   bottom choose **Excel Add-ins**, select **Go**, then **Browse**. Choose
+   the XLL in that folder and enable its checkbox.
+4. Enter `=ARCHGEOM.RAFTER_LENGTH(12,0.5)` in a cell. Use your Excel locale's
+   argument separator if it differs from the comma. Keep only one ARCHGEOM
+   add-in route loaded.
+
+The add-in is never code-signed. Windows SmartScreen or Excel may warn about
+an unsigned add-in. Only enable a build whose origin you trust. Organization
+policy can prevent loading unsigned add-ins even after Unblock; you
+must resolve that policy with your administrator. No signing step is part
+of installation or the build.
 
 ## Which route
 
@@ -275,101 +312,6 @@ a noninteger grid column count, or a wrong array length) or a nonfinite result.
 panics and unknown errors. Excel can also reject an argument before calling
 the UDF. Detailed C error fields are not exposed in worksheet results.
 
-## Build
-
-Run from the repository root. The full gate is:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require `x86_64-w64-mingw32-gcc` and the installed Rust target
-`x86_64-pc-windows-gnu`; the runtime harness additionally requires Wine. The
-gate reports missing prerequisites as `SKIPPED`. A full XLL check requires all
-three. The final line of a successful gate is `GATE GREEN`.
-
-The gate builds the static C library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-arch-geom-capi
-```
-
-It then links `excel-xll/src/xll.c` with
-`target/x86_64-pc-windows-gnu/release/libricemath_arch_geom_capi.a`,
-`-static-libgcc -shared`, and the native libraries reported by
-`cargo rustc -- --print native-static-libs`. The output to copy is
-`target/xll/ricemath_archgeom.xll`. The same gate builds
-`target/xll/harness.exe` from `harness.c`, `replay.c` and `docs.c` as separate
-translation units, so the document check runs in the existing harness step.
-
-## Install and unblock (owner steps)
-
-1. Build the XLL or obtain the owner's build. Copy `ricemath_archgeom.xll` to
-   a trusted folder that you control on the Windows computer.
-2. For a downloaded file, right-click the XLL, select **Properties**, tick
-   **Unblock**, then select **Apply** and **OK** before adding it to Excel.
-   The Unblock box appears only when Windows has marked the file as downloaded.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. At the
-   bottom choose **Excel Add-ins**, select **Go**, then **Browse**. Choose
-   the XLL in that folder and enable its checkbox.
-4. Enter `=ARCHGEOM.RAFTER_LENGTH(12,0.5)` in a cell. Use your Excel locale's
-   argument separator if it differs from the comma. Keep only one ARCHGEOM
-   add-in route loaded.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. Only enable a build whose origin you trust. Organization
-policy can prevent loading unsigned add-ins even after Unblock; the owner
-must resolve that policy with their administrator. No signing step is part
-of installation or the build.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` contains this project's own declarations for the
-public Excel C interface, expressed from the public reference. No Microsoft
-SDK file is in the tree or fetched by the build. These declarations are project
-text under MIT OR Apache-2.0, not a redistributed SDK header. No additional
-reference citation or claim of having read reference text is made here.
-
-Compile-time size checks pin the supported layout: 8-byte pointers, 2-byte
-UTF-16 `XCHAR`, 32-byte `XLOPER12`, and its `xltype` at byte offset 24. The
-reference arm requires a union padded to 24 bytes with 8-byte alignment. Registration and UDF calls
-are exercised by the harness; the assertions do not claim support for 32-bit
-Excel or other platforms.
-
-## Lint and tests
-
-The cross build uses C11, `-O2`, `-Werror`, and these GCC flags:
-
-```text
--Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
--Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
--Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
-```
-
-The gate runs clang-tidy with `excel-xll/.clang-tidy`, the Windows GNU target
-and MinGW system headers when installed. It runs cppcheck with `--platform=win64`,
-`--std=c11`, `--enable=warning,style,performance,portability`,
-`--error-exitcode=1` and `--inline-suppr` when installed. An exception must use
-`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
-
-The Wine harness checks registration of all 32 UDFs, error mapping and result
-bits against the native fixture replay. It also requires exactly one table
-row for every registered Excel ID and compares the four example lines below
-with exported UDF results formatted with 12 significant digits. On a mismatch
-it prints the first differing document line, the computed value and the text
-found. Missing documentation, missing markers and truncated blocks fail.
-Run the gate to generate `target/xll/fixture_results.tsv`, or rerun the built
-harness from the repository root with the gate's environment:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_archgeom.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The prefix stays in `target/xll/wine`. The DLL overrides disable `mscoree` and
-`mshtml`; the harness does not need Wine's .NET or HTML components. Wine tests
-the XLL interface without installing Excel; the owner still checks loading
-and worksheet behavior in Excel on Windows.
-
 ## Polygon tools
 
 | Function | Inputs | Result |
@@ -404,3 +346,68 @@ ARCHGEOM.ROOF_SURFACE_AREA(80,0.75) = 100
 ARCHGEOM.SPHERICAL_CAP_VOLUME(3,1) = 8.37758040957
 ARCHGEOM.RAFTER_LENGTH(0,0.5) = #NUM!
 ```
+
+## Technical notes
+
+The full gate is run from the repository root:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require `x86_64-w64-mingw32-gcc` and the installed Rust target
+`x86_64-pc-windows-gnu`; the runtime harness additionally requires Wine. The
+gate reports missing prerequisites as `SKIPPED`. A full XLL check requires all
+three. The final line of a successful gate is `GATE GREEN`.
+
+The same gate builds
+`target/xll/harness.exe` from `harness.c`, `replay.c` and `docs.c` as separate
+translation units, so the document check runs in the existing harness step.
+
+### The declarations
+
+`excel-xll/src/xll_abi.h` contains this project's own declarations for the
+public Excel C interface, expressed from the public reference. No Microsoft
+SDK file is in the tree or fetched by the build. These declarations are project
+text under MIT OR Apache-2.0, not a redistributed SDK header. No additional
+reference citation or claim of having read reference text is made here.
+
+Compile-time size checks pin the supported layout: 8-byte pointers, 2-byte
+UTF-16 `XCHAR`, 32-byte `XLOPER12`, and its `xltype` at byte offset 24. The
+reference arm requires a union padded to 24 bytes with 8-byte alignment. Registration and UDF calls
+are exercised by the harness; the assertions do not claim support for 32-bit
+Excel or other platforms.
+
+### Lint and tests
+
+The cross build uses C11, `-O2`, `-Werror`, and these GCC flags:
+
+```text
+-Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align
+-Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+```
+
+The gate runs clang-tidy with `excel-xll/.clang-tidy`, the Windows GNU target
+and MinGW system headers when installed. It runs cppcheck with `--platform=win64`,
+`--std=c11`, `--enable=warning,style,performance,portability`,
+`--error-exitcode=1` and `--inline-suppr` when installed. An exception must use
+`// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+The Wine harness checks registration of all 32 UDFs, error mapping and result
+bits against the native fixture replay. It also requires exactly one table
+row for every registered Excel ID and compares the four example lines below
+with exported UDF results formatted with 12 significant digits. On a mismatch
+it prints the first differing document line, the computed value and the text
+found. Missing documentation, missing markers and truncated blocks fail.
+Run the gate to generate `target/xll/fixture_results.tsv`, or rerun the built
+harness from the repository root with the gate's environment:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_archgeom.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The prefix stays in `target/xll/wine`. The DLL overrides disable `mscoree` and
+`mshtml`; the harness does not need Wine's .NET or HTML components. Wine tests
+the XLL interface without installing Excel; you still check loading
+and worksheet behavior in Excel on Windows.

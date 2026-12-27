@@ -2109,7 +2109,7 @@ rm_arch_geom_rafter_length_u(run, pitch, &out, NULL);      /* measured */
 - **Errors.** A nonzero status is an error and the output memory is unchanged. The new kinds are 6 (bad standard deviation), 7 (bad correlation) and 8 (no output has a usable uncertainty). The `detail` argument names the parameter and the reason, as for the plain calls.
 - **Inspecting note.** Test the kind with `note & 255` against `RM_ARCH_GEOM_NOTE_NEAR_LIMIT` or `RM_ARCH_GEOM_NOTE_UNAVAILABLE`. `rm_arch_geom_note_text(note)` returns a static text such as `near_limit`.
 
-[`capi/examples/example_measured.c`](../capi/examples/example_measured.c) shows ordinary, exact, near-limit, partly unavailable, gradient and error results. The gate builds it and compares its output with the block below.
+[`capi/examples/example_measured.c`](../capi/examples/example_measured.c) shows ordinary, exact, near-limit, partly unavailable, gradient and error results. Its output is the block below.
 
 <!-- expected output of capi/examples/example_measured.c -->
 ```text
@@ -2292,8 +2292,8 @@ between calls must remain readable and unmodified throughout those calls.
 ### Example
 
 [`capi/examples/example.c`](../capi/examples/example.c) is a C99 program using
-only the C standard library and this header. The gate builds it with the static
-and shared libraries and compares both outputs with the block below.
+only the C standard library and this header. It builds with the static
+and shared libraries and gives the output in the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
