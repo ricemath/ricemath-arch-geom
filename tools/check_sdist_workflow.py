@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check that release workflows use the licence-safe source-package builder."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = (".github/workflows/wheels.yml", ".github/workflows/platform-wheels.yml")
@@ -24,7 +24,10 @@ def self_test() -> None:
         pass
     else:
         raise AssertionError("direct maturin sdist call was accepted")
-    check(Path("good.yml"), "jobs:\n  sdist:\n    run: bash tools/python/build_sdist.sh out\n")
+    check(
+        Path("good.yml"),
+        "jobs:\n  sdist:\n    run: bash tools/python/build_sdist.sh out\n",
+    )
 
 
 def main() -> None:
@@ -34,7 +37,9 @@ def main() -> None:
         print("sdist workflow check self-test: OK")
         return
     if sys.argv[1:]:
-        raise SystemExit("usage: python3 -I tools/check_sdist_workflow.py [--self-test]")
+        raise SystemExit(
+            "usage: python3 -I tools/check_sdist_workflow.py [--self-test]"
+        )
     paths = [ROOT / name for name in WORKFLOWS if (ROOT / name).is_file()]
     for path in paths:
         check(path.relative_to(ROOT), path.read_text(encoding="utf-8"))
