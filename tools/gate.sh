@@ -91,6 +91,13 @@ step "user pages and shared plain-language text"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "NOTICE lists the licence texts of the compiled crates; the copies match in every package"
+python3 -I tools/third_party_notices.py --check
+for file in wasm/build-npm.sh .github/workflows/c-release.yml .github/workflows/wheels.yml; do
+  grep -q 'NOTICE' "$file" || fail "$file must copy NOTICE into its package"
+done
+grep -q '"NOTICE"' wasm/js/package.json || fail "wasm/js/package.json must list NOTICE in files"
+
 step "Python package version equals the crate version"
 python3 -I tools/check_version.py --self-test
 python3 -I tools/check_version.py

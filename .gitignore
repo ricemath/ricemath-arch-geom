@@ -13,4 +13,8 @@ __pycache__/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
+# licence copies for the Python wheel, made by the wheel workflows; never commit them
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE
 ada/obj/
