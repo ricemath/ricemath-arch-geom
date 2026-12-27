@@ -1,0 +1,2 @@
+- Plan: fix the 3 MSRV-1.85 spots (stair_headroom let-chain, window_trace), add MSRV gate step to tools/gate.sh, run msrv check.
+- fmt fix applied to stair_headroom.rs; MSRV check on 1.85.0 re-run.

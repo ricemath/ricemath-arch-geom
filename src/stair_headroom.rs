@@ -781,8 +781,8 @@ mod landings_forms {
                 }
             }
             // Rust 1.85 has no let chains (stable only from 1.88), so the test is a filter.
-            if let Some(other) = counts(x)
-                .filter(|o| *o != pair && !sides.get(..len).unwrap_or(&[]).contains(o))
+            if let Some(other) =
+                counts(x).filter(|o| *o != pair && !sides.get(..len).unwrap_or(&[]).contains(o))
             {
                 if let Some(cell) = sides.get_mut(len) {
                     *cell = other;
