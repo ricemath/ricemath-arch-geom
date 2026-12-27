@@ -39,7 +39,7 @@ def self_test() -> None:
     except ValueError:
         pass
     else:
-        raise AssertionError
+        raise AssertionError from None
     check(
         Path("good.yml"),
         "jobs:\n  sdist:\n    run: bash tools/python/build_sdist.sh out\n",
@@ -53,7 +53,7 @@ def self_test() -> None:
     except ValueError:
         pass
     else:
-        raise AssertionError
+        raise AssertionError from None
 
 
 def main() -> None:
