@@ -1,5 +1,9 @@
 # Release notes
 
+## Language pages (unreleased)
+
+- New pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
+
 ## C library names (unreleased)
 
 - The C shared library no longer points to its build folder on macOS and Linux, so a program that links with it starts on another machine.
