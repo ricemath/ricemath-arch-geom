@@ -14,9 +14,11 @@ Equation (symbols and units are in the spec `spec/spiral_stair.yaml`): n=ceil(to
 
 Range and errors: total_rise, max_riser, turn and walkline_radius finite and positive; one riser gives InvalidInput naming max_riser; nonfinite results give NotFinite.
 
-Steps of the code: not yet written here (gap).
+Steps of the code: see the derivation below; the code evaluates the formulas of the derivation in that order.
 
-Source: Elementary arc and rise geometry of equal steps around a turn; no source text read. This repository derives it; the full derivation is not yet written (gap).
+Derivation: the risers are found as in `stair_layout`: `n = max(ceil(H/Rmax), 1)` and `R = H/n`. The upper floor is the last step, so there are `n - 1` treads, and the turn is shared equally: the tread angle is `turn/(n - 1)`. The arc length on the walk line is the radius times the angle (definition of the radian), `walkline_tread = walkline_radius tread_angle`. The slope on that line is `atan2(R, walkline_tread)`. One full turn has `2 pi/tread_angle` treads, each with one riser, so the rise per turn is `R 2 pi/tread_angle`. One riser gives no tread, so the code returns the error `InvalidInput` naming `max_riser`.
+
+Source: derived in this repository from elementary geometry; no source text was read.
 
 ## stair_check
 
@@ -26,9 +28,11 @@ Equation (symbols and units are in the spec `spec/stair.yaml`): n = max(ceil(H /
 
 Range and errors: all lengths finite and > 0; limits finite and >= 0 with min <= max; at most 2^24 risers; no limit value is built in (D13).
 
-Steps of the code: not yet written here (gap).
+Steps of the code: see the derivation below; the code evaluates the formulas of the derivation in that order.
 
-Source: Stair geometry (riser and tread, the 2R + T step rule attributed to Blondel), as in architectural texts (not read); the range is an input of the caller. Nobody read it (read: none).
+Derivation: the function takes the layout of `stair_layout` (see there: `R = H/n`, `n - 1` treads, run, angle) and compares three numbers with limits that the caller gives: the riser `R`, the tread `T` and the step sum `2 R + T`. Each comparison is inclusive: `min <= value <= max`. The result is the logical AND of the three. No limit is built in; the rule is the definition of the check, and the code reports every single result besides the sum.
+
+Source: derived in this repository from elementary geometry; no source text was read.
 
 ## stair_layout
 
@@ -38,6 +42,8 @@ Equation (symbols and units are in the spec `spec/stair.yaml`): n = max(ceil(H /
 
 Range and errors: all lengths finite and > 0; limits finite and >= 0 with min <= max; at most 2^24 risers; no limit value is built in (D13).
 
-Steps of the code: not yet written here (gap).
+Steps of the code: see the derivation below; the code evaluates the formulas of the derivation in that order.
 
-Source: Stair geometry (riser and tread, the 2R + T step rule attributed to Blondel), as in architectural texts (not read); the range is an input of the caller. Nobody read it (read: none).
+Derivation: the riser count `n` is the smallest whole number of equal risers none higher than `Rmax`, so `n = ceil(H/Rmax)` and at least 1; the riser is `R = H/n`, which does not exceed `Rmax` because `n >= H/Rmax`. The upper floor is the last step, so the flight has `n - 1` treads. The run is `(n - 1) T`. The slope angle is `atan2(R, T)`, since one step rises `R` over the run `T`. The nosings lie on a line; for each step the line goes `hypot(R, T)`, so its length is `(n - 1) hypot(R, T)`. The code adds `2 R + T` (the step sum) as a number for the caller.
+
+Source: derived in this repository from elementary geometry; no source text was read.

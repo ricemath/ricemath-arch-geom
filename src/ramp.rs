@@ -107,8 +107,6 @@ pub struct CurvedRampSlopes<T> {
 /// Method: `docs/methods/ramp.md#curved_ramp_slopes`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn curved_ramp_slopes<T: Float>(
     rise: T,
     turn: T,
@@ -167,8 +165,6 @@ pub fn curved_ramp_slopes<T: Float>(
 /// Method: `docs/methods/ramp.md#resultant_slope`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error> {
     check_finite("running", running)?;
     check_finite("cross", cross)?;
@@ -263,9 +259,7 @@ impl RampCheck {
 ///
 /// Method: `docs/methods/ramp.md#ramp_layout`.
 ///
-/// - ramp-geometry-slope-runs, missing (nobody read it).
-///
-/// Gap: textbook source not read (`read: none`, locator missing).
+/// - No source text was read; the method is derived here.
 pub fn ramp_layout<T: Float>(
     total_rise: T,
     max_slope: T,
@@ -340,9 +334,7 @@ pub fn ramp_layout<T: Float>(
 ///
 /// Method: `docs/methods/ramp.md#ramp_check`.
 ///
-/// - ramp-geometry-slope-runs, missing (nobody read it).
-///
-/// Gap: textbook source not read (`read: none`, locator missing).
+/// - No source text was read; the method is derived here.
 pub fn ramp_check<T: Float>(
     rise: T,
     run: T,
@@ -390,8 +382,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `curved_ramp_slopes`.
-    ///
-    /// Gap: same-as `curved_ramp_slopes`, which is incomplete.
     pub fn curved_ramp_slopes_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -467,8 +457,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `curved_ramp_slopes`.
-    ///
-    /// Gap: same-as `curved_ramp_slopes`, which is incomplete.
     pub fn curved_ramp_slopes_u<T: Float>(
         rise: Measured<T>,
         turn: Measured<T>,
@@ -517,8 +505,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `resultant_slope`.
-    ///
-    /// Gap: same-as `resultant_slope`, which is incomplete.
     pub fn resultant_slope_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -562,8 +548,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `resultant_slope`.
-    ///
-    /// Gap: same-as `resultant_slope`, which is incomplete.
     pub fn resultant_slope_u<T: Float>(
         running: Measured<T>,
         cross: Measured<T>,
@@ -604,8 +588,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `ramp_layout`.
-    ///
-    /// Gap: same-as `ramp_layout`, which is incomplete.
     pub fn ramp_layout_propagate<T: Float>(
         values: [T; 4],
         std_dev: [T; 4],
@@ -669,8 +651,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `ramp_layout`.
-    ///
-    /// Gap: same-as `ramp_layout`, which is incomplete.
     pub fn ramp_layout_u<T: Float>(
         total_rise: Measured<T>,
         max_slope: Measured<T>,
