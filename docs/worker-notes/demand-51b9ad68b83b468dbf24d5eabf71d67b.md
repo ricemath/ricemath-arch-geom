@@ -1,3 +1,4 @@
 - Plan: fix the 3 MSRV-1.85 spots (stair_headroom let-chain, window_trace), add MSRV gate step to tools/gate.sh, run msrv check.
 - fmt fix applied to stair_headroom.rs; MSRV check on 1.85.0 re-run.
 - 2026-12-27T01:12:27Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: CHANGELOG.md, capi/src/uncertain_abi.rs, docs/worker-notes/demand-51b9ad68b83b468dbf24d5eabf71d67b.md, src/stair_headroom.rs, src/uncertain/window_trace.rs, tools/gate.sh.
+- Focused tests run: validation_report ok; stair/window filter run. MSRV check ok on 1.85.0. Next: final commit check and report.
