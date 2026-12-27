@@ -16,14 +16,14 @@ LANGUAGES = "**Languages:** " + " | ".join((
     f"[Perl]({BASE}docs/perl.md)",
     f"[Java]({BASE}java/README.md)",
     f"[Ada]({BASE}docs/ada.md)",
-    f"[Kotlin (under construction)]({BASE}docs/pages/under-construction.md#kotlin)",
+    f"[Kotlin]({BASE}kotlin/README.md)",
     f"[Fortran]({BASE}fortran/README.md)",
     f"[MATLAB and Octave]({BASE}docs/matlab.md)",
     f"[C# and .NET]({BASE}csharp/README.md)",
     f"[Excel]({BASE}docs/excel.md)",
-    f"[PHP (under construction)]({BASE}docs/pages/under-construction.md#php)",
-    f"[Swift (under construction)]({BASE}docs/pages/under-construction.md#swift)",
-    f"[Visual Basic (under construction)]({BASE}docs/pages/under-construction.md#vb)",
+    f"[PHP]({BASE}php/README.md)",
+    f"[Swift]({BASE}swift/README.md)",
+    f"[Visual Basic]({BASE}vb/README.md)",
     f"[COBOL]({BASE}cobol/README.md)",
 ))
 FOOTER = ("---\n"
@@ -37,6 +37,8 @@ BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "f
           "route O", "route X", "not yet published", "names no overlap")
 LANGUAGE_PAGES = {"docs/ada.md": "Ada", "wasm/js/README.md": "JavaScript",
                   "csharp/README.md": "C#", "fortran/README.md": "Fortran"}
+PREPARING = "<!-- package: in preparation -->"
+NEW_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 HEADERS = re.compile(r"^### +`?([\w:]+)`?(?:\(\))? *$", re.MULTILINE)
 
 
@@ -119,6 +121,8 @@ def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
     errors.extend(f"{path}: banned text: {banned}" for banned in BANNED
                   if banned.lower() in body.lower())
     if Path(path).name == "under-construction.md":
+        return errors
+    if path in NEW_PAGES and PREPARING in text.splitlines():
         return errors
     return errors + check_functions(path, body, catalog)
 
@@ -279,6 +283,11 @@ def self_test() -> None:
         assert not catalog_for_page(other, page_path)
     assert check_catalog("functions.md", "", {"rafter_length"})
     assert not check_page("sample.md", "unmarked page", catalog)
+    # Given a new language page, then the marker line decides if functions are checked.
+    stub = LANGUAGES + "\n" + PREPARING + "\n## Release notes\nNo release yet.\n" + FOOTER
+    assert not check_page("kotlin/README.md", stub, catalog)
+    assert check_page("kotlin/README.md", stub.replace(PREPARING, ""), catalog)
+    assert check_page("kotlin/README.md", stub.replace(FOOTER, "<!-- user-page -->"), catalog)
     # Given two related calls, when their explanations break, then identify the fault.
     explained = reference.replace(
         "**Inputs:**",
@@ -317,7 +326,8 @@ def main() -> int:
     errors.extend(check_glossary(str(reference.relative_to(root)), text))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
-              "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md")]
+              "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",
+              *NEW_PAGES)]
     paths.extend(root.glob("docs/*.md"))
     paths.extend(root.glob("docs/pages/*.md"))
     for path in paths:

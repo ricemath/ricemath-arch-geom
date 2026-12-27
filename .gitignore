@@ -18,3 +18,7 @@ __pycache__/
 /python/LICENSE-APACHE
 /python/NOTICE
 ada/obj/
+swift/.build/
+kotlin/build/
+vb/**/bin/
+vb/**/obj/
