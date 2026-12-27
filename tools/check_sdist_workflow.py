@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check that release workflows use the licence-safe source-package builder."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -12,8 +13,15 @@ def check(path: Path, text: str) -> None:
     """Reject direct sdist calls and require the shared builder for sdist jobs."""
     if "maturin sdist" in text:
         raise ValueError(f"{path}: workflow runs maturin sdist directly")
-    if "  sdist:" in text and "tools/python/build_sdist.sh" not in text:
-        raise ValueError(f"{path}: sdist job does not use tools/python/build_sdist.sh")
+    match = re.search(r"(?ms)^  sdist:\n(.*?)(?=^  [\w-]+:|\Z)", text)
+    if match is not None:
+        job = match.group(1)
+        if "tools/python/build_sdist.sh" not in job:
+            raise ValueError(
+                f"{path}: sdist job does not use tools/python/build_sdist.sh"
+            )
+        if re.search(r"\bcp\b.*\bLICENSE-(?:MIT|APACHE)\b|\bcp\b.*\bNOTICE\b", job):
+            raise ValueError(f"{path}: sdist job copies licence files into python/")
 
 
 def self_test() -> None:
@@ -28,6 +36,16 @@ def self_test() -> None:
         Path("good.yml"),
         "jobs:\n  sdist:\n    run: bash tools/python/build_sdist.sh out\n",
     )
+    try:
+        check(
+            Path("bad-copy.yml"),
+            "jobs:\n  sdist:\n    run: cp LICENSE-MIT python/\n"
+            "      bash tools/python/build_sdist.sh out\n",
+        )
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("licence copy in the sdist job was accepted")
 
 
 def main() -> None:
