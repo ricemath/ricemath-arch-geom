@@ -54,11 +54,7 @@ macro_rules! kernel {
         ) {
             let c0 = $set1(0.0);
             let one = $set1(1.0);
-            let two = $set1(2.0);
-            let four = $set1(4.0);
-            let six = $set1(6.0);
             let three = $set1(3.0);
-            let half = $set1(0.5);
             let pi = $set1(<$t>::PI);
             let inf = $set1(<$t>::INFINITY);
             let ninf = $sub(c0, inf);
@@ -91,11 +87,11 @@ macro_rules! kernel {
                 let (p, q, r, s) = (ld(0), ld(1), ld(2), ld(3));
                 let (val, ok) = match OP {
                     PRISMOIDAL => (
-                        $mul($add($add(p, $mul(four, q)), r), $div(s, six)),
+                        $mul($add($add(p, $mul($set1(4.0), q)), r), $div(s, $set1(6.0))),
                         $and($and(nonneg(p), nonneg(q)), $and(nonneg(r), pos(s))),
                     ),
                     AVERAGE_END_AREA => (
-                        $mul($mul($add(p, q), half), r),
+                        $mul($mul($add(p, q), $set1(0.5)), r),
                         $and($and(nonneg(p), nonneg(q)), pos(r)),
                     ),
                     FRUSTUM => (
@@ -116,7 +112,7 @@ macro_rules! kernel {
                         $mul($mul(pi, $mul(q, q)), $sub(p, $div(q, three))),
                         $and(
                             $and(pos(p), fin(q)),
-                            $and(ge0(q), $cmp::<_CMP_LE_OQ>(q, $mul(two, p))),
+                            $and(ge0(q), $cmp::<_CMP_LE_OQ>(q, $mul($set1(2.0), p))),
                         ),
                     ),
                 };
@@ -203,6 +199,7 @@ pub(super) fn run<T: Float, const N: usize>(
             scalar(*a).map(|v| {
                 // SAFETY: `T` is `f64`, as above.
                 let arr = [v];
+                // SAFETY: `T` is `f64`, as above.
                 let one = unsafe { view::<T, f64, 1>(&arr) };
                 one[0]
             })
@@ -240,6 +237,7 @@ pub(super) fn run<T: Float, const N: usize>(
             scalar(*a).map(|v| {
                 // SAFETY: `T` is `f32`, as above.
                 let arr = [v];
+                // SAFETY: `T` is `f32`, as above.
                 let one = unsafe { view::<T, f32, 1>(&arr) };
                 one[0]
             })
