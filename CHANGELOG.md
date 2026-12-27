@@ -1,5 +1,9 @@
 # Release notes
 
+## C library names (unreleased)
+
+- The C shared library no longer points to its build folder on macOS and Linux, so a program that links with it starts on another machine.
+
 ## Licence notices (unreleased)
 
 - `NOTICE` holds the licence texts of the crates that compiled packages contain (written by `tools/third_party_notices.py`, checked by the gate). The wheel, the npm package and the C archive carry `NOTICE`. libm is MIT only.
