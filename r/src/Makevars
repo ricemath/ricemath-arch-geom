@@ -1,6 +1,8 @@
-# The header and the library of capi/. In the repository the defaults point at the
+# The header and the static library of capi/. In the repository the defaults point at the
 # repository; set RICEMATH_CAPI_INCLUDE and RICEMATH_CAPI_LIB to build elsewhere.
+# The static library is linked into the package, so the installed package does not need
+# the build folder of the C library after installation.
 RICEMATH_CAPI_INCLUDE ?= $(CURDIR)/../../capi/include
 RICEMATH_CAPI_LIB ?= $(CURDIR)/../../target/release
 PKG_CPPFLAGS = -I$(RICEMATH_CAPI_INCLUDE)
-PKG_LIBS = -L$(RICEMATH_CAPI_LIB) -Wl,-rpath,$(RICEMATH_CAPI_LIB) -lricemath_arch_geom_capi
+PKG_LIBS = $(RICEMATH_CAPI_LIB)/libricemath_arch_geom_capi.a -ldl -lpthread -lm
