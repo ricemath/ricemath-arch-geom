@@ -9,7 +9,7 @@ For example, you can find the length of a sloping roof beam from its horizontal 
 You can also find how much a roof shade covers a window.
 You choose the units and the limits for each check.
 
-`archgeom` is the R package of this library, version 0.1.1. It calls the shared C library of this repository. The R code has no geometry formulas of its own. Each function takes the argument `single`; with `single = TRUE` the library computes in single precision.
+`archgeom` is the R package of this library, version 0.1.1. It links the C library of this repository as a static library, so the installed package does not need the build folder. The R code has no geometry formulas of its own. Each function takes the argument `single`; with `single = TRUE` the library computes in single precision.
 
 ## Install
 
