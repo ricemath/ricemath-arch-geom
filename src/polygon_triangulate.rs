@@ -36,8 +36,6 @@ use crate::{Float, PolygonToolsError};
 /// Method: `docs/methods/polygon_triangulate.md#polygon_triangulate`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn polygon_triangulate<T: Float>(
     vertices: &[[T; 2]],
     output: &mut [[usize; 3]],
