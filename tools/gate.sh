@@ -349,6 +349,22 @@ ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "cargo check with the minimum Rust version (rust-version in Cargo.toml)"
+MSRV="$(sed -n 's/^rust-version *= *"\([0-9.]*\)".*/\1/p' Cargo.toml | head -1)"
+case "$MSRV" in
+  *.*.*) MSRV_TC="$MSRV" ;;
+  *) MSRV_TC="$MSRV.0" ;;
+esac
+if [ -z "$MSRV" ]; then
+  fail "rust-version is not stated in Cargo.toml"
+elif RUSTUP_TOOLCHAIN="$MSRV_TC" rustc --version >/dev/null 2>&1; then
+  RUSTUP_TOOLCHAIN="$MSRV_TC" CARGO_TARGET_DIR=target/msrv cargo check --offline --locked --release --workspace --lib
+elif [ "${CI:-}" = true ]; then
+  fail "Rust $MSRV_TC is not installed and CI=true: the minimum-version check cannot be skipped"
+else
+  echo "NOT RUN: Rust $MSRV_TC is not installed; the minimum-version check was skipped"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
