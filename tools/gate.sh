@@ -79,6 +79,10 @@ step "wheels.yml publishes on py-v* tags only, with PyPI trusted publishing"
 python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py
 
+step "source-package workflows use the licence-safe builder"
+python3 -I tools/check_sdist_workflow.py --self-test
+python3 -I tools/check_sdist_workflow.py
+
 step "npm.yml publishes on npm-v* tags only, from environment npm; a manual run is a dry run"
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
@@ -688,7 +692,11 @@ step "Python: source package holds the Rust sources, no built library, installs 
 SDIST_DIR="$PWD/target/sdist"
 mkdir -p "$SDIST_DIR"
 find "$SDIST_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.tar.gz' -delete
-(cd python && CARGO_BUILD_JOBS=2 nice -n 10 maturin sdist --out "$SDIST_DIR" >/dev/null)
+cp LICENSE-APACHE LICENSE-MIT NOTICE python/
+CARGO_BUILD_JOBS=2 nice -n 10 bash tools/python/build_sdist.sh "$SDIST_DIR" >/dev/null
+for file in LICENSE-APACHE LICENSE-MIT NOTICE; do
+  cmp -s "$file" "python/$file" || fail "source-package builder did not restore python/$file"
+done
 python3 -I - "$SDIST_DIR" <<'PY_SDIST'
 import sys
 import tarfile
@@ -701,10 +709,13 @@ with tarfile.open(archives[0]) as archive:
 required = [
     "Cargo.toml", "Cargo.lock", "src/lib.rs", "capi/Cargo.toml", "capi/src/lib.rs",
     "python/pyo3/Cargo.toml", "python/pyo3/Cargo.lock", "python/pyo3/src/lib.rs",
-    "python/pyo3/src/keep.rs", "LICENSE-APACHE", "LICENSE-MIT",
+    "python/pyo3/src/keep.rs", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE",
 ]
 missing = [name for name in required if name not in names]
 assert not missing, f"the source package lacks {missing}"
+for name in ("LICENSE-APACHE", "LICENSE-MIT", "NOTICE"):
+    count = names.count(name)
+    assert count == 1, f"the source package contains {name} {count} times at its root"
 built = [name for name in names if name.endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
 assert not built, f"the source package holds built files {built}"
 assert not any(name.startswith("pyrmatharchgeom/_lib") for name in names), "the source package holds _lib/"

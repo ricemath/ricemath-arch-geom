@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Check that release workflows use the licence-safe source-package builder."""
+
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOWS = (".github/workflows/wheels.yml", ".github/workflows/platform-wheels.yml")
+
+
+def check(path: Path, text: str) -> None:
+    """Reject direct sdist calls and require the shared builder for sdist jobs."""
+    if "maturin sdist" in text:
+        raise ValueError(f"{path}: workflow runs maturin sdist directly")
+    if "  sdist:" in text and "tools/python/build_sdist.sh" not in text:
+        raise ValueError(f"{path}: sdist job does not use tools/python/build_sdist.sh")
+
+
+def self_test() -> None:
+    """Check that direct calls fail and the script-based job passes."""
+    try:
+        check(Path("bad.yml"), "jobs:\n  sdist:\n    run: maturin sdist\n")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("direct maturin sdist call was accepted")
+    check(Path("good.yml"), "jobs:\n  sdist:\n    run: bash tools/python/build_sdist.sh out\n")
+
+
+def main() -> None:
+    """Run the self-test or inspect present release workflows."""
+    if sys.argv[1:] == ["--self-test"]:
+        self_test()
+        print("sdist workflow check self-test: OK")
+        return
+    if sys.argv[1:]:
+        raise SystemExit("usage: python3 -I tools/check_sdist_workflow.py [--self-test]")
+    paths = [ROOT / name for name in WORKFLOWS if (ROOT / name).is_file()]
+    for path in paths:
+        check(path.relative_to(ROOT), path.read_text(encoding="utf-8"))
+    print(f"sdist workflow check: {len(paths)} workflow(s) OK")
+
+
+if __name__ == "__main__":
+    main()
