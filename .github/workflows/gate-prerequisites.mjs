@@ -320,18 +320,32 @@ for (const [name, mutate] of [
   });
 }
 
-// Given the CI workflow, when inspected, then both events run setup, tests and the gate.
-test("release workflow runs the provisioned gate on push and pull request", () => {
-  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
-  assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
-  assert.match(workflow, /permissions:\n  contents: read/);
-  assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
-  const uses = workflow.split("\n").filter((line) => /uses:/.test(line));
-  assert.equal(uses.length, 3);
+// Given the CI workflow, when inspected, then the gate job runs in the shared image and the steps run in order.
+const ciWorkflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+test("ci workflow keeps its name, triggers and permissions", () => {
+  assert.match(ciWorkflow, /^name: gate$/m);
+  assert.match(ciWorkflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
+  assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+  assert.match(ciWorkflow, /^  gate:$/m);
+  assert.match(ciWorkflow, /runs-on: ubuntu-24\.04/);
+});
+// Given the gate job, when inspected, then it uses the image by its sha256 digest.
+test("gate job uses the shared image by its sha256 digest", () => {
+  assert.match(ciWorkflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
+  assert.match(ciWorkflow, /^      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.doesNotMatch(ciWorkflow, /ricemath-gate:(?!\S*@sha256)/);
+});
+// Given the gate job, when inspected, then the checkout is full and git trusts the workspace.
+test("gate checkout has fetch-depth 0 and the safe.directory line", () => {
+  assert.match(ciWorkflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(ciWorkflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+});
+// Given the gate job, when inspected, then the steps run setup, the prerequisite test and the gate in order.
+test("gate job runs setup, prerequisites and the gate in order", () => {
+  assert.match(ciWorkflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+  assert.doesNotMatch(ciWorkflow, /rustup toolchain install|dtolnay\/rust-toolchain|setup-node|setup-go|apt-get/);
+  const uses = ciWorkflow.split("\n").filter((line) => /uses:/.test(line));
+  assert.equal(uses.length, 1);
   for (const line of uses) assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
 });
 
