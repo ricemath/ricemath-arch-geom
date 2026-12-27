@@ -9,19 +9,27 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOWS = (".github/workflows/wheels.yml", ".github/workflows/platform-wheels.yml")
 
 
+class WorkflowError(ValueError):
+    """A workflow does not use the shared source-package builder."""
+
+    def __init__(self, path: Path, reason: str) -> None:
+        """Build a path-qualified workflow error."""
+        super().__init__(f"{path}: {reason}")
+
+
 def check(path: Path, text: str) -> None:
     """Reject direct sdist calls and require the shared builder for sdist jobs."""
     if "maturin sdist" in text:
-        raise ValueError(f"{path}: workflow runs maturin sdist directly")
+        raise WorkflowError(path, "workflow runs maturin sdist directly")
     match = re.search(r"(?ms)^  sdist:\n(.*?)(?=^  [\w-]+:|\Z)", text)
     if match is not None:
         job = match.group(1)
         if "tools/python/build_sdist.sh" not in job:
-            raise ValueError(
-                f"{path}: sdist job does not use tools/python/build_sdist.sh"
+            raise WorkflowError(
+                path, "sdist job does not use tools/python/build_sdist.sh"
             )
         if re.search(r"\bcp\b.*\bLICENSE-(?:MIT|APACHE)\b|\bcp\b.*\bNOTICE\b", job):
-            raise ValueError(f"{path}: sdist job copies licence files into python/")
+            raise WorkflowError(path, "sdist job copies licence files into python/")
 
 
 def self_test() -> None:
@@ -31,7 +39,7 @@ def self_test() -> None:
     except ValueError:
         pass
     else:
-        raise AssertionError("direct maturin sdist call was accepted")
+        raise AssertionError
     check(
         Path("good.yml"),
         "jobs:\n  sdist:\n    run: bash tools/python/build_sdist.sh out\n",
@@ -45,7 +53,7 @@ def self_test() -> None:
     except ValueError:
         pass
     else:
-        raise AssertionError("licence copy in the sdist job was accepted")
+        raise AssertionError
 
 
 def main() -> None:
@@ -55,9 +63,7 @@ def main() -> None:
         print("sdist workflow check self-test: OK")
         return
     if sys.argv[1:]:
-        raise SystemExit(
-            "usage: python3 -I tools/check_sdist_workflow.py [--self-test]"
-        )
+        raise SystemExit(2)
     paths = [ROOT / name for name in WORKFLOWS if (ROOT / name).is_file()]
     for path in paths:
         check(path.relative_to(ROOT), path.read_text(encoding="utf-8"))
