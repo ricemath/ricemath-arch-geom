@@ -319,9 +319,7 @@ fn clamp01(v: f64) -> f64 {
 
 #[test]
 fn shadow_angles_and_overhang_follow_the_derivation() {
-    use ricemath_arch_geom::{
-        fin_shade, overhang_projection, overhang_shade, shadow_angles,
-    };
+    use ricemath_arch_geom::{fin_shade, overhang_projection, overhang_shade, shadow_angles};
     let (alt, az, wall) = (0.6_f64, 0.9_f64, 0.2_f64);
     let s = shadow_angles(alt, az, wall).unwrap();
     let h = az - wall;
@@ -365,7 +363,11 @@ fn mean_shade(
     let mut sum = 0.0;
     for i in 0..n {
         let x = (f64::from(i) + 0.5) / f64::from(n) * w;
-        let d = if t == 0.0 { p } else { p.min((w + far - x) / t) };
+        let d = if t == 0.0 {
+            p
+        } else {
+            p.min((w + far - x) / t)
+        };
         let f = clamp01((v * d - g) / h);
         sum += if x >= strip { 1.0 } else { f };
     }
@@ -529,7 +531,11 @@ fn polygon_clip_follows_the_derivation() {
     assert_eq!(on_line, 2);
     // the crossing on the edge (0,0) -> (4,0): t = d(p)/(d(p) - d(q))
     let t = d([0.0, 0.0]) / (d([0.0, 0.0]) - d([4.0, 0.0]));
-    assert!(out[..n].iter().any(|p| (p[0] - 4.0 * t).abs() < 1e-12 && p[1].abs() < 1e-12));
+    assert!(
+        out[..n]
+            .iter()
+            .any(|p| (p[0] - 4.0 * t).abs() < 1e-12 && p[1].abs() < 1e-12)
+    );
     // convex clip: the intersection of two squares, for both orientations of the clip ring
     let clip = [[2.0_f64, 2.0], [6.0, 2.0], [6.0, 6.0], [2.0, 6.0]];
     let clip_cw = [[2.0_f64, 2.0], [2.0, 6.0], [6.0, 6.0], [6.0, 2.0]];
@@ -562,7 +568,11 @@ fn polygon_offset_follows_the_derivation() {
         near(v[0] * n2[0] + v[1] * n2[1], d, 1e-12);
         // |v|^2 / d^2 = 2 / (1 + n1.n2)
         let c = n1[0] * n2[0] + n1[1] * n2[1];
-        near((v[0] * v[0] + v[1] * v[1]) / (d * d), 2.0 / (1.0 + c), 1e-12);
+        near(
+            (v[0] * v[0] + v[1] * v[1]) / (d * d),
+            2.0 / (1.0 + c),
+            1e-12,
+        );
     }
     // a miter limit of 1 cuts every sharp corner by two points
     let cut = polygon_offset(&tri, d, 1.0, &mut out).unwrap();
@@ -572,7 +582,13 @@ fn polygon_offset_follows_the_derivation() {
 #[test]
 fn polygon_triangulate_follows_the_derivation() {
     use ricemath_arch_geom::{polygon_props, polygon_triangulate};
-    let ring = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 4.0], [2.0, 1.0], [0.0, 4.0]];
+    let ring = [
+        [0.0_f64, 0.0],
+        [4.0, 0.0],
+        [4.0, 4.0],
+        [2.0, 1.0],
+        [0.0, 4.0],
+    ];
     let (mut tris, mut scratch) = ([[0_usize; 3]; 3], [0_usize; 5]);
     let n = polygon_triangulate(&ring, &mut tris, &mut scratch).unwrap();
     assert_eq!(n, ring.len() - 2);
