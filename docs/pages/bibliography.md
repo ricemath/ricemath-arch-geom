@@ -76,4 +76,7 @@ not named. Stair geometry (riser and tread, the 2R + T step rule attributed to B
 - `shadow_angles`: textbook source not read (`read: none`, locator missing)
 - `shadow_angles_propagate`: same-as `shadow_angles`, which is incomplete
 - `shadow_angles_u`: same-as `shadow_angles`, which is incomplete
+- `stair_landings`: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise
+- `stair_landings_propagate`: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise
+- `stair_landings_u`: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise
 - `window_grid_shade`: derivation not yet written in the method section

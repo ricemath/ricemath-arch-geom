@@ -277,6 +277,8 @@ pub fn headroom_opening_start<T: Float>(
 /// Method: `docs/methods/stair_headroom.md#stair_landings`.
 ///
 /// - No source text was read; the method is derived here.
+///
+/// Gap: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise.
 pub fn stair_landings<T: Float>(
     total_rise: T,
     max_riser: T,
@@ -886,6 +888,8 @@ mod landings_forms {
     /// # References
     ///
     /// Same method as `stair_landings`.
+    ///
+    /// Gap: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise.
     pub fn stair_landings_propagate<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],
@@ -913,6 +917,8 @@ mod landings_forms {
     /// # References
     ///
     /// Same method as `stair_landings`.
+    ///
+    /// Gap: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise.
     pub fn stair_landings_u<T: Float>(
         total_rise: Measured<T>,
         max_riser: Measured<T>,
