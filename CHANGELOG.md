@@ -3,6 +3,9 @@
 ## Language pages (unreleased)
 
 - New pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
+## SIMD batch speed (unreleased)
+
+- The AVX2 batch kernels are one function for each float type, with the whole loop inside. Each is faster than the scalar loop at 1000 elements. Result bits are unchanged. `docs/benchmarks.md` has the times before and after.
 
 ## C library names (unreleased)
 
