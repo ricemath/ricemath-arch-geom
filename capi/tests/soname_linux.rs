@@ -1,4 +1,4 @@
-//! On Linux the shared C library has the SONAME libricemath_arch_geom_capi.so, and a program
+//! On Linux the shared C library has the SONAME `libricemath_arch_geom_capi.so`, and a program
 //! linked with its full path records only the short name as NEEDED.
 #![cfg(all(test, target_os = "linux"))]
 
@@ -19,11 +19,14 @@ fn find_shared() -> PathBuf {
             return p;
         }
     }
-    let status = Command::new(env!("CARGO"))
+    let started = Command::new(env!("CARGO"))
         .args(["build", "--offline", "-p", "ricemath-arch-geom-capi"])
         .current_dir(manifest().join(".."))
-        .status()
-        .expect("cargo build starts");
+        .status();
+    assert!(started.is_ok(), "cargo build starts");
+    let Ok(status) = started else {
+        return root.join("debug").join(SHORT);
+    };
     assert!(status.success(), "cargo build of the C library failed");
     let p = root.join("debug").join(SHORT);
     assert!(p.is_file(), "shared library not found at {}", p.display());
@@ -31,11 +34,11 @@ fn find_shared() -> PathBuf {
 }
 
 fn readelf_dynamic(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .expect("readelf runs");
+    let started = Command::new("readelf").arg("-d").arg(path).output();
+    assert!(started.is_ok(), "readelf runs");
+    let Ok(out) = started else {
+        return String::new();
+    };
     assert!(out.status.success(), "readelf -d failed");
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
@@ -70,17 +73,20 @@ fn soname_is_short_name() {
 fn program_linked_by_full_path_needs_short_name() {
     let lib = find_shared();
     let dir = std::env::temp_dir().join(format!("soname-linux-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp folder");
+    assert!(std::fs::create_dir_all(&dir).is_ok(), "temp folder");
     let exe = dir.join("smoke");
-    let status = Command::new("cc")
+    let started = Command::new("cc")
         .args(["-std=c99", "-I"])
         .arg(manifest().join("include"))
         .arg(manifest().join("tests").join("smoke.c"))
         .arg(&lib)
         .args(["-lm", "-o"])
         .arg(&exe)
-        .status()
-        .expect("cc runs");
+        .status();
+    assert!(started.is_ok(), "cc runs");
+    let Ok(status) = started else {
+        return;
+    };
     assert!(status.success(), "linking with the full path failed");
     let names = needed(&readelf_dynamic(&exe));
     let _ = std::fs::remove_dir_all(&dir);
