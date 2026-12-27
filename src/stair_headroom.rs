@@ -780,13 +780,14 @@ mod landings_forms {
                     *cell += if (c >> k) & 1 == 1 { step } else { -step };
                 }
             }
+            // Rust 1.85 has no let chains (stable only from 1.88), so the test is a filter.
             if let Some(other) = counts(x)
-                && other != pair
-                && !sides.get(..len).unwrap_or(&[]).contains(&other)
-                && let Some(cell) = sides.get_mut(len)
+                .filter(|o| *o != pair && !sides.get(..len).unwrap_or(&[]).contains(o))
             {
-                *cell = other;
-                len += 1;
+                if let Some(cell) = sides.get_mut(len) {
+                    *cell = other;
+                    len += 1;
+                }
             }
         }
         (sides, len)
