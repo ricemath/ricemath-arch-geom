@@ -10,6 +10,8 @@
 
 - Rust: new module `whole_task` (not re-exported at the crate root) with `stair_design` (layout, check, `all_ok` and opening start of one stair), `roof_areas` and `roof_areas_u` (areas and lengths of a gable or hip roof over a rectangle house). Oracle generator `tools/oracle/gen_whole_task.py`; `tools/oracle/gen_uncertainty_scope.py` no longer lists the `_u` and `_propagate` forms as separate names. The other languages do not have these functions yet.
 
+- Release CI: the native and Alpine jobs run all tests of the C package (`cargo test --release --locked -p ricemath-arch-geom-capi`), not a named list, so `whole_task_exports`, `c_release_measured`, `c_release_workflow` and `release_ci_package` now run on each platform. `release_ci_package.rs` fails when a capi test file is in no job and has no `# capi-test-exception:` line with a reason. No file is excepted.
+
 - Gate and release CI: the crate package is tested as a user gets it (unpacked in a new folder, no python3, node or git). `include` in `Cargo.toml` leaves out the tests that read the repository or start another program; they still run in the gate. `.github/cross.toml` is new.
 - Gate: the Ada gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on `PATH` when that folder exists and keeps SKIPPED only when gnatcheck is still missing. `ada/gnatcheck.rules` names the rule `Metrics_Cyclomatic_Complexity:20` (the old name was unknown to gnatcheck). `Propagate` in the Ada uncertain package moved its input checks into two private helpers; no result changed.
 
