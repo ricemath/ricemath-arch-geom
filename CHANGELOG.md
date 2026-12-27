@@ -1,5 +1,11 @@
 # Release notes
 
+## Minimum Rust version (unreleased)
+
+- The core crate and the C API build with Rust 1.85.0, the `rust-version` in Cargo.toml. Code that needed
+  let chains, `_` as a const generic argument or other newer forms now uses the older forms; results are unchanged.
+- `tools/gate.sh` runs `cargo check --lib` with that toolchain when it is installed (required when `CI=true`).
+
 ## Language bindings (unreleased)
 
 - Rust: new module `whole_task` (not re-exported at the crate root) with `stair_design` (layout, check, `all_ok` and opening start of one stair), `roof_areas` and `roof_areas_u` (areas and lengths of a gable or hip roof over a rectangle house). Oracle generator `tools/oracle/gen_whole_task.py`; `tools/oracle/gen_uncertainty_scope.py` no longer lists the `_u` and `_propagate` forms as separate names. The other languages do not have these functions yet.
