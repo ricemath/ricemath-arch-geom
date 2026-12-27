@@ -65,6 +65,7 @@ jobs:
           lib=$(find target/capi/release -maxdepth 1 -name 'lib*.so' | head -n 1)
           mkdir -p python/pyrmatharchgeom/_lib
           cp "$lib" python/pyrmatharchgeom/_lib/
+          cp LICENSE-APACHE LICENSE-MIT NOTICE python/
           mkdir -p target/python
           cargo run --locked --quiet --release --target-dir target/host -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           cd python
@@ -104,6 +105,7 @@ jobs:
           lib=$(find target/capi/release -maxdepth 1 \( -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           mkdir -p python/pyrmatharchgeom/_lib
           cp "$lib" python/pyrmatharchgeom/_lib/
+          cp LICENSE-APACHE LICENSE-MIT NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -188,6 +190,7 @@ jobs:
           lib=$(find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           mkdir -p python/pyrmatharchgeom/_lib
           cp "$lib" python/pyrmatharchgeom/_lib/
+          cp LICENSE-APACHE LICENSE-MIT NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the replay and 4 threads
         shell: bash
