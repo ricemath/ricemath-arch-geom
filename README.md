@@ -60,7 +60,8 @@ The five volume batch functions process input slices and write a result for each
 Each result has the same bits as the scalar function, including when SIMD is on.
 The SIMD kernels use unsafe intrinsics inside the library.
 See [docs/benchmarks.md](docs/benchmarks.md) for measured times and the repeat command.
-A batch call can be slower than a scalar loop.
+On x86-64 with AVX2, each batch function is faster than the scalar loop at 1000 elements.
+NEON times are not measured.
 
 ## Quick start
 

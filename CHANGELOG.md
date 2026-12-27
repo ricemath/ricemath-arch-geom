@@ -1,5 +1,9 @@
 # Release notes
 
+## SIMD batch speed (unreleased)
+
+- The AVX2 batch kernels are one function for each float type, with the whole loop inside. Each is faster than the scalar loop at 1000 elements. Result bits are unchanged. `docs/benchmarks.md` has the times before and after.
+
 ## C library names (unreleased)
 
 - The C shared library no longer points to its build folder on macOS and Linux, so a program that links with it starts on another machine.
