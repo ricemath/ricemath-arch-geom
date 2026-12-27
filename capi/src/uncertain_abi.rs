@@ -333,7 +333,7 @@ macro_rules! measured {
         pub unsafe extern "C" fn $name($($p: RmMeasured<f64>,)* out: *mut RmMeasuredOut<f64>, detail: *mut RmArchgeomErrorDetail) -> i32 {
             let place = [$(stringify!($p)),*].len();
             // SAFETY: the caller upholds the contract above.
-            finish(unsafe { run_u::<f64, _, $k, _>([$($p),*], [$(stringify!($p)),*], out, place, $core, $ex) }, detail)
+            finish(unsafe { run_u::<f64, { [$(stringify!($p)),*].len() }, $k, _>([$($p),*], [$(stringify!($p)),*], out, place, $core, $ex) }, detail)
         }
         #[doc = $doc]
         ///
@@ -343,7 +343,7 @@ macro_rules! measured {
         pub unsafe extern "C" fn $name_f32($($p: RmMeasured<f32>,)* out: *mut RmMeasuredOut<f32>, detail: *mut RmArchgeomErrorDetail) -> i32 {
             let place = [$(stringify!($p)),*].len();
             // SAFETY: the caller upholds the contract above.
-            finish(unsafe { run_u::<f32, _, $k, _>([$($p),*], [$(stringify!($p)),*], out, place, $core, $ex) }, detail)
+            finish(unsafe { run_u::<f32, { [$(stringify!($p)),*].len() }, $k, _>([$($p),*], [$(stringify!($p)),*], out, place, $core, $ex) }, detail)
         }
     };
 }
@@ -364,7 +364,7 @@ macro_rules! measured_overhang {
             let o = unsafe { overhang.read() };
             let place = 1 + [$(stringify!($p)),*].len();
             // SAFETY: the caller upholds the contract above.
-            finish(unsafe { run_u::<f64, _, $k, _>([o.projection, o.gap, o.left, o.right, $($p),*], ["projection", "gap", "left", "right", $(stringify!($p)),*], out, place, $core, $ex) }, detail)
+            finish(unsafe { run_u::<f64, { ["projection", "gap", "left", "right", $(stringify!($p)),*].len() }, $k, _>([o.projection, o.gap, o.left, o.right, $($p),*], ["projection", "gap", "left", "right", $(stringify!($p)),*], out, place, $core, $ex) }, detail)
         }
         #[doc = $doc]
         ///
@@ -379,7 +379,7 @@ macro_rules! measured_overhang {
             let o = unsafe { overhang.read() };
             let place = 1 + [$(stringify!($p)),*].len();
             // SAFETY: the caller upholds the contract above.
-            finish(unsafe { run_u::<f32, _, $k, _>([o.projection, o.gap, o.left, o.right, $($p),*], ["projection", "gap", "left", "right", $(stringify!($p)),*], out, place, $core, $ex) }, detail)
+            finish(unsafe { run_u::<f32, { ["projection", "gap", "left", "right", $(stringify!($p)),*].len() }, $k, _>([o.projection, o.gap, o.left, o.right, $($p),*], ["projection", "gap", "left", "right", $(stringify!($p)),*], out, place, $core, $ex) }, detail)
         }
     };
 }

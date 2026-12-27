@@ -258,10 +258,11 @@ pub(crate) fn drive<T: Float, const N: usize>(
     let raw = problem.values.map(Float::to_f64);
     let (d0, sig0) = run_once(problem.eval, raw, None);
     let (mut gradient, warn) = problem.corners(&context, &d0, sig0);
-    if problem.kink()
-        && let Some(cell) = gradient.get_mut(problem.h_index)
-    {
-        *cell = f64::NAN;
+    // Nested rather than a let chain, which Rust 1.85 does not accept.
+    if problem.kink() {
+        if let Some(cell) = gradient.get_mut(problem.h_index) {
+            *cell = f64::NAN;
+        }
     }
     let h_index = problem.h_index;
     Plan {
