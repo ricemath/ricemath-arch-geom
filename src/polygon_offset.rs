@@ -154,8 +154,6 @@ fn inside<T: Float>(ring: &[[T; 2]], p: [T; 2]) -> Result<bool, Error> {
 /// Method: `docs/methods/polygon_offset.md#polygon_offset`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn polygon_offset<T: Float>(
     vertices: &[[T; 2]],
     distance: T,

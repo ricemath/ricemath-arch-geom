@@ -11,14 +11,11 @@ not named. Elementary plane and solid geometry and numerical integration (textbo
 
 not named. Green's theorem and the shoelace (surveyor's) formula for the area and the centroid of a polygon (textbook relations; not read). Kind: book. Checked: no.
 
-- `polygon_props`: locator missing, nobody read it.
-- `polygon_volume_under_plane`: locator missing, nobody read it.
 
 ## mpmath-and-numpy-bsd
 
 not named. mpmath and numpy (BSD-3-Clause); values only, source not read. Kind: book. Checked: no.
 
-- `polygon_with_holes_props`: locator missing, nobody read it.
 
 ## ramp-geometry-slope-runs
 
@@ -39,10 +36,6 @@ not named. Roof framing geometry (pitch, slope factor, common rafter), as in car
 
 not named. Shadow angle geometry of overhangs and fins (horizontal and vertical shadow angles), as in building physics and architectural texts (not read). Kind: book. Checked: no.
 
-- `fin_shade`: locator missing, nobody read it.
-- `overhang_projection`: locator missing, nobody read it.
-- `overhang_shade`: locator missing, nobody read it.
-- `shadow_angles`: locator missing, nobody read it.
 
 ## stair-geometry-riser-and
 
@@ -51,32 +44,6 @@ not named. Stair geometry (riser and tread, the 2R + T step rule attributed to B
 
 ## Gaps
 
-- `fin_shade`: textbook source not read (`read: none`, locator missing)
-- `fin_shade_propagate`: same-as `fin_shade`, which is incomplete
-- `fin_shade_u`: same-as `fin_shade`, which is incomplete
-- `finite_overhang_shade`: derivation not yet written in the method section
-- `finite_overhang_shade_propagate`: same-as `finite_overhang_shade`, which is incomplete
-- `finite_overhang_shade_u`: same-as `finite_overhang_shade`, which is incomplete
-- `overhang_fins_shade`: derivation not yet written in the method section
-- `overhang_fins_shade_propagate`: same-as `overhang_fins_shade`, which is incomplete
-- `overhang_fins_shade_u`: same-as `overhang_fins_shade`, which is incomplete
-- `overhang_projection`: textbook source not read (`read: none`, locator missing)
-- `overhang_projection_propagate`: same-as `overhang_projection`, which is incomplete
-- `overhang_projection_u`: same-as `overhang_projection`, which is incomplete
-- `overhang_shade`: textbook source not read (`read: none`, locator missing)
-- `overhang_shade_propagate`: same-as `overhang_shade`, which is incomplete
-- `overhang_shade_u`: same-as `overhang_shade`, which is incomplete
-- `polygon_clip_convex`: derivation not yet written in the method section
-- `polygon_clip_half_plane`: derivation not yet written in the method section
-- `polygon_offset`: derivation not yet written in the method section
-- `polygon_props`: textbook source not read (`read: none`, locator missing)
-- `polygon_triangulate`: derivation not yet written in the method section
-- `polygon_volume_under_plane`: textbook source not read (`read: none`, locator missing)
-- `polygon_with_holes_props`: textbook source not read (`read: none`, locator missing)
-- `shadow_angles`: textbook source not read (`read: none`, locator missing)
-- `shadow_angles_propagate`: same-as `shadow_angles`, which is incomplete
-- `shadow_angles_u`: same-as `shadow_angles`, which is incomplete
 - `stair_landings`: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise
 - `stair_landings_propagate`: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise
 - `stair_landings_u`: differs from the source: counts flights by `max_flight_rise`, not an allowance of risers per flight; rounding can exceed the flight rise
-- `window_grid_shade`: derivation not yet written in the method section

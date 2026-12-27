@@ -97,10 +97,10 @@ kind = "same-as"
 of = "curved_ramp_slopes"
 
 ["fin_shade"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/shade.md#fin_shade"
-refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["fin_shade_propagate"]
 kind = "same-as"
@@ -239,10 +239,10 @@ kind = "same-as"
 of = "overhang_fins_shade"
 
 ["overhang_projection"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/shade.md#overhang_projection"
-refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["overhang_projection_propagate"]
 kind = "same-as"
@@ -253,10 +253,10 @@ kind = "same-as"
 of = "overhang_projection"
 
 ["overhang_shade"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/shade.md#overhang_shade"
-refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["overhang_shade_propagate"]
 kind = "same-as"
@@ -313,10 +313,10 @@ refs = []
 note = "Derived in this repository; no source text was read."
 
 ["polygon_props"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/polygon.md#polygon_props"
-refs = [{ work = "green-s-theorem-and", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["polygon_triangulate"]
 kind = "derived"
@@ -325,16 +325,16 @@ refs = []
 note = "Derived in this repository; no source text was read."
 
 ["polygon_volume_under_plane"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/polygon.md#polygon_volume_under_plane"
-refs = [{ work = "green-s-theorem-and", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["polygon_with_holes_props"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/polygon.md#polygon_with_holes_props"
-refs = [{ work = "mpmath-and-numpy-bsd", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["prismoidal_volume"]
 kind = "derived"
@@ -431,10 +431,10 @@ kind = "same-as"
 of = "roof_surface_area"
 
 ["shadow_angles"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/shade.md#shadow_angles"
-refs = [{ work = "shadow-angle-geometry-of", locator = "missing", read = "none", role = "formula" }]
-note = "The source names no book; it was not read."
+refs = []
+note = "Derived in this repository; no source text was read."
 
 ["shadow_angles_propagate"]
 kind = "same-as"

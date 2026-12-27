@@ -146,8 +146,6 @@ fn check_common<T: Float>(
 /// Method: `docs/methods/shade_window.md#overhang_fins_shade`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn overhang_fins_shade<T: Float>(
     overhang: &FiniteOverhang<T>,
     fin_projection: T,
@@ -257,8 +255,6 @@ pub struct WindowGrid<T> {
 /// Method: `docs/methods/shade_window.md#window_grid_shade`.
 ///
 /// - No source text was read; the method is derived here.
-///
-/// Gap: derivation not yet written in the method section.
 pub fn window_grid_shade<T: Float>(
     overhang: &FiniteOverhang<T>,
     fin_projection: T,
@@ -431,8 +427,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `overhang_fins_shade`.
-    ///
-    /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_propagate<T: Float>(
         values: [T; 9],
         std_dev: [T; 9],
@@ -466,8 +460,6 @@ mod uncertain_forms {
     /// # References
     ///
     /// Same method as `overhang_fins_shade`.
-    ///
-    /// Gap: same-as `overhang_fins_shade`, which is incomplete.
     pub fn overhang_fins_shade_u<T: Float>(
         projection: Measured<T>,
         gap: Measured<T>,

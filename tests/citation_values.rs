@@ -312,3 +312,292 @@ fn checks_use_inclusive_caller_limits() {
     assert!(ramp_check(2.0_f64, 4.0, 0.5, 2.0).unwrap().all_ok());
     assert!(!ramp_check(2.0_f64, 4.0, 0.49, 2.0).unwrap().all_ok());
 }
+
+fn clamp01(v: f64) -> f64 {
+    v.clamp(0.0, 1.0)
+}
+
+#[test]
+fn shadow_angles_and_overhang_follow_the_derivation() {
+    use ricemath_arch_geom::{fin_shade, overhang_projection, overhang_shade, shadow_angles};
+    let (alt, az, wall) = (0.6_f64, 0.9_f64, 0.2_f64);
+    let s = shadow_angles(alt, az, wall).unwrap();
+    let h = az - wall;
+    near(s.horizontal, h, 1e-14);
+    // the sun vector (cos alt cos H, cos alt sin H, sin alt) and its profile projection
+    near(s.vertical.tan(), alt.sin() / (alt.cos() * h.cos()), 1e-12);
+    assert!(s.facing);
+    // the wrap to (-pi, pi]
+    let w = shadow_angles(alt, 3.0, -3.0).unwrap();
+    near(w.horizontal, 6.0 - core::f64::consts::TAU, 1e-12);
+    // overhang: shadow edge P tan(VSA) - g below the window top
+    let (p, g, hh) = (1.2_f64, 0.3_f64, 2.0_f64);
+    near(
+        overhang_shade(p, g, hh, s.vertical).unwrap(),
+        clamp01((p * s.vertical.tan() - g) / hh),
+        1e-12,
+    );
+    // projection is the inverse on [0, 1]
+    let f = 0.4_f64;
+    let proj = overhang_projection(g, hh, s.vertical, f).unwrap();
+    near(proj, (g + f * hh) / s.vertical.tan(), 1e-12);
+    near(overhang_shade(proj, g, hh, s.vertical).unwrap(), f, 1e-12);
+    // fin: the same drawing in plan with the angle HSA
+    near(
+        fin_shade(1.5, 0.1, 2.0, s.horizontal).unwrap(),
+        clamp01((1.5 * s.horizontal.tan().abs() - 0.1) / 2.0),
+        1e-12,
+    );
+}
+
+/// Mean over `x` in `[0, w]` (midpoint rule) of the shaded height fraction of the column at `x`
+/// by a plate of depth `p` that ends `far` past the sun-side window edge; the strip `[strip, w]`
+/// is shaded fully.
+fn mean_shade(
+    (p, g, far): (f64, f64, f64),
+    (w, h): (f64, f64),
+    (v, t): (f64, f64),
+    strip: f64,
+) -> f64 {
+    let n = 200_000_u32;
+    let mut sum = 0.0;
+    for i in 0..n {
+        let x = (f64::from(i) + 0.5) / f64::from(n) * w;
+        let d = if t == 0.0 {
+            p
+        } else {
+            p.min((w + far - x) / t)
+        };
+        let f = clamp01((v * d - g) / h);
+        sum += if x >= strip { 1.0 } else { f };
+    }
+    sum / f64::from(n)
+}
+
+#[test]
+fn finite_overhang_and_fins_follow_the_derivation() {
+    use ricemath_arch_geom::shade::{FiniteOverhang, finite_overhang_shade};
+    use ricemath_arch_geom::shade_window::{WindowGrid, overhang_fins_shade, window_grid_shade};
+    let plate = FiniteOverhang {
+        projection: 1.0_f64,
+        gap: 0.2,
+        left: 0.3,
+        right: 0.5,
+    };
+    let (w, h, vert, hor) = (2.0_f64, 1.5_f64, 0.9_f64, 0.5_f64);
+    let (v, t) = (vert.tan(), hor.tan().abs());
+    let sun_right = mean_shade((1.0, 0.2, 0.5), (w, h), (v, t), w);
+    near(
+        finite_overhang_shade(&plate, w, h, vert, hor).unwrap(),
+        sun_right,
+        1e-6,
+    );
+    // a negative angle mirrors the window and uses the left extension
+    let sun_left = mean_shade((1.0, 0.2, 0.3), (w, h), (v, t), w);
+    near(
+        finite_overhang_shade(&plate, w, h, vert, -hor).unwrap(),
+        sun_left,
+        1e-6,
+    );
+    // with a fin of depth F the strip of the width F t is shaded over the full height
+    let fin = 0.8_f64;
+    let strip = w - fin * t;
+    near(
+        overhang_fins_shade(&plate, fin, w, h, vert, hor).unwrap(),
+        mean_shade((1.0, 0.2, 0.5), (w, h), (v, t), strip),
+        1e-5,
+    );
+    near(
+        overhang_fins_shade(&plate, 0.0, w, h, vert, hor).unwrap(),
+        sun_right,
+        1e-6,
+    );
+    // a grid: row r is lower by r (h + spacing_y); a window with `beyond` windows on the sun side
+    // has the extension `right + beyond (w + spacing_x)` and the fin strip starts at
+    // `w + offset - F t`
+    let grid = WindowGrid {
+        window_width: 1.0_f64,
+        window_height: 0.8,
+        spacing_x: 0.3,
+        spacing_y: 0.2,
+        columns: 2,
+        rows: 2,
+    };
+    let mut cells = [0.0_f64; 4];
+    let total = window_grid_shade(&plate, fin, &grid, vert, hor, &mut cells).unwrap();
+    let mut expected_total = 0.0;
+    for r in 0..2_u32 {
+        for c in 0..2_u32 {
+            let beyond = f64::from(1 - c);
+            let offset = beyond * 1.3;
+            let gap = 0.2 + f64::from(r) * 1.0;
+            let fraction = mean_shade(
+                (1.0, gap, 0.5 + offset),
+                (1.0, 0.8),
+                (v, t),
+                (1.0 + offset - fin * t).clamp(0.0, 1.0),
+            );
+            let area = fraction * 0.8;
+            let index = usize::try_from(r * 2 + c).unwrap();
+            near(cells[index], area, 1e-5);
+            expected_total += area;
+        }
+    }
+    near(total, expected_total, 1e-5);
+}
+
+fn triangle_moments(ring: &[[f64; 2]]) -> (f64, f64, f64) {
+    // area and first moments from signed triangles (P0, Pi, Pi+1), centroid (P0 + Pi + Pi+1)/3
+    let (mut a, mut mx, mut my) = (0.0, 0.0, 0.0);
+    let p0 = ring[0];
+    for k in 1..ring.len() - 1 {
+        let (p, q) = (ring[k], ring[k + 1]);
+        let area = ((p[0] - p0[0]) * (q[1] - p0[1]) - (q[0] - p0[0]) * (p[1] - p0[1])) / 2.0;
+        a += area;
+        mx += area * (p0[0] + p[0] + q[0]) / 3.0;
+        my += area * (p0[1] + p[1] + q[1]) / 3.0;
+    }
+    (a, mx, my)
+}
+
+#[test]
+fn polygon_properties_follow_the_derivation() {
+    use ricemath_arch_geom::polygon::polygon_with_holes_props;
+    use ricemath_arch_geom::{polygon_props, polygon_volume_under_plane};
+    for shift in [0.0_f64, 1000.0] {
+        let ring = [
+            [shift, shift],
+            [shift + 4.0, shift],
+            [shift + 5.0, shift + 3.0],
+            [shift + 1.0, shift + 2.0],
+        ];
+        let props = polygon_props(&ring).unwrap();
+        let (a, mx, my) = triangle_moments(&ring);
+        near(props.signed_area, a, 1e-9);
+        near(props.cx, mx / a, 1e-9);
+        near(props.cy, my / a, 1e-9);
+        let per: f64 = ring
+            .iter()
+            .zip(ring.iter().cycle().skip(1))
+            .map(|(p, q)| (q[0] - p[0]).hypot(q[1] - p[1]))
+            .sum();
+        near(props.perimeter, per, 1e-12);
+        // volume: area times the plane at the centroid (exact for a linear function)
+        let (z0, gx, gy) = (1.0_f64, 0.2_f64, -0.1_f64);
+        near(
+            polygon_volume_under_plane(&ring, z0, gx, gy).unwrap(),
+            a * (z0 + gx * props.cx + gy * props.cy),
+            1e-9,
+        );
+    }
+    // reversed orientation: the same area and centroid
+    let cw = [[0.0_f64, 0.0], [1.0, 2.0], [5.0, 3.0], [4.0, 0.0]];
+    let ccw = [[0.0_f64, 0.0], [4.0, 0.0], [5.0, 3.0], [1.0, 2.0]];
+    near(
+        polygon_props(&cw).unwrap().cx,
+        polygon_props(&ccw).unwrap().cx,
+        1e-12,
+    );
+    // holes: areas and first moments of disjoint regions add, a hole with the sign minus
+    let outer = [[0.0_f64, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]];
+    let h1 = [[2.0_f64, 2.0], [2.0, 5.0], [4.0, 5.0], [4.0, 2.0]];
+    let h2 = [[6.0_f64, 6.0], [8.0, 6.0], [8.0, 7.0], [6.0, 7.0]];
+    let holes: [&[[f64; 2]]; 2] = [&h1, &h2];
+    let r = polygon_with_holes_props(&outer, &holes).unwrap();
+    near(r.area, 92.0, 1e-12);
+    near(r.cx, (500.0 - 18.0 - 14.0) / 92.0, 1e-12);
+    near(r.cy, (500.0 - 21.0 - 13.0) / 92.0, 1e-12);
+    near(r.perimeter, 40.0 + 10.0 + 6.0, 1e-12);
+}
+
+#[test]
+fn polygon_clip_follows_the_derivation() {
+    use ricemath_arch_geom::polygon_clip::{polygon_clip_convex, polygon_clip_half_plane};
+    use ricemath_arch_geom::polygon_props;
+    let square = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
+    let (a, b) = ([1.0_f64, -1.0], [3.0, 5.0]);
+    let d = |p: [f64; 2]| (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]);
+    let mut out = [[0.0_f64; 2]; 8];
+    let n = polygon_clip_half_plane(&square, a, b, &mut out).unwrap();
+    assert_eq!(n, 4);
+    // every kept point has d >= 0 and the new points lie on the line (d = 0)
+    let mut on_line = 0;
+    for p in &out[..n] {
+        assert!(d(*p) >= -1e-12);
+        if d(*p).abs() < 1e-12 {
+            on_line += 1;
+        }
+    }
+    assert_eq!(on_line, 2);
+    // the crossing on the edge (0,0) -> (4,0): t = d(p)/(d(p) - d(q))
+    let t = d([0.0, 0.0]) / (d([0.0, 0.0]) - d([4.0, 0.0]));
+    assert!(
+        out[..n]
+            .iter()
+            .any(|p| (p[0] - 4.0 * t).abs() < 1e-12 && p[1].abs() < 1e-12)
+    );
+    // convex clip: the intersection of two squares, for both orientations of the clip ring
+    let clip = [[2.0_f64, 2.0], [6.0, 2.0], [6.0, 6.0], [2.0, 6.0]];
+    let clip_cw = [[2.0_f64, 2.0], [2.0, 6.0], [6.0, 6.0], [6.0, 2.0]];
+    for ring in [clip, clip_cw] {
+        let mut result = [[0.0_f64; 2]; 16];
+        let (mut s1, mut s2) = ([[0.0_f64; 2]; 16], [[0.0_f64; 2]; 16]);
+        let m = polygon_clip_convex(&square, &ring, &mut result, &mut s1, &mut s2).unwrap();
+        near(polygon_props(&result[..m]).unwrap().area, 4.0, 1e-12);
+    }
+}
+
+#[test]
+fn polygon_offset_follows_the_derivation() {
+    use ricemath_arch_geom::polygon_offset;
+    let tri = [[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]];
+    let (d, mut out) = (0.5_f64, [[0.0_f64; 2]; 6]);
+    let n = polygon_offset(&tri, d, 100.0, &mut out).unwrap();
+    assert_eq!(n, 3);
+    let unit = |p: [f64; 2], q: [f64; 2]| {
+        let (dx, dy) = (q[0] - p[0], q[1] - p[1]);
+        let len = dx.hypot(dy);
+        [dy / len, -dx / len]
+    };
+    for i in 0..3 {
+        let (a, p, b) = (tri[(i + 2) % 3], tri[i], tri[(i + 1) % 3]);
+        let (n1, n2) = (unit(a, p), unit(p, b));
+        let v = [out[i][0] - p[0], out[i][1] - p[1]];
+        // the new vertex is on both moved edges: v.n1 = v.n2 = d
+        near(v[0] * n1[0] + v[1] * n1[1], d, 1e-12);
+        near(v[0] * n2[0] + v[1] * n2[1], d, 1e-12);
+        // |v|^2 / d^2 = 2 / (1 + n1.n2)
+        let c = n1[0] * n2[0] + n1[1] * n2[1];
+        near(
+            (v[0] * v[0] + v[1] * v[1]) / (d * d),
+            2.0 / (1.0 + c),
+            1e-12,
+        );
+    }
+    // a miter limit of 1 cuts every sharp corner by two points
+    let cut = polygon_offset(&tri, d, 1.0, &mut out).unwrap();
+    assert!(cut > 3 && cut <= 6);
+}
+
+#[test]
+fn polygon_triangulate_follows_the_derivation() {
+    use ricemath_arch_geom::{polygon_props, polygon_triangulate};
+    let ring = [
+        [0.0_f64, 0.0],
+        [4.0, 0.0],
+        [4.0, 4.0],
+        [2.0, 1.0],
+        [0.0, 4.0],
+    ];
+    let (mut tris, mut scratch) = ([[0_usize; 3]; 3], [0_usize; 5]);
+    let n = polygon_triangulate(&ring, &mut tris, &mut scratch).unwrap();
+    assert_eq!(n, ring.len() - 2);
+    let mut sum = 0.0;
+    for t in &tris[..n] {
+        let (p, q, r) = (ring[t[0]], ring[t[1]], ring[t[2]]);
+        let c = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+        assert!(c > 0.0, "positive orientation like the ring");
+        sum += c / 2.0;
+    }
+    near(sum, polygon_props(&ring).unwrap().area, 1e-12);
+}
