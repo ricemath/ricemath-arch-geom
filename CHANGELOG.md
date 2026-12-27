@@ -1,5 +1,9 @@
 # Release notes
 
+## Licence notices (unreleased)
+
+- `NOTICE` holds the licence texts of the crates that compiled packages contain (written by `tools/third_party_notices.py`, checked by the gate). The wheel, the npm package and the C archive carry `NOTICE`. libm is MIT only.
+
 ## Minimum Rust version (unreleased)
 
 - The core crate and the C API build with Rust 1.85.0, the `rust-version` in Cargo.toml. Code that needed
