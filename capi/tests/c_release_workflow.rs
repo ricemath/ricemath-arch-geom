@@ -44,6 +44,19 @@ fn check(workflow: &str) -> Result<(), String> {
 }
 
 #[test]
+fn workflow_checks_name_and_runs_relocated() {
+    for need in [
+        "Check the name of the staged shared library",
+        "otool -D",
+        "readelf -d",
+        "Run the staged library from a folder with no build folder",
+        "moved-release-",
+    ] {
+        assert!(WORKFLOW.contains(need), "missing {need}");
+    }
+}
+
+#[test]
 fn workflow_passes() {
     assert_eq!(check(WORKFLOW), Ok(()));
 }

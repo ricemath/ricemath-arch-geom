@@ -37,6 +37,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_arch_geom_capi -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself (SONAME `libricemath_arch_geom_capi.so` on Linux, install name `@rpath/libricemath_arch_geom_capi.dylib` on macOS), so a program finds it through an rpath or a standard folder, not through the build folder.
+
 For a microcontroller, first install the Rust target `thumbv7em-none-eabihf`, then build a `no_std` static library:
 
 ```sh
