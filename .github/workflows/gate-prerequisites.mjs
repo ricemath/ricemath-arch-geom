@@ -15,23 +15,15 @@ const tools = [
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
   "x86_64-w64-mingw32-gcc",
 ];
-// Given the setup script, when it is read, then it installs every tool that the gate needs and the runner lacks.
+// Given the setup script, when it is read, then it installs no tool: the tools come from the shared gate image.
 const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
-const installed = {
-  "c++": "build-essential", cc: "build-essential", "g++": "build-essential", gcc: "build-essential",
-  "clang-tidy": "clang-tidy", cppcheck: "cppcheck", go: null, gofumpt: "gofumpt@v", goimports: "goimports@v",
-  "golangci-lint": "golangci-lint@v", staticcheck: "staticcheck@v", mh_lint: "miss_hit==", mh_metric: "miss_hit==",
-  mkoctfile: "octave-dev", nm: "binutils", node: null, octave: "octave", perl: null, perlcritic: "libperl-critic-perl",
-  perltidy: "perltidy", python3: null, ruff: "ruff==", rustup: null, cargo: null, tsc: "typescript@",
-  wine: "wine", "x86_64-w64-mingw32-gcc": "gcc-mingw-w64-x86-64", maturin: "maturin==",
-  eslint: "eslint@", prettier: "prettier@", dotnet: null, java: null, javac: null, javadoc: null,
-};
-test("the setup installs every tool that the gate uses", () => {
-  for (const [tool, marker] of Object.entries(installed)) {
-    if (marker !== null) assert.ok(setup.includes(marker), `gate-setup.sh must install ${tool} (${marker})`);
-  }
-  for (const marker of ["libffi-platypus-perl", "libtest2-suite-perl", "pytest==", "python3-venv", "python3-setuptools", "python3-wheel"]) {
-    assert.ok(setup.includes(marker), `gate-setup.sh must install ${marker}`);
+const toolInstallers = [
+  /\bapt(?:-get)?\s/, /\bsudo\b/, /\bnpm\s+(?:install|i)\b/, /\bpip3?\s+install\b/, /\bpython3\s+-m\s+pip\b/,
+  /\bgo\s+install\b/, /\brustup\s+(?:toolchain|target|component)\s+(?:install|add)\b/, /\brustup\s+target\s+add\b/,
+];
+test("gate-setup.sh installs no tool", () => {
+  for (const line of setup.split("\n").filter((line) => !line.trim().startsWith("#"))) {
+    for (const installer of toolInstallers) assert.doesNotMatch(line, installer, `gate-setup.sh must not install tools: ${line}`);
   }
 });
 test("the setup fetches every Cargo.lock of the repository", () => {
@@ -39,13 +31,6 @@ test("the setup fetches every Cargo.lock of the repository", () => {
   assert.ok(ls.stdout.includes("python/pyo3/Cargo.lock"));
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path/);
-});
-test("every tool that the gate requires has a setup entry", () => {
-  const list = gate.match(/^for tool in ([^;]+); do$/m);
-  assert.ok(list);
-  for (const tool of list[1].replace(/\\\n/g, " ").trim().split(/\s+/)) {
-    assert.ok(tool in installed, `add ${tool} to the setup and to this test`);
-  }
 });
 // ARM64 tools are optional; their absence skips only the NEON step.
 const optionalTools = ["qemu-aarch64", "aarch64-linux-gnu-gcc"];
@@ -335,18 +320,32 @@ for (const [name, mutate] of [
   });
 }
 
-// Given the CI workflow, when inspected, then both events run setup, tests and the gate.
-test("release workflow runs the provisioned gate on push and pull request", () => {
-  const workflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
-  assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
-  assert.match(workflow, /permissions:\n  contents: read/);
-  assert.match(workflow, /runs-on: ubuntu-24\.04/);
-  assert.match(workflow, /rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt\n\s+rustup default 1\.100\.1/);
-  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
-  assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
-  const uses = workflow.split("\n").filter((line) => /uses:/.test(line));
-  assert.equal(uses.length, 3);
+// Given the CI workflow, when inspected, then the gate job runs in the shared image and the steps run in order.
+const ciWorkflow = readFileSync(join(root, ".github/workflows/ci.yml"), "utf8");
+test("ci workflow keeps its name, triggers and permissions", () => {
+  assert.match(ciWorkflow, /^name: gate$/m);
+  assert.match(ciWorkflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
+  assert.match(ciWorkflow, /^permissions:\n  contents: read$/m);
+  assert.match(ciWorkflow, /^  gate:$/m);
+  assert.match(ciWorkflow, /runs-on: ubuntu-24\.04/);
+});
+// Given the gate job, when inspected, then it uses the image by its sha256 digest.
+test("gate job uses the shared image by its sha256 digest", () => {
+  assert.match(ciWorkflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
+  assert.match(ciWorkflow, /^      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.doesNotMatch(ciWorkflow, /ricemath-gate:(?!\S*@sha256)/);
+});
+// Given the gate job, when inspected, then the checkout is full and git trusts the workspace.
+test("gate checkout has fetch-depth 0 and the safe.directory line", () => {
+  assert.match(ciWorkflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n\s+with:\n\s+fetch-depth: 0\n/);
+  assert.match(ciWorkflow, /- run: git config --global --add safe\.directory "\$GITHUB_WORKSPACE"/);
+});
+// Given the gate job, when inspected, then the steps run setup, the prerequisite test and the gate in order.
+test("gate job runs setup, prerequisites and the gate in order", () => {
+  assert.match(ciWorkflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+  assert.doesNotMatch(ciWorkflow, /rustup toolchain install|dtolnay\/rust-toolchain|setup-node|setup-go|apt-get/);
+  const uses = ciWorkflow.split("\n").filter((line) => /uses:/.test(line));
+  assert.equal(uses.length, 1);
   for (const line of uses) assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
 });
 
