@@ -18,7 +18,7 @@
   <PropertyGroup>
     <Version>0.1.2</Version>
     <PackageId>RiceMath.ArchGeom</PackageId>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-arch-geom</RepositoryUrl>
@@ -32,6 +32,8 @@
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <None Include="$(NativeRuntimes)/runtimes/**" Condition="'$(NativeRuntimes)' != ''" Pack="true" PackagePath="runtimes/" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
+    <!-- NativeDir: a folder that holds <rid>/native/<library file> for each platform. -->
+    <None Include="$(NativeDir)/*/native/*" Condition="'$(NativeDir)' != ''" Pack="true" PackagePath="runtimes/" Link="runtimes/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" />
   </ItemGroup>
 
 </Project>
