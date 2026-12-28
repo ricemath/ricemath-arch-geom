@@ -44,6 +44,11 @@ dotnet add package RiceMath.ArchGeom
 - No library is in the package for `win-arm64`: the release workflows do not build that platform. On
   that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB`.
 
+To build and test the package yourself, build the C library, then run `bash csharp/pack.sh`. The
+script packs `target/csharp/pkg/RiceMath.ArchGeom.<version>.nupkg`, checks it, and runs the fixture
+replay against that package from the local folder. The workflow `nuget.yml` does the same with the
+library of every platform. It uploads nothing to nuget.org.
+
 ## Quick start
 
 This is a complete program. It finds the length of a rafter that spans 4 units of horizontal reach on
