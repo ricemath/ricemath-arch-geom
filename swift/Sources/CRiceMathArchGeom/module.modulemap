@@ -1,0 +1,6 @@
+module CRiceMathArchGeom {
+    header "../../../capi/include/ricemath_archgeom.h"
+    header "../../../capi/include/ricemath_arch_geom_uncertain.h"
+    link "ricemath_arch_geom_capi"
+    export *
+}
