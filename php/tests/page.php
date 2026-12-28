@@ -26,15 +26,16 @@ foreach ($names as $name) {
 }
 check(preg_match_all('/`Uncertain::\w+U`/', $page) > 10, 'the table names the uncertain forms');
 
-preg_match('/```php\n(.*?)```\s*\n+Its output:\s*\n+```text\n(.*?)```/s', $page, $m);
-check(isset($m[1]) && isset($m[2]), 'the page needs a php block, "Its output:" and a text block');
-if (isset($m[1])) {
-    $dir = repoRoot() . '/target/php';
-    is_dir($dir) || mkdir($dir, 0777, true);
-    $file = $dir . '/example.php';
-    file_put_contents($file, $m[1]);
+$count = (int) preg_match_all('/```php\n(.*?)```\s*\n+Its output:\s*\n+```text\n(.*?)```/s', $page, $pairs, PREG_SET_ORDER);
+check($count >= 1, 'the page needs a php block, "Its output:" and a text block');
+$dir = repoRoot() . '/target/php';
+is_dir($dir) || mkdir($dir, 0777, true);
+foreach ($pairs as $n => $pair) {
+    $file = "{$dir}/example{$n}.php";
+    file_put_contents($file, $pair[1]);
     [$code, $out, $err] = runPhp($file, ['RICEMATH_ARCH_GEOM_LIB' => libraryPath()]);
-    check($code === 0 && $err === '', "the example ends with code {$code}: {$err}{$out}");
-    check($out === $m[2], "the output of the example is not the output of the page:\n{$out}---\n{$m[2]}");
+    check($code === 0 && $err === '', "example {$n} ends with code {$code}: {$err}{$out}");
+    check($out === $pair[2], "the output of example {$n} is not the output of the page:\n{$out}---\n{$pair[2]}");
 }
+echo "examples run: {$count}\n";
 finish('page');
