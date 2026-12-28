@@ -283,6 +283,11 @@ def group(methods: list[Method]) -> dict[str, list[Method]]:
     return groups
 
 
+def main_form(here: list[Method]) -> Method:
+    """Pick the Double form of a function, or its first form."""
+    return next((m for m in here if any("double" in t for t, _ in m.params)), here[0])
+
+
 def forms(name: str, groups: dict[str, list[Method]]) -> str:
     """Name the forms of a function that share its table line."""
     here = groups[name]
@@ -310,8 +315,7 @@ def table_rows(entries: list[Entry], groups: dict[str, list[Method]]) -> tuple[l
                 rows.append(f"| `{entry.name}` | Not in this package. | {reason} |")
             continue
         seen.add(name)
-        plain = next(m for m in groups[name] if any(t == "double" for t, _ in m.params)
-                     or not m.params)
+        plain = main_form(groups[name])
         rows.append(f"| `{signature(plain)}` {forms(name, groups)} | "
                     f"{cell(entry.inputs)} | {cell(entry.result)} |")
     for name, here in groups.items():
@@ -332,8 +336,7 @@ def render_sections(entries: list[Entry], groups: dict[str, list[Method]]) -> li
     for entry in entries:
         name = camel(entry.name)
         if name in groups:
-            first = next((m for m in groups[name] if any(t == "double" for t, _ in m.params)),
-                         groups[name][0])
+            first = main_form(groups[name])
             out.extend([f"### {name}", "", f"**Kotlin:** `{signature(first)}`", "",
                         f"**In plain words:** {entry.plain}", ""])
     return out
