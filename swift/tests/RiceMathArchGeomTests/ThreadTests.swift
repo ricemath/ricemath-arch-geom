@@ -3,11 +3,11 @@ import XCTest
 
 final class ThreadTests: XCTestCase {
     func testFourThreadsGiveTheSameResult() async throws {
-        let expected = try pitchAngle(rise: 3, run: 4)
+        let expected = try pitchAngle(rise: 3.0, run: 4.0)
         let sums = await withTaskGroup(of: [Double].self) { group in
             for _ in 0..<4 {
                 group.addTask {
-                    (0..<2000).map { _ in (try? pitchAngle(rise: 3, run: 4)) ?? -1 }
+                    (0..<2000).map { _ in (try? pitchAngle(rise: 3.0, run: 4.0)) ?? -1 }
                 }
             }
             var all: [[Double]] = []
@@ -26,7 +26,7 @@ final class ThreadTests: XCTestCase {
             for index in 0..<4 {
                 group.addTask {
                     do {
-                        _ = try pitchAngle(rise: index % 2 == 0 ? -1 : 1, run: index % 2 == 0 ? 1 : -1)
+                        _ = try pitchAngle(rise: index % 2 == 0 ? -1.0 : 1.0, run: index % 2 == 0 ? 1.0 : -1.0)
                     } catch let error as ArchGeomError {
                         return error.field
                     } catch { return "other" }
