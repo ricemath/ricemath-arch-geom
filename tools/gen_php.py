@@ -205,8 +205,12 @@ def add_struct_in(call: Call, ctype: str, name: str) -> None:
         target = f"${camel(name)}C->{fname}"
         source = f"{var}->{camel(fname)}"
         if ftype in HAND_TYPES:
-            call.setup.append(f"{target}->value = {source}->value;")
-            call.setup.append(f"{target}->std_dev = {source}->stdDev;")
+            call.setup.extend(
+                (
+                    f"{target}->value = {source}->value;",
+                    f"{target}->std_dev = {source}->stdDev;",
+                )
+            )
         else:
             call.setup.append(f"{target} = {source};")
     call.args.append(f"FFI::addr(${camel(name)}C)")
