@@ -553,10 +553,12 @@ fprintf('%.12g\n', ricemath.archgeom.pitch_from_angle(0.5));
 
 ```matlab
 r = ricemath.archgeom.polygon_clip_convex([0, 0, 4, 0, 4, 4, 0, 4], [1, 1, 3, 1, 3, 3, 1, 3]);
-fprintf('%g ', r); fprintf('\n');```
+fprintf('%g ', r); fprintf('\n');
+```
 
 ```text
-1 1 3 1 3 3 1 3 ```
+1 1 3 1 3 3 1 3 
+```
 
 ### `polygon_clip_half_plane`
 
@@ -579,10 +581,12 @@ fprintf('%g ', r); fprintf('\n');```
 
 ```matlab
 r = ricemath.archgeom.polygon_clip_half_plane([0, 0, 4, 0, 4, 4, 0, 4], [2, -1], [2, 5]);
-fprintf('%g ', r); fprintf('\n');```
+fprintf('%g ', r); fprintf('\n');
+```
 
 ```text
-0 0 2 0 2 4 0 4 ```
+0 0 2 0 2 4 0 4 
+```
 
 ### `polygon_offset`
 
@@ -605,10 +609,12 @@ fprintf('%g ', r); fprintf('\n');```
 
 ```matlab
 r = ricemath.archgeom.polygon_offset([0, 0, 4, 0, 4, 4, 0, 4], 1, 2);
-fprintf('%g ', r); fprintf('\n');```
+fprintf('%g ', r); fprintf('\n');
+```
 
 ```text
--1 -1 5 -1 5 5 -1 5 ```
+-1 -1 5 -1 5 5 -1 5 
+```
 
 ### `polygon_props`
 
@@ -655,7 +661,8 @@ area=12 signed_area=12 perimeter=14 cx=2 cy=1.5
 
 ```matlab
 t = ricemath.archgeom.polygon_triangulate([0, 0, 4, 0, 4, 4, 0, 4]);
-fprintf('%d %d %d\n', t');```
+fprintf('%d %d %d\n', t');
+```
 
 ```text
 4 1 2
