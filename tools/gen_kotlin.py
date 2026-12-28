@@ -187,8 +187,8 @@ def render_types() -> str:
         out.extend(["/**", f" * {first_sentence(doc)}", " */",
                     f"typealias {name} = ArchGeom.{name}", ""])
     out.extend(["/**", " * Makes a measured value.", " *", " * @param value the value",
-                " * @param stdDev the standard deviation, finite and not negative; "
-                "zero for an exact value", " * @return the measured value", " */",
+                " * @param stdDev the standard deviation, finite and not negative",
+                " * @return the measured value", " */",
                 "fun measured(value: Double, stdDev: Double = 0.0): Measured =",
                 "    Measured(value, stdDev)", ""])
     return "\n".join(out)
@@ -302,7 +302,8 @@ def forms(name: str, groups: dict[str, list[Method]]) -> str:
     return "Also " + ", ".join(parts) + "." if parts else ""
 
 
-def table_rows(entries: list[Entry], groups: dict[str, list[Method]]) -> tuple[list[str], list[str]]:
+def table_rows(entries: list[Entry],
+               groups: dict[str, list[Method]]) -> tuple[list[str], list[str]]:
     """Write the table lines and the names that this package does not have."""
     rows, absent = [], []
     seen = set()

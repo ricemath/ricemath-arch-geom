@@ -114,7 +114,9 @@ fun main() {
 Its output:
 
 ```
-OUTPUT3
+value 5.0
+std dev 0.125
+warnings []
 ```
 
 ## Functions

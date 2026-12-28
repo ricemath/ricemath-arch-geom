@@ -143,7 +143,7 @@ typealias MeasuredFiniteOverhang = ArchGeom.MeasuredFiniteOverhang
  * Makes a measured value.
  *
  * @param value the value
- * @param stdDev the standard deviation, finite and not negative; zero for an exact value
+ * @param stdDev the standard deviation, finite and not negative
  * @return the measured value
  */
 fun measured(value: Double, stdDev: Double = 0.0): Measured =
