@@ -1,5 +1,7 @@
 // DO NOT EDIT: written by tools/gen_swift.py from the C headers.
 
+import CRiceMathArchGeom
+
 /// The Swift form of `rm_archgeom_hip_valley_result`.
 public struct HipValleyResult: Sendable, Equatable {
     public var planLength: Double

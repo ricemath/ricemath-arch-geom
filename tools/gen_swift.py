@@ -638,7 +638,7 @@ def outputs() -> dict[str, str]:
     functions = [function_text(f) for f in wrapped]
     result = {
         f"{SOURCES}/Errors.swift": BANNER + PRELUDE,
-        f"{SOURCES}/Types.swift": BANNER + "\n" + "\n".join(types),
+        f"{SOURCES}/Types.swift": BANNER + "\nimport CRiceMathArchGeom\n\n" + "\n".join(types),
         f"{SOURCES}/Functions.swift": BANNER + "\nimport CRiceMathArchGeom\n\n"
         + "\n".join(functions),
         REPLAY_FILE: replay_text(wrapped),
