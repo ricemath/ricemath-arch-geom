@@ -19,7 +19,7 @@ HAND_TYPES = {"rm_measured": "Measured", "rm_measured_f32": "Measured",
               "rm_measured_out": "MeasuredOut", "rm_measured_out_f32": "MeasuredOut"}
 PAIR_ARRAYS = {"vertices", "outer", "clip"}
 FIXED = {("truncated_prism_volume", "vertices"): 6, ("truncated_prism_volume", "heights"): 3}
-SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int"}
+SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int", "size_t": "int"}
 # Wrappers written by hand in php/src/Buffers.php (the C call needs a caller buffer).
 HAND_FUNCTIONS = {"hip_roof_framing": "Buffers::hipRoofFraming",
                   "window_grid_shade": "Buffers::windowGridShade"}

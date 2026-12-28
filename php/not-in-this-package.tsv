@@ -1,0 +1,10 @@
+rm_archgeom_polygon_with_holes_props	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_with_holes_props_f32	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_offset	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_offset_f32	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_triangulate	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_triangulate_f32	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_clip_half_plane	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_clip_half_plane_f32	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_clip_convex	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.
+rm_archgeom_polygon_clip_convex_f32	Needs caller-sized output buffers or ring lists; not wrapped in this release. Use the C library directly.

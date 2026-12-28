@@ -869,6 +869,36 @@ final class ArchGeom
     }
 
     /**
+     * Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row.
+     * @param list<int|float> $heights
+     */
+    public static function gridVolume(array $heights, int $columns, float $dx, float $dy, float $datum): float
+    {
+        $ffi = Native::ffi();
+        $heightsC = Native::numbers($ffi, 'double', $heights);
+        $out = $ffi->new('double');
+        $detail = $ffi->new('rm_archgeom_error_detail');
+        $code = $ffi->rm_archgeom_grid_volume($heightsC, count($heights), $columns, $dx, $dy, $datum, FFI::addr($out), FFI::addr($detail));
+        Native::check($code, $detail);
+        return $out->cdata;
+    }
+
+    /**
+     * Signed grid volume; heights holds `heights_len` row-major numbers, with columns per row.
+     * @param list<int|float> $heights
+     */
+    public static function gridVolumeF32(array $heights, int $columns, float $dx, float $dy, float $datum): float
+    {
+        $ffi = Native::ffi();
+        $heightsC = Native::numbers($ffi, 'float', $heights);
+        $out = $ffi->new('float');
+        $detail = $ffi->new('rm_archgeom_error_detail');
+        $code = $ffi->rm_archgeom_grid_volume_f32($heightsC, count($heights), $columns, $dx, $dy, $datum, FFI::addr($out), FFI::addr($detail));
+        Native::check($code, $detail);
+        return $out->cdata;
+    }
+
+    /**
      * Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers.
      * @param list<int|float> $vertices
      * @param list<int|float> $heights
