@@ -10,6 +10,10 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_pages import catalog_for_page, normalize
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = ("capi/include/ricemath_archgeom.h", "capi/include/ricemath_arch_geom_uncertain.h")
 BEGIN = "<!-- php-functions:begin -->"
@@ -19,7 +23,8 @@ HAND_TYPES = {"rm_measured": "Measured", "rm_measured_f32": "Measured",
               "rm_measured_out": "MeasuredOut", "rm_measured_out_f32": "MeasuredOut"}
 PAIR_ARRAYS = {"vertices", "outer", "clip"}
 FIXED = {("truncated_prism_volume", "vertices"): 6, ("truncated_prism_volume", "heights"): 3}
-SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int", "size_t": "int"}
+SCALARS = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int",
+           "size_t": "int"}
 # Wrappers written by hand in php/src/Buffers.php (the C call needs a caller buffer).
 HAND_FUNCTIONS = {"hip_roof_framing": "Buffers::hipRoofFraming",
                   "window_grid_shade": "Buffers::windowGridShade"}
@@ -357,7 +362,14 @@ def page_region(protos: list[Proto]) -> str:
         rows.append(f"| {forms} | {fields['Inputs']} | {fields['Result']} |")
         blocks.append(f"### {header}\n\n**In plain words:** {fields['In plain words']}\n")
     table = ("| Calls | Inputs and units | Result and unit |\n|---|---|---|\n" + "\n".join(rows))
-    note = "Not in this language: " + ", ".join(omitted) + "\n"
+    reference = (ROOT / "docs/pages/functions.md").read_text()
+    known = set(catalog_for_page(reference, "php/README.md"))
+    language = [name for name in omitted if normalize(name) in known]
+    listed = [line.split("\t")[0].removeprefix("rm_archgeom_").removesuffix("_f32")
+              for line in (ROOT / "php/not-in-this-package.tsv").read_text().splitlines()]
+    package = sorted(set(listed))
+    note = ("Not in this language: " + ", ".join(language) + "\n\n"
+            "Not in this package (the C library has them): " + ", ".join(package) + "\n")
     return "\n".join([BEGIN, "", table, "", *blocks, note, END])
 
 

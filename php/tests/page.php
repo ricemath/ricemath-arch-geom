@@ -21,7 +21,7 @@ foreach ($names as $name) {
     }
     $camel = lcfirst(str_replace('_', '', ucwords($base, '_')));
     $row = preg_match('/^\| .*`(?:\w+::)?' . $camel . '`.*\|.*\|.*\|$/m', $page) === 1;
-    $omitted = preg_match('/^Not in this language: .*\b' . preg_quote($base, '/') . '\b/m', $page) === 1;
+    $omitted = preg_match('/^Not in this (?:language|package)[^\n]*: .*\b' . preg_quote($base, '/') . '\b/m', $page) === 1;
     check($row || $omitted, "the page has no table line and no omission for {$base}");
 }
 check(preg_match_all('/`Uncertain::\w+U`/', $page) > 10, 'the table names the uncertain forms');

@@ -388,7 +388,9 @@ Inputs are numbers; a list of vertices is a flat list `x1, y1, x2, y2, ...`.
 
 **In plain words:** Gives the areas and lengths of a gable or hip roof over a rectangle house. The areas have no waste for cutting: you add it.
 
-Not in this language: StairCheck::all_ok, RampCheck::all_ok, polygon_with_holes_props, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite, prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel, polygon_triangulate, polygon_clip_half_plane, polygon_clip_convex, polygon_offset
+Not in this language: StairCheck::all_ok, RampCheck::all_ok, polygon_with_holes_props, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite, prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
+
+Not in this package (the C library has them): polygon_clip_convex, polygon_clip_half_plane, polygon_offset, polygon_triangulate, polygon_with_holes_props
 
 <!-- php-functions:end -->
 
