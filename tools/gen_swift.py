@@ -174,7 +174,7 @@ def is_f32(func: Func) -> bool:
 
 def is_measured(func: Func) -> bool:
     """Return whether the function is a measured form."""
-    return func.name.endswith("_u") or func.name.endswith("_u_f32") or "_f32_u" in func.name
+    return func.name.endswith(("_u", "_u_f32")) or "_f32_u" in func.name
 
 
 def unsupported_reason(func: Func) -> str | None:
@@ -294,8 +294,7 @@ def function_text(func: Func) -> str:
     for _ in body.arrays:
         depth -= 1
         lines.append(f"{'    ' * depth}}}")
-    lines.append(f"    return {body.returns}")
-    lines.append("}")
+    lines.extend((f"    return {body.returns}", "}"))
     return "\n".join(lines) + "\n"
 
 
@@ -353,20 +352,19 @@ def struct_text(struct: Struct, model: Model) -> str:
         params.append(f"{camel(cfield)}: {kind}")
     lines.append(f"    public init({', '.join(params)}) {{")
     lines.extend(f"        self.{camel(f)} = {camel(f)}" for _, f in struct.fields)
-    lines.append("    }")
-    lines.append(f"    init(_ c: {struct.cname}) {{")
+    lines.extend(("    }", f"    init(_ c: {struct.cname}) {{"))
     lines.extend(f"        {camel(f)} = {field_to_swift(t, f, model)}" for t, f in struct.fields)
     lines.append("    }")
     writes = ", ".join(f"{f}: {field_to_c(t, f, model)}" for t, f in struct.fields)
-    lines.append(f"    var c: {struct.cname} {{ {struct.cname}({writes}) }}")
-    lines.append("    /// The numbers of the record in the order of the C struct.")
-    lines.append("    public var values: [Double] {")
-    lines.append("        var all: [Double] = []")
+    lines.extend((
+        f"    var c: {struct.cname} {{ {struct.cname}({writes}) }}",
+        "    /// The numbers of the record in the order of the C struct.",
+        "    public var values: [Double] {",
+        "        var all: [Double] = []",
+    ))
     for ctype, cfield in struct.fields:
         lines.append(f"        all += {field_values(ctype, cfield, model)}")
-    lines.append("        return all")
-    lines.append("    }")
-    lines.append("}")
+    lines.extend(("        return all", "    }", "}"))
     return "\n".join(lines) + "\n"
 
 
@@ -519,9 +517,11 @@ def replay_text(wrapped: list[Func]) -> str:
     named: set[str] = set()
     for f32 in (False, True):
         title = "Float" if f32 else "Double"
-        lines.append(f"/// Calls the {title} form of a function by its C name, or returns nil.")
-        lines.append(f"func replayCall{'F32' if f32 else 'F64'}(_ name: String, _ a: [Double]) "
-                     "throws -> [Double]? {")
+        suffix = "F32" if f32 else "F64"
+        lines.extend((
+            f"/// Calls the {title} form of a function by its C name, or returns nil.",
+            f"func replayCall{suffix}(_ name: String, _ a: [Double]) throws -> [Double]? {{",
+        ))
         lines.append(f"    func r(_ i: Int) -> {title} {{ {title}(a[i]) }}")
         lines.append("    switch name {")
         for func in wrapped:
@@ -534,13 +534,13 @@ def replay_text(wrapped: list[Func]) -> str:
             call = f"{camel(base_name(func))}({', '.join(args)})"
             scalar = build_body(func).result in ("Double", "Float")
             result = "[Double(value)]" if scalar else "value.values"
-            lines.append(f'    case "{base_name(func)}":')
-            lines.append(f"        let value = try {call}")
-            lines.append(f"        return {result}")
+            lines.extend((
+                f'    case "{base_name(func)}":',
+                f"        let value = try {call}",
+                f"        return {result}",
+            ))
         lines.append("    default: return nil")
-        lines.append("    }")
-        lines.append("}")
-        lines.append("")
+        lines.extend(("    }", "}", ""))
     lines.append("let replayNames: [String] = ["
                  + ", ".join(f'"{n}"' for n in sorted(named)) + "]")
     return "\n".join(lines).replace("\n\n\n", "\n\n") + "\n"
@@ -557,7 +557,7 @@ def table_inputs(func: Func) -> str:
     for param in func.params:
         if param.ctype == "rm_archgeom_error_detail" or (param.stars and not param.const):
             continue
-        if param.name.endswith("_len") or param.name.endswith("_count"):
+        if param.name.endswith(("_len", "_count")):
             continue
         items.append(f"`{camel(param.name)}` ({unit_of(param.name)})")
     return ", ".join(items) or "none"
@@ -616,8 +616,7 @@ def section_lines(wrapped: list[Func]) -> list[str]:
             missing.append(name)
             continue
         lines.extend([f"### {camel(name)}", ""])
-        lines.append(f"**Swift:** `{camel(name)}` has a `Double` form and a `Float` form.")
-        lines.append("")
+        lines.extend((f"**Swift:** `{camel(name)}` has a `Double` form and a `Float` form.", ""))
         for label in ("In plain words", "Inputs", "Result", "It fails when"):
             if label in found:
                 lines.extend([f"**{label}:** {found[label]}", ""])
