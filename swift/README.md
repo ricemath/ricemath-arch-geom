@@ -2,7 +2,127 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-arch-geom/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-arch-geom/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-arch-geom/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-arch-geom/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-arch-geom/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-arch-geom/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-arch-geom/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-arch-geom/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-arch-geom/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-arch-geom/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-arch-geom/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-arch-geom/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-arch-geom/blob/main/cobol/README.md)
 
+## What it does
+
+This package lets a Swift 6 program on Linux call the archgeom library. The library does the geometry of
+buildings: roof pitch, rafter length, stairs, ramps, volumes, polygons and window shade. It has no
+building-code limit. You give each limit to the call.
+
+Each call has a `Double` form and a `Float` form. A call with `Measured` inputs also gives a standard
+deviation. A call that fails throws an `ArchGeomError`.
+
+This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release. The package
+is not in a package index: use a path dependency.
+
+## Install
+
+1. Build the C library with cargo, from the root of the repository:
+
+   ```text
+   cargo build --release -p ricemath-arch-geom-capi
+   ```
+
+   This makes `target/release/libricemath_arch_geom_capi.so`.
+
+2. Add the `swift/` folder as a path dependency in your `Package.swift`:
+
+   ```text
+   .package(path: "../ricemath-arch-geom/swift")
+   ```
+
+   Then add the product `RiceMathArchGeom` to your target.
+
+3. Tell the linker where the C library is. Use the folder of step 1:
+
+   ```text
+   swift build -Xlinker -L -Xlinker /path/to/ricemath-arch-geom/target/release \
+     -Xlinker -rpath -Xlinker /path/to/ricemath-arch-geom/target/release
+   ```
+
+Use one length unit in all inputs. Areas use its square and volumes use its cube. Angles are in radians.
+A pitch is the rise divided by the run.
+
+Write a number with a point, for example `3.0`, so that Swift picks the `Double` form.
+
+## Example
+
+This program is `swift/Sources/RiceMathArchGeomExample/main.swift`. The gate runs it and compares its
+output with the output below.
+
+```swift
+import RiceMathArchGeom
+
+// A roof with a rise of 3 and a run of 4: angle and rafter length.
+let angle = try pitchAngle(rise: 3.0, run: 4.0)
+let rafter = try rafterLength(run: 4.0, pitch: 0.75)
+print("angle in radians: \(angle)")
+print("rafter length: \(rafter)")
+
+// A stair for a total rise of 2.8, with a largest riser of 0.18 and a tread of 0.28.
+let stair = try stairLayout(totalRise: 2.8, maxRiser: 0.18, tread: 0.28)
+print("risers: \(stair.risers), riser height: \(stair.riser)")
+
+// The same slope with a standard deviation on each input.
+let measured = try pitchAngle(
+    rise: Measured(value: 3.0, stdDev: 0.01), run: Measured(value: 4.0, stdDev: 0.01))
+print("measured angle: \(measured.value) +/- \(measured.stdDev), note: \(measured.noteText ?? "none")")
+
+// An input that is not allowed gives an error with the name of the input.
+do {
+    _ = try pitchAngle(rise: -1.0, run: 4.0)
+} catch let error as ArchGeomError {
+    print("error kind: \(error.kind.name), field: \(error.field)")
+}
+```
+
+Output:
+
+```text
+angle in radians: 0.6435011087932844
+rafter length: 5.0
+risers: 16, riser height: 0.175
+measured angle: 0.6435011087932844 +/- 0.002, note: none
+error kind: invalid_input, field: rise
+```
+
+## Errors
+
+A call that fails throws an `ArchGeomError`. It has these parts:
+
+- `kind`: an `ErrorKind`. It is `invalidInput` when an input is not allowed, `notFinite` when the result is
+  not a finite number, `nullPointer`, `panic` or `unknown`. The kinds `badStdDev`, `badCorrelation` and
+  `unavailable` are for calls with a standard deviation.
+- `field`: the name of the input that caused the error, for example `rise`.
+- `reason`: the reason in plain words.
+- `code`: the raw code of the C library.
+
+Use `do` and `catch`:
+
+```text
+do {
+    _ = try pitchAngle(rise: -1.0, run: 4.0)
+} catch let error as ArchGeomError {
+    print(error.kind.name, error.field)
+}
+```
+
+## Results with a standard deviation
+
+A call whose inputs are `Measured` values takes a value and a standard deviation for each input. The
+inputs are independent. The result is a `MeasuredOut` (or a record of `MeasuredOut` fields) with `value`,
+`stdDev` and `note`. Always read `note`, also when the call succeeds. A note of 0 means nothing to report.
+`noteText` gives the text of a note, or `nil` for no note. A note says that a value is valid but near a
+limit of the method, or that a value or a standard deviation is not available (then both are not a
+number). The `Float` form uses `MeasuredF32` and `MeasuredOutF32`.
+
+The calls that take a correlation matrix and write a gradient are not in this package.
+They have a line in the table with the words `not in this package`.
+
 ## Functions
+
+The table has one line for each function. The `Float` form and the `Measured` form share the line of the
+`Double` form. Lengths are L, areas are L squared and volumes are L cubed. Records that hold numbers have a
+`values` property with the numbers in order.
 
 <!-- functions:begin -->
 ### Function table
@@ -469,7 +589,11 @@ Not in this language: Float::abs, Float::atan, Float::atan2, Float::ceil, Float:
 
 ## Release notes
 
-No release yet.
+### Swift 0.1.2
+
+First release of the Swift package, for Swift 6 on Linux. It wraps the C library with `Double`, `Float` and
+`Measured` calls. The calls with caller-owned output buffers and the calls with a correlation matrix are
+not in this package. The parts for iPhone and Mac are not in this release.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
