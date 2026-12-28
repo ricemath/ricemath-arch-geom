@@ -974,6 +974,9 @@ dotnet build csharp/package-tests/RiceMath.ArchGeom.PackageTests.csproj -c Relea
 env -u RICEMATH_ARCH_GEOM_LIB -u LD_LIBRARY_PATH \
   dotnet target/csharp/bin/RiceMath.ArchGeom.PackageTests/Release/net10.0/RiceMath.ArchGeom.PackageTests.dll "$PWD"
 
+step "C#: csharp/pack.sh builds the NuGet package, checks it and replays the fixtures from it"
+bash csharp/pack.sh || fail "csharp/pack.sh failed"
+
 step "MATLAB: generated wrappers and table"
 python3 -I tools/matlab/gen_mex.py --check
 mh_lint --brief matlab
