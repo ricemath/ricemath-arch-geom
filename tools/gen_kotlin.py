@@ -9,6 +9,7 @@ Use: gen_kotlin.py [--check | --missing | --examples DIR]
 import re
 import sys
 from dataclasses import dataclass
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -87,8 +88,7 @@ def doc_lines(doc: str) -> list[str]:
     body = doc.removeprefix("/**").removesuffix("*/")
     lines = [re.sub(r"^\s*\*? ?", "", line).rstrip() for line in body.splitlines()]
     text = "\n".join(lines).strip()
-    text = re.sub(r"\{@(?:code|link|linkplain) ([^}]*)\}", r"`\1`", text)
-    return text.splitlines()
+    return re.sub(r"\{@(?:code|link|linkplain) ([^}]*)\}", r"`\1`", text).splitlines()
 
 
 def doc_parts(doc: str) -> tuple[str, list[tuple[str, str]]]:
@@ -150,7 +150,7 @@ def param_text(java: str, name: str) -> str:
 
 def signature(method: Method) -> str:
     """Write the Kotlin signature of a wrapper function, without the body."""
-    params = ", ".join(param_text(t, n) for t, n in method.params)
+    params = ", ".join(starmap(param_text, method.params))
     return f"{method.name}({params}): {kotlin_type(method.ret)}"
 
 
