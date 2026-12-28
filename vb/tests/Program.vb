@@ -47,14 +47,14 @@ Module Program
         Return result
     End Function
 
-    Private Function Bound(c As String(), single As Boolean) As Double
-        Dim eps As Double = If(single, Math.Pow(2, -23), Math.Pow(2, -52))
+    Private Function Bound(c As String(), isSingle As Boolean) As Double
+        Dim eps As Double = If(isSingle, Math.Pow(2, -23), Math.Pow(2, -52))
         Return Num(c(8)) * eps * Num(c(7))
     End Function
 
-    Private Sub Agree(got As Double, c As String(), single As Boolean, what As String)
+    Private Sub Agree(got As Double, c As String(), isSingle As Boolean, what As String)
         Dim oracle As Double = Num(c(6))
-        Check(Math.Abs(got - oracle) <= Bound(c, single), what & ": got " & got & " oracle " & oracle)
+        Check(Math.Abs(got - oracle) <= Bound(c, isSingle), what & ": got " & got & " oracle " & oracle)
     End Sub
 
     ' Form 1: numbers only.

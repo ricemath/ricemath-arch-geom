@@ -26,8 +26,7 @@ cmp vb/example/Program.vb "$out/pages/Example1/Program.vb" || fail "vb/example/P
 
 echo "Visual Basic: build the tests and the example"
 for project in vb/tests/RiceMath.ArchGeom.Vb.Tests.vbproj vb/example/Example.vbproj; do
-  dotnet build "$project" -c Release -warnaserror -p:RestoreSources="$nosrc" >/dev/null || \
-    dotnet build "$project" -c Release -warnaserror -p:RestoreSources="$nosrc"
+  dotnet build "$project" -c Release -warnaserror -p:RestoreSources="$nosrc" -v q --nologo
 done
 
 echo "Visual Basic: tests"
@@ -40,8 +39,7 @@ got=$(RICEMATH_ARCH_GEOM_LIB="$lib" dotnet "$out/bin/Example/Release/net10.0/Exa
 
 for number in $(seq 1 "$count"); do
   name="Example$number"
-  dotnet build "$out/pages/$name/$name.vbproj" -c Release -warnaserror -p:RestoreSources="$nosrc" >/dev/null || \
-    dotnet build "$out/pages/$name/$name.vbproj" -c Release -warnaserror -p:RestoreSources="$nosrc"
+  dotnet build "$out/pages/$name/$name.vbproj" -c Release -warnaserror -p:RestoreSources="$nosrc" -v q --nologo
   RICEMATH_ARCH_GEOM_LIB="$lib" dotnet "$out/pages/$name/bin/Release/net10.0/$name.dll" > "$out/pages/$name.got"
   diff -u "$out/pages/$name.out" "$out/pages/$name.got" || fail "the output of $name differs from the page"
 done
