@@ -45,8 +45,8 @@ dotnet add package RiceMath.ArchGeom
   that platform, build the C library yourself and set `RICEMATH_ARCH_GEOM_LIB`.
 
 To build and test the package yourself, build the C library, then run `bash csharp/pack.sh`. The
-script packs `target/csharp/pkg/RiceMath.ArchGeom.<version>.nupkg`, checks it, and runs the fixture
-replay against that package from the local folder. The workflow `nuget.yml` does the same with the
+script packs `target/csharp/pkg/RiceMath.ArchGeom.<version>.nupkg`, checks it, and runs the
+reference-data replay against that package from the local folder. The workflow `nuget.yml` does the same with the
 library of every platform. It uploads nothing to nuget.org.
 
 ## Quick start
