@@ -58,9 +58,6 @@ func replayCallF64(_ name: String, _ a: [Double]) throws -> [Double]? {
     case "stair_check":
         let value = try stairCheck(riser: r(0), tread: r(1), limits: StairLimits(riserMin: r(2), riserMax: r(3), treadMin: r(4), treadMax: r(5), stepSumMin: r(6), stepSumMax: r(7)))
         return value.values
-    case "stair_design":
-        let value = try stairDesign(totalRise: r(0), maxRiser: r(1), tread: r(2), openingHeight: r(3), minClear: r(4))
-        return value.values
     case "ramp_layout":
         let value = try rampLayout(totalRise: r(0), maxSlope: r(1), maxRunRise: r(2), landing: r(3))
         return value.values
@@ -94,15 +91,9 @@ func replayCallF64(_ name: String, _ a: [Double]) throws -> [Double]? {
     case "hip_valley_at_corner":
         let value = try hipValleyAtCorner(rise: r(0), pitchA: r(1), pitchB: r(2), corner: r(3))
         return value.values
-    case "finite_overhang_shade":
-        let value = try finiteOverhangShade(width: r(0), height: r(1), verticalAngle: r(2), horizontalAngle: r(3))
-        return [Double(value)]
     case "spiral_stair_layout":
         let value = try spiralStairLayout(totalRise: r(0), maxRiser: r(1), turn: r(2), walklineRadius: r(3))
         return value.values
-    case "truncated_prism_volume":
-        let value = try truncatedPrismVolume()
-        return [Double(value)]
     case "winder_tread":
         let value = try winderTread(angle: r(0), innerDistance: r(1), stairWidth: r(2), walklineDistance: r(3))
         return value.values
@@ -180,9 +171,6 @@ func replayCallF32(_ name: String, _ a: [Double]) throws -> [Double]? {
     case "stair_check":
         let value = try stairCheck(riser: r(0), tread: r(1), limits: StairLimitsF32(riserMin: r(2), riserMax: r(3), treadMin: r(4), treadMax: r(5), stepSumMin: r(6), stepSumMax: r(7)))
         return value.values
-    case "stair_design":
-        let value = try stairDesign(totalRise: r(0), maxRiser: r(1), tread: r(2), openingHeight: r(3), minClear: r(4))
-        return value.values
     case "ramp_layout":
         let value = try rampLayout(totalRise: r(0), maxSlope: r(1), maxRunRise: r(2), landing: r(3))
         return value.values
@@ -216,15 +204,9 @@ func replayCallF32(_ name: String, _ a: [Double]) throws -> [Double]? {
     case "hip_valley_at_corner":
         let value = try hipValleyAtCorner(rise: r(0), pitchA: r(1), pitchB: r(2), corner: r(3))
         return value.values
-    case "finite_overhang_shade":
-        let value = try finiteOverhangShade(width: r(0), height: r(1), verticalAngle: r(2), horizontalAngle: r(3))
-        return [Double(value)]
     case "spiral_stair_layout":
         let value = try spiralStairLayout(totalRise: r(0), maxRiser: r(1), turn: r(2), walklineRadius: r(3))
         return value.values
-    case "truncated_prism_volume":
-        let value = try truncatedPrismVolume()
-        return [Double(value)]
     case "winder_tread":
         let value = try winderTread(angle: r(0), innerDistance: r(1), stairWidth: r(2), walklineDistance: r(3))
         return value.values
@@ -250,4 +232,4 @@ func replayCallF32(_ name: String, _ a: [Double]) throws -> [Double]? {
     }
 }
 
-let replayNames: [String] = ["arc_from_chord_rise", "arc_from_radius_angle", "average_end_area_volume", "cone_frustum_volume", "curved_ramp_slopes", "fin_shade", "finite_overhang_shade", "flight_clear_height", "frustum_volume", "gable_end_area", "headroom_opening_start", "hip_valley", "hip_valley_at_corner", "overhang_fins_shade", "overhang_projection", "overhang_shade", "pitch_angle", "pitch_from_angle", "polygon_props", "polygon_volume_under_plane", "prismoidal_volume", "rafter_cuts", "rafter_length", "ramp_check", "ramp_layout", "resultant_slope", "roof_surface_area", "shadow_angles", "slope_factor", "spherical_cap_volume", "spiral_stair_layout", "stair_check", "stair_design", "stair_landings", "stair_layout", "truncated_prism_volume", "winder_clear_height", "winder_tread"]
+let replayNames: [String] = ["arc_from_chord_rise", "arc_from_radius_angle", "average_end_area_volume", "cone_frustum_volume", "curved_ramp_slopes", "fin_shade", "flight_clear_height", "frustum_volume", "gable_end_area", "headroom_opening_start", "hip_valley", "hip_valley_at_corner", "overhang_fins_shade", "overhang_projection", "overhang_shade", "pitch_angle", "pitch_from_angle", "polygon_props", "polygon_volume_under_plane", "prismoidal_volume", "rafter_cuts", "rafter_length", "ramp_check", "ramp_layout", "resultant_slope", "roof_surface_area", "shadow_angles", "slope_factor", "spherical_cap_volume", "spiral_stair_layout", "stair_check", "stair_landings", "stair_layout", "winder_clear_height", "winder_tread"]

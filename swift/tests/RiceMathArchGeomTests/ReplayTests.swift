@@ -85,8 +85,10 @@ final class ReplayTests: XCTestCase {
         let total = Self.rows.values.reduce(0, +)
         XCTAssertGreaterThan(total, 100, "too few rows replayed")
         print("replay: \(total) rows compared")
+        let listed = try RepoFiles.read("swift/not-in-this-package.tsv")
         for name in Self.noCall.sorted() {
-            print("replay: no Swift call for \(name): the wrapper takes caller-owned buffers (see not-in-this-package.tsv)")
+            let reason = listed.split(separator: "\n").first { $0.hasPrefix("rm_archgeom_\(name)\t") }
+            print("replay: no Swift call for \(name): \(reason.map { String($0.split(separator: "\t")[1]) } ?? "no replay call is written")")
         }
         let seen = Set(Self.rows.keys.map { $0.split(separator: "/")[0] }.map(String.init))
         for name in replayNames where !seen.contains(name) {

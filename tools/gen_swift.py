@@ -497,6 +497,8 @@ def replay_args(func: Func) -> list[str] | None:
             ["projection", "gap", "left", "right"]))
         return [f"overhang: FiniteOverhang{suffix}({plate})", "finProjection: r(4)",
                 "width: r(5)", "height: r(6)", "verticalAngle: r(11)", "horizontalAngle: r(12)"]
+    if any(p.stars and p.const for p in func.params):
+        return None
     params = [p for p in func.params if not p.stars]
     if all(real_type(p.ctype) for p in params):
         return [f"{camel(p.name)}: r({i})" for i, p in enumerate(params)]
