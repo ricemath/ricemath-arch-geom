@@ -354,17 +354,15 @@ def struct_text(struct: Struct, model: Model) -> str:
     lines.append(f"    public init({', '.join(params)}) {{")
     lines.extend(f"        self.{camel(f)} = {camel(f)}" for _, f in struct.fields)
     lines.append("    }")
-    reads = ", ".join(field_to_swift(t, f, model) for t, f in struct.fields)
     lines.append(f"    init(_ c: {struct.cname}) {{")
     lines.extend(f"        {camel(f)} = {field_to_swift(t, f, model)}" for t, f in struct.fields)
     lines.append("    }")
     writes = ", ".join(f"{f}: {field_to_c(t, f, model)}" for t, f in struct.fields)
     lines.append(f"    var c: {struct.cname} {{ {struct.cname}({writes}) }}")
     values = " + ".join(field_values(t, f, model) for t, f in struct.fields)
-    lines.append(f"    /// The numbers of the record in the order of the C struct.")
+    lines.append("    /// The numbers of the record in the order of the C struct.")
     lines.append(f"    public var values: [Double] {{ {values} }}")
     lines.append("}")
-    del reads
     return "\n".join(lines) + "\n"
 
 
@@ -477,11 +475,6 @@ def wrapper_funcs(model: Model) -> tuple[list[Func], dict[str, str]]:
     return wrapped, left
 
 
-REPLAY_ARGS = {
-    "stair_check": ["r(0)", "r(1)", "{S}(riserMin: r(2), riserMax: r(3), tread: r(4))"],
-}
-
-
 def replay_args(func: Func) -> list[str] | None:
     """Return the argument expressions of a replay call, or None."""
     name = base_name(func)
@@ -527,9 +520,10 @@ def replay_text(wrapped: list[Func]) -> str:
                 continue
             named.add(base_name(func))
             call = f"{camel(base_name(func))}({', '.join(args)})"
-            result = "r.values" if build_body(func).result not in ("Double", "Float") else "[Double(r)]"
+            scalar = build_body(func).result in ("Double", "Float")
+            result = "[Double(value)]" if scalar else "value.values"
             lines.append(f'    case "{base_name(func)}":')
-            lines.append(f"        let r = try {call}")
+            lines.append(f"        let value = try {call}")
             lines.append(f"        return {result}")
         lines.append("    default: return nil")
         lines.append("    }")
@@ -538,3 +532,138 @@ def replay_text(wrapped: list[Func]) -> str:
     lines.append("let replayNames: [String] = ["
                  + ", ".join(f'"{n}"' for n in sorted(named)) + "]")
     return "\n".join(lines).replace("\n\n\n", "\n\n") + "\n"
+
+
+def unit_of(name: str) -> str:
+    """Return the unit word of an input name."""
+    return UNITS.get(name, "number")
+
+
+def table_inputs(func: Func) -> str:
+    """Write the inputs of a table line, with their units."""
+    items = []
+    for param in func.params:
+        if param.ctype == "rm_archgeom_error_detail" or (param.stars and not param.const):
+            continue
+        if param.name.endswith("_len") or param.name.endswith("_count"):
+            continue
+        items.append(f"`{camel(param.name)}` ({unit_of(param.name)})")
+    return ", ".join(items) or "none"
+
+
+def table_lines(model: Model, left: dict[str, str]) -> list[str]:
+    """Write the table of the functions, one line for each base name."""
+    groups: dict[str, list[Func]] = {}
+    for func in model.funcs:
+        if func.name not in PRELUDE_CALLS:
+            groups.setdefault(base_name(func), []).append(func)
+    lines = ["| Swift call | Inputs (unit) | Result (unit) | Forms |", "|---|---|---|---|"]
+    for name, funcs in sorted(groups.items()):
+        first = next((f for f in funcs if not is_f32(f) and not is_measured(f)), funcs[0])
+        forms = []
+        if any(f.name not in left and not is_f32(f) and not is_measured(f) for f in funcs):
+            forms.append("Double")
+        if any(f.name not in left and is_f32(f) and not is_measured(f) for f in funcs):
+            forms.append("Float")
+        if any(f.name not in left and is_measured(f) for f in funcs):
+            forms.append("Measured and MeasuredF32")
+        if not forms:
+            forms.append(f"not in this package: {next(left[f.name] for f in funcs)}")
+        elif any(f.name in left for f in funcs):
+            forms.append("(propagate calls: not in this package)")
+        result = first.comment.rstrip(".") or "see the C header"
+        lines.append(f"| `{camel(name)}` | {table_inputs(first)} | {result} | {', '.join(forms)} |")
+    return lines
+
+
+def catalog_sections() -> dict[str, dict[str, str]]:
+    """Read the function sections of docs/pages/functions.md that have no availability line."""
+    text = (ROOT / "docs/pages/functions.md").read_text()
+    result: dict[str, dict[str, str]] = {}
+    for chunk in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+        title, _, block = chunk.partition("\n")
+        block = re.split(r"^#{1,3} ", block, maxsplit=1, flags=re.MULTILINE)[0]
+        if "**Availability:**" in block:
+            continue
+        found = {}
+        for label in ("In plain words", "Inputs", "Result", "It fails when"):
+            match = re.search(rf"\*\*{label}:\*\* ([^\n]+)", block)
+            if match:
+                found[label] = match[1]
+        result[title.strip("` ()")] = found
+    return result
+
+
+def section_lines(wrapped: list[Func]) -> list[str]:
+    """Write one section for each function of the shared catalog."""
+    plain = {base_name(f) for f in wrapped if not is_f32(f) and not is_measured(f)}
+    lines: list[str] = []
+    missing = []
+    for name, found in sorted(catalog_sections().items()):
+        if name not in plain:
+            missing.append(name)
+            continue
+        lines.extend([f"### {camel(name)}", ""])
+        lines.append(f"**Swift:** `{camel(name)}` has a `Double` form and a `Float` form.")
+        lines.append("")
+        for label in ("In plain words", "Inputs", "Result", "It fails when"):
+            if label in found:
+                lines.extend([f"**{label}:** {found[label]}", ""])
+    if missing:
+        lines.append("Not in this language: " + ", ".join(missing))
+    return lines
+
+
+def page_text(model: Model, wrapped: list[Func], left: dict[str, str]) -> str:
+    """Write the generated part of the page."""
+    parts = ["### Function table", "", *table_lines(model, left), "",
+             "### Function sections", "", *section_lines(wrapped)]
+    return "\n".join(parts).rstrip("\n") + "\n"
+
+
+def tsv_text(left: dict[str, str]) -> str:
+    """Write the list of the functions that this package does not wrap."""
+    return "".join(f"{name}\t{reason}\n" for name, reason in sorted(left.items()))
+
+
+def outputs() -> dict[str, str]:
+    """Return the text of every generated file, by path."""
+    model = load_model()
+    wrapped, left = wrapper_funcs(model)
+    types = [struct_text(s, model) for s in model.structs.values()]
+    functions = [function_text(f) for f in wrapped]
+    result = {
+        f"{SOURCES}/Errors.swift": BANNER + PRELUDE,
+        f"{SOURCES}/Types.swift": BANNER + "\n" + "\n".join(types),
+        f"{SOURCES}/Functions.swift": BANNER + "\nimport CRiceMathArchGeom\n\n"
+        + "\n".join(functions),
+        REPLAY_FILE: replay_text(wrapped),
+    }
+    page = (ROOT / PAGE).read_text()
+    head, _, rest = page.partition(PAGE_BEGIN + "\n")
+    _, _, tail = rest.partition(PAGE_END)
+    result[PAGE] = head + PAGE_BEGIN + "\n" + page_text(model, wrapped, left) + PAGE_END + tail
+    result["swift/not-in-this-package.tsv"] = tsv_text(left)
+    return result
+
+
+def main(argv: list[str]) -> int:
+    """Write the files, or with --check report each difference."""
+    check = "--check" in argv
+    status = 0
+    for path, text in outputs().items():
+        target = ROOT / path
+        current = target.read_text() if target.exists() else ""
+        if current == text:
+            continue
+        if check:
+            sys.stderr.write(f"gen_swift: {path} differs from the generator output\n")
+            status = 1
+        else:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text)
+    return status
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

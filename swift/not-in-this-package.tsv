@@ -1,0 +1,80 @@
+rm_arch_geom_arc_from_chord_rise_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_arc_from_chord_rise_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_arc_from_radius_angle_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_arc_from_radius_angle_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_average_end_area_volume_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_average_end_area_volume_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_cone_frustum_volume_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_cone_frustum_volume_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_curved_ramp_slopes_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_curved_ramp_slopes_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_fin_shade_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_fin_shade_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_finite_overhang_shade_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_finite_overhang_shade_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_flight_clear_height_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_flight_clear_height_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_frustum_volume_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_frustum_volume_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_gable_end_area_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_gable_end_area_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_headroom_opening_start_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_headroom_opening_start_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_hip_valley_at_corner_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_hip_valley_at_corner_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_hip_valley_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_hip_valley_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_overhang_fins_shade_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_overhang_fins_shade_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_overhang_projection_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_overhang_projection_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_overhang_shade_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_overhang_shade_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_pitch_angle_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_pitch_angle_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_pitch_from_angle_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_pitch_from_angle_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_prismoidal_volume_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_prismoidal_volume_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_rafter_cuts_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_rafter_cuts_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_rafter_length_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_rafter_length_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_ramp_layout_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_ramp_layout_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_resultant_slope_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_resultant_slope_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_roof_surface_area_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_roof_surface_area_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_shadow_angles_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_shadow_angles_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_slope_factor_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_slope_factor_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_spherical_cap_volume_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_spherical_cap_volume_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_spiral_stair_layout_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_spiral_stair_layout_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_stair_landings_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_stair_landings_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_stair_layout_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_stair_layout_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_truncated_prism_volume_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_truncated_prism_volume_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_winder_clear_height_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_winder_clear_height_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_winder_tread_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_arch_geom_winder_tread_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_archgeom_hip_roof_framing	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_hip_roof_framing_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_clip_convex	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_clip_convex_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_clip_half_plane	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_clip_half_plane_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_offset	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_offset_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_triangulate	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_triangulate_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_polygon_with_holes_props	The call takes a list of ring pointers. It is not in this release.
+rm_archgeom_polygon_with_holes_props_f32	The call takes a list of ring pointers. It is not in this release.
+rm_archgeom_window_grid_shade	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_window_grid_shade_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
