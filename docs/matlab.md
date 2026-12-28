@@ -557,7 +557,7 @@ fprintf('%g ', r); fprintf('\n');
 ```
 
 ```text
-1 1 3 1 3 3 1 3 
+1 1 3 1 3 3 1 3
 ```
 
 ### `polygon_clip_half_plane`
@@ -585,7 +585,7 @@ fprintf('%g ', r); fprintf('\n');
 ```
 
 ```text
-0 0 2 0 2 4 0 4 
+0 0 2 0 2 4 0 4
 ```
 
 ### `polygon_offset`
@@ -613,7 +613,7 @@ fprintf('%g ', r); fprintf('\n');
 ```
 
 ```text
--1 -1 5 -1 5 5 -1 5 
+-1 -1 5 -1 5 5 -1 5
 ```
 
 ### `polygon_props`
