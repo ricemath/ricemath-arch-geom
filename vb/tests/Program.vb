@@ -37,9 +37,9 @@ Module Program
     End Function
 
     ' The rows of one function in a replay table that expect a result, with the columns of the table.
-    Private Function Rows(file As String, name As String) As List(Of String())
+    Private Function Rows(table As String, name As String) As List(Of String())
         Dim result As New List(Of String())
-        For Each line As String In File.ReadAllLines(file)
+        For Each line As String In File.ReadAllLines(table)
             If line.StartsWith("#"c) OrElse String.IsNullOrWhiteSpace(line) Then Continue For
             Dim c As String() = line.Split(ControlChars.Tab)
             If c(0) = name AndAlso c(1) = "-" Then result.Add(c)
