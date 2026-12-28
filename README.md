@@ -12,7 +12,7 @@ You choose the units and the limits for each check.
 - Works with `f32` and `f64`.
 - `no_std`: the `std` feature is optional.
 - No allocation. The default build forbids unsafe code.
-- One dependency (`libm`), so results have the same bits on every platform.
+- Two dependencies: `libm`, for the elementary functions, and `ricemath-core`, the shared crate for the measured-value types. Transcendental results come from `libm`, so they have the same bits on every platform.
 - No fixed unit: give all lengths in one unit.
 
 A check compares with the limits that you give. Check every result that a design depends on.
@@ -2760,7 +2760,7 @@ f64 slope factor: 1.25
 true
 ```
 
-All transcendental math goes through `libm`, so results are bit-identical on every platform.
+All transcendental math goes through `libm`, so results are bit-identical on every platform. The other dependency, `ricemath-core`, supplies the shared measured-value types.
 `VERSION` is the crate version, as a string.
 
 ## Accuracy
@@ -2871,7 +2871,7 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 - Choose `f32` or `f64` numbers and your own length unit.
   Angles use radians. The library supplies no building or design limits.
 - Use the library without memory allocation.
-  Disable default features for `no_std` use; `libm` is the only dependency.
+  Disable default features for `no_std` use; the dependencies are `libm` and `ricemath-core`.
 
 ## Help
 

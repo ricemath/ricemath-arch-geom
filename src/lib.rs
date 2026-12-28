@@ -18,8 +18,9 @@
 //! come in that unit squared and cubed; angles are in radians. It holds no limit, factor or
 //! table of a building code or a design standard (owner decision D13): a check compares with
 //! the limits that the caller gives. It allocates nothing and is `no_std` without the default
-//! feature `std`. All transcendental math goes through `libm`, so results are the same bits on
-//! every platform.
+//! feature `std`. Its two dependencies are `libm`, for the elementary functions, and
+//! `ricemath-core`, the shared crate for the measured-value types. All transcendental math
+//! goes through `libm`, so results are the same bits on every platform.
 //!
 //! # Evaluation policy (D45) and item checklist
 //!
