@@ -359,9 +359,13 @@ def struct_text(struct: Struct, model: Model) -> str:
     lines.append("    }")
     writes = ", ".join(f"{f}: {field_to_c(t, f, model)}" for t, f in struct.fields)
     lines.append(f"    var c: {struct.cname} {{ {struct.cname}({writes}) }}")
-    values = " + ".join(field_values(t, f, model) for t, f in struct.fields)
     lines.append("    /// The numbers of the record in the order of the C struct.")
-    lines.append(f"    public var values: [Double] {{ {values} }}")
+    lines.append("    public var values: [Double] {")
+    lines.append("        var all: [Double] = []")
+    for ctype, cfield in struct.fields:
+        lines.append(f"        all += {field_values(ctype, cfield, model)}")
+    lines.append("        return all")
+    lines.append("    }")
     lines.append("}")
     return "\n".join(lines) + "\n"
 

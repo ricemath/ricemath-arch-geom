@@ -23,7 +23,15 @@ public struct HipValleyResult: Sendable, Equatable {
     }
     var c: rm_archgeom_hip_valley_result { rm_archgeom_hip_valley_result(plan_length: planLength, length: length, pitch: pitch, plan_angle: planAngle, dihedral: dihedral) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(planLength)] + [Double(length)] + [Double(pitch)] + [Double(planAngle)] + [Double(dihedral)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(planLength)]
+        all += [Double(length)]
+        all += [Double(pitch)]
+        all += [Double(planAngle)]
+        all += [Double(dihedral)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_hip_valley_result_f32`.
@@ -49,7 +57,15 @@ public struct HipValleyResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_hip_valley_result_f32 { rm_archgeom_hip_valley_result_f32(plan_length: planLength, length: length, pitch: pitch, plan_angle: planAngle, dihedral: dihedral) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(planLength)] + [Double(length)] + [Double(pitch)] + [Double(planAngle)] + [Double(dihedral)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(planLength)]
+        all += [Double(length)]
+        all += [Double(pitch)]
+        all += [Double(planAngle)]
+        all += [Double(dihedral)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_arc_segment`.
@@ -78,7 +94,16 @@ public struct ArcSegment: Sendable, Equatable {
     }
     var c: rm_archgeom_arc_segment { rm_archgeom_arc_segment(radius: radius, angle: angle, chord: chord, rise: rise, arc_length: arcLength, area: area) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(radius)] + [Double(angle)] + [Double(chord)] + [Double(rise)] + [Double(arcLength)] + [Double(area)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(radius)]
+        all += [Double(angle)]
+        all += [Double(chord)]
+        all += [Double(rise)]
+        all += [Double(arcLength)]
+        all += [Double(area)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_arc_segment_f32`.
@@ -107,7 +132,16 @@ public struct ArcSegmentF32: Sendable, Equatable {
     }
     var c: rm_archgeom_arc_segment_f32 { rm_archgeom_arc_segment_f32(radius: radius, angle: angle, chord: chord, rise: rise, arc_length: arcLength, area: area) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(radius)] + [Double(angle)] + [Double(chord)] + [Double(rise)] + [Double(arcLength)] + [Double(area)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(radius)]
+        all += [Double(angle)]
+        all += [Double(chord)]
+        all += [Double(rise)]
+        all += [Double(arcLength)]
+        all += [Double(area)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_layout_result`.
@@ -139,7 +173,17 @@ public struct StairLayoutResult: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_layout_result { rm_archgeom_stair_layout_result(risers: risers, riser: riser, treads: treads, total_run: totalRun, angle: angle, nosing_line: nosingLine, step_sum: stepSum) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(riser)] + [Double(treads)] + [Double(totalRun)] + [Double(angle)] + [Double(nosingLine)] + [Double(stepSum)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(riser)]
+        all += [Double(treads)]
+        all += [Double(totalRun)]
+        all += [Double(angle)]
+        all += [Double(nosingLine)]
+        all += [Double(stepSum)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_layout_result_f32`.
@@ -171,7 +215,17 @@ public struct StairLayoutResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_layout_result_f32 { rm_archgeom_stair_layout_result_f32(risers: risers, riser: riser, treads: treads, total_run: totalRun, angle: angle, nosing_line: nosingLine, step_sum: stepSum) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(riser)] + [Double(treads)] + [Double(totalRun)] + [Double(angle)] + [Double(nosingLine)] + [Double(stepSum)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(riser)]
+        all += [Double(treads)]
+        all += [Double(totalRun)]
+        all += [Double(angle)]
+        all += [Double(nosingLine)]
+        all += [Double(stepSum)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_check_result`.
@@ -194,7 +248,14 @@ public struct StairCheckResult: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_check_result { rm_archgeom_stair_check_result(riser_ok: riserOk ? 1 : 0, tread_ok: treadOk ? 1 : 0, step_sum_ok: stepSumOk ? 1 : 0, all_ok: allOk ? 1 : 0) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [riserOk ? 1 : 0] + [treadOk ? 1 : 0] + [stepSumOk ? 1 : 0] + [allOk ? 1 : 0] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [riserOk ? 1 : 0]
+        all += [treadOk ? 1 : 0]
+        all += [stepSumOk ? 1 : 0]
+        all += [allOk ? 1 : 0]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_design_result`.
@@ -244,7 +305,23 @@ public struct StairDesignResult: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_design_result { rm_archgeom_stair_design_result(risers: risers, riser: riser, treads: treads, total_run: totalRun, angle: angle, nosing_line: nosingLine, step_sum: stepSum, riser_ok: riserOk ? 1 : 0, tread_ok: treadOk ? 1 : 0, step_sum_ok: stepSumOk ? 1 : 0, all_ok: allOk ? 1 : 0, opening_start: openingStart, has_opening_start: hasOpeningStart ? 1 : 0) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(riser)] + [Double(treads)] + [Double(totalRun)] + [Double(angle)] + [Double(nosingLine)] + [Double(stepSum)] + [riserOk ? 1 : 0] + [treadOk ? 1 : 0] + [stepSumOk ? 1 : 0] + [allOk ? 1 : 0] + [Double(openingStart)] + [hasOpeningStart ? 1 : 0] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(riser)]
+        all += [Double(treads)]
+        all += [Double(totalRun)]
+        all += [Double(angle)]
+        all += [Double(nosingLine)]
+        all += [Double(stepSum)]
+        all += [riserOk ? 1 : 0]
+        all += [treadOk ? 1 : 0]
+        all += [stepSumOk ? 1 : 0]
+        all += [allOk ? 1 : 0]
+        all += [Double(openingStart)]
+        all += [hasOpeningStart ? 1 : 0]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_design_result_f32`.
@@ -294,7 +371,23 @@ public struct StairDesignResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_design_result_f32 { rm_archgeom_stair_design_result_f32(risers: risers, riser: riser, treads: treads, total_run: totalRun, angle: angle, nosing_line: nosingLine, step_sum: stepSum, riser_ok: riserOk ? 1 : 0, tread_ok: treadOk ? 1 : 0, step_sum_ok: stepSumOk ? 1 : 0, all_ok: allOk ? 1 : 0, opening_start: openingStart, has_opening_start: hasOpeningStart ? 1 : 0) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(riser)] + [Double(treads)] + [Double(totalRun)] + [Double(angle)] + [Double(nosingLine)] + [Double(stepSum)] + [riserOk ? 1 : 0] + [treadOk ? 1 : 0] + [stepSumOk ? 1 : 0] + [allOk ? 1 : 0] + [Double(openingStart)] + [hasOpeningStart ? 1 : 0] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(riser)]
+        all += [Double(treads)]
+        all += [Double(totalRun)]
+        all += [Double(angle)]
+        all += [Double(nosingLine)]
+        all += [Double(stepSum)]
+        all += [riserOk ? 1 : 0]
+        all += [treadOk ? 1 : 0]
+        all += [stepSumOk ? 1 : 0]
+        all += [allOk ? 1 : 0]
+        all += [Double(openingStart)]
+        all += [hasOpeningStart ? 1 : 0]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_roof_areas_result`.
@@ -332,7 +425,19 @@ public struct RoofAreasResult: Sendable, Equatable {
     }
     var c: rm_archgeom_roof_areas_result { rm_archgeom_roof_areas_result(plan_area: planArea, roof_area: roofArea, eave_length: eaveLength, ridge_length: ridgeLength, rake_length: rakeLength, hip_length: hipLength, gable_wall_area: gableWallArea, rise: rise, rafter_length: rafterLength) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(planArea)] + [Double(roofArea)] + [Double(eaveLength)] + [Double(ridgeLength)] + [Double(rakeLength)] + [Double(hipLength)] + [Double(gableWallArea)] + [Double(rise)] + [Double(rafterLength)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(planArea)]
+        all += [Double(roofArea)]
+        all += [Double(eaveLength)]
+        all += [Double(ridgeLength)]
+        all += [Double(rakeLength)]
+        all += [Double(hipLength)]
+        all += [Double(gableWallArea)]
+        all += [Double(rise)]
+        all += [Double(rafterLength)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_roof_areas_result_f32`.
@@ -370,7 +475,19 @@ public struct RoofAreasResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_roof_areas_result_f32 { rm_archgeom_roof_areas_result_f32(plan_area: planArea, roof_area: roofArea, eave_length: eaveLength, ridge_length: ridgeLength, rake_length: rakeLength, hip_length: hipLength, gable_wall_area: gableWallArea, rise: rise, rafter_length: rafterLength) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(planArea)] + [Double(roofArea)] + [Double(eaveLength)] + [Double(ridgeLength)] + [Double(rakeLength)] + [Double(hipLength)] + [Double(gableWallArea)] + [Double(rise)] + [Double(rafterLength)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(planArea)]
+        all += [Double(roofArea)]
+        all += [Double(eaveLength)]
+        all += [Double(ridgeLength)]
+        all += [Double(rakeLength)]
+        all += [Double(hipLength)]
+        all += [Double(gableWallArea)]
+        all += [Double(rise)]
+        all += [Double(rafterLength)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_ramp_layout_result`.
@@ -399,7 +516,16 @@ public struct RampLayoutResult: Sendable, Equatable {
     }
     var c: rm_archgeom_ramp_layout_result { rm_archgeom_ramp_layout_result(runs: runs, run_rise: runRise, run_length: runLength, slope_length: slopeLength, total_length: totalLength, angle: angle) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(runs)] + [Double(runRise)] + [Double(runLength)] + [Double(slopeLength)] + [Double(totalLength)] + [Double(angle)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(runs)]
+        all += [Double(runRise)]
+        all += [Double(runLength)]
+        all += [Double(slopeLength)]
+        all += [Double(totalLength)]
+        all += [Double(angle)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_ramp_layout_result_f32`.
@@ -428,7 +554,16 @@ public struct RampLayoutResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_ramp_layout_result_f32 { rm_archgeom_ramp_layout_result_f32(runs: runs, run_rise: runRise, run_length: runLength, slope_length: slopeLength, total_length: totalLength, angle: angle) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(runs)] + [Double(runRise)] + [Double(runLength)] + [Double(slopeLength)] + [Double(totalLength)] + [Double(angle)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(runs)]
+        all += [Double(runRise)]
+        all += [Double(runLength)]
+        all += [Double(slopeLength)]
+        all += [Double(totalLength)]
+        all += [Double(angle)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_curved_ramp_slopes_result`.
@@ -451,7 +586,14 @@ public struct CurvedRampSlopesResult: Sendable, Equatable {
     }
     var c: rm_archgeom_curved_ramp_slopes_result { rm_archgeom_curved_ramp_slopes_result(inner: inner, centre: centre, outer: outer, centre_length: centreLength) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(inner)] + [Double(centre)] + [Double(outer)] + [Double(centreLength)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(inner)]
+        all += [Double(centre)]
+        all += [Double(outer)]
+        all += [Double(centreLength)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_curved_ramp_slopes_result_f32`.
@@ -474,7 +616,14 @@ public struct CurvedRampSlopesResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_curved_ramp_slopes_result_f32 { rm_archgeom_curved_ramp_slopes_result_f32(inner: inner, centre: centre, outer: outer, centre_length: centreLength) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(inner)] + [Double(centre)] + [Double(outer)] + [Double(centreLength)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(inner)]
+        all += [Double(centre)]
+        all += [Double(outer)]
+        all += [Double(centreLength)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_ramp_check_result`.
@@ -494,7 +643,13 @@ public struct RampCheckResult: Sendable, Equatable {
     }
     var c: rm_archgeom_ramp_check_result { rm_archgeom_ramp_check_result(slope_ok: slopeOk ? 1 : 0, rise_ok: riseOk ? 1 : 0, all_ok: allOk ? 1 : 0) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [slopeOk ? 1 : 0] + [riseOk ? 1 : 0] + [allOk ? 1 : 0] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [slopeOk ? 1 : 0]
+        all += [riseOk ? 1 : 0]
+        all += [allOk ? 1 : 0]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_polygon_props_result`.
@@ -520,7 +675,15 @@ public struct PolygonPropsResult: Sendable, Equatable {
     }
     var c: rm_archgeom_polygon_props_result { rm_archgeom_polygon_props_result(area: area, signed_area: signedArea, perimeter: perimeter, cx: cx, cy: cy) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(area)] + [Double(signedArea)] + [Double(perimeter)] + [Double(cx)] + [Double(cy)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(area)]
+        all += [Double(signedArea)]
+        all += [Double(perimeter)]
+        all += [Double(cx)]
+        all += [Double(cy)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_polygon_props_result_f32`.
@@ -546,7 +709,15 @@ public struct PolygonPropsResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_polygon_props_result_f32 { rm_archgeom_polygon_props_result_f32(area: area, signed_area: signedArea, perimeter: perimeter, cx: cx, cy: cy) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(area)] + [Double(signedArea)] + [Double(perimeter)] + [Double(cx)] + [Double(cy)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(area)]
+        all += [Double(signedArea)]
+        all += [Double(perimeter)]
+        all += [Double(cx)]
+        all += [Double(cy)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_shadow_angles_result`.
@@ -566,7 +737,13 @@ public struct ShadowAnglesResult: Sendable, Equatable {
     }
     var c: rm_archgeom_shadow_angles_result { rm_archgeom_shadow_angles_result(horizontal: horizontal, vertical: vertical, facing: facing) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(horizontal)] + [Double(vertical)] + [Double(facing)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(horizontal)]
+        all += [Double(vertical)]
+        all += [Double(facing)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_shadow_angles_result_f32`.
@@ -586,7 +763,13 @@ public struct ShadowAnglesResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_shadow_angles_result_f32 { rm_archgeom_shadow_angles_result_f32(horizontal: horizontal, vertical: vertical, facing: facing) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(horizontal)] + [Double(vertical)] + [Double(facing)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(horizontal)]
+        all += [Double(vertical)]
+        all += [Double(facing)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_limits`.
@@ -615,7 +798,16 @@ public struct StairLimits: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_limits { rm_archgeom_stair_limits(riser_min: riserMin, riser_max: riserMax, tread_min: treadMin, tread_max: treadMax, step_sum_min: stepSumMin, step_sum_max: stepSumMax) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(riserMin)] + [Double(riserMax)] + [Double(treadMin)] + [Double(treadMax)] + [Double(stepSumMin)] + [Double(stepSumMax)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(riserMin)]
+        all += [Double(riserMax)]
+        all += [Double(treadMin)]
+        all += [Double(treadMax)]
+        all += [Double(stepSumMin)]
+        all += [Double(stepSumMax)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_stair_limits_f32`.
@@ -644,7 +836,16 @@ public struct StairLimitsF32: Sendable, Equatable {
     }
     var c: rm_archgeom_stair_limits_f32 { rm_archgeom_stair_limits_f32(riser_min: riserMin, riser_max: riserMax, tread_min: treadMin, tread_max: treadMax, step_sum_min: stepSumMin, step_sum_max: stepSumMax) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(riserMin)] + [Double(riserMax)] + [Double(treadMin)] + [Double(treadMax)] + [Double(stepSumMin)] + [Double(stepSumMax)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(riserMin)]
+        all += [Double(riserMax)]
+        all += [Double(treadMin)]
+        all += [Double(treadMax)]
+        all += [Double(stepSumMin)]
+        all += [Double(stepSumMax)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_spiral_stair_layout_result`.
@@ -676,7 +877,17 @@ public struct SpiralStairLayoutResult: Sendable, Equatable {
     }
     var c: rm_archgeom_spiral_stair_layout_result { rm_archgeom_spiral_stair_layout_result(risers: risers, riser: riser, treads: treads, tread_angle: treadAngle, walkline_tread: walklineTread, walkline_angle: walklineAngle, rise_per_turn: risePerTurn) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(riser)] + [Double(treads)] + [Double(treadAngle)] + [Double(walklineTread)] + [Double(walklineAngle)] + [Double(risePerTurn)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(riser)]
+        all += [Double(treads)]
+        all += [Double(treadAngle)]
+        all += [Double(walklineTread)]
+        all += [Double(walklineAngle)]
+        all += [Double(risePerTurn)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_spiral_stair_layout_result_f32`.
@@ -708,7 +919,17 @@ public struct SpiralStairLayoutResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_spiral_stair_layout_result_f32 { rm_archgeom_spiral_stair_layout_result_f32(risers: risers, riser: riser, treads: treads, tread_angle: treadAngle, walkline_tread: walklineTread, walkline_angle: walklineAngle, rise_per_turn: risePerTurn) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(riser)] + [Double(treads)] + [Double(treadAngle)] + [Double(walklineTread)] + [Double(walklineAngle)] + [Double(risePerTurn)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(riser)]
+        all += [Double(treads)]
+        all += [Double(treadAngle)]
+        all += [Double(walklineTread)]
+        all += [Double(walklineAngle)]
+        all += [Double(risePerTurn)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_finite_overhang`.
@@ -731,7 +952,14 @@ public struct FiniteOverhang: Sendable, Equatable {
     }
     var c: rm_archgeom_finite_overhang { rm_archgeom_finite_overhang(projection: projection, gap: gap, left: left, right: right) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(projection)] + [Double(gap)] + [Double(left)] + [Double(right)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(projection)]
+        all += [Double(gap)]
+        all += [Double(left)]
+        all += [Double(right)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_finite_overhang_f32`.
@@ -754,7 +982,14 @@ public struct FiniteOverhangF32: Sendable, Equatable {
     }
     var c: rm_archgeom_finite_overhang_f32 { rm_archgeom_finite_overhang_f32(projection: projection, gap: gap, left: left, right: right) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(projection)] + [Double(gap)] + [Double(left)] + [Double(right)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(projection)]
+        all += [Double(gap)]
+        all += [Double(left)]
+        all += [Double(right)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_winder_tread_result`.
@@ -777,7 +1012,14 @@ public struct WinderTreadResult: Sendable, Equatable {
     }
     var c: rm_archgeom_winder_tread_result { rm_archgeom_winder_tread_result(narrow_width: narrowWidth, walkline_width: walklineWidth, wide_width: wideWidth, area: area) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(narrowWidth)] + [Double(walklineWidth)] + [Double(wideWidth)] + [Double(area)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(narrowWidth)]
+        all += [Double(walklineWidth)]
+        all += [Double(wideWidth)]
+        all += [Double(area)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_winder_tread_result_f32`.
@@ -800,7 +1042,14 @@ public struct WinderTreadResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_winder_tread_result_f32 { rm_archgeom_winder_tread_result_f32(narrow_width: narrowWidth, walkline_width: walklineWidth, wide_width: wideWidth, area: area) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(narrowWidth)] + [Double(walklineWidth)] + [Double(wideWidth)] + [Double(area)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(narrowWidth)]
+        all += [Double(walklineWidth)]
+        all += [Double(wideWidth)]
+        all += [Double(area)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_flight_clearance_result`.
@@ -817,7 +1066,12 @@ public struct FlightClearanceResult: Sendable, Equatable {
     }
     var c: rm_archgeom_flight_clearance_result { rm_archgeom_flight_clearance_result(vertical: vertical, normal: normal) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(vertical)] + [Double(normal)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(vertical)]
+        all += [Double(normal)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_flight_clearance_result_f32`.
@@ -834,7 +1088,12 @@ public struct FlightClearanceResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_flight_clearance_result_f32 { rm_archgeom_flight_clearance_result_f32(vertical: vertical, normal: normal) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(vertical)] + [Double(normal)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(vertical)]
+        all += [Double(normal)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_landing_layout_result`.
@@ -869,7 +1128,18 @@ public struct LandingLayoutResult: Sendable, Equatable {
     }
     var c: rm_archgeom_landing_layout_result { rm_archgeom_landing_layout_result(risers: risers, flights: flights, landings: landings, risers_longest: risersLongest, risers_shortest: risersShortest, riser: riser, landing_height: landingHeight, total_run: totalRun) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(flights)] + [Double(landings)] + [Double(risersLongest)] + [Double(risersShortest)] + [Double(riser)] + [Double(landingHeight)] + [Double(totalRun)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(flights)]
+        all += [Double(landings)]
+        all += [Double(risersLongest)]
+        all += [Double(risersShortest)]
+        all += [Double(riser)]
+        all += [Double(landingHeight)]
+        all += [Double(totalRun)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_landing_layout_result_f32`.
@@ -904,7 +1174,18 @@ public struct LandingLayoutResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_landing_layout_result_f32 { rm_archgeom_landing_layout_result_f32(risers: risers, flights: flights, landings: landings, risers_longest: risersLongest, risers_shortest: risersShortest, riser: riser, landing_height: landingHeight, total_run: totalRun) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(risers)] + [Double(flights)] + [Double(landings)] + [Double(risersLongest)] + [Double(risersShortest)] + [Double(riser)] + [Double(landingHeight)] + [Double(totalRun)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(risers)]
+        all += [Double(flights)]
+        all += [Double(landings)]
+        all += [Double(risersLongest)]
+        all += [Double(risersShortest)]
+        all += [Double(riser)]
+        all += [Double(landingHeight)]
+        all += [Double(totalRun)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_rafter_cuts_result`.
@@ -927,7 +1208,14 @@ public struct RafterCutsResult: Sendable, Equatable {
     }
     var c: rm_archgeom_rafter_cuts_result { rm_archgeom_rafter_cuts_result(backing_a: backingA, backing_b: backingB, side_cut_a: sideCutA, side_cut_b: sideCutB) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(backingA)] + [Double(backingB)] + [Double(sideCutA)] + [Double(sideCutB)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(backingA)]
+        all += [Double(backingB)]
+        all += [Double(sideCutA)]
+        all += [Double(sideCutB)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_rafter_cuts_result_f32`.
@@ -950,7 +1238,14 @@ public struct RafterCutsResultF32: Sendable, Equatable {
     }
     var c: rm_archgeom_rafter_cuts_result_f32 { rm_archgeom_rafter_cuts_result_f32(backing_a: backingA, backing_b: backingB, side_cut_a: sideCutA, side_cut_b: sideCutB) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(backingA)] + [Double(backingB)] + [Double(sideCutA)] + [Double(sideCutB)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(backingA)]
+        all += [Double(backingB)]
+        all += [Double(sideCutA)]
+        all += [Double(sideCutB)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_window_grid`.
@@ -979,7 +1274,16 @@ public struct WindowGrid: Sendable, Equatable {
     }
     var c: rm_archgeom_window_grid { rm_archgeom_window_grid(window_width: windowWidth, window_height: windowHeight, spacing_x: spacingX, spacing_y: spacingY, columns: columns, rows: rows) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(windowWidth)] + [Double(windowHeight)] + [Double(spacingX)] + [Double(spacingY)] + [Double(columns)] + [Double(rows)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(windowWidth)]
+        all += [Double(windowHeight)]
+        all += [Double(spacingX)]
+        all += [Double(spacingY)]
+        all += [Double(columns)]
+        all += [Double(rows)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_window_grid_f32`.
@@ -1008,7 +1312,16 @@ public struct WindowGridF32: Sendable, Equatable {
     }
     var c: rm_archgeom_window_grid_f32 { rm_archgeom_window_grid_f32(window_width: windowWidth, window_height: windowHeight, spacing_x: spacingX, spacing_y: spacingY, columns: columns, rows: rows) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(windowWidth)] + [Double(windowHeight)] + [Double(spacingX)] + [Double(spacingY)] + [Double(columns)] + [Double(rows)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(windowWidth)]
+        all += [Double(windowHeight)]
+        all += [Double(spacingX)]
+        all += [Double(spacingY)]
+        all += [Double(columns)]
+        all += [Double(rows)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_rafter_group`.
@@ -1028,7 +1341,13 @@ public struct RafterGroup: Sendable, Equatable {
     }
     var c: rm_archgeom_rafter_group { rm_archgeom_rafter_group(kind: kind, count: count, length: length) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(kind)] + [Double(count)] + [Double(length)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(kind)]
+        all += [Double(count)]
+        all += [Double(length)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_archgeom_rafter_group_f32`.
@@ -1048,7 +1367,13 @@ public struct RafterGroupF32: Sendable, Equatable {
     }
     var c: rm_archgeom_rafter_group_f32 { rm_archgeom_rafter_group_f32(kind: kind, count: count, length: length) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(kind)] + [Double(count)] + [Double(length)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(kind)]
+        all += [Double(count)]
+        all += [Double(length)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_measured`.
@@ -1065,7 +1390,12 @@ public struct Measured: Sendable, Equatable {
     }
     var c: rm_measured { rm_measured(value: value, std_dev: stdDev) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(value)] + [Double(stdDev)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(value)]
+        all += [Double(stdDev)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_measured_out`.
@@ -1085,7 +1415,13 @@ public struct MeasuredOut: Sendable, Equatable {
     }
     var c: rm_measured_out { rm_measured_out(value: value, std_dev: stdDev, note: note) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(value)] + [Double(stdDev)] + [Double(note)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(value)]
+        all += [Double(stdDev)]
+        all += [Double(note)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_measured_f32`.
@@ -1102,7 +1438,12 @@ public struct MeasuredF32: Sendable, Equatable {
     }
     var c: rm_measured_f32 { rm_measured_f32(value: value, std_dev: stdDev) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(value)] + [Double(stdDev)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(value)]
+        all += [Double(stdDev)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_measured_out_f32`.
@@ -1122,7 +1463,13 @@ public struct MeasuredOutF32: Sendable, Equatable {
     }
     var c: rm_measured_out_f32 { rm_measured_out_f32(value: value, std_dev: stdDev, note: note) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { [Double(value)] + [Double(stdDev)] + [Double(note)] }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += [Double(value)]
+        all += [Double(stdDev)]
+        all += [Double(note)]
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_measured_overhang`.
@@ -1145,7 +1492,14 @@ public struct MeasuredOverhang: Sendable, Equatable {
     }
     var c: rm_arch_geom_measured_overhang { rm_arch_geom_measured_overhang(projection: projection.c, gap: gap.c, left: left.c, right: right.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { projection.values + gap.values + left.values + right.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += projection.values
+        all += gap.values
+        all += left.values
+        all += right.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_measured_overhang_f32`.
@@ -1168,7 +1522,14 @@ public struct MeasuredOverhangF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_measured_overhang_f32 { rm_arch_geom_measured_overhang_f32(projection: projection.c, gap: gap.c, left: left.c, right: right.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { projection.values + gap.values + left.values + right.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += projection.values
+        all += gap.values
+        all += left.values
+        all += right.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_hip_valley_measured`.
@@ -1194,7 +1555,15 @@ public struct HipValleyMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_hip_valley_measured { rm_arch_geom_hip_valley_measured(plan_length: planLength.c, length: length.c, pitch: pitch.c, plan_angle: planAngle.c, dihedral: dihedral.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { planLength.values + length.values + pitch.values + planAngle.values + dihedral.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += planLength.values
+        all += length.values
+        all += pitch.values
+        all += planAngle.values
+        all += dihedral.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_hip_valley_measured_f32`.
@@ -1220,7 +1589,15 @@ public struct HipValleyMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_hip_valley_measured_f32 { rm_arch_geom_hip_valley_measured_f32(plan_length: planLength.c, length: length.c, pitch: pitch.c, plan_angle: planAngle.c, dihedral: dihedral.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { planLength.values + length.values + pitch.values + planAngle.values + dihedral.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += planLength.values
+        all += length.values
+        all += pitch.values
+        all += planAngle.values
+        all += dihedral.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_hip_valley_at_corner_measured`.
@@ -1246,7 +1623,15 @@ public struct HipValleyAtCornerMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_hip_valley_at_corner_measured { rm_arch_geom_hip_valley_at_corner_measured(plan_length: planLength.c, length: length.c, pitch: pitch.c, plan_angle: planAngle.c, dihedral: dihedral.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { planLength.values + length.values + pitch.values + planAngle.values + dihedral.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += planLength.values
+        all += length.values
+        all += pitch.values
+        all += planAngle.values
+        all += dihedral.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_hip_valley_at_corner_measured_f32`.
@@ -1272,7 +1657,15 @@ public struct HipValleyAtCornerMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_hip_valley_at_corner_measured_f32 { rm_arch_geom_hip_valley_at_corner_measured_f32(plan_length: planLength.c, length: length.c, pitch: pitch.c, plan_angle: planAngle.c, dihedral: dihedral.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { planLength.values + length.values + pitch.values + planAngle.values + dihedral.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += planLength.values
+        all += length.values
+        all += pitch.values
+        all += planAngle.values
+        all += dihedral.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_arc_from_chord_rise_measured`.
@@ -1301,7 +1694,16 @@ public struct ArcFromChordRiseMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_arc_from_chord_rise_measured { rm_arch_geom_arc_from_chord_rise_measured(radius: radius.c, angle: angle.c, chord: chord.c, rise: rise.c, arc_length: arcLength.c, area: area.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { radius.values + angle.values + chord.values + rise.values + arcLength.values + area.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += radius.values
+        all += angle.values
+        all += chord.values
+        all += rise.values
+        all += arcLength.values
+        all += area.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_arc_from_chord_rise_measured_f32`.
@@ -1330,7 +1732,16 @@ public struct ArcFromChordRiseMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_arc_from_chord_rise_measured_f32 { rm_arch_geom_arc_from_chord_rise_measured_f32(radius: radius.c, angle: angle.c, chord: chord.c, rise: rise.c, arc_length: arcLength.c, area: area.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { radius.values + angle.values + chord.values + rise.values + arcLength.values + area.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += radius.values
+        all += angle.values
+        all += chord.values
+        all += rise.values
+        all += arcLength.values
+        all += area.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_arc_from_radius_angle_measured`.
@@ -1359,7 +1770,16 @@ public struct ArcFromRadiusAngleMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_arc_from_radius_angle_measured { rm_arch_geom_arc_from_radius_angle_measured(radius: radius.c, angle: angle.c, chord: chord.c, rise: rise.c, arc_length: arcLength.c, area: area.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { radius.values + angle.values + chord.values + rise.values + arcLength.values + area.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += radius.values
+        all += angle.values
+        all += chord.values
+        all += rise.values
+        all += arcLength.values
+        all += area.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_arc_from_radius_angle_measured_f32`.
@@ -1388,7 +1808,16 @@ public struct ArcFromRadiusAngleMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_arc_from_radius_angle_measured_f32 { rm_arch_geom_arc_from_radius_angle_measured_f32(radius: radius.c, angle: angle.c, chord: chord.c, rise: rise.c, arc_length: arcLength.c, area: area.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { radius.values + angle.values + chord.values + rise.values + arcLength.values + area.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += radius.values
+        all += angle.values
+        all += chord.values
+        all += rise.values
+        all += arcLength.values
+        all += area.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_stair_layout_measured`.
@@ -1420,7 +1849,17 @@ public struct StairLayoutMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_stair_layout_measured { rm_arch_geom_stair_layout_measured(risers: risers.c, riser: riser.c, treads: treads.c, total_run: totalRun.c, angle: angle.c, nosing_line: nosingLine.c, step_sum: stepSum.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { risers.values + riser.values + treads.values + totalRun.values + angle.values + nosingLine.values + stepSum.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += risers.values
+        all += riser.values
+        all += treads.values
+        all += totalRun.values
+        all += angle.values
+        all += nosingLine.values
+        all += stepSum.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_stair_layout_measured_f32`.
@@ -1452,7 +1891,17 @@ public struct StairLayoutMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_stair_layout_measured_f32 { rm_arch_geom_stair_layout_measured_f32(risers: risers.c, riser: riser.c, treads: treads.c, total_run: totalRun.c, angle: angle.c, nosing_line: nosingLine.c, step_sum: stepSum.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { risers.values + riser.values + treads.values + totalRun.values + angle.values + nosingLine.values + stepSum.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += risers.values
+        all += riser.values
+        all += treads.values
+        all += totalRun.values
+        all += angle.values
+        all += nosingLine.values
+        all += stepSum.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_spiral_stair_layout_measured`.
@@ -1484,7 +1933,17 @@ public struct SpiralStairLayoutMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_spiral_stair_layout_measured { rm_arch_geom_spiral_stair_layout_measured(risers: risers.c, riser: riser.c, treads: treads.c, tread_angle: treadAngle.c, walkline_tread: walklineTread.c, walkline_angle: walklineAngle.c, rise_per_turn: risePerTurn.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { risers.values + riser.values + treads.values + treadAngle.values + walklineTread.values + walklineAngle.values + risePerTurn.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += risers.values
+        all += riser.values
+        all += treads.values
+        all += treadAngle.values
+        all += walklineTread.values
+        all += walklineAngle.values
+        all += risePerTurn.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_spiral_stair_layout_measured_f32`.
@@ -1516,7 +1975,17 @@ public struct SpiralStairLayoutMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_spiral_stair_layout_measured_f32 { rm_arch_geom_spiral_stair_layout_measured_f32(risers: risers.c, riser: riser.c, treads: treads.c, tread_angle: treadAngle.c, walkline_tread: walklineTread.c, walkline_angle: walklineAngle.c, rise_per_turn: risePerTurn.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { risers.values + riser.values + treads.values + treadAngle.values + walklineTread.values + walklineAngle.values + risePerTurn.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += risers.values
+        all += riser.values
+        all += treads.values
+        all += treadAngle.values
+        all += walklineTread.values
+        all += walklineAngle.values
+        all += risePerTurn.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_ramp_layout_measured`.
@@ -1545,7 +2014,16 @@ public struct RampLayoutMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_ramp_layout_measured { rm_arch_geom_ramp_layout_measured(runs: runs.c, run_rise: runRise.c, run_length: runLength.c, slope_length: slopeLength.c, total_length: totalLength.c, angle: angle.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { runs.values + runRise.values + runLength.values + slopeLength.values + totalLength.values + angle.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += runs.values
+        all += runRise.values
+        all += runLength.values
+        all += slopeLength.values
+        all += totalLength.values
+        all += angle.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_ramp_layout_measured_f32`.
@@ -1574,7 +2052,16 @@ public struct RampLayoutMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_ramp_layout_measured_f32 { rm_arch_geom_ramp_layout_measured_f32(runs: runs.c, run_rise: runRise.c, run_length: runLength.c, slope_length: slopeLength.c, total_length: totalLength.c, angle: angle.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { runs.values + runRise.values + runLength.values + slopeLength.values + totalLength.values + angle.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += runs.values
+        all += runRise.values
+        all += runLength.values
+        all += slopeLength.values
+        all += totalLength.values
+        all += angle.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_curved_ramp_slopes_measured`.
@@ -1597,7 +2084,14 @@ public struct CurvedRampSlopesMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_curved_ramp_slopes_measured { rm_arch_geom_curved_ramp_slopes_measured(inner: inner.c, centre: centre.c, outer: outer.c, centre_length: centreLength.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { inner.values + centre.values + outer.values + centreLength.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += inner.values
+        all += centre.values
+        all += outer.values
+        all += centreLength.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_curved_ramp_slopes_measured_f32`.
@@ -1620,7 +2114,14 @@ public struct CurvedRampSlopesMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_curved_ramp_slopes_measured_f32 { rm_arch_geom_curved_ramp_slopes_measured_f32(inner: inner.c, centre: centre.c, outer: outer.c, centre_length: centreLength.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { inner.values + centre.values + outer.values + centreLength.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += inner.values
+        all += centre.values
+        all += outer.values
+        all += centreLength.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_shadow_angles_measured`.
@@ -1640,7 +2141,13 @@ public struct ShadowAnglesMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_shadow_angles_measured { rm_arch_geom_shadow_angles_measured(horizontal: horizontal.c, vertical: vertical.c, facing: facing.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { horizontal.values + vertical.values + facing.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += horizontal.values
+        all += vertical.values
+        all += facing.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_shadow_angles_measured_f32`.
@@ -1660,7 +2167,13 @@ public struct ShadowAnglesMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_shadow_angles_measured_f32 { rm_arch_geom_shadow_angles_measured_f32(horizontal: horizontal.c, vertical: vertical.c, facing: facing.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { horizontal.values + vertical.values + facing.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += horizontal.values
+        all += vertical.values
+        all += facing.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_rafter_cuts_measured`.
@@ -1683,7 +2196,14 @@ public struct RafterCutsMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_rafter_cuts_measured { rm_arch_geom_rafter_cuts_measured(backing_a: backingA.c, backing_b: backingB.c, side_cut_a: sideCutA.c, side_cut_b: sideCutB.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { backingA.values + backingB.values + sideCutA.values + sideCutB.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += backingA.values
+        all += backingB.values
+        all += sideCutA.values
+        all += sideCutB.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_rafter_cuts_measured_f32`.
@@ -1706,7 +2226,14 @@ public struct RafterCutsMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_rafter_cuts_measured_f32 { rm_arch_geom_rafter_cuts_measured_f32(backing_a: backingA.c, backing_b: backingB.c, side_cut_a: sideCutA.c, side_cut_b: sideCutB.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { backingA.values + backingB.values + sideCutA.values + sideCutB.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += backingA.values
+        all += backingB.values
+        all += sideCutA.values
+        all += sideCutB.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_winder_tread_measured`.
@@ -1729,7 +2256,14 @@ public struct WinderTreadMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_winder_tread_measured { rm_arch_geom_winder_tread_measured(narrow_width: narrowWidth.c, walkline_width: walklineWidth.c, wide_width: wideWidth.c, area: area.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { narrowWidth.values + walklineWidth.values + wideWidth.values + area.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += narrowWidth.values
+        all += walklineWidth.values
+        all += wideWidth.values
+        all += area.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_winder_tread_measured_f32`.
@@ -1752,7 +2286,14 @@ public struct WinderTreadMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_winder_tread_measured_f32 { rm_arch_geom_winder_tread_measured_f32(narrow_width: narrowWidth.c, walkline_width: walklineWidth.c, wide_width: wideWidth.c, area: area.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { narrowWidth.values + walklineWidth.values + wideWidth.values + area.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += narrowWidth.values
+        all += walklineWidth.values
+        all += wideWidth.values
+        all += area.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_flight_clear_height_measured`.
@@ -1769,7 +2310,12 @@ public struct FlightClearHeightMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_flight_clear_height_measured { rm_arch_geom_flight_clear_height_measured(vertical: vertical.c, normal: normal.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { vertical.values + normal.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += vertical.values
+        all += normal.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_flight_clear_height_measured_f32`.
@@ -1786,7 +2332,12 @@ public struct FlightClearHeightMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_flight_clear_height_measured_f32 { rm_arch_geom_flight_clear_height_measured_f32(vertical: vertical.c, normal: normal.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { vertical.values + normal.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += vertical.values
+        all += normal.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_stair_landings_measured`.
@@ -1812,7 +2363,15 @@ public struct StairLandingsMeasured: Sendable, Equatable {
     }
     var c: rm_arch_geom_stair_landings_measured { rm_arch_geom_stair_landings_measured(risers: risers.c, flights: flights.c, riser: riser.c, landing_height: landingHeight.c, total_run: totalRun.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { risers.values + flights.values + riser.values + landingHeight.values + totalRun.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += risers.values
+        all += flights.values
+        all += riser.values
+        all += landingHeight.values
+        all += totalRun.values
+        return all
+    }
 }
 
 /// The Swift form of `rm_arch_geom_stair_landings_measured_f32`.
@@ -1838,5 +2397,13 @@ public struct StairLandingsMeasuredF32: Sendable, Equatable {
     }
     var c: rm_arch_geom_stair_landings_measured_f32 { rm_arch_geom_stair_landings_measured_f32(risers: risers.c, flights: flights.c, riser: riser.c, landing_height: landingHeight.c, total_run: totalRun.c) }
     /// The numbers of the record in the order of the C struct.
-    public var values: [Double] { risers.values + flights.values + riser.values + landingHeight.values + totalRun.values }
+    public var values: [Double] {
+        var all: [Double] = []
+        all += risers.values
+        all += flights.values
+        all += riser.values
+        all += landingHeight.values
+        all += totalRun.values
+        return all
+    }
 }
