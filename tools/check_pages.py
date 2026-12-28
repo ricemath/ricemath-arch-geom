@@ -230,6 +230,50 @@ def glossary_self_test() -> None:
     assert check_glossary("functions.md", "")
 
 
+FENCE_OPEN = re.compile(r"```[^\s`]*")
+
+
+def check_fences(path: str, text: str) -> list[str]:
+    """Require each code block to open and close on its own line, and not end open."""
+    errors = []
+    opened = None
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.strip()
+        if opened is None:
+            if "```" not in line:
+                continue
+            if FENCE_OPEN.fullmatch(stripped):
+                opened = number
+            else:
+                errors.append(f"{path}:{number}: fence is not on a line of its own")
+        elif "```" in line:
+            if stripped == "```":
+                opened = None
+            elif FENCE_OPEN.fullmatch(stripped):
+                errors.append(f"{path}:{number}: fence opens inside an open block")
+            else:
+                errors.append(f"{path}:{number}: closing fence has text after it")
+    if opened is not None:
+        errors.append(f"{path}:{opened}: page ends in an open block")
+    return errors
+
+
+def fence_self_test() -> None:
+    """Given pages with code blocks, when a fence breaks, then name the fault."""
+    good = "Text.\n\n```matlab\nx = 1;\n```\n\nMore text.\n"
+    assert not check_fences("good.md", good)
+    assert not check_fences("good.md", "```\n```\n")
+    bad_close = good.replace("x = 1;\n```", "x = 1;```")
+    errors = check_fences("bad.md", bad_close)
+    assert any("closing fence has text" in error for error in errors), errors
+    bad_open = "```matlab\nx = 1;\n```matlab\ny = 2;\n```\n"
+    errors = check_fences("bad.md", bad_open)
+    assert any("opens inside an open block" in error for error in errors), errors
+    bad_end = good + "\n```matlab\nx = 1;\n"
+    errors = check_fences("bad.md", bad_end)
+    assert any("ends in an open block" in error for error in errors), errors
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -308,6 +352,7 @@ def self_test() -> None:
         errors = check_explanations("functions.md", explained.replace(before, after))
         assert any(fault in error for error in errors), errors
     glossary_self_test()
+    fence_self_test()
     print("check_pages self-test: OK")
 
 
@@ -324,6 +369,10 @@ def main() -> int:
     errors = check_catalog(str(reference.relative_to(root)), text, public_functions(root))
     errors.extend(check_explanations(str(reference.relative_to(root)), text))
     errors.extend(check_glossary(str(reference.relative_to(root)), text))
+    for path in sorted(root.rglob("*.md")):
+        if path.relative_to(root).parts[0] in ("target", "vendor", ".git", "node_modules"):
+            continue
+        errors.extend(check_fences(str(path.relative_to(root)), path.read_text()))
     paths = [root / name for name in
              ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md",
               "fortran/README.md", "cobol/README.md", "java/README.md", "csharp/README.md",

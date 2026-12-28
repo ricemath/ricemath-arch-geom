@@ -2,6 +2,7 @@
 
 ## Language pages (unreleased)
 
+- The MATLAB and Octave page closes each code block on its own line, so the text after the examples reads as text. The page check finds a block that does not close, a closing fence with text after it, and a page that ends in an open block.
 - New pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
 ## SIMD batch speed (unreleased)
 
