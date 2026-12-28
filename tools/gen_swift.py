@@ -130,7 +130,7 @@ def parse_fields(body: str) -> list[tuple[str, str]]:
     fields: list[tuple[str, str]] = []
     for part in body.split(";"):
         words = part.replace(",", " ").split()
-        if len(words) >= 2:  # noqa: PLR2004 - a type and at least one name
+        if len(words) >= 2:
             fields.extend((words[0], name) for name in words[1:])
     return fields
 
@@ -184,7 +184,7 @@ def unsupported_reason(func: Func) -> str | None:
     if any(p.stars > 1 for p in func.params):
         return REASON_POINTERS
     outputs = [p for p in func.params if p.stars and not p.const]
-    if len(outputs) != 2:  # noqa: PLR2004 - one result and the detail
+    if len(outputs) != 2:
         return REASON_BUFFER
     result = outputs[0]
     if result.ctype == "size_t" or any(p.ctype == "size_t" and p.stars for p in func.params):
@@ -479,10 +479,8 @@ def wrapper_funcs(model: Model) -> tuple[list[Func], dict[str, str]]:
     return wrapped, left
 
 
-def replay_args(func: Func) -> list[str] | None:
-    """Return the argument expressions of a replay call, or None."""
-    name = base_name(func)
-    suffix = "F32" if is_f32(func) else ""
+def special_replay_args(name: str, suffix: str) -> list[str] | None:
+    """Return the argument expressions of a call whose case columns need a mapping."""
     if name == "stair_check":
         limits = ", ".join(f"{camel(n)}: r({i})" for i, n in enumerate(
             ["riser_min", "riser_max", "tread_min", "tread_max", "step_sum_min", "step_sum_max"],
@@ -497,6 +495,14 @@ def replay_args(func: Func) -> list[str] | None:
             ["projection", "gap", "left", "right"]))
         return [f"overhang: FiniteOverhang{suffix}({plate})", "finProjection: r(4)",
                 "width: r(5)", "height: r(6)", "verticalAngle: r(11)", "horizontalAngle: r(12)"]
+    return None
+
+
+def replay_args(func: Func) -> list[str] | None:
+    """Return the argument expressions of a replay call, or None."""
+    special = special_replay_args(base_name(func), "F32" if is_f32(func) else "")
+    if special is not None:
+        return special
     if any(p.stars and p.const for p in func.params):
         return None
     params = [p for p in func.params if not p.stars]
