@@ -522,8 +522,10 @@ def replay_text(wrapped: list[Func]) -> str:
             f"/// Calls the {title} form of a function by its C name, or returns nil.",
             f"func replayCall{suffix}(_ name: String, _ a: [Double]) throws -> [Double]? {{",
         ))
-        lines.append(f"    func r(_ i: Int) -> {title} {{ {title}(a[i]) }}")
-        lines.append("    switch name {")
+        lines.extend((
+            f"    func r(_ i: Int) -> {title} {{ {title}(a[i]) }}",
+            "    switch name {",
+        ))
         for func in wrapped:
             if is_f32(func) != f32 or is_measured(func):
                 continue
