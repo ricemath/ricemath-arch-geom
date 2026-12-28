@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Gate of the Swift package: build with warnings as errors, run the tests and the page example.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here="${BASH_SOURCE[0]}"
+case "$here" in */*) here="${here%/*}" ;; *) here="." ;; esac
+cd "$here/.."
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 
 echo "== Swift: wrappers match the generator"
