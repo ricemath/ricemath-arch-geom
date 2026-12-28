@@ -84,7 +84,6 @@ def read_headers() -> tuple[list[Struct], list[Proto]]:
                 structs.setdefault(struct[2], Struct(struct[2], read_fields(struct[1])))
             elif proto:
                 protos.append(Proto(proto[1], split_params(proto[2]), comment))
-                comment = ""
     return list(structs.values()), protos
 
 
@@ -352,7 +351,7 @@ def page_region(protos: list[Proto]) -> str:
             omitted.append(header)
             continue
         mname = HAND_FUNCTIONS.get(header) or "ArchGeom::" + camel(header)
-        forms = f"`{mname}`, `{mname}F32`" if header not in HAND_FUNCTIONS else f"`{mname}`"
+        forms = f"`{mname}`, `{mname}F32`"
         if header in names:
             forms += f", `Uncertain::{camel(header)}U`, `Uncertain::{camel(header)}Propagate`"
         rows.append(f"| {forms} | {fields['Inputs']} | {fields['Result']} |")

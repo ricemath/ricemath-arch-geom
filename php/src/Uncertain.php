@@ -29,21 +29,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Pitch angle with uncertainty. inputs: rise, run; outputs: angle
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function pitchAnglePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_pitch_angle_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -65,21 +65,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Pitch from angle with uncertainty. inputs: angle; outputs: pitch
+     * @param list<Measured> $inputs exactly 1 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function pitchFromAnglePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 1);
+        $corr = Native::correlation($ffi, 'float', $correlation, 1);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_pitch_from_angle_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -101,21 +101,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Slope factor with uncertainty. inputs: pitch; outputs: slope_factor
+     * @param list<Measured> $inputs exactly 1 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function slopeFactorPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 1);
+        $corr = Native::correlation($ffi, 'float', $correlation, 1);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_slope_factor_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -137,21 +137,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Rafter length with uncertainty. inputs: run, pitch; outputs: length
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function rafterLengthPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_rafter_length_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -173,21 +173,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Hip or valley with uncertainty. inputs: rise, pitch_a, pitch_b; outputs: plan_length, length, pitch, plan_angle, dihedral
+     * @param list<Measured> $inputs exactly 3 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 5 values
      */
     public static function hipValleyPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 3);
+        $corr = Native::correlation($ffi, 'float', $correlation, 3);
+        $out = $ffi->new('rm_measured_out_f32[5]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_hip_valley_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 5);
     }
 
     /**
@@ -209,21 +209,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Hip or valley at a corner with uncertainty. inputs: rise, pitch_a, pitch_b, corner; outputs: plan_length, length, pitch, plan_angle, dihedral
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 5 values
      */
     public static function hipValleyAtCornerPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[5]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_hip_valley_at_corner_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 5);
     }
 
     /**
@@ -245,21 +245,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Roof area with uncertainty. inputs: plan_area, pitch; outputs: area
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function roofSurfaceAreaPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_roof_surface_area_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -281,21 +281,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Gable area with uncertainty. inputs: span, pitch; outputs: area
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function gableEndAreaPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_gable_end_area_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -317,21 +317,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Prismoidal volume with uncertainty. inputs: a1, am, a2, length; outputs: volume
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function prismoidalVolumePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_prismoidal_volume_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -353,21 +353,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Average end area volume with uncertainty. inputs: a1, a2, length; outputs: volume
+     * @param list<Measured> $inputs exactly 3 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function averageEndAreaVolumePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 3);
+        $corr = Native::correlation($ffi, 'float', $correlation, 3);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_average_end_area_volume_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -389,21 +389,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Frustum volume with uncertainty. inputs: a1, a2, height; outputs: volume
+     * @param list<Measured> $inputs exactly 3 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function frustumVolumePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 3);
+        $corr = Native::correlation($ffi, 'float', $correlation, 3);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_frustum_volume_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -425,21 +425,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Cone frustum volume with uncertainty. inputs: r1, r2, height; outputs: volume
+     * @param list<Measured> $inputs exactly 3 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function coneFrustumVolumePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 3);
+        $corr = Native::correlation($ffi, 'float', $correlation, 3);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_cone_frustum_volume_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -461,21 +461,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Truncated prism volume with uncertainty. inputs: x1, y1, x2, y2, x3, y3, h1, h2, h3; outputs: volume
+     * @param list<Measured> $inputs exactly 9 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function truncatedPrismVolumePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 9);
+        $corr = Native::correlation($ffi, 'float', $correlation, 9);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_truncated_prism_volume_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -497,21 +497,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Spherical cap volume with uncertainty. inputs: radius, height; outputs: volume
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function sphericalCapVolumePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_spherical_cap_volume_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -533,21 +533,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Arc from chord and rise with uncertainty. inputs: chord, rise; outputs: radius, angle, chord, rise, arc_length, area
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 6 values
      */
     public static function arcFromChordRisePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[6]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_arc_from_chord_rise_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 6);
     }
 
     /**
@@ -569,21 +569,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Arc from radius and angle with uncertainty. inputs: radius, angle; outputs: radius, angle, chord, rise, arc_length, area
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 6 values
      */
     public static function arcFromRadiusAnglePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[6]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_arc_from_radius_angle_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 6);
     }
 
     /**
@@ -605,21 +605,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Stair layout with uncertainty; risers and treads are exact counts. inputs: total_rise, max_riser, tread; outputs: risers, riser, treads, total_run, angle, nosing_line, step_sum
+     * @param list<Measured> $inputs exactly 3 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 7 values
      */
     public static function stairLayoutPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 3);
+        $corr = Native::correlation($ffi, 'float', $correlation, 3);
+        $out = $ffi->new('rm_measured_out_f32[7]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_stair_layout_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 7);
     }
 
     /**
@@ -641,21 +641,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Spiral stair layout with uncertainty; risers and treads are exact counts. inputs: total_rise, max_riser, turn, walkline_radius; outputs: risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 7 values
      */
     public static function spiralStairLayoutPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[7]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_spiral_stair_layout_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 7);
     }
 
     /**
@@ -677,21 +677,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Ramp layout with uncertainty; runs is an exact count. inputs: total_rise, max_slope, max_run_rise, landing; outputs: runs, run_rise, run_length, slope_length, total_length, angle
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 6 values
      */
     public static function rampLayoutPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[6]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_ramp_layout_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 6);
     }
 
     /**
@@ -713,21 +713,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Curved ramp slopes with uncertainty. inputs: rise, turn, centre_radius, width; outputs: inner, centre, outer, centre_length
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 4 values
      */
     public static function curvedRampSlopesPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[4]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_curved_ramp_slopes_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 4);
     }
 
     /**
@@ -749,21 +749,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Resultant slope with uncertainty. inputs: running, cross; outputs: slope
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function resultantSlopePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_resultant_slope_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -785,21 +785,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Shadow angles with uncertainty; facing is an exact 0 or 1. inputs: altitude, azimuth, wall_azimuth; outputs: horizontal, vertical, facing
+     * @param list<Measured> $inputs exactly 3 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 3 values
      */
     public static function shadowAnglesPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 3);
+        $corr = Native::correlation($ffi, 'float', $correlation, 3);
+        $out = $ffi->new('rm_measured_out_f32[3]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_shadow_angles_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 3);
     }
 
     /**
@@ -821,21 +821,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Overhang shade fraction with uncertainty. inputs: projection, gap, height, vertical_angle; outputs: fraction
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function overhangShadePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_overhang_shade_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -857,21 +857,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Overhang projection with uncertainty. inputs: gap, height, vertical_angle, fraction; outputs: projection
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function overhangProjectionPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_overhang_projection_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -893,21 +893,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Fin shade fraction with uncertainty. inputs: projection, gap, width, horizontal_angle; outputs: fraction
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function finShadePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_fin_shade_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -929,21 +929,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Finite overhang shade with uncertainty; the plate fields come first. inputs: projection, gap, left, right, width, height, vertical_angle, horizontal_angle; outputs: fraction
+     * @param list<Measured> $inputs exactly 8 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function finiteOverhangShadePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 8);
+        $corr = Native::correlation($ffi, 'float', $correlation, 8);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_finite_overhang_shade_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -965,21 +965,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Overhang and fins shade with uncertainty; the plate fields come first. inputs: projection, gap, left, right, fin_projection, width, height, vertical_angle, horizontal_angle; outputs: fraction
+     * @param list<Measured> $inputs exactly 9 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function overhangFinsShadePropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 9);
+        $corr = Native::correlation($ffi, 'float', $correlation, 9);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_overhang_fins_shade_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -1001,21 +1001,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Rafter cuts with uncertainty. inputs: pitch_a, pitch_b; outputs: backing_a, backing_b, side_cut_a, side_cut_b
+     * @param list<Measured> $inputs exactly 2 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 4 values
      */
     public static function rafterCutsPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 2);
+        $corr = Native::correlation($ffi, 'float', $correlation, 2);
+        $out = $ffi->new('rm_measured_out_f32[4]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_rafter_cuts_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 4);
     }
 
     /**
@@ -1037,21 +1037,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Winder tread with uncertainty. inputs: angle, inner_distance, stair_width, walkline_distance; outputs: narrow_width, walkline_width, wide_width, area
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 4 values
      */
     public static function winderTreadPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[4]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_winder_tread_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 4);
     }
 
     /**
@@ -1073,21 +1073,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Flight clear height with uncertainty. inputs: total_rise, total_run, opening_start, opening_height; outputs: vertical, normal
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 2 values
      */
     public static function flightClearHeightPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[2]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_flight_clear_height_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 2);
     }
 
     /**
@@ -1109,21 +1109,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Winder clear height with uncertainty. inputs: turn, winder_rise, opening_angle, opening_height; outputs: clear_height
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function winderClearHeightPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_winder_clear_height_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -1145,21 +1145,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Headroom opening start with uncertainty. inputs: total_rise, total_run, opening_height, min_clear; outputs: opening_start
+     * @param list<Measured> $inputs exactly 4 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 1 values
      */
     public static function headroomOpeningStartPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 4);
+        $corr = Native::correlation($ffi, 'float', $correlation, 4);
+        $out = $ffi->new('rm_measured_out_f32[1]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_headroom_opening_start_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 1);
     }
 
     /**
@@ -1181,21 +1181,21 @@ final class Uncertain
     }
 
     /**
-     * 
-     * @param list<Measured> $inputs exactly 0 values
+     * Stair landings with uncertainty; risers and flights are exact counts. inputs: total_rise, max_riser, max_flight_rise, tread_depth, landing_depth; outputs: risers, flights, riser, landing_height, total_run
+     * @param list<Measured> $inputs exactly 5 values
      * @param list<float>|null $correlation row-major, or null for independent inputs
-     * @return list<MeasuredOut> 0 values
+     * @return list<MeasuredOut> 5 values
      */
     public static function stairLandingsPropagateF32(array $inputs, ?array $correlation = null): array
     {
         $ffi = Native::ffi();
-        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 0);
-        $corr = Native::correlation($ffi, 'float', $correlation, 0);
-        $out = $ffi->new('rm_measured_out_f32[0]');
+        $in = Native::measuredList($ffi, 'rm_measured_f32', $inputs, 5);
+        $corr = Native::correlation($ffi, 'float', $correlation, 5);
+        $out = $ffi->new('rm_measured_out_f32[5]');
         $detail = $ffi->new('rm_archgeom_error_detail');
         $code = $ffi->rm_arch_geom_stair_landings_propagate_f32($in, $corr, $out, null, FFI::addr($detail));
         Native::check($code, $detail);
-        return Native::measuredOutList($out, 0);
+        return Native::measuredOutList($out, 5);
     }
 
     /**
@@ -1214,7 +1214,7 @@ final class Uncertain
     }
 
     /**
-
+     * Pitch angle with uncertainty. Plain order. outputs: angle
      */
     public static function pitchAngleF32U(Measured $rise, Measured $run): MeasuredOut
     {
@@ -1243,7 +1243,7 @@ final class Uncertain
     }
 
     /**
-
+     * Pitch from angle with uncertainty. Plain order. outputs: pitch
      */
     public static function pitchFromAngleF32U(Measured $angle): MeasuredOut
     {
@@ -1271,7 +1271,7 @@ final class Uncertain
     }
 
     /**
-
+     * Slope factor with uncertainty. Plain order. outputs: slope_factor
      */
     public static function slopeFactorF32U(Measured $pitch): MeasuredOut
     {
@@ -1300,7 +1300,7 @@ final class Uncertain
     }
 
     /**
-
+     * Rafter length with uncertainty. Plain order. outputs: length
      */
     public static function rafterLengthF32U(Measured $run, Measured $pitch): MeasuredOut
     {
@@ -1331,7 +1331,7 @@ final class Uncertain
     }
 
     /**
-
+     * Hip or valley with uncertainty. Plain order. outputs: plan_length, length, pitch, plan_angle, dihedral
      */
     public static function hipValleyF32U(Measured $rise, Measured $pitchA, Measured $pitchB): HipValleyMeasured
     {
@@ -1364,7 +1364,7 @@ final class Uncertain
     }
 
     /**
-
+     * Hip or valley at a corner with uncertainty. Plain order. outputs: plan_length, length, pitch, plan_angle, dihedral
      */
     public static function hipValleyAtCornerF32U(Measured $rise, Measured $pitchA, Measured $pitchB, Measured $corner): HipValleyAtCornerMeasured
     {
@@ -1396,7 +1396,7 @@ final class Uncertain
     }
 
     /**
-
+     * Roof area with uncertainty. Plain order. outputs: area
      */
     public static function roofSurfaceAreaF32U(Measured $planArea, Measured $pitch): MeasuredOut
     {
@@ -1426,7 +1426,7 @@ final class Uncertain
     }
 
     /**
-
+     * Gable area with uncertainty. Plain order. outputs: area
      */
     public static function gableEndAreaF32U(Measured $span, Measured $pitch): MeasuredOut
     {
@@ -1458,7 +1458,7 @@ final class Uncertain
     }
 
     /**
-
+     * Prismoidal volume with uncertainty. Plain order. outputs: volume
      */
     public static function prismoidalVolumeF32U(Measured $a1, Measured $am, Measured $a2, Measured $length): MeasuredOut
     {
@@ -1491,7 +1491,7 @@ final class Uncertain
     }
 
     /**
-
+     * Average end area volume with uncertainty. Plain order. outputs: volume
      */
     public static function averageEndAreaVolumeF32U(Measured $a1, Measured $a2, Measured $length): MeasuredOut
     {
@@ -1523,7 +1523,7 @@ final class Uncertain
     }
 
     /**
-
+     * Frustum volume with uncertainty. Plain order. outputs: volume
      */
     public static function frustumVolumeF32U(Measured $a1, Measured $a2, Measured $height): MeasuredOut
     {
@@ -1555,7 +1555,7 @@ final class Uncertain
     }
 
     /**
-
+     * Cone frustum volume with uncertainty. Plain order. outputs: volume
      */
     public static function coneFrustumVolumeF32U(Measured $r1, Measured $r2, Measured $height): MeasuredOut
     {
@@ -1593,7 +1593,7 @@ final class Uncertain
     }
 
     /**
-
+     * Truncated prism volume with uncertainty. Plain order. outputs: volume
      */
     public static function truncatedPrismVolumeF32U(Measured $x1, Measured $y1, Measured $x2, Measured $y2, Measured $x3, Measured $y3, Measured $h1, Measured $h2, Measured $h3): MeasuredOut
     {
@@ -1630,7 +1630,7 @@ final class Uncertain
     }
 
     /**
-
+     * Spherical cap volume with uncertainty. Plain order. outputs: volume
      */
     public static function sphericalCapVolumeF32U(Measured $radius, Measured $height): MeasuredOut
     {
@@ -1660,7 +1660,7 @@ final class Uncertain
     }
 
     /**
-
+     * Arc from chord and rise with uncertainty. Plain order. outputs: radius, angle, chord, rise, arc_length, area
      */
     public static function arcFromChordRiseF32U(Measured $chord, Measured $rise): ArcFromChordRiseMeasured
     {
@@ -1690,7 +1690,7 @@ final class Uncertain
     }
 
     /**
-
+     * Arc from radius and angle with uncertainty. Plain order. outputs: radius, angle, chord, rise, arc_length, area
      */
     public static function arcFromRadiusAngleF32U(Measured $radius, Measured $angle): ArcFromRadiusAngleMeasured
     {
@@ -1721,7 +1721,7 @@ final class Uncertain
     }
 
     /**
-
+     * Stair layout with uncertainty; risers and treads are exact counts. Plain order. outputs: risers, riser, treads, total_run, angle, nosing_line, step_sum
      */
     public static function stairLayoutF32U(Measured $totalRise, Measured $maxRiser, Measured $tread): StairLayoutMeasured
     {
@@ -1754,7 +1754,7 @@ final class Uncertain
     }
 
     /**
-
+     * Spiral stair layout with uncertainty; risers and treads are exact counts. Plain order. outputs: risers, riser, treads, tread_angle, walkline_tread, walkline_angle, rise_per_turn
      */
     public static function spiralStairLayoutF32U(Measured $totalRise, Measured $maxRiser, Measured $turn, Measured $walklineRadius): SpiralStairLayoutMeasured
     {
@@ -1788,7 +1788,7 @@ final class Uncertain
     }
 
     /**
-
+     * Ramp layout with uncertainty; runs is an exact count. Plain order. outputs: runs, run_rise, run_length, slope_length, total_length, angle
      */
     public static function rampLayoutF32U(Measured $totalRise, Measured $maxSlope, Measured $maxRunRise, Measured $landing): RampLayoutMeasured
     {
@@ -1822,7 +1822,7 @@ final class Uncertain
     }
 
     /**
-
+     * Curved ramp slopes with uncertainty. Plain order. outputs: inner, centre, outer, centre_length
      */
     public static function curvedRampSlopesF32U(Measured $rise, Measured $turn, Measured $centreRadius, Measured $width): CurvedRampSlopesMeasured
     {
@@ -1854,7 +1854,7 @@ final class Uncertain
     }
 
     /**
-
+     * Resultant slope with uncertainty. Plain order. outputs: slope
      */
     public static function resultantSlopeF32U(Measured $running, Measured $cross): MeasuredOut
     {
@@ -1885,7 +1885,7 @@ final class Uncertain
     }
 
     /**
-
+     * Shadow angles with uncertainty; facing is an exact 0 or 1. Plain order. outputs: horizontal, vertical, facing
      */
     public static function shadowAnglesF32U(Measured $altitude, Measured $azimuth, Measured $wallAzimuth): ShadowAnglesMeasured
     {
@@ -1918,7 +1918,7 @@ final class Uncertain
     }
 
     /**
-
+     * Overhang shade fraction with uncertainty. Plain order. outputs: fraction
      */
     public static function overhangShadeF32U(Measured $projection, Measured $gap, Measured $height, Measured $verticalAngle): MeasuredOut
     {
@@ -1952,7 +1952,7 @@ final class Uncertain
     }
 
     /**
-
+     * Overhang projection with uncertainty. Plain order. outputs: projection
      */
     public static function overhangProjectionF32U(Measured $gap, Measured $height, Measured $verticalAngle, Measured $fraction): MeasuredOut
     {
@@ -1986,7 +1986,7 @@ final class Uncertain
     }
 
     /**
-
+     * Fin shade fraction with uncertainty. Plain order. outputs: fraction
      */
     public static function finShadeF32U(Measured $projection, Measured $gap, Measured $width, Measured $horizontalAngle): MeasuredOut
     {
@@ -2029,7 +2029,7 @@ final class Uncertain
     }
 
     /**
-
+     * Finite overhang shade with uncertainty; the plate fields come first. Plain order. outputs: fraction
      */
     public static function finiteOverhangShadeF32U(MeasuredOverhang $overhang, Measured $width, Measured $height, Measured $verticalAngle, Measured $horizontalAngle): MeasuredOut
     {
@@ -2082,7 +2082,7 @@ final class Uncertain
     }
 
     /**
-
+     * Overhang and fins shade with uncertainty; the plate fields come first. Plain order. outputs: fraction
      */
     public static function overhangFinsShadeF32U(MeasuredOverhang $overhang, Measured $finProjection, Measured $width, Measured $height, Measured $verticalAngle, Measured $horizontalAngle): MeasuredOut
     {
@@ -2124,7 +2124,7 @@ final class Uncertain
     }
 
     /**
-
+     * Rafter cuts with uncertainty. Plain order. outputs: backing_a, backing_b, side_cut_a, side_cut_b
      */
     public static function rafterCutsF32U(Measured $pitchA, Measured $pitchB): RafterCutsMeasured
     {
@@ -2156,7 +2156,7 @@ final class Uncertain
     }
 
     /**
-
+     * Winder tread with uncertainty. Plain order. outputs: narrow_width, walkline_width, wide_width, area
      */
     public static function winderTreadF32U(Measured $angle, Measured $innerDistance, Measured $stairWidth, Measured $walklineDistance): WinderTreadMeasured
     {
@@ -2190,7 +2190,7 @@ final class Uncertain
     }
 
     /**
-
+     * Flight clear height with uncertainty. Plain order. outputs: vertical, normal
      */
     public static function flightClearHeightF32U(Measured $totalRise, Measured $totalRun, Measured $openingStart, Measured $openingHeight): FlightClearHeightMeasured
     {
@@ -2224,7 +2224,7 @@ final class Uncertain
     }
 
     /**
-
+     * Winder clear height with uncertainty. Plain order. outputs: clear_height
      */
     public static function winderClearHeightF32U(Measured $turn, Measured $winderRise, Measured $openingAngle, Measured $openingHeight): MeasuredOut
     {
@@ -2258,7 +2258,7 @@ final class Uncertain
     }
 
     /**
-
+     * Headroom opening start with uncertainty. Plain order. outputs: opening_start
      */
     public static function headroomOpeningStartF32U(Measured $totalRise, Measured $totalRun, Measured $openingHeight, Measured $minClear): MeasuredOut
     {
@@ -2293,7 +2293,7 @@ final class Uncertain
     }
 
     /**
-
+     * Stair landings with uncertainty; risers and flights are exact counts. Plain order. outputs: risers, flights, riser, landing_height, total_run
      */
     public static function stairLandingsF32U(Measured $totalRise, Measured $maxRiser, Measured $maxFlightRise, Measured $treadDepth, Measured $landingDepth): StairLandingsMeasured
     {

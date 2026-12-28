@@ -30,7 +30,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The angle of a slope, in radians.
      */
     public static function pitchAngleF32(float $rise, float $run): float
     {
@@ -56,7 +56,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The pitch from an angle in radians, as rise per unit run.
      */
     public static function pitchFromAngleF32(float $angle): float
     {
@@ -82,7 +82,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The dimensionless slope factor.
      */
     public static function slopeFactorF32(float $pitch): float
     {
@@ -108,7 +108,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The rafter length, in length units.
      */
     public static function rafterLengthF32(float $run, float $pitch): float
     {
@@ -134,7 +134,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The hip or valley geometry, in length units and radians.
      */
     public static function hipValleyF32(float $rise, float $pitchA, float $pitchB): HipValleyResult
     {
@@ -160,7 +160,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The roof area, in squared length units.
      */
     public static function roofSurfaceAreaF32(float $planArea, float $pitch): float
     {
@@ -186,7 +186,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The gable area, in squared length units.
      */
     public static function gableEndAreaF32(float $span, float $pitch): float
     {
@@ -212,7 +212,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The prismoidal volume, in cubed length units.
      */
     public static function prismoidalVolumeF32(float $a1, float $am, float $a2, float $length): float
     {
@@ -238,7 +238,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The average end area volume, in cubed length units.
      */
     public static function averageEndAreaVolumeF32(float $a1, float $a2, float $length): float
     {
@@ -264,7 +264,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The frustum volume, in cubed length units.
      */
     public static function frustumVolumeF32(float $a1, float $a2, float $height): float
     {
@@ -290,7 +290,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The cone frustum volume, in cubed length units.
      */
     public static function coneFrustumVolumeF32(float $r1, float $r2, float $height): float
     {
@@ -316,7 +316,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The spherical cap volume, in cubed length units.
      */
     public static function sphericalCapVolumeF32(float $radius, float $height): float
     {
@@ -342,7 +342,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The arc geometry, in length units, radians and squared length units.
      */
     public static function arcFromChordRiseF32(float $chord, float $rise): ArcSegment
     {
@@ -368,7 +368,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The arc geometry, in length units, radians and squared length units.
      */
     public static function arcFromRadiusAngleF32(float $radius, float $angle): ArcSegment
     {
@@ -394,7 +394,7 @@ final class ArchGeom
     }
 
     /**
-
+     * A straight stair layout, in length units and radians.
      */
     public static function stairLayoutF32(float $totalRise, float $maxRiser, float $tread): StairLayoutResult
     {
@@ -427,7 +427,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Checks a stair against caller-supplied limits.
      */
     public static function stairCheckF32(float $riser, float $tread, StairLimits $limits): StairCheckResult
     {
@@ -467,7 +467,7 @@ final class ArchGeom
     }
 
     /**
-
+     * A complete straight stair: layout, three checks and the opening start; `has_opening_start` is 0 when absent.
      */
     public static function stairDesignF32(float $totalRise, float $maxRiser, float $tread, StairLimits $limits, float $openingHeight, float $minClear): StairDesignResult
     {
@@ -500,7 +500,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Areas and lengths of a rectangle roof; `kind` is `RM_ARCHGEOM_ROOF_GABLE` or `RM_ARCHGEOM_ROOF_HIP`.
      */
     public static function roofAreasF32(int $kind, float $length, float $width, float $pitch, float $overhang): RoofAreasResult
     {
@@ -526,7 +526,7 @@ final class ArchGeom
     }
 
     /**
-
+     * A ramp layout, in length units and radians.
      */
     public static function rampLayoutF32(float $totalRise, float $maxSlope, float $maxRunRise, float $landing): RampLayoutResult
     {
@@ -552,7 +552,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Checks a ramp against caller-supplied limits.
      */
     public static function rampCheckF32(float $rise, float $run, float $maxSlope, float $maxRunRise): RampCheckResult
     {
@@ -580,6 +580,7 @@ final class ArchGeom
     }
 
     /**
+     * Polygon properties; `vertices` holds `2 * vertices_len` numbers as x,y pairs.
      * @param list<int|float> $vertices
      */
     public static function polygonPropsF32(array $vertices): PolygonPropsResult
@@ -609,6 +610,7 @@ final class ArchGeom
     }
 
     /**
+     * Volume in cubed units; `vertices` holds `2 * vertices_len` numbers as x,y pairs.
      * @param list<int|float> $vertices
      */
     public static function polygonVolumeUnderPlaneF32(array $vertices, float $z0, float $gx, float $gy): float
@@ -636,7 +638,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Shadow angles in radians relative to the wall normal.
      */
     public static function shadowAnglesF32(float $altitude, float $azimuth, float $wallAzimuth): ShadowAnglesResult
     {
@@ -662,7 +664,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Fraction of window height shaded by an overhang.
      */
     public static function overhangShadeF32(float $projection, float $gap, float $height, float $verticalAngle): float
     {
@@ -688,7 +690,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Overhang projection in length units for a shading fraction.
      */
     public static function overhangProjectionF32(float $gap, float $height, float $verticalAngle, float $fraction): float
     {
@@ -714,7 +716,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Fraction of window width shaded by a fin.
      */
     public static function finShadeF32(float $projection, float $gap, float $width, float $horizontalAngle): float
     {
@@ -740,7 +742,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The running slopes and centreline length of a curved ramp.
      */
     public static function curvedRampSlopesF32(float $rise, float $turn, float $centreRadius, float $width): CurvedRampSlopesResult
     {
@@ -766,7 +768,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The resultant of perpendicular running and cross slopes.
      */
     public static function resultantSlopeF32(float $running, float $cross): float
     {
@@ -792,7 +794,7 @@ final class ArchGeom
     }
 
     /**
-
+     * The hip or valley geometry at a corner angle in radians.
      */
     public static function hipValleyAtCornerF32(float $rise, float $pitchA, float $pitchB, float $corner): HipValleyResult
     {
@@ -823,7 +825,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Shaded window fraction for a finite overhang.
      */
     public static function finiteOverhangShadeF32(FiniteOverhang $overhang, float $width, float $height, float $verticalAngle, float $horizontalAngle): float
     {
@@ -854,7 +856,7 @@ final class ArchGeom
     }
 
     /**
-
+     * A spiral stair layout in length units and radians.
      */
     public static function spiralStairLayoutF32(float $totalRise, float $maxRiser, float $turn, float $walklineRadius): SpiralStairLayoutResult
     {
@@ -884,6 +886,7 @@ final class ArchGeom
     }
 
     /**
+     * Signed triangular prism volume; vertices holds three x,y pairs and heights holds three numbers.
      * @param list<int|float> $vertices
      * @param list<int|float> $heights
      */
@@ -913,7 +916,7 @@ final class ArchGeom
     }
 
     /**
-
+     * A winder tread: widths at three lines and the plan area, in length units.
      */
     public static function winderTreadF32(float $angle, float $innerDistance, float $stairWidth, float $walklineDistance): WinderTreadResult
     {
@@ -939,7 +942,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Clear heights over a straight flight, in length units.
      */
     public static function flightClearHeightF32(float $totalRise, float $totalRun, float $openingStart, float $openingHeight): FlightClearanceResult
     {
@@ -965,7 +968,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Clear height over a winder, in length units.
      */
     public static function winderClearHeightF32(float $turn, float $winderRise, float $openingAngle, float $openingHeight): float
     {
@@ -991,7 +994,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Start of a floor opening that keeps a minimum clear height, in length units.
      */
     public static function headroomOpeningStartF32(float $totalRise, float $totalRun, float $openingHeight, float $minClear): float
     {
@@ -1017,7 +1020,7 @@ final class ArchGeom
     }
 
     /**
-
+     * A stair layout with landings, in length units.
      */
     public static function stairLandingsF32(float $totalRise, float $maxRiser, float $maxFlightRise, float $treadDepth, float $landingDepth): LandingLayoutResult
     {
@@ -1043,7 +1046,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Backing and side cut angles of a hip or valley rafter, in radians.
      */
     public static function rafterCutsF32(float $pitchA, float $pitchB): RafterCutsResult
     {
@@ -1074,7 +1077,7 @@ final class ArchGeom
     }
 
     /**
-
+     * Fraction of a window shaded by an overhang and a fin on each side.
      */
     public static function overhangFinsShadeF32(FiniteOverhang $overhang, float $finProjection, float $width, float $height, float $verticalAngle, float $horizontalAngle): float
     {
