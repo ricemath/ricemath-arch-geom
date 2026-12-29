@@ -332,7 +332,7 @@ test("ci workflow keeps its name, triggers and permissions", () => {
 // Given the gate job, when inspected, then it uses the image by its sha256 digest.
 test("gate job uses the shared image by its sha256 digest", () => {
   assert.match(ciWorkflow, /^    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[a-f0-9]{64}$/m);
-  assert.match(ciWorkflow, /^      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9$/m);
+  assert.match(ciWorkflow, /^      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:5557d1f9c22cd1d53578b69a0788a82005e1a154366be87cf82aa0eedaad706c$/m);
   assert.doesNotMatch(ciWorkflow, /ricemath-gate:(?!\S*@sha256)/);
 });
 // Given the gate job, when inspected, then the checkout is full and git trusts the workspace.
