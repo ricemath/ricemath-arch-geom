@@ -1,5 +1,9 @@
 # Release notes
 
+## GitHub gate image (unreleased)
+
+- The GitHub check runs with corrected tool versions.
+
 ## Language pages (unreleased)
 
 - The MATLAB and Octave page closes each code block on its own line, so the text after the examples reads as text. The page check finds a block that does not close, a closing fence with text after it, and a page that ends in an open block.
