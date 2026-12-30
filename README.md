@@ -2947,7 +2947,7 @@ Stair winders, clear heights, landings, rafter cuts, framing lists and window-gr
 are available through the C library and its language bindings. See the
 [C examples](docs/c-api.md#stair-openings-framing-and-window-grids).
 
-The [bibliography](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
