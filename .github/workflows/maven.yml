@@ -103,7 +103,16 @@ jobs:
           done
           rm -r java/native-resources/native-download
       - name: Build the jar with the sources jar and the javadoc jar
-        run: mvn -B -f java/pom.xml package
+        run: |
+          # The runner images hold several JDKs. Pick the newest one of release 22 or later.
+          home=""
+          for name in $(env | sed -n 's/^\(JAVA_HOME_[0-9]*_[A-Za-z0-9]*\)=.*/\1/p' | sort -t_ -k3 -n -r); do
+            number=$(echo "$name" | cut -d_ -f3)
+            if [ "$number" -ge 22 ]; then home="${!name}"; break; fi
+          done
+          if [ -z "$home" ]; then echo "ERROR: this runner has no JDK of release 22 or later" >&2; exit 1; fi
+          export PATH="$home/bin:$PATH"
+          mvn -B -f java/pom.xml package
       - name: Check that the jar holds all five libraries
         run: |
           jar tf java/target/ricemath-arch-geom-*[0-9].jar > listing.txt
