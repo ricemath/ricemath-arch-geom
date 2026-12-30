@@ -66,7 +66,11 @@ fn lib_names(text: &str) -> Vec<String> {
 fn undefined_lib_names(text: &str) -> Vec<String> {
     let mut bad: Vec<String> = lib_names(text)
         .into_iter()
-        .filter(|n| !text.lines().any(|l| l.trim_start().starts_with(&format!("{n}:"))))
+        .filter(|n| {
+            !text
+                .lines()
+                .any(|l| l.trim_start().starts_with(&format!("{n}:")))
+        })
         .collect();
     bad.sort();
     bad.dedup();
@@ -77,7 +81,11 @@ fn workflow_files(dir: &std::path::Path) -> Vec<String> {
     let mut v: Vec<String> = std::fs::read_dir(dir)
         .unwrap()
         .filter_map(|e| e.ok()?.file_name().into_string().ok())
-        .filter(|n| n.ends_with(".yml"))
+        .filter(|n| {
+            std::path::Path::new(n)
+                .extension()
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        })
         .collect();
     v.sort();
     v
@@ -114,16 +122,28 @@ fn installers_come_before_their_use() {
                     body.contains("PERL5LIB=") && body.contains("GITHUB_ENV"),
                     "{f} job {job}: cpanm without PERL5LIB in GITHUB_ENV"
                 );
-                assert!(body.contains("install -y cpanminus"), "{f} job {job}: cpanm not installed");
+                assert!(
+                    body.contains("install -y cpanminus"),
+                    "{f} job {job}: cpanm not installed"
+                );
             }
             let uses_java = body.lines().any(|l| {
                 let t = l.trim_start();
                 !t.starts_with('#')
-                    && (t.contains("javac ") || t.contains("mvn ") || t.contains("java --") || t.contains("java -"))
+                    && (t.contains("javac ")
+                        || t.contains("mvn ")
+                        || t.contains("java --")
+                        || t.contains("java -"))
             });
             if uses_java {
-                assert!(body.contains("actions/setup-java@"), "{f} job {job}: no setup-java");
-                assert!(!body.contains("JAVA_HOME_"), "{f} job {job}: machine Java names");
+                assert!(
+                    body.contains("actions/setup-java@"),
+                    "{f} job {job}: no setup-java"
+                );
+                assert!(
+                    !body.contains("JAVA_HOME_"),
+                    "{f} job {job}: machine Java names"
+                );
             }
         }
     }
@@ -165,7 +185,10 @@ fn cpan_version_step_accepts_matching_tags_only() {
             .env("GITHUB_ENV", &env_file)
             .output()
             .unwrap();
-        (st.status.success(), std::fs::read_to_string(&env_file).unwrap_or_default())
+        (
+            st.status.success(),
+            std::fs::read_to_string(&env_file).unwrap_or_default(),
+        )
     };
     for tag in ["v0.2.0", "perl-v0.2.0"] {
         let (ok, env) = run_with(tag);
