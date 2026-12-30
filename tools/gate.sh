@@ -105,10 +105,6 @@ step "every workflow action is pinned to a 40-character sha, no retired publish 
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
-step "user pages and shared plain-language text"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "NOTICE lists the licence texts of the compiled crates; the copies match in every package"
 python3 -I tools/third_party_notices.py --check
 for file in wasm/build-npm.sh .github/workflows/c-release.yml .github/workflows/wheels.yml; do
@@ -1029,4 +1025,8 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages and shared plain-language text"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'
