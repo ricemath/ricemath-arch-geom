@@ -62,14 +62,15 @@ jobs:
         run: |
           ver="${TAG#perl-}"
           ver="${ver#v}"
-          tarball="$(ls Math-RiceMath-ArchGeom-*.tar.gz)"
+          tarball="$(basename "$(find . -name 'Math-RiceMath-ArchGeom-*.tar.gz' | head -n 1)")"
           file_ver="${tarball#Math-RiceMath-ArchGeom-}"
           file_ver="${file_ver%.tar.gz}"
-          if [ "$ver" != "$file_ver" ]; then
-            echo "tag version $ver does not match tarball version $file_ver" >&2
+          if [ "${file_ver#v}" != "$ver" ]; then
+            echo "tag version $ver does not match tarball version ${file_ver#v}" >&2
             exit 1
           fi
-          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          # MetaCPAN names the release with the v of the tarball.
+          echo "VERSION=$file_ver" >> "$GITHUB_ENV"
       - name: Skip a release that MetaCPAN already has
         run: |
           url="https://fastapi.metacpan.org/v1/release/Math-RiceMath-ArchGeom-${VERSION}"

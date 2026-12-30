@@ -102,6 +102,10 @@ jobs:
             test -n "$(ls java/native-resources/native/$platform)" || { echo "ERROR: no library for $platform" >&2; exit 1; }
           done
           rm -r java/native-resources/native-download
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Build the jar with the sources jar and the javadoc jar
         run: mvn -B -f java/pom.xml package
       - name: Check that the jar holds all five libraries
@@ -137,16 +141,13 @@ jobs:
         with:
           name: maven-bundle
           path: bundle
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay the fixtures from the jar, with no library property and no library path
         run: |
-          # The runner images hold several JDKs. Pick the newest one of release 22 or later.
-          home=""
-          for name in $(env | sed -n 's/^\(JAVA_HOME_[0-9]*_[A-Za-z0-9]*\)=.*/\1/p' | sort -t_ -k3 -n -r); do
-            number=$(echo "$name" | cut -d_ -f3)
-            if [ "$number" -ge 22 ]; then home="${!name}"; break; fi
-          done
-          if [ -z "$home" ]; then echo "ERROR: this runner has no JDK of release 22 or later" >&2; exit 1; fi
-          export PATH="$home/bin:$PATH"
+          export PATH="$JAVA_HOME/bin:$PATH"
           unset RICEMATH_ARCH_GEOM_LIB
           if [[ "$RUNNER_OS" == Windows ]]; then sep=";"; else sep=":"; fi
           jar=$(ls bundle/ricemath-arch-geom-*[0-9].jar)
@@ -167,6 +168,10 @@ jobs:
         with:
           name: maven-bundle
           path: bundle
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Stop with a clear message when a secret is not set
         env:
           MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
