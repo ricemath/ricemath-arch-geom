@@ -113,6 +113,8 @@ done
 grep -q '"NOTICE"' wasm/js/package.json || fail "wasm/js/package.json must list NOTICE in files"
 
 step "Python package version equals the crate version"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
 python3 -I tools/check_version.py --self-test
 python3 -I tools/check_version.py
 
@@ -457,6 +459,18 @@ target/capi/smoke
 step "C library: C99 smoke test against the shared library"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c -L target/release -lricemath_arch_geom_capi -lm -o target/capi/smoke-shared
 LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/capi/smoke-shared
+step "Basics: the parts list and the pkg-config file of the C library"
+SBOM_DIR=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-arch-geom-capi "$SBOM_DIR/capi.cdx.json"
+test -s "$SBOM_DIR/capi.cdx.json"
+mkdir -p "$SBOM_DIR/pkg/include" "$SBOM_DIR/pkg/lib"
+cp capi/include/*.h "$SBOM_DIR/pkg/include/"
+cp target/release/libricemath_arch_geom_capi.so target/release/libricemath_arch_geom_capi.a "$SBOM_DIR/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$SBOM_DIR/pkg" ricemath_arch_geom_capi
+PKG_CONFIG_PATH="$SBOM_DIR/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_arch_geom_capi
+# shellcheck disable=SC2046
+cc -std=c99 -Wall -Wextra -Werror -pedantic capi/examples/example.c $(PKG_CONFIG_PATH="$SBOM_DIR/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_arch_geom_capi) -Wl,-rpath,"$SBOM_DIR/pkg/lib" -o "$SBOM_DIR/example"
+"$SBOM_DIR/example" > /dev/null
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-arch-geom-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_arch_geom_capi.a
