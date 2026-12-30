@@ -10,10 +10,10 @@ import sys
 
 def main() -> None:
     """Read sys._is_gil_enabled() before and after the import."""
-    before = sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else True  # noqa: SLF001
-    import pyrmatharchgeom  # noqa: F401, PLC0415
+    before = sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else True
+    import pyrmatharchgeom  # noqa: F401
 
-    after = sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else True  # noqa: SLF001
+    after = sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else True
     print(json.dumps({"before": before, "after": after}))
 
 
