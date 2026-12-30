@@ -47,4 +47,3 @@ kind = "book"
 authors = ["not named"]
 title = "Stair geometry (riser and tread, the 2R + T step rule attributed to Blondel), as in architectural texts (not read); the range is an input of the caller"
 checked = "no"
-
