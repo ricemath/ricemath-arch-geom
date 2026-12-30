@@ -226,16 +226,48 @@ fn polygons() {
     }
 }
 
+/// The call gives an error and no panic.
+fn fails(name: &str, call: impl FnOnce() -> bool) {
+    let result = catch_unwind(AssertUnwindSafe(call));
+    assert_eq!(result.ok(), Some(true), "{name}: no error, or a panic");
+}
+
+const SQUARE: [[f64; 2]; 4] = [[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
+
 /// Lists of a wrong length or with no element give an error, never a panic.
 #[test]
-fn wrong_lengths() {
-    let square = [[0.0, 0.0], [4.0, 0.0], [4.0, 4.0], [0.0, 4.0]];
+fn wrong_lengths_of_polygons() {
     let none: [[f64; 2]; 0] = [];
     let mut tiny = [[0.0; 2]; 1];
     let mut tri = [[0usize; 3]; 1];
     let mut scratch = [0usize; 1];
     let mut s1 = [[0.0; 2]; 1];
     let mut s2 = [[0.0; 2]; 1];
+    fails("polygon_props", || polygon_props::<f64>(&none).is_err());
+    fails("polygon_props", || polygon_props(&SQUARE[..2]).is_err());
+    fails("polygon_volume_under_plane", || {
+        polygon_volume_under_plane::<f64>(&none, 0.0, 0.0, 0.0).is_err()
+    });
+    fails("polygon_with_holes_props", || {
+        polygon_with_holes_props::<f64>(&none, &[]).is_err()
+    });
+    fails("polygon_clip_half_plane", || {
+        polygon_clip_half_plane(&SQUARE, [2.0, 0.0], [2.0, 4.0], &mut tiny).is_err()
+    });
+    fails("polygon_clip_convex", || {
+        polygon_clip_convex(&SQUARE, &SQUARE, &mut tiny, &mut s1, &mut s2).is_err()
+    });
+    fails("polygon_offset", || {
+        polygon_offset(&SQUARE, 0.5, 2.0, &mut tiny).is_err()
+    });
+    fails("polygon_triangulate", || {
+        polygon_triangulate(&SQUARE, &mut tri, &mut scratch).is_err()
+    });
+}
+
+/// Buffers and lists of a wrong length give an error, never a panic.
+#[test]
+fn wrong_lengths_of_buffers() {
     let mut out4 = [0.0; 1];
     let mut rafters: [RafterGroup<f64>; 0] = [];
     let mut results = [Ok(0.0); 1];
@@ -253,95 +285,25 @@ fn wrong_lengths() {
         columns: 2,
         rows: 2,
     };
-    let checks: [(&str, bool); 15] = [
-        (
-            "polygon_props",
-            catch_unwind(|| polygon_props::<f64>(&none).is_err()).unwrap_or(false),
-        ),
-        (
-            "polygon_props",
-            catch_unwind(|| polygon_props(&square[..2]).is_err()).unwrap_or(false),
-        ),
-        (
-            "polygon_volume_under_plane",
-            catch_unwind(|| polygon_volume_under_plane::<f64>(&none, 0.0, 0.0, 0.0).is_err())
-                .unwrap_or(false),
-        ),
-        (
-            "polygon_clip_half_plane",
-            catch_unwind(AssertUnwindSafe(|| {
-                polygon_clip_half_plane(&square, [2.0, 0.0], [2.0, 4.0], &mut tiny).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "polygon_clip_convex",
-            catch_unwind(AssertUnwindSafe(|| {
-                polygon_clip_convex(&square, &square, &mut tiny, &mut s1, &mut s2).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "polygon_offset",
-            catch_unwind(AssertUnwindSafe(|| {
-                polygon_offset(&square, 0.5, 2.0, &mut tiny).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "polygon_triangulate",
-            catch_unwind(AssertUnwindSafe(|| {
-                polygon_triangulate(&square, &mut tri, &mut scratch).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "hip_roof_framing",
-            catch_unwind(AssertUnwindSafe(|| {
-                hip_roof_framing(10.0, 6.0, 0.5, 0.4, &mut rafters).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "window_grid_shade",
-            catch_unwind(AssertUnwindSafe(|| {
-                window_grid_shade(&o, 0.5, &grid, 0.5, 0.2, &mut out4).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "grid_volume",
-            catch_unwind(|| grid_volume::<f64>(&[], 2, 1.0, 1.0, 0.0).is_err()).unwrap_or(false),
-        ),
-        (
-            "grid_volume",
-            catch_unwind(|| grid_volume(&[1.0, 2.0, 3.0], 2, 1.0, 1.0, 0.0).is_err())
-                .unwrap_or(false),
-        ),
-        (
-            "grid_volume",
-            catch_unwind(|| grid_volume(&[1.0, 2.0], 0, 1.0, 1.0, 0.0).is_err()).unwrap_or(false),
-        ),
-        (
-            "prismoidal_volume_batch",
-            catch_unwind(AssertUnwindSafe(|| {
-                prismoidal_volume_batch(&[1.0, 2.0], &[1.0], &[1.0], &[1.0], &mut results).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "average_end_area_volume_batch",
-            catch_unwind(AssertUnwindSafe(|| {
-                average_end_area_volume_batch(&[1.0], &[1.0], &[1.0], &mut []).is_err()
-            }))
-            .unwrap_or(false),
-        ),
-        (
-            "polygon_with_holes_props",
-            catch_unwind(|| polygon_with_holes_props::<f64>(&none, &[]).is_err()).unwrap_or(false),
-        ),
-    ];
-    for (name, ok) in checks {
-        assert!(ok, "{name}: a wrong length gave no error, or a panic");
-    }
+    fails("hip_roof_framing", || {
+        hip_roof_framing(10.0, 6.0, 0.5, 0.4, &mut rafters).is_err()
+    });
+    fails("window_grid_shade", || {
+        window_grid_shade(&o, 0.5, &grid, 0.5, 0.2, &mut out4).is_err()
+    });
+    fails("grid_volume", || {
+        grid_volume::<f64>(&[], 2, 1.0, 1.0, 0.0).is_err()
+    });
+    fails("grid_volume", || {
+        grid_volume(&[1.0, 2.0, 3.0], 2, 1.0, 1.0, 0.0).is_err()
+    });
+    fails("grid_volume", || {
+        grid_volume(&[1.0, 2.0], 0, 1.0, 1.0, 0.0).is_err()
+    });
+    fails("prismoidal_volume_batch", || {
+        prismoidal_volume_batch(&[1.0, 2.0], &[1.0], &[1.0], &[1.0], &mut results).is_err()
+    });
+    fails("average_end_area_volume_batch", || {
+        average_end_area_volume_batch(&[1.0], &[1.0], &[1.0], &mut []).is_err()
+    });
 }

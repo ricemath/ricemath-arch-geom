@@ -109,7 +109,7 @@ fn prismoidal_with_the_mean_section_is_the_average_end_area_volume() {
         29,
         [(1.0, 100.0), (1.0, 100.0), (1.0, 50.0)],
         |[a1, a2, length]| {
-            let mean = prismoidal_volume(a1, 0.5 * (a1 + a2), a2, length).unwrap();
+            let mean = prismoidal_volume(a1, f64::midpoint(a1, a2), a2, length).unwrap();
             close(
                 "volume",
                 mean,
