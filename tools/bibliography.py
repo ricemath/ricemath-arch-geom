@@ -2,7 +2,7 @@
 """Register of sources and methods of the public functions (standard library only).
 
 python3 -I tools/bibliography.py --check   fail when the register is wrong or a file is stale
-python3 -I tools/bibliography.py --write   write works.bib, the bibliography page, rustdoc References
+python3 -I tools/bibliography.py --write   write works.bib, the page, rustdoc References
 
 Form: see docs/bibliography/README.md.
 """
