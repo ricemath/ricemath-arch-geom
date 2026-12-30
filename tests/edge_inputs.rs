@@ -4,6 +4,7 @@
 // not here: error_kind_name: C boundary helper that gives a text; it has no float argument
 // not here: version: C boundary helper that gives a text; it has no float argument
 // not here: batch_kernel: names the active kernel; it has no argument
+// not here: all_ok: a method of the check result that reads three flags; it has no float argument
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;

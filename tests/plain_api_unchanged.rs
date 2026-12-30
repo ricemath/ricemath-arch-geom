@@ -4,6 +4,23 @@
 
 mod plain_api_support;
 
+// not here: error_kind: C boundary helper that maps a code to a number; it has no float argument
+// not here: error_kind_name: C boundary helper that gives a text; it has no float argument
+// not here: version: C boundary helper that gives a text; it has no float argument
+
+#[test]
+fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
+    // Given Cargo.toml, when it is read, then libm is pinned to the one version of all ricemath libraries.
+    let text = std::fs::read_to_string("Cargo.toml")?;
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .unwrap_or("");
+    assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
+    assert!(!text.contains("force-soft-floats"), "force-soft-floats is on");
+    Ok(())
+}
+
 #[test]
 fn pinned_signatures_and_results_are_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     // Given the pinned data, when the sources are read again, then every pinned line is still there.
