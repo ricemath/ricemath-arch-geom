@@ -31,6 +31,7 @@ import json
 import pathlib
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 
@@ -236,7 +237,16 @@ def counts(root: pathlib.Path) -> tuple[list[str], dict[str, int]]:
 def baseline(root: pathlib.Path) -> dict[str, int]:
     """Read tools/lint/baseline.txt."""
     out = {}
-    for ln in (root / "tools" / "lint" / "baseline.txt").read_text(encoding="utf-8").splitlines():
+    path = root / "tools" / "lint" / "baseline.txt"
+    if path.is_file():
+        text = path.read_text(encoding="utf-8")
+    else:  # a fresh clone: join the parts of tools/lint/baseline.d/ in memory
+        shown = subprocess.run(
+            [sys.executable, "-I", "tools/parts.py", "--show", "tools/lint/baseline.txt"],
+            cwd=root, capture_output=True, text=True, check=True,
+        )
+        text = shown.stdout
+    for ln in text.splitlines():
         if ln.strip() and not ln.startswith("#"):
             path, n = ln.split()
             out[path] = int(n)

@@ -141,8 +141,17 @@ fn a_missing_heading_fails() {
 fn a_stale_written_file_fails() {
     let dir = sample("stale", DERIVED, "", "", SRC);
     assert!(run(&dir, "--write").0);
+    fs::write(dir.join("src/m.rs"), SRC).unwrap();
+    fails_with(&dir, "m.rs: differs from what --write gives");
+}
+
+#[test]
+fn a_stale_made_file_is_not_compared() {
+    let dir = sample("stalemade", DERIVED, "", "", SRC);
+    assert!(run(&dir, "--write").0);
     fs::write(dir.join("docs/bibliography/works.bib"), "old\n").unwrap();
-    fails_with(&dir, "works.bib: differs from what --write gives");
+    let (ok, text) = run(&dir, "--check");
+    assert!(ok, "{text}");
 }
 
 #[test]
