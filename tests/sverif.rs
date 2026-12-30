@@ -235,7 +235,10 @@ fn documented_scope_and_provenance_agree() {
         .current_dir(&root)
         .output()
         .unwrap();
-    assert!(shown.status.success(), "tools/parts.py --show PROVENANCE.md failed");
+    assert!(
+        shown.status.success(),
+        "tools/parts.py --show PROVENANCE.md failed"
+    );
     let provenance = String::from_utf8(shown.stdout).unwrap();
     let generator = read("tools/oracle/gen_grid_volume.py");
     assert!(generator.contains("scipy.integrate import trapezoid"));
