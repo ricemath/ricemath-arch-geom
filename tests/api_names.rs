@@ -1,5 +1,5 @@
-//! The names of the plain public functions: each one is in the pins, in the edge test and in the validation report.
-//! A name that is not there needs a line `// not here: NAME: REASON` in the test, or a row in `docs/validation-gaps.tsv`.
+//! The names of the plain public functions: each one is in the pins and in the edge test. The validation report has its own test, `tests/validation_report_coverage.rs`.
+//! A name that is not there needs a line `// not here: NAME: REASON` in the test.
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -71,13 +71,11 @@ fn missing(text: &str) -> Vec<String> {
 }
 
 #[test]
-fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
+fn each_function_has_a_pin_and_an_edge_test() {
     let pins = read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt");
-    let report = read("docs/validation-report.json") + &read("docs/validation-gaps.tsv");
     for (what, text) in [
         ("the pins of the plain calls", pins),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
-        ("the validation report", report),
     ] {
         let lost = missing(&text);
         assert!(lost.is_empty(), "{what} lacks {lost:?}");
