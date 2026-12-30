@@ -232,7 +232,7 @@ fn documented_scope_and_provenance_agree() {
     // PROVENANCE.md is joined from PROVENANCE.d/ and is not in git.
     let shown = std::process::Command::new("python3")
         .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
-        .current_dir(&root)
+        .current_dir(root)
         .output()
         .unwrap();
     assert!(
