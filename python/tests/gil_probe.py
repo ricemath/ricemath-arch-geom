@@ -4,16 +4,23 @@
 Run in a fresh process: the import must not turn the lock on again.
 """
 
+import importlib
 import json
 import sys
 
 
+def state() -> bool:
+    """Return True when the GIL is on (or the Python cannot tell)."""
+    probe = getattr(sys, "_is_gil_enabled", None)
+    return True if probe is None else bool(probe())
+
+
 def main() -> None:
     """Read sys._is_gil_enabled() before and after the import."""
-    before = sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else True
-    import pyrmatharchgeom  # noqa: F401
+    before = state()
+    importlib.import_module("pyrmatharchgeom")
 
-    after = sys._is_gil_enabled() if hasattr(sys, "_is_gil_enabled") else True
+    after = state()
     print(json.dumps({"before": before, "after": after}))
 
 
