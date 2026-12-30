@@ -17,7 +17,10 @@ fn libm_version_is_exact() -> Result<(), Box<dyn core::error::Error>> {
         .find(|l| l.trim_start().starts_with("libm"))
         .unwrap_or("");
     assert!(line.contains("\"=0.2.16\""), "libm is not pinned: {line}");
-    assert!(!text.contains("force-soft-floats"), "force-soft-floats is on");
+    assert!(
+        !text.contains("force-soft-floats"),
+        "force-soft-floats is on"
+    );
     Ok(())
 }
 

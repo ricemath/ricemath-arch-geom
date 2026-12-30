@@ -239,24 +239,107 @@ fn wrong_lengths() {
     let mut out4 = [0.0; 1];
     let mut rafters: [RafterGroup<f64>; 0] = [];
     let mut results = [Ok(0.0); 1];
-    let o = FiniteOverhang { projection: 1.0, gap: 0.5, left: 0.0, right: 0.0 };
-    let grid = WindowGrid { window_width: 1.0, window_height: 1.0, spacing_x: 0.5, spacing_y: 0.5, columns: 2, rows: 2 };
+    let o = FiniteOverhang {
+        projection: 1.0,
+        gap: 0.5,
+        left: 0.0,
+        right: 0.0,
+    };
+    let grid = WindowGrid {
+        window_width: 1.0,
+        window_height: 1.0,
+        spacing_x: 0.5,
+        spacing_y: 0.5,
+        columns: 2,
+        rows: 2,
+    };
     let checks: [(&str, bool); 15] = [
-        ("polygon_props", catch_unwind(|| polygon_props::<f64>(&none).is_err()).unwrap_or(false)),
-        ("polygon_props", catch_unwind(|| polygon_props(&square[..2]).is_err()).unwrap_or(false)),
-        ("polygon_volume_under_plane", catch_unwind(|| polygon_volume_under_plane::<f64>(&none, 0.0, 0.0, 0.0).is_err()).unwrap_or(false)),
-        ("polygon_clip_half_plane", catch_unwind(AssertUnwindSafe(|| polygon_clip_half_plane(&square, [2.0, 0.0], [2.0, 4.0], &mut tiny).is_err())).unwrap_or(false)),
-        ("polygon_clip_convex", catch_unwind(AssertUnwindSafe(|| polygon_clip_convex(&square, &square, &mut tiny, &mut s1, &mut s2).is_err())).unwrap_or(false)),
-        ("polygon_offset", catch_unwind(AssertUnwindSafe(|| polygon_offset(&square, 0.5, 2.0, &mut tiny).is_err())).unwrap_or(false)),
-        ("polygon_triangulate", catch_unwind(AssertUnwindSafe(|| polygon_triangulate(&square, &mut tri, &mut scratch).is_err())).unwrap_or(false)),
-        ("hip_roof_framing", catch_unwind(AssertUnwindSafe(|| hip_roof_framing(10.0, 6.0, 0.5, 0.4, &mut rafters).is_err())).unwrap_or(false)),
-        ("window_grid_shade", catch_unwind(AssertUnwindSafe(|| window_grid_shade(&o, 0.5, &grid, 0.5, 0.2, &mut out4).is_err())).unwrap_or(false)),
-        ("grid_volume", catch_unwind(|| grid_volume::<f64>(&[], 2, 1.0, 1.0, 0.0).is_err()).unwrap_or(false)),
-        ("grid_volume", catch_unwind(|| grid_volume(&[1.0, 2.0, 3.0], 2, 1.0, 1.0, 0.0).is_err()).unwrap_or(false)),
-        ("grid_volume", catch_unwind(|| grid_volume(&[1.0, 2.0], 0, 1.0, 1.0, 0.0).is_err()).unwrap_or(false)),
-        ("prismoidal_volume_batch", catch_unwind(AssertUnwindSafe(|| prismoidal_volume_batch(&[1.0, 2.0], &[1.0], &[1.0], &[1.0], &mut results).is_err())).unwrap_or(false)),
-        ("average_end_area_volume_batch", catch_unwind(AssertUnwindSafe(|| average_end_area_volume_batch(&[1.0], &[1.0], &[1.0], &mut []).is_err())).unwrap_or(false)),
-        ("polygon_with_holes_props", catch_unwind(|| polygon_with_holes_props::<f64>(&none, &[]).is_err()).unwrap_or(false)),
+        (
+            "polygon_props",
+            catch_unwind(|| polygon_props::<f64>(&none).is_err()).unwrap_or(false),
+        ),
+        (
+            "polygon_props",
+            catch_unwind(|| polygon_props(&square[..2]).is_err()).unwrap_or(false),
+        ),
+        (
+            "polygon_volume_under_plane",
+            catch_unwind(|| polygon_volume_under_plane::<f64>(&none, 0.0, 0.0, 0.0).is_err())
+                .unwrap_or(false),
+        ),
+        (
+            "polygon_clip_half_plane",
+            catch_unwind(AssertUnwindSafe(|| {
+                polygon_clip_half_plane(&square, [2.0, 0.0], [2.0, 4.0], &mut tiny).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "polygon_clip_convex",
+            catch_unwind(AssertUnwindSafe(|| {
+                polygon_clip_convex(&square, &square, &mut tiny, &mut s1, &mut s2).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "polygon_offset",
+            catch_unwind(AssertUnwindSafe(|| {
+                polygon_offset(&square, 0.5, 2.0, &mut tiny).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "polygon_triangulate",
+            catch_unwind(AssertUnwindSafe(|| {
+                polygon_triangulate(&square, &mut tri, &mut scratch).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "hip_roof_framing",
+            catch_unwind(AssertUnwindSafe(|| {
+                hip_roof_framing(10.0, 6.0, 0.5, 0.4, &mut rafters).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "window_grid_shade",
+            catch_unwind(AssertUnwindSafe(|| {
+                window_grid_shade(&o, 0.5, &grid, 0.5, 0.2, &mut out4).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "grid_volume",
+            catch_unwind(|| grid_volume::<f64>(&[], 2, 1.0, 1.0, 0.0).is_err()).unwrap_or(false),
+        ),
+        (
+            "grid_volume",
+            catch_unwind(|| grid_volume(&[1.0, 2.0, 3.0], 2, 1.0, 1.0, 0.0).is_err())
+                .unwrap_or(false),
+        ),
+        (
+            "grid_volume",
+            catch_unwind(|| grid_volume(&[1.0, 2.0], 0, 1.0, 1.0, 0.0).is_err()).unwrap_or(false),
+        ),
+        (
+            "prismoidal_volume_batch",
+            catch_unwind(AssertUnwindSafe(|| {
+                prismoidal_volume_batch(&[1.0, 2.0], &[1.0], &[1.0], &[1.0], &mut results).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "average_end_area_volume_batch",
+            catch_unwind(AssertUnwindSafe(|| {
+                average_end_area_volume_batch(&[1.0], &[1.0], &[1.0], &mut []).is_err()
+            }))
+            .unwrap_or(false),
+        ),
+        (
+            "polygon_with_holes_props",
+            catch_unwind(|| polygon_with_holes_props::<f64>(&none, &[]).is_err()).unwrap_or(false),
+        ),
     ];
     for (name, ok) in checks {
         assert!(ok, "{name}: a wrong length gave no error, or a panic");
