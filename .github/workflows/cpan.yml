@@ -23,7 +23,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          sudo cpanm --notest FFI::Platypus Test2::V0
+          cpanm --notest --local-lib "$HOME/perl5" FFI::Platypus Test2::V0
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
       - name: Build the CPAN tarball
         working-directory: perl
         run: |
@@ -87,7 +88,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y cpanminus
-          sudo cpanm --notest CPAN::Uploader
+          cpanm --notest --local-lib "$HOME/perl5" CPAN::Uploader
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Upload to PAUSE
         if: env.SKIP_UPLOAD != '1'
         env:
