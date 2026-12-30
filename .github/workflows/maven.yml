@@ -3,7 +3,7 @@ name: Maven
 # A v* tag builds, tests and publishes to Maven Central. A manual start builds and tests only.
 on:
   push:
-    tags: ['v*']
+    branches: [trial/maven-package]
   workflow_dispatch:
 
 permissions:
