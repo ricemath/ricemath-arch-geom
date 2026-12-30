@@ -229,7 +229,17 @@ fn documented_scope_and_provenance_agree() {
     for done in ["polygons with holes", "finite overhangs", "earthwork grids"] {
         assert!(!later.contains(done), "{done} is implemented, not later");
     }
-    let provenance = read("PROVENANCE.md");
+    // PROVENANCE.md is joined from PROVENANCE.d/ and is not in git.
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "PROVENANCE.md"])
+        .current_dir(root)
+        .output()
+        .unwrap();
+    assert!(
+        shown.status.success(),
+        "tools/parts.py --show PROVENANCE.md failed"
+    );
+    let provenance = String::from_utf8(shown.stdout).unwrap();
     let generator = read("tools/oracle/gen_grid_volume.py");
     assert!(generator.contains("scipy.integrate import trapezoid"));
     assert!(provenance.contains("scipy.integrate.trapezoid"));

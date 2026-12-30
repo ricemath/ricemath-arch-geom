@@ -2,7 +2,7 @@
 """Register of sources and methods of the public functions (standard library only).
 
 python3 -I tools/bibliography.py --check   fail when the register is wrong or a file is stale
-python3 -I tools/bibliography.py --write   write works.bib, pages, rustdoc References, README line
+python3 -I tools/bibliography.py --write   write works.bib, the page, rustdoc References
 
 Form: see docs/bibliography/README.md.
 """
@@ -465,40 +465,16 @@ def rewrite_rust(
     return out
 
 
-def readme_line(functions: Table, gaps: dict[str, str], found: dict[str, tuple[str, int]]) -> str:
-    """Return the README line with the counts."""
-    plain = [n for n in found if entry_for(functions, n) is not None]
-    return (
-        f"Sources and methods: {len(plain)} of {len(found)} public functions have a "
-        f"register entry; {len(gaps)} are in the gap list "
-        "([docs/bibliography/README.md](docs/bibliography/README.md))."
-    )
-
-
-def planned_files(root: Path, modules: list[str]) -> tuple[dict[Path, str], list[str]]:
-    """Return the files that --write gives, and the errors."""
+def planned_files(
+    root: Path, modules: list[str]
+) -> tuple[dict[Path, str], dict[Path, str], list[str]]:
+    """Return the files in git, the files only a release has in git, and the errors."""
     errors, works, functions, gaps, found = check_register(root, modules)
-    files = {
+    made = {
         root / "docs" / "bibliography" / "works.bib": bib(works),
         root / "docs" / "pages" / "bibliography.md": bib_page(works, functions, gaps),
     }
-    files.update(rewrite_rust(root, modules, functions, gaps, found))
-    readme = root / "README.md"
-    text = read_text(readme)
-    line = "<!-- bibliography -->" + readme_line(functions, gaps, found) + "<!-- /bibliography -->"
-    if "<!-- bibliography -->" in text:
-        pattern = r"<!-- bibliography -->.*?<!-- /bibliography -->"
-        text = re.sub(pattern, lambda _: line, text, flags=re.DOTALL)
-    elif text:
-        rule = "\n---\n**[justanyone.com]"
-        at = text.find(rule)
-        if at >= 0:
-            text = f"{text[:at].rstrip(chr(10))}\n\n{line}\n{text[at:]}"
-        else:
-            text = f"{text.rstrip(chr(10))}\n\n{line}\n"
-    if text:
-        files[readme] = text
-    return files, errors
+    return rewrite_rust(root, modules, functions, gaps, found), made, errors
 
 
 def main() -> int:
@@ -512,17 +488,17 @@ def main() -> int:
     root = Path(args.root)
     modules = [m for m in args.modules.split(",") if m]
     if args.write:
-        files, errors = planned_files(root, modules)
+        files, made, errors = planned_files(root, modules)
         if errors:
             print("\n".join("bibliography: " + e for e in errors), file=sys.stderr)
             return 1
-        for path, text in files.items():
+        for path, text in (files | made).items():
             if read_text(path) != text:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
                 print(f"wrote {path.relative_to(root)}")
         return 0
-    files, errors = planned_files(root, modules)
+    files, _, errors = planned_files(root, modules)
     if not errors:
         for path, text in files.items():
             if read_text(path) != text:

@@ -2,6 +2,7 @@
 
 ## GitHub gate image (unreleased)
 
+<!-- parts -->
 - The GitHub check runs with corrected tool versions.
 
 ## Review gate scope (unreleased)
