@@ -7,3 +7,5 @@ Read the API tables, page sections, packaging configuration, and gate environmen
 
 The resource test fails as expected before assistant.json exists. The native C library builds; found 42 public geometry calls plus imported helpers that must be excluded using __all__.
 - 2026-12-31T11:16:34Z launcher: no commit for 60 s; 319 s elapsed. Files changed so far: docs/assistant/functions.json, docs/worker-notes/demand-c0a95b4b83ed4ce7ac39cf55324b3a89.md, python/tests/test_assistant.py, tools/check_assistant.py.
+
+Catalog draft covers 43 public functions across eight groups. Completing grouped input units, named result fields, real spreadsheet names, and natural-language search questions.
