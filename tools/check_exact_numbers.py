@@ -99,7 +99,7 @@ def literal_value(match: re.Match[str]) -> Fraction | None:
     """Return the value of a decimal literal, or None when it is not a decimal literal."""
     frac, exp, suf = match.group("frac"), match.group("exp"), match.group("suf")
     float_suffix = suf is not None and re.fullmatch(r"_*f(32|64)", suf) is not None
-    if frac is None and exp is None and not float_suffix:
+    if frac is exp is None and not float_suffix:
         return None
     if suf is not None and not float_suffix:
         return None
