@@ -219,4 +219,3 @@ pub fn polygon_offset<T: Float>(
         Err(PolygonOffsetError::SelfIntersecting)
     }
 }
-

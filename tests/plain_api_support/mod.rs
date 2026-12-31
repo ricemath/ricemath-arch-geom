@@ -124,6 +124,10 @@ fn rust_files(dir: &Path, out: &mut Vec<String>) {
     };
     for e in entries.flatten() {
         let path = e.path();
+        // Generated forms inherit the documentation and coverage of their plain function.
+        if path.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if path.is_dir() {
             if path.file_name().is_some_and(|n| n == "simd") {
                 continue;

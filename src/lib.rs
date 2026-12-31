@@ -121,19 +121,41 @@ pub use error::Error;
 pub use float::Float;
 pub use number::{ExactNumber, Fraction};
 
-pub use arc::{ArcSegment, arc_from_chord_rise, arc_from_radius_angle};
-pub use framing::{RafterGroup, RafterKind, hip_roof_framing};
-pub use pitch::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};
-pub use polygon::{PolygonProps, polygon_props, polygon_volume_under_plane};
-pub use rafter_cuts::{RafterCuts, rafter_cuts};
-pub use ramp::{RampCheck, RampLayout, ramp_check, ramp_layout};
-pub use roof::{HipValley, gable_end_area, hip_valley, roof_surface_area};
-pub use shade::{ShadowAngles, fin_shade, overhang_projection, overhang_shade, shadow_angles};
-pub use shade_window::{WindowGrid, overhang_fins_shade, window_grid_shade};
-pub use stair::{StairCheck, StairLayout, StairLimits, stair_check, stair_layout};
+pub use arc::{
+    ArcSegment, arc_from_chord_rise, arc_from_chord_rise_ratio, arc_from_radius_angle,
+    arc_from_radius_angle_ratio,
+};
+pub use framing::{RafterGroup, RafterKind, hip_roof_framing, hip_roof_framing_ratio};
+pub use pitch::{
+    pitch_angle, pitch_angle_ratio, pitch_from_angle, pitch_from_angle_ratio, rafter_length,
+    rafter_length_ratio, slope_factor, slope_factor_ratio,
+};
+pub use polygon::{
+    PolygonProps, polygon_props, polygon_volume_under_plane, polygon_volume_under_plane_ratio,
+};
+pub use rafter_cuts::{RafterCuts, rafter_cuts, rafter_cuts_ratio};
+pub use ramp::{
+    RampCheck, RampLayout, ramp_check, ramp_check_ratio, ramp_layout, ramp_layout_ratio,
+};
+pub use roof::{
+    HipValley, gable_end_area, gable_end_area_ratio, hip_valley, hip_valley_ratio,
+    roof_surface_area, roof_surface_area_ratio,
+};
+pub use shade::{
+    ShadowAngles, fin_shade, fin_shade_ratio, overhang_projection, overhang_projection_ratio,
+    overhang_shade, overhang_shade_ratio, shadow_angles, shadow_angles_ratio,
+};
+pub use shade_window::{
+    WindowGrid, overhang_fins_shade, overhang_fins_shade_ratio, window_grid_shade,
+};
+pub use stair::{
+    StairCheck, StairLayout, StairLimits, stair_check, stair_check_ratio, stair_layout,
+    stair_layout_ratio,
+};
 pub use volume::{
-    average_end_area_volume, cone_frustum_volume, frustum_volume, prismoidal_volume,
-    spherical_cap_volume,
+    average_end_area_volume, average_end_area_volume_ratio, cone_frustum_volume,
+    cone_frustum_volume_ratio, frustum_volume, frustum_volume_ratio, prismoidal_volume,
+    prismoidal_volume_ratio, spherical_cap_volume, spherical_cap_volume_ratio,
 };
 
 /// The crate version, from `Cargo.toml`.

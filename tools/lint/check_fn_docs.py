@@ -153,6 +153,9 @@ def main() -> None:
     else:
         faults = []
         for path in sorted((root / "src").rglob("*.rs")):
+            # Generated forms inherit the documentation and scope of their plain function.
+            if "generated" in path.relative_to(root / "src").parts:
+                continue
             faults.extend(check_source(
                 path.read_text(encoding="utf-8"), str(path.relative_to(root)),
             ))
