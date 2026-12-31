@@ -1,0 +1,2 @@
+- Plan: add src/number.rs from the task text, adapt Error calls to src/error.rs, export ExactNumber/Fraction in src/lib.rs, baseline line, CHANGELOG line.
+- Run focused cargo tests on number module only (gate too slow for session).
