@@ -12,7 +12,13 @@ import (
 
 func expansionValues[T Float](name string, a []T) ([]T, error) {
 	switch name {
-	case "winder_tread":
+	case "stair_design":
+        v, e := NewStairDesign(a[0], a[1], a[2], &StairLimits[T]{a[3], a[4], a[5], a[6], a[7], a[8]}, a[9], a[10])
+        return []T{T(v.Layout.Risers), v.Layout.Riser, T(v.Layout.Treads), v.Layout.TotalRun, v.Layout.Angle, v.Layout.NosingLine, v.Layout.StepSum, wholeTaskFlag[T](v.AllOk), v.OpeningStart}, e
+    case "roof_areas":
+        v, e := NewRoofAreas(RoofKind(a[0]), a[1], a[2], a[3], a[4])
+        return []T{v.PlanArea, v.RoofArea, v.EaveLength, v.RidgeLength, v.RakeLength, v.HipLength, v.GableWallArea, v.Rise, v.RafterLength}, e
+    case "winder_tread":
 		v, e := NewWinderTread(a[0], a[1], a[2], a[3])
 		return []T{v.NarrowWidth, v.WalklineWidth, v.WideWidth, v.Area}, e
 	case "flight_clear_height":
@@ -53,7 +59,7 @@ func expansionValues[T Float](name string, a []T) ([]T, error) {
 
 func expansionReplay[T Float](t *testing.T) {
 	t.Helper()
-	for _, name := range []string{"stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window"} {
+	for _, name := range []string{"whole_task", "stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window"} {
 		suffix := ".tsv"
 		if is32[T]() {
 			suffix = "_f32.tsv"
@@ -120,4 +126,9 @@ func TestExpansionBuffersAndEdges(t *testing.T) {
 			t.Fatalf("no fins: %g %g %v %v", v, old, e, err)
 		}
 	}
+}
+
+func wholeTaskFlag[T Float](value bool) T {
+    if value { return 1 }
+    return 0
 }
