@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `roof`.
 
 use super::{HipValley};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`hip_valley`](super::hip_valley) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -40,12 +40,26 @@ pub fn roof_surface_area_ratio(
     super::roof_surface_area(number::real(plan_area, "plan_area")?, number::real(pitch, "pitch")?)
 }
 
-/// [`gable_end_area`](super::gable_end_area) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`gable_end_area`](super::gable_end_area) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn gable_end_area_ratio(span: impl ExactNumber, pitch: impl ExactNumber) -> Result<f64, Error> {
-    super::gable_end_area(number::real(span, "span")?, number::real(pitch, "pitch")?)
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
+pub fn gable_end_area_ratio(
+    span: impl ExactNumber,
+    pitch: impl ExactNumber,
+) -> Result<Fraction, Error> {
+    let span = number::ratio(span, "span")?;
+    let pitch = number::ratio(pitch, "pitch")?;
+    // The plain form checks the range of the inputs.
+    super::gable_end_area(number::nearest(span), number::nearest(pitch))?;
+    let value = || {
+        let t0 = span.checked_mul(span)?;
+        let t1 = t0.checked_mul(pitch)?;
+        let t2 = number::whole(4_i64)?;
+        let t3 = t1.checked_div(t2)?;
+        Some(t3)
+    };
+    number::exact(value())
 }
 
 #[cfg(test)]
@@ -75,8 +89,6 @@ mod tests {
 
     #[test]
     fn gable_end_area_forms() {
-        assert_eq!(gable_end_area_ratio(8_i64, (1, 2)), super::super::gable_end_area(8.0, 0.5));
-        let big = gable_end_area_ratio(9_007_199_254_740_993_i64, (1, 2));
-        assert_eq!(big.err(), Some(number::refused("span")));
+        number::agrees(gable_end_area_ratio(8_i64, (1, 2)), super::super::gable_end_area(8.0, 0.5).unwrap());
     }
 }

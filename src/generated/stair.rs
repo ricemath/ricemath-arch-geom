@@ -53,6 +53,13 @@ mod tests {
     }
 
     #[test]
+    fn stair_check_forms() {
+        assert_eq!(stair_check_ratio(2_i64, 3_i64, &StairLimits { riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 }), super::super::stair_check(2.0, 3.0, &StairLimits { riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 }));
+        let big = stair_check_ratio(9_007_199_254_740_993_i64, 3_i64, &StairLimits { riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 });
+        assert_eq!(big.err(), Some(number::refused("riser")));
+    }
+
+    #[test]
     fn spiral_stair_layout_forms() {
         assert_eq!(spiral_stair_layout_ratio(3_i64, 1_i64, 4_i64, 1_i64), super::super::spiral_stair_layout(3.0, 1.0, 4.0, 1.0));
         let big = spiral_stair_layout_ratio(9_007_199_254_740_993_i64, 1_i64, 4_i64, 1_i64);

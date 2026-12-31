@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 shadow_angles	yes	native	yes	rounded	yes		0.5_f64, 0.0, 0.0	
-overhang_shade	yes	native	yes	rounded	yes		?	
-overhang_projection	yes	native	yes	rounded	yes		?	
-fin_shade	yes	native	yes	rounded	yes		?	
-finite_overhang_shade	yes	native	yes	rounded	yes		?	
+overhang_shade	yes	native	yes	rounded	yes		1.0, 0.0, 2.0, 0.5	
+overhang_projection	yes	native	yes	rounded	yes		0.0, 2.0, 0.5, 0.5	
+fin_shade	yes	native	yes	rounded	yes		1.0, 0.0, 2.0, 0.5	
+finite_overhang_shade	yes	native	yes	rounded	yes		&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 2.0, 2.0, 0.5, 0.25	

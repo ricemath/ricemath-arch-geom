@@ -220,7 +220,3 @@ pub fn polygon_offset<T: Float>(
     }
 }
 
-#[rustfmt::skip]
-#[path = "generated/polygon_offset.rs"]
-mod forms;
-pub use forms::*;

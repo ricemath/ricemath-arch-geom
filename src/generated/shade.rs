@@ -79,4 +79,32 @@ mod tests {
         let big = shadow_angles_ratio(9_007_199_254_740_993_i64, 0_i64, 0_i64);
         assert_eq!(big.err(), Some(number::refused("altitude")));
     }
+
+    #[test]
+    fn overhang_shade_forms() {
+        assert_eq!(overhang_shade_ratio(1_i64, 0_i64, 2_i64, (1, 2)), super::super::overhang_shade(1.0, 0.0, 2.0, 0.5));
+        let big = overhang_shade_ratio(9_007_199_254_740_993_i64, 0_i64, 2_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("projection")));
+    }
+
+    #[test]
+    fn overhang_projection_forms() {
+        assert_eq!(overhang_projection_ratio(0_i64, 2_i64, (1, 2), (1, 2)), super::super::overhang_projection(0.0, 2.0, 0.5, 0.5));
+        let big = overhang_projection_ratio(9_007_199_254_740_993_i64, 2_i64, (1, 2), (1, 2));
+        assert_eq!(big.err(), Some(number::refused("gap")));
+    }
+
+    #[test]
+    fn fin_shade_forms() {
+        assert_eq!(fin_shade_ratio(1_i64, 0_i64, 2_i64, (1, 2)), super::super::fin_shade(1.0, 0.0, 2.0, 0.5));
+        let big = fin_shade_ratio(9_007_199_254_740_993_i64, 0_i64, 2_i64, (1, 2));
+        assert_eq!(big.err(), Some(number::refused("projection")));
+    }
+
+    #[test]
+    fn finite_overhang_shade_forms() {
+        assert_eq!(finite_overhang_shade_ratio(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 2_i64, 2_i64, (1, 2), (1, 4)), super::super::finite_overhang_shade(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 2.0, 2.0, 0.5, 0.25));
+        let big = finite_overhang_shade_ratio(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 9_007_199_254_740_993_i64, 2_i64, (1, 2), (1, 4));
+        assert_eq!(big.err(), Some(number::refused("width")));
+    }
 }

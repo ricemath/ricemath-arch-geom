@@ -38,6 +38,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn stair_design_forms() {
+        assert_eq!(stair_design_ratio(3_i64, (1, 4), (1, 2), &StairLimits { riser_min: 0.1, riser_max: 0.3, tread_min: 0.25, tread_max: 0.75, step_sum_min: 0.5, step_sum_max: 1.5 }, 3_i64, 2_i64), super::super::stair_design(3.0, 0.25, 0.5, &StairLimits { riser_min: 0.1, riser_max: 0.3, tread_min: 0.25, tread_max: 0.75, step_sum_min: 0.5, step_sum_max: 1.5 }, 3.0, 2.0));
+        let big = stair_design_ratio(9_007_199_254_740_993_i64, (1, 4), (1, 2), &StairLimits { riser_min: 0.1, riser_max: 0.3, tread_min: 0.25, tread_max: 0.75, step_sum_min: 0.5, step_sum_max: 1.5 }, 3_i64, 2_i64);
+        assert_eq!(big.err(), Some(number::refused("total_rise")));
+    }
+
+    #[test]
     fn roof_areas_forms() {
         assert_eq!(roof_areas_ratio(RoofKind::Gable, 10_i64, 8_i64, (1, 2), (1, 2)), super::super::roof_areas(RoofKind::Gable, 10.0, 8.0, 0.5, 0.5));
         let big = roof_areas_ratio(RoofKind::Gable, 9_007_199_254_740_993_i64, 8_i64, (1, 2), (1, 2));

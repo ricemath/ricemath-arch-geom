@@ -24,8 +24,8 @@ mod tests {
 
     #[test]
     fn hip_roof_framing_forms() {
-        assert_eq!(hip_roof_framing_ratio(10_i64, 6_i64, (3, 4), 2_i64, &mut out), super::super::hip_roof_framing(10.0, 6.0, 0.75, 2.0, &mut out));
-        let big = hip_roof_framing_ratio(9_007_199_254_740_993_i64, 6_i64, (3, 4), 2_i64, &mut out);
+        assert_eq!(hip_roof_framing_ratio(10_i64, 6_i64, (3, 4), 2_i64, &mut [RafterGroup { kind: crate::framing::RafterKind::Common, count: 0, length: 0.0 }; 4]), super::super::hip_roof_framing(10.0, 6.0, 0.75, 2.0, &mut [RafterGroup { kind: crate::framing::RafterKind::Common, count: 0, length: 0.0 }; 4]));
+        let big = hip_roof_framing_ratio(9_007_199_254_740_993_i64, 6_i64, (3, 4), 2_i64, &mut [RafterGroup { kind: crate::framing::RafterKind::Common, count: 0, length: 0.0 }; 4]);
         assert_eq!(big.err(), Some(number::refused("length")));
     }
 }

@@ -2,4 +2,4 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 curved_ramp_slopes	yes	native	yes	rounded	yes		2.0_f64, 1.0, 3.0, 2.0	
 resultant_slope	yes	native	yes	rounded	yes		3.0_f64, 4.0	
 ramp_layout	yes	native	yes	rounded	yes		3.0_f64, 0.75, 3.0, 0.0	
-ramp_check	yes	native	-	rounded	yes		3.0_f64, 4.0, 0.75, 3.0	?
+ramp_check	yes	native	-	rounded	yes		3.0_f64, 4.0, 0.75, 3.0	uncertain: the result contains only comparison flags

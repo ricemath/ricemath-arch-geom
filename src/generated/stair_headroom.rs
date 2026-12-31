@@ -2,7 +2,7 @@
 //! The `_f32` and `_ratio` forms of the module `stair_headroom`.
 
 use super::{FlightClearance, LandingLayout};
-use crate::{Error, ExactNumber, number};
+use crate::{Error, ExactNumber, Fraction, number};
 
 /// [`flight_clear_height`](super::flight_clear_height) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 ///
@@ -17,30 +17,54 @@ pub fn flight_clear_height_ratio(
     super::flight_clear_height(number::real(total_rise, "total_rise")?, number::real(total_run, "total_run")?, number::real(opening_start, "opening_start")?, number::real(opening_height, "opening_height")?)
 }
 
-/// [`winder_clear_height`](super::winder_clear_height) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`winder_clear_height`](super::winder_clear_height) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn winder_clear_height_ratio(
     turn: impl ExactNumber,
     winder_rise: impl ExactNumber,
     opening_angle: impl ExactNumber,
     opening_height: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::winder_clear_height(number::real(turn, "turn")?, number::real(winder_rise, "winder_rise")?, number::real(opening_angle, "opening_angle")?, number::real(opening_height, "opening_height")?)
+) -> Result<Fraction, Error> {
+    let turn = number::ratio(turn, "turn")?;
+    let winder_rise = number::ratio(winder_rise, "winder_rise")?;
+    let opening_angle = number::ratio(opening_angle, "opening_angle")?;
+    let opening_height = number::ratio(opening_height, "opening_height")?;
+    // The plain form checks the range of the inputs.
+    super::winder_clear_height(number::nearest(turn), number::nearest(winder_rise), number::nearest(opening_angle), number::nearest(opening_height))?;
+    let value = || {
+        let t0 = winder_rise.checked_mul(opening_angle)?;
+        let t1 = t0.checked_div(turn)?;
+        let t2 = opening_height.checked_sub(t1)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
-/// [`headroom_opening_start`](super::headroom_opening_start) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
+/// [`headroom_opening_start`](super::headroom_opening_start) with exact numbers: integers and ratios. It gives the exact ratio. No number is rounded.
 ///
 /// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
+/// As the plain form, `Invalid` for a ratio with the denominator 0, and `NoResult` when an integer of the calculation does not fit in 128 bits.
 pub fn headroom_opening_start_ratio(
     total_rise: impl ExactNumber,
     total_run: impl ExactNumber,
     opening_height: impl ExactNumber,
     min_clear: impl ExactNumber,
-) -> Result<f64, Error> {
-    super::headroom_opening_start(number::real(total_rise, "total_rise")?, number::real(total_run, "total_run")?, number::real(opening_height, "opening_height")?, number::real(min_clear, "min_clear")?)
+) -> Result<Fraction, Error> {
+    let total_rise = number::ratio(total_rise, "total_rise")?;
+    let total_run = number::ratio(total_run, "total_run")?;
+    let opening_height = number::ratio(opening_height, "opening_height")?;
+    let min_clear = number::ratio(min_clear, "min_clear")?;
+    // The plain form checks the range of the inputs.
+    super::headroom_opening_start(number::nearest(total_rise), number::nearest(total_run), number::nearest(opening_height), number::nearest(min_clear))?;
+    let value = || {
+        let t0 = opening_height.checked_sub(min_clear)?;
+        let t1 = t0.checked_mul(total_run)?;
+        let t2 = t1.checked_div(total_rise)?;
+        Some(t2)
+    };
+    number::exact(value())
 }
 
 /// [`stair_landings`](super::stair_landings) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
@@ -70,16 +94,12 @@ mod tests {
 
     #[test]
     fn winder_clear_height_forms() {
-        assert_eq!(winder_clear_height_ratio((3, 2), 1_i64, (3, 4), 4_i64), super::super::winder_clear_height(1.5, 1.0, 0.75, 4.0));
-        let big = winder_clear_height_ratio(9_007_199_254_740_993_i64, 1_i64, (3, 4), 4_i64);
-        assert_eq!(big.err(), Some(number::refused("turn")));
+        number::agrees(winder_clear_height_ratio((3, 2), 1_i64, (3, 4), 4_i64), super::super::winder_clear_height(1.5, 1.0, 0.75, 4.0).unwrap());
     }
 
     #[test]
     fn headroom_opening_start_forms() {
-        assert_eq!(headroom_opening_start_ratio(3_i64, 4_i64, 5_i64, (7, 2)), super::super::headroom_opening_start(3.0, 4.0, 5.0, 3.5));
-        let big = headroom_opening_start_ratio(9_007_199_254_740_993_i64, 4_i64, 5_i64, (7, 2));
-        assert_eq!(big.err(), Some(number::refused("total_rise")));
+        number::agrees(headroom_opening_start_ratio(3_i64, 4_i64, 5_i64, (7, 2)), super::super::headroom_opening_start(3.0, 4.0, 5.0, 3.5).unwrap());
     }
 
     #[test]

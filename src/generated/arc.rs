@@ -36,4 +36,11 @@ mod tests {
         let big = arc_from_chord_rise_ratio(9_007_199_254_740_993_i64, 2_i64);
         assert_eq!(big.err(), Some(number::refused("chord")));
     }
+
+    #[test]
+    fn arc_from_radius_angle_forms() {
+        assert_eq!(arc_from_radius_angle_ratio(2_i64, 1_i64), super::super::arc_from_radius_angle(2.0, 1.0));
+        let big = arc_from_radius_angle_ratio(9_007_199_254_740_993_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("radius")));
+    }
 }

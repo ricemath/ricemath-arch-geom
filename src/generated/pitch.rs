@@ -47,6 +47,13 @@ mod tests {
     }
 
     #[test]
+    fn pitch_from_angle_forms() {
+        assert_eq!(pitch_from_angle_ratio((1, 2)), super::super::pitch_from_angle(0.5));
+        let big = pitch_from_angle_ratio(9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("angle")));
+    }
+
+    #[test]
     fn slope_factor_forms() {
         assert_eq!(slope_factor_ratio(1_i64), super::super::slope_factor(1.0));
         let big = slope_factor_ratio(9_007_199_254_740_993_i64);

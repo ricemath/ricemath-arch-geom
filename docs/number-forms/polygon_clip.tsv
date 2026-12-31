@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-polygon_clip_half_plane	yes	native	-	-	-			?
-polygon_clip_convex	yes	native	-	-	-			?
+polygon_clip_half_plane	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError
+polygon_clip_convex	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError

@@ -21,4 +21,10 @@ pub fn winder_tread_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn winder_tread_forms() {
+        assert_eq!(winder_tread_ratio(1_i64, 1_i64, 3_i64, (3, 2)), super::super::winder_tread(1.0, 1.0, 3.0, 1.5));
+        let big = winder_tread_ratio(9_007_199_254_740_993_i64, 1_i64, 3_i64, (3, 2));
+        assert_eq!(big.err(), Some(number::refused("angle")));
+    }
 }

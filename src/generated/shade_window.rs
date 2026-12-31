@@ -38,4 +38,18 @@ pub fn window_grid_shade_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn overhang_fins_shade_forms() {
+        assert_eq!(overhang_fins_shade_ratio(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, (1, 2), 2_i64, 2_i64, (1, 2), (1, 4)), super::super::overhang_fins_shade(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 0.5, 2.0, 2.0, 0.5, 0.25));
+        let big = overhang_fins_shade_ratio(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 9_007_199_254_740_993_i64, 2_i64, 2_i64, (1, 2), (1, 4));
+        assert_eq!(big.err(), Some(number::refused("fin_projection")));
+    }
+
+    #[test]
+    fn window_grid_shade_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(window_grid_shade_ratio(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, (1, 2), &WindowGrid { columns: 2, rows: 2, window_width: 2.0, window_height: 2.0, spacing_x: 1.0, spacing_y: 1.0 }, (1, 2), (1, 4), &mut out_f64), super::super::window_grid_shade(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 0.5, &WindowGrid { columns: 2, rows: 2, window_width: 2.0, window_height: 2.0, spacing_x: 1.0, spacing_y: 1.0 }, 0.5, 0.25, &mut out_f64));
+        let big = window_grid_shade_ratio(&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 9_007_199_254_740_993_i64, &WindowGrid { columns: 2, rows: 2, window_width: 2.0, window_height: 2.0, spacing_x: 1.0, spacing_y: 1.0 }, (1, 2), (1, 4), &mut out_f64);
+        assert_eq!(big.err(), Some(number::refused("fin_projection")));
+    }
 }

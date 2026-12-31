@@ -2,4 +2,4 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 hip_valley	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
 hip_valley_at_corner	yes	native	yes	rounded	yes		2.0_f64, 0.5, 0.5, 1.0	
 roof_surface_area	yes	native	yes	rounded	yes		3.0_f64, 4.0 / 3.0	
-gable_end_area	yes	native	yes	rounded	yes		8.0_f64, 0.5	
+gable_end_area	yes	native	yes	exact	yes	span ** 2 * pitch / 4	8.0_f64, 0.5	
