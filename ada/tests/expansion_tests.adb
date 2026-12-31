@@ -27,7 +27,7 @@ procedure Expansion_Tests is
    begin
       if Name = "stair_design" then
          Design := Whole.Stair_Design (Arg (0), Arg (1), Arg (2),
-           (Arg (3), Arg (4), Arg (5), Arg (6), Arg (7), Arg (8)), Arg (9), Arg (10));
+           Whole.S.Limits'(Arg (3), Arg (4), Arg (5), Arg (6), Arg (7), Arg (8)), Arg (9), Arg (10));
          if not Design.Ok then return (Failure => Design.Failure, others => <>); end if;
          return (Output => [Real (Design.Value.Layout.Risers), Design.Value.Layout.Riser,
            Real (Design.Value.Layout.Treads), Design.Value.Layout.Total_Run,
