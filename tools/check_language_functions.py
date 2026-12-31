@@ -9,10 +9,10 @@ When the folder does not exist, --write creates it from the missing functions.
 --exports compares the header with the names in the compiled C library.
 """
 
+import asyncio
 import os
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 from collections import Counter
@@ -238,22 +238,32 @@ def gap_format_test() -> None:
             bad.unlink()
 
 
-def gap_git(root: Path, *args: str) -> None:
+async def gap_git(root: Path, *args: str) -> None:
     """Run Git only in the temporary merge-test repository, with a bounded duration."""
-    subprocess.run(
-        ["/usr/bin/env", "git", "-C", str(root), *args],
-        check=True,
-        capture_output=True,
-        timeout=10,
+    pipe = asyncio.subprocess.PIPE
+    task = await asyncio.create_subprocess_exec(
+        "git",
+        "-C",
+        str(root),
+        *args,
+        stdout=pipe,
+        stderr=pipe,
         env={
             **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
             "GIT_CONFIG_NOSYSTEM": "1",
             "GIT_CONFIG_GLOBAL": os.devnull,
         },
     )
+    try:
+        out, err = await asyncio.wait_for(task.communicate(), timeout=10)
+    except TimeoutError:
+        task.kill()
+        await task.communicate()
+        raise
+    assert task.returncode == 0, (args, out.decode(), err.decode())
 
 
-def gap_merge_test() -> None:
+async def gap_merge_test() -> None:
     """Given two languages, when both remove a shared function, then Git merges cleanly."""
     if shutil.which("git") is None:
         print("language gap merge self-test: skipped (git absent)")
@@ -263,18 +273,18 @@ def gap_merge_test() -> None:
         path = root / "tools/language_gaps"
         original = {(x, n) for x in ("go", "java") for n in ("alpha", "beta")}
         write_gaps(path, original, [])
-        gap_git(root, "init", "--initial-branch=baseline")
-        gap_git(root, "config", "user.name", "Gap test")
-        gap_git(root, "config", "user.email", "gap@example.invalid")
-        gap_git(root, "config", "commit.gpgsign", "false")
-        gap_git(root, "add", ".")
-        gap_git(root, "commit", "-m", "Initial gaps")
+        await gap_git(root, "init", "--initial-branch=baseline")
+        await gap_git(root, "config", "user.name", "Gap test")
+        await gap_git(root, "config", "user.email", "gap@example.invalid")
+        await gap_git(root, "config", "commit.gpgsign", "false")
+        await gap_git(root, "add", ".")
+        await gap_git(root, "commit", "-m", "Initial gaps")
         for language in ("go", "java"):
-            gap_git(root, "checkout", "-b", language, "baseline")
+            await gap_git(root, "checkout", "-b", language, "baseline")
             write_gaps(path, original - {(language, "alpha")}, [])
-            gap_git(root, "add", ".")
-            gap_git(root, "commit", "-m", "Remove completed function")
-        gap_git(root, "merge", "--no-edit", "go")
+            await gap_git(root, "add", ".")
+            await gap_git(root, "commit", "-m", "Remove completed function")
+        await gap_git(root, "merge", "--no-edit", "go")
         assert read_gaps(path) == {(x, "beta") for x in ("go", "java")}
 
 
@@ -282,7 +292,7 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
     gap_storage_test()
     gap_format_test()
-    gap_merge_test()
+    asyncio.run(gap_merge_test())
     out = []
     for language, there in have.items():
         name = next((n for n in all_names if spellings(n) & there), None)
