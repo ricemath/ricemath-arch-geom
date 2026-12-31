@@ -101,7 +101,7 @@ mod tests {
 
     #[test]
     fn prismoidal_volume_batch_forms() {
-        let (mut output_f64, mut output_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut output_f64 = [Ok::<f64, Error>(0.0); 1];
         assert_eq!(prismoidal_volume_batch_ratio(&[1_i64], &[1_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]), Ok(super::super::prismoidal_volume_batch(&[1.0], &[1.0], &[1.0], &[1.0], &mut output_f64)));
         let big = prismoidal_volume_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a1")));
@@ -109,7 +109,7 @@ mod tests {
 
     #[test]
     fn average_end_area_volume_batch_forms() {
-        let (mut output_f64, mut output_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut output_f64 = [Ok::<f64, Error>(0.0); 1];
         assert_eq!(average_end_area_volume_batch_ratio(&[1_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]), Ok(super::super::average_end_area_volume_batch(&[1.0], &[1.0], &[1.0], &mut output_f64)));
         let big = average_end_area_volume_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a1")));
@@ -117,7 +117,7 @@ mod tests {
 
     #[test]
     fn frustum_volume_batch_forms() {
-        let (mut output_f64, mut output_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut output_f64 = [Ok::<f64, Error>(0.0); 1];
         assert_eq!(frustum_volume_batch_ratio(&[1_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]), Ok(super::super::frustum_volume_batch(&[1.0], &[1.0], &[1.0], &mut output_f64)));
         let big = frustum_volume_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("a1")));
@@ -125,7 +125,7 @@ mod tests {
 
     #[test]
     fn cone_frustum_volume_batch_forms() {
-        let (mut output_f64, mut output_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut output_f64 = [Ok::<f64, Error>(0.0); 1];
         assert_eq!(cone_frustum_volume_batch_ratio(&[1_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]), Ok(super::super::cone_frustum_volume_batch(&[1.0], &[1.0], &[1.0], &mut output_f64)));
         let big = cone_frustum_volume_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("r1")));
@@ -133,7 +133,7 @@ mod tests {
 
     #[test]
     fn spherical_cap_volume_batch_forms() {
-        let (mut output_f64, mut output_f32) = ([Ok(0.0); 1], [Ok(0.0); 1]);
+        let mut output_f64 = [Ok::<f64, Error>(0.0); 1];
         assert_eq!(spherical_cap_volume_batch_ratio(&[1_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]), Ok(super::super::spherical_cap_volume_batch(&[1.0], &[1.0], &mut output_f64)));
         let big = spherical_cap_volume_batch_ratio(&[9_007_199_254_740_993_i64], &[1_i64], &mut output_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("radius")));
