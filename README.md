@@ -2735,7 +2735,7 @@ The crate checks the inputs first. `name` is the first input that fails. `reason
 
 Each plain `name` function takes `f64`. Where listed, `name_f32` takes `f32` and rounds its result once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. The ratio result is exact when the function has a formula made only from addition, subtraction, multiplication, division and whole powers, with no cases. An integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
 
-For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle_f32(3.0_f32, 4.0)` gives that result rounded once to `f32`; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured result; and `pitch_angle_ratio(3_i32, 4_i32)` gives about `0.6435` as an `f64` result. For an exact ratio result, `rafter_length_ratio(12_i32, (3_i32, 4_i32))` gives `Fraction::new(15, 1)`.
+For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle(3.0_f32, 4.0)` rounds the result once to `f32`; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured result; and `pitch_angle_ratio(3_i32, 4_i32)` gives about `0.6435` as an `f64` result. For a formula marked exact, `average_end_area_volume_ratio(10_i32, 16_i32, 20_i32)` gives the exact `Fraction` 138.
 
 
 ## Accuracy
