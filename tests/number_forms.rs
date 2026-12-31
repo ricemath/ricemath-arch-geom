@@ -13,7 +13,10 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(u64::MAX.to_f64(), None);
     assert_eq!(i32::MIN.to_f64(), Some(-2_147_483_648.0));
     assert_eq!(7_u32.to_f64(), Some(7.0));
-    assert_eq!((1, 3).to_f64(), Fraction::new(1, 3).and_then(|value| value.to_f64()));
+    assert_eq!(
+        (1, 3).to_f64(),
+        Fraction::new(1, 3).and_then(|value| value.to_f64())
+    );
     assert_eq!((1, 0).to_f64(), None);
 }
 
@@ -33,7 +36,10 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
     if !here.join("tools").is_dir()
-        || !Command::new("python3").arg("--version").output().is_ok_and(|run| run.status.success())
+        || !Command::new("python3")
+            .arg("--version")
+            .output()
+            .is_ok_and(|run| run.status.success())
     {
         return;
     }
@@ -45,12 +51,16 @@ fn the_check_finds_a_new_function_and_an_open_cell() {
     let script = "tools/gen_number_forms.py";
     fs::copy(here.join(script), root.join(script)).unwrap();
     let source = root.join("src/a.rs");
-    let one = "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
+    let one =
+        "/// `half(1.0)`\npub fn half(x: f64) -> Result<f64, Error> {}\n\npub fn half_u() {}\n";
     fs::write(&source, one).unwrap();
     assert!(tool(&root, &["--write", "a"]).0);
     assert_eq!(
         tool(&root, &["--check"]),
-        (true, "number forms: ok, 1 modules; without a list: none\n".into())
+        (
+            true,
+            "number forms: ok, 1 modules; without a list: none\n".into()
+        )
     );
 
     let text = fs::read_to_string(&source).unwrap();

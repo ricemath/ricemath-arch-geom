@@ -2733,35 +2733,11 @@ The crate checks the inputs first. `name` is the first input that fails. `reason
 
 ## Number types
 
-Each function takes `f32` or `f64` through the sealed `Float` trait. You cannot implement `Float`
-for your own type. Use `f64` unless you need to save memory. Counts and flags in results are the same in both types.
-`Float::from_f64` and the other methods of `Float` are in [Functions](#functions).
+The plain `name` functions use `f64` or `f32` when their generic signature accepts either. The generated `name_f32` forms take `f32` and round the result once; the `name_u` forms take measured numbers. The `name_ratio` forms take integers and exact ratios. A ratio result is exact when the list marks its formula as exact; otherwise inputs are rounded once to `f64`. An integer that `f64` cannot hold is an error, not a rounded input. The list is in `docs/number-forms.tsv`.
 
-This program uses both types and shows an overflow:
+For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle(3.0_f32, 4.0)` gives the `f32` result; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured angle; and `gable_end_area_ratio(8_i64, (1_i64, 2_i64))` gives the exact fraction `8/1`.
 
-```rust
-use ricemath_arch_geom::{Error, rafter_length, slope_factor};
-
-fn main() {
-    let narrow = slope_factor(0.75_f32).unwrap();
-    println!("f32 slope factor: {narrow}");
-    let wide = slope_factor(0.75_f64).unwrap();
-    println!("f64 slope factor: {wide}");
-    let overflow = rafter_length(1e30_f32, 1e10);
-    println!("{}", overflow == Err(Error::NotFinite));
-}
-```
-
-Printed result:
-
-```text
-f32 slope factor: 1.25
-f64 slope factor: 1.25
-true
-```
-
-All transcendental math goes through `libm`, so results are bit-identical on every platform. The other dependency, `ricemath-core`, supplies the shared measured-value types.
-`VERSION` is the crate version, as a string.
+Use `f64` unless you need to save memory. Counts and flags in results are the same in both floating-point types.
 
 ## Accuracy
 

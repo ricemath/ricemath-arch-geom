@@ -51,6 +51,8 @@ let p = polygon_props(&corners).unwrap();           // area 12, perimeter 14, ce
 
 ![A right triangle that shows the run, the rise, the rafter length and the slope angle of a 6 in 12 roof](../images/roof-pitch-triangle.svg)
 
+The number forms are listed in `docs/number-forms.tsv`. The plain `name` functions use `f64` or `f32` when their generic signature accepts either; generated `name_f32` forms take `f32` and round the result once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when its formula is marked exact; otherwise each input is rounded once to `f64`. An integer that `f64` cannot hold is an error.
+
 ## Numbers with an uncertainty
 
 The measured-value types of the `_u` forms (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (the package `ricemath-core`), so a measured value of one library goes into a `_u` function of another as it is.
