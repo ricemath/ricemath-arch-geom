@@ -17,6 +17,7 @@ typedef struct { const char *proc; const char *id; const char *types; unsigned s
 #define UDF(name, id, shape, help) {"xll_" #name, "ARCHGEOM." #id, TYPES_##shape, 0},
 #define UDFU(name, id, types, help) {"xll_" #name "_u", "ARCHGEOM." #id "_U", types, 0},
 static Row rows[] = {
+    {"xll_version", "ARCHGEOM.VERSION", "Q$", 0},
 #include "udf_list.h"
 #include "udf_u_list.h"
 };
@@ -84,6 +85,12 @@ static void test_two(HMODULE module, const char *name, CoreTwo core) {
     const XLOPER12 *value = udf(-1, 0); check(value->xltype == xltypeErr); check(value->val.err == xlerrNum);
 }
 static void test_udfs(HMODULE module) {
+    typedef XLOPER12 *(*VersionFunction)(void);
+    FARPROC address = GetProcAddress(module, "xll_version");
+    VersionFunction version = NULL;
+    memcpy((void *)&version, (const void *)&address, sizeof version);
+    check(version != NULL);
+    if (version != NULL) { check(equals(version(), rm_archgeom_version())); }
     test_one(module, "xll_pitch_from_angle", rm_archgeom_pitch_from_angle);
     test_one(module, "xll_slope_factor", rm_archgeom_slope_factor);
     test_two(module, "xll_pitch_angle", rm_archgeom_pitch_angle);
