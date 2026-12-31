@@ -1,5 +1,7 @@
 //! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
+mod tool_present;
+
 use ricemath_arch_geom::{ExactNumber, Fraction};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -15,7 +17,7 @@ fn an_integer_that_f64_cannot_hold_is_refused() {
     assert_eq!(7_u32.to_f64(), Some(7.0));
     assert_eq!(
         (1, 3).to_f64(),
-        Fraction::new(1, 3).and_then(ExactNumber::to_f64)
+        Fraction::new(1, 3).and_then(Fraction::to_float)
     );
     assert_eq!((1, 0).to_f64(), None);
 }
@@ -35,12 +37,7 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !here.join("tools").is_dir()
-        || !Command::new("python3")
-            .arg("--version")
-            .output()
-            .is_ok_and(|run| run.status.success())
-    {
+    if !here.join("tools").is_dir() || !tool_present::tool_present("python3", "--version") {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");
