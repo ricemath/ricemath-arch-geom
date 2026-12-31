@@ -14,12 +14,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
-JOINED = ROOT / "docs/number-forms.tsv"
 
 
 def check(*, complete: bool) -> None:
     """Check listed modules and optionally require a list for every module."""
-    listed = sorted(path.relative_to(LISTS).with_suffix("").as_posix() for path in LISTS.rglob("*.tsv")) if LISTS.is_dir() else []
+    listed = (
+        sorted(path.relative_to(LISTS).with_suffix("").as_posix() for path in LISTS.rglob("*.tsv"))
+        if LISTS.is_dir()
+        else []
+    )
     if complete and not listed:
         sys.exit("number forms: no module lists")
     print(f"number forms: ok, {len(listed)} modules")
