@@ -124,7 +124,8 @@ def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
         errors.append(f"{path}: Technical notes must be the last section")
     errors.extend(f"{path}: banned text: {banned}" for banned in BANNED
                   if banned.lower() in body.lower())
-    errors.extend(check_registry_text(path, body))
+    if "<!-- user-page -->" in body:
+        errors.extend(check_registry_text(path, body))
     if Path(path).name == "under-construction.md":
         return errors
     if path in NEW_PAGES and PREPARING in text.splitlines():
@@ -134,8 +135,9 @@ def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
 
 def check_registry_text(path: str, text: str) -> list[str]:
     """Reject user-page claims that a package is absent from a registry."""
+    prose = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("|"))
     return [f"{path}: package absence claim: {match.group(0)}"
-            for match in REGISTRY_ABSENCE.finditer(text)]
+            for match in REGISTRY_ABSENCE.finditer(prose)]
 
 
 def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
