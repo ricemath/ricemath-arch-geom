@@ -15,3 +15,5 @@ All 43 generated examples and all 43 search questions pass; checker self-test al
 The first mw-test invocation treated a Python path as a Rust filter and collected zero tests; retrying with an explicit Python pytest command. Direct catalog checks and lint remain green.
 
 Built the offline abi3 wheel with assistant.json included. Direct tests passed; mw-test is Rust-specific here, so using explicit focused pytest commands for Python. Running the new gate part against the installed wheel now.
+
+The new gate part passed: both checker modes report 43 functions and 43 questions, and all three installed-wheel tests pass. Source tests also pass; validating existing wheel packaging tests and final diff next.
