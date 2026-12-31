@@ -1,0 +1,1 @@
+- Add number forms generator check to the gate.
