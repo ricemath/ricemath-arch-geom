@@ -246,6 +246,44 @@ fn guide_circular_arc_radius_from_chord_and_rise_block_1() {
     assert!((rebuilt.rise - arch.rise).abs() < 1e-12);
 }
 
+#[test]
+fn worked_examples_match_the_rust_results() {
+    use ricemath_arch_geom::{
+        average_end_area_volume, polygon_props, polygon_volume_under_plane, stair_layout,
+    };
+
+    let page = include_str!("../docs/pages/examples.md");
+    let flight = stair_layout(2800.0_f64, 175.0, 280.0).unwrap();
+    let stairs = format!(
+        "{} risers; riser {:.0} mm; total run {:.0} mm",
+        flight.risers, flight.riser, flight.total_run
+    );
+    let corners = [[0.0_f64, 0.0], [4.0, 0.0], [4.0, 3.0], [0.0, 3.0]];
+    let floor = polygon_props(&corners).unwrap();
+    let volume = polygon_volume_under_plane(&corners, 2.0, 0.0, 0.0).unwrap();
+    let floor_result = format!(
+        "area {:.0} m2; perimeter {:.0} m; volume {:.0} m3",
+        floor.area, floor.perimeter, volume
+    );
+    let earthwork = format!(
+        "estimated volume {:.0} m3",
+        average_end_area_volume(10.0_f64, 16.0, 20.0).unwrap()
+    );
+
+    for result in [&stairs, &floor_result, &earthwork] {
+        assert!(
+            page.contains(&format!("```text\n{result}\n```")),
+            "missing printed result: {result}"
+        );
+    }
+    assert!(page.contains("stair_layout(2800.0_f64, 175.0, 280.0)"));
+    assert!(page.contains("polygon_volume_under_plane(&corners, 2.0, 0.0, 0.0)"));
+    assert!(page.contains("average_end_area_volume(10.0_f64, 16.0, 20.0)"));
+    assert!(page.contains("ag.stair_layout(2800, 175, 280)"));
+    assert!(page.contains("ag.polygon_volume_under_plane(corners, 2, 0, 0)"));
+    assert!(page.contains("ag.average_end_area_volume(10, 16, 20)"));
+}
+
 // BEGIN README EXAMPLES (the code of each block is the code of its README example)
 mod readme_examples {
     use core::cell::RefCell;

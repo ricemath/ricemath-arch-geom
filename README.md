@@ -2790,6 +2790,7 @@ design and check the crate.
 ## Batch volume calculations
 
 See the [batch reference](docs/pages/functions.md#batch-volume-calculations) for inputs, results and errors.
+See the [worked examples](docs/pages/examples.md) for complete Rust and Python calculations.
 
 ### prismoidal_volume_batch
 
