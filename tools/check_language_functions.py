@@ -9,7 +9,6 @@ This list only becomes shorter: --write takes lines away, and makes the file whe
 """
 
 import re
-import subprocess
 import sys
 from collections import Counter
 from fnmatch import fnmatch
@@ -168,11 +167,32 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     return out
 
 
+def dynamic_names(data: bytes) -> set[str]:
+    """Return the defined dynamic symbols of a 64-bit little-endian ELF file."""
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        sys.exit("the library is not a 64-bit little-endian ELF file")
+    start, size, count = (
+        int.from_bytes(data[o : o + n], "little") for o, n in ((40, 8), (58, 2), (60, 2))
+    )
+    sections = [data[start + i * size : start + (i + 1) * size] for i in range(count)]
+    found: set[str] = set()
+    for head in sections:
+        if int.from_bytes(head[4:8], "little") != 11:  # SHT_DYNSYM
+            continue
+        offset, length = (int.from_bytes(head[o : o + 8], "little") for o in (24, 32))
+        text = sections[int.from_bytes(head[40:44], "little")]
+        strings = int.from_bytes(text[24:32], "little")
+        for at in range(offset, offset + length, 24):
+            name, shndx = int.from_bytes(data[at : at + 4], "little"), data[at + 6 : at + 8]
+            if shndx != b"\0\0":
+                end = data.index(b"\0", strings + name)
+                found.add(data[strings + name : end].decode("ascii", errors="replace"))
+    return found
+
+
 def exports(root: Path, library: str) -> list[str]:
     """Compare the names in the header with the names in the compiled library."""
-    command = ["nm", "--dynamic", "--defined-only", "--format=posix", library]
-    done = subprocess.run(command, capture_output=True, text=True, check=True)
-    there = {x.split()[0] for x in done.stdout.splitlines() if x.startswith("rm_")}
+    there = {n for n in dynamic_names(Path(library).read_bytes()) if n.startswith("rm_")}
     want = c_names(root)
     out = [f"{n} is in the header and not in the library" for n in sorted(want - there)]
     return out + [f"{n} is in the library and not in the header" for n in sorted(there - want)]
