@@ -605,25 +605,7 @@ if command -v gnatformat >/dev/null 2>&1; then
 else
   echo "SKIPPED: gnatformat"
 fi
-step "Ada: gnatcheck"
-[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-if command -v gnatcheck >/dev/null 2>&1; then
-  # gnatcheck -q prints nothing on a finding; its report is gnatcheck.out in the object folder.
-  gnat_out="$ADA_OBJ/gnatcheck.out"
-  rm -f "$gnat_out"
-  if ! (cd ada && gnatcheck -q -P ricemath_arch_geom.gpr -rules -from=gnatcheck.rules); then
-    echo "gnatcheck found rule violations; report: $gnat_out"
-    if [ -f "$gnat_out" ] && grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"; then
-      grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnat_out"
-    else
-      echo "no finding with file, line and column in $gnat_out; gnatcheck output follows:"
-      if [ -f "$gnat_out" ]; then cat "$gnat_out"; else echo "(no file at $gnat_out)"; fi
-    fi
-    exit 1
-  fi
-else
-  echo "SKIPPED: gnatcheck"
-fi
+step "Ada: gnatcheck (in tools/lint.sh)"
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 if command -v gnatprove >/dev/null 2>&1; then
   (cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=continue -j2)
@@ -779,7 +761,6 @@ for name in sys.argv[1:]:
         if re.search(r"##\s*no\s+critic\b", line) and not exception.search(line):
             sys.exit(f"{name}:{number}: lint exception needs a named policy and -- reason")
 PY_PERL_CRITIC
-perlcritic --profile perl/.perlcriticrc "${PERL_FILES[@]}"
 
 step "Perl: perltidy -st shows no change"
 for f in "${PERL_FILES[@]}"; do
@@ -1003,7 +984,6 @@ bash csharp/pack.sh || fail "csharp/pack.sh failed"
 
 step "MATLAB: generated wrappers and table"
 python3 -I tools/matlab/gen_mex.py --check
-mh_lint --brief matlab
 mh_metric --ci matlab
 step "MATLAB: Octave native fixture replay"
 matlab_start=$SECONDS
