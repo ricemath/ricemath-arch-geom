@@ -1693,3 +1693,22 @@ API without native linking. Choose `archgeomcgo` for exact Rust results with nat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Whole-task geometry
+
+`NewStairDesign(totalRise, maxRiser, tread, limits, openingHeight, minClear)`
+returns `StairDesign[T]` and an error. It combines `NewStairLayout`,
+`NewStairCheck` and `HeadroomOpeningStart` in that validation order.
+`Layout` holds counts and lengths; `Check` holds the three comparison flags;
+`AllOk` is their conjunction. With no tread, `HasOpeningStart` is false and
+`OpeningStart` is zero. All lengths share caller units; angles are radians.
+Opening height and minimum clearance must be positive and clearance must not
+exceed height, including for a single riser.
+
+`NewRoofAreas(kind, length, width, pitch, overhang)` returns `RoofAreas[T]`
+and an error. Use `RoofGable` or `RoofHip`. Length, width and pitch must be
+positive; overhang may be zero. A hip needs length at least width. The result
+includes `PlanArea`, `RoofArea`, `GableWallArea` (squared units), edge lengths,
+`Rise` and `RafterLength` (length units), including overhang on all sides.
+Both calls report `InvalidInputError` for bad inputs and `NotFiniteError` for
+overflow. The same generic functions accept float32 and float64.

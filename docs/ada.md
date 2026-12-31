@@ -1504,3 +1504,20 @@ Report a fault or ask a question on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Whole-task geometry
+
+Instantiate `Ricemath_Arch_Geom.Whole_Task (Real)` as `Whole`.
+`Whole.Stair_Design (Total_Rise, Max_Riser, Tread, Limits, Opening_Height, Min_Clear)`
+returns `Whole.Design_Results.Result`. Limits have type `Whole.S.Limits`.
+It checks layout and limits before positive opening height and clearance;
+clearance cannot exceed height. The value contains Layout, Check, All_Ok,
+Opening_Start and Has_Opening_Start. With no tread the opening is absent and
+its numeric value is zero. Lengths share caller units; angles are radians.
+
+`Whole.Roof_Areas (Kind, Length, Width, Pitch, Overhang)` returns
+`Whole.Roof_Results.Result`; Kind is `Whole.Gable` or `Whole.Hip`.
+Length, width and pitch are positive; overhang is nonnegative; a hip needs
+length at least width. The result contains plan, roof and gable wall areas
+(squared units), eave, ridge, rake and hip lengths, rise and rafter length.
+Both functions return an error value for invalid inputs or nonfinite results.

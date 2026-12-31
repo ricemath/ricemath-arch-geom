@@ -535,3 +535,37 @@ The source is in the [cobol folder](https://github.com/ricemath/ricemath-arch-ge
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Whole-task calls and release text
+
+### stair_design
+
+**COBOL call:** `CALL STATIC "rm_archgeom_stair_design" USING BY VALUE TOTAL-RISE BY VALUE MAX-RISER BY VALUE TREAD BY REFERENCE LIMITS BY VALUE OPENING-HEIGHT BY VALUE MIN-CLEAR BY REFERENCE OUT BY REFERENCE ERR-DETAIL RETURNING CODE-V`
+
+Copy `rm-archgeom-stair-limits.cpy` for LIMITS and
+`rm-archgeom-stair-design-result.cpy` for OUT. The result combines the layout,
+three limit flags, their conjunction, and an opening start. Lengths share one
+unit; angles are radians. HAS-OPENING-START is zero for a single riser.
+Inputs are checked in layout, limits, opening-height, clearance order.
+A bad input returns its name in the detail; overflow returns not finite.
+
+### roof_areas
+
+**COBOL call:** `CALL STATIC "rm_archgeom_roof_areas" USING BY VALUE KIND BY VALUE LENGTH-V BY VALUE WIDTH-V BY VALUE PITCH BY VALUE OVERHANG BY REFERENCE OUT BY REFERENCE ERR-DETAIL RETURNING CODE-V`
+
+KIND is `PIC S9(9) COMP-5`, using RM-ARCHGEOM-ROOF-GABLE or
+RM-ARCHGEOM-ROOF-HIP from `rm-archgeom-constants.cpy`.
+Copy `rm-archgeom-roof-areas-result.cpy` for OUT. It holds plan and roof areas
+(in squared length units), eave, ridge, rake, hip, rafter lengths, rise and gable
+wall area. Length, width and pitch must be positive; overhang may be zero.
+A hip requires length at least width. Bad inputs and overflow return a status
+and error detail. Both whole-task calls already have f64 and f32 fixture replay.
+
+### version
+
+**COBOL call:** `CALL STATIC "rm_archgeom_version" RETURNING VERSION-PTR`
+
+VERSION-PTR is `USAGE POINTER`. It points to immutable NUL-terminated release
+text owned by the library. Associate a linkage `PIC X(256)` with the pointer
+and read until LOW-VALUE; do not change or free the text. There is no argument,
+status code or error detail. The replay test checks the pointer and first byte.

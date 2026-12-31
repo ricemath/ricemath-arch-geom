@@ -209,6 +209,13 @@ static void put_text(XLOPER12 *cell, XCHAR *buffer, const char *ascii) {
     for (size_t i = 0; i < length; ++i) { buffer[i + 1] = (XCHAR)(unsigned char)ascii[i]; }
     *cell = (XLOPER12){.xltype = xltypeStr}; cell->val.str = buffer;
 }
+__declspec(dllexport) XLOPER12 *xll_version(void);
+XLOPER12 *xll_version(void) {
+    static _Thread_local XLOPER12 result;
+    static _Thread_local XCHAR buffer[256];
+    put_text(&result, buffer, rm_archgeom_version());
+    return &result;
+}
 static int32_t u_error_cell(int32_t code) {
     int32_t kind = rm_archgeom_error_kind(code);
     if (kind == RM_ARCH_GEOM_UNAVAILABLE) { return xlerrNA; }
@@ -254,6 +261,7 @@ typedef struct { const char *proc; const char *types; const char *name; const ch
 #define UDF(name, id, shape, help) {"xll_" #name, TYPES_##shape, "ARCHGEOM." #id, help},
 #define UDFU(name, id, types, help) {"xll_" #name "_u", types, "ARCHGEOM." #id "_U", help},
 static const Registration registrations[] = {
+    {"xll_version", "Q$", "ARCHGEOM.VERSION", "Library release version as text"},
 #include "udf_list.h"
 #include "udf_u_list.h"
 };
