@@ -54,7 +54,7 @@ def words(value: object) -> list[str]:
 
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
-    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_"}
+    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_" and n in package.__all__}
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
 
@@ -92,9 +92,13 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
-    kinds = typing.get_type_hints(function)
+    package = importlib.import_module("pyrmatharchgeom")
+    kinds = typing.get_type_hints(function, localns=vars(package))
+    # The ctypes factories expose signatures without annotations for record arguments.
+    records = {"limits": package.StairLimits, "overhang": package.FiniteOverhang,
+               "grid": package.WindowGrid}
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    return simple(function(**{k: build(records.get(k, kinds.get(k)) if isinstance(v, dict) else kinds.get(k), v) for k, v in arguments.items()}))
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
