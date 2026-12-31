@@ -237,7 +237,7 @@ def gap_source_test() -> None:
         write_gaps(path, lost, [])
         assert not (path / "go.txt").exists()
         assert (other.read_bytes(), other.stat().st_mtime_ns) == before
-        assert check(lost, [], read_gaps(path)) == []
+        assert not check(lost, [], read_gaps(path))
         write_gaps(path, lost, [("java", "alpha", "No compatible representation")])
         assert not other.exists()
 
