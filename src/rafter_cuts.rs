@@ -237,3 +237,8 @@ mod uncertain_forms {
 }
 
 pub use uncertain_forms::*;
+
+#[rustfmt::skip]
+#[path = "generated/rafter_cuts.rs"]
+mod forms;
+pub use forms::*;

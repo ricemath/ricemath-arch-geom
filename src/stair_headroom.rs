@@ -949,3 +949,8 @@ mod landings_forms {
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/stair_headroom.rs"]
+mod forms;
+pub use forms::*;

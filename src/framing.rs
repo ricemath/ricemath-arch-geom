@@ -157,3 +157,8 @@ pub fn hip_roof_framing<T: Float>(
     }
     Ok(needed)
 }
+
+#[rustfmt::skip]
+#[path = "generated/framing.rs"]
+mod forms;
+pub use forms::*;

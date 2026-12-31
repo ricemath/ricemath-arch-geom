@@ -148,3 +148,61 @@ fn input_errors() {
         Err(Error::NotFinite)
     );
 }
+
+#[test]
+fn exact_number_forms_keep_fractions_and_integer_widths() {
+    use ricemath_arch_geom::stair_headroom::{
+        headroom_opening_start_ratio, winder_clear_height_ratio,
+    };
+    use ricemath_arch_geom::{
+        Fraction, average_end_area_volume_ratio, gable_end_area_ratio, prismoidal_volume_ratio,
+    };
+
+    // Given mixed integer widths and ratios, evaluating polynomial forms retains exact fractions.
+    assert_eq!(
+        prismoidal_volume_ratio((1, 3), (2, 3), (1, 3), (3, 2)),
+        Ok(Fraction::new(5, 6).unwrap())
+    );
+    assert_eq!(
+        average_end_area_volume_ratio((1, 3), (2, 3), (3, 2)),
+        Ok(Fraction::new(3, 4).unwrap())
+    );
+    assert_eq!(
+        gable_end_area_ratio(3_i32, (2, 3)),
+        Ok(Fraction::new(3, 2).unwrap())
+    );
+    assert_eq!(
+        winder_clear_height_ratio(3_i64, 2_u64, (1, 2), 4_i32),
+        Ok(Fraction::new(11, 3).unwrap())
+    );
+    assert_eq!(
+        headroom_opening_start_ratio(3_i32, 4_u32, (5, 2), (3, 2)),
+        Ok(Fraction::new(4, 3).unwrap())
+    );
+    let large = 9_007_199_254_740_993_i64;
+    assert_eq!(
+        average_end_area_volume_ratio(large, 0_u64, 2_i32),
+        Ok(Fraction::from_int(i128::from(large)))
+    );
+}
+
+#[test]
+fn exact_number_forms_preserve_domain_errors_and_report_overflow() {
+    use ricemath_arch_geom::{average_end_area_volume_ratio, gable_end_area_ratio};
+
+    // Given invalid inputs, exact forms keep plain domain checks and reject zero denominators.
+    assert!(matches!(
+        average_end_area_volume_ratio(-1_i32, 1_u32, 2_i64),
+        Err(Error::InvalidInput { name: "a1", .. })
+    ));
+    assert!(matches!(
+        gable_end_area_ratio((1, 0), 1_i32),
+        Err(Error::InvalidInput { name: "span", .. })
+    ));
+    assert!(matches!(
+        gable_end_area_ratio(1_i32, -1_i64),
+        Err(Error::InvalidInput { name: "pitch", .. })
+    ));
+    // Given finite plain results, an exact intermediate beyond i128 returns an error.
+    assert_eq!(gable_end_area_ratio(u64::MAX, 1_u32), Err(Error::NotFinite));
+}

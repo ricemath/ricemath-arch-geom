@@ -274,3 +274,8 @@ mod uncertain_forms {
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/stair_winder.rs"]
+mod forms;
+pub use forms::*;

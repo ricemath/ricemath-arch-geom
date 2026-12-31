@@ -493,3 +493,8 @@ mod uncertain_forms {
 }
 
 pub use uncertain_forms::*;
+
+#[rustfmt::skip]
+#[path = "generated/shade_window.rs"]
+mod forms;
+pub use forms::*;

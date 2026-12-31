@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+stair_layout	yes	native	yes	rounded	yes		2800.0_f64, 175.0, 280.0	
+stair_check	yes	native	-	rounded	yes		2.0, 3.0, &StairLimits { riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 }	uncertain: the result contains only comparison flags
+spiral_stair_layout	yes	native	yes	rounded	yes		3.0_f64, 1.0, 4.0, 1.0	

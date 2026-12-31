@@ -6,6 +6,10 @@ use std::path::{Path, PathBuf};
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
+        // Generated forms inherit the documentation and coverage of their plain function.
+        if path.file_name().is_some_and(|name| name == "generated") {
+            continue;
+        }
         if path.is_dir() {
             rust_files(&path, out);
         } else if path.extension().is_some_and(|e| e == "rs") {

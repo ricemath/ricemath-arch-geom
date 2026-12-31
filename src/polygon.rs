@@ -331,3 +331,8 @@ pub fn polygon_with_holes_props<T: Float>(
         cy: finite(oy + my / area)?,
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/polygon.rs"]
+mod forms;
+pub use forms::*;

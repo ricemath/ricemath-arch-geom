@@ -127,6 +127,9 @@ def public_names() -> list[str]:
     """Read the public function names from the Rust sources."""
     names = set()
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # Generated forms inherit the documentation and scope of their plain function.
+        if "generated" in path.relative_to(ROOT / "src").parts:
+            continue
         names.update(
             re.findall(r"^\s*pub fn ([a-z_0-9]+)", path.read_text(encoding="utf-8"), re.MULTILINE)
         )

@@ -1,0 +1,1 @@
+- Complete number-form lists for the architectural geometry modules, add generated ratio and integer inputs with exact polynomial results where possible, and retain the existing native f32 and measured forms. Generated forms follow their plain functions in API and documentation checks; unsupported forms have explicit reasons.

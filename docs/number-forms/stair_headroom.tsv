@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+flight_clear_height	yes	native	yes	rounded	yes		3.0_f64, 4.0, 2.0, 5.0	
+winder_clear_height	yes	native	yes	exact	yes	opening_height - winder_rise * opening_angle / turn	1.5_f64, 1.0, 0.75, 4.0	
+headroom_opening_start	yes	native	yes	exact	yes	(opening_height - min_clear) * total_run / total_rise	3.0_f64, 4.0, 5.0, 3.5	
+stair_landings	yes	native	yes	rounded	yes		3.0_f64, 0.25, 1.5, 0.25, 1.0	

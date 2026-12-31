@@ -684,3 +684,8 @@ mod uncertain_forms {
 }
 
 pub use uncertain_forms::*;
+
+#[rustfmt::skip]
+#[path = "generated/ramp.rs"]
+mod forms;
+pub use forms::*;

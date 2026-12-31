@@ -1021,3 +1021,8 @@ mod uncertain_forms {
         .output)
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/volume.rs"]
+mod forms;
+pub use forms::*;

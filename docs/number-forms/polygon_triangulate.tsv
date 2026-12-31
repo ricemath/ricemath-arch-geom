@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+polygon_triangulate	yes	native	-	-	-			uncertain: triangle indices are discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError

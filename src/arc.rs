@@ -410,6 +410,11 @@ mod uncertain_forms {
 
 pub use uncertain_forms::*;
 
+#[rustfmt::skip]
+#[path = "generated/arc.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::segment_series;
