@@ -674,7 +674,7 @@ Newest first. These are the notes that a Java user can see. The full list is in 
 
 ### Java 0.1.2
 
-- First Java release in this repository. It is not in a package registry yet. Build it from a checkout, as in Install.
+- First Java release in this repository. Follow the Install steps to use it.
 - It has every function of this page, in a `double` form and a `float` form.
 
 ## Help

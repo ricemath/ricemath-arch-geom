@@ -296,6 +296,12 @@ def registry_self_test() -> None:
     assert not check_registry_text("sample.md", "Use the package from NuGet.")
 
 
+def section_self_test(page: str, reference: str, catalog: dict[str, str]) -> None:
+    """Given changed section text, when checked, then report the page fault."""
+    assert check_page("sample.md", page + "\n" + reference.replace("Finds", "Changes"), catalog)
+    assert check_page("sample.md", page.replace("Finds", "Changes") + "\n" + reference, catalog)
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -317,8 +323,7 @@ def self_test() -> None:
         errors = check_page("sample.md", broken, catalog)
         assert any("sample.md" in error and fault in error for error in errors), errors
     registry_self_test()
-    assert check_page("sample.md", page + "\n" + reference.replace("Finds", "Changes"), catalog)
-    assert check_page("sample.md", page.replace("Finds", "Changes") + "\n" + reference, catalog)
+    section_self_test(page, reference, catalog)
     assert not check_page("sample.md", page + "\n## Technical notes\nfixture", catalog)
     assert check_page("sample.md", page + "\n## Technical notes\nfixture\n## More", catalog)
     assert not check_page("sample.md", page.replace("rafter_length", "NewRafterLength"), catalog)
