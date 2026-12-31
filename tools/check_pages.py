@@ -287,6 +287,15 @@ def fence_self_test() -> None:
     assert any("ends in an open block" in error for error in errors), errors
 
 
+def registry_self_test() -> None:
+    """Given registry text, when a page claims absence, then name the page."""
+    errors = check_registry_text("sample.md", "The package is not on NuGet yet.")
+    assert errors, errors
+    assert "sample.md" in errors[0], errors
+    assert "not on NuGet" in errors[0], errors
+    assert not check_registry_text("sample.md", "Use the package from NuGet.")
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -307,9 +316,7 @@ def self_test() -> None:
     for broken, fault in cases:
         errors = check_page("sample.md", broken, catalog)
         assert any("sample.md" in error and fault in error for error in errors), errors
-    errors = check_registry_text("sample.md", "The package is not on NuGet yet.")
-    assert errors and "sample.md" in errors[0] and "not on NuGet" in errors[0], errors
-    assert not check_registry_text("sample.md", "Use the package from NuGet.")
+    registry_self_test()
     assert check_page("sample.md", page + "\n" + reference.replace("Finds", "Changes"), catalog)
     assert check_page("sample.md", page.replace("Finds", "Changes") + "\n" + reference, catalog)
     assert not check_page("sample.md", page + "\n## Technical notes\nfixture", catalog)
