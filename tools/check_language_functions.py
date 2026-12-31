@@ -13,8 +13,8 @@ import os
 import re
 import shutil
 import subprocess
-import tempfile
 import sys
+import tempfile
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
@@ -226,22 +226,22 @@ def gap_format_test() -> None:
             bad = path / filename
             bad.write_text(content, encoding="utf-8")
             for operation in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+                message = ""
                 try:
                     operation()
                 except ValueError as error:
-                    assert bad.name in str(error)
-                    if bad.name == "language_gaps.txt":
-                        assert "git rm tools/language_gaps.txt" in str(error)
-                        assert "python3 -I tools/check_language_functions.py --write" in str(error)
-                else:
-                    raise AssertionError(f"accepted invalid gap file: {bad.name}")
+                    message = str(error)
+                assert bad.name in message, f"accepted invalid gap file: {bad.name}"
+                if bad.name == "language_gaps.txt":
+                    assert "git rm tools/language_gaps.txt" in message
+                    assert "python3 -I tools/check_language_functions.py --write" in message
             bad.unlink()
 
 
 def gap_git(root: Path, *args: str) -> None:
     """Run Git only in the temporary merge-test repository, with a bounded duration."""
     subprocess.run(
-        ["git", "-C", str(root), *args],
+        ["/usr/bin/env", "git", "-C", str(root), *args],
         check=True,
         capture_output=True,
         timeout=10,

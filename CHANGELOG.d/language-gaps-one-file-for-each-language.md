@@ -1,0 +1,1 @@
+- Split language gaps into one shrinking list per language, so independent language completions merge without conflicts; validate legacy and unknown files and test isolated writes and Git merges.
