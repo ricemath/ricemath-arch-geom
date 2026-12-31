@@ -248,7 +248,9 @@ fn guide_circular_arc_radius_from_chord_and_rise_block_1() {
 
 #[test]
 fn worked_examples_match_the_rust_results() {
-    use ricemath_arch_geom::{average_end_area_volume, polygon_props, polygon_volume_under_plane, stair_layout};
+    use ricemath_arch_geom::{
+        average_end_area_volume, polygon_props, polygon_volume_under_plane, stair_layout,
+    };
 
     let page = include_str!("../docs/pages/examples.md");
     let flight = stair_layout(2800.0_f64, 175.0, 280.0).unwrap();
@@ -269,7 +271,10 @@ fn worked_examples_match_the_rust_results() {
     );
 
     for result in [&stairs, &floor_result, &earthwork] {
-        assert!(page.contains(&format!("```text\n{result}\n```")), "missing printed result: {result}");
+        assert!(
+            page.contains(&format!("```text\n{result}\n```")),
+            "missing printed result: {result}"
+        );
     }
     assert!(page.contains("stair_layout(2800.0_f64, 175.0, 280.0)"));
     assert!(page.contains("polygon_volume_under_plane(&corners, 2.0, 0.0, 0.0)"));
