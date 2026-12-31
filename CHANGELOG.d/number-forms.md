@@ -1,1 +1,2 @@
+- Replace the placeholder with the full numeric forms generator, including f32 and exact ratio generation and checks.
 - Add number forms generator check to the gate.
