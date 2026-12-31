@@ -329,6 +329,19 @@ procedure Expansion_Tests is
    end Measured_Stair;
 
 begin
+   declare
+      Lim : constant Whole.S.Limits := (0.0, 3.0, 0.0, 3.0, 0.0, 9.0);
+      One : constant Whole.Design_Results.Result :=
+        Whole.Stair_Design (1.0, 2.0, 1.0, Lim, 3.0, 2.0);
+      Bad : constant Whole.Design_Results.Result :=
+        Whole.Stair_Design (1.0, 2.0, 1.0, Lim, 2.0, 3.0);
+   begin
+      Assert (One.Ok and then One.Value.All_Ok
+        and then not One.Value.Has_Opening_Start
+        and then One.Value.Opening_Start = 0.0, "single riser has no opening");
+      Assert (not Bad.Ok and then Bad.Failure.Kind = Invalid_Input,
+        "single riser still checks clearance");
+   end;
    Examples;
    Measured_Cuts;
    Measured_Stair;

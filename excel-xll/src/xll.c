@@ -211,10 +211,10 @@ static void put_text(XLOPER12 *cell, XCHAR *buffer, const char *ascii) {
 }
 __declspec(dllexport) XLOPER12 *xll_version(void);
 XLOPER12 *xll_version(void) {
-    static _Thread_local XLOPER12 result;
+    static _Thread_local XLOPER12 version_cell;
     static _Thread_local XCHAR buffer[256];
-    put_text(&result, buffer, rm_archgeom_version());
-    return &result;
+    put_text(&version_cell, buffer, rm_archgeom_version());
+    return &version_cell;
 }
 static int32_t u_error_cell(int32_t code) {
     int32_t kind = rm_archgeom_error_kind(code);

@@ -143,3 +143,22 @@ func wholeTaskValues[T Float](name string, a []T) ([]T, error) {
 		return nil, fmt.Errorf("unknown whole-task function %s", name)
 	}
 }
+
+// Given a single riser or invalid kind, verify optional output and input errors.
+func wholeTaskEdges[T Float](t *testing.T) {
+	t.Helper()
+	limits := &StairLimits[T]{0, 3, 0, 3, 0, 9}
+	v, e := NewStairDesign(T(1), T(2), T(1), limits, T(3), T(2))
+	replayAssert(t, e == nil && v.AllOk && !v.HasOpeningStart && v.OpeningStart == 0, "single riser has no opening")
+	_, e = NewStairDesign(T(1), T(2), T(1), limits, T(2), T(3))
+	replayAssert(t, replayErrorMatches("InvalidInput:min_clear", e), "single riser still checks clearance")
+	_, e = NewStairDesign(T(1), T(0), T(1), nil, T(0), T(0))
+	replayAssert(t, replayErrorMatches("InvalidInput:max_riser", e), "layout error precedes limits and opening")
+	_, e = NewRoofAreas(RoofKind(2), T(1), T(1), T(1), T(0))
+	replayAssert(t, replayErrorMatches("InvalidInput:kind", e), "unknown roof kind")
+}
+
+func TestWholeTaskEdges(t *testing.T) {
+	wholeTaskEdges[float32](t)
+	wholeTaskEdges[float64](t)
+}
