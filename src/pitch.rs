@@ -490,6 +490,11 @@ mod uncertain_forms {
 
 pub use uncertain_forms::*;
 
+#[rustfmt::skip]
+#[path = "generated/pitch.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{pitch_angle, pitch_from_angle, rafter_length, slope_factor};

@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+prismoidal_volume	yes	native	yes	rounded	yes		4.0_f64, 4.0, 4.0, 3.0	
+average_end_area_volume	yes	native	yes	rounded	yes		10.0_f64, 16.0, 20.0	
+frustum_volume	yes	native	yes	rounded	yes		16.0_f64, 4.0, 3.0	
+cone_frustum_volume	yes	native	yes	rounded	yes		2.0_f64, 0.0, 6.0	
+spherical_cap_volume	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+grid_volume	yes	native	-	rounded	yes		&[3.0_f64; 4], 2, 2.0, 5.0, 1.0	?
+truncated_prism_volume	yes	native	yes	-	-			?

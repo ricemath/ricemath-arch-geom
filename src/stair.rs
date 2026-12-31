@@ -646,3 +646,8 @@ mod uncertain_forms {
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/stair.rs"]
+mod forms;
+pub use forms::*;

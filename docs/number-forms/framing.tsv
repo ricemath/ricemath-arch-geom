@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hip_roof_framing	yes	native	-	rounded	yes		10.0_f64, 6.0, 0.75, 2.0, &mut out	uncertain: the result is not a real number

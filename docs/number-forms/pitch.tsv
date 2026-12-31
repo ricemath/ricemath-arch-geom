@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+pitch_angle	yes	native	yes	rounded	yes		6.0_f64, 12.0	
+pitch_from_angle	yes	native	yes	rounded	yes		?	
+slope_factor	yes	native	yes	rounded	yes		1.0_f64	
+rafter_length	yes	native	yes	rounded	yes		12.0_f64, 0.5	

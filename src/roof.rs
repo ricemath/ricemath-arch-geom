@@ -699,3 +699,8 @@ mod uncertain_forms {
 }
 
 pub use uncertain_forms::*;
+
+#[rustfmt::skip]
+#[path = "generated/roof.rs"]
+mod forms;
+pub use forms::*;
