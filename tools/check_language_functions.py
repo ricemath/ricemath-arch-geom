@@ -212,6 +212,36 @@ def gap_storage_test() -> None:
         assert not list(path.iterdir())
 
 
+def gap_source_test() -> None:
+    """Given source files, when a function appears, then only that language loses its gap."""
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        header = root / "capi/include/demo.h"
+        header.parent.mkdir(parents=True)
+        header.write_text("void rm_demo_alpha(void);\nvoid rm_demo_beta(void);\n", encoding="utf-8")
+        sources = {"go": "api.go", "java": "Api.java"}
+        for language, filename in sources.items():
+            (root / language).mkdir()
+            (root / language / filename).write_text("beta", encoding="utf-8")
+        all_names = functions(root)
+        assert all_names == ["alpha", "beta"]
+        lost = absent(all_names, {x: names(root, x) for x in sources})
+        assert lost == {("go", "alpha"), ("java", "alpha")}
+        path = root / GAPS
+        write_gaps(path, lost, [])
+        other = path / "java.txt"
+        before = other.read_bytes(), other.stat().st_mtime_ns
+        (root / "go/api.go").write_text("alpha beta", encoding="utf-8")
+        lost = absent(all_names, {x: names(root, x) for x in sources})
+        assert check(lost, [], read_gaps(path)) == ["go: alpha is there: run --write"]
+        write_gaps(path, lost, [])
+        assert not (path / "go.txt").exists()
+        assert (other.read_bytes(), other.stat().st_mtime_ns) == before
+        assert check(lost, [], read_gaps(path)) == []
+        write_gaps(path, lost, [("java", "alpha", "No compatible representation")])
+        assert not other.exists()
+
+
 def gap_format_test() -> None:
     """Given invalid files, when gaps are read or written, then both operations reject them."""
     with tempfile.TemporaryDirectory() as folder:
@@ -291,6 +321,7 @@ async def gap_merge_test() -> None:
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
     gap_storage_test()
+    gap_source_test()
     gap_format_test()
     asyncio.run(gap_merge_test())
     out = []
