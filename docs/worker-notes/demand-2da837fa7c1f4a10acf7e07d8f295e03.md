@@ -1,3 +1,4 @@
 - Run start: the gate failed in tests/sverif.rs `every_public_item_states_the_documentation_contract`: 4 public items of src/number.rs lack contract words (units, range, example, citation status, f32 policy).
 - Plan: add those contract words to the doc comments of Sealed, ExactNumber and its two methods in src/number.rs. No test changed.
 - Then: rerun the sverif test, the number unit tests and cargo fmt/clippy on the changed files.
+- Edited doc comments of Sealed, ExactNumber, to_fraction, to_f64 in src/number.rs; now rerunning sverif.

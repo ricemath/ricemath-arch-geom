@@ -8,11 +8,18 @@ use crate::float::Float;
 pub use num_core::Fraction;
 
 mod sealed {
+    /// Seals [`ExactNumber`], so that only the types of this crate implement it. Units: none, the types are dimensionless.
+    /// Range: every value of the implementing types. Example: see [`ExactNumber`]. Citation status: none, no source is cited (read: none).
+    /// f32 policy: none, the caller's type decides.
     pub trait Sealed {}
 }
 
 /// A number that a `_ratio` form takes: `i32`, `u32`, `i64`, `u64`, a [`Fraction`], or a pair `(numerator, denominator)`
 /// of `i64`. One call can mix them. A number above 2147483647 needs its type: `4_000_000_000_000_i64`.
+///
+/// Units: none, the values are counts or ratios of counts. Range: the whole of each integer type, and every ratio with a
+/// denominator other than 0 (finite). Citation status: none, no source is cited (read: none).
+/// f32 policy: this trait takes no `f32`; the `_f32` forms widen their input to `f64` first.
 ///
 /// # Examples
 /// ```
@@ -22,10 +29,14 @@ mod sealed {
 /// assert_eq!(9_007_199_254_740_993_i64.to_f64(), None); // f64 has no such number: refused, not rounded
 /// ```
 pub trait ExactNumber: sealed::Sealed + Copy {
-    /// The exact value. `None` for a pair with the denominator 0.
+    /// The exact value. `None` for a pair with the denominator 0. Units: none, the value is a ratio of integers.
+    /// Range: every value of the type; `None` only for a zero denominator. Example: `(4, 6)` gives 2/3, see [`ExactNumber`].
+    /// Citation status: none, no source is cited (read: none). f32 policy: none, no `f32` is read here.
     fn to_fraction(self) -> Option<Fraction>;
 
     /// The `f64` of the number. An integer that `f64` cannot hold gives `None`; a ratio is rounded one time.
+    /// Units: none, the value is dimensionless. Range: finite values of `f64`. Example: see [`ExactNumber`].
+    /// Citation status: none, no source is cited (read: none). f32 policy: none, this is the `f64` step of the `_f32` forms.
     fn to_f64(self) -> Option<f64> {
         self.to_fraction().map(nearest)
     }
