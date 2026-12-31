@@ -2739,6 +2739,29 @@ For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians, while `pi
 
 Use `f64` unless you need to save memory. Counts and flags in results are the same in both floating-point types.
 
+This program uses both types and shows an overflow:
+
+```rust
+use ricemath_arch_geom::{Error, rafter_length, slope_factor};
+
+fn main() {
+    let narrow = slope_factor(0.75_f32).unwrap();
+    println!("f32 slope factor: {narrow}");
+    let wide = slope_factor(0.75_f64).unwrap();
+    println!("f64 slope factor: {wide}");
+    let overflow = rafter_length(1e30_f32, 1e10);
+    println!("{}", overflow == Err(Error::NotFinite));
+}
+```
+
+Printed result:
+
+```text
+f32 slope factor: 1.25
+f64 slope factor: 1.25
+true
+```
+
 ## Accuracy
 
 We compared each function with reference values. We made the reference values with a program that
