@@ -127,7 +127,7 @@ def find_literals(line: str) -> list[tuple[str, Fraction]]:
             break
         start = match.start()
         before = line[start - 1] if start else " "
-        if IDENT.match(before) and not before.isdigit() or (before.isalpha() or before == "_"):
+        if IDENT.match(before):
             pos = match.end()
         elif before == "." and line[start - 2 : start] != "..":
             pos = start + len(match.group("int") or match.group(0))
@@ -157,9 +157,8 @@ def check_text(name: str, text: str) -> list[str]:
     for number, line in enumerate(code.split("\n"), start=1):
         mark = mark_of(comments.get(number, ""))
         kind = mark[0] if mark else ""
-        if mark and kind.endswith(("-begin", "")) and not mark[1] and kind != "cited-end":
-            if not kind.endswith("-end"):
-                errors.append(f"{name}:{number}: mark {kind} has no text")
+        if mark and not mark[1] and not kind.endswith("-end"):
+            errors.append(f"{name}:{number}: mark {kind} has no text")
         if kind.endswith("-begin"):
             active.add(kind[: -len("-begin")])
         if kind.endswith("-end"):
