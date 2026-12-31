@@ -103,7 +103,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_ == "&mut [f64]":
+    if type_.startswith("&mut [") and "f64" in type_:
         return "out"
     if type_ in WHOLE:
         return "whole"
@@ -472,7 +472,9 @@ def f32_test(f: Function, args: list[str]) -> list[str]:
     result, _ = single_result(f, fallible=any(p.kind in ("list", "out") for p in f.params))
     if "f32" not in result:
         wrap = (
-            plain
+            f"Ok({plain})"
+            if any(p.kind == "out" for p in f.params)
+            else plain
             if f.result.startswith("Result") or not result.startswith("Result")
             else f"Ok({plain})"
         )
@@ -498,11 +500,13 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
     checked = f.result.startswith("Result")
+    has_output = any(p.kind == "out" for p in f.params)
     if formula:
         plain += ".unwrap()" * checked
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    expected = f"Ok({plain})" if has_output or not checked else plain
+    lines = [f"        assert_eq!({call}, {expected});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -526,7 +530,9 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
             names = f"(mut {p.name}_f64, mut {p.name}_f32)"
-            lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
+            lines += [
+                f"        let {names} = ([Ok(0.0); {size}], [Ok(0.0); {size}]);"
+            ]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":
