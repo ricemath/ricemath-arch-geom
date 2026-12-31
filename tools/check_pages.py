@@ -35,6 +35,10 @@ FOOTER = ("---\n"
     "<!-- user-page -->")
 BANNED = ("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture",
           "route O", "route X", "not yet published", "names no overlap")
+REGISTRY_ABSENCE = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:nuget|maven\s+central|npm|cpan|pypi|crates\.io)\b",
+    re.IGNORECASE,
+)
 LANGUAGE_PAGES = {"docs/ada.md": "Ada", "wasm/js/README.md": "JavaScript",
                   "csharp/README.md": "C#", "fortran/README.md": "Fortran"}
 PREPARING = "<!-- package: in preparation -->"
@@ -120,11 +124,20 @@ def check_page(path: str, text: str, catalog: dict[str, str]) -> list[str]:
         errors.append(f"{path}: Technical notes must be the last section")
     errors.extend(f"{path}: banned text: {banned}" for banned in BANNED
                   if banned.lower() in body.lower())
+    if "<!-- user-page -->" in body:
+        errors.extend(check_registry_text(path, body))
     if Path(path).name == "under-construction.md":
         return errors
     if path in NEW_PAGES and PREPARING in text.splitlines():
         return errors
     return errors + check_functions(path, body, catalog)
+
+
+def check_registry_text(path: str, text: str) -> list[str]:
+    """Reject user-page claims that a package is absent from a registry."""
+    prose = "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("|"))
+    return [f"{path}: package absence claim: {match.group(0)}"
+            for match in REGISTRY_ABSENCE.finditer(prose)]
 
 
 def check_functions(path: str, body: str, catalog: dict[str, str]) -> list[str]:
@@ -274,6 +287,21 @@ def fence_self_test() -> None:
     assert any("ends in an open block" in error for error in errors), errors
 
 
+def registry_self_test() -> None:
+    """Given registry text, when a page claims absence, then name the page."""
+    errors = check_registry_text("sample.md", "The package is not on NuGet yet.")
+    assert errors, errors
+    assert "sample.md" in errors[0], errors
+    assert "not on NuGet" in errors[0], errors
+    assert not check_registry_text("sample.md", "Use the package from NuGet.")
+
+
+def section_self_test(page: str, reference: str, catalog: dict[str, str]) -> None:
+    """Given changed section text, when checked, then report the page fault."""
+    assert check_page("sample.md", page + "\n" + reference.replace("Finds", "Changes"), catalog)
+    assert check_page("sample.md", page.replace("Finds", "Changes") + "\n" + reference, catalog)
+
+
 def self_test() -> None:
     """Given valid pages, when one rule breaks, then name the page and fault."""
     reference = ("### rafter_length\n\n**In plain words:** Finds the cut length.\n\n"
@@ -294,8 +322,8 @@ def self_test() -> None:
     for broken, fault in cases:
         errors = check_page("sample.md", broken, catalog)
         assert any("sample.md" in error and fault in error for error in errors), errors
-    assert check_page("sample.md", page + "\n" + reference.replace("Finds", "Changes"), catalog)
-    assert check_page("sample.md", page.replace("Finds", "Changes") + "\n" + reference, catalog)
+    registry_self_test()
+    section_self_test(page, reference, catalog)
     assert not check_page("sample.md", page + "\n## Technical notes\nfixture", catalog)
     assert check_page("sample.md", page + "\n## Technical notes\nfixture\n## More", catalog)
     assert not check_page("sample.md", page.replace("rafter_length", "NewRafterLength"), catalog)
