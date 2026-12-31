@@ -2733,9 +2733,9 @@ The crate checks the inputs first. `name` is the first input that fails. `reason
 
 ## Number types
 
-The plain `name` functions use `f64` or `f32` when their generic signature accepts either. The generated `name_f32` forms take `f32` and round the result once; the `name_u` forms take measured numbers. The `name_ratio` forms take integers and exact ratios. A ratio result is exact when the list marks its formula as exact; otherwise inputs are rounded once to `f64`. An integer that `f64` cannot hold is an error, not a rounded input. The list is in `docs/number-forms.tsv`.
+The plain `name` functions take `f64`; generic functions also accept `f32` directly. Where listed, `name_f32` takes `f32` and rounds the result once. `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when the list marks its formula as exact; otherwise inputs are rounded once to `f64`. An integer that `f64` cannot hold is an error, not a rounded input. The list is in `docs/number-forms.tsv`.
 
-For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle(3.0_f32, 4.0)` gives the `f32` result; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured angle; and `gable_end_area_ratio(8_i64, (1_i64, 2_i64))` gives the exact fraction `8/1`.
+For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians, while `pitch_angle(3.0_f32, 4.0)` gives the same angle rounded to `f32`. `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives an uncertainty result centered near `0.6435`; `gable_end_area_ratio(8_i64, (1_i64, 2_i64))` gives the exact fraction `8`.
 
 Use `f64` unless you need to save memory. Counts and flags in results are the same in both floating-point types.
 
