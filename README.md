@@ -2733,34 +2733,10 @@ The crate checks the inputs first. `name` is the first input that fails. `reason
 
 ## Number types
 
-The plain `name` functions take `f64`; generic functions also accept `f32` directly. Where listed, `name_f32` takes `f32` and rounds the result once. `name_u` takes measured numbers, and `name_ratio` takes integers and exact ratios. A ratio result is exact when the list marks its formula as exact; otherwise inputs are rounded once to `f64`. An integer that `f64` cannot hold is an error, not a rounded input. The list is in `docs/number-forms.tsv`.
+Each plain `name` function takes `f64`. Where listed, `name_f32` takes `f32` and rounds its result once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. The ratio result is exact when the function has a formula made only from addition, subtraction, multiplication, division and whole powers, with no cases. An integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
 
-For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians, while `pitch_angle(3.0_f32, 4.0)` gives the same angle rounded to `f32`. `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives an uncertainty result centered near `0.6435`; `gable_end_area_ratio(8_i64, (1_i64, 2_i64))` gives the exact fraction `8`.
+For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle_f32(3.0_f32, 4.0)` gives that result rounded once to `f32`; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured result; and `pitch_angle_ratio(3_i32, 4_i32)` gives about `0.6435` as an `f64` result. For an exact ratio result, `rafter_length_ratio(12_i32, (3_i32, 4_i32))` gives `Fraction::new(15, 1)`.
 
-Use `f64` unless you need to save memory. Counts and flags in results are the same in both floating-point types.
-
-This program uses both types and shows an overflow:
-
-```rust
-use ricemath_arch_geom::{Error, rafter_length, slope_factor};
-
-fn main() {
-    let narrow = slope_factor(0.75_f32).unwrap();
-    println!("f32 slope factor: {narrow}");
-    let wide = slope_factor(0.75_f64).unwrap();
-    println!("f64 slope factor: {wide}");
-    let overflow = rafter_length(1e30_f32, 1e10);
-    println!("{}", overflow == Err(Error::NotFinite));
-}
-```
-
-Printed result:
-
-```text
-f32 slope factor: 1.25
-f64 slope factor: 1.25
-true
-```
 
 ## Accuracy
 
