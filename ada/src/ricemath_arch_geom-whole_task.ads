@@ -36,7 +36,8 @@ package Ricemath_Arch_Geom.Whole_Task with SPARK_Mode => Off is
    end record;
    package Roof_Results is new Generic_Result (Areas);
    --  Areas in squared caller units, lengths in caller units. Positive length,
-   --  width, pitch; overhang >= 0; hip length >= width. Nonfinite results fail.
+   --  width, pitch; overhang >= 0; hip length >= width.
+   --  Nonfinite results fail.
    function Roof_Areas
      (Kind : Roof_Kind; Length, Width, Pitch, Overhang : Real)
       return Roof_Results.Result;

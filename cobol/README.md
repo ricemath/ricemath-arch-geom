@@ -559,7 +559,7 @@ Copy `rm-archgeom-roof-areas-result.cpy` for OUT. It holds plan and roof areas
 (in squared length units), eave, ridge, rake, hip, rafter lengths, rise and gable
 wall area. Length, width and pitch must be positive; overhang may be zero.
 A hip requires length at least width. Bad inputs and overflow return a status
-and error detail. Both whole-task calls already have f64 and f32 fixture replay.
+and error detail. Both whole-task calls have double and float forms.
 
 ### version
 
