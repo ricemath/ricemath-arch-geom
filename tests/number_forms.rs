@@ -1,6 +1,6 @@
 //! The exact input numbers through the public types, and the tool that writes the `_f32` and `_ratio` forms.
 
-use ricemath_archgeom::{ExactNumber, Fraction};
+use ricemath_arch_geom::{ExactNumber, Fraction};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
