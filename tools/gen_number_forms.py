@@ -103,7 +103,7 @@ def kind_of(type_: str) -> str:
         return "real"
     if type_ == "&[f64]":
         return "list"
-    if type_.startswith("&mut [") and "f64" in type_:
+    if type_.startswith("&mut [") and "Result<f64, Error>" in type_:
         return "out"
     if type_ in WHOLE:
         return "whole"
