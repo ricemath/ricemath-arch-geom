@@ -17,3 +17,7 @@ The first mw-test invocation treated a Python path as a Rust filter and collecte
 Built the offline abi3 wheel with assistant.json included. Direct tests passed; mw-test is Rust-specific here, so using explicit focused pytest commands for Python. Running the new gate part against the installed wheel now.
 
 The new gate part passed: both checker modes report 43 functions and 43 questions, and all three installed-wheel tests pass. Source tests also pass; validating existing wheel packaging tests and final diff next.
+
+Completed the 43-function catalog, 43 questions, executable checker, package data, resource tests, gate part and documentation. New gate part and source/installed tests pass; full gate intentionally deferred to the factory as required.
+
+Final lint-standard check passed. The basics check initially lacked the generated bibliography page; ran the gate bibliography generation prerequisite and repeated the check. Existing installed-wheel packaging tests passed (7 tests).
