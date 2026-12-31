@@ -1,0 +1,183 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+arc_from_chord_rise_f32: ada cobol excel excel-xll matlab r wasm
+arc_from_chord_rise_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+arc_from_chord_rise_propagate: ada excel matlab perl r
+arc_from_chord_rise_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+arc_from_chord_rise_u: ada cobol csharp java matlab perl r wasm
+arc_from_radius_angle_f32: ada cobol excel excel-xll matlab r wasm
+arc_from_radius_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+arc_from_radius_angle_propagate: ada excel matlab perl r
+arc_from_radius_angle_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+arc_from_radius_angle_u: ada cobol csharp java matlab perl r wasm
+average_end_area_volume_f32: ada cobol excel excel-xll matlab r wasm
+average_end_area_volume_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+average_end_area_volume_propagate: ada excel matlab perl r
+average_end_area_volume_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+average_end_area_volume_u: ada cobol csharp java matlab perl r wasm
+cone_frustum_volume_f32: ada cobol excel excel-xll matlab r wasm
+cone_frustum_volume_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+cone_frustum_volume_propagate: ada excel matlab perl r
+cone_frustum_volume_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+cone_frustum_volume_u: ada cobol csharp java matlab perl r wasm
+curved_ramp_slopes_f32: ada cobol excel excel-xll go matlab r wasm
+curved_ramp_slopes_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+curved_ramp_slopes_propagate: ada excel matlab perl r
+curved_ramp_slopes_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+curved_ramp_slopes_u: ada cobol csharp java matlab perl r wasm
+fin_shade_f32: ada cobol excel excel-xll matlab r wasm
+fin_shade_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+fin_shade_propagate: ada excel matlab perl r
+fin_shade_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+fin_shade_u: ada cobol csharp java matlab perl r wasm
+finite_overhang_shade_f32: ada cobol excel excel-xll go matlab r wasm
+finite_overhang_shade_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+finite_overhang_shade_propagate: ada excel matlab perl r
+finite_overhang_shade_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+finite_overhang_shade_u: ada cobol csharp java matlab perl r wasm
+flight_clear_height_f32: ada cobol excel excel-xll go matlab r wasm
+flight_clear_height_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+flight_clear_height_propagate: ada excel matlab perl r
+flight_clear_height_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+flight_clear_height_u: ada cobol csharp java matlab perl r wasm
+frustum_volume_f32: ada cobol excel excel-xll matlab r wasm
+frustum_volume_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+frustum_volume_propagate: ada excel matlab perl r
+frustum_volume_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+frustum_volume_u: ada cobol csharp java matlab perl r wasm
+gable_end_area_f32: ada cobol excel excel-xll matlab r wasm
+gable_end_area_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+gable_end_area_propagate: ada excel matlab perl r
+gable_end_area_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+gable_end_area_u: ada cobol csharp java matlab perl r wasm
+grid_volume_f32: ada cobol excel excel-xll go matlab r wasm
+headroom_opening_start_f32: ada cobol excel excel-xll go matlab r wasm
+headroom_opening_start_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+headroom_opening_start_propagate: ada excel matlab perl r
+headroom_opening_start_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+headroom_opening_start_u: ada cobol csharp java matlab perl r wasm
+hip_roof_framing_f32: ada cobol excel excel-xll go r wasm
+hip_valley_at_corner_f32: ada cobol excel excel-xll go matlab r wasm
+hip_valley_at_corner_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hip_valley_at_corner_propagate: ada excel matlab perl r
+hip_valley_at_corner_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+hip_valley_at_corner_u: ada cobol csharp java matlab perl r wasm
+hip_valley_f32: ada cobol excel excel-xll go matlab r wasm
+hip_valley_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+hip_valley_propagate: ada excel matlab perl r
+hip_valley_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+hip_valley_u: ada cobol csharp java matlab perl r wasm
+overhang_fins_shade_f32: ada cobol excel excel-xll go matlab r wasm
+overhang_fins_shade_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+overhang_fins_shade_propagate: ada excel matlab perl r
+overhang_fins_shade_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+overhang_fins_shade_u: ada cobol csharp java matlab perl r wasm
+overhang_projection_f32: ada cobol excel excel-xll matlab r wasm
+overhang_projection_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+overhang_projection_propagate: ada excel matlab perl r
+overhang_projection_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+overhang_projection_u: ada cobol csharp java matlab perl r wasm
+overhang_shade_f32: ada cobol excel excel-xll matlab r wasm
+overhang_shade_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+overhang_shade_propagate: ada excel matlab perl r
+overhang_shade_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+overhang_shade_u: ada cobol csharp java matlab perl r wasm
+pitch_angle_f32: ada cobol excel excel-xll matlab r wasm
+pitch_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pitch_angle_propagate: ada excel matlab perl r
+pitch_angle_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+pitch_angle_u: ada cobol csharp java matlab perl r wasm
+pitch_from_angle_f32: ada cobol excel excel-xll matlab r wasm
+pitch_from_angle_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+pitch_from_angle_propagate: ada excel matlab perl r
+pitch_from_angle_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+pitch_from_angle_u: ada cobol csharp java matlab perl r wasm
+polygon_clip_convex_f32: ada cobol excel excel-xll go java r wasm
+polygon_clip_half_plane_f32: ada cobol excel excel-xll go java r wasm
+polygon_offset_f32: ada cobol excel excel-xll go java r wasm
+polygon_props_f32: ada cobol excel excel-xll go matlab r wasm
+polygon_triangulate_f32: ada cobol excel excel-xll go java r wasm
+polygon_volume_under_plane_f32: ada cobol excel excel-xll matlab r wasm
+polygon_with_holes_props_f32: ada cobol excel excel-xll go matlab r wasm
+prismoidal_volume_f32: ada cobol excel excel-xll matlab r wasm
+prismoidal_volume_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+prismoidal_volume_propagate: ada excel matlab perl r
+prismoidal_volume_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+prismoidal_volume_u: ada cobol csharp java matlab perl r wasm
+rafter_cuts_f32: ada cobol excel excel-xll go matlab r wasm
+rafter_cuts_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rafter_cuts_propagate: ada excel matlab perl r
+rafter_cuts_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+rafter_cuts_u: ada cobol csharp java matlab perl r wasm
+rafter_length_f32: ada cobol excel excel-xll matlab r wasm
+rafter_length_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+rafter_length_propagate: ada excel matlab perl r
+rafter_length_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+rafter_length_u: ada cobol csharp java matlab perl r wasm
+ramp_check_f32: ada cobol excel excel-xll go matlab r wasm
+ramp_layout_f32: ada cobol excel excel-xll go matlab r wasm
+ramp_layout_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+ramp_layout_propagate: ada excel matlab perl r
+ramp_layout_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+ramp_layout_u: ada cobol csharp java matlab perl r wasm
+resultant_slope_f32: ada cobol excel excel-xll go matlab r wasm
+resultant_slope_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+resultant_slope_propagate: ada excel matlab perl r
+resultant_slope_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+resultant_slope_u: ada cobol csharp java matlab perl r wasm
+roof_areas: ada cobol csharp excel-xll go java matlab perl r
+roof_areas_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+roof_surface_area_f32: ada cobol excel excel-xll matlab r wasm
+roof_surface_area_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+roof_surface_area_propagate: ada excel matlab perl r
+roof_surface_area_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+roof_surface_area_u: ada cobol csharp java matlab perl r wasm
+shadow_angles_f32: ada cobol excel excel-xll go matlab r wasm
+shadow_angles_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+shadow_angles_propagate: ada excel matlab perl r
+shadow_angles_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+shadow_angles_u: ada cobol csharp java matlab perl r wasm
+slope_factor_f32: ada cobol excel excel-xll matlab r wasm
+slope_factor_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+slope_factor_propagate: ada excel matlab perl r
+slope_factor_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+slope_factor_u: ada cobol csharp java matlab perl r wasm
+spherical_cap_volume_f32: ada cobol excel excel-xll matlab r wasm
+spherical_cap_volume_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+spherical_cap_volume_propagate: ada excel matlab perl r
+spherical_cap_volume_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+spherical_cap_volume_u: ada cobol csharp java matlab perl r wasm
+spiral_stair_layout_f32: ada cobol excel excel-xll go matlab r wasm
+spiral_stair_layout_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+spiral_stair_layout_propagate: ada excel matlab perl r
+spiral_stair_layout_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+spiral_stair_layout_u: ada cobol csharp java matlab perl r wasm
+stair_check_f32: ada cobol excel excel-xll go matlab r wasm
+stair_design: ada cobol csharp excel-xll go java matlab perl r
+stair_design_f32: ada cobol csharp excel excel-xll go java matlab perl r wasm
+stair_landings_f32: ada cobol excel excel-xll go matlab r wasm
+stair_landings_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stair_landings_propagate: ada excel matlab perl r
+stair_landings_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+stair_landings_u: ada cobol csharp java matlab perl r wasm
+stair_layout_f32: ada cobol excel excel-xll go matlab r wasm
+stair_layout_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+stair_layout_propagate: ada excel matlab perl r
+stair_layout_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+stair_layout_u: ada cobol csharp java matlab perl r wasm
+truncated_prism_volume_f32: ada cobol excel excel-xll go matlab r wasm
+truncated_prism_volume_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+truncated_prism_volume_propagate: ada excel java matlab perl r
+truncated_prism_volume_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+truncated_prism_volume_u: ada cobol csharp excel java matlab perl r wasm
+version: cobol excel-xll
+winder_clear_height_f32: ada cobol excel excel-xll go matlab r wasm
+winder_clear_height_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+winder_clear_height_propagate: ada excel matlab perl r
+winder_clear_height_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+winder_clear_height_u: ada cobol csharp java matlab perl r wasm
+winder_tread_f32: ada cobol excel excel-xll go matlab r wasm
+winder_tread_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+winder_tread_propagate: ada excel matlab perl r
+winder_tread_propagate_f32: ada cobol csharp excel excel-xll fortran go java matlab perl r
+winder_tread_u: ada cobol csharp java matlab perl r wasm
+window_grid_shade_f32: ada cobol excel excel-xll go r wasm
