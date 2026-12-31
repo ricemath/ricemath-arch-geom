@@ -1,0 +1,2 @@
+- Add assistant descriptions, units, examples and spreadsheet search names for the Python API, with plain-language search questions and a catalog shipped in the wheel.
+- Check assistant coverage, executable examples, search ranking and installed package resources in the gate.

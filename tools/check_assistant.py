@@ -54,7 +54,11 @@ def words(value: object) -> list[str]:
 
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
-    every = {n: f for n, f in vars(package).items() if inspect.isfunction(f) and n[0] != "_" and n in package.__all__}
+    every = {
+        n: f
+        for n, f in vars(package).items()
+        if inspect.isfunction(f) and n[0] != "_" and n in package.__all__
+    }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
 
@@ -95,10 +99,20 @@ def run(function: Function, entry: Entry) -> object:
     package = importlib.import_module("pyrmatharchgeom")
     kinds = typing.get_type_hints(function, localns=vars(package))
     # The ctypes factories expose signatures without annotations for record arguments.
-    records = {"limits": package.StairLimits, "overhang": package.FiniteOverhang,
-               "grid": package.WindowGrid}
+    records = {
+        "limits": package.StairLimits,
+        "overhang": package.FiniteOverhang,
+        "grid": package.WindowGrid,
+    }
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(records.get(k, kinds.get(k)) if isinstance(v, dict) else kinds.get(k), v) for k, v in arguments.items()}))
+    return simple(
+        function(
+            **{
+                k: build(records.get(k, kinds.get(k)) if isinstance(v, dict) else kinds.get(k), v)
+                for k, v in arguments.items()
+            }
+        )
+    )
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
@@ -199,9 +213,13 @@ def main() -> None:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # One entry per line keeps both copies within the task's added-line budget.
         text = (
-            '{"library": ' + json.dumps(data["library"]) + ', "groups": '
-            + json.dumps(data["groups"], ensure_ascii=False) + ', "functions": [\n'
-            + ",\n".join(json.dumps(e, ensure_ascii=False) for e in data["functions"]) + "\n]}\n"
+            '{"library": '
+            + json.dumps(data["library"])
+            + ', "groups": '
+            + json.dumps(data["groups"], ensure_ascii=False)
+            + ', "functions": [\n'
+            + ",\n".join(json.dumps(e, ensure_ascii=False) for e in data["functions"])
+            + "\n]}\n"
         )
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
