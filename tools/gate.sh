@@ -7,6 +7,22 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+# check_tools NAME...: every program must be on PATH. A run fails in its first seconds and names all
+# missing programs at one time, one line "MISSING TOOL: name" for each.
+check_tools() {
+  local tool missing=0
+  for tool in "$@"; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$tool" >&2
+      missing=1
+    fi
+  done
+  return "$missing"
+}
+check_tools c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint
+  java javac javadoc mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff
+  rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gprbuild gprls gnatformat gnatprove maturin
+  qemu-aarch64 aarch64-linux-gnu-gcc gfortran fpm cobc eslint prettier Rscript R || exit 1
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -35,32 +51,22 @@ sys.stdout.write("\n".join([*kept, "END %d" % len(kept)]) + "\n")' "$@"
 }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  [[ $'\n'"$installed"$'\n' == *$'\n'"$1"$'\n'* ]] ||
-    fail "required Rust target $1 is not installed (rustup target add $1)"
+  [[ $'\n'"$installed"$'\n' == *$'\n'"$1"$'\n'* ]] || { printf 'MISSING TOOL: Rust target %s\n' "$1" >&2; exit 1; }
 }
 
 # Check prerequisites before any build or validation command.
-for tool in c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
-  java javac javadoc mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff \
-  rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
   require_target "$target"
 done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || fail "required Python modules setuptools and wheel are missing"
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
-require_tool gfortran
-require_tool fpm
-require_tool cobc
+perl -MFFI::Platypus -e1 >/dev/null 2>&1 || { echo "MISSING TOOL: Perl module FFI::Platypus" >&2; exit 1; }
+perl -MTest2::V0 -e1 >/dev/null 2>&1 || { echo "MISSING TOOL: Perl module Test2::V0" >&2; exit 1; }
+python3 -c 'import pytest' >/dev/null 2>&1 || { echo "MISSING TOOL: Python module pytest" >&2; exit 1; }
+python3 -c 'import setuptools, wheel' >/dev/null 2>&1 || { echo "MISSING TOOL: Python modules setuptools and wheel" >&2; exit 1; }
+cargo fmt --version >/dev/null 2>&1 || { echo "MISSING TOOL: Rust component rustfmt" >&2; exit 1; }
+cargo clippy --version >/dev/null 2>&1 || { echo "MISSING TOOL: Rust component clippy" >&2; exit 1; }
 cobc --version | head -n 1 | grep -Eq "GnuCOBOL\) ([3-9]|[1-9][0-9])\." || fail "required tool cobc must be GnuCOBOL 3 or later"
 
 python3 -I tools/parts.py --write
@@ -350,7 +356,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository: step not needed"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -362,7 +368,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this repository: step not needed"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -400,19 +406,14 @@ cargo test --offline --locked $J --bench batch
 cargo test --offline --locked $J --bench batch --features simd
 
 step "ARM64 NEON: clippy and batch tests"
-if command -v qemu-aarch64 >/dev/null 2>&1 &&
-   command -v aarch64-linux-gnu-gcc >/dev/null 2>&1 &&
-   [[ $'\n'"$(rustup target list --installed)"$'\n' == *$'\n'aarch64-unknown-linux-gnu$'\n'* ]]; then
-  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
-  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
-  ARM64_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
-  ARM64_PREFIX=$(dirname "$(dirname "$ARM64_LIBC")")
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
-  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $ARM64_PREFIX" \
-    cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch -- --test-threads=1
-else
-  echo "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)"
-fi
+require_target aarch64-unknown-linux-gnu
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+ARM64_LIBC=$(aarch64-linux-gnu-gcc -print-file-name=libc.so.6)
+ARM64_PREFIX=$(dirname "$(dirname "$ARM64_LIBC")")
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $ARM64_PREFIX" \
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch -- --test-threads=1
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -595,25 +596,15 @@ ADA_OBJ="$PWD/target/ada"
 export RICEMATH_ADA_OBJ="$ADA_OBJ"
 ada_before=$(git status --porcelain --ignored=no -- ada)
 step "Ada: build with warnings as errors (ada/)"
-command -v gprbuild >/dev/null 2>&1 || fail "Ada AUnit tests need gprbuild, which is missing"
 (cd ada && gprbuild -q -P ricemath_arch_geom.gpr -p)
 gprbuild -q -j2 -P ada/ricemath_arch_geom_tests.gpr -p run_expansion_tests.adb
 "$ADA_OBJ/tests/run_expansion_tests"
 step "Ada: gnatformat --check"
-if command -v gnatformat >/dev/null 2>&1; then
-  (cd ada && gnatformat --check -P ricemath_arch_geom.gpr)
-else
-  echo "SKIPPED: gnatformat"
-fi
+(cd ada && gnatformat --check -P ricemath_arch_geom.gpr)
 step "Ada: gnatcheck (in tools/lint.sh)"
 step "Ada: gnatprove level 2, silver, on the SPARK units"
-if command -v gnatprove >/dev/null 2>&1; then
-  (cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=continue -j2)
-else
-  echo "SKIPPED: gnatprove"
-fi
+(cd ada && gnatprove -P ricemath_arch_geom.gpr --level=2 --mode=silver --warnings=continue -j2)
 step "Ada: AUnit tests, Float and Long_Float"
-command -v gprbuild >/dev/null 2>&1 || fail "Ada AUnit tests need gprbuild, which is missing"
 gprls -q -P aunit >/dev/null 2>&1 || fail "Ada AUnit tests need AUnit (aunit.gpr), which is missing"
 rm -rf "$ADA_OBJ/tests"
 gprbuild -q -P ada/ricemath_arch_geom_tests.gpr -p -f run_tests.adb
@@ -670,7 +661,6 @@ cargo run --offline --locked $J --quiet -p ricemath-arch-geom-wasm --example fix
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ARCH_GEOM_LIB="$PWD/target/release/libricemath_arch_geom_capi.so" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: maturin wheel (pyo3 module and ctypes layer), install and replay"
-command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing (pip install --user maturin)"
 WHEEL_DIR="$PWD/target/wheels"
 mkdir -p "$WHEEL_DIR" python/pyrmatharchgeom/_lib
 find "$WHEEL_DIR" -maxdepth 1 -name 'pyrmatharchgeom-*.whl' -delete
@@ -813,7 +803,7 @@ step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+  echo "excel/tools/addin.mjs does not exist yet: step not needed"
 fi
 
 step "Excel: tsc --strict --noEmit"
@@ -825,8 +815,6 @@ else
 fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
-require_tool eslint
-require_tool prettier
 if grep -nE 'eslint-disable' excel/src/*.ts excel/tests/*.ts | grep -vE 'eslint-disable-next-line [@A-Za-z0-9/_-]+ -- \S'; then
   echo "eslint-disable needs a rule and ' -- <reason>' (lines above)"
   exit 1
@@ -842,7 +830,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml does not exist yet"
+  echo "excel/manifest.xml does not exist yet: step not needed"
 fi
 
 step "Excel: custom functions under Node over the wasm module"
@@ -850,7 +838,7 @@ RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" RICEMATH_ARCH_GEOM_RES
 RICEMATH_ARCH_GEOM_WASM="$PWD/target/wasm/arch-geom.wasm" RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ]; then node excel/tools/addin.mjs build target/excel/dist; else echo "excel/tools/addin.mjs does not exist yet: step not needed"; fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
@@ -994,8 +982,6 @@ RICEMATH_ARCH_GEOM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-
 echo "MATLAB Octave step: $((SECONDS - matlab_start)) seconds"
 
 step "R: install r/ into a temporary library, run testthat (r/tests)"
-require_tool Rscript
-require_tool R
 Rscript -e 'if (!requireNamespace("testthat", quietly = TRUE)) quit(status = 1)' >/dev/null 2>&1 ||
   fail "required R package testthat is not installed"
 mkdir -p target/r

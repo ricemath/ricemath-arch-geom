@@ -13,7 +13,8 @@ const tools = [
   "gofumpt", "goimports", "golangci-lint", "java", "javac", "javadoc", "mh_lint", "mh_metric",
   "mkoctfile", "nm", "node", "octave", "perl", "perlcritic", "perltidy",
   "python3", "ruff", "rustup", "staticcheck", "tsc", "wine",
-  "x86_64-w64-mingw32-gcc",
+  "x86_64-w64-mingw32-gcc", "gprbuild", "gprls", "gnatformat", "gnatprove", "maturin",
+  "qemu-aarch64", "aarch64-linux-gnu-gcc", "gfortran", "fpm", "cobc", "eslint", "prettier", "Rscript", "R",
 ];
 // Given the setup script, when it is read, then it installs no tool: the tools come from the shared gate image.
 const setup = readFileSync(join(root, ".github/workflows/gate-setup.sh"), "utf8");
@@ -32,9 +33,6 @@ test("the setup fetches every Cargo.lock of the repository", () => {
   assert.match(setup, /git ls-files '\*Cargo\.lock'/);
   assert.match(setup, /cargo fetch --locked --manifest-path/);
 });
-// ARM64 tools are optional; their absence skips only the NEON step.
-const optionalTools = ["qemu-aarch64", "aarch64-linux-gnu-gcc"];
-const arm64Skip = "SKIPPED: ARM64 NEON (requires aarch64 Rust target, qemu-aarch64 and aarch64-linux-gnu-gcc)";
 const targets = ["thumbv7em-none-eabihf", "wasm32-unknown-unknown", "x86_64-pc-windows-gnu"];
 
 test("the toolchain declares every target required by the gate", () => {
@@ -71,7 +69,7 @@ function prerequisiteFailure({ missingTool, missingTarget, rustupFails, missingM
       if (tool === "cargo") {
         body = `if [[ "$2" == --version ]]; then\n  [[ "$1" != "${missingComponent ?? "none"}" ]]\n  exit $?\nfi\necho "unexpected cargo invocation" >&2\nexit 73\n`;
       } else if (tool === "rustup") {
-        body = rustupFails ? "exit 9\n" : `printf "%s\\n" ${targets.filter((target) => target !== missingTarget).join(" ")}\n`;
+        body = rustupFails ? "exit 9\n" : `printf "%s\\n" aarch64-unknown-linux-gnu ${targets.filter((target) => target !== missingTarget).join(" ")}\n`;
       } else if (tool === "perl" && missingModule?.startsWith("Perl")) {
         body = `[[ "$1" != "-M${missingModule.slice(5)}" ]]\n`;
       } else if (tool === "python3" && missingModule === "Python pytest") {
@@ -89,12 +87,12 @@ function prerequisiteFailure({ missingTool, missingTarget, rustupFails, missingM
     });
     assert.ifError(result.error);
     assert.equal(result.status, 1, result.stdout + result.stderr);
-    const message = missingTool ? `required tool ${missingTool} is not installed`
-      : missingTarget ? `required Rust target ${missingTarget} is not installed (rustup target add ${missingTarget})`
-      : rustupFails ? "cannot list installed Rust targets"
-      : missingModule ? `required ${missingModule.startsWith("Perl") ? "Perl" : "Python"} module ${missingModule.split(" ")[1]} is missing`
-      : `required Rust component ${missingComponent === "fmt" ? "rustfmt" : "clippy"} is not installed`;
-    assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+    const message = missingTool ? `MISSING TOOL: ${missingTool}`
+      : missingTarget ? `MISSING TOOL: Rust target ${missingTarget}`
+      : rustupFails ? "gate: ERROR: cannot list installed Rust targets"
+      : missingModule ? `MISSING TOOL: ${missingModule.startsWith("Perl") ? "Perl" : "Python"} module ${missingModule.split(" ")[1]}`
+      : `MISSING TOOL: Rust component ${missingComponent === "fmt" ? "rustfmt" : "clippy"}`;
+    assert.ok(result.stderr.includes(message), result.stderr);
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
   });
 }
@@ -138,13 +136,8 @@ for (const [name, workflow, status] of [
   }));
 }
 
-test("only repository file guards can skip checks", () => {
-  for (const line of gate.split("\n").filter((line) => line.includes("SKIPPED:"))) {
-    if (line.trim() === `echo "${arm64Skip}"`) continue;
-    assert.match(line, /SKIPPED: (?:gnatformat|gnatcheck|gnatprove|no C files|no JavaScript files|excel\/(?:tools\/addin\.mjs|manifest\.xml) does not exist yet)/);
-  }
-  assert.doesNotMatch(gate, /SKIPPED: (?:gprbuild|AUnit|aunit)/);
-  assert.match(gate, /fail "Ada AUnit tests need gprbuild, which is missing"/);
+test("a missing tool is never skipped", () => {
+  assert.doesNotMatch(gate, /SKIPPED/);
   assert.match(gate, /fail "Ada AUnit tests need AUnit \(aunit\.gpr\), which is missing"/);
   assert.match(gate, /GPR_PROJECT_PATH=.*\/usr\/share\/gpr:\/usr\/local\/share\/gpr:\$HOME\/\.local\/share\/gpr/);
   assert.doesNotMatch(gate, /^have(?:_go)?\(\)|\b(?:if|elif) have(?:_go)? |\bxll_ready\b|perl_tests_ready/m);
