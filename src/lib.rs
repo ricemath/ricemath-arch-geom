@@ -14,6 +14,8 @@
 //! - Window shade: [`overhang_fins_shade`], [`window_grid_shade`], [`WindowGrid`].
 //! - Circular arcs: [`arc_from_chord_rise`], [`arc_from_radius_angle`], [`ArcSegment`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is unit-neutral: the caller gives every length in one unit; areas and volumes
 //! come in that unit squared and cubed; angles are in radians. It holds no limit, factor or
 //! table of a building code or a design standard (owner decision D13): a check compares with
@@ -70,6 +72,7 @@ pub mod batch;
 
 mod error;
 mod float;
+mod number;
 #[cfg(feature = "simd")]
 #[cfg_attr(
     any(target_arch = "x86_64", target_arch = "aarch64"),
@@ -116,6 +119,7 @@ pub use batch::{
 };
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 
 pub use arc::{ArcSegment, arc_from_chord_rise, arc_from_radius_angle};
 pub use framing::{RafterGroup, RafterKind, hip_roof_framing};
