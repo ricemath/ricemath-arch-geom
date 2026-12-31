@@ -1,0 +1,43 @@
+How steep is my roof in radians if I know its rise and horizontal run?	pitch_angle
+How do I turn a roof angle into rise per unit run?	pitch_from_angle
+What multiplier converts a horizontal distance to a sloping length?	slope_factor
+How long is a common rafter for this horizontal reach and roof steepness?	rafter_length
+How many equal steps fit my straight stair height and what floor space do they need?	stair_layout
+Does my stair riser and tread pass the limits I supply?	stair_check
+What tread sizes will a spiral staircase have along the walking path?	spiral_stair_layout
+How wide is a wedge shaped stair tread at its narrow and wide ends?	winder_tread
+What is the headroom above my straight stair under this opening edge?	flight_clear_height
+How much headroom is there above a turning stair under an opening?	winder_clear_height
+Where should the opening edge start for my required clear height?	headroom_opening_start
+How many flights and intermediate landings does my tall stair need?	stair_landings
+Can I get a complete straight staircase layout with checks and opening distance?	stair_design
+How much floor space do my ramp runs and landings need?	ramp_layout
+Does my ramp meet my chosen slope and rise limits?	ramp_check
+How steep are the inside and outside edges of a curved ramp?	curved_ramp_slopes
+What is the combined steepness of a running slope and cross slope?	resultant_slope
+What are the area perimeter and balance point of my floor outline?	polygon_props
+What is the volume below a sloping plane over my floor outline?	polygon_volume_under_plane
+What is my net floor area after subtracting holes and openings?	polygon_with_holes_props
+How much earth volume is above a reference level in this grid of heights?	grid_volume
+What volume lies over a triangle with different heights at the three corners?	truncated_prism_volume
+What is the solid volume from slices at both ends and in the middle?	prismoidal_volume
+How can I estimate earthwork volume from only two end areas?	average_end_area_volume
+What is the volume of a pyramid with its tip cut off?	frustum_volume
+How much does a tapered round tank hold from its end radii and height?	cone_frustum_volume
+What is the volume of a dome cut from a sphere?	spherical_cap_volume
+What is the length of the join where two roof planes meet at a right corner?	hip_valley
+What are the roof join length and angles at an oblique plan corner?	hip_valley_at_corner
+How much covering area does my sloping roof need from its plan area?	roof_surface_area
+What is the triangular wall area at the gable end?	gable_end_area
+What backing bevel and side cut saw angles do my hip rafters need?	rafter_cuts
+Can I get a cutting list with common hip and jack rafter counts and lengths?	hip_roof_framing
+What are all the areas and edge lengths for my rectangular house roof?	roof_areas
+Is the sun facing my wall and what are its relative angles?	shadow_angles
+What fraction of window height is shaded by a very wide overhang?	overhang_shade
+How deep must my overhang be to shade half the window height?	overhang_projection
+How much window width does a tall side fin shade?	fin_shade
+What window area is shaded when sunlight passes around the ends of a limited width overhang?	finite_overhang_shade
+How much window area do an overhang and side fins shade together?	overhang_fins_shade
+What is the total shaded area across a facade grid of windows?	window_grid_shade
+What radius and curved length does an arch have from its span and rise?	arc_from_chord_rise
+What are the span and rise of a circular arc with known radius and sweep angle?	arc_from_radius_angle
