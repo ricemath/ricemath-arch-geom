@@ -13,3 +13,5 @@ Catalog draft covers 43 public functions across eight groups. Completing grouped
 All 43 generated examples and all 43 search questions pass; checker self-test also passes. Added the wheel package-data entry and a gate part; next validate the installed wheel and focused lint checks.
 
 The first mw-test invocation treated a Python path as a Rust filter and collected zero tests; retrying with an explicit Python pytest command. Direct catalog checks and lint remain green.
+
+Built the offline abi3 wheel with assistant.json included. Direct tests passed; mw-test is Rust-specific here, so using explicit focused pytest commands for Python. Running the new gate part against the installed wheel now.
