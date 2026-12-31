@@ -15,7 +15,12 @@ repository through `LibraryImport`. It uses no other package. F# and Visual Basi
 ## Install
 
 - .NET 10 or newer.
-The package is not on NuGet yet. Until then, build it from the source:
+
+```sh
+dotnet add package RiceMath.ArchGeom
+```
+
+If the registry does not have this version, build it from the source:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
@@ -32,12 +37,6 @@ export RICEMATH_ARCH_GEOM_LIB=$PWD/target/release/libricemath_arch_geom_capi.so
 - The library file is looked for in this order: the file named by the environment variable
   `RICEMATH_ARCH_GEOM_LIB`, the library of the package, and then the system library path.
   If none works, the error names the variable and the file name that it expected.
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.ArchGeom
-```
 
 - The package has the C library `ricemath_arch_geom_capi` in `runtimes/<rid>/native/` for these platforms:
   `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.

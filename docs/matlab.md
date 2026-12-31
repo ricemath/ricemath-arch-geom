@@ -14,7 +14,7 @@ You call the library from MATLAB and Octave as `ricemath.archgeom.<function>`. T
 ## Install
 
 - Supported: Octave 8.0.0 or newer, or MATLAB with a C compiler that `mex` supports (the build uses the `-R2018a` interface). Linux is the tested platform. Build again for each host.
-- The library is not in a registry or on File Exchange. Build it from a checkout of the repository with Rust installed.
+- Build it from a checkout of the repository with Rust installed, as described in the build steps below.
 - Build the Rust library, then the MEX file, as in the steps under [Build with Octave](#build-with-octave) or [Build with MATLAB](#build-with-matlab).
 - In Octave, install the package file with `pkg install -local` and load it with `pkg load ricemath-archgeom`. In MATLAB, add the source folders with `addpath`.
 - There is no import line. Call a function by its full name, `ricemath.archgeom.<function>`.
@@ -1208,7 +1208,7 @@ The binding copies the results of the Rust library and does not calculate again.
 
 ## Release notes
 
-- Not released yet. The MATLAB and Octave binding is in this repository only, not in a package registry. Build it from a checkout, as in [Install](#install).
+- Build the MATLAB and Octave binding from a checkout, as described in [Install](#install).
 - The version in the checkout is 0.1.2.
 
 See the full list of changes in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).

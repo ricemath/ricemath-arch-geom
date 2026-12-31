@@ -15,7 +15,25 @@ repository through the Foreign Function and Memory API of Java. It uses no JNI a
 ## Install
 
 - Java 22 or newer. Run Java with `--enable-native-access=ALL-UNNAMED`.
-The package is not on Maven Central yet. Until then, build it from the source.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-arch-geom</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-arch-geom:0.1.2'
+```
+
+If the registry does not have this version, build it from the source:
+
 You need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on
 macOS, `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust:
 
@@ -39,24 +57,6 @@ java --enable-native-access=ALL-UNNAMED \
 - The library file is looked for in this order: the system property `ricemath.arch-geom.lib`, the
   environment variable `RICEMATH_ARCH_GEOM_LIB`, a copy packed in the jar, and then the system library
   path. If none works, the error names the property and the file name that it expected.
-
-When the package is on Maven Central, this command installs it:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-arch-geom</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-arch-geom:0.1.2'
-```
 
 - Platforms in the jar of the package (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`,
   `macos-x86_64`, `macos-aarch64` and `windows-x86_64`. The loader copies the file for your platform to
@@ -674,7 +674,7 @@ Newest first. These are the notes that a Java user can see. The full list is in 
 
 ### Java 0.1.2
 
-- First Java release in this repository. It is not in a package registry yet. Build it from a checkout, as in Install.
+- First Java release in this repository. Follow the Install steps to use it.
 - It has every function of this page, in a `double` form and a `float` form.
 
 ## Help
