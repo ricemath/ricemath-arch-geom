@@ -56,6 +56,10 @@ func expansionValues[T Float](name string, a []T) ([]T, error) {
 func expansionReplay[T Float](t *testing.T) {
 	t.Helper()
 	for _, name := range []string{"whole_task", "stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window"} {
+		// Whole-task reference data is supplied only in double precision.
+		if name == "whole_task" && is32[T]() {
+			continue
+		}
 		suffix := ".tsv"
 		if is32[T]() {
 			suffix = "_f32.tsv"
@@ -154,6 +158,10 @@ func wholeTaskEdges[T Float](t *testing.T) {
 	replayAssert(t, replayErrorMatches("InvalidInput:min_clear", e), "single riser still checks clearance")
 	_, e = NewStairDesign(T(1), T(0), T(1), nil, T(0), T(0))
 	replayAssert(t, replayErrorMatches("InvalidInput:max_riser", e), "layout error precedes limits and opening")
+	for _, kind := range []RoofKind{RoofGable, RoofHip} {
+		roof, err := NewRoofAreas(kind, T(10), T(8), T(.5), T(.5))
+		replayAssert(t, err == nil && roof.PlanArea == T(11)*T(9) && roof.RoofArea > roof.PlanArea && roof.RafterLength > 0, "roof includes overhang")
+	}
 	_, e = NewRoofAreas(RoofKind(2), T(1), T(1), T(1), T(0))
 	replayAssert(t, replayErrorMatches("InvalidInput:kind", e), "unknown roof kind")
 }
