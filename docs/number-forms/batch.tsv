@@ -1,7 +1,7 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch_kernel	-	-	-	-	-			no real number
-prismoidal_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]	?
-average_end_area_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]	?
-frustum_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]	?
-cone_frustum_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]	?
-spherical_cap_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &mut [Ok(0.0)]	?
+prismoidal_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+average_end_area_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+frustum_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+cone_frustum_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+spherical_cap_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
