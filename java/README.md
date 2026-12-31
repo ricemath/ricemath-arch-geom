@@ -32,9 +32,10 @@ Gradle:
 implementation 'com.ricemath:ricemath-arch-geom:0.1.2'
 ```
 
-If the registry does not have this version, build it from the source: you need the C library
-`ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on macOS,
-`ricemath_arch_geom_capi.dll` on Windows). Build it with Rust:
+If the registry does not have this version, build it from the source:
+
+You need the C library `ricemath_arch_geom_capi` (`libricemath_arch_geom_capi.so` on Linux, `.dylib` on
+macOS, `ricemath_arch_geom_capi.dll` on Windows). Build it with Rust:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-arch-geom
