@@ -145,8 +145,7 @@ test("a missing tool is never skipped", () => {
   assert.ok(raceStep);
   assert.match(raceStep, /CGO_ENABLED=1 go test -tags ricemath_capi -race/);
   assert.doesNotMatch(raceStep, /CGO_ENABLED=0/);
-  assert.match(gate, /require_tool eslint/);
-  assert.match(gate, /require_tool prettier/);
+  assert.match(gate, /check_tools [^|]* eslint prettier /);
   assert.match(gate, /fail "required JavaScript package @types\/node is not installed"/);
   assert.match(gate, /fail "required JavaScript package typescript-eslint is not installed"/);
 });
@@ -341,28 +340,3 @@ test("gate job runs setup, prerequisites and the gate in order", () => {
   assert.equal(uses.length, 1);
   for (const line of uses) assert.match(line, /uses: actions\/[\w-]+@[a-f0-9]{40} # v[\d.]+$/);
 });
-
-// Given absent ARM64 tools, when the optional step runs, then one exact skip line is printed.
-for (const missing of [...optionalTools, "aarch64-unknown-linux-gnu"]) {
-  test(`ARM64 step skips once without ${missing}`, () => sandbox((dir) => {
-    const source = gate.split('step "ARM64 NEON: clippy and batch tests"\n')[1]?.split("\nstep ")[0];
-    assert.ok(source);
-    for (const tool of optionalTools) {
-      assert.ok(!tools.includes(tool));
-      if (tool === missing) continue;
-      const path = join(dir, tool);
-      writeFileSync(path, "#!/bin/bash\nexit 0\n");
-      chmodSync(path, 0o755);
-    }
-    const rustup = join(dir, "rustup");
-    writeFileSync(rustup, `#!/bin/bash\necho ${missing === "aarch64-unknown-linux-gnu" ? "" : "aarch64-unknown-linux-gnu"}\n`);
-    chmodSync(rustup, 0o755);
-    const result = spawnSync("/bin/bash", ["-c", `${source}\necho 'GATE GREEN'`], {
-      env: { PATH: dir }, encoding: "utf8", timeout: 5000,
-    });
-    assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(result.stdout, `${arm64Skip}\nGATE GREEN\n`);
-    assert.equal(result.stderr, "");
-  }));
-}

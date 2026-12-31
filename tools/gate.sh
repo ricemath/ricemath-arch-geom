@@ -19,9 +19,9 @@ check_tools() {
   done
   return "$missing"
 }
-check_tools c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint
-  java javac javadoc mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff
-  rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gprbuild gprls gnatformat gnatprove maturin
+check_tools c++ cargo cc clang-tidy cppcheck dotnet g++ gcc go gofumpt goimports golangci-lint \
+  java javac javadoc mh_lint mh_metric mkoctfile nm node octave perl perlcritic perltidy python3 ruff \
+  rustup staticcheck tsc wine x86_64-w64-mingw32-gcc gprbuild gprls gnatformat gnatprove maturin \
   qemu-aarch64 aarch64-linux-gnu-gcc gfortran fpm cobc eslint prettier Rscript R || exit 1
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
