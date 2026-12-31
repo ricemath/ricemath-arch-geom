@@ -2,6 +2,10 @@
 # Lines: sig|file|name|signature, hdr|name|declaration, val|type|name|argument bits|result bits.
 sig|src/arc.rs|arc_from_chord_rise|pub fn arc_from_chord_rise<T: Float>(chord: T, rise: T) -> Result<ArcSegment<T>, Error>
 sig|src/arc.rs|arc_from_radius_angle|pub fn arc_from_radius_angle<T: Float>(radius: T, angle: T) -> Result<ArcSegment<T>, Error>
+sig|src/arc.rs|arc_from_radius_angle_propagate|pub fn arc_from_radius_angle_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/arc.rs|arc_from_radius_angle_u|pub fn arc_from_radius_angle_u<T: Float>( radius: Measured<T>, angle: Measured<T>, ) -> Result<ArcSegment<Field<T>>, UncertainError>
+sig|src/arc.rs|arc_from_chord_rise_propagate|pub fn arc_from_chord_rise_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<ArcSegment<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/arc.rs|arc_from_chord_rise_u|pub fn arc_from_chord_rise_u<T: Float>( chord: Measured<T>, rise: Measured<T>, ) -> Result<ArcSegment<Field<T>>, UncertainError>
 sig|src/batch.rs|batch_kernel|pub fn batch_kernel() -> &'static str
 sig|src/batch.rs|prismoidal_volume_batch|pub fn prismoidal_volume_batch<T: Float>( a1: &[T], am: &[T], a2: &[T], length: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
 sig|src/batch.rs|average_end_area_volume_batch|pub fn average_end_area_volume_batch<T: Float>( a1: &[T], a2: &[T], length: &[T], output: &mut [Result<T, Error>], ) -> Result<(), BatchError>
@@ -13,6 +17,14 @@ sig|src/pitch.rs|pitch_angle|pub fn pitch_angle<T: Float>(rise: T, run: T) -> Re
 sig|src/pitch.rs|pitch_from_angle|pub fn pitch_from_angle<T: Float>(angle: T) -> Result<T, Error>
 sig|src/pitch.rs|slope_factor|pub fn slope_factor<T: Float>(pitch: T) -> Result<T, Error>
 sig|src/pitch.rs|rafter_length|pub fn rafter_length<T: Float>(run: T, pitch: T) -> Result<T, Error>
+sig|src/pitch.rs|pitch_angle_propagate|pub fn pitch_angle_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+sig|src/pitch.rs|pitch_angle_u|pub fn pitch_angle_u<T: Float>( rise: Measured<T>, run: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/pitch.rs|pitch_from_angle_propagate|pub fn pitch_from_angle_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+sig|src/pitch.rs|pitch_from_angle_u|pub fn pitch_from_angle_u<T: Float>( angle: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/pitch.rs|slope_factor_propagate|pub fn slope_factor_propagate<T: Float>( values: [T; 1], std_dev: [T; 1], correlation: Option<[[T; 1]; 1]>, ) -> Result<Propagated<T, 1>, UncertainError>
+sig|src/pitch.rs|slope_factor_u|pub fn slope_factor_u<T: Float>(pitch: Measured<T>) -> Result<Uncertain<T>, UncertainError>
+sig|src/pitch.rs|rafter_length_propagate|pub fn rafter_length_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+sig|src/pitch.rs|rafter_length_u|pub fn rafter_length_u<T: Float>( run: Measured<T>, pitch: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
 sig|src/polygon.rs|polygon_props|pub fn polygon_props<T: Float>(vertices: &[[T; 2]]) -> Result<PolygonProps<T>, Error>
 sig|src/polygon.rs|polygon_volume_under_plane|pub fn polygon_volume_under_plane<T: Float>( vertices: &[[T; 2]], z0: T, gx: T, gy: T, ) -> Result<T, Error>
 sig|src/polygon.rs|polygon_with_holes_props|pub fn polygon_with_holes_props<T: Float>( outer: &[[T; 2]], holes: &[&[[T; 2]]], ) -> Result<PolygonProps<T>, Error>
@@ -21,30 +33,72 @@ sig|src/polygon_clip.rs|polygon_clip_convex|pub fn polygon_clip_convex<T: Float>
 sig|src/polygon_offset.rs|polygon_offset|pub fn polygon_offset<T: Float>( vertices: &[[T; 2]], distance: T, miter_limit: T, output: &mut [[T; 2]], ) -> Result<usize, PolygonOffsetError>
 sig|src/polygon_triangulate.rs|polygon_triangulate|pub fn polygon_triangulate<T: Float>( vertices: &[[T; 2]], output: &mut [[usize; 3]], scratch: &mut [usize], ) -> Result<usize, PolygonToolsError>
 sig|src/rafter_cuts.rs|rafter_cuts|pub fn rafter_cuts<T: Float>(pitch_a: T, pitch_b: T) -> Result<RafterCuts<T>, Error>
+sig|src/rafter_cuts.rs|rafter_cuts_propagate|pub fn rafter_cuts_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<RafterCuts<Result<Propagated<T, 2>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/rafter_cuts.rs|rafter_cuts_u|pub fn rafter_cuts_u<T: Float>( pitch_a: Measured<T>, pitch_b: Measured<T>, ) -> Result<RafterCuts<Field<T>>, UncertainError>
 sig|src/ramp.rs|curved_ramp_slopes|pub fn curved_ramp_slopes<T: Float>( rise: T, turn: T, centre_radius: T, width: T, ) -> Result<CurvedRampSlopes<T>, Error>
 sig|src/ramp.rs|resultant_slope|pub fn resultant_slope<T: Float>(running: T, cross: T) -> Result<T, Error>
 sig|src/ramp.rs|ramp_layout|pub fn ramp_layout<T: Float>( total_rise: T, max_slope: T, max_run_rise: T, landing: T, ) -> Result<RampLayout<T>, Error>
 sig|src/ramp.rs|ramp_check|pub fn ramp_check<T: Float>( rise: T, run: T, max_slope: T, max_run_rise: T, ) -> Result<RampCheck, Error>
+sig|src/ramp.rs|curved_ramp_slopes_propagate|pub fn curved_ramp_slopes_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result< CurvedRampSlopes<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError, >
+sig|src/ramp.rs|curved_ramp_slopes_u|pub fn curved_ramp_slopes_u<T: Float>( rise: Measured<T>, turn: Measured<T>, centre_radius: Measured<T>, width: Measured<T>, ) -> Result<CurvedRampSlopes<Field<T>>, UncertainError>
+sig|src/ramp.rs|resultant_slope_propagate|pub fn resultant_slope_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+sig|src/ramp.rs|resultant_slope_u|pub fn resultant_slope_u<T: Float>( running: Measured<T>, cross: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/ramp.rs|ramp_layout_propagate|pub fn ramp_layout_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<RampLayoutU<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/ramp.rs|ramp_layout_u|pub fn ramp_layout_u<T: Float>( total_rise: Measured<T>, max_slope: Measured<T>, max_run_rise: Measured<T>, landing: Measured<T>, ) -> Result<RampLayoutU<Field<T>>, UncertainError>
 sig|src/roof.rs|hip_valley|pub fn hip_valley<T: Float>(rise: T, pitch_a: T, pitch_b: T) -> Result<HipValley<T>, Error>
 sig|src/roof.rs|hip_valley_at_corner|pub fn hip_valley_at_corner<T: Float>( rise: T, pitch_a: T, pitch_b: T, corner: T, ) -> Result<HipValley<T>, Error>
 sig|src/roof.rs|roof_surface_area|pub fn roof_surface_area<T: Float>(plan_area: T, pitch: T) -> Result<T, Error>
 sig|src/roof.rs|gable_end_area|pub fn gable_end_area<T: Float>(span: T, pitch: T) -> Result<T, Error>
+sig|src/roof.rs|roof_surface_area_propagate|pub fn roof_surface_area_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+sig|src/roof.rs|roof_surface_area_u|pub fn roof_surface_area_u<T: Float>( plan_area: Measured<T>, pitch: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/roof.rs|gable_end_area_propagate|pub fn gable_end_area_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+sig|src/roof.rs|gable_end_area_u|pub fn gable_end_area_u<T: Float>( span: Measured<T>, pitch: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/roof.rs|hip_valley_propagate|pub fn hip_valley_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<HipValley<Result<Propagated<T, 3>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/roof.rs|hip_valley_u|pub fn hip_valley_u<T: Float>( rise: Measured<T>, pitch_a: Measured<T>, pitch_b: Measured<T>, ) -> Result<HipValley<Field<T>>, UncertainError>
+sig|src/roof.rs|hip_valley_at_corner_propagate|pub fn hip_valley_at_corner_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<HipValley<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/roof.rs|hip_valley_at_corner_u|pub fn hip_valley_at_corner_u<T: Float>( rise: Measured<T>, pitch_a: Measured<T>, pitch_b: Measured<T>, corner: Measured<T>, ) -> Result<HipValley<Field<T>>, UncertainError>
 sig|src/shade.rs|shadow_angles|pub fn shadow_angles<T: Float>( altitude: T, azimuth: T, wall_azimuth: T, ) -> Result<ShadowAngles<T>, Error>
 sig|src/shade.rs|overhang_shade|pub fn overhang_shade<T: Float>( projection: T, gap: T, height: T, vertical_angle: T, ) -> Result<T, Error>
 sig|src/shade.rs|overhang_projection|pub fn overhang_projection<T: Float>( gap: T, height: T, vertical_angle: T, fraction: T, ) -> Result<T, Error>
 sig|src/shade.rs|fin_shade|pub fn fin_shade<T: Float>( projection: T, gap: T, width: T, horizontal_angle: T, ) -> Result<T, Error>
 sig|src/shade.rs|finite_overhang_shade|pub fn finite_overhang_shade<T: Float>( overhang: &FiniteOverhang<T>, width: T, height: T, vertical_angle: T, horizontal_angle: T, ) -> Result<T, Error>
+sig|src/shade.rs|shadow_angles_propagate|pub fn shadow_angles_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<ShadowAnglesU<Result<Propagated<T, 3>, Unavailable>>, UncertainError>
+sig|src/shade.rs|shadow_angles_u|pub fn shadow_angles_u<T: Float>( altitude: Measured<T>, azimuth: Measured<T>, wall_azimuth: Measured<T>, ) -> Result<ShadowAnglesU<Field<T>>, UncertainError>
+sig|src/shade.rs|overhang_shade_propagate|pub fn overhang_shade_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+sig|src/shade.rs|overhang_shade_u|pub fn overhang_shade_u<T: Float>( projection: Measured<T>, gap: Measured<T>, height: Measured<T>, vertical_angle: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/shade.rs|overhang_projection_propagate|pub fn overhang_projection_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+sig|src/shade.rs|overhang_projection_u|pub fn overhang_projection_u<T: Float>( gap: Measured<T>, height: Measured<T>, vertical_angle: Measured<T>, fraction: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/shade.rs|finite_overhang_shade_propagate|pub fn finite_overhang_shade_propagate<T: Float>( values: [T; 8], std_dev: [T; 8], correlation: Option<[[T; 8]; 8]>, ) -> Result<Propagated<T, 8>, UncertainError>
+sig|src/shade.rs|finite_overhang_shade_u|pub fn finite_overhang_shade_u<T: Float>( projection: Measured<T>, gap: Measured<T>, left: Measured<T>, right: Measured<T>, width: Measured<T>, height: Measured<T>, vertical_angle: Measured<T>, horizontal_angle: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/shade.rs|fin_shade_propagate|pub fn fin_shade_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+sig|src/shade.rs|fin_shade_u|pub fn fin_shade_u<T: Float>( projection: Measured<T>, gap: Measured<T>, width: Measured<T>, horizontal_angle: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
 sig|src/shade_window.rs|overhang_fins_shade|pub fn overhang_fins_shade<T: Float>( overhang: &FiniteOverhang<T>, fin_projection: T, width: T, height: T, vertical_angle: T, horizontal_angle: T, ) -> Result<T, Error>
 sig|src/shade_window.rs|window_grid_shade|pub fn window_grid_shade<T: Float>( overhang: &FiniteOverhang<T>, fin_projection: T, grid: &WindowGrid<T>, vertical_angle: T, horizontal_angle: T, out: &mut [T], ) -> Result<T, Error>
+sig|src/shade_window.rs|overhang_fins_shade_propagate|pub fn overhang_fins_shade_propagate<T: Float>( values: [T; 9], std_dev: [T; 9], correlation: Option<[[T; 9]; 9]>, ) -> Result<Propagated<T, 9>, UncertainError>
+sig|src/shade_window.rs|overhang_fins_shade_u|pub fn overhang_fins_shade_u<T: Float>( projection: Measured<T>, gap: Measured<T>, left: Measured<T>, right: Measured<T>, fin_projection: Measured<T>, width: Measured<T>, height: Measured<T>, vertical_angle: Measured<T>, horizontal_angle: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
 sig|src/stair.rs|all_ok|pub fn all_ok(&self) -> bool
 sig|src/stair.rs|stair_layout|pub fn stair_layout<T: Float>( total_rise: T, max_riser: T, tread: T, ) -> Result<StairLayout<T>, Error>
 sig|src/stair.rs|stair_check|pub fn stair_check<T: Float>( riser: T, tread: T, limits: &StairLimits<T>, ) -> Result<StairCheck, Error>
 sig|src/stair.rs|spiral_stair_layout|pub fn spiral_stair_layout<T: Float>( total_rise: T, max_riser: T, turn: T, walkline_radius: T, ) -> Result<SpiralStairLayout<T>, Error>
+sig|src/stair.rs|stair_layout_propagate|pub fn stair_layout_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<StairLayoutU<Out<T, 3>>, UncertainError>
+sig|src/stair.rs|stair_layout_u|pub fn stair_layout_u<T: Float>( total_rise: Measured<T>, max_riser: Measured<T>, tread: Measured<T>, ) -> Result<StairLayoutU<Field<T>>, UncertainError>
+sig|src/stair.rs|spiral_stair_layout_propagate|pub fn spiral_stair_layout_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<SpiralStairLayoutU<Out<T, 4>>, UncertainError>
+sig|src/stair.rs|spiral_stair_layout_u|pub fn spiral_stair_layout_u<T: Float>( total_rise: Measured<T>, max_riser: Measured<T>, turn: Measured<T>, walkline_radius: Measured<T>, ) -> Result<SpiralStairLayoutU<Field<T>>, UncertainError>
 sig|src/stair_headroom.rs|flight_clear_height|pub fn flight_clear_height<T: Float>( total_rise: T, total_run: T, opening_start: T, opening_height: T, ) -> Result<FlightClearance<T>, Error>
 sig|src/stair_headroom.rs|winder_clear_height|pub fn winder_clear_height<T: Float>( turn: T, winder_rise: T, opening_angle: T, opening_height: T, ) -> Result<T, Error>
 sig|src/stair_headroom.rs|headroom_opening_start|pub fn headroom_opening_start<T: Float>( total_rise: T, total_run: T, opening_height: T, min_clear: T, ) -> Result<T, Error>
 sig|src/stair_headroom.rs|stair_landings|pub fn stair_landings<T: Float>( total_rise: T, max_riser: T, max_flight_rise: T, tread_depth: T, landing_depth: T, ) -> Result<LandingLayout<T>, Error>
+sig|src/stair_headroom.rs|flight_clear_height_propagate|pub fn flight_clear_height_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Fields<T>, UncertainError>
+sig|src/stair_headroom.rs|flight_clear_height_u|pub fn flight_clear_height_u<T: Float>( total_rise: Measured<T>, total_run: Measured<T>, opening_start: Measured<T>, opening_height: Measured<T>, ) -> Result<FlightClearanceU<Field<T>>, UncertainError>
+sig|src/stair_headroom.rs|winder_clear_height_propagate|pub fn winder_clear_height_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+sig|src/stair_headroom.rs|winder_clear_height_u|pub fn winder_clear_height_u<T: Float>( turn: Measured<T>, winder_rise: Measured<T>, opening_angle: Measured<T>, opening_height: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/stair_headroom.rs|headroom_opening_start_propagate|pub fn headroom_opening_start_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+sig|src/stair_headroom.rs|headroom_opening_start_u|pub fn headroom_opening_start_u<T: Float>( total_rise: Measured<T>, total_run: Measured<T>, opening_height: Measured<T>, min_clear: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/stair_headroom.rs|stair_landings_propagate|pub fn stair_landings_propagate<T: Float>( values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>, ) -> Result<Fields<T>, UncertainError>
+sig|src/stair_headroom.rs|stair_landings_u|pub fn stair_landings_u<T: Float>( total_rise: Measured<T>, max_riser: Measured<T>, max_flight_rise: Measured<T>, tread_depth: Measured<T>, landing_depth: Measured<T>, ) -> Result<LandingLayoutU<Result<Uncertain<T>, Unavailable>>, UncertainError>
 sig|src/stair_winder.rs|winder_tread|pub fn winder_tread<T: Float>( angle: T, inner_distance: T, stair_width: T, walkline_distance: T, ) -> Result<WinderTread<T>, Error>
+sig|src/stair_winder.rs|winder_tread_propagate|pub fn winder_tread_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Fields<T>, UncertainError>
+sig|src/stair_winder.rs|winder_tread_u|pub fn winder_tread_u<T: Float>( angle: Measured<T>, inner_distance: Measured<T>, stair_width: Measured<T>, walkline_distance: Measured<T>, ) -> Result<WinderTreadU<Field<T>>, UncertainError>
 sig|src/volume.rs|prismoidal_volume|pub fn prismoidal_volume<T: Float>(a1: T, am: T, a2: T, length: T) -> Result<T, Error>
 sig|src/volume.rs|average_end_area_volume|pub fn average_end_area_volume<T: Float>(a1: T, a2: T, length: T) -> Result<T, Error>
 sig|src/volume.rs|frustum_volume|pub fn frustum_volume<T: Float>(a1: T, a2: T, height: T) -> Result<T, Error>
@@ -52,6 +106,22 @@ sig|src/volume.rs|cone_frustum_volume|pub fn cone_frustum_volume<T: Float>(r1: T
 sig|src/volume.rs|spherical_cap_volume|pub fn spherical_cap_volume<T: Float>(radius: T, height: T) -> Result<T, Error>
 sig|src/volume.rs|grid_volume|pub fn grid_volume<T: Float>( heights: &[T], columns: usize, dx: T, dy: T, datum: T, ) -> Result<T, Error>
 sig|src/volume.rs|truncated_prism_volume|pub fn truncated_prism_volume<T: Float>( vertices: &[[T; 2]; 3], heights: [T; 3], ) -> Result<T, Error>
+sig|src/volume.rs|prismoidal_volume_propagate|pub fn prismoidal_volume_propagate<T: Float>( values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<Propagated<T, 4>, UncertainError>
+sig|src/volume.rs|prismoidal_volume_u|pub fn prismoidal_volume_u<T: Float>( a1: Measured<T>, am: Measured<T>, a2: Measured<T>, length: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/volume.rs|average_end_area_volume_propagate|pub fn average_end_area_volume_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
+sig|src/volume.rs|average_end_area_volume_u|pub fn average_end_area_volume_u<T: Float>( a1: Measured<T>, a2: Measured<T>, length: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/volume.rs|frustum_volume_propagate|pub fn frustum_volume_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
+sig|src/volume.rs|frustum_volume_u|pub fn frustum_volume_u<T: Float>( a1: Measured<T>, a2: Measured<T>, height: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/volume.rs|cone_frustum_volume_propagate|pub fn cone_frustum_volume_propagate<T: Float>( values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>, ) -> Result<Propagated<T, 3>, UncertainError>
+sig|src/volume.rs|cone_frustum_volume_u|pub fn cone_frustum_volume_u<T: Float>( r1: Measured<T>, r2: Measured<T>, height: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/volume.rs|truncated_prism_volume_propagate|pub fn truncated_prism_volume_propagate<T: Float>( values: [T; 9], std_dev: [T; 9], correlation: Option<[[T; 9]; 9]>, ) -> Result<Propagated<T, 9>, UncertainError>
+sig|src/volume.rs|truncated_prism_volume_u|pub fn truncated_prism_volume_u<T: Float>( p1: [Measured<T>; 2], p2: [Measured<T>; 2], p3: [Measured<T>; 2], heights: [Measured<T>; 3], ) -> Result<Uncertain<T>, UncertainError>
+sig|src/volume.rs|spherical_cap_volume_propagate|pub fn spherical_cap_volume_propagate<T: Float>( values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>, ) -> Result<Propagated<T, 2>, UncertainError>
+sig|src/volume.rs|spherical_cap_volume_u|pub fn spherical_cap_volume_u<T: Float>( radius: Measured<T>, height: Measured<T>, ) -> Result<Uncertain<T>, UncertainError>
+sig|src/whole_task.rs|stair_design|pub fn stair_design<T: Float>( total_rise: T, max_riser: T, tread: T, limits: &StairLimits<T>, opening_height: T, min_clear: T, ) -> Result<StairDesign<T>, Error>
+sig|src/whole_task.rs|roof_areas|pub fn roof_areas<T: Float>( kind: RoofKind, length: T, width: T, pitch: T, overhang: T, ) -> Result<RoofAreas<T>, Error>
+sig|src/whole_task.rs|roof_areas_propagate|pub fn roof_areas_propagate<T: Float>( kind: RoofKind, values: [T; 4], std_dev: [T; 4], correlation: Option<[[T; 4]; 4]>, ) -> Result<RoofAreas<Result<Propagated<T, 4>, crate::uncertain::Unavailable>>, UncertainError>
+sig|src/whole_task.rs|roof_areas_u|pub fn roof_areas_u<T: Float>( kind: RoofKind, length: Measured<T>, width: Measured<T>, pitch: Measured<T>, overhang: Measured<T>, ) -> Result<RoofAreas<Field<T>>, UncertainError>
 hdr|rm_archgeom_error_kind|int32_t rm_archgeom_error_kind(int32_t code);
 hdr|rm_archgeom_pitch_angle|int32_t rm_archgeom_pitch_angle(double rise, double run, double *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_pitch_angle_f32|int32_t rm_archgeom_pitch_angle_f32(float rise, float run, float *out, rm_archgeom_error_detail *detail);
@@ -85,6 +155,10 @@ hdr|rm_archgeom_stair_layout|int32_t rm_archgeom_stair_layout(double total_rise,
 hdr|rm_archgeom_stair_layout_f32|int32_t rm_archgeom_stair_layout_f32(float total_rise, float max_riser, float tread, rm_archgeom_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_stair_check|int32_t rm_archgeom_stair_check(double riser, double tread, const rm_archgeom_stair_limits *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_stair_check_f32|int32_t rm_archgeom_stair_check_f32(float riser, float tread, const rm_archgeom_stair_limits_f32 *limits, rm_archgeom_stair_check_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_design|int32_t rm_archgeom_stair_design(double total_rise, double max_riser, double tread, const rm_archgeom_stair_limits *limits, double opening_height, double min_clear, rm_archgeom_stair_design_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_stair_design_f32|int32_t rm_archgeom_stair_design_f32(float total_rise, float max_riser, float tread, const rm_archgeom_stair_limits_f32 *limits, float opening_height, float min_clear, rm_archgeom_stair_design_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_roof_areas|int32_t rm_archgeom_roof_areas(int32_t kind, double length, double width, double pitch, double overhang, rm_archgeom_roof_areas_result *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_roof_areas_f32|int32_t rm_archgeom_roof_areas_f32(int32_t kind, float length, float width, float pitch, float overhang, rm_archgeom_roof_areas_result_f32 *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_ramp_layout|int32_t rm_archgeom_ramp_layout(double total_rise, double max_slope, double max_run_rise, double landing, rm_archgeom_ramp_layout_result *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_ramp_layout_f32|int32_t rm_archgeom_ramp_layout_f32(float total_rise, float max_slope, float max_run_rise, float landing, rm_archgeom_ramp_layout_result_f32 *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_ramp_check|int32_t rm_archgeom_ramp_check(double rise, double run, double max_slope, double max_run_rise, rm_archgeom_ramp_check_result *out, rm_archgeom_error_detail *detail);
@@ -113,6 +187,14 @@ hdr|rm_archgeom_finite_overhang_shade|int32_t rm_archgeom_finite_overhang_shade(
 hdr|rm_archgeom_finite_overhang_shade_f32|int32_t rm_archgeom_finite_overhang_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float width, float height, float vertical_angle, float horizontal_angle, float *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_spiral_stair_layout|int32_t rm_archgeom_spiral_stair_layout(double total_rise, double max_riser, double turn, double walkline_radius, rm_archgeom_spiral_stair_layout_result *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_spiral_stair_layout_f32|int32_t rm_archgeom_spiral_stair_layout_f32(float total_rise, float max_riser, float turn, float walkline_radius, rm_archgeom_spiral_stair_layout_result_f32 *out, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_offset|int32_t rm_archgeom_polygon_offset(const double *vertices, size_t vertices_len, double distance, double miter_limit, double *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_offset_f32|int32_t rm_archgeom_polygon_offset_f32(const float *vertices, size_t vertices_len, float distance, float miter_limit, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_triangulate|int32_t rm_archgeom_polygon_triangulate(const double *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_triangulate_f32|int32_t rm_archgeom_polygon_triangulate_f32(const float *vertices, size_t vertices_len, size_t *output, size_t output_len, size_t *scratch, size_t scratch_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_clip_half_plane|int32_t rm_archgeom_polygon_clip_half_plane(const double *vertices, size_t vertices_len, const double *line_start, const double *line_end, double *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_clip_half_plane_f32|int32_t rm_archgeom_polygon_clip_half_plane_f32(const float *vertices, size_t vertices_len, const float *line_start, const float *line_end, float *output, size_t output_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_clip_convex|int32_t rm_archgeom_polygon_clip_convex(const double *vertices, size_t vertices_len, const double *clip, size_t clip_len, double *output, size_t output_len, double *scratch_a, size_t scratch_a_len, double *scratch_b, size_t scratch_b_len, size_t *count, rm_archgeom_error_detail *detail);
+hdr|rm_archgeom_polygon_clip_convex_f32|int32_t rm_archgeom_polygon_clip_convex_f32(const float *vertices, size_t vertices_len, const float *clip, size_t clip_len, float *output, size_t output_len, float *scratch_a, size_t scratch_a_len, float *scratch_b, size_t scratch_b_len, size_t *count, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_grid_volume|int32_t rm_archgeom_grid_volume(const double *heights, size_t heights_len, size_t columns, double dx, double dy, double datum, double *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_grid_volume_f32|int32_t rm_archgeom_grid_volume_f32(const float *heights, size_t heights_len, size_t columns, float dx, float dy, float datum, float *out, rm_archgeom_error_detail *detail);
 hdr|rm_archgeom_truncated_prism_volume|int32_t rm_archgeom_truncated_prism_volume(const double *vertices, const double *heights, double *out, rm_archgeom_error_detail *detail);
