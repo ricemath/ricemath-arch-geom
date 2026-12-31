@@ -9,3 +9,5 @@ The resource test fails as expected before assistant.json exists. The native C l
 - 2026-12-31T11:16:34Z launcher: no commit for 60 s; 319 s elapsed. Files changed so far: docs/assistant/functions.json, docs/worker-notes/demand-c0a95b4b83ed4ce7ac39cf55324b3a89.md, python/tests/test_assistant.py, tools/check_assistant.py.
 
 Catalog draft covers 43 public functions across eight groups. Completing grouped input units, named result fields, real spreadsheet names, and natural-language search questions.
+
+All 43 generated examples and all 43 search questions pass; checker self-test also passes. Added the wheel package-data entry and a gate part; next validate the installed wheel and focused lint checks.
