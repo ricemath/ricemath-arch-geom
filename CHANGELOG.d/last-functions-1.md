@@ -1,2 +1,3 @@
 - Add combined stair design and roof areas to Go and Ada with fixture replay; document the existing COBOL calls and bind release text in COBOL and Excel XLL.
 - Record the existing C# and Excel XLL combined-result exclusions in language coverage and regenerate the shrinking language gap lists.
+- Give the combined Ada functions their own documentation headings and shared plain-language descriptions, as required by the existing page coverage test.
