@@ -111,7 +111,10 @@ def names(root: Path, language: str) -> set[str]:
         name = str(path.relative_to(folder))
         if path.suffix not in LANGUAGES[language] or SKIP.search(name) or TEST.search(name):
             continue
-        for word in {path.stem, *WORD.findall(path.read_text(encoding="utf-8", errors="replace"))}:
+        for word in {
+            path.stem,
+            *WORD.findall(path.read_text(encoding="utf-8", errors="replace")),
+        }:
             pieces = word.split("_")
             found |= {plain("_".join(pieces[i:])) for i in range(min(len(pieces), 6))}
     return found
@@ -131,15 +134,14 @@ def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, st
     bases = {
         n: n.removesuffix(ending)
         for n in all_names
-        for ending in ("_f32", "_ratio", "_i64")
+        for ending in ("_ratio", "_i64")
         if n.endswith(ending) and n.removesuffix(ending) in all_names
     }
     return {
         (x, n)
         for x, there in have.items()
         for n in all_names
-        if not spellings(n) & there
-        and not (n in bases and spellings(bases[n]) & there)
+        if not spellings(n) & there and not (n in bases and spellings(bases[n]) & there)
     }
 
 
@@ -268,7 +270,10 @@ def gap_format_test() -> None:
         ):
             bad = path / filename
             bad.write_text(content, encoding="utf-8")
-            for operation in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+            for operation in (
+                lambda: read_gaps(path),
+                lambda: write_gaps(path, set(), []),
+            ):
                 message = ""
                 try:
                     operation()
@@ -333,16 +338,15 @@ async def gap_merge_test() -> None:
 
 def number_forms_test() -> None:
     """Given C forms, defer only those whose plain function exists in the language."""
-    forms = ["alpha", "alpha_f32", "alpha_ratio", "alpha_i64"]
+    forms = ["alpha", "alpha_ratio", "alpha_i64"]
     assert absent(forms, {"go": {"alpha"}}) == set()
     assert absent(forms, {"go": set()}) == {("go", n) for n in forms}
     for form in forms[1:]:
         assert absent([form], {"go": {"alpha"}}) == {("go", form)}
     assert absent([*forms, "beta"], {"go": {"alpha"}}) == {("go", "beta")}
+    assert absent(["alpha", "alpha_f32"], {"go": {"alpha"}}) == {("go", "alpha_f32")}
     assert absent(["alpha_u"], {"go": {"alpha"}}) == {("go", "alpha_u")}
-    assert absent(forms, {"go": {"alpha"}, "ada": set()}) == {
-        ("ada", n) for n in forms
-    }
+    assert absent(forms, {"go": {"alpha"}, "ada": set()}) == {("ada", n) for n in forms}
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
@@ -380,7 +384,10 @@ def dynamic_names(data: bytes) -> set[str]:
         text = sections[int.from_bytes(head[40:44], "little")]
         strings = int.from_bytes(text[24:32], "little")
         for at in range(offset, offset + length, 24):
-            name, shndx = int.from_bytes(data[at : at + 4], "little"), data[at + 6 : at + 8]
+            name, shndx = (
+                int.from_bytes(data[at : at + 4], "little"),
+                data[at + 6 : at + 8],
+            )
             if shndx != b"\0\0":
                 end = data.index(b"\0", strings + name)
                 found.add(data[strings + name : end].decode("ascii", errors="replace"))
