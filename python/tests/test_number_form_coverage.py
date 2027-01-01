@@ -89,7 +89,9 @@ def _map(value: object, convert: Callable) -> object:
     return convert(value)
 
 
-@pytest.mark.parametrize("row", [r for r in ROWS if r["f64"] != "-"], ids=lambda r: r["function"])
+@pytest.mark.parametrize(
+    "row", [r for r in ROWS if r["f64"] != "-"], ids=operator.itemgetter("function")
+)
 def test_each_table_example(row: dict[str, str]) -> None:
     """Given each table row, when its forms run, then results agree or the page explains absence."""
     name = row["function"]

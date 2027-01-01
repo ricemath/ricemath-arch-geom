@@ -137,7 +137,7 @@ def _wrap(
             return plain(*bound.args, **bound.kwargs)
         return plain(*args, **kwargs)
 
-    setattr(call, "__signature__", signature)
+    call.__dict__["__signature__"] = signature
     if hasattr(plain, "__wrapped__"):
         call.__wrapped__ = plain.__wrapped__  # type: ignore[attr-defined]
     else:
