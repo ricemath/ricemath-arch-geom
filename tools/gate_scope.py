@@ -76,11 +76,15 @@ def owner(name: str) -> str | None:
             if re.fullmatch(own, name):
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        # Consume compound names first, so excel-xll does not also name Excel.
+        support = name
+        for compound in ("excel-xll", "excel_xll"):
+            support = support.replace(compound, "xll")
         found = {
             lang
             for lang, (_, _, stems) in LANGUAGES.items()
             for stem in stems
-            if re.search(rf"(?:^|[._/-]){re.escape(stem)}(?:[._/-]|$)", name)
+            if re.search(rf"(?:^|[._/-]){re.escape(stem)}(?:[._/-]|$)", support)
         }
         return found.pop() if len(found) == 1 else None
     if (
@@ -305,6 +309,17 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
+    for lang, (_, folders, stems) in LANGUAGES.items():
+        errors.extend(
+            f"{name}: wrong owner"
+            for name in (
+                f"{folders[0]}example",
+                f"tools/gate.d/10-{stems[0]}.sh",
+                f"tools/language_gaps/{stems[0]}.txt",
+                f"tools/lint/{stems[0]}_rules.toml",
+            )
+            if owner(name) != lang
+        )
     paths = ["tools/gate.d/10-php.sh", "tools/gate.d/20-go.sh", "tools/gate.d/30-shared.sh"]
     if part_loop(paths, {"php"}) != (
         "for part in tools/gate.d/10-php.sh tools/gate.d/30-shared.sh; do"
