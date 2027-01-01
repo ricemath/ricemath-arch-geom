@@ -1,3 +1,4 @@
+// @generated number-form sections by tools/gen_wasm_forms.py; the remaining binding is maintained by hand.
 /** Plain WebAssembly calls for Node 22 and browsers. Only load() with no argument reads a file. */
 /** @typedef {import("./arch-geom.js").Functions} Functions */
 /** @typedef {import("./arch-geom.js").LoadedModule} LoadedModule */
@@ -18,6 +19,59 @@ export class ArchGeomError extends Error {
     this.reason = reason;
   }
 }
+
+// BEGIN GENERATED NUMBER FORMS
+/** @type {readonly (readonly [string, string, number, boolean, boolean, boolean])[]} */
+const NUMBER_FORMS = [
+  ["pitchAngle", "pitch_angle", 2, true, true, false],
+  ["pitchFromAngle", "pitch_from_angle", 1, true, true, false],
+  ["slopeFactor", "slope_factor", 1, true, true, false],
+  ["rafterLength", "rafter_length", 2, true, true, false],
+  ["hipValley", "hip_valley", 3, true, true, false],
+  ["roofSurfaceArea", "roof_surface_area", 2, true, true, false],
+  ["gableEndArea", "gable_end_area", 2, true, true, true],
+  ["prismoidalVolume", "prismoidal_volume", 4, true, true, true],
+  ["averageEndAreaVolume", "average_end_area_volume", 3, true, true, true],
+  ["frustumVolume", "frustum_volume", 3, true, true, false],
+  ["coneFrustumVolume", "cone_frustum_volume", 3, true, true, false],
+  ["sphericalCapVolume", "spherical_cap_volume", 2, true, true, false],
+  ["arcFromChordRise", "arc_from_chord_rise", 2, true, true, false],
+  ["arcFromRadiusAngle", "arc_from_radius_angle", 2, true, true, false],
+  ["stairLayout", "stair_layout", 3, true, true, false],
+  ["stairCheck", "stair_check", 8, true, false, false],
+  ["rampLayout", "ramp_layout", 4, true, true, false],
+  ["rampCheck", "ramp_check", 4, true, true, false],
+  ["polygonProps", "polygon_props", 1, true, false, false],
+  ["polygonVolumeUnderPlane", "polygon_volume_under_plane", 4, true, false, false],
+  ["shadowAngles", "shadow_angles", 3, true, true, false],
+  ["overhangShade", "overhang_shade", 4, true, true, false],
+  ["overhangProjection", "overhang_projection", 4, true, true, false],
+  ["finShade", "fin_shade", 4, true, true, false],
+  ["polygonWithHolesProps", "polygon_with_holes_props", 1, true, false, false],
+  ["curvedRampSlopes", "curved_ramp_slopes", 4, true, true, false],
+  ["resultantSlope", "resultant_slope", 2, true, true, false],
+  ["hipValleyAtCorner", "hip_valley_at_corner", 4, true, true, false],
+  ["finiteOverhangShade", "finite_overhang_shade", 8, true, false, false],
+  ["spiralStairLayout", "spiral_stair_layout", 4, true, true, false],
+  ["gridVolume", "grid_volume", 5, true, false, false],
+  ["truncatedPrismVolume", "truncated_prism_volume", 9, true, false, false],
+  ["winderTread", "winder_tread", 4, true, true, false],
+  ["flightClearHeight", "flight_clear_height", 4, true, true, false],
+  ["winderClearHeight", "winder_clear_height", 4, true, true, true],
+  ["stairDesign", "stair_design", 11, true, false, false],
+  ["roofAreas", "roof_areas", 5, true, false, false],
+  ["headroomOpeningStart", "headroom_opening_start", 4, true, true, true],
+  ["stairLandings", "stair_landings", 5, true, true, false],
+  ["rafterCuts", "rafter_cuts", 2, true, true, false],
+  ["hipRoofFraming", "hip_roof_framing", 4, true, false, false],
+  ["overhangFinsShade", "overhang_fins_shade", 9, true, false, false],
+  ["windowGridShade", "window_grid_shade", 13, true, false, false],
+  ["polygonClipHalfPlane", "polygon_clip_half_plane", 5, true, false, false],
+  ["polygonClipConvex", "polygon_clip_convex", 2, true, false, false],
+  ["polygonOffset", "polygon_offset", 3, true, false, false],
+  ["polygonTriangulate", "polygon_triangulate", 1, true, false, false],
+];
+// END GENERATED NUMBER FORMS
 
 // Member, module function name, positional argument names (.. marks a packed tail).
 /** @type {readonly (readonly [string, string, string])[]} */

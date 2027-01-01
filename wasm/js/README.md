@@ -2046,7 +2046,30 @@ A result is never returned together with an error: read the result only when no 
 
 ## Number types
 
-- All numbers are JavaScript numbers (f64).
+Plain functions take JavaScript numbers (f64). The ending `F32` rounds every real
+input with `Math.fround` and gives single-precision results. Counts remain numbers
+and flags remain booleans. The existing `m.f32` functions keep their behavior.
+
+The ending `Ratio` takes `bigint` integers or `{ num, den }` ratios with bigint
+parts, mixed in one call. Each input part must fit a signed 64-bit integer.
+Exact formulas give a reduced `{ num, den }` result with bigint parts; other
+formulas round ratios once and give the plain result (a number or named fields).
+A rounded form rejects an integer such as `2n ** 53n + 1n` that f64 cannot hold
+exactly. A zero denominator, an out-of-range integer or f32 overflow is an error.
+Use a ratio record when you intend to round a fraction.
+
+```js
+console.log(m.f64.rafterLengthF32(12, 0));
+// Output: 12
+console.log(m.f64.averageEndAreaVolumeRatio(10n, 16n, 20n));
+// Output: { num: 260n, den: 1n }
+console.log(m.f64.rafterLengthRatio(12n, { num: 0n, den: 1n }));
+// Output: 12
+```
+
+<!-- BEGIN GENERATED NUMBER FORM EXCEPTIONS -->
+`stairCheckRatio`, `polygonVolumeUnderPlaneRatio`, `finiteOverhangShadeRatio`, `gridVolumeRatio`, `stairDesignRatio`, `roofAreasRatio`, `hipRoofFramingRatio`, `overhangFinsShadeRatio`: no ratio form. Their current ABI packs a list, structure or array into number slots; it has no exact input layout or caller-owned exact work buffer. Their F32 forms retain the packed layout.
+<!-- END GENERATED NUMBER FORM EXCEPTIONS -->
 - `m.f32` rounds inputs to f32, calculates in f32 and widens the results exactly.
 - Counts are numbers and flags are booleans.
 - The argument limit is 16,777,216 slots.
