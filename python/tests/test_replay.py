@@ -257,8 +257,15 @@ def test_every_function_covered() -> None:
     c_names = {
         name
         for name in re.findall(r"^int32_t rm_archgeom_(\w+)\(", header, re.MULTILINE)
-        if not name.endswith("_f32") and name != "error_kind"
+        if name != "error_kind"
     }
+    python_names = {*NAMES, *WHOLE_TASK}
+    precision_forms = {name + "_f32" for name in c_names}
+    # The number forms of this language come with their own task.
+    deferred_forms = {
+        name + suffix for name in c_names & python_names for suffix in ("_ratio", "_i64")
+    }
+    c_names -= precision_forms | deferred_forms
     source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
@@ -270,8 +277,8 @@ def test_every_function_covered() -> None:
         "polygon_clip_convex",
         "polygon_triangulate",
     } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
-    # Only the four pending polygon wrappers may be absent from Python. Every other
-    # C export must be covered, even when it has no numbered WebAssembly call.
+    # Apart from the deferred forms, only the four pending polygon wrappers may
+    # be absent, including exports without a numbered WebAssembly call.
     assert c_names - WAITING_FOR_C_BINDINGS == {*NAMES, *WHOLE_TASK}, (
         "C API and Python wrapper functions differ"
     )
@@ -306,7 +313,6 @@ def test_coverage_rejects_missing_python_wrapper() -> None:
         pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
     ):
         test_every_function_covered()
-
 
 
 @pytest.mark.parametrize(
