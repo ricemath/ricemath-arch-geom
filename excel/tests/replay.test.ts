@@ -66,7 +66,9 @@ await test("every f64 member and fixture replays through Excel", async (): Promi
   setErrorFactory((code, message) => new Error(`${code} ${message}`));
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   // Excel cells carry numbers; named single-precision and bigint forms belong to the JS API.
-  for (const name of Object.keys(module.f64).filter((name) => name !== "call" && !/(?:F32|Ratio)$/.test(name))) {
+  for (const name of Object.keys(module.f64).filter(
+    (name) => name !== "call" && !/(?:F32|Ratio)$/.test(name),
+  )) {
     assert.equal(
       typeof Reflect.get(bindings, name),
       "function",
