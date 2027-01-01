@@ -1,6 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Number forms dispatch, table coverage and exact input boundaries."""
 
+import subprocess
+import sys
 from fractions import Fraction
 
 import pyrmatharchgeom as ag
@@ -55,9 +57,6 @@ def test_float32_dispatch_and_overflow() -> None:
 
 def test_import_does_not_load_numpy() -> None:
     """Given a fresh interpreter, when the package loads, then numpy stays unloaded."""
-    import subprocess
-    import sys
-
     subprocess.run(
         [
             sys.executable,
