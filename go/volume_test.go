@@ -220,27 +220,9 @@ func volumeInputErrors[T Float](t *testing.T) {
 // pendingGo lists pending plain ports. Measured omissions are documented separately on the Go page.
 var pendingGo = []string{}
 
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
-		"arc_from_chord_rise": ArcFromChordRise[float64], "arc_from_radius_angle": ArcFromRadiusAngle[float64],
-		"pitch_angle": PitchAngle[float64], "pitch_from_angle": PitchFromAngle[float64],
-		"slope_factor": SlopeFactor[float64], "rafter_length": RafterLength[float64],
-		"polygon_props": NewPolygonProps[float64], "polygon_volume_under_plane": PolygonVolumeUnderPlane[float64],
-		"polygon_with_holes_props": PolygonWithHolesProps[float64],
-		"ramp_layout":              NewRampLayout[float64], "ramp_check": NewRampCheck[float64],
-		"curved_ramp_slopes": NewCurvedRampSlopes[float64], "resultant_slope": ResultantSlope[float64],
-		"hip_valley": NewHipValley[float64], "hip_valley_at_corner": HipValleyAtCorner[float64],
-		"roof_surface_area": RoofSurfaceArea[float64], "gable_end_area": GableEndArea[float64],
-		"shadow_angles": NewShadowAngles[float64], "overhang_shade": OverhangShade[float64],
-		"overhang_projection": OverhangProjection[float64], "fin_shade": FinShade[float64],
-		"finite_overhang_shade": FiniteOverhangShade[float64],
-		"stair_layout":          NewStairLayout[float64], "stair_check": NewStairCheck[float64],
-		"spiral_stair_layout": NewSpiralStairLayout[float64],
-		"prismoidal_volume":   PrismoidalVolume[float64], "average_end_area_volume": AverageEndAreaVolume[float64],
-		"frustum_volume": FrustumVolume[float64], "cone_frustum_volume": ConeFrustumVolume[float64],
-		"spherical_cap_volume": SphericalCapVolume[float64], "grid_volume": GridVolume[float64],
-		"truncated_prism_volume": TruncatedPrismVolume[float64],
-	}
+// documentedUncertainGoOmissions accepts only absent measured forms of existing plain Go calls.
+func documentedUncertainGoOmissions(t *testing.T, ports map[string]any) map[string]bool {
+	t.Helper()
 	declarations := regexp.MustCompile(`(?m)^func ([A-Z][A-Za-z0-9_]*)`)
 	exported := make(map[string]bool)
 	entries, err := os.ReadDir(".")
@@ -277,6 +259,31 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		replayAssert(t, strings.TrimSpace(cells[2]) == "not in this language yet", "omission needs its reason: "+name)
 		omitted[name] = true
 	}
+	return omitted
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := map[string]any{
+		"arc_from_chord_rise": ArcFromChordRise[float64], "arc_from_radius_angle": ArcFromRadiusAngle[float64],
+		"pitch_angle": PitchAngle[float64], "pitch_from_angle": PitchFromAngle[float64],
+		"slope_factor": SlopeFactor[float64], "rafter_length": RafterLength[float64],
+		"polygon_props": NewPolygonProps[float64], "polygon_volume_under_plane": PolygonVolumeUnderPlane[float64],
+		"polygon_with_holes_props": PolygonWithHolesProps[float64],
+		"ramp_layout":              NewRampLayout[float64], "ramp_check": NewRampCheck[float64],
+		"curved_ramp_slopes": NewCurvedRampSlopes[float64], "resultant_slope": ResultantSlope[float64],
+		"hip_valley": NewHipValley[float64], "hip_valley_at_corner": HipValleyAtCorner[float64],
+		"roof_surface_area": RoofSurfaceArea[float64], "gable_end_area": GableEndArea[float64],
+		"shadow_angles": NewShadowAngles[float64], "overhang_shade": OverhangShade[float64],
+		"overhang_projection": OverhangProjection[float64], "fin_shade": FinShade[float64],
+		"finite_overhang_shade": FiniteOverhangShade[float64],
+		"stair_layout":          NewStairLayout[float64], "stair_check": NewStairCheck[float64],
+		"spiral_stair_layout": NewSpiralStairLayout[float64],
+		"prismoidal_volume":   PrismoidalVolume[float64], "average_end_area_volume": AverageEndAreaVolume[float64],
+		"frustum_volume": FrustumVolume[float64], "cone_frustum_volume": ConeFrustumVolume[float64],
+		"spherical_cap_volume": SphericalCapVolume[float64], "grid_volume": GridVolume[float64],
+		"truncated_prism_volume": TruncatedPrismVolume[float64],
+	}
+	omitted := documentedUncertainGoOmissions(t, ports)
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"} {
