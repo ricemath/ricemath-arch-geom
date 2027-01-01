@@ -32,10 +32,14 @@ def parse() -> tuple[list, dict, list]:
     constants = re.findall(r"^#define (RM_ARCHGEOM_\w+) (\d+)$", text, re.MULTILINE)
     structs = {}
     for body, name in re.findall(r"^typedef struct \{ (.*) \} (\w+);$", text, re.MULTILINE):
+        if name == "rm_ratio":
+            continue
         fields = [part.split() for part in body.split(";") if part.strip()]
         structs[name] = [(kind, field) for kind, field in fields]
     functions = []
     for name, params in re.findall(r"^int32_t (rm_archgeom_\w+)\((.*)\);$", text, re.MULTILINE):
+        if name.endswith(("_ratio", "_i64")):
+            continue  # The number forms of this language come with their own task.
         parsed = []
         for param in params.split(", "):
             match = re.fullmatch(r"(const )?(\w+) (\*const \*|\*)?(\w+)", param)
