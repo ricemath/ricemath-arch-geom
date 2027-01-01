@@ -735,9 +735,9 @@ fn d3_extreme_values_give_error_or_finite_result_both_types() {
                     a[i] = T::from_f64(v);
                     match evaluate(&name, &a) {
                         Ok(out) => {
-                            assert!(out.iter().all(|x| x.to_f64().is_finite()), "{name} {i} {v}")
+                            assert!(out.iter().all(|x| x.to_f64().is_finite()), "{name} {i} {v}");
                         }
-                        Err(Error::InvalidInput { .. } | Error::NotFinite { .. }) => {}
+                        Err(Error::InvalidInput { .. } | Error::NotFinite) => {}
                         Err(e) => panic!("{name} {i} {v}: unexpected {e:?}"),
                     }
                 }
