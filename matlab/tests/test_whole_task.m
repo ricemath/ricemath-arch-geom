@@ -3,9 +3,13 @@ function test_whole_task()
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     lines = strsplit(strtrim(fileread(fullfile(root, 'tests', 'data', 'whole_task.tsv'))), '\n');
     count = 0;
+    for single_precision = [false, true]
     for i = 3:numel(lines)
         row = strsplit(lines{i}, '\t');
         values = str2double(strsplit(row{4}, ','));
+        if single_precision
+            values = single(values);
+        end
         args = num2cell(values);
         call = str2func(['ricemath.archgeom.', row{1}]);
         [result, err] = call(args{:});
@@ -27,11 +31,12 @@ function test_whole_task()
                 assert(result.all_ok == (result.riser_ok && result.tread_ok && result.step_sum_ok));
             end
             actual = result.(fields{str2double(row{5}) + 1});
-            bound = str2double(row{9}) * eps * str2double(row{8});
+            bound = str2double(row{9}) * double(eps(class(values))) * str2double(row{8});
             assert(abs(actual - str2double(row{7})) <= bound, 'oracle bound exceeded');
         end
         count = count + 1;
     end
-    assert(count == numel(lines) - 2, 'missing whole task rows');
+    end
+    assert(count == 2 * (numel(lines) - 2), 'missing whole task rows');
     fprintf('Whole task replay: %d rows\n', count);
 end

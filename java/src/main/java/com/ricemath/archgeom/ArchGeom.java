@@ -2613,7 +2613,9 @@ public final class ArchGeom {
     public record RoofAreas(double planArea, double roofArea, double eaveLength,
             double ridgeLength, double rakeLength, double hipLength, double gableWallArea,
             double rise, double rafterLength) {
-        /** @return fields in the C result order */
+        /** Gives the result fields.
+         * @return fields in the C result order
+         */
         public double[] toArray() {
             return new double[] {planArea, roofArea, eaveLength, ridgeLength, rakeLength,
                 hipLength, gableWallArea, rise, rafterLength};
@@ -2628,7 +2630,9 @@ public final class ArchGeom {
      */
     public record StairDesign(StairLayoutResult layout, StairCheckResult check,
             boolean allOk, java.util.OptionalDouble openingStart) {
-        /** @return layout, allOk and opening position (zero when absent), in replay order */
+        /** Gives the values used by fixture replay.
+         * @return layout, allOk and opening position (zero when absent), in replay order
+         */
         public double[] toArray() {
             double[] v = java.util.Arrays.copyOf(layout.toArray(), 9);
             v[7] = allOk ? 1 : 0;
