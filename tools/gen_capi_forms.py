@@ -124,7 +124,8 @@ def header_lines(source: str) -> tuple[list[str], list[str]]:
             lines.extend(
                 (
                     f"/* The {suffix} form of {row.name}: {row.doc} */",
-                    f"int32_t {row.name}_{suffix}({params}, {out} *out, rm_archgeom_error_detail *detail);",
+                    f"int32_t {row.name}_{suffix}({params}, {out} *out, "
+                    "rm_archgeom_error_detail *detail);",
                 )
             )
     return types, lines
