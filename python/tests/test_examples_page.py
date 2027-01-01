@@ -36,9 +36,6 @@ def test_each_example_runs_and_prints_its_documented_result(tmp_path: Path) -> N
 
         example = tmp_path / f"example_{index}.py"
         example.write_text(python_blocks[0], encoding="utf-8")
-        try:
-            with contextlib.redirect_stdout(io.StringIO()) as output:
-                runpy.run_path(str(example))
-        except Exception as error:
-            pytest.fail(f"{heading}: Python block raised {type(error).__name__}: {error}")
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            runpy.run_path(str(example))
         assert output.getvalue() == text_blocks[0], heading
