@@ -29,7 +29,6 @@ EXPORT = re.compile(
     r"\(((?:\w+: val, )+)out: out\),",
     re.MULTILINE,
 )
-BIG = 9_007_199_254_740_993
 
 
 class Row(NamedTuple):
