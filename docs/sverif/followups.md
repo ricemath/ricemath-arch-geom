@@ -56,8 +56,8 @@ CRITERIA:
 2. Given every result field of every item, when the coverage test runs, then each field is asserted by at least one replay.
 3. Given one coverage entry removed in memory, when the check runs, then it fails.
 
-STATUS (closing run):
-- SVERIF-FIX-R4-1-D3-BOUNDARY-MATRIX: partly repaired. Criterion 1 (zero, signed zero, negative, smallest subnormal, largest finite, both types) is shown by `cargo test --offline --test sverif d3_extreme_values_give_error_or_finite_result_both_types`. Still open: the adjacent-neighbour switch at each documented endpoint (criterion 2) and the two-bad-argument order for all 32 functions beyond the existing non-finite test.
-- SVERIF-FIX-R4-2-D4-TRANSFORM-PROPERTIES: open. Needs one test per D4.1-D4.15 with stated bounds; not written in this run.
-- SVERIF-FIX-R4-3-BINDING-EXTENSION-REPLAY: open. Needs C, Go, Python and WebAssembly toolchains that this offline run cannot use.
-- SVERIF-FIX-R4-4-COVERAGE-MATRIX: open. Needs a test that reads spec/*.yaml at run time (CARGO_MANIFEST_DIR, ending early when the folder is absent); not written in this run.
+STATUS (recheck 4, base ce5b5025837ad89b12f1e0d39b86edd7bccdde3c):
+- SVERIF-FIX-R4-1-D3-BOUNDARY-MATRIX: partly repaired. Criterion 1 is shown by `cargo test --offline --test sverif d3_extreme_values_give_error_or_finite_result_both_types`. Open: the endpoint-neighbour switch (criterion 2) and the two-bad-argument order for all 32 functions.
+- SVERIF-FIX-R4-2-D4-TRANSFORM-PROPERTIES: open. No test per D4.1-D4.15.
+- SVERIF-FIX-R4-3-BINDING-EXTENSION-REPLAY: open. Binding files now name the extension functions, but the replays were not run here and no wasm replay was found.
+- SVERIF-FIX-R4-4-COVERAGE-MATRIX: open. No coverage test exists.
