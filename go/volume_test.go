@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"os"
 	"regexp"
 	"slices"
 	"strings"
@@ -240,6 +241,18 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"spherical_cap_volume": SphericalCapVolume[float64], "grid_volume": GridVolume[float64],
 		"truncated_prism_volume": TruncatedPrismVolume[float64],
 	}
+	declarations := regexp.MustCompile(`(?m)^func ([A-Z][A-Za-z0-9_]*)`)
+	exported := make(map[string]bool)
+	entries, err := os.ReadDir(".")
+	replayAssert(t, err == nil, "read Go package sources")
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		for _, match := range declarations.FindAllStringSubmatch(string(repoFile(t, "go/"+entry.Name())), -1) {
+			exported[strings.ToLower(match[1])] = true
+		}
+	}
 	omitted := make(map[string]bool)
 	page := string(repoFile(t, "docs/go.md"))
 	_, table, _ := strings.Cut(page, "## Forms with uncertainty that are not in this language yet\n")
@@ -255,9 +268,12 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		if name == "Name" || strings.HasPrefix(name, "---") || name == "" {
 			continue
 		}
-		base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		base := strings.TrimSuffix(name, "_u")
+		if base == name {
+			base = strings.TrimSuffix(name, "_propagate")
+		}
 		replayAssert(t, base != name && ports[base] != nil, "omission needs an existing plain Go function: "+name)
-		replayAssert(t, ports[name] == nil && !omitted[name], "omission has a Go function or is duplicate: "+name)
+		replayAssert(t, ports[name] == nil && !exported[strings.ReplaceAll(name, "_", "")] && !omitted[name], "omission has a Go function or is duplicate: "+name)
 		replayAssert(t, strings.TrimSpace(cells[2]) == "not in this language yet", "omission needs its reason: "+name)
 		omitted[name] = true
 	}
