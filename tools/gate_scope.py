@@ -10,6 +10,7 @@ the shell reports an error.
 """
 
 import asyncio
+import functools
 import os
 import re
 import sys
@@ -111,6 +112,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@functools.cache
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -237,7 +239,7 @@ def self_test() -> int:
             (["tools/lint/ruff.toml"], None),
             (["php/a.php", "docs/guide.md"], {"php"}),
             (["docs/php.md"], {"php"}),
-            (["excel/a.ts"], {"excel", "wasm"}),
+            (["excel/a.ts"], {"excel", "wasm", "xll"}),
             (["kotlin/a.kt"], {"kotlin", "java"}),
             (["vb/a.vb"], {"vb", "csharp"}),
             ([], None),
