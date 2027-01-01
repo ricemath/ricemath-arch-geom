@@ -85,6 +85,10 @@ def read_headers() -> tuple[list[Struct], list[Proto]]:
                 continue
             struct = re.match(r"typedef struct \{(.*)\} (\w+);$", line)
             proto = re.match(r"^(?:int32_t|const char \*)\s*(\w+)\((.*)\);$", line)
+            if struct and struct[2] == "rm_ratio":
+                continue
+            if proto and proto[1].endswith(("_ratio", "_i64")):
+                continue
             if struct:
                 structs.setdefault(struct[2], Struct(struct[2], read_fields(struct[1])))
             elif proto:

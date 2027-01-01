@@ -64,8 +64,28 @@ rm_arch_geom_winder_clear_height_propagate	The call takes a correlation matrix a
 rm_arch_geom_winder_clear_height_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
 rm_arch_geom_winder_tread_propagate	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
 rm_arch_geom_winder_tread_propagate_f32	The call takes a correlation matrix and writes a gradient. Use the call with Measured inputs for independent inputs.
+rm_archgeom_average_end_area_volume_i64	The forms of this language come with its own task.
+rm_archgeom_average_end_area_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_cone_frustum_volume_i64	The forms of this language come with its own task.
+rm_archgeom_cone_frustum_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_fin_shade_i64	The forms of this language come with its own task.
+rm_archgeom_fin_shade_ratio	The forms of this language come with its own task.
+rm_archgeom_frustum_volume_i64	The forms of this language come with its own task.
+rm_archgeom_frustum_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_gable_end_area_i64	The forms of this language come with its own task.
+rm_archgeom_gable_end_area_ratio	The forms of this language come with its own task.
+rm_archgeom_headroom_opening_start_i64	The forms of this language come with its own task.
+rm_archgeom_headroom_opening_start_ratio	The forms of this language come with its own task.
 rm_archgeom_hip_roof_framing	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
 rm_archgeom_hip_roof_framing_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
+rm_archgeom_overhang_projection_i64	The forms of this language come with its own task.
+rm_archgeom_overhang_projection_ratio	The forms of this language come with its own task.
+rm_archgeom_overhang_shade_i64	The forms of this language come with its own task.
+rm_archgeom_overhang_shade_ratio	The forms of this language come with its own task.
+rm_archgeom_pitch_angle_i64	The forms of this language come with its own task.
+rm_archgeom_pitch_angle_ratio	The forms of this language come with its own task.
+rm_archgeom_pitch_from_angle_i64	The forms of this language come with its own task.
+rm_archgeom_pitch_from_angle_ratio	The forms of this language come with its own task.
 rm_archgeom_polygon_clip_convex	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
 rm_archgeom_polygon_clip_convex_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
 rm_archgeom_polygon_clip_half_plane	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
@@ -76,5 +96,19 @@ rm_archgeom_polygon_triangulate	The call writes into caller-owned buffers and ha
 rm_archgeom_polygon_triangulate_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
 rm_archgeom_polygon_with_holes_props	The call takes a list of ring pointers. It is not in this release.
 rm_archgeom_polygon_with_holes_props_f32	The call takes a list of ring pointers. It is not in this release.
+rm_archgeom_prismoidal_volume_i64	The forms of this language come with its own task.
+rm_archgeom_prismoidal_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_rafter_length_i64	The forms of this language come with its own task.
+rm_archgeom_rafter_length_ratio	The forms of this language come with its own task.
+rm_archgeom_resultant_slope_i64	The forms of this language come with its own task.
+rm_archgeom_resultant_slope_ratio	The forms of this language come with its own task.
+rm_archgeom_roof_surface_area_i64	The forms of this language come with its own task.
+rm_archgeom_roof_surface_area_ratio	The forms of this language come with its own task.
+rm_archgeom_slope_factor_i64	The forms of this language come with its own task.
+rm_archgeom_slope_factor_ratio	The forms of this language come with its own task.
+rm_archgeom_spherical_cap_volume_i64	The forms of this language come with its own task.
+rm_archgeom_spherical_cap_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_winder_clear_height_i64	The forms of this language come with its own task.
+rm_archgeom_winder_clear_height_ratio	The forms of this language come with its own task.
 rm_archgeom_window_grid_shade	The call writes into caller-owned buffers and has a size protocol. It is not in this release.
 rm_archgeom_window_grid_shade_f32	The call writes into caller-owned buffers and has a size protocol. It is not in this release.

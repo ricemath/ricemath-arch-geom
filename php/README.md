@@ -390,7 +390,7 @@ Inputs are numbers; a list of vertices is a flat list `x1, y1, x2, y2, ...`.
 
 Not in this language: StairCheck::all_ok, RampCheck::all_ok, polygon_with_holes_props, Float::from_f64, Float::from_u32, Float::to_f64, Float::abs, Float::min, Float::max, Float::sqrt, Float::hypot, Float::sin, Float::cos, Float::tan, Float::atan, Float::atan2, Float::floor, Float::ceil, Float::to_count, Float::is_nan, Float::is_finite, prismoidal_volume_batch, average_end_area_volume_batch, frustum_volume_batch, cone_frustum_volume_batch, spherical_cap_volume_batch, batch_kernel
 
-Not in this package (the C library has them): polygon_clip_convex, polygon_clip_half_plane, polygon_offset, polygon_triangulate, polygon_with_holes_props
+Not in this package (the C library has them): average_end_area_volume_i64, average_end_area_volume_ratio, cone_frustum_volume_i64, cone_frustum_volume_ratio, fin_shade_i64, fin_shade_ratio, frustum_volume_i64, frustum_volume_ratio, gable_end_area_i64, gable_end_area_ratio, headroom_opening_start_i64, headroom_opening_start_ratio, overhang_projection_i64, overhang_projection_ratio, overhang_shade_i64, overhang_shade_ratio, pitch_angle_i64, pitch_angle_ratio, pitch_from_angle_i64, pitch_from_angle_ratio, polygon_clip_convex, polygon_clip_half_plane, polygon_offset, polygon_triangulate, polygon_with_holes_props, prismoidal_volume_i64, prismoidal_volume_ratio, rafter_length_i64, rafter_length_ratio, resultant_slope_i64, resultant_slope_ratio, roof_surface_area_i64, roof_surface_area_ratio, slope_factor_i64, slope_factor_ratio, spherical_cap_volume_i64, spherical_cap_volume_ratio, winder_clear_height_i64, winder_clear_height_ratio
 
 <!-- php-functions:end -->
 

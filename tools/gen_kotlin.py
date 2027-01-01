@@ -228,6 +228,8 @@ def covered(name: str, methods: list[Method]) -> bool:
 
 def reason_for(name: str) -> str:
     """Give the reason that a C function has no call in the wrapper."""
+    if name.endswith(("_ratio", "_i64")):
+        return "The forms of this language come with its own task."
     for key, reason in REASONS.items():
         if key in name:
             return reason
