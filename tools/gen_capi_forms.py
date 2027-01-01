@@ -41,6 +41,7 @@ class Row(NamedTuple):
     ratio: str
     integer: str
     example: list[float]
+    text: list[str]
 
 
 OPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
@@ -84,7 +85,8 @@ def read_rows(source: str) -> tuple[list[Row], list[str]]:
         values = [number(v) for v in example.split(",")]
         if len(values) != len(params):
             sys.exit(f"{function}: the example has {len(values)} values for {len(params)} parameters")
-        rows.append(Row(name, module, match[1], params, ratio, integer, values))
+        texts = [v.strip().replace("_f64", "") for v in example.split(",")]
+        rows.append(Row(name, module, match[1], params, ratio, integer, values, texts))
     return rows, skipped
 
 
@@ -190,62 +192,88 @@ def lit(x: float) -> str:
 
 
 def test_function(row: Row) -> str:
-    """The test of one function: each form against the plain function, and the edge cases."""
+    """The tests of one function: each form against the plain function, and the edge cases."""
     short = row.name.removeprefix("rm_archgeom_")
     xs = row.example
-    plain = ", ".join(lit(x) for x in xs)
-    narrow_args = plain
+    plain = ", ".join(row.text)
     ratios = ", ".join(pair(x) for x in xs)
     ints = ", ".join(str(int(round(abs(x))) + 1) for x in xs)
-    big_ints = ", ".join([str(BIG)] + [str(int(round(abs(x))) + 1) for x in xs[1:]])
+    big_ints = ", ".join(["9_007_199_254_740_993"] + [str(int(round(abs(x))) + 1) for x in xs[1:]])
     zero = ", ".join(["RmRatio { num: 1, den: 0 }"] + [pair(x) for x in xs[1:]])
-    wide_ints = ", ".join(lit(float(int(round(abs(x))) + 1)) for x in xs)
-    inf = ", ".join(["f32::INFINITY"] + [lit(x) for x in xs[1:]])
+    wide = ", ".join(f"{int(round(abs(x))) + 1}.0" for x in xs)
+    inf = ", ".join(["f32::INFINITY"] + list(row.text[1:]))
     rounded = row.ratio == "rounded"
     out_init = "0.0_f64" if rounded else "RmRatio { num: 0, den: 1 }"
     show = "r" if rounded else "ratio_value(r)"
+    edge = "assert_eq!(kind(code), 1);" if rounded else "assert!(matches!(kind(code), 0..=2));"
+    what = "an error" if rounded else "an error, or exact"
+    plain_call = call("rm_archgeom_" + short, plain, "want")
+    wide_call = call("rm_archgeom_" + short, wide, "want")
     return f'''
-#[test]
-fn {short}_forms() {{
+fn {short}_plain() -> (i32, f64) {{
     let mut want = 0.0_f64;
-    let want_code = {call("rm_archgeom_" + short, plain, "want", "f64")};
+    let code = {plain_call};
+    (code, want)
+}}
+
+fn {short}_plain_whole() -> (i32, f64) {{
+    let mut want = 0.0_f64;
+    let code = {wide_call};
+    (code, want)
+}}
+
+#[test]
+fn {short}_f32_form() {{
+    let (want_code, want) = {short}_plain();
     let mut narrow = 0.0_f32;
-    let narrow_code = {call("rm_archgeom_" + short + "_f32", narrow_args, "narrow", "f32")};
-    assert_eq!(kind(narrow_code), kind(want_code));
+    let code = {call("rm_archgeom_" + short + "_f32", plain, "narrow")};
+    assert_eq!(kind(code), kind(want_code));
     if want_code == 0 {{
         assert!(near(f64::from(narrow), want, 1e-4));
     }}
+}}
+
+#[test]
+fn {short}_ratio_form() {{
+    let (want_code, want) = {short}_plain();
     let mut r = {out_init};
-    let code = {call("rm_archgeom_" + short + "_ratio", ratios, "r", "r")};
+    let code = {call("rm_archgeom_" + short + "_ratio", ratios, "r")};
     assert_eq!(kind(code), kind(want_code));
     if want_code == 0 {{
         assert!(near({show}, want, 1e-9));
     }}
-    let mut whole = 0.0_f64;
-    let whole_want = {call("rm_archgeom_" + short, wide_ints, "whole", "f64")};
+}}
+
+#[test]
+fn {short}_i64_form() {{
+    let (want_code, want) = {short}_plain_whole();
     let mut r = {out_init};
-    let code = {call("rm_archgeom_" + short + "_i64", ints, "r", "r")};
-    assert_eq!(kind(code), kind(whole_want));
-    if whole_want == 0 {{
-        assert!(near({show}, whole, 1e-9));
+    let code = {call("rm_archgeom_" + short + "_i64", ints, "r")};
+    assert_eq!(kind(code), kind(want_code));
+    if want_code == 0 {{
+        assert!(near({show}, want, 1e-9));
     }}
-    // 2^53 + 1 does not fit in f64: {"an error" if rounded else "an error, or exact"}.
+}}
+
+#[test]
+fn {short}_form_edges() {{
+    // 2^53 + 1 does not fit in f64: {what}.
     let mut r = {out_init};
-    let code = {call("rm_archgeom_" + short + "_i64", big_ints, "r", "r")};
-    {"assert_eq!(kind(code), 1);" if rounded else "assert!(matches!(kind(code), 0..=2));"}
+    let code = {call("rm_archgeom_" + short + "_i64", big_ints, "r")};
+    {edge}
     // The denominator 0 is an error.
     let mut r = {out_init};
-    let code = {call("rm_archgeom_" + short + "_ratio", zero, "r", "r")};
+    let code = {call("rm_archgeom_" + short + "_ratio", zero, "r")};
     assert_eq!(kind(code), 1);
     // A value above the range of f32 is an error.
     let mut narrow = 0.0_f32;
-    let code = {call("rm_archgeom_" + short + "_f32", inf, "narrow", "f32")};
+    let code = {call("rm_archgeom_" + short + "_f32", inf, "narrow")};
     assert_eq!(kind(code), 1);
 }}
 '''
 
 
-def call(name: str, args: str, out: str, _kind: str = "") -> str:
+def call(name: str, args: str, out: str) -> str:
     """A call with a null detail, in one unsafe block."""
     return (f"{{\n        // SAFETY: the output is a live local and the detail is null.\n"
             f"        unsafe {{ {name}({args}, &raw mut {out}, core::ptr::null_mut()) }}\n    }}")
