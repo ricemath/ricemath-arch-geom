@@ -395,12 +395,6 @@ A short output slice returns `*BufferTooSmallError`; `Needed` gives the required
 Use `errors.Is(err, archgeom.ErrBufferTooSmall)` to check its kind.
 No output is written for a short slice. Other errors can leave a partial result.
 
-## Forms with uncertainty that are not in this language yet
-
-| Name | Reason |
-| --- | --- |
-| `grid_volume_u` | not in this language yet |
-
 ## Uncertainty calls
 
 Each function that has an uncertain form has a second call with the suffix `U`. It takes `Measured`
@@ -432,3 +426,10 @@ These calls also have an uncertain form: `ShadowAnglesU`, `OverhangShadeU`, `Ove
 `FinShadeU`, `StairLayoutU`, `SpiralStairLayoutU`, `TruncatedPrismVolumeU`,
 `FiniteOverhangShadeU`, `OverhangFinsShadeU` and `StairLandingsU`. Each has a
 `Propagate` call with a correlation matrix. They are native Go code.
+
+## Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+| --- | --- |
+| `grid_volume_u` | not in this language yet |
+
