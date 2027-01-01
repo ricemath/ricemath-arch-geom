@@ -333,7 +333,7 @@ async def gap_merge_test() -> None:
 def number_forms_test() -> None:
     """Given C forms, defer only those whose plain function exists in the language."""
     forms = ["alpha", "alpha_ratio", "alpha_i64"]
-    assert absent(forms, {"go": {"alpha"}}) == set()
+    assert not absent(forms, {"go": {"alpha"}})
     assert absent(forms, {"go": set()}) == {("go", n) for n in forms}
     for form in forms[1:]:
         assert absent([form], {"go": {"alpha"}}) == {("go", form)}
@@ -341,7 +341,7 @@ def number_forms_test() -> None:
     assert absent(["alpha", "alpha_f32"], {"go": {"alpha"}}) == {("go", "alpha_f32")}
     assert absent(["alpha_u"], {"go": {"alpha"}}) == {("go", "alpha_u")}
     assert absent(forms, {"go": {"alpha"}, "ada": set()}) == {("ada", n) for n in forms}
-    assert check(absent(forms, {"go": {"alpha"}}), [], set()) == []
+    assert not check(absent(forms, {"go": {"alpha"}}), [], set())
     assert check(absent(["alpha_ratio"], {"go": {"alpha"}}), [], set()) == [
         "go: alpha_ratio is absent"
     ]
