@@ -1,0 +1,1 @@
+- Add fixed-seed randomized laws for framing, polygon clipping, polygon offsets, triangulation, rafter cuts, window shading, stair headroom and winder treads.
