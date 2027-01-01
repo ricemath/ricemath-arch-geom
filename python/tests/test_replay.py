@@ -262,12 +262,11 @@ def test_every_function_covered() -> None:
         if name != "error_kind"
     }
     python_names = {*NAMES, *WHOLE_TASK}
-    precision_forms = {name + "_f32" for name in c_names}
     # The number forms of this language come with their own task.
     deferred_forms = {
-        name + suffix for name in c_names & python_names for suffix in ("_ratio", "_i64")
+        name + suffix for name in c_names & python_names for suffix in ("_f32", "_ratio", "_i64")
     }
-    c_names -= precision_forms | deferred_forms
+    c_names -= deferred_forms
     source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
@@ -324,7 +323,9 @@ def test_coverage_rejects_missing_python_wrapper() -> None:
         "unexpected_f32",
         "unexpected_ratio",
         "unexpected_i64",
+        "polygon_offset_f32",
         "polygon_offset_ratio",
+        "polygon_offset_i64",
     ],
 )
 def test_coverage_rejects_unknown_export_or_unbound_form(name: str) -> None:

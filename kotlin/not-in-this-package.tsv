@@ -1,9 +1,5 @@
 rm_archgeom_error_kind	The package turns a status code into an ErrorKind inside the exception.
 rm_archgeom_error_kind_name	The package turns a status code into an ErrorKind inside the exception.
-rm_archgeom_stair_design	It gives a record of several results; the single calls that it joins are in this package.
-rm_archgeom_stair_design_f32	It gives a record of several results; the single calls that it joins are in this package.
-rm_archgeom_roof_areas	It gives a record of several results; the single calls that it joins are in this package.
-rm_archgeom_roof_areas_f32	It gives a record of several results; the single calls that it joins are in this package.
 rm_archgeom_pitch_angle_ratio	The forms of this language come with its own task.
 rm_archgeom_pitch_angle_i64	The forms of this language come with its own task.
 rm_archgeom_pitch_from_angle_ratio	The forms of this language come with its own task.
