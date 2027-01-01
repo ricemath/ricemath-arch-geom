@@ -56,7 +56,11 @@ CORE = re.compile(
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md"}
-GLOBAL_STEPS = {"Python lint v1", "JavaScript lint v1"}
+GLOBAL_STEPS = {
+    "Python lint v1",
+    "JavaScript lint v1",
+    "Python package version equals the crate version",
+}
 # Binding steps shared by the foreign-language gates, rather than repository checks.
 SHARED_BINDING = re.compile(r"C library:|Basics:.*C library")
 STEP = re.compile(r'^step "([^"]*)"')
@@ -266,7 +270,7 @@ def step_errors(parts: list[tuple[str, str]], langs: set[str], left_out: list[st
             and title in left_out
         ):
             errors.append(f"a repository check is left out: {title}")
-        if "rust" in langs and SHARED_BINDING.match(title) and title not in left_out:
+        if langs == {"rust"} and SHARED_BINDING.match(title) and title not in left_out:
             errors.append(f"a C binding step remains: {title}")
         if "rust" in langs and CORE.match(title) and title in left_out:
             errors.append(f"a Rust step is left out: {title}")
@@ -328,7 +332,7 @@ def self_test() -> int:
     # Given the real gate, when scoped, then required steps and repository checks remain,
     # unrelated bindings disappear, and the resulting shell script is valid.
     parts = sections(text)
-    for lang in [*LANGUAGES, "rust", ""]:
+    for lang in [*LANGUAGES, "rust", "capi", ""]:
         langs = kept([f"{lang}/example"]) if lang in LANGUAGES else {lang} - {""}
         short, left_out = shorten(text, langs)
         if not valid(short):
