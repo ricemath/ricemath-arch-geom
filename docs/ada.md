@@ -1484,6 +1484,32 @@ function Unavailable_Output (Nominal : Real; Count : Natural; Reason : String) r
 function With_Near_Limit (O : Output; Name : String) return Output;
 ```
 
+## Whole-task geometry
+
+Instantiate `Ricemath_Arch_Geom.Whole_Task (Real)` as `Whole`.
+
+### Stair_Design
+
+**In plain words:** Gives a complete straight stair in one record. Use it to get the layout, the check against your own limits and the opening distance in one call.
+
+`Whole.Stair_Design (Total_Rise, Max_Riser, Tread, Limits, Opening_Height, Min_Clear)`
+returns `Whole.Design_Results.Result`. Limits have type `Whole.S.Limits`.
+It checks layout and limits before positive opening height and clearance;
+clearance cannot exceed height. The value contains Layout, Check, All_Ok,
+Opening_Start and Has_Opening_Start. With no tread the opening is absent and
+its numeric value is zero. Lengths share caller units; angles are radians.
+
+### Roof_Areas
+
+**In plain words:** Gives the areas and lengths of a gable or hip roof over a rectangle house. The areas have no waste for cutting: you add it.
+
+`Whole.Roof_Areas (Kind, Length, Width, Pitch, Overhang)` returns
+`Whole.Roof_Results.Result`; Kind is `Whole.Gable` or `Whole.Hip`.
+Length, width and pitch are positive; overhang is nonnegative; a hip needs
+length at least width. The result contains plan, roof and gable wall areas
+(squared units), eave, ridge, rake and hip lengths, rise and rafter length.
+Both functions return an error value for invalid inputs or nonfinite results.
+
 ## Release notes
 
 Newest first. These are the notes that an Ada user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-arch-geom/blob/main/CHANGELOG.md).

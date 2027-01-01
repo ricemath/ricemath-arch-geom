@@ -8,6 +8,7 @@
 #include "xll_abi.h"
 
 static const char *const documented_ids[] = {
+    "| `ARCHGEOM.VERSION` |",
 #define UDF(name, id, shape, help) "| `ARCHGEOM." #id "` |",
 #define UDFU(name, id, types, help) "| `ARCHGEOM." #id "_U` |",
 #include "udf_list.h"
