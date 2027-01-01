@@ -5,6 +5,8 @@ use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::ArchGeom ();
 
+plan( skip_all => 'repository whole-task data required' ) if !-r 'tests/data/whole_task.tsv';
+
 # Given generated whole-task rows, native wrappers must preserve values and errors.
 open my $input, '<', 'tests/data/whole_task.tsv' or croak $!;
 my @lines = <$input>;
