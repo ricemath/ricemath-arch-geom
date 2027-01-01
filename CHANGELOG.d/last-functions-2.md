@@ -1,1 +1,2 @@
 - Add roof_areas and stair_design to Java, MATLAB/Octave, Perl and R, with generated-case replay tests.
+- Refresh generated Kotlin wrappers after the Java whole-task additions and keep language documentation before Technical notes.
