@@ -1,0 +1,1 @@
+- Complete the number-form index, explain the public number types, and fix generated batch form tests.

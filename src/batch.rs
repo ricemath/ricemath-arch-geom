@@ -182,3 +182,8 @@ pub fn spherical_cap_volume_batch<T: Float>(
 ) -> Result<(), BatchError> {
     kernel::apply!(output, spherical_cap_volume, [radius, height])
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

@@ -2733,11 +2733,9 @@ The crate checks the inputs first. `name` is the first input that fails. `reason
 
 ## Number types
 
-Each function takes `f32` or `f64` through the sealed `Float` trait. You cannot implement `Float`
-for your own type. Use `f64` unless you need to save memory. Counts and flags in results are the same in both types.
-`Float::from_f64` and the other methods of `Float` are in [Functions](#functions).
+Each plain `name` function takes `f64`. Where listed, `name_f32` takes `f32` and rounds its result once. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. The ratio result is exact when the function has a formula made only from addition, subtraction, multiplication, division and whole powers, with no cases. An integer that `f64` cannot hold exactly is an error. The complete list is in `docs/number-forms.tsv`.
 
-This program uses both types and shows an overflow:
+For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle(3.0_f32, 4.0)` rounds the result once to `f32`; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured result; and `pitch_angle_ratio(3_i32, 4_i32)` gives about `0.6435` as an `f64` result. For a formula marked exact, `average_end_area_volume_ratio(10_i32, 16_i32, 20_i32)` gives the exact `Fraction` 260.
 
 ```rust
 use ricemath_arch_geom::{Error, rafter_length, slope_factor};
@@ -2752,16 +2750,12 @@ fn main() {
 }
 ```
 
-Printed result:
-
 ```text
 f32 slope factor: 1.25
 f64 slope factor: 1.25
 true
 ```
 
-All transcendental math goes through `libm`, so results are bit-identical on every platform. The other dependency, `ricemath-core`, supplies the shared measured-value types.
-`VERSION` is the crate version, as a string.
 
 ## Accuracy
 

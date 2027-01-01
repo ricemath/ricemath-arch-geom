@@ -10,7 +10,7 @@ keywords = ["geometry", "architecture", "roof-pitch", "stairs", "polygon-area"]
 categories = ["science", "mathematics", "no-std", "algorithms"]
 repository = "https://github.com/ricemath/ricemath-arch-geom"
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/tests/tool_present/mod.rs", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml", "!/vendor/**",
     # Tests that check the repository, not the crate (docs/release-checklist-0.1.md,
@@ -25,7 +25,7 @@ include = [
     "!/tests/python_r_uncertainty_delivery.rs", "!/tests/readme_for_users.rs",
     "!/tests/r_uncertain.rs", "!/tests/uncertainty_scope_table.rs",
     "!/tests/validation_report_coverage.rs",
-    "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/sverif/**", "!/tests/tool_present/**", "!/tests/test_bdd_*.py", "!/tests/features/**",
+    "!/tests/bibliography/**", "!/tests/c-archives/**", "!/tests/sverif/**", "!/tests/test_bdd_*.py", "!/tests/features/**",
     "!/tests/stair_fixture_isolation.mjs", "!/tests/plain_api_unchanged.rs",
     "!/tests/plain_api_write.rs", "!/tests/plain_api_support/**", "!/tests/data/plain_api.txt",
 ]

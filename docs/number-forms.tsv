@@ -1,0 +1,55 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+arc	arc_from_chord_rise	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+arc	arc_from_radius_angle	yes	native	yes	rounded	yes		2.0, 1.0	
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	prismoidal_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+batch	average_end_area_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+batch	frustum_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+batch	cone_frustum_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+batch	spherical_cap_volume_batch	yes	native	-	rounded	yes		&[1.0_f64], &[1.0_f64], &mut [0.0; 1]	no measured form
+framing	hip_roof_framing	yes	native	-	rounded	yes		10.0, 6.0, 0.75, 2.0, &mut [RafterGroup { kind: crate::framing::RafterKind::Common, count: 0, length: 0.0 }; 4]	uncertain: the result is not a real number
+pitch	pitch_angle	yes	native	yes	rounded	yes		6.0_f64, 12.0	
+pitch	pitch_from_angle	yes	native	yes	rounded	yes		0.5	
+pitch	slope_factor	yes	native	yes	rounded	yes		1.0_f64	
+pitch	rafter_length	yes	native	yes	rounded	yes		12.0_f64, 0.5	
+polygon	polygon_props	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert vertex pairs
+polygon	polygon_volume_under_plane	yes	native	-	rounded	yes		&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]], 2.0, 0.0, 0.0	uncertain: to do
+polygon	polygon_with_holes_props	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert nested vertex slices
+polygon_clip	polygon_clip_half_plane	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError
+polygon_clip	polygon_clip_convex	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError
+polygon_offset	polygon_offset	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonOffsetError
+polygon_triangulate	polygon_triangulate	yes	native	-	-	-			uncertain: triangle indices are discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError
+rafter_cuts	rafter_cuts	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+ramp	curved_ramp_slopes	yes	native	yes	rounded	yes		2.0_f64, 1.0, 3.0, 2.0	
+ramp	resultant_slope	yes	native	yes	rounded	yes		3.0_f64, 4.0	
+ramp	ramp_layout	yes	native	yes	rounded	yes		3.0_f64, 0.75, 3.0, 0.0	
+ramp	ramp_check	yes	native	-	rounded	yes		3.0_f64, 4.0, 0.75, 3.0	uncertain: the result contains only comparison flags
+roof	hip_valley	yes	native	yes	rounded	yes		1.0_f64, 1.0, 1.0	
+roof	hip_valley_at_corner	yes	native	yes	rounded	yes		2.0_f64, 0.5, 0.5, 1.0	
+roof	roof_surface_area	yes	native	yes	rounded	yes		3.0_f64, 4.0 / 3.0	
+roof	gable_end_area	yes	native	yes	exact	yes	span ** 2 * pitch / 4	8.0_f64, 0.5	
+shade	shadow_angles	yes	native	yes	rounded	yes		0.5_f64, 0.0, 0.0	
+shade	overhang_shade	yes	native	yes	rounded	yes		1.0, 0.0, 2.0, 0.5	
+shade	overhang_projection	yes	native	yes	rounded	yes		0.0, 2.0, 0.5, 0.5	
+shade	fin_shade	yes	native	yes	rounded	yes		1.0, 0.0, 2.0, 0.5	
+shade	finite_overhang_shade	yes	native	yes	rounded	yes		&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 2.0, 2.0, 0.5, 0.25	
+shade_window	overhang_fins_shade	yes	native	yes	rounded	yes		&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 0.5, 2.0, 2.0, 0.5, 0.25	
+shade_window	window_grid_shade	yes	native	-	-	-		&FiniteOverhang { projection: 1.0, gap: 0.0, left: 1.0, right: 1.0 }, 0.5, &WindowGrid { columns: 2, rows: 2, window_width: 2.0, window_height: 2.0, spacing_x: 1.0, spacing_y: 1.0 }, 0.5, 0.25, &mut [0.0; 4]	uncertain: to do; ratio and integer: generated buffer tests have unused f32 variables and fail warnings-as-errors
+simd/mod	force_scalar	-	-	-	-	-			no real number
+stair	stair_layout	yes	native	yes	rounded	yes		2800.0_f64, 175.0, 280.0	
+stair	stair_check	yes	native	-	rounded	yes		2.0, 3.0, &StairLimits { riser_min: 1.0, riser_max: 2.0, tread_min: 2.0, tread_max: 4.0, step_sum_min: 4.0, step_sum_max: 8.0 }	uncertain: the result contains only comparison flags
+stair	spiral_stair_layout	yes	native	yes	rounded	yes		3.0_f64, 1.0, 4.0, 1.0	
+stair_headroom	flight_clear_height	yes	native	yes	rounded	yes		3.0_f64, 4.0, 2.0, 5.0	
+stair_headroom	winder_clear_height	yes	native	yes	exact	yes	opening_height - winder_rise * opening_angle / turn	1.5_f64, 1.0, 0.75, 4.0	
+stair_headroom	headroom_opening_start	yes	native	yes	exact	yes	(opening_height - min_clear) * total_run / total_rise	3.0_f64, 4.0, 5.0, 3.5	
+stair_headroom	stair_landings	yes	native	yes	rounded	yes		3.0_f64, 0.25, 1.5, 0.25, 1.0	
+stair_winder	winder_tread	yes	native	yes	rounded	yes		1.0, 1.0, 3.0, 1.5	
+volume	prismoidal_volume	yes	native	yes	exact	yes	(a1 + 4 * am + a2) * length / 6	4.0_f64, 4.0, 4.0, 3.0	
+volume	average_end_area_volume	yes	native	yes	exact	yes	(a1 + a2) * length / 2	10.0_f64, 16.0, 20.0	
+volume	frustum_volume	yes	native	yes	rounded	yes		16.0_f64, 4.0, 3.0	
+volume	cone_frustum_volume	yes	native	yes	rounded	yes		2.0_f64, 0.0, 6.0	
+volume	spherical_cap_volume	yes	native	yes	rounded	yes		1.0_f64, 1.0	
+volume	grid_volume	yes	native	-	rounded	yes		&[3.0_f64; 4], 2, 2.0, 5.0, 1.0	uncertain: to do
+volume	truncated_prism_volume	yes	native	yes	-	-			ratio and integer: the generator does not convert fixed vertex and height arrays
+whole_task	stair_design	yes	native	-	rounded	yes		3.0, 0.25, 0.5, &StairLimits { riser_min: 0.1, riser_max: 0.3, tread_min: 0.25, tread_max: 0.75, step_sum_min: 0.5, step_sum_max: 1.5 }, 3.0, 2.0	uncertain: the design includes discrete counts and comparison flags
+whole_task	roof_areas	yes	native	yes	rounded	yes		RoofKind::Gable, 10.0_f64, 8.0, 0.5, 0.5	
