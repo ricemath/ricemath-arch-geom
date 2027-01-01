@@ -2357,7 +2357,7 @@ Calculate stair layout, checks and opening through the C library.
 
 Inputs: total_rise, max_riser and tread are positive lengths. limits is the six-field hash used by stair_check. opening_height and min_clear are positive, with min_clear no greater than opening_height. All lengths share one unit.
 
-Returns: a hash reference with risers, riser, treads, total_run, angle, nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, all_ok, opening_start and has_opening_start. The opening is absent when there are no treads.
+Returns: a hash reference with risers, riser, treads, total_run, angle, nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, all_ok, opening_start and has_opening_start. When there are no treads, has_opening_start is zero and opening_start is NaN.
 
 Errors: throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> for invalid inputs and C<Math::RiceMath::ArchGeom::Error::NotFinite> for overflow.
 
@@ -2389,7 +2389,7 @@ Calculate stair layout, checks and opening through the C library.
 
 Inputs: total_rise, max_riser and tread are positive lengths. limits is the six-field hash used by stair_check. opening_height and min_clear are positive, with min_clear no greater than opening_height. All lengths share one unit.
 
-Returns: a hash reference with risers, riser, treads, total_run, angle, nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, all_ok, opening_start and has_opening_start. The opening is absent when there are no treads.
+Returns: a hash reference with risers, riser, treads, total_run, angle, nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, all_ok, opening_start and has_opening_start. When there are no treads, has_opening_start is zero and opening_start is NaN.
 
 Errors: throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> for invalid inputs and C<Math::RiceMath::ArchGeom::Error::NotFinite> for overflow.
 

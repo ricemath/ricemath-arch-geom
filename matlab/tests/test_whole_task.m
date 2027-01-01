@@ -30,7 +30,7 @@ function test_whole_task()
                 one_args = args;
                 one_args{1} = one_args{2};
                 one = call(one_args{:});
-                assert(~one.has_opening_start && one.opening_start == 0);
+                assert(~one.has_opening_start && isnan(one.opening_start));
                 assert(result.has_opening_start == (result.treads > 0));
                 assert(result.all_ok == (result.riser_ok && result.tread_ok && result.step_sum_ok));
             end

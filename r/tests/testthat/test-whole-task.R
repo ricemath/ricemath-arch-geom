@@ -30,7 +30,7 @@ test_that("whole task functions replay generated cases", {
         one_args[[1]] <- one_args[[2]]
         one <- do.call(stair_design, c(one_args, list(single = single)))
         expect_false(one$has_opening_start)
-        expect_equal(one$opening_start, 0)
+        expect_true(is.nan(one$opening_start))
         expect_identical(got$has_opening_start, got$treads > 0)
         expect_identical(got$all_ok, got$riser_ok && got$tread_ok && got$step_sum_ok)
       }
