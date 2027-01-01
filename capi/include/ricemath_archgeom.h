@@ -86,6 +86,7 @@ typedef struct { double window_width; double window_height; double spacing_x; do
 typedef struct { float window_width; float window_height; float spacing_x; float spacing_y; uint32_t columns; uint32_t rows; } rm_archgeom_window_grid_f32;
 typedef struct { uint32_t kind; uint32_t count; double length; } rm_archgeom_rafter_group;
 typedef struct { uint32_t kind; uint32_t count; float length; } rm_archgeom_rafter_group_f32;
+typedef struct { int64_t num; int64_t den; } rm_ratio;
 int32_t rm_archgeom_error_kind(int32_t code);
 const char *rm_archgeom_error_kind_name(int32_t code);
 const char *rm_archgeom_version(void);
@@ -230,6 +231,74 @@ int32_t rm_archgeom_overhang_fins_shade_f32(const rm_archgeom_finite_overhang_f3
 /* Shaded areas of a window grid, in squared length units; `cells` holds `out_len` numbers (rows * columns are written, row-major from the top row), out gets the sum. A short buffer gives invalid input at `out_len` with the needed count in expected. */
 int32_t rm_archgeom_window_grid_shade(const rm_archgeom_finite_overhang *overhang, double fin_projection, const rm_archgeom_window_grid *grid, double vertical_angle, double horizontal_angle, double *cells, size_t out_len, double *out, rm_archgeom_error_detail *detail);
 int32_t rm_archgeom_window_grid_shade_f32(const rm_archgeom_finite_overhang_f32 *overhang, float fin_projection, const rm_archgeom_window_grid_f32 *grid, float vertical_angle, float horizontal_angle, float *cells, size_t out_len, float *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_pitch_angle: The angle of a slope, in radians. */
+int32_t rm_archgeom_pitch_angle_ratio(rm_ratio rise, rm_ratio run, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_pitch_angle: The angle of a slope, in radians. */
+int32_t rm_archgeom_pitch_angle_i64(int64_t rise, int64_t run, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_pitch_from_angle: The pitch from an angle in radians, as rise per unit run. */
+int32_t rm_archgeom_pitch_from_angle_ratio(rm_ratio angle, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_pitch_from_angle: The pitch from an angle in radians, as rise per unit run. */
+int32_t rm_archgeom_pitch_from_angle_i64(int64_t angle, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_slope_factor: The dimensionless slope factor. */
+int32_t rm_archgeom_slope_factor_ratio(rm_ratio pitch, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_slope_factor: The dimensionless slope factor. */
+int32_t rm_archgeom_slope_factor_i64(int64_t pitch, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_rafter_length: The rafter length, in length units. */
+int32_t rm_archgeom_rafter_length_ratio(rm_ratio run, rm_ratio pitch, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_rafter_length: The rafter length, in length units. */
+int32_t rm_archgeom_rafter_length_i64(int64_t run, int64_t pitch, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_resultant_slope: The resultant of perpendicular running and cross slopes. */
+int32_t rm_archgeom_resultant_slope_ratio(rm_ratio running, rm_ratio cross, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_resultant_slope: The resultant of perpendicular running and cross slopes. */
+int32_t rm_archgeom_resultant_slope_i64(int64_t running, int64_t cross, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_roof_surface_area: The roof area, in squared length units. */
+int32_t rm_archgeom_roof_surface_area_ratio(rm_ratio plan_area, rm_ratio pitch, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_roof_surface_area: The roof area, in squared length units. */
+int32_t rm_archgeom_roof_surface_area_i64(int64_t plan_area, int64_t pitch, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_gable_end_area: The gable area, in squared length units. */
+int32_t rm_archgeom_gable_end_area_ratio(rm_ratio span, rm_ratio pitch, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_gable_end_area: The gable area, in squared length units. */
+int32_t rm_archgeom_gable_end_area_i64(int64_t span, int64_t pitch, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_overhang_shade: Fraction of window height shaded by an overhang. */
+int32_t rm_archgeom_overhang_shade_ratio(rm_ratio projection, rm_ratio gap, rm_ratio height, rm_ratio vertical_angle, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_overhang_shade: Fraction of window height shaded by an overhang. */
+int32_t rm_archgeom_overhang_shade_i64(int64_t projection, int64_t gap, int64_t height, int64_t vertical_angle, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_overhang_projection: Overhang projection in length units for a shading fraction. */
+int32_t rm_archgeom_overhang_projection_ratio(rm_ratio gap, rm_ratio height, rm_ratio vertical_angle, rm_ratio fraction, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_overhang_projection: Overhang projection in length units for a shading fraction. */
+int32_t rm_archgeom_overhang_projection_i64(int64_t gap, int64_t height, int64_t vertical_angle, int64_t fraction, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_fin_shade: Fraction of window width shaded by a fin. */
+int32_t rm_archgeom_fin_shade_ratio(rm_ratio projection, rm_ratio gap, rm_ratio width, rm_ratio horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_fin_shade: Fraction of window width shaded by a fin. */
+int32_t rm_archgeom_fin_shade_i64(int64_t projection, int64_t gap, int64_t width, int64_t horizontal_angle, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_winder_clear_height: Clear height over a winder, in length units. */
+int32_t rm_archgeom_winder_clear_height_ratio(rm_ratio turn, rm_ratio winder_rise, rm_ratio opening_angle, rm_ratio opening_height, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_winder_clear_height: Clear height over a winder, in length units. */
+int32_t rm_archgeom_winder_clear_height_i64(int64_t turn, int64_t winder_rise, int64_t opening_angle, int64_t opening_height, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_headroom_opening_start: Start of a floor opening that keeps a minimum clear height, in length units. */
+int32_t rm_archgeom_headroom_opening_start_ratio(rm_ratio total_rise, rm_ratio total_run, rm_ratio opening_height, rm_ratio min_clear, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_headroom_opening_start: Start of a floor opening that keeps a minimum clear height, in length units. */
+int32_t rm_archgeom_headroom_opening_start_i64(int64_t total_rise, int64_t total_run, int64_t opening_height, int64_t min_clear, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_prismoidal_volume: The prismoidal volume, in cubed length units. */
+int32_t rm_archgeom_prismoidal_volume_ratio(rm_ratio a1, rm_ratio am, rm_ratio a2, rm_ratio length, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_prismoidal_volume: The prismoidal volume, in cubed length units. */
+int32_t rm_archgeom_prismoidal_volume_i64(int64_t a1, int64_t am, int64_t a2, int64_t length, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_average_end_area_volume: The average end area volume, in cubed length units. */
+int32_t rm_archgeom_average_end_area_volume_ratio(rm_ratio a1, rm_ratio a2, rm_ratio length, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_average_end_area_volume: The average end area volume, in cubed length units. */
+int32_t rm_archgeom_average_end_area_volume_i64(int64_t a1, int64_t a2, int64_t length, rm_ratio *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_frustum_volume: The frustum volume, in cubed length units. */
+int32_t rm_archgeom_frustum_volume_ratio(rm_ratio a1, rm_ratio a2, rm_ratio height, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_frustum_volume: The frustum volume, in cubed length units. */
+int32_t rm_archgeom_frustum_volume_i64(int64_t a1, int64_t a2, int64_t height, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_cone_frustum_volume: The cone frustum volume, in cubed length units. */
+int32_t rm_archgeom_cone_frustum_volume_ratio(rm_ratio r1, rm_ratio r2, rm_ratio height, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_cone_frustum_volume: The cone frustum volume, in cubed length units. */
+int32_t rm_archgeom_cone_frustum_volume_i64(int64_t r1, int64_t r2, int64_t height, double *out, rm_archgeom_error_detail *detail);
+/* The ratio form of rm_archgeom_spherical_cap_volume: The spherical cap volume, in cubed length units. */
+int32_t rm_archgeom_spherical_cap_volume_ratio(rm_ratio radius, rm_ratio height, double *out, rm_archgeom_error_detail *detail);
+/* The i64 form of rm_archgeom_spherical_cap_volume: The spherical cap volume, in cubed length units. */
+int32_t rm_archgeom_spherical_cap_volume_i64(int64_t radius, int64_t height, double *out, rm_archgeom_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

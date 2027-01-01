@@ -1,7 +1,9 @@
 //! Stateless C interface for architectural geometry; lengths use one caller-selected unit.
 #![cfg_attr(not(feature = "std"), no_std)]
 use core::ffi::c_char;
+mod forms;
 mod uncertain_abi;
+pub use forms::*;
 use ricemath_arch_geom::{
     Error, arc, framing, pitch, polygon, rafter_cuts, ramp, roof, shade, shade_window, stair,
     stair_headroom, stair_winder, volume, whole_task,
