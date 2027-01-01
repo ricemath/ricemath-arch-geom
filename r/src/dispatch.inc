@@ -327,6 +327,35 @@ static int DISPATCH(int id, const double *in, size_t n, double *out, size_t *nou
         if (st == 0 && got <= nv - 2U) { for (k = 0; k < 3U * got; k++) { out[k] = (double)o[k]; } *nout = 3U * got; }
         break;
     }
+    case 45: {
+        SR(roof_areas_result) r;
+        NEED(5);
+        if (!R_FINITE(a[0]) || (a[0] != 0 && a[0] != 1)) { error("kind must be 0 or 1"); }
+        st = F(roof_areas)((int32_t)a[0], a[1], a[2], a[3], a[4], &r, d);
+        if (st == 0) {
+            out[0] = r.plan_area; out[1] = r.roof_area; out[2] = r.eave_length;
+            out[3] = r.ridge_length; out[4] = r.rake_length; out[5] = r.hip_length;
+            out[6] = r.gable_wall_area; out[7] = r.rise; out[8] = r.rafter_length;
+            *nout = 9;
+        }
+        break;
+    }
+    case 46: {
+        SR(stair_design_result) r;
+        SR(stair_limits) limits;
+        NEED(11);
+        limits = (SR(stair_limits)){a[3], a[4], a[5], a[6], a[7], a[8]};
+        st = F(stair_design)(a[0], a[1], a[2], &limits, a[9], a[10], &r, d);
+        if (st == 0) {
+            out[0] = r.risers; out[1] = r.riser; out[2] = r.treads;
+            out[3] = r.total_run; out[4] = r.angle; out[5] = r.nosing_line;
+            out[6] = r.step_sum; out[7] = r.riser_ok; out[8] = r.tread_ok;
+            out[9] = r.step_sum_ok; out[10] = r.all_ok;
+            out[11] = r.opening_start; out[12] = r.has_opening_start;
+            *nout = 13;
+        }
+        break;
+    }
     default:
         return -1;
     }

@@ -88,6 +88,7 @@ sub arguments {
 
 sub arg_types {
     my ( $name, $scalar, $single ) = @_;
+    return 'sint32'               if $name eq 'kind';
     return 'size_t'               if $name eq 'columns';
     return ( 'opaque', 'size_t' ) if $name eq 'heights'  || $name eq 'vertices' || $name eq 'outer';
     return 'opaque'               if $name eq 'triangle' || $name eq 'elevations';
@@ -291,6 +292,8 @@ use FFI::Platypus::Record ();
 
 sub initialize_layouts {
     my %layouts = (
+        RoofAreas => 'plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length',
+        StairDesign => 'risers riser treads total_run angle nosing_line step_sum riser_ok tread_ok step_sum_ok all_ok opening_start has_opening_start',
         ShadowAngles      => 'horizontal vertical facing',
         StairLayout       => 'risers riser treads total_run angle nosing_line step_sum',
         StairCheck        => 'riser_ok tread_ok step_sum_ok all_ok',
@@ -317,7 +320,7 @@ sub initialize_layouts {
         $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
         for my $single ( 0, 1 ) {
             my @layout = map {
-                (     $name eq 'RampCheck' || $name eq 'StairCheck' || $_ eq 'facing' ? 'sint32'
+                (     $name eq 'RampCheck' || $name eq 'StairCheck' || $_ eq 'facing' || $_ =~ /(?:_ok|has_opening_start)\z/xms ? 'sint32'
                     : exists $integers{$_}                                            ? 'uint32'
                     : $single                                                         ? 'float'
                     :                                                                   'double'
