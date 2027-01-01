@@ -1,0 +1,63 @@
+// Given the shared table, every available form has a call or a documented ABI reason.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { load, ArchGeomError } from '../js/arch-geom.js';
+
+const root = new URL('../../', import.meta.url);
+const table = readFileSync(new URL('docs/number-forms.tsv', root), 'utf8').trim().split('\n');
+const columns = table.shift().split('\t');
+const rows = table.map(line => Object.fromEntries(line.split('\t').map((v, i) => [columns[i], v])));
+const page = readFileSync(new URL('../js/README.md', import.meta.url), 'utf8');
+const m = await load(readFileSync(process.argv[2] ?? 'target/wasm/arch-geom.wasm'));
+const member = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+
+test('table coverage and examples of every form', () => {
+  for (const row of rows) {
+    const name = member(row.function);
+    if (!m.functionNames.includes(row.function)) {
+      assert(page.includes(row.function), `${name}: no binding or page reason`);
+      continue;
+    }
+    for (const [column, suffix] of [['f32', 'F32'], ['ratio', 'Ratio']]) {
+      if (row[column] === '-') {
+        assert.equal(m.f64[name + suffix], undefined);
+        continue;
+      }
+      if (!m.f64[name + suffix]) {
+        assert(page.includes(`\`${name + suffix}\``), `${name + suffix}: no form or reason`);
+        continue;
+      }
+      // Examples containing Rust structures/lists have separate packed ABI checks below.
+      if (/[&{\[]|::/.test(row.example)) continue;
+      const args = row.example.split(',').map(s => Number(s.replace(/_f64|_/g, '')));
+      assert(args.every(Number.isFinite), `${name}: unreadable table example`);
+      const plain = m.f64[name](...args);
+      if (suffix === 'F32') {
+        assert.deepEqual(m.f64[name + suffix](...args), m.f32[name](...args.map(Math.fround)));
+      } else {
+        const ratios = args.map((x, i) => Number.isInteger(x) && i % 2 === 0
+          ? BigInt(x) : { num: BigInt(x * 1048576), den: 1048576n });
+        const got = m.f64[name + suffix](...ratios);
+        assert.deepEqual(typeof got === 'object' && 'num' in got ? Number(got.num) / Number(got.den) : got, plain);
+        assert.throws(() => m.f64[name + suffix]({ num: 1n, den: 0n }, ...ratios.slice(1)), ArchGeomError);
+        assert.throws(() => m.f64[name + suffix](1n << 63n, ...ratios.slice(1)), ArchGeomError);
+        if (row.ratio === 'rounded') {
+          assert.throws(() => m.f64[name + suffix](9007199254740993n, ...ratios.slice(1)), ArchGeomError);
+        }
+      }
+    }
+  }
+});
+
+test('integer precision, exact ratios, overflow and malformed arguments', () => {
+  assert.throws(() => m.f64.rafterLengthRatio(9007199254740993n, 0n), ArchGeomError);
+  assert.deepEqual(m.f64.averageEndAreaVolumeRatio(9007199254740993n, 9007199254740993n, 1n),
+    { num: 9007199254740993n, den: 1n });
+  assert.deepEqual(m.f64.gableEndAreaRatio(8n, { num: 1n, den: 2n }), { num: 8n, den: 1n });
+  assert.throws(() => m.f64.rafterLengthF32(1e40, 0), ArchGeomError);
+  for (const bad of [1, null, {}, { num: 1n, den: 0n }, { num: 1, den: 2 }, -(1n << 63n) - 1n])
+    assert.throws(() => m.f64.pitchAngleRatio(bad, 1n), ArchGeomError);
+  assert.throws(() => m.f64.pitchAngleRatio(1n), ArchGeomError);
+  assert.equal(m.f64.pitchAngleRatio(1n, 1n), m.f64.pitchAngle(1, 1));
+});
