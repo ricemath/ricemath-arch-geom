@@ -69,3 +69,41 @@ fn domain_errors_work_size_and_near_limit_are_reported() {
     .unwrap();
     assert_eq!(got.warning.unwrap().kind, WarningKind::NearLimit);
 }
+
+#[test]
+fn each_grid_height_uses_its_own_weight() {
+    // Given one uncertain node, when propagated, then corner/edge/interior weights agree.
+    for (index, weight) in [1.0, 2.0, 1.0, 2.0, 4.0, 2.0, 1.0, 2.0, 1.0]
+        .into_iter()
+        .enumerate()
+    {
+        let mut h = [Measured::exact(2.0_f64); 9];
+        h[index] = Measured::new(2.0, 0.3).unwrap();
+        let got = grid_volume_u(
+            &h,
+            3,
+            Measured::exact(2.0),
+            Measured::exact(6.0),
+            Measured::exact(0.0),
+            &mut [0.0; 9],
+        )
+        .unwrap();
+        assert!((got.std_dev - 3.0 * weight * 0.3).abs() < 1e-12);
+    }
+}
+
+#[test]
+fn unrepresentable_uncertainty_is_unavailable() {
+    let h = [Measured::new(1.0_f64, f64::MAX).unwrap(); 4];
+    assert!(matches!(
+        grid_volume_u(
+            &h,
+            2,
+            Measured::exact(4.0),
+            Measured::exact(4.0),
+            Measured::exact(0.0),
+            &mut [0.0; 4]
+        ),
+        Err(UncertainError::Unavailable(_))
+    ));
+}
