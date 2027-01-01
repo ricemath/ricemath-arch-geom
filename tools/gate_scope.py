@@ -81,7 +81,11 @@ def owner(name: str) -> str | None:
             if re.search(rf"(?:^|[._/-]){re.escape(stem)}(?:[._/-]|$)", name)
         }
         return found.pop() if len(found) == 1 else None
-    if name in NEUTRAL_FILES or name.startswith((*NEUTRAL, "docs/")):
+    if (
+        name in NEUTRAL_FILES
+        or name.startswith(NEUTRAL)
+        or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"})
+    ):
         return ""
     return None
 
@@ -92,7 +96,9 @@ def kept(changed: list[str]) -> set[str] | None:
     if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    # Include consumers of a changed binding, then include the prerequisites of that set.
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -179,12 +185,17 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
-    # A step that sets a name or fills a build folder for a later step stays in the gate.
+    # Keep shared setup/build steps used later. Language dependencies are explicit in NEEDS;
+    # incidental variable names or reused output folders must not retain unrelated bindings.
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        if (
+            i in out
+            and language(parts[i][0]) is None
+            and (shared or any(uses(later, name) for name in names(body)))
+        ):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
     paths = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tools/gate.d").glob("*.sh"))]
@@ -240,6 +251,10 @@ def self_test() -> int:
             (["tests/stair.rs"], {"rust"}),
             (["capi/src/lib.rs"], None),
             (["unknown.file"], None),
+            (["docs/unknown.rs"], None),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["tools/gate.d/64-php-go.sh"], None),
+            (["tools/gate.d/64-graph.sh"], None),
             (["tools/gate.d/64-shared.sh"], None),
             (["tools/gate.d/64-php.sh"], {"php"}),
             (["tools/language_gaps/php.txt"], {"php"}),
@@ -250,6 +265,8 @@ def self_test() -> int:
             (["excel/a.ts"], {"excel", "wasm", "xll"}),
             (["kotlin/a.kt"], {"kotlin", "java"}),
             (["vb/a.vb"], {"vb", "csharp"}),
+            (["wasm/js/api.js"], {"wasm", "excel", "sheets", "xll"}),
+            (["tests/stair.rs", "php/a.php"], {"rust", "php"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
