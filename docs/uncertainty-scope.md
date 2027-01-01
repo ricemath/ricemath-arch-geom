@@ -26,7 +26,7 @@ batch or SIMD function, or is a helper. The plain call of every function stays u
 | `frustum_volume` | in scope | a1, a2 >= 0, height > 0; slope in a1, a2 is unbounded at 0 (square root) |
 | `frustum_volume_batch` | not in scope | batch function: works on arrays |
 | `gable_end_area` | in scope | span > 0, pitch >= 0 |
-| `grid_volume` | not in scope | takes arrays or slices of numbers |
+| `grid_volume` | in scope | independent measured heights, spacings and datum; fixed grid topology |
 | `headroom_opening_start` | in scope | total_rise, total_run, opening_height, min_clear > 0, min_clear <= opening_height |
 | `hip_roof_framing` | not in scope | takes arrays or slices of numbers and writes a list of groups |
 | `hip_valley` | in scope | rise, pitch_a, pitch_b > 0 |
