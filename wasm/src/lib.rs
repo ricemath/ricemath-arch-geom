@@ -6,6 +6,8 @@ use ricemath_arch_geom::{
     stair_headroom, stair_winder, volume, whole_task,
 };
 use ricemath_arch_geom_capi as capi;
+mod forms;
+mod number;
 mod uncertain;
 /// Malformed numbered call.
 pub const RM_ARCHGEOM_WASM_BAD_CALL: i32 = 100;

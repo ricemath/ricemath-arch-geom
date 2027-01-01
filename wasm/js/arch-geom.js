@@ -389,7 +389,59 @@ export async function load(source) {
       };
       return [member, fn];
     });
-    return /** @type {Functions} */ (Object.freeze({ call, ...Object.fromEntries(members) }));
+    return /** @type {Functions} */ ({ call, ...Object.fromEntries(members) });
   }
-  return Object.freeze({ version, exports, functionNames, f64: precision(false), f32: precision(true) });
+  const f64 = precision(false);
+  const f32 = precision(true);
+  /** @param {unknown} value @returns {[bigint, bigint, bigint]} */
+  function exactInput(value) {
+    const integer = typeof value === "bigint";
+    const pair = /** @type {import("./arch-geom.js").Ratio | null} */ (value);
+    const num = integer ? value : pair?.num;
+    const den = integer ? 1n : pair?.den;
+    if (typeof num !== "bigint" || typeof den !== "bigint") badCall("expected bigint or { num, den } with bigint parts");
+    const low = -(1n << 63n), high = (1n << 63n) - 1n;
+    if (num < low || num > high || den < low || den > high) badCall("exact input exceeds signed 64-bit range");
+    if (den === 0n) badCall("denominator must not be zero");
+    return [num, den, integer ? 1n : 0n];
+  }
+  /** @param {string} name @param {number} count @param {boolean} exact @param {unknown[]} args */
+  function ratioCall(name, count, exact, args) {
+    if (args.length !== count) badCall(`wrong argument count: ${name}`);
+    const packed = args.flatMap(exactInput);
+    const pointer = invoke("args", packed.length);
+    const input = new DataView(memory.buffer);
+    packed.forEach((value, i) => input.setBigInt64(pointer + i * 8, value, true));
+    const status = invoke("call_ratio", functionNames.indexOf(name));
+    if (status !== STATUS.OK) {
+      const detail = invoke("error_ptr");
+      throw new ArchGeomError(status, text(invoke("status_name", status)), text(detail + 48, 32), text(detail + 80, 128));
+    }
+    const result = invoke("result_ptr");
+    const view = new DataView(memory.buffer);
+    if (exact) {
+      /** @param {number} offset */
+      const big = offset => view.getBigUint64(result + offset, true)
+        + (view.getBigInt64(result + offset + 8, true) << 64n);
+      return Object.freeze({ num: big(0), den: big(16) });
+    }
+    const length = invoke("result_len");
+    const values = Array.from({ length }, (_, i) => view.getFloat64(result + i * 8, true));
+    const fields = FIELDS[name];
+    if (!fields) return values[0];
+    return Object.freeze(Object.fromEntries(fields.split(" ").map((field, i) =>
+      [field.replace(/^\?/, ""), field.startsWith("?") ? Boolean(values[i]) : values[i]])));
+  }
+  for (const [member, name, count, single, ratio, exact] of NUMBER_FORMS) {
+    for (const target of [f64, f32]) {
+      if (single) Reflect.set(target, member + "F32", (...args) => {
+        const fn = Reflect.get(f32, member);
+        return fn(...args.map(value => typeof value === "number" ? Math.fround(value)
+          : Array.isArray(value) || value instanceof Float32Array || value instanceof Float64Array
+            ? Array.from(value, Math.fround) : badCall("expected number or packed numeric array")));
+      });
+      if (ratio) Reflect.set(target, member + "Ratio", (...args) => ratioCall(name, count, exact, args));
+    }
+  }
+  return Object.freeze({ version, exports, functionNames, f64: Object.freeze(f64), f32: Object.freeze(f32) });
 }
