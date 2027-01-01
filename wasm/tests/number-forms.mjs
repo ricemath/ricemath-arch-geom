@@ -16,6 +16,13 @@ const records = readFileSync('target/wasm/fixture_results.tsv', 'utf8').split('\
 const bitsView = new DataView(new ArrayBuffer(8));
 const decode = hex => { bitsView.setBigUint64(0, BigInt('0x' + hex), true); return bitsView.getFloat64(0, true); };
 const m = await load(readFileSync(process.argv[2] ?? 'target/wasm/arch-geom.wasm'));
+const outcome = fn => {
+  try { return { value: fn() }; }
+  catch (error) {
+    if (!(error instanceof ArchGeomError)) throw error;
+    return { error: error.status & 255 };
+  }
+};
 const member = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 
 function example(row) {
@@ -75,6 +82,11 @@ test('table coverage and examples of every form', () => {
         const ratios = args.map((x, i) => Number.isInteger(x) && i % 2 === 0
           ? BigInt(x) : { num: BigInt(x * 1048576), den: 1048576n });
         const got = m.f64[name + suffix](...ratios);
+        const whole = args.map(Math.trunc);
+        const integer = outcome(() => m.f64[name + suffix](...whole.map(BigInt)));
+        if ('value' in integer && typeof integer.value === 'object' && 'num' in integer.value)
+          integer.value = Number(integer.value.num) / Number(integer.value.den);
+        assert.deepEqual(integer, outcome(() => m.f64[name](...whole)), `${name}: integer inputs`);
         assert.deepEqual(typeof got === 'object' && 'num' in got ? Number(got.num) / Number(got.den) : got, plain);
         assert.throws(() => m.f64[name + suffix]({ num: 1n, den: 0n }, ...ratios.slice(1)), ArchGeomError);
         assert.throws(() => m.f64[name + suffix](1n << 63n, ...ratios.slice(1)), ArchGeomError);
@@ -96,4 +108,14 @@ test('integer precision, exact ratios, overflow and malformed arguments', () => 
     assert.throws(() => m.f64.pitchAngleRatio(bad, 1n), ArchGeomError);
   assert.throws(() => m.f64.pitchAngleRatio(1n), ArchGeomError);
   assert.equal(m.f64.pitchAngleRatio(1n, 1n), m.f64.pitchAngle(1, 1));
+});
+
+test('exact signs, 128-bit results, rounded fractions and both namespaces', () => {
+  const max = (1n << 63n) - 1n;
+  assert.deepEqual(m.f64.averageEndAreaVolumeRatio(max, max, 2n), { num: max * 2n, den: 1n });
+  assert.deepEqual(m.f64.winderClearHeightRatio(1n, 2n, 1n, 1n), { num: -1n, den: 1n });
+  assert.equal(m.f64.pitchAngleRatio({ num: -1n, den: -2n }, 1n),
+    m.f64.pitchAngle(0.5, 1));
+  for (const [name, args] of [['pitchAngleRatio', [1n, 2n]], ['gableEndAreaRatio', [8n, 1n]]])
+    assert.deepEqual(m.f32[name](...args), m.f64[name](...args));
 });
