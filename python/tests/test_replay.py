@@ -158,7 +158,7 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name in {"finite_overhang_shade", "overhang_fins_shade"}:
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
     if name == "window_grid_shade":
-        grid = ag.WindowGrid(*values[5:11])
+        grid = ag.WindowGrid(*values[5:9], int(values[9]), int(values[10]))
         return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
     if name in {"stair_check", "stair_design", "roof_areas"}:
         return whole_arguments(name, values)
@@ -329,9 +329,7 @@ def test_coverage_rejects_unknown_export_or_unbound_form(name: str) -> None:
     """Given an unbound export, when coverage runs, then its name remains an error."""
     read_text = Path.read_text
 
-    def with_export(
-        path: Path, encoding: str | None = None, errors: str | None = None
-    ) -> str:
+    def with_export(path: Path, encoding: str | None = None, errors: str | None = None) -> str:
         text = read_text(path, encoding=encoding, errors=errors)
         if path.name == "ricemath_archgeom.h":
             text += f"\nint32_t rm_archgeom_{name}(void);\n"
