@@ -30,7 +30,7 @@ def _is_float32(value: object) -> bool:
     return numpy is not None and isinstance(value, numpy.float32)
 
 
-def _checked(value: Any) -> Any:
+def _checked(value: object) -> object:
     """Convert exact inputs once, refusing loss of an integer's bits."""
     if isinstance(value, bool):
         message = "bool is not a real number input"
@@ -44,7 +44,7 @@ def _checked(value: Any) -> Any:
     return float(value) if isinstance(value, Fraction) else value
 
 
-def _leaves(value: Any) -> list[Any]:
+def _leaves(value: object) -> list[Any]:
     """Flatten binding records and sequences for type selection, excluding discrete fields."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return [
@@ -58,7 +58,7 @@ def _leaves(value: Any) -> list[Any]:
     return [value]
 
 
-def _convert(value: Any) -> Any:
+def _convert(value: object) -> object:
     """Check numeric leaves while preserving the input shape accepted by the binding."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return dataclasses.replace(
@@ -74,7 +74,7 @@ def _convert(value: Any) -> Any:
     return _checked(value)
 
 
-def _ratio_call(name: str, values: list[Any], *, exact: bool) -> Any:
+def _ratio_call(name: str, values: list[Any], *, exact: bool) -> object:
     """Call the declared C ratio ABI with checked integer and Fraction inputs."""
     pairs = []
     for value in values:
@@ -110,7 +110,7 @@ def _wrap(
     signature = inspect.signature(plain)
 
     @functools.wraps(plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         # Measurement keywords belong to the existing uncertain dispatcher.
         if "covariance" in kwargs or "correlation" in kwargs:
             return plain(*args, **kwargs)
@@ -123,7 +123,7 @@ def _wrap(
         if leaves and all(_is_float32(x) for x in leaves):
             return single(*args, **kwargs)
         values = [bound.arguments[p] for p in real]
-        if ratio != "-" and values and all(isinstance(v, (int, Fraction)) for v in values):
+        if ratio != "-" and hasattr(_native.LIB, f"rm_archgeom_{name}_ratio") and values and all(isinstance(v, (int, Fraction)) for v in values):
             return _ratio_call(name, values, exact=ratio == "exact")
         if any(isinstance(x, (int, Fraction)) for x in leaves):
             bound.arguments.update({k: _convert(v) for k, v in numeric.items()})
