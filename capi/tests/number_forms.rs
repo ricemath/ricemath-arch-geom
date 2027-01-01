@@ -47,14 +47,8 @@ fn pitch_angle_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_pitch_angle_ratio(
-                RmRatio {
-                    num: 6000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 12000,
-                    den: 1000,
-                },
+                RmRatio { num: 6, den: 1 },
+                RmRatio { num: 12, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -92,10 +86,7 @@ fn pitch_angle_forms() {
         unsafe {
             rm_archgeom_pitch_angle_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 12000,
-                    den: 1000,
-                },
+                RmRatio { num: 12, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -134,10 +125,7 @@ fn pitch_from_angle_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_pitch_from_angle_ratio(
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -213,10 +201,7 @@ fn slope_factor_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_slope_factor_ratio(
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -290,14 +275,8 @@ fn rafter_length_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_rafter_length_ratio(
-                RmRatio {
-                    num: 12000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 12, den: 1 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -335,10 +314,7 @@ fn rafter_length_forms() {
         unsafe {
             rm_archgeom_rafter_length_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -377,14 +353,8 @@ fn resultant_slope_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_resultant_slope_ratio(
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
+                RmRatio { num: 3, den: 1 },
+                RmRatio { num: 4, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -424,10 +394,7 @@ fn resultant_slope_forms() {
         unsafe {
             rm_archgeom_resultant_slope_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
+                RmRatio { num: 4, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -475,14 +442,8 @@ fn roof_surface_area_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_roof_surface_area_ratio(
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 1333,
-                    den: 1000,
-                },
+                RmRatio { num: 3, den: 1 },
+                RmRatio { num: 4, den: 3 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -522,10 +483,7 @@ fn roof_surface_area_forms() {
         unsafe {
             rm_archgeom_roof_surface_area_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 1333,
-                    den: 1000,
-                },
+                RmRatio { num: 4, den: 3 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -569,14 +527,8 @@ fn gable_end_area_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_gable_end_area_ratio(
-                RmRatio {
-                    num: 8000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 8, den: 1 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -616,10 +568,7 @@ fn gable_end_area_forms() {
         unsafe {
             rm_archgeom_gable_end_area_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -660,19 +609,10 @@ fn overhang_shade_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_overhang_shade_ratio(
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -712,15 +652,9 @@ fn overhang_shade_forms() {
         unsafe {
             rm_archgeom_overhang_shade_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -777,19 +711,10 @@ fn overhang_projection_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_overhang_projection_ratio(
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -838,18 +763,9 @@ fn overhang_projection_forms() {
         unsafe {
             rm_archgeom_overhang_projection_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -895,19 +811,10 @@ fn fin_shade_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_fin_shade_ratio(
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -947,15 +854,9 @@ fn fin_shade_forms() {
         unsafe {
             rm_archgeom_fin_shade_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 500,
-                    den: 1000,
-                },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 1, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1012,22 +913,10 @@ fn winder_clear_height_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_winder_clear_height_ratio(
-                RmRatio {
-                    num: 1500,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 750,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
+                RmRatio { num: 3, den: 2 },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 3, den: 4 },
+                RmRatio { num: 4, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1076,18 +965,9 @@ fn winder_clear_height_forms() {
         unsafe {
             rm_archgeom_winder_clear_height_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 750,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 3, den: 4 },
+                RmRatio { num: 4, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1144,22 +1024,10 @@ fn headroom_opening_start_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_headroom_opening_start_ratio(
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 5000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 3500,
-                    den: 1000,
-                },
+                RmRatio { num: 3, den: 1 },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 5, den: 1 },
+                RmRatio { num: 7, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1215,18 +1083,9 @@ fn headroom_opening_start_forms() {
         unsafe {
             rm_archgeom_headroom_opening_start_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 5000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 3500,
-                    den: 1000,
-                },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 5, den: 1 },
+                RmRatio { num: 7, den: 2 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1283,22 +1142,10 @@ fn prismoidal_volume_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_prismoidal_volume_ratio(
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 3, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1347,18 +1194,9 @@ fn prismoidal_volume_forms() {
         unsafe {
             rm_archgeom_prismoidal_volume_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 3, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1414,18 +1252,9 @@ fn average_end_area_volume_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_average_end_area_volume_ratio(
-                RmRatio {
-                    num: 10000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 16000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 20000,
-                    den: 1000,
-                },
+                RmRatio { num: 10, den: 1 },
+                RmRatio { num: 16, den: 1 },
+                RmRatio { num: 20, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1475,14 +1304,8 @@ fn average_end_area_volume_forms() {
         unsafe {
             rm_archgeom_average_end_area_volume_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 16000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 20000,
-                    den: 1000,
-                },
+                RmRatio { num: 16, den: 1 },
+                RmRatio { num: 20, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1529,18 +1352,9 @@ fn frustum_volume_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_frustum_volume_ratio(
-                RmRatio {
-                    num: 16000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
+                RmRatio { num: 16, den: 1 },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 3, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1580,14 +1394,8 @@ fn frustum_volume_forms() {
         unsafe {
             rm_archgeom_frustum_volume_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 4000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 3000,
-                    den: 1000,
-                },
+                RmRatio { num: 4, den: 1 },
+                RmRatio { num: 3, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1634,15 +1442,9 @@ fn cone_frustum_volume_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_cone_frustum_volume_ratio(
-                RmRatio {
-                    num: 2000,
-                    den: 1000,
-                },
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 6000,
-                    den: 1000,
-                },
+                RmRatio { num: 2, den: 1 },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 6, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1688,11 +1490,8 @@ fn cone_frustum_volume_forms() {
         unsafe {
             rm_archgeom_cone_frustum_volume_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio { num: 0, den: 1000 },
-                RmRatio {
-                    num: 6000,
-                    den: 1000,
-                },
+                RmRatio { num: 0, den: 1 },
+                RmRatio { num: 6, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1739,14 +1538,8 @@ fn spherical_cap_volume_forms() {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
             rm_archgeom_spherical_cap_volume_ratio(
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 1 },
+                RmRatio { num: 1, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )
@@ -1786,10 +1579,7 @@ fn spherical_cap_volume_forms() {
         unsafe {
             rm_archgeom_spherical_cap_volume_ratio(
                 RmRatio { num: 1, den: 0 },
-                RmRatio {
-                    num: 1000,
-                    den: 1000,
-                },
+                RmRatio { num: 1, den: 1 },
                 &mut r,
                 core::ptr::null_mut(),
             )

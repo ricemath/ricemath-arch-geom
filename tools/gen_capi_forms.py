@@ -14,6 +14,7 @@ import ast
 import operator
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 from typing import NamedTuple
 
@@ -174,6 +175,14 @@ def rust_text(rows: list[Row]) -> str:
     return RUST_HEAD + "".join(rust_function(r, s) for r in rows for s in ("ratio", "i64"))
 
 
+def pair(x: float) -> str:
+    """The ratio of a value of an example that rounds back to the same `f64`."""
+    f = Fraction(x).limit_denominator(1000)
+    if float(f) != x:
+        sys.exit(f"the example value {x} is not a ratio with a denominator up to 1000")
+    return f"RmRatio {{ num: {f.numerator}, den: {f.denominator} }}"
+
+
 def lit(x: float) -> str:
     """A float literal for Rust."""
     return repr(float(x))
@@ -185,11 +194,10 @@ def test_function(row: Row) -> str:
     xs = row.example
     plain = ", ".join(lit(x) for x in xs)
     narrow_args = plain
-    ratios = ", ".join(f"RmRatio {{ num: {round(x * 1000)}, den: 1000 }}" for x in xs)
+    ratios = ", ".join(pair(x) for x in xs)
     ints = ", ".join(str(int(round(abs(x))) + 1) for x in xs)
     big_ints = ", ".join([str(BIG)] + [str(int(round(abs(x))) + 1) for x in xs[1:]])
-    zero = ", ".join(["RmRatio { num: 1, den: 0 }"] + [
-        f"RmRatio {{ num: {round(x * 1000)}, den: 1000 }}" for x in xs[1:]])
+    zero = ", ".join(["RmRatio { num: 1, den: 0 }"] + [pair(x) for x in xs[1:]])
     wide_ints = ", ".join(lit(float(int(round(abs(x))) + 1)) for x in xs)
     inf = ", ".join(["f32::INFINITY"] + [lit(x) for x in xs[1:]])
     rounded = row.ratio == "rounded"
