@@ -1,5 +1,5 @@
 //! Exact inputs use three 64-bit slots: numerator, denominator, and integer flag.
-use super::{Fault, STATE, address, call, core_fault, empty_detail};
+use super::{Fault, STATE, call, core_fault, empty_detail};
 use ricemath_arch_geom::{Error, ExactNumber, Fraction};
 
 fn invalid() -> Error {
@@ -85,17 +85,4 @@ pub(super) fn run(function: u32) -> i32 {
         };
         s.detail.code
     })
-}
-
-// SAFETY: the address refers to owned storage with the same lifetime as the other ABI buffers.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_archgeom_wasm_call_ratio(function: u32) -> i32 {
-    run(function)
-}
-
-// Keep all exact result bits in memory; JavaScript reads them as integers, never as floats.
-// SAFETY: the host reads the current owned result buffer before its next call.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_archgeom_wasm_ratio_result_ptr() -> u32 {
-    STATE.with_borrow(|s| address(s.out.as_ptr()))
 }

@@ -628,6 +628,7 @@ macro_rules! exports {
     )*};
 }
 exports! {
+    rm_archgeom_wasm_call_ratio(function: u32) -> i32, "Calls a numbered ratio form with exact input slots.", number::run(function);
     rm_archgeom_wasm_call(function: u32) -> i32, "Calls a numbered function in f64.", run::<f64>(function);
     rm_archgeom_wasm_call_f32(function: u32) -> i32, "Calls a numbered function with floating inputs rounded to f32.", run::<f32>(function);
     rm_archgeom_wasm_call_u(function: u32) -> i32, "Calls the uncertainty form of a numbered function in f64; the arguments are value and `std_dev` pairs.", uncertain::run(function, false);

@@ -29,7 +29,7 @@ pub(super) fn exact(function: u32, args: &[&[f64]]) -> Result<Option<Fraction>, 
             )
             .map(Some)
         }
-        (37, [total_rise, total_run, opening_height, min_clear]) => {
+        (35, [total_rise, total_run, opening_height, min_clear]) => {
             ricemath_arch_geom::stair_headroom::headroom_opening_start_ratio(
                 pair(total_rise)?,
                 pair(total_run)?,
