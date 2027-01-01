@@ -1,3 +1,4 @@
 - Start: fix reviewed failures (README example count 60 vs 61 in doc_examples; functions.md hover definition for 'ratio'). Plan: read gen/check, regenerate lists, fix docs, run focused tests only.
 - doc_examples test passes on head (19/19). Next: plain-language/hover check on functions.md.
 - fixed functions.md bare 'ratio' first use (line 54 -> `_ratio`). check_pages rerun next.
+- number_forms, readme_for_users, doc_examples, check_pages, gen_number_forms --check --complete all pass. Committing, then packaged-crate check of number_forms.
