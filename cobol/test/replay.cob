@@ -151,8 +151,21 @@
        01 SHOW-ID PIC Z(8)9.
        01 SHOW-A PIC Z(8)9.
        01 SHOW-B PIC Z(8)9.
+       01 VERSION-PTR USAGE POINTER.
+       LINKAGE SECTION.
+       01 VERSION-TEXT PIC X(256).
        PROCEDURE DIVISION.
        MAIN-PARA.
+           CALL STATIC "rm_archgeom_version" RETURNING VERSION-PTR
+           IF VERSION-PTR = NULL
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF
+           SET ADDRESS OF VERSION-TEXT TO VERSION-PTR
+           IF VERSION-TEXT(1:1) = LOW-VALUE
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF
            ACCEPT RESULTS-PATH FROM COMMAND-LINE
            IF RESULTS-PATH = SPACES
                ACCEPT RESULTS-PATH FROM ENVIRONMENT

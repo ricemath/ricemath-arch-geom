@@ -64,6 +64,7 @@ f64 entry point from [the C library](c-api.md).
 
 | Excel name | Arguments with units, in order | C function |
 |---|---|---|
+| `ARCHGEOM.VERSION` | none; returns release text | `rm_archgeom_version` |
 | `ARCHGEOM.PITCH_ANGLE` | rise, run (L) | `rm_archgeom_pitch_angle` |
 | `ARCHGEOM.PITCH_FROM_ANGLE` | angle (rad) | `rm_archgeom_pitch_from_angle` |
 | `ARCHGEOM.SLOPE_FACTOR` | pitch (1) | `rm_archgeom_slope_factor` |
