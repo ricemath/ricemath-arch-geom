@@ -6,7 +6,9 @@ int main(void) {
     float narrow = 0.0f;
     double angle = 0.0;
     rm_ratio volume = {0, 1};
-    rm_ratio ten = {10, 1}, sixteen = {16, 1}, twenty = {20, 1};
+    rm_ratio ten = {10, 1};
+    rm_ratio sixteen = {16, 1};
+    rm_ratio twenty = {20, 1};
     double rounded = 0.0;
     rm_ratio half = {1, 2};
     int32_t code;
