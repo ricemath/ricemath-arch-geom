@@ -5,8 +5,8 @@
 
 use ricemath_arch_geom_capi::*;
 
-const TABLE: &str = include_str!("../../docs/number-forms.tsv");
-const HEADER: &str = include_str!("../include/ricemath_archgeom.h");
+const TABLE: &str = include_str!("../../../docs/number-forms.tsv");
+const HEADER: &str = include_str!("../../include/ricemath_archgeom.h");
 
 fn kind(code: i32) -> i32 {
     code & 0xFF

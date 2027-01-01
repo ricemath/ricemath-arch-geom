@@ -1923,7 +1923,7 @@ ratio, denominator 0: kind 1
 ratio, 1/2: code 0, factor 1.118034
 ```
 
-The functions that have no `_ratio` or `_i64` form are the ones with a list, a structure or an array as input or output (vertex lists, ring lists, result structures, groups, grids and buffers): a form for them would need an allocation by the library or a structure of ratios, so these forms are not in this release. The list `docs/number-forms.tsv` names the forms of each function; the test `capi/tests/number_forms.rs` fails when a form of the list is missing.
+The functions that have no `_ratio` or `_i64` form are the ones with a list, a structure or an array as input or output (vertex lists, ring lists, result structures, groups, grids and buffers): a form for them would need an allocation by the library or a structure of ratios, so these forms are not in this release. The list `docs/number-forms.tsv` names the forms of each function; the test `capi/tests/number_forms/main.rs` fails when a form of the list is missing.
 
 ## Accuracy
 
