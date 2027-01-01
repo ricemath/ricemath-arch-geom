@@ -2333,6 +2333,70 @@ Example:
 
     window_grid_shade_f32({ projection => 1, gap => 0, left => 0, right => 0 }, 0.5, { window_width => 2, window_height => 3, spacing_x => 0.2, spacing_y => 0.2, columns => 2, rows => 1 }, 0.5, 0.2)
 
+=head2 roof_areas
+
+Calculate roof geometry through the C library.
+
+    roof_areas($kind, $length, $width, $pitch, $overhang)
+
+Inputs: kind is 0 (gable) or 1 (hip); length, width and pitch are positive; overhang is nonnegative. A hip requires length at least width. All lengths share one unit.
+
+Returns: a hash reference with plan_area, roof_area, eave_length, ridge_length, rake_length, hip_length, gable_wall_area, rise and rafter_length.
+
+Errors: throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> for invalid inputs and C<Math::RiceMath::ArchGeom::Error::NotFinite> for overflow.
+
+Example:
+
+    my $result = roof_areas(0, 10, 8, 0.5, 0);
+
+=head2 stair_design
+
+Calculate stair layout, checks and opening through the C library.
+
+    stair_design($total_rise, $max_riser, $tread, $limits, $opening_height, $min_clear)
+
+Inputs: total_rise, max_riser and tread are positive lengths. limits is the six-field hash used by stair_check. opening_height and min_clear are positive, with min_clear no greater than opening_height. All lengths share one unit.
+
+Returns: a hash reference with risers, riser, treads, total_run, angle, nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, all_ok, opening_start and has_opening_start. The opening is absent when there are no treads.
+
+Errors: throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> for invalid inputs and C<Math::RiceMath::ArchGeom::Error::NotFinite> for overflow.
+
+Example:
+
+    my $result = stair_design($rise, $max_riser, $tread, $limits, $height, $clear);
+
+=head2 roof_areas_f32
+
+Calculate roof geometry through the C library.
+
+    roof_areas_f32($kind, $length, $width, $pitch, $overhang)
+
+Inputs: kind is 0 (gable) or 1 (hip); length, width and pitch are positive; overhang is nonnegative. A hip requires length at least width. All lengths share one unit.
+
+Returns: a hash reference with plan_area, roof_area, eave_length, ridge_length, rake_length, hip_length, gable_wall_area, rise and rafter_length.
+
+Errors: throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> for invalid inputs and C<Math::RiceMath::ArchGeom::Error::NotFinite> for overflow.
+
+Example:
+
+    my $result = roof_areas_f32(0, 10, 8, 0.5, 0);
+
+=head2 stair_design_f32
+
+Calculate stair layout, checks and opening through the C library.
+
+    stair_design_f32($total_rise, $max_riser, $tread, $limits, $opening_height, $min_clear)
+
+Inputs: total_rise, max_riser and tread are positive lengths. limits is the six-field hash used by stair_check. opening_height and min_clear are positive, with min_clear no greater than opening_height. All lengths share one unit.
+
+Returns: a hash reference with risers, riser, treads, total_run, angle, nosing_line, step_sum, riser_ok, tread_ok, step_sum_ok, all_ok, opening_start and has_opening_start. The opening is absent when there are no treads.
+
+Errors: throws C<Math::RiceMath::ArchGeom::Error::InvalidInput> for invalid inputs and C<Math::RiceMath::ArchGeom::Error::NotFinite> for overflow.
+
+Example:
+
+    my $result = stair_design_f32($rise, $max_riser, $tread, $limits, $height, $clear);
+
 =head1 ERRORS
 
 A failure in the C library throws a subclass of C<Math::RiceMath::ArchGeom::Error>.
