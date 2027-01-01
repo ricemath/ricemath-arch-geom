@@ -658,9 +658,6 @@ The C header has two functions that have no method: `rm_archgeom_error_kind` and
 inside `ArchGeomException`, because a status code never goes back to you as a number. Use `kind()` and
 `getMessage()` instead.
 
-The C header also has `rm_archgeom_stair_design`, `rm_archgeom_stair_design_f32`,
-`rm_archgeom_roof_areas` and `rm_archgeom_roof_areas_f32`. Java has no method for them. Reason: It gives a
-record of several results; the single functions that it joins are in this language.
 
 ## Number types
 
@@ -761,3 +758,9 @@ and call the library from 4 threads. Run them with `--enable-native-access=ALL-U
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-arch-geom/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Whole task functions
+
+`ArchGeom.roofAreas(int kind, double length, double width, double pitch, double overhang)`: Rectangular gable (kind 0) or hip (kind 1) roof; length, width and pitch must be positive, overhang nonnegative. A hip roof requires length at least width. Returns plan_area, roof_area, eave_length, ridge_length, rake_length, hip_length, gable_wall_area, rise and rafter_length.
+
+`ArchGeom.stairDesign(double totalRise, double maxRiser, double tread, StairLimits limits, double openingHeight, double minClear)`: Combines stair layout, caller limit checks and opening position. Lengths use one unit. All six limits come from the caller. opening_height and min_clear are positive, with min_clear no greater than opening_height. The result includes layout values, check flags and an opening position with a presence flag (absent for a single riser). Both methods also accept float arguments. StairDesign has layout(), check(), allOk() and OptionalDouble openingStart().
