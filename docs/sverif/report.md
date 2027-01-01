@@ -153,3 +153,19 @@ Base: `00facca752e42d5aacb83a96623f2207a8532f8d`. The fix rows FIX-R3-1 and FIX-
 No code was shown to be wrong in this row, and no file under src/ or the bindings was changed. No numerical C, D or F counterexample was found.
 
 SVERIF: B 2026-12-07 00facca752e42d5aacb83a96623f2207a8532f8d
+
+## Recheck 4
+
+Base: `ce5b5025837ad89b12f1e0d39b86edd7bccdde3c`. The whole gate was not run in this session (time limit); the last recorded `GATE GREEN` is the one in Recheck 3. No test in tests/sverif.rs carries `#[ignore]`. `cargo test --offline --test sverif`: 20 passed, 0 failed, 0 ignored, 0.28 s. `python3 -I -c 'import mpmath'` fails; `~/.venvs/sverif/bin/python -I` is the route for the fresh O values. No code was changed.
+
+| Finding | Status | Evidence |
+|---|---|---|
+| F1 D3.1-D3.22 | open, B (partly closed) | `d3_extreme_values_give_error_or_finite_result_both_types` passes: zero, signed zero, negative, smallest subnormal, largest finite, both types. No test moves an argument to the adjacent neighbours of each documented endpoint; no two-bad-argument order test beyond the non-finite one. |
+| F1 D4.1-D4.15 | open, B | Only `d4_vertex_slices_reject_short_and_zero_area_both_types` exists. Round-trip, translation, reversal, scaling, symmetry and limit-switch conjuncts are not tested. |
+| F1 D5.1-D5.39 | open, B | `d5_flags_and_counts_are_exact_in_every_item_both_types` passes for the Rust core. Files in capi/tests, go and python now name the extension functions, but the C, Go, Python and WebAssembly replays were not run here (no toolchain in this offline session), and no wasm replay of the eight extension functions was found. Not closed. |
+| F1 D7.4 | open, B | `grep -c 'fn .*coverage' tests/sverif.rs` -> 0. There is no every-item O/X/P coverage matrix. |
+| F2, F3, D7.7 | closed | Unchanged since Recheck 3; the tests named there still pass. |
+
+D1.18 stays SKIPPED: no authorized upstream inventory exists. The statement rows for D3, D4, D5 and D7.4 stay SKIPPED or no. No numerical counterexample was found.
+
+SVERIF: B 2027-01-01 ce5b5025837ad89b12f1e0d39b86edd7bccdde3c
