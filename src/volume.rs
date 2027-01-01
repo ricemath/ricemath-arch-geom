@@ -419,7 +419,10 @@ pub fn grid_volume<T: Float>(
 /// # See also
 /// [`truncated_prism_volume_u`]. Citation: none cited; the method is derived here.
 /// # References
+///
 /// Method: `docs/methods/volume.md#grid_volume_u`.
+///
+/// - No source text was read; the method is derived here.
 pub fn grid_volume_u<T: Float>(
     heights: &[crate::uncertain::Measured<T>],
     columns: usize,
@@ -430,9 +433,9 @@ pub fn grid_volume_u<T: Float>(
 ) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
     use crate::uncertain::{Unavailable, Uncertain, UncertainError, Warning, WarningKind};
 
-    let values = work.get_mut(..heights.len()).ok_or_else(|| {
-        invalid("work", "needs at least heights.len() elements")
-    })?;
+    let values = work
+        .get_mut(..heights.len())
+        .ok_or_else(|| invalid("work", "needs at least heights.len() elements"))?;
     for (slot, height) in values.iter_mut().zip(heights) {
         *slot = height.value();
     }
@@ -469,10 +472,18 @@ pub fn grid_volume_u<T: Float>(
         }));
     }
     let warning = [("dx", dx), ("dy", dy)].into_iter().find_map(|(name, m)| {
-        (m.std_dev() > T::ZERO && m.value().to_f64() <= 2.0 * m.std_dev().to_f64())
-            .then_some(Warning { kind: WarningKind::NearLimit, input: name })
+        (m.std_dev() > T::ZERO && m.value().to_f64() <= 2.0 * m.std_dev().to_f64()).then_some(
+            Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            },
+        )
     });
-    Ok(Uncertain { value, std_dev, warning })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
 }
 
 /// The volume under a triangle with three vertex heights: `|plan area| * (h1 + h2 + h3) / 3`.

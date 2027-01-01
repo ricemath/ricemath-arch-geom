@@ -2812,6 +2812,8 @@ See the [worked examples](docs/pages/examples.md) for complete Rust and Python c
 
 ## Numbers with an uncertainty
 
+`volume::grid_volume_u` propagates independent measured grid heights, spacings and datum to a volume and standard deviation (L³), using caller-owned work space. See its [method](#grid_volume).
+
 If you know how exact each input is, give a standard deviation with it. Each plain call has a form with the suffix `_u`. The measured-value types (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (crate `ricemath-core`, alias `num_core`), so a `Measured` value of one library goes into a `_u` function of another with no conversion.
 
 ```rust

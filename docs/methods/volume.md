@@ -102,7 +102,7 @@ Source: derived in this repository from elementary geometry; no source text was 
 
 ## grid_volume_u
 
-With fixed grid topology, write `S = sum w_i (h_i - datum)` and
+Derivation: with fixed grid topology, write `S = sum w_i (h_i - datum)` and
 `A = dx dy / 4`. The value is obtained by calling the plain function on
 the nominal inputs in the caller's work slice, preserving its operation order.
 The analytic partial derivatives are `dV/dh_i = A w_i`,

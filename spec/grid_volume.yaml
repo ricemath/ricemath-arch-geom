@@ -5,6 +5,7 @@ status: implemented
 row: ARCHGEOM-EARTHWORK-GRID-AND-PRISM-VOLUMES
 items: [grid_volume, grid_volume_u, truncated_prism_volume]
 signatures: |
+  pub fn grid_volume_u<T: Float>(heights: &[Measured<T>], columns: usize, dx: Measured<T>, dy: Measured<T>, datum: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError>
   pub fn grid_volume<T: Float>(heights: &[T], columns: usize, dx: T, dy: T, datum: T) -> Result<T, Error>
   pub fn truncated_prism_volume<T: Float>(vertices: &[[T; 2]; 3], heights: [T; 3]) -> Result<T, Error>
 summary: "earthwork volume of a height grid by the four-point rule and volume under a triangle with three heights"
