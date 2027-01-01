@@ -1,0 +1,1 @@
+- Start: fix reviewed failures (README example count 60 vs 61 in doc_examples; functions.md hover definition for 'ratio'). Plan: read gen/check, regenerate lists, fix docs, run focused tests only.
