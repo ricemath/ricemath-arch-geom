@@ -1619,6 +1619,14 @@ printf "%.6f\n", $result->{total};
 
 `window_grid_shade_f32` takes the same inputs and returns the same fields as `window_grid_shade`, with single precision arithmetic.
 
+## Whole task functions
+
+`roof_areas($kind, $length, $width, $pitch, $overhang)`: Rectangular gable (kind 0) or hip (kind 1) roof; length, width and pitch must be positive, overhang nonnegative. A hip roof requires length at least width. Returns plan_area, roof_area, eave_length, ridge_length, rake_length, hip_length, gable_wall_area, rise and rafter_length.
+
+`stair_design($total_rise, $max_riser, $tread, $limits, $opening_height, $min_clear)`: Combines stair layout, caller limit checks and opening position. Lengths use one unit. All six limits come from the caller. opening_height and min_clear are positive, with min_clear no greater than opening_height. The result includes layout values, check flags and an opening position with a presence flag (has_opening_start is false and opening_start is NaN for a single riser). Both return hash references and have `_f32` forms. limits is the same six-field hash reference as stair_check.
+
+Exports: `roof_areas`, `roof_areas_f32`, `stair_design`, `stair_design_f32`.
+
 ## Technical notes
 
 For maintainers.

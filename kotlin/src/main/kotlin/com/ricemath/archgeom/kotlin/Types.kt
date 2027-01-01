@@ -140,6 +140,16 @@ typealias WindowGridShade = ArchGeom.WindowGridShade
 typealias MeasuredFiniteOverhang = ArchGeom.MeasuredFiniteOverhang
 
 /**
+ * Areas and lengths of a rectangular gable (kind 0) or hip (kind 1) roof.
+ */
+typealias RoofAreas = ArchGeom.RoofAreas
+
+/**
+ * Stair layout, caller limit checks and optional opening position.
+ */
+typealias StairDesign = ArchGeom.StairDesign
+
+/**
  * Makes a measured value.
  *
  * @param value the value

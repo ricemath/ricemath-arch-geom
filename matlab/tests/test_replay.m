@@ -7,7 +7,7 @@ function test_replay()
     assert(~isempty(ending), 'missing END count');
     names = ricemath_archgeom_mex('functions');
     % The native records number the scalar and slice functions only; test_polygon_tools covers the buffer functions.
-    names = names(~(strncmp(names, 'polygon_clip_', 13) | strcmp(names, 'polygon_offset') | strcmp(names, 'polygon_triangulate')));
+    names = names(~(strcmp(names, 'roof_areas') | strcmp(names, 'stair_design') | strncmp(names, 'polygon_clip_', 13) | strcmp(names, 'polygon_offset') | strcmp(names, 'polygon_triangulate')));
     seen = false(2, numel(names));
     differences = 0;
     counts = [0, 0];

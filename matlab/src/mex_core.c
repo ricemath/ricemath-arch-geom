@@ -17,7 +17,7 @@
 #include "ricemath_archgeom_mex_table.h"
 
 #define RM_MAX_ARGS 13U
-#define RM_MAX_OUT 8U
+#define RM_MAX_OUT 13U
 #define RM_MAX_UNC_IN 9U
 #define RM_MAX_UNC_GRAD 128U
 #define RM_ID_PREFIX "ricemath:archgeom:"

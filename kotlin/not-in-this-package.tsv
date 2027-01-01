@@ -1,9 +1,5 @@
 rm_archgeom_error_kind	The package turns a status code into an ErrorKind inside the exception.
 rm_archgeom_error_kind_name	The package turns a status code into an ErrorKind inside the exception.
-rm_archgeom_stair_design	It gives a record of several results; the single calls that it joins are in this package.
-rm_archgeom_stair_design_f32	It gives a record of several results; the single calls that it joins are in this package.
-rm_archgeom_roof_areas	It gives a record of several results; the single calls that it joins are in this package.
-rm_archgeom_roof_areas_f32	It gives a record of several results; the single calls that it joins are in this package.
 rm_arch_geom_note_text	The package turns a note code into a warning text inside the result.
 rm_arch_geom_pitch_angle_propagate_f32	The Java package has only a double form of this uncertain call.
 rm_arch_geom_pitch_from_angle_propagate_f32	The Java package has only a double form of this uncertain call.
