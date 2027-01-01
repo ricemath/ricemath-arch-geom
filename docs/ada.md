@@ -1487,6 +1487,7 @@ function With_Near_Limit (O : Output; Name : String) return Output;
 ## Whole-task geometry
 
 Instantiate `Ricemath_Arch_Geom.Whole_Task (Real)` as `Whole`.
+
 ### Stair_Design
 
 **In plain words:** Gives a complete straight stair in one record. Use it to get the layout, the check against your own limits and the opening distance in one call.
