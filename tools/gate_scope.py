@@ -57,6 +57,8 @@ CORE = re.compile(
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md"}
 GLOBAL_STEPS = {"Python lint v1", "JavaScript lint v1"}
+# Binding steps shared by the foreign-language gates, rather than repository checks.
+SHARED_BINDING = re.compile(r"C library:|Basics:.*C library")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -64,8 +66,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith("tests/"):
-        return "rust"
+    if name == "docs/c-api.md" or name.startswith("tests/"):
+        return "capi" if name == "docs/c-api.md" else "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -181,7 +183,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or (not langs - {"rust"} and SHARED_BINDING.match(title))
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -194,6 +200,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if (
             i in out
             and language(parts[i][0]) is None
+            and not SHARED_BINDING.match(parts[i][0])
             and (shared or any(uses(later, name) for name in names(body)))
         ):
             out.remove(i)
@@ -239,9 +246,33 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def step_errors(parts: list[tuple[str, str]], langs: set[str], left_out: list[str]) -> list[str]:
+    """Check that scoping preserves prerequisites and checks, and omits unrelated bindings."""
+    errors = []
+    for title, _ in parts:
+        own = language(title)
+        if own in langs and title in left_out:
+            errors.append(f"a required language step is left out: {title}")
+        if own and own not in langs and title not in left_out:
+            errors.append(f"an unrelated language step remains: {title}")
+        if (
+            own is None
+            and not CORE.match(title)
+            and not SHARED_BINDING.match(title)
+            and title in left_out
+        ):
+            errors.append(f"a repository check is left out: {title}")
+        if "rust" in langs and SHARED_BINDING.match(title) and title not in left_out:
+            errors.append(f"a C binding step remains: {title}")
+        if "rust" in langs and CORE.match(title) and title in left_out:
+            errors.append(f"a Rust step is left out: {title}")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
+    # Given each changed path set, when classified, then only its affected languages remain.
     errors = [
         f"{files}: wrong languages"
         for files, want in (
@@ -262,6 +293,7 @@ def self_test() -> int:
             (["tools/lint/ruff.toml"], None),
             (["php/a.php", "docs/guide.md"], {"php"}),
             (["docs/php.md"], {"php"}),
+            (["docs/c-api.md"], {"capi"}),
             (["excel/a.ts"], {"excel", "wasm", "xll"}),
             (["kotlin/a.kt"], {"kotlin", "java"}),
             (["vb/a.vb"], {"vb", "csharp"}),
@@ -278,22 +310,15 @@ def self_test() -> int:
         "for part in tools/gate.d/10-php.sh tools/gate.d/30-shared.sh; do"
     ):
         errors.append("gate parts: other languages must be left out and shared checks must stay")
+    # Given the real gate, when scoped, then required steps and repository checks remain,
+    # unrelated bindings disappear, and the resulting shell script is valid.
     parts = sections(text)
     for lang in [*LANGUAGES, "rust", ""]:
         langs = kept([f"{lang}/example"]) if lang in LANGUAGES else {lang} - {""}
         short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        for title, _ in parts:
-            own = language(title)
-            if own in langs and title in left_out:
-                errors.append(f"{lang}: a required language step is left out: {title}")
-            if own and own not in langs and title not in left_out:
-                errors.append(f"{lang}: an unrelated language step remains: {title}")
-            if own is None and not CORE.match(title) and title in left_out:
-                errors.append(f"{lang}: a repository check is left out: {title}")
-            if lang == "rust" and CORE.match(title) and title in left_out:
-                errors.append(f"{lang}: a Rust step is left out: {title}")
+        errors.extend(f"{lang}: {error}" for error in step_errors(parts, langs, left_out))
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
