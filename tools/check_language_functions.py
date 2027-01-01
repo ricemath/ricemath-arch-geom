@@ -318,8 +318,23 @@ async def gap_merge_test() -> None:
         assert read_gaps(path) == {(x, "beta") for x in ("go", "java")}
 
 
+def number_forms_test() -> None:
+    """Given C forms, defer only those whose plain function exists in the language."""
+    forms = ["alpha", "alpha_f32", "alpha_ratio", "alpha_i64"]
+    assert absent(forms, {"go": {"alpha"}}) == set()
+    assert absent(forms, {"go": set()}) == {("go", n) for n in forms}
+    for form in forms[1:]:
+        assert absent([form], {"go": {"alpha"}}) == {("go", form)}
+    assert absent([*forms, "beta"], {"go": {"alpha"}}) == {("go", "beta")}
+    assert absent(["alpha_u"], {"go": {"alpha"}}) == {("go", "alpha_u")}
+    assert absent(forms, {"go": {"alpha"}, "ada": set()}) == {
+        ("ada", n) for n in forms
+    }
+
+
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
+    number_forms_test()
     gap_storage_test()
     gap_source_test()
     gap_format_test()
