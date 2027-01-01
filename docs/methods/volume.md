@@ -99,3 +99,20 @@ Steps of the code: see the derivation below; the code evaluates the formulas of 
 Derivation: parameterize the triangle by `P = P1 + u(P2-P1) + v(P3-P1)`, with `0 <= u <= 1`, `0 <= v <= 1-u`. The affine height is `h1(1-u-v) + h2 u + h3 v`. The Jacobian is twice the absolute plan area. On this reference triangle, the integrals of `u` and `v` are both `1/6`, since `integral_0^1 u(1-u) du = 1/6` and the domain is symmetric. The integral of `1` is `1/2`, so `1-u-v` also integrates to `1/6`. Multiplying gives `|plan area| (h1+h2+h3)/3`, independent of vertex orientation. Equivalently, over a plan triangle the height is a linear function of the plan position, through the three corner heights `h1, h2, h3` (measured from the datum). The integral of a linear function over a triangle is the area times the value at the centroid. The value of a linear function at the centroid is the mean of its values at the three corners, `(h1 + h2 + h3)/3`. Hence `V = |plan area| (h1 + h2 + h3)/3`. The code uses the absolute value of the plan area, so the order of the corners does not change the sign; a zero plan area is an error.
 
 Source: derived in this repository from elementary geometry; no source text was read.
+
+## grid_volume_u
+
+Derivation: with fixed grid topology, write `S = sum w_i (h_i - datum)` and
+`A = dx dy / 4`. The value is obtained by calling the plain function on
+the nominal inputs in the caller's work slice, preserving its operation order.
+The analytic partial derivatives are `dV/dh_i = A w_i`,
+`dV/ddatum = -A sum w_i`, `dV/ddx = S dy / 4`, and `dV/ddy = S dx / 4`.
+Independent contributions are accumulated with hypot, avoiding squared overflow.
+Exact inputs contribute zero even if their unused derivative would overflow.
+
+Precision: derivatives and standard deviation are evaluated in f64, then the
+standard deviation is rounded to the caller's type. The nominal value uses the
+plain function in the caller's type. Spacings within two standard deviations
+of zero produce a near-limit warning. Correlations require a caller model.
+
+Source: derived here from the weighted sum; no source text was read.

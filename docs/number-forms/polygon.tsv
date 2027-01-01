@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 polygon_props	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert vertex pairs
-polygon_volume_under_plane	yes	native	-	rounded	yes		&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]], 2.0, 0.0, 0.0	uncertain: to do
+polygon_volume_under_plane	yes	native	-	rounded	yes		&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]], 2.0, 0.0, 0.0	uncertain: list input, use Monte Carlo of the caller
 polygon_with_holes_props	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert nested vertex slices

@@ -426,3 +426,9 @@ These calls also have an uncertain form: `ShadowAnglesU`, `OverhangShadeU`, `Ove
 `FinShadeU`, `StairLayoutU`, `SpiralStairLayoutU`, `TruncatedPrismVolumeU`,
 `FiniteOverhangShadeU`, `OverhangFinsShadeU` and `StairLandingsU`. Each has a
 `Propagate` call with a correlation matrix. They are native Go code.
+
+## Forms with uncertainty that are not in this language yet
+
+| Name | Reason |
+| --- | --- |
+| `grid_volume_u` | not in this language yet |
