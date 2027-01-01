@@ -9,8 +9,46 @@ const table = readFileSync(new URL('docs/number-forms.tsv', root), 'utf8').trim(
 const columns = table.shift().split('\t');
 const rows = table.map(line => Object.fromEntries(line.split('\t').map((v, i) => [columns[i], v])));
 const page = readFileSync(new URL('../js/README.md', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../js/arch-geom.js', import.meta.url), 'utf8');
+const parameters = Object.fromEntries([...source.matchAll(/\["(\w+)", "(\w+)", "([^"]+)"\]/g)]
+  .map(([, , name, params]) => [name, params.split(' ')]));
+const records = readFileSync('target/wasm/fixture_results.tsv', 'utf8').split('\n').map(l => l.split('\t'));
+const bitsView = new DataView(new ArrayBuffer(8));
+const decode = hex => { bitsView.setBigUint64(0, BigInt('0x' + hex), true); return bitsView.getFloat64(0, true); };
 const m = await load(readFileSync(process.argv[2] ?? 'target/wasm/arch-geom.wasm'));
 const member = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+
+function example(row) {
+  const raw = row.example.replace(/_f64|(?<=\d)_(?=\d)/g, '');
+  if (!raw) {
+    const id = m.functionNames.indexOf(row.function);
+    const record = records.find(r => r[0] === 'R' && r[1] === 'f64' && Number(r[2]) === id && r[6] === '0');
+    assert(record, `${row.function}: no example or successful fixture`);
+    const values = record[4].split(',').map(decode);
+    const params = parameters[row.function];
+    if (params.some(p => p.startsWith('#'))) {
+      const n = values[0] * 2;
+      return [values.slice(1, n + 1), values.slice(n + 2)];
+    }
+    const tail = params.findIndex(p => p.startsWith('..'));
+    return tail < 0 ? values : [...values.slice(0, tail), values.slice(tail)];
+  }
+  if (row.function === 'grid_volume') {
+    const [, value, count, rest] = raw.match(/^&\[([\d.]+); (\d+)\], (.*)$/);
+    return [...rest.split(',').map(Number), Array(Number(count)).fill(Number(value))];
+  }
+  if (row.function === 'polygon_volume_under_plane') {
+    const [ring, ...rest] = raw.split(']],');
+    return [...rest.join(',').split(',').map(Number), [...ring.matchAll(/-?\d+(?:\.\d+)?/g)].map(m => Number(m[0]))];
+  }
+  if (row.function === 'window_grid_shade') {
+    const scalar = [...raw.matchAll(/(?:^|[:,])\s*(-?\d+(?:\.\d+)?)/g)].map(m => Number(m[1]));
+    const [projection, gap, left, right, fin, columns, rows, width, height, sx, sy, vertical, horizontal] = scalar;
+    return [projection, gap, left, right, fin, width, height, sx, sy, columns, rows, vertical, horizontal];
+  }
+  const cleaned = raw.replace(/, &mut .*$/, '').replace('RoofKind::Gable', '0');
+  return [...cleaned.matchAll(/(?:^|[:,])\s*(-?\d+(?:\.\d+)?)/g)].map(m => Number(m[1]));
+}
 
 test('table coverage and examples of every form', () => {
   for (const row of rows) {
@@ -28,10 +66,7 @@ test('table coverage and examples of every form', () => {
         assert(page.includes(`\`${name + suffix}\``), `${name + suffix}: no form or reason`);
         continue;
       }
-      // Examples containing Rust structures/lists have separate packed ABI checks below.
-      if (/[&{\[]|::/.test(row.example)) continue;
-      const args = row.example.split(',').map(s => Number(s.replace(/_f64|_/g, '')));
-      assert(args.every(Number.isFinite), `${name}: unreadable table example`);
+      const args = example(row);
       const plain = m.f64[name](...args);
       if (suffix === 'F32') {
         assert.deepEqual(m.f64[name + suffix](...args), m.f32[name](...args.map(Math.fround)));
