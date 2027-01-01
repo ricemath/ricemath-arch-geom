@@ -158,7 +158,9 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name in {"finite_overhang_shade", "overhang_fins_shade"}:
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
     if name == "window_grid_shade":
-        grid = ag.WindowGrid(*values[5:11])
+        grid = ag.WindowGrid(
+            values[5], values[6], values[7], values[8], int(values[9]), int(values[10])
+        )
         return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
     if name in {"stair_check", "stair_design", "roof_areas"}:
         return whole_arguments(name, values)
@@ -257,8 +259,16 @@ def test_every_function_covered() -> None:
     c_names = {
         name
         for name in re.findall(r"^int32_t rm_archgeom_(\w+)\(", header, re.MULTILINE)
-        if not name.endswith("_f32") and name != "error_kind"
+        if name != "error_kind"
     }
+    python_names = {*NAMES, *WHOLE_TASK}
+    # The pending polygon APIs include their existing single-precision forms.
+    precision_forms = {name + "_f32" for name in c_names & (python_names | WAITING_FOR_C_BINDINGS)}
+    # The number forms of this language come with their own task.
+    deferred_forms = {
+        name + suffix for name in c_names & python_names for suffix in ("_ratio", "_i64")
+    }
+    c_names -= precision_forms | deferred_forms
     source = root / "wasm/src/lib.rs"
     numbered = re.findall(
         r"^    ([0-9]+), (\w+),", source.read_text(encoding="utf-8"), re.MULTILINE
@@ -270,8 +280,8 @@ def test_every_function_covered() -> None:
         "polygon_clip_convex",
         "polygon_triangulate",
     } == WAITING_FOR_C_BINDINGS, "waiting list changed for ARCHGEOM-POLYGON-TOOLS-C-BINDINGS"
-    # Only the four pending polygon wrappers may be absent from Python. Every other
-    # C export must be covered, even when it has no numbered WebAssembly call.
+    # Apart from the deferred forms, only the four pending polygon wrappers may
+    # be absent, including exports without a numbered WebAssembly call.
     assert c_names - WAITING_FOR_C_BINDINGS == {*NAMES, *WHOLE_TASK}, (
         "C API and Python wrapper functions differ"
     )
@@ -303,6 +313,34 @@ def test_coverage_rejects_missing_python_wrapper() -> None:
     """Given an unlisted C function, when coverage runs, then it rejects the gap."""
     with (
         patch(__name__ + ".NAMES", NAMES[:-1]),
+        pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
+    ):
+        test_every_function_covered()
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "unexpected",
+        "unexpected_f32",
+        "unexpected_ratio",
+        "unexpected_i64",
+        "polygon_offset_ratio",
+        "polygon_offset_i64",
+    ],
+)
+def test_coverage_rejects_unknown_export_or_unbound_form(name: str) -> None:
+    """Given an unbound export, when coverage runs, then its name remains an error."""
+    read_text = Path.read_text
+
+    def with_export(path: Path, encoding: str | None = None, errors: str | None = None) -> str:
+        text = read_text(path, encoding=encoding, errors=errors)
+        if path.name == "ricemath_archgeom.h":
+            text += f"\nint32_t rm_archgeom_{name}(void);\n"
+        return text
+
+    with (
+        patch.object(Path, "read_text", with_export),
         pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
     ):
         test_every_function_covered()

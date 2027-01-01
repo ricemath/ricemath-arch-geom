@@ -62,6 +62,13 @@ internal static class CoverageTest
         MethodInfo[] methods = typeof(ArchGeom).GetMethods(BindingFlags.Public | BindingFlags.Static);
         foreach (string name in names)
         {
+            // The number forms of this language come with their own task.
+            if ((name.EndsWith("_ratio", StringComparison.Ordinal) || name.EndsWith("_i64", StringComparison.Ordinal))
+                && names.Contains(name.Substring(0, name.LastIndexOf('_'))))
+            {
+                continue;
+            }
+
             bool f32 = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = f32 ? name.Substring(0, name.Length - 4) : name;
             if (exceptions.ContainsKey(name) || exceptions.ContainsKey(baseName))

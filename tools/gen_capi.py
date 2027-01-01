@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import pathlib
 import re
 import sys
@@ -181,6 +182,16 @@ def generate(source: str) -> str:
             constants.append(f"#define {name} {value.replace('_', '')}")
     types, structs = structures(source)
     functions = declarations(source, structs)
+    path = ROOT / "tools/gen_capi_forms.py"
+    spec = importlib.util.spec_from_file_location("gen_capi_forms", path)
+    if spec is None or spec.loader is None:
+        sys.exit("cannot load tools/gen_capi_forms.py")
+    forms = importlib.util.module_from_spec(spec)
+    sys.modules["gen_capi_forms"] = forms
+    spec.loader.exec_module(forms)
+    form_types, form_functions = forms.header_lines(source)
+    types += form_types
+    functions += form_functions
     names = re.findall(r"\} (\w+);|^[^/\n]*[ *](\w+)\(", "\n".join(types + functions), re.MULTILINE)
     seen: set[str] = set()
     for pair in names:

@@ -127,7 +127,19 @@ def exceptions(root: Path) -> list[Row]:
 
 def absent(all_names: list[str], have: dict[str, set[str]]) -> set[tuple[str, str]]:
     """Return each language with each function that it does not have."""
-    return {(x, n) for x, there in have.items() for n in all_names if not spellings(n) & there}
+    # The number forms of this language come with their own task.
+    bases = {
+        n: n.removesuffix(ending)
+        for n in all_names
+        for ending in ("_ratio", "_i64")
+        if n.endswith(ending) and n.removesuffix(ending) in all_names
+    }
+    return {
+        (x, n)
+        for x, there in have.items()
+        for n in all_names
+        if not spellings(n) & there and not (n in bases and spellings(bases[n]) & there)
+    }
 
 
 def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]]) -> list[str]:
@@ -318,8 +330,26 @@ async def gap_merge_test() -> None:
         assert read_gaps(path) == {(x, "beta") for x in ("go", "java")}
 
 
+def number_forms_test() -> None:
+    """Given C forms, defer only those whose plain function exists in the language."""
+    forms = ["alpha", "alpha_ratio", "alpha_i64"]
+    assert not absent(forms, {"go": {"alpha"}})
+    assert absent(forms, {"go": set()}) == {("go", n) for n in forms}
+    for form in forms[1:]:
+        assert absent([form], {"go": {"alpha"}}) == {("go", form)}
+    assert absent([*forms, "beta"], {"go": {"alpha"}}) == {("go", "beta")}
+    assert absent(["alpha", "alpha_f32"], {"go": {"alpha"}}) == {("go", "alpha_f32")}
+    assert absent(["alpha_u"], {"go": {"alpha"}}) == {("go", "alpha_u")}
+    assert absent(forms, {"go": {"alpha"}, "ada": set()}) == {("ada", n) for n in forms}
+    assert not check(absent(forms, {"go": {"alpha"}}), [], set())
+    assert check(absent(["alpha_ratio"], {"go": {"alpha"}}), [], set()) == [
+        "go: alpha_ratio is absent"
+    ]
+
+
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
     """Take one function away from each language; the check must name it."""
+    number_forms_test()
     gap_storage_test()
     gap_source_test()
     gap_format_test()

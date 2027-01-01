@@ -140,7 +140,7 @@ def parse_headers(texts: list[str]) -> Model:
     model = Model()
     for text in texts:
         for match in re.finditer(r"typedef struct \{([^}]*)\} (\w+);", text):
-            if "[" not in match[1]:
+            if "[" not in match[1] and match[2] != "rm_ratio":
                 model.structs[match[2]] = Struct(match[2], parse_fields(match[1]))
         lines = text.splitlines()
         for number, line in enumerate(lines):
@@ -179,6 +179,8 @@ def is_measured(func: Func) -> bool:
 
 def unsupported_reason(func: Func) -> str | None:
     """Return why a function has no wrapper, or None."""
+    if func.name.endswith(("_ratio", "_i64")):
+        return "The forms of this language come with its own task."
     if "_propagate" in func.name:
         return REASON_PROPAGATE
     if any(p.stars > 1 for p in func.params):

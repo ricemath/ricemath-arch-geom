@@ -1,5 +1,39 @@
 rm_archgeom_error_kind	The package turns a status code into an ErrorKind inside the exception.
 rm_archgeom_error_kind_name	The package turns a status code into an ErrorKind inside the exception.
+rm_archgeom_pitch_angle_ratio	The forms of this language come with its own task.
+rm_archgeom_pitch_angle_i64	The forms of this language come with its own task.
+rm_archgeom_pitch_from_angle_ratio	The forms of this language come with its own task.
+rm_archgeom_pitch_from_angle_i64	The forms of this language come with its own task.
+rm_archgeom_slope_factor_ratio	The forms of this language come with its own task.
+rm_archgeom_slope_factor_i64	The forms of this language come with its own task.
+rm_archgeom_rafter_length_ratio	The forms of this language come with its own task.
+rm_archgeom_rafter_length_i64	The forms of this language come with its own task.
+rm_archgeom_resultant_slope_ratio	The forms of this language come with its own task.
+rm_archgeom_resultant_slope_i64	The forms of this language come with its own task.
+rm_archgeom_roof_surface_area_ratio	The forms of this language come with its own task.
+rm_archgeom_roof_surface_area_i64	The forms of this language come with its own task.
+rm_archgeom_gable_end_area_ratio	The forms of this language come with its own task.
+rm_archgeom_gable_end_area_i64	The forms of this language come with its own task.
+rm_archgeom_overhang_shade_ratio	The forms of this language come with its own task.
+rm_archgeom_overhang_shade_i64	The forms of this language come with its own task.
+rm_archgeom_overhang_projection_ratio	The forms of this language come with its own task.
+rm_archgeom_overhang_projection_i64	The forms of this language come with its own task.
+rm_archgeom_fin_shade_ratio	The forms of this language come with its own task.
+rm_archgeom_fin_shade_i64	The forms of this language come with its own task.
+rm_archgeom_winder_clear_height_ratio	The forms of this language come with its own task.
+rm_archgeom_winder_clear_height_i64	The forms of this language come with its own task.
+rm_archgeom_headroom_opening_start_ratio	The forms of this language come with its own task.
+rm_archgeom_headroom_opening_start_i64	The forms of this language come with its own task.
+rm_archgeom_prismoidal_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_prismoidal_volume_i64	The forms of this language come with its own task.
+rm_archgeom_average_end_area_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_average_end_area_volume_i64	The forms of this language come with its own task.
+rm_archgeom_frustum_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_frustum_volume_i64	The forms of this language come with its own task.
+rm_archgeom_cone_frustum_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_cone_frustum_volume_i64	The forms of this language come with its own task.
+rm_archgeom_spherical_cap_volume_ratio	The forms of this language come with its own task.
+rm_archgeom_spherical_cap_volume_i64	The forms of this language come with its own task.
 rm_arch_geom_note_text	The package turns a note code into a warning text inside the result.
 rm_arch_geom_pitch_angle_propagate_f32	The Java package has only a double form of this uncertain call.
 rm_arch_geom_pitch_from_angle_propagate_f32	The Java package has only a double form of this uncertain call.
