@@ -4,8 +4,8 @@ usage, always with `python3 -I tools/gen_capi_forms.py [--check]`
 
 A function gets the forms when the table gives it a ratio or integer form and its plain C export
 takes only real numbers and one output (no list, structure or array, so the library allocates
-nothing). The files are capi/src/forms.rs and capi/tests/number_forms/main.rs; the declarations go into
-the header through tools/gen_capi.py. The other functions are in `SKIPPED` of the test file.
+nothing). The files are capi/src/forms.rs and capi/tests/number_forms/main.rs; the
+declarations go into the header through tools/gen_capi.py. The other functions are in `SKIPPED` of the test file.
 """
 
 from __future__ import annotations
