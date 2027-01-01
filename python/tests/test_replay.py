@@ -308,6 +308,34 @@ def test_coverage_rejects_missing_python_wrapper() -> None:
         test_every_function_covered()
 
 
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "unexpected",
+        "unexpected_f32",
+        "unexpected_ratio",
+        "unexpected_i64",
+        "polygon_offset_ratio",
+    ],
+)
+def test_coverage_rejects_unknown_export_or_unbound_form(name: str) -> None:
+    """Given an unbound export, when coverage runs, then its name remains an error."""
+    read_text = Path.read_text
+
+    def with_export(path: Path, *args: object, **kwargs: object) -> str:
+        text = read_text(path, *args, **kwargs)
+        if path.name == "ricemath_archgeom.h":
+            text += f"\nint32_t rm_archgeom_{name}(void);\n"
+        return text
+
+    with (
+        patch.object(Path, "read_text", with_export),
+        pytest.raises(AssertionError, match="C API and Python wrapper functions differ"),
+    ):
+        test_every_function_covered()
+
+
 def test_results_environment_required() -> None:
     """Given no results variable, when loading rows, then fail and name the variable."""
     with patch.dict(os.environ):
