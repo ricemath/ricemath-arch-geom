@@ -74,7 +74,7 @@ def read_rows(source: str) -> tuple[list[Row], list[str]]:
         name = "rm_archgeom_" + function
         if name not in allnames and name not in scalar:
             continue
-        if ratio == "-" and integer == "-":
+        if ratio == integer == "-":
             continue
         match = scalar.get(name)
         if match is None:
@@ -105,10 +105,12 @@ def header_lines(source: str) -> tuple[list[str], list[str]]:
         out = "rm_ratio" if row.ratio == "exact" else "double"
         for suffix, kind in (("ratio", "rm_ratio"), ("i64", "int64_t")):
             params = ", ".join(f"{kind} {p}" for p in row.params)
-            lines.append(f"/* The {suffix} form of {row.name}: {row.doc} */")
-            lines.append(
-                f"int32_t {row.name}_{suffix}({params}, {out} *out, "
-                "rm_archgeom_error_detail *detail);"
+            lines.extend(
+                (
+                    f"/* The {suffix} form of {row.name}: {row.doc} */",
+                    f"int32_t {row.name}_{suffix}({params}, {out} *out, "
+                    "rm_archgeom_error_detail *detail);",
+                )
             )
     return types, lines
 
@@ -191,7 +193,7 @@ def pair(x: float) -> str:
 
 def lit(x: float) -> str:
     """Write a float literal for Rust."""
-    return repr(float(x))
+    return repr(x)
 
 
 def test_function(row: Row) -> str:
