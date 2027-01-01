@@ -158,7 +158,9 @@ def arguments(name: str, values: list[float]) -> list[object]:
     if name in {"finite_overhang_shade", "overhang_fins_shade"}:
         return [ag.FiniteOverhang(*values[:4]), *values[4:]]
     if name == "window_grid_shade":
-        grid = ag.WindowGrid(*values[5:9], int(values[9]), int(values[10]))
+        grid = ag.WindowGrid(
+            values[5], values[6], values[7], values[8], int(values[9]), int(values[10])
+        )
         return [ag.FiniteOverhang(*values[:4]), values[4], grid, *values[11:]]
     if name in {"stair_check", "stair_design", "roof_areas"}:
         return whole_arguments(name, values)
