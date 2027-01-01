@@ -45,12 +45,17 @@ class Row(NamedTuple):
     text: list[str]
 
 
-OPERATORS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul,
-             ast.Div: operator.truediv}
+OPERATORS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
 
 
 def number(text: str) -> float:
     """Read a number of an example: a literal, with `+ - * /` and a sign."""
+
     def walk(node: ast.AST) -> float:
         if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
             return float(node.value)
@@ -59,18 +64,27 @@ def number(text: str) -> float:
         if isinstance(node, ast.BinOp) and type(node.op) in OPERATORS:
             return OPERATORS[type(node.op)](walk(node.left), walk(node.right))
         sys.exit(f"cannot read the example value: {text}")
+
     return walk(ast.parse(text.strip().replace("_f64", ""), mode="eval").body)
 
 
 def read_rows(source: str) -> tuple[list[Row], list[str]]:
     """Join the table with the scalar exports; give the rows and the skipped names."""
     scalar = {m[2]: m for m in EXPORT.finditer(source)}
-    allnames = set(re.findall(r'^export!\("[^"]*", (rm_archgeom_\w+),', source, re.MULTILINE))
+    allnames = set(
+        re.findall(r'^export!\("[^"]*", (rm_archgeom_\w+),', source, re.MULTILINE)
+    )
     rows: list[Row] = []
     skipped: list[str] = []
     for line in TABLE.read_text(encoding="utf-8").splitlines()[1:]:
         cells = line.split("\t")
-        module, function, ratio, integer, example = cells[0], cells[1], cells[5], cells[6], cells[8]
+        module, function, ratio, integer, example = (
+            cells[0],
+            cells[1],
+            cells[5],
+            cells[6],
+            cells[8],
+        )
         name = "rm_archgeom_" + function
         if name not in allnames and name not in scalar:
             continue
@@ -85,7 +99,9 @@ def read_rows(source: str) -> tuple[list[Row], list[str]]:
         params = [p.split(":")[0].strip() for p in match[4].split(",") if p.strip()]
         values = [number(v) for v in example.split(",")]
         if len(values) != len(params):
-            sys.exit(f"{function}: the example has {len(values)} values, not {len(params)}")
+            sys.exit(
+                f"{function}: the example has {len(values)} values, not {len(params)}"
+            )
         texts = [v.strip().replace("_f64", "") for v in example.split(",")]
         rows.append(Row(name, module, match[1], params, ratio, integer, values, texts))
     return rows, skipped
@@ -108,8 +124,7 @@ def header_lines(source: str) -> tuple[list[str], list[str]]:
             lines.extend(
                 (
                     f"/* The {suffix} form of {row.name}: {row.doc} */",
-                    f"int32_t {row.name}_{suffix}({params}, {out} *out, "
-                    "rm_archgeom_error_detail *detail);",
+                    f"int32_t {row.name}_{suffix}({params}, {out} *out, rm_archgeom_error_detail *detail);",
                 )
             )
     return types, lines
@@ -159,9 +174,13 @@ def rust_function(row: Row, suffix: str) -> str:
     names = ", ".join(f'&["{p}"]' for p in row.params) + ', &["out"]'
     return f"""
 /// The {suffix} form of `{row.name}`: {row.doc}
-/// Each real input is {"a `RmRatio`" if suffix == "ratio" else "an `int64_t`"}; the output is {
-    "a `RmRatio`; a result that does not fit is an error" if row.ratio == "exact"
-    else "a `double`, rounded once"}.
+/// Each real input is {
+        "a `RmRatio`" if suffix == "ratio" else "an `int64_t`"
+    }; the output is {
+        "a `RmRatio`; a result that does not fit is an error"
+        if row.ratio == "exact"
+        else "a `double`, rounded once"
+    }.
 ///
 /// # Safety
 /// `out` must be aligned and writable for one result, with exclusive access during the call.
@@ -180,7 +199,9 @@ pub unsafe extern "C" fn {row.name}_{suffix}({params}, out: *mut {out_type(row)}
 
 def rust_text(rows: list[Row]) -> str:
     """Give the complete text of capi/src/forms.rs."""
-    return RUST_HEAD + "".join(rust_function(r, s) for r in rows for s in ("ratio", "i64"))
+    return RUST_HEAD + "".join(
+        rust_function(r, s) for r in rows for s in ("ratio", "i64")
+    )
 
 
 def pair(x: float) -> str:
@@ -203,14 +224,20 @@ def test_function(row: Row) -> str:
     plain = ", ".join(row.text)
     ratios = ", ".join(pair(x) for x in xs)
     ints = ", ".join(str(round(abs(x)) + 1) for x in xs)
-    big_ints = ", ".join(["9_007_199_254_740_993"] + [str(round(abs(x)) + 1) for x in xs[1:]])
+    big_ints = ", ".join(
+        ["9_007_199_254_740_993"] + [str(round(abs(x)) + 1) for x in xs[1:]]
+    )
     zero = ", ".join(["RmRatio { num: 1, den: 0 }"] + [pair(x) for x in xs[1:]])
     wide = ", ".join(f"{round(abs(x)) + 1}.0" for x in xs)
     inf = ", ".join(["f32::INFINITY", *row.text[1:]])
     rounded = row.ratio == "rounded"
     out_init = "0.0_f64" if rounded else "RmRatio { num: 0, den: 1 }"
     show = "r" if rounded else "ratio_value(r)"
-    edge = "assert_eq!(kind(code), 1);" if rounded else "assert!(matches!(kind(code), 0..=2));"
+    edge = (
+        "assert_eq!(kind(code), 1);"
+        if rounded
+        else "assert!(matches!(kind(code), 0..=2));"
+    )
     what = "an error" if rounded else "an error, or exact"
     plain_call = call("rm_archgeom_" + short, plain, "want")
     wide_call = call("rm_archgeom_" + short, wide, "want")
@@ -280,8 +307,10 @@ fn {short}_form_edges() {{
 
 def call(name: str, args: str, out: str) -> str:
     """Write a call with a null detail, in one unsafe block."""
-    return (f"{{\n        // SAFETY: the output is a live local and the detail is null.\n"
-            f"        unsafe {{ {name}({args}, &raw mut {out}, core::ptr::null_mut()) }}\n    }}")
+    return (
+        f"{{\n        // SAFETY: the output is a live local and the detail is null.\n"
+        f"        unsafe {{ {name}({args}, &raw mut {out}, core::ptr::null_mut()) }}\n    }}"
+    )
 
 
 TEST_HEAD = """// @generated by python3 -I tools/gen_capi_forms.py. Do not edit by hand.
@@ -366,7 +395,10 @@ def main() -> None:
     if sys.argv[1:] not in ([], ["--check"]):
         sys.exit("usage: python3 -I tools/gen_capi_forms.py [--check]")
     rows, skipped = read_rows(LIB.read_text(encoding="utf-8"))
-    files = {FORMS: formatted(rust_text(rows)), TESTS: formatted(test_text(rows, skipped))}
+    files = {
+        FORMS: formatted(rust_text(rows)),
+        TESTS: formatted(test_text(rows, skipped)),
+    }
     for path, text in files.items():
         if sys.argv[1:]:
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
