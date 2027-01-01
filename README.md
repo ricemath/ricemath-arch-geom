@@ -2737,6 +2737,25 @@ Each plain `name` function takes `f64`. Where listed, `name_f32` takes `f32` and
 
 For example, `pitch_angle(3.0_f64, 4.0)` gives about `0.6435` radians; `pitch_angle(3.0_f32, 4.0)` rounds the result once to `f32`; `pitch_angle_u(Measured::exact(3.0), Measured::exact(4.0))` gives a measured result; and `pitch_angle_ratio(3_i32, 4_i32)` gives about `0.6435` as an `f64` result. For a formula marked exact, `average_end_area_volume_ratio(10_i32, 16_i32, 20_i32)` gives the exact `Fraction` 260.
 
+```rust
+use ricemath_arch_geom::{Error, rafter_length, slope_factor};
+
+fn main() {
+    let narrow = slope_factor(0.75_f32).unwrap();
+    println!("f32 slope factor: {narrow}");
+    let wide = slope_factor(0.75_f64).unwrap();
+    println!("f64 slope factor: {wide}");
+    let overflow = rafter_length(1e30_f32, 1e10);
+    println!("{}", overflow == Err(Error::NotFinite));
+}
+```
+
+```text
+f32 slope factor: 1.25
+f64 slope factor: 1.25
+true
+```
+
 
 ## Accuracy
 
