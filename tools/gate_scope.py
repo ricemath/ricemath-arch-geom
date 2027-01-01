@@ -10,8 +10,10 @@ the shell reports an error.
 """
 
 import asyncio
+import functools
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -52,9 +54,15 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
+NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md"}
+GLOBAL_STEPS = {
+    "Python lint v1",
+    "JavaScript lint v1",
+    "Python package version equals the crate version",
+}
+# Binding steps shared by the foreign-language gates, rather than repository checks.
+SHARED_BINDING = re.compile(r"C library:|Basics:.*C library")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
@@ -62,8 +70,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name == "docs/c-api.md" or name.startswith("tests/"):
+        return "capi" if name == "docs/c-api.md" else "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -71,16 +79,36 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        # Consume compound names first, so excel-xll does not also name Excel.
+        support = name
+        for compound in ("excel-xll", "excel_xll"):
+            support = support.replace(compound, "xll")
+        found = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            for stem in stems
+            if re.search(rf"(?:^|[._/-]){re.escape(stem)}(?:[._/-]|$)", support)
+        }
+        return found.pop() if len(found) == 1 else None
+    if (
+        name in NEUTRAL_FILES
+        or name.startswith(NEUTRAL)
+        or (name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"})
+    ):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    # Include consumers of a changed binding, then include the prerequisites of that set.
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -88,6 +116,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in GLOBAL_STEPS:
+        return None
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -97,6 +127,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@functools.cache
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -160,21 +191,44 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or (not langs - {"rust"} and SHARED_BINDING.match(title))
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
-    # A step that sets a name or fills a build folder for a later step stays in the gate.
+    # Keep shared setup/build steps used later. Language dependencies are explicit in NEEDS;
+    # incidental variable names or reused output folders must not retain unrelated bindings.
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
         shared = folders(body) & folders(later)
-        if i in out and (shared or any(uses(later, name) for name in names(body))):
+        if (
+            i in out
+            and language(parts[i][0]) is None
+            and not SHARED_BINDING.match(parts[i][0])
+            and (shared or any(uses(later, name) for name in names(body)))
+        ):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    paths = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tools/gate.d").glob("*.sh"))]
+    short = short.replace("for part in tools/gate.d/[0-9][0-9]-*.sh; do", part_loop(paths, langs))
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
+
+
+def part_loop(paths: list[str], langs: set[str]) -> str:
+    """Keep shared gate parts and the parts of the selected languages."""
+    selected = [
+        shlex.quote(path)
+        for path in paths
+        if re.fullmatch(r"tools/gate\.d/[0-9][0-9]-.+\.sh", path)
+        and owner(path) in {None, "", *langs}
+    ]
+    return f"for part in {' '.join(selected)}; do"
 
 
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
@@ -200,26 +254,91 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def step_errors(parts: list[tuple[str, str]], langs: set[str], left_out: list[str]) -> list[str]:
+    """Check that scoping preserves prerequisites and checks, and omits unrelated bindings."""
+    errors = []
+    for title, _ in parts:
+        own = language(title)
+        if own in langs and title in left_out:
+            errors.append(f"a required language step is left out: {title}")
+        if own and own not in langs and title not in left_out:
+            errors.append(f"an unrelated language step remains: {title}")
+        if (
+            own is None
+            and not CORE.match(title)
+            and not SHARED_BINDING.match(title)
+            and title in left_out
+        ):
+            errors.append(f"a repository check is left out: {title}")
+        if langs == {"rust"} and SHARED_BINDING.match(title) and title not in left_out:
+            errors.append(f"a C binding step remains: {title}")
+        if "rust" in langs and CORE.match(title) and title in left_out:
+            errors.append(f"a Rust step is left out: {title}")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
+    # Given each changed path set, when classified, then only its affected languages remain.
     errors = [
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["AGENTS.md", "README.md", "docs/guide.md"], set()),
+            (["tests/stair.rs"], {"rust"}),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["docs/unknown.rs"], None),
+            (["tools/language_gaps/unknown.txt"], None),
+            (["tools/gate.d/64-php-go.sh"], None),
+            (["tools/gate.d/64-graph.sh"], None),
+            (["tools/gate.d/64-shared.sh"], None),
+            (["tools/gate.d/64-php.sh"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/php.toml"], {"php"}),
+            (["tools/lint/ruff.toml"], None),
+            (["php/a.php", "docs/guide.md"], {"php"}),
+            (["docs/php.md"], {"php"}),
+            (["docs/c-api.md"], {"capi"}),
+            (["excel/a.ts"], {"excel", "wasm", "xll"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
+            (["vb/a.vb"], {"vb", "csharp"}),
+            (["wasm/js/api.js"], {"wasm", "excel", "sheets", "xll"}),
+            (["tests/stair.rs", "php/a.php"], {"rust", "php"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang, (_, folders, stems) in LANGUAGES.items():
+        errors.extend(
+            f"{name}: wrong owner"
+            for name in (
+                f"{folders[0]}example",
+                f"tools/gate.d/10-{stems[0]}.sh",
+                f"tools/language_gaps/{stems[0]}.txt",
+                f"tools/lint/{stems[0]}_rules.toml",
+            )
+            if owner(name) != lang
+        )
+    paths = ["tools/gate.d/10-php.sh", "tools/gate.d/20-go.sh", "tools/gate.d/30-shared.sh"]
+    if part_loop(paths, {"php"}) != (
+        "for part in tools/gate.d/10-php.sh tools/gate.d/30-shared.sh; do"
+    ):
+        errors.append("gate parts: other languages must be left out and shared checks must stay")
+    # Given the real gate, when scoped, then required steps and repository checks remain,
+    # unrelated bindings disappear, and the resulting shell script is valid.
+    parts = sections(text)
+    for lang in (*LANGUAGES, "rust", "capi", ""):
+        langs = kept([f"{lang}/example"]) if lang in LANGUAGES else {lang} - {""}
+        assert langs is not None, f"{lang}: a known language requires the whole gate"
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        errors.extend(f"{lang}: {error}" for error in step_errors(parts, langs, left_out))
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
