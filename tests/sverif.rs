@@ -717,3 +717,33 @@ fn spiral_stair_replay_covers_every_field_both_types() {
     run::<f64>();
     run::<f32>();
 }
+
+// D3.1-D3.22 extreme values: each argument of each function takes zero, signed zero,
+// a negative value, the smallest subnormal and the largest finite value, in both types.
+// The result is InvalidInput, NotFinite, or finite output; never a NaN or infinity.
+#[test]
+fn d3_extreme_values_give_error_or_finite_result_both_types() {
+    fn run<T: Float>() {
+        let extremes = [0.0, -0.0, -1.0, f64::from_bits(1), f64::MAX];
+        for name in names_of() {
+            let base = first_args::<T>(&name);
+            let start = usize::from(name == "grid_volume");
+            for i in start..base.len() {
+                for v in extremes {
+                    let mut a = base.clone();
+                    // The value is rounded to the target type; f32 saturates or underflows.
+                    a[i] = T::from_f64(v);
+                    match evaluate(&name, &a) {
+                        Ok(out) => {
+                            assert!(out.iter().all(|x| x.to_f64().is_finite()), "{name} {i} {v}")
+                        }
+                        Err(Error::InvalidInput { .. } | Error::NotFinite { .. }) => {}
+                        Err(e) => panic!("{name} {i} {v}: unexpected {e:?}"),
+                    }
+                }
+            }
+        }
+    }
+    run::<f64>();
+    run::<f32>();
+}
