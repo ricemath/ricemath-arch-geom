@@ -59,7 +59,7 @@ def outputs() -> dict[Path, str]:
         elif row["ratio"] != "-":
             omitted.append(f"`{member}Ratio`")
         if ratio and row["ratio"] == "exact":
-            pattern = ", ".join(f"{p}" for p in params.split())
+            pattern = ", ".join(str(p) for p in params.split())
             args = ", ".join(f"pair({p})?" for p in params.split())
             cases.append(
                 f"        ({index}, [{pattern}]) => "
