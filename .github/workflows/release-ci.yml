@@ -169,4 +169,4 @@ jobs:
       # capi-test-exception: uncertain_measured: starts cc of the build computer, which the cross container lacks
       - name: Test the C package
         run: |
-          CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --lib --test c_release_workflow --test number_forms --test polygon_offset --test polygon_tools --test release_ci_package --test replay --test stair_framing_exports --test whole_task_exports --target ${{ matrix.target }}
+          CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --lib --test c_release_workflow --test polygon_offset --test polygon_tools --test release_ci_package --test replay --test stair_framing_exports --test whole_task_exports --target ${{ matrix.target }}

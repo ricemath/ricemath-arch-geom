@@ -1102,6 +1102,98 @@ static int32_t rm_mex_stair_check_32(const void *const *in, const size_t *len,
     return code;
 }
 
+static const char *const rm_mex_fields_stair_design[] = {"risers", "riser", "treads", "total_run", "angle", "nosing_line", "step_sum", "riser_ok", "tread_ok", "step_sum_ok", "all_ok", "opening_start", "has_opening_start"};
+static int32_t rm_mex_stair_design_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_stair_limits input = {((const double *)in[3])[0], ((const double *)in[4])[0], ((const double *)in[5])[0], ((const double *)in[6])[0], ((const double *)in[7])[0], ((const double *)in[8])[0]};
+    (void)len;
+    rm_archgeom_stair_design_result r;
+    const int32_t code = rm_archgeom_stair_design(((const double *)in[0])[0], ((const double *)in[1])[0], ((const double *)in[2])[0], &input, ((const double *)in[9])[0], ((const double *)in[10])[0], &r, detail);
+    if (code == 0) {
+        out[0] = (double)r.risers;
+        out[1] = r.riser;
+        out[2] = (double)r.treads;
+        out[3] = r.total_run;
+        out[4] = r.angle;
+        out[5] = r.nosing_line;
+        out[6] = r.step_sum;
+        out[7] = (double)r.riser_ok;
+        out[8] = (double)r.tread_ok;
+        out[9] = (double)r.step_sum_ok;
+        out[10] = (double)r.all_ok;
+        out[11] = r.opening_start;
+        out[12] = (double)r.has_opening_start;
+    }
+    return code;
+}
+
+static int32_t rm_mex_stair_design_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    const rm_archgeom_stair_limits_f32 input = {((const float *)in[3])[0], ((const float *)in[4])[0], ((const float *)in[5])[0], ((const float *)in[6])[0], ((const float *)in[7])[0], ((const float *)in[8])[0]};
+    (void)len;
+    rm_archgeom_stair_design_result_f32 r;
+    const int32_t code = rm_archgeom_stair_design_f32(((const float *)in[0])[0], ((const float *)in[1])[0], ((const float *)in[2])[0], &input, ((const float *)in[9])[0], ((const float *)in[10])[0], &r, detail);
+    if (code == 0) {
+        out[0] = (float)r.risers;
+        out[1] = r.riser;
+        out[2] = (float)r.treads;
+        out[3] = r.total_run;
+        out[4] = r.angle;
+        out[5] = r.nosing_line;
+        out[6] = r.step_sum;
+        out[7] = (float)r.riser_ok;
+        out[8] = (float)r.tread_ok;
+        out[9] = (float)r.step_sum_ok;
+        out[10] = (float)r.all_ok;
+        out[11] = r.opening_start;
+        out[12] = (float)r.has_opening_start;
+    }
+    return code;
+}
+
+static const char *const rm_mex_fields_roof_areas[] = {"plan_area", "roof_area", "eave_length", "ridge_length", "rake_length", "hip_length", "gable_wall_area", "rise", "rafter_length"};
+static int32_t rm_mex_roof_areas_64(const void *const *in, const size_t *len,
+    double *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_roof_areas_result r;
+    const int32_t code = rm_archgeom_roof_areas((((const double *)in[0])[0] == 0 ? 0 : ((const double *)in[0])[0] == 1 ? 1 : -1), ((const double *)in[1])[0], ((const double *)in[2])[0], ((const double *)in[3])[0], ((const double *)in[4])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.plan_area;
+        out[1] = r.roof_area;
+        out[2] = r.eave_length;
+        out[3] = r.ridge_length;
+        out[4] = r.rake_length;
+        out[5] = r.hip_length;
+        out[6] = r.gable_wall_area;
+        out[7] = r.rise;
+        out[8] = r.rafter_length;
+    }
+    return code;
+}
+
+static int32_t rm_mex_roof_areas_32(const void *const *in, const size_t *len,
+    float *out,     rm_archgeom_error_detail *detail)
+{
+    (void)len;
+    rm_archgeom_roof_areas_result_f32 r;
+    const int32_t code = rm_archgeom_roof_areas_f32((((const float *)in[0])[0] == 0 ? 0 : ((const float *)in[0])[0] == 1 ? 1 : -1), ((const float *)in[1])[0], ((const float *)in[2])[0], ((const float *)in[3])[0], ((const float *)in[4])[0], &r, detail);
+    if (code == 0) {
+        out[0] = r.plan_area;
+        out[1] = r.roof_area;
+        out[2] = r.eave_length;
+        out[3] = r.ridge_length;
+        out[4] = r.rake_length;
+        out[5] = r.hip_length;
+        out[6] = r.gable_wall_area;
+        out[7] = r.rise;
+        out[8] = r.rafter_length;
+    }
+    return code;
+}
+
 static const char *const rm_mex_fields_ramp_layout[] = {"runs", "run_rise", "run_length", "slope_length", "total_length", "angle"};
 static int32_t rm_mex_ramp_layout_64(const void *const *in, const size_t *len,
     double *out,     rm_archgeom_error_detail *detail)
@@ -2565,6 +2657,8 @@ static const rm_mex_entry rm_mex_table[] = {
     {"arc_from_radius_angle", 2, 6, 1, 0, rm_mex_fields_arc_from_radius_angle, rm_mex_arc_from_radius_angle_64, rm_mex_arc_from_radius_angle_32, rm_mex_u_arc_from_radius_angle, rm_mex_in_arc_from_radius_angle, rm_mex_out_arc_from_radius_angle, 2, 6},
     {"stair_layout", 3, 7, 1, 0, rm_mex_fields_stair_layout, rm_mex_stair_layout_64, rm_mex_stair_layout_32, rm_mex_u_stair_layout, rm_mex_in_stair_layout, rm_mex_out_stair_layout, 3, 7},
     {"stair_check", 8, 4, 1, 0, rm_mex_fields_stair_check, rm_mex_stair_check_64, rm_mex_stair_check_32, NULL, NULL, NULL, 0, 0},
+    {"stair_design", 11, 13, 1, 0, rm_mex_fields_stair_design, rm_mex_stair_design_64, rm_mex_stair_design_32, NULL, NULL, NULL, 0, 0},
+    {"roof_areas", 5, 9, 1, 0, rm_mex_fields_roof_areas, rm_mex_roof_areas_64, rm_mex_roof_areas_32, NULL, NULL, NULL, 0, 0},
     {"ramp_layout", 4, 6, 1, 0, rm_mex_fields_ramp_layout, rm_mex_ramp_layout_64, rm_mex_ramp_layout_32, rm_mex_u_ramp_layout, rm_mex_in_ramp_layout, rm_mex_out_ramp_layout, 4, 6},
     {"ramp_check", 4, 3, 1, 0, rm_mex_fields_ramp_check, rm_mex_ramp_check_64, rm_mex_ramp_check_32, NULL, NULL, NULL, 0, 0},
     {"polygon_props", 1, 5, 1, 1, rm_mex_fields_polygon_props, rm_mex_polygon_props_64, rm_mex_polygon_props_32, NULL, NULL, NULL, 0, 0},
@@ -2595,5 +2689,5 @@ static const rm_mex_entry rm_mex_table[] = {
     {"overhang_fins_shade", 9, 1, 0, 0, NULL, rm_mex_overhang_fins_shade_64, rm_mex_overhang_fins_shade_32, rm_mex_u_overhang_fins_shade, rm_mex_in_overhang_fins_shade, rm_mex_out_overhang_fins_shade, 9, 1},
     {"window_grid_shade", 13, 1, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0},
 };
-#define RM_MEX_TABLE_LEN 45U
+#define RM_MEX_TABLE_LEN 47U
 #endif

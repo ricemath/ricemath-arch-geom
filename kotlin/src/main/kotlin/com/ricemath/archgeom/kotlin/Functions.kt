@@ -1917,3 +1917,57 @@ fun stairLandings(totalRise: Measured, maxRiser: Measured, maxFlightRise: Measur
  */
 fun stairLandingsPropagate(values: DoubleArray, stdDevs: DoubleArray, correlation: Array<DoubleArray>? = null): PropagationOutputs =
     ArchGeom.stairLandingsPropagate(values, stdDevs, correlation)
+
+/**
+ * Rectangular roof geometry, lengths in caller units and pitch as rise/run.
+ *
+ * @param kind 0 for gable, 1 for hip (requires length at least width)
+ * @param length positive length
+ * @param width positive width
+ * @param pitch positive pitch
+ * @param overhang nonnegative overhang
+ * @return areas and lengths
+ */
+fun roofAreas(kind: Int, length: Double, width: Double, pitch: Double, overhang: Double): RoofAreas =
+    ArchGeom.roofAreas(kind, length, width, pitch, overhang)
+
+/**
+ * Stair design with caller limits, in one length unit.
+ *
+ * @param totalRise positive total rise
+ * @param maxRiser positive largest riser
+ * @param tread positive tread
+ * @param limits caller limits
+ * @param openingHeight positive opening height
+ * @param minClear positive clearance no greater than opening height
+ * @return layout, checks and optional opening position
+ */
+fun stairDesign(totalRise: Double, maxRiser: Double, tread: Double, limits: StairLimits, openingHeight: Double, minClear: Double): StairDesign =
+    ArchGeom.stairDesign(totalRise, maxRiser, tread, limits, openingHeight, minClear)
+
+/**
+ * Rectangular roof geometry, lengths in caller units and pitch as rise/run.
+ *
+ * @param kind 0 for gable, 1 for hip (requires length at least width)
+ * @param length positive length
+ * @param width positive width
+ * @param pitch positive pitch
+ * @param overhang nonnegative overhang
+ * @return areas and lengths
+ */
+fun roofAreas(kind: Int, length: Float, width: Float, pitch: Float, overhang: Float): RoofAreas =
+    ArchGeom.roofAreas(kind, length, width, pitch, overhang)
+
+/**
+ * Stair design with caller limits, in one length unit.
+ *
+ * @param totalRise positive total rise
+ * @param maxRiser positive largest riser
+ * @param tread positive tread
+ * @param limits caller limits
+ * @param openingHeight positive opening height
+ * @param minClear positive clearance no greater than opening height
+ * @return layout, checks and optional opening position
+ */
+fun stairDesign(totalRise: Float, maxRiser: Float, tread: Float, limits: StairLimits, openingHeight: Float, minClear: Float): StairDesign =
+    ArchGeom.stairDesign(totalRise, maxRiser, tread, limits, openingHeight, minClear)
