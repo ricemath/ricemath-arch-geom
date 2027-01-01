@@ -1,1 +1,1 @@
-Added CHANGELOG entry: tests-only D3 extreme test.
+- Add a test that feeds zero, signed zero, negative, subnormal and largest finite values to every argument of the 32 functions in both types (tests only, no change of results).
