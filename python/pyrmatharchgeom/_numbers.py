@@ -147,6 +147,9 @@ def _install(namespace: dict[str, Any], forms: dict[str, Any]) -> None:
     """Wrap only existing public bindings; never create suffix exports."""
     for name, (real, ratio, single) in forms.items():
         if name in namespace:
+            if single:
+                suffix = name + "_f32"
+                namespace[suffix] = _wrap(suffix, namespace[suffix], namespace[suffix], real, "-")
             namespace[name] = _wrap(
                 name,
                 namespace[name],

@@ -38,6 +38,7 @@ OPERATORS = {
 
 def _example(text: str) -> object:
     """Read the table's numeric Rust example notation using a restricted AST interpreter."""
+    text = text.split(", &mut ", maxsplit=1)[0]
     text = re.sub(r"&|_f64", "", text)
     text = re.sub(r"\[([\d.]+); (\d+)\]", lambda m: "[" + ",".join([m[1]] * int(m[2])) + "]", text)
     text = text.replace("RoofKind::Gable", "GABLE")
@@ -95,16 +96,13 @@ def test_each_table_example(row: dict[str, str]) -> None:
         assert f"`{name}`" in PAGE
         return
     args = _example(row["example"])
-    # grid_volume's first Python argument is columns; Rust puts the heights first.
-    if name == "grid_volume":
-        args[0], args[1] = args[1], args[0]
     plain = getattr(ag, name)
     expected = plain(*args)
     if single:
         numpy = pytest.importorskip("numpy")
         values = [_map(x, numpy.float32) for x in args]
         if name == "grid_volume":
-            values[0] = args[0]
+            values[1] = args[1]
         assert plain(*values) == getattr(ag, name + "_f32")(*values)
     if ratio == "-":
         return
