@@ -31,12 +31,12 @@ fn pitch_angle_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_angle(6.0, 12.0, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_angle(6.0, 12.0, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_angle_f32(6.0, 12.0, &mut narrow, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_angle_f32(6.0, 12.0, &raw mut narrow, core::ptr::null_mut()) }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -49,7 +49,7 @@ fn pitch_angle_forms() {
             rm_archgeom_pitch_angle_ratio(
                 RmRatio { num: 6, den: 1 },
                 RmRatio { num: 12, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -61,12 +61,12 @@ fn pitch_angle_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_angle(7.0, 13.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_angle(7.0, 13.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_angle_i64(7, 13, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_angle_i64(7, 13, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -76,7 +76,9 @@ fn pitch_angle_forms() {
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_angle_i64(9007199254740993, 13, &mut r, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_pitch_angle_i64(9007199254740993, 13, &raw mut r, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), 1);
     // The denominator 0 is an error.
@@ -87,7 +89,7 @@ fn pitch_angle_forms() {
             rm_archgeom_pitch_angle_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 12, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -98,7 +100,7 @@ fn pitch_angle_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_pitch_angle_f32(f32::INFINITY, 12.0, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_pitch_angle_f32(f32::INFINITY, 12.0, &raw mut narrow, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(code), 1);
@@ -109,12 +111,12 @@ fn pitch_from_angle_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_from_angle(0.5, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_from_angle(0.5, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_from_angle_f32(0.5, &mut narrow, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_from_angle_f32(0.5, &raw mut narrow, core::ptr::null_mut()) }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -126,7 +128,7 @@ fn pitch_from_angle_forms() {
         unsafe {
             rm_archgeom_pitch_from_angle_ratio(
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -138,12 +140,12 @@ fn pitch_from_angle_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_from_angle(1.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_from_angle(1.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_from_angle_i64(1, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_pitch_from_angle_i64(1, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -153,7 +155,9 @@ fn pitch_from_angle_forms() {
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_pitch_from_angle_i64(9007199254740993, &mut r, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_pitch_from_angle_i64(9007199254740993, &raw mut r, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), 1);
     // The denominator 0 is an error.
@@ -163,7 +167,7 @@ fn pitch_from_angle_forms() {
         unsafe {
             rm_archgeom_pitch_from_angle_ratio(
                 RmRatio { num: 1, den: 0 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -174,7 +178,7 @@ fn pitch_from_angle_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_pitch_from_angle_f32(f32::INFINITY, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_pitch_from_angle_f32(f32::INFINITY, &raw mut narrow, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(code), 1);
@@ -185,12 +189,12 @@ fn slope_factor_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_slope_factor(1.0, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_slope_factor(1.0, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_slope_factor_f32(1.0, &mut narrow, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_slope_factor_f32(1.0, &raw mut narrow, core::ptr::null_mut()) }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -202,7 +206,7 @@ fn slope_factor_forms() {
         unsafe {
             rm_archgeom_slope_factor_ratio(
                 RmRatio { num: 1, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -214,12 +218,12 @@ fn slope_factor_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_slope_factor(2.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_slope_factor(2.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_slope_factor_i64(2, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_slope_factor_i64(2, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -229,7 +233,7 @@ fn slope_factor_forms() {
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_slope_factor_i64(9007199254740993, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_slope_factor_i64(9007199254740993, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), 1);
     // The denominator 0 is an error.
@@ -239,7 +243,7 @@ fn slope_factor_forms() {
         unsafe {
             rm_archgeom_slope_factor_ratio(
                 RmRatio { num: 1, den: 0 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -249,7 +253,9 @@ fn slope_factor_forms() {
     let mut narrow = 0.0_f32;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_slope_factor_f32(f32::INFINITY, &mut narrow, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_slope_factor_f32(f32::INFINITY, &raw mut narrow, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), 1);
 }
@@ -259,12 +265,12 @@ fn rafter_length_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_rafter_length(12.0, 0.5, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_rafter_length(12.0, 0.5, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_rafter_length_f32(12.0, 0.5, &mut narrow, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_rafter_length_f32(12.0, 0.5, &raw mut narrow, core::ptr::null_mut()) }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -277,7 +283,7 @@ fn rafter_length_forms() {
             rm_archgeom_rafter_length_ratio(
                 RmRatio { num: 12, den: 1 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -289,12 +295,12 @@ fn rafter_length_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_rafter_length(13.0, 1.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_rafter_length(13.0, 1.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_rafter_length_i64(13, 1, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_rafter_length_i64(13, 1, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -304,7 +310,9 @@ fn rafter_length_forms() {
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_rafter_length_i64(9007199254740993, 1, &mut r, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_rafter_length_i64(9007199254740993, 1, &raw mut r, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), 1);
     // The denominator 0 is an error.
@@ -315,7 +323,7 @@ fn rafter_length_forms() {
             rm_archgeom_rafter_length_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -326,7 +334,12 @@ fn rafter_length_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_rafter_length_f32(f32::INFINITY, 0.5, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_rafter_length_f32(
+                f32::INFINITY,
+                0.5,
+                &raw mut narrow,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -337,12 +350,12 @@ fn resultant_slope_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_resultant_slope(3.0, 4.0, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_resultant_slope(3.0, 4.0, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_resultant_slope_f32(3.0, 4.0, &mut narrow, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_resultant_slope_f32(3.0, 4.0, &raw mut narrow, core::ptr::null_mut()) }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -355,7 +368,7 @@ fn resultant_slope_forms() {
             rm_archgeom_resultant_slope_ratio(
                 RmRatio { num: 3, den: 1 },
                 RmRatio { num: 4, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -367,12 +380,12 @@ fn resultant_slope_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_resultant_slope(4.0, 5.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_resultant_slope(4.0, 5.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_resultant_slope_i64(4, 5, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_resultant_slope_i64(4, 5, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -383,7 +396,7 @@ fn resultant_slope_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_resultant_slope_i64(9007199254740993, 5, &mut r, core::ptr::null_mut())
+            rm_archgeom_resultant_slope_i64(9007199254740993, 5, &raw mut r, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(code), 1);
@@ -395,7 +408,7 @@ fn resultant_slope_forms() {
             rm_archgeom_resultant_slope_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 4, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -406,7 +419,12 @@ fn resultant_slope_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_resultant_slope_f32(f32::INFINITY, 4.0, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_resultant_slope_f32(
+                f32::INFINITY,
+                4.0,
+                &raw mut narrow,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -418,7 +436,12 @@ fn roof_surface_area_forms() {
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_roof_surface_area(3.0, 1.3333333333333333, &mut want, core::ptr::null_mut())
+            rm_archgeom_roof_surface_area(
+                3.0,
+                1.3333333333333333,
+                &raw mut want,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut narrow = 0.0_f32;
@@ -428,7 +451,7 @@ fn roof_surface_area_forms() {
             rm_archgeom_roof_surface_area_f32(
                 3.0,
                 1.3333333333333333,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -444,7 +467,7 @@ fn roof_surface_area_forms() {
             rm_archgeom_roof_surface_area_ratio(
                 RmRatio { num: 3, den: 1 },
                 RmRatio { num: 4, den: 3 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -456,12 +479,12 @@ fn roof_surface_area_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_roof_surface_area(4.0, 2.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_roof_surface_area(4.0, 2.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_roof_surface_area_i64(4, 2, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_roof_surface_area_i64(4, 2, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -472,7 +495,12 @@ fn roof_surface_area_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_roof_surface_area_i64(9007199254740993, 2, &mut r, core::ptr::null_mut())
+            rm_archgeom_roof_surface_area_i64(
+                9007199254740993,
+                2,
+                &raw mut r,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -484,7 +512,7 @@ fn roof_surface_area_forms() {
             rm_archgeom_roof_surface_area_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 4, den: 3 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -498,7 +526,7 @@ fn roof_surface_area_forms() {
             rm_archgeom_roof_surface_area_f32(
                 f32::INFINITY,
                 1.3333333333333333,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -511,12 +539,12 @@ fn gable_end_area_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_gable_end_area(8.0, 0.5, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_gable_end_area(8.0, 0.5, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_gable_end_area_f32(8.0, 0.5, &mut narrow, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_gable_end_area_f32(8.0, 0.5, &raw mut narrow, core::ptr::null_mut()) }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -529,7 +557,7 @@ fn gable_end_area_forms() {
             rm_archgeom_gable_end_area_ratio(
                 RmRatio { num: 8, den: 1 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -541,12 +569,12 @@ fn gable_end_area_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_gable_end_area(9.0, 1.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_gable_end_area(9.0, 1.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = RmRatio { num: 0, den: 1 };
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_gable_end_area_i64(9, 1, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_gable_end_area_i64(9, 1, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -557,7 +585,7 @@ fn gable_end_area_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_gable_end_area_i64(9007199254740993, 1, &mut r, core::ptr::null_mut())
+            rm_archgeom_gable_end_area_i64(9007199254740993, 1, &raw mut r, core::ptr::null_mut())
         }
     };
     assert!(matches!(kind(code), 0..=2));
@@ -569,7 +597,7 @@ fn gable_end_area_forms() {
             rm_archgeom_gable_end_area_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -580,7 +608,12 @@ fn gable_end_area_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_gable_end_area_f32(f32::INFINITY, 0.5, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_gable_end_area_f32(
+                f32::INFINITY,
+                0.5,
+                &raw mut narrow,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -591,13 +624,22 @@ fn overhang_shade_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_overhang_shade(1.0, 0.0, 2.0, 0.5, &mut want, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_overhang_shade(1.0, 0.0, 2.0, 0.5, &raw mut want, core::ptr::null_mut())
+        }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_overhang_shade_f32(1.0, 0.0, 2.0, 0.5, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_overhang_shade_f32(
+                1.0,
+                0.0,
+                2.0,
+                0.5,
+                &raw mut narrow,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
@@ -613,7 +655,7 @@ fn overhang_shade_forms() {
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -625,12 +667,14 @@ fn overhang_shade_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_overhang_shade(2.0, 1.0, 3.0, 1.0, &mut whole, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_overhang_shade(2.0, 1.0, 3.0, 1.0, &raw mut whole, core::ptr::null_mut())
+        }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_overhang_shade_i64(2, 1, 3, 1, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_overhang_shade_i64(2, 1, 3, 1, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -641,7 +685,14 @@ fn overhang_shade_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_overhang_shade_i64(9007199254740993, 1, 3, 1, &mut r, core::ptr::null_mut())
+            rm_archgeom_overhang_shade_i64(
+                9007199254740993,
+                1,
+                3,
+                1,
+                &raw mut r,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -655,7 +706,7 @@ fn overhang_shade_forms() {
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -671,7 +722,7 @@ fn overhang_shade_forms() {
                 0.0,
                 2.0,
                 0.5,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -685,7 +736,14 @@ fn overhang_projection_forms() {
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_overhang_projection(0.0, 2.0, 0.5, 0.5, &mut want, core::ptr::null_mut())
+            rm_archgeom_overhang_projection(
+                0.0,
+                2.0,
+                0.5,
+                0.5,
+                &raw mut want,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut narrow = 0.0_f32;
@@ -697,7 +755,7 @@ fn overhang_projection_forms() {
                 2.0,
                 0.5,
                 0.5,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -715,7 +773,7 @@ fn overhang_projection_forms() {
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -728,13 +786,22 @@ fn overhang_projection_forms() {
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_overhang_projection(1.0, 3.0, 1.0, 1.0, &mut whole, core::ptr::null_mut())
+            rm_archgeom_overhang_projection(
+                1.0,
+                3.0,
+                1.0,
+                1.0,
+                &raw mut whole,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_overhang_projection_i64(1, 3, 1, 1, &mut r, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_overhang_projection_i64(1, 3, 1, 1, &raw mut r, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -750,7 +817,7 @@ fn overhang_projection_forms() {
                 3,
                 1,
                 1,
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -766,7 +833,7 @@ fn overhang_projection_forms() {
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -782,7 +849,7 @@ fn overhang_projection_forms() {
                 2.0,
                 0.5,
                 0.5,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -795,12 +862,14 @@ fn fin_shade_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_fin_shade(1.0, 0.0, 2.0, 0.5, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_fin_shade(1.0, 0.0, 2.0, 0.5, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_fin_shade_f32(1.0, 0.0, 2.0, 0.5, &mut narrow, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_fin_shade_f32(1.0, 0.0, 2.0, 0.5, &raw mut narrow, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
     if want_code == 0 {
@@ -815,7 +884,7 @@ fn fin_shade_forms() {
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -827,12 +896,12 @@ fn fin_shade_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_fin_shade(2.0, 1.0, 3.0, 1.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_fin_shade(2.0, 1.0, 3.0, 1.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_fin_shade_i64(2, 1, 3, 1, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_fin_shade_i64(2, 1, 3, 1, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -843,7 +912,7 @@ fn fin_shade_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_fin_shade_i64(9007199254740993, 1, 3, 1, &mut r, core::ptr::null_mut())
+            rm_archgeom_fin_shade_i64(9007199254740993, 1, 3, 1, &raw mut r, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(code), 1);
@@ -857,7 +926,7 @@ fn fin_shade_forms() {
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 1, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -873,7 +942,7 @@ fn fin_shade_forms() {
                 0.0,
                 2.0,
                 0.5,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -887,7 +956,14 @@ fn winder_clear_height_forms() {
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_winder_clear_height(1.5, 1.0, 0.75, 4.0, &mut want, core::ptr::null_mut())
+            rm_archgeom_winder_clear_height(
+                1.5,
+                1.0,
+                0.75,
+                4.0,
+                &raw mut want,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut narrow = 0.0_f32;
@@ -899,7 +975,7 @@ fn winder_clear_height_forms() {
                 1.0,
                 0.75,
                 4.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -917,7 +993,7 @@ fn winder_clear_height_forms() {
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 3, den: 4 },
                 RmRatio { num: 4, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -930,13 +1006,22 @@ fn winder_clear_height_forms() {
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_winder_clear_height(3.0, 2.0, 2.0, 5.0, &mut whole, core::ptr::null_mut())
+            rm_archgeom_winder_clear_height(
+                3.0,
+                2.0,
+                2.0,
+                5.0,
+                &raw mut whole,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut r = RmRatio { num: 0, den: 1 };
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_winder_clear_height_i64(3, 2, 2, 5, &mut r, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_winder_clear_height_i64(3, 2, 2, 5, &raw mut r, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -952,7 +1037,7 @@ fn winder_clear_height_forms() {
                 2,
                 2,
                 5,
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -968,7 +1053,7 @@ fn winder_clear_height_forms() {
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 3, den: 4 },
                 RmRatio { num: 4, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -984,7 +1069,7 @@ fn winder_clear_height_forms() {
                 1.0,
                 0.75,
                 4.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -998,7 +1083,14 @@ fn headroom_opening_start_forms() {
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_headroom_opening_start(3.0, 4.0, 5.0, 3.5, &mut want, core::ptr::null_mut())
+            rm_archgeom_headroom_opening_start(
+                3.0,
+                4.0,
+                5.0,
+                3.5,
+                &raw mut want,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut narrow = 0.0_f32;
@@ -1010,7 +1102,7 @@ fn headroom_opening_start_forms() {
                 4.0,
                 5.0,
                 3.5,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1028,7 +1120,7 @@ fn headroom_opening_start_forms() {
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 5, den: 1 },
                 RmRatio { num: 7, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1046,7 +1138,7 @@ fn headroom_opening_start_forms() {
                 5.0,
                 6.0,
                 5.0,
-                &mut whole,
+                &raw mut whole,
                 core::ptr::null_mut(),
             )
         }
@@ -1054,7 +1146,9 @@ fn headroom_opening_start_forms() {
     let mut r = RmRatio { num: 0, den: 1 };
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_headroom_opening_start_i64(4, 5, 6, 5, &mut r, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_headroom_opening_start_i64(4, 5, 6, 5, &raw mut r, core::ptr::null_mut())
+        }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -1070,7 +1164,7 @@ fn headroom_opening_start_forms() {
                 5,
                 6,
                 5,
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1086,7 +1180,7 @@ fn headroom_opening_start_forms() {
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 5, den: 1 },
                 RmRatio { num: 7, den: 2 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1102,7 +1196,7 @@ fn headroom_opening_start_forms() {
                 4.0,
                 5.0,
                 3.5,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1116,7 +1210,7 @@ fn prismoidal_volume_forms() {
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_prismoidal_volume(4.0, 4.0, 4.0, 3.0, &mut want, core::ptr::null_mut())
+            rm_archgeom_prismoidal_volume(4.0, 4.0, 4.0, 3.0, &raw mut want, core::ptr::null_mut())
         }
     };
     let mut narrow = 0.0_f32;
@@ -1128,7 +1222,7 @@ fn prismoidal_volume_forms() {
                 4.0,
                 4.0,
                 3.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1146,7 +1240,7 @@ fn prismoidal_volume_forms() {
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 3, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1159,13 +1253,13 @@ fn prismoidal_volume_forms() {
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_prismoidal_volume(5.0, 5.0, 5.0, 4.0, &mut whole, core::ptr::null_mut())
+            rm_archgeom_prismoidal_volume(5.0, 5.0, 5.0, 4.0, &raw mut whole, core::ptr::null_mut())
         }
     };
     let mut r = RmRatio { num: 0, den: 1 };
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_prismoidal_volume_i64(5, 5, 5, 4, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_prismoidal_volume_i64(5, 5, 5, 4, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -1181,7 +1275,7 @@ fn prismoidal_volume_forms() {
                 5,
                 5,
                 4,
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1197,7 +1291,7 @@ fn prismoidal_volume_forms() {
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 3, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1213,7 +1307,7 @@ fn prismoidal_volume_forms() {
                 4.0,
                 4.0,
                 3.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1227,7 +1321,13 @@ fn average_end_area_volume_forms() {
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_average_end_area_volume(10.0, 16.0, 20.0, &mut want, core::ptr::null_mut())
+            rm_archgeom_average_end_area_volume(
+                10.0,
+                16.0,
+                20.0,
+                &raw mut want,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut narrow = 0.0_f32;
@@ -1238,7 +1338,7 @@ fn average_end_area_volume_forms() {
                 10.0,
                 16.0,
                 20.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1255,7 +1355,7 @@ fn average_end_area_volume_forms() {
                 RmRatio { num: 10, den: 1 },
                 RmRatio { num: 16, den: 1 },
                 RmRatio { num: 20, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1268,14 +1368,20 @@ fn average_end_area_volume_forms() {
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_average_end_area_volume(11.0, 17.0, 21.0, &mut whole, core::ptr::null_mut())
+            rm_archgeom_average_end_area_volume(
+                11.0,
+                17.0,
+                21.0,
+                &raw mut whole,
+                core::ptr::null_mut(),
+            )
         }
     };
     let mut r = RmRatio { num: 0, den: 1 };
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_average_end_area_volume_i64(11, 17, 21, &mut r, core::ptr::null_mut())
+            rm_archgeom_average_end_area_volume_i64(11, 17, 21, &raw mut r, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(code), kind(whole_want));
@@ -1291,7 +1397,7 @@ fn average_end_area_volume_forms() {
                 9007199254740993,
                 17,
                 21,
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1306,7 +1412,7 @@ fn average_end_area_volume_forms() {
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 16, den: 1 },
                 RmRatio { num: 20, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1321,7 +1427,7 @@ fn average_end_area_volume_forms() {
                 f32::INFINITY,
                 16.0,
                 20.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1334,13 +1440,13 @@ fn frustum_volume_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_frustum_volume(16.0, 4.0, 3.0, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_frustum_volume(16.0, 4.0, 3.0, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_frustum_volume_f32(16.0, 4.0, 3.0, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_frustum_volume_f32(16.0, 4.0, 3.0, &raw mut narrow, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
@@ -1355,7 +1461,7 @@ fn frustum_volume_forms() {
                 RmRatio { num: 16, den: 1 },
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 3, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1367,12 +1473,12 @@ fn frustum_volume_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_frustum_volume(17.0, 5.0, 4.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_frustum_volume(17.0, 5.0, 4.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_frustum_volume_i64(17, 5, 4, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_frustum_volume_i64(17, 5, 4, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -1383,7 +1489,13 @@ fn frustum_volume_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_frustum_volume_i64(9007199254740993, 5, 4, &mut r, core::ptr::null_mut())
+            rm_archgeom_frustum_volume_i64(
+                9007199254740993,
+                5,
+                4,
+                &raw mut r,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -1396,7 +1508,7 @@ fn frustum_volume_forms() {
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 4, den: 1 },
                 RmRatio { num: 3, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1411,7 +1523,7 @@ fn frustum_volume_forms() {
                 f32::INFINITY,
                 4.0,
                 3.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1424,13 +1536,21 @@ fn cone_frustum_volume_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_cone_frustum_volume(2.0, 0.0, 6.0, &mut want, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_cone_frustum_volume(2.0, 0.0, 6.0, &raw mut want, core::ptr::null_mut())
+        }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_cone_frustum_volume_f32(2.0, 0.0, 6.0, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_cone_frustum_volume_f32(
+                2.0,
+                0.0,
+                6.0,
+                &raw mut narrow,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
@@ -1445,7 +1565,7 @@ fn cone_frustum_volume_forms() {
                 RmRatio { num: 2, den: 1 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 6, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1457,12 +1577,14 @@ fn cone_frustum_volume_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_cone_frustum_volume(3.0, 1.0, 7.0, &mut whole, core::ptr::null_mut()) }
+        unsafe {
+            rm_archgeom_cone_frustum_volume(3.0, 1.0, 7.0, &raw mut whole, core::ptr::null_mut())
+        }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_cone_frustum_volume_i64(3, 1, 7, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_cone_frustum_volume_i64(3, 1, 7, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -1477,7 +1599,7 @@ fn cone_frustum_volume_forms() {
                 9007199254740993,
                 1,
                 7,
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1492,7 +1614,7 @@ fn cone_frustum_volume_forms() {
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 0, den: 1 },
                 RmRatio { num: 6, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1507,7 +1629,7 @@ fn cone_frustum_volume_forms() {
                 f32::INFINITY,
                 0.0,
                 6.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
@@ -1520,13 +1642,13 @@ fn spherical_cap_volume_forms() {
     let mut want = 0.0_f64;
     let want_code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_spherical_cap_volume(1.0, 1.0, &mut want, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_spherical_cap_volume(1.0, 1.0, &raw mut want, core::ptr::null_mut()) }
     };
     let mut narrow = 0.0_f32;
     let narrow_code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_spherical_cap_volume_f32(1.0, 1.0, &mut narrow, core::ptr::null_mut())
+            rm_archgeom_spherical_cap_volume_f32(1.0, 1.0, &raw mut narrow, core::ptr::null_mut())
         }
     };
     assert_eq!(kind(narrow_code), kind(want_code));
@@ -1540,7 +1662,7 @@ fn spherical_cap_volume_forms() {
             rm_archgeom_spherical_cap_volume_ratio(
                 RmRatio { num: 1, den: 1 },
                 RmRatio { num: 1, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1552,12 +1674,12 @@ fn spherical_cap_volume_forms() {
     let mut whole = 0.0_f64;
     let whole_want = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_spherical_cap_volume(2.0, 2.0, &mut whole, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_spherical_cap_volume(2.0, 2.0, &raw mut whole, core::ptr::null_mut()) }
     };
     let mut r = 0.0_f64;
     let code = {
         // SAFETY: the output is a live local and the detail is null.
-        unsafe { rm_archgeom_spherical_cap_volume_i64(2, 2, &mut r, core::ptr::null_mut()) }
+        unsafe { rm_archgeom_spherical_cap_volume_i64(2, 2, &raw mut r, core::ptr::null_mut()) }
     };
     assert_eq!(kind(code), kind(whole_want));
     if whole_want == 0 {
@@ -1568,7 +1690,12 @@ fn spherical_cap_volume_forms() {
     let code = {
         // SAFETY: the output is a live local and the detail is null.
         unsafe {
-            rm_archgeom_spherical_cap_volume_i64(9007199254740993, 2, &mut r, core::ptr::null_mut())
+            rm_archgeom_spherical_cap_volume_i64(
+                9007199254740993,
+                2,
+                &raw mut r,
+                core::ptr::null_mut(),
+            )
         }
     };
     assert_eq!(kind(code), 1);
@@ -1580,7 +1707,7 @@ fn spherical_cap_volume_forms() {
             rm_archgeom_spherical_cap_volume_ratio(
                 RmRatio { num: 1, den: 0 },
                 RmRatio { num: 1, den: 1 },
-                &mut r,
+                &raw mut r,
                 core::ptr::null_mut(),
             )
         }
@@ -1594,7 +1721,7 @@ fn spherical_cap_volume_forms() {
             rm_archgeom_spherical_cap_volume_f32(
                 f32::INFINITY,
                 1.0,
-                &mut narrow,
+                &raw mut narrow,
                 core::ptr::null_mut(),
             )
         }
