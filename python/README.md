@@ -1758,11 +1758,11 @@ print(ag.gable_end_area(8, Fraction(1, 2)))
 With numpy already imported, `ag.gable_end_area(numpy.float32(8), numpy.float32(0.5))`
 returns `8.0`, the same as `ag.gable_end_area_f32(8.0, 0.5)`.
 
-Bindings with list, array or structure inputs keep their existing plain and single precision forms.
-They check integer conversion but do not promise exact list or structure arithmetic.
-The ratio and integer forms are unavailable for `polygon_volume_under_plane`, `grid_volume`,
-`finite_overhang_shade`, `overhang_fins_shade`, `stair_check` and `stair_design`:
-the C binding has no ratio representation for their input arrays or records.
+For the declared rounded forms, Python converts each integer or Fraction input once before
+calling the existing backend, including list and structure fields.
+Integers are checked before conversion. Counts and roof kinds retain their discrete types.
+Python prepares the existing binding buffers; the C library allocates no conversion storage.
+No exact list or structure arithmetic is provided.
 The table itself has no ratio or integer form for `polygon_props`, `polygon_with_holes_props`,
 `truncated_prism_volume` or `window_grid_shade`.
 The batch functions `prismoidal_volume_batch`, `average_end_area_volume_batch`, `frustum_volume_batch`,

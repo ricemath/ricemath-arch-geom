@@ -91,7 +91,7 @@ def test_each_table_example(row: dict[str, str]) -> None:
         assert f"`{name}`" in PAGE
         return
     assert name in FORMS
-    real, ratio, single = FORMS[name]
+    _real, ratio, single = FORMS[name]
     assert ratio == row["ratio"]
     assert single == (row["f32"] != "-")
     if not row["example"]:
@@ -108,10 +108,9 @@ def test_each_table_example(row: dict[str, str]) -> None:
         assert plain(*values) == getattr(ag, name + "_f32")(*values)
     if ratio == "-":
         return
-    if len(real) != len(args) and name != "roof_areas":
-        assert f"`{name}`" in PAGE
-        return
     exact_args = [_map(x, Fraction) for x in args]
+    if name == "grid_volume":
+        exact_args[1] = args[1]
     result = plain(*exact_args)
     assert result == pytest.approx(expected) if isinstance(result, Fraction) else result == expected
     if ratio == "exact":
