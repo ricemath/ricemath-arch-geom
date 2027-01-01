@@ -6,6 +6,7 @@ from __future__ import annotations
 import ast
 import csv
 import dataclasses
+import inspect
 import operator
 import re
 from fractions import Fraction
@@ -33,6 +34,7 @@ OPERATORS = {
     ast.Sub: operator.sub,
     ast.Mult: operator.mul,
     ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
 }
 
 
@@ -114,6 +116,23 @@ def test_each_table_example(row: dict[str, str]) -> None:
     assert result == pytest.approx(expected) if isinstance(result, Fraction) else result == expected
     if ratio == "exact":
         assert isinstance(result, Fraction)
+        variables = dict(zip(inspect.signature(plain).parameters, exact_args, strict=True))
+        assert result == _formula(row["formula"], variables)
     # An integer in every integral position also exercises mixed dispatch for fractional examples.
     integer_args = [_map(x, lambda v: int(v) if float(v).is_integer() else float(v)) for x in args]
     assert plain(*integer_args) == expected
+
+
+def _formula(text: str, variables: dict[str, object]) -> Fraction:
+    """Evaluate the table's exact arithmetic formula independently of the binding."""
+
+    def read(node: ast.AST) -> Fraction:
+        if isinstance(node, ast.Constant):
+            return Fraction(node.value)
+        if isinstance(node, ast.Name):
+            return Fraction(variables[node.id])
+        if isinstance(node, ast.BinOp):
+            return OPERATORS[type(node.op)](read(node.left), read(node.right))
+        raise AssertionError(ast.dump(node))
+
+    return read(ast.parse(text, mode="eval").body)

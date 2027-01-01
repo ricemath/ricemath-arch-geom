@@ -51,3 +51,28 @@ def test_float32_dispatch_and_overflow() -> None:
         ag.rafter_length_f32(1e40, 0.5)
     with numpy.errstate(over="ignore"), pytest.raises(ag.ArchGeomError):
         ag.rafter_length(numpy.float32(1e40), numpy.float32(0.5))
+
+
+def test_import_does_not_load_numpy() -> None:
+    """Given a fresh interpreter, when the package loads, then numpy stays unloaded."""
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            'import sys; import pyrmatharchgeom; assert "numpy" not in sys.modules',
+        ],
+        check=True,
+        timeout=10,
+    )
+
+
+def test_keywords_and_explicit_single_validation() -> None:
+    """Given keyword inputs and existing suffixes, when used, then dispatch and checks agree."""
+    assert ag.gable_end_area(pitch=Fraction(1, 2), span=8) == Fraction(8)
+    with pytest.raises(TypeError):
+        ag.pitch_angle_f32(rise=True, run=2.0)
+    with pytest.raises(ValueError, match="represented exactly"):
+        ag.rafter_length_f32(2**53 + 1, 1)
