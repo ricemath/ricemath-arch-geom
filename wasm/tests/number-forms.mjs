@@ -15,6 +15,8 @@ const parameters = Object.fromEntries([...source.matchAll(/\["(\w+)", "(\w+)", "
 const records = readFileSync('target/wasm/fixture_results.tsv', 'utf8').split('\n').map(l => l.split('\t'));
 const bitsView = new DataView(new ArrayBuffer(8));
 const decode = hex => { bitsView.setBigUint64(0, BigInt('0x' + hex), true); return bitsView.getFloat64(0, true); };
+const exceptions = page.match(/<!-- BEGIN GENERATED NUMBER FORM EXCEPTIONS -->([\s\S]*?)<!-- END GENERATED NUMBER FORM EXCEPTIONS -->/);
+assert(exceptions, 'missing ABI exception section');
 const m = await load(readFileSync(process.argv[2] ?? 'target/wasm/arch-geom.wasm'));
 const outcome = fn => {
   try { return { value: fn() }; }
@@ -71,7 +73,8 @@ test('table coverage and examples of every form', () => {
         continue;
       }
       if (!m.f64[name + suffix]) {
-        assert(page.includes(`\`${name + suffix}\``), `${name + suffix}: no form or reason`);
+        assert.equal(suffix, 'Ratio', `${name + suffix}: a carried f32 form is missing`);
+        assert(exceptions[1].includes(`\`${name + suffix}\``), `${name + suffix}: no ABI reason`);
         continue;
       }
       const args = example(row);
