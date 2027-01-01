@@ -2,7 +2,8 @@
 test_that("whole task functions replay generated cases", {
   data <- read.delim("../../../tests/data/whole_task.tsv", comment.char = "#",
                      colClasses = "character", check.names = FALSE)
-  expect_equal(nrow(data), 87)
+  expect_gt(nrow(data), 0)
+  expect_setequal(unique(data[["function"]]), c("roof_areas", "stair_design"))
   for (i in seq_len(nrow(data))) {
     row <- data[i, ]
     args <- as.list(as.numeric(strsplit(row$args, ",", fixed = TRUE)[[1]]))

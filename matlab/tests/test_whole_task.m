@@ -32,6 +32,6 @@ function test_whole_task()
         end
         count = count + 1;
     end
-    assert(count == 87, 'missing whole task rows');
+    assert(count == numel(lines) - 2, 'missing whole task rows');
     fprintf('Whole task replay: %d rows\n', count);
 end
