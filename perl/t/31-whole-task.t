@@ -45,7 +45,7 @@ for my $single ( 0, 1 ) {
                 $one[0] = $one[1];
                 my $one = $call->(@one);
                 is( $one->{has_opening_start}, 0, 'single riser has no opening' );
-                is( $one->{opening_start},     0, 'absent opening has zero storage' );
+                ok( $one->{opening_start} != $one->{opening_start}, 'absent opening is NaN' );
                 is( $result->{has_opening_start},
                     $result->{treads} > 0 ? 1 : 0,
                     'opening presence'
