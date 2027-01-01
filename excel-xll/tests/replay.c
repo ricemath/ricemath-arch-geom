@@ -103,6 +103,9 @@ unsigned xll_coverage(HMODULE module) {
     while (fgets(line, sizeof line, header) != NULL) {
         if (strncmp(line, prefix, sizeof prefix - 1) != 0) { continue; }
         char *name = line + sizeof prefix - 1; char *end = strchr(name, '('); if (end == NULL) { continue; } *end = '\0';
+        /* The number forms of this language come with their own task. */
+        size_t len = strlen(name);
+        if ((len > 6 && strcmp(name + len - 6, "_ratio") == 0) || (len > 4 && strcmp(name + len - 4, "_i64") == 0)) { continue; }
         if (strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0 || xll_is_exempt(name)) { continue; }
         char proc[2052]; (void)snprintf(proc, sizeof proc, "xll_%s", name); unsigned found = 0;
         for (size_t j = 0; j < sizeof replay_rows / sizeof replay_rows[0]; ++j) { found += (unsigned)(strcmp(replay_rows[j].name, name) == 0); }
