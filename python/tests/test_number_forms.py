@@ -26,3 +26,28 @@ def test_bool_refused() -> None:
     """Given a bool real input, when dispatched, then it is refused."""
     with pytest.raises(TypeError):
         ag.pitch_angle(rise=True, run=2.0)
+
+
+def test_zero_denominator() -> None:
+    """Given denominator zero, when a Fraction is constructed for a call, then it fails."""
+    with pytest.raises(ZeroDivisionError):
+        ag.gable_end_area(8, Fraction(1, 0))
+
+
+def test_exact_large_integer_and_mixed_fraction() -> None:
+    """Given exact and mixed inputs, when dispatched, then their result types follow the form."""
+    assert ag.average_end_area_volume(2**53 + 1, 1, 1) == Fraction(2**53 + 2, 2)
+    assert isinstance(ag.gable_end_area(8.0, Fraction(1, 2)), float)
+    assert ag.gable_end_area(8.0, Fraction(1, 2)) == 8.0
+    with pytest.raises(OverflowError):
+        ag.gable_end_area(2**64, 1)
+
+
+def test_float32_dispatch_and_overflow() -> None:
+    """Given numpy scalars, when dispatched, then single bits and overflow match the suffix."""
+    numpy = pytest.importorskip("numpy")
+    assert ag.rafter_length(numpy.float32(12), numpy.float32(0.5)) == ag.rafter_length_f32(12, 0.5)
+    with pytest.raises(ag.ArchGeomError):
+        ag.rafter_length_f32(1e40, 0.5)
+    with numpy.errstate(over="ignore"), pytest.raises(ag.ArchGeomError):
+        ag.rafter_length(numpy.float32(1e40), numpy.float32(0.5))
