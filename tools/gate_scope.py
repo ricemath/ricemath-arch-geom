@@ -13,6 +13,7 @@ import asyncio
 import functools
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -53,8 +54,6 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 NEUTRAL_FILES = {"AGENTS.md", "README.md", "CHANGELOG.md"}
 GLOBAL_STEPS = {"Python lint v1", "JavaScript lint v1"}
@@ -176,11 +175,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (
-            language(title) not in {None, *langs}
-            or ("rust" not in langs and CORE.match(title))
-            or TOGETHER.search(title)
-        )
+        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -192,9 +187,22 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    paths = [p.relative_to(ROOT).as_posix() for p in sorted((ROOT / "tools/gate.d").glob("*.sh"))]
+    short = short.replace("for part in tools/gate.d/[0-9][0-9]-*.sh; do", part_loop(paths, langs))
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
+
+
+def part_loop(paths: list[str], langs: set[str]) -> str:
+    """Keep shared gate parts and the parts of the selected languages."""
+    selected = [
+        shlex.quote(path)
+        for path in paths
+        if re.fullmatch(r"tools/gate\.d/[0-9][0-9]-.+\.sh", path)
+        and owner(path) in {None, "", *langs}
+    ]
+    return f"for part in {' '.join(selected)}; do"
 
 
 async def _run(program: str, *args: str, text: str = "") -> tuple[int, str]:
@@ -248,12 +256,27 @@ def self_test() -> int:
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    paths = ["tools/gate.d/10-php.sh", "tools/gate.d/20-go.sh", "tools/gate.d/30-shared.sh"]
+    if part_loop(paths, {"php"}) != (
+        "for part in tools/gate.d/10-php.sh tools/gate.d/30-shared.sh; do"
+    ):
+        errors.append("gate parts: other languages must be left out and shared checks must stay")
+    parts = sections(text)
+    for lang in [*LANGUAGES, "rust", ""]:
+        langs = kept([f"{lang}/example"]) if lang in LANGUAGES else {lang} - {""}
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        for title, _ in parts:
+            own = language(title)
+            if own in langs and title in left_out:
+                errors.append(f"{lang}: a required language step is left out: {title}")
+            if own and own not in langs and title not in left_out:
+                errors.append(f"{lang}: an unrelated language step remains: {title}")
+            if own is None and not CORE.match(title) and title in left_out:
+                errors.append(f"{lang}: a repository check is left out: {title}")
+            if lang == "rust" and CORE.match(title) and title in left_out:
+                errors.append(f"{lang}: a Rust step is left out: {title}")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")
