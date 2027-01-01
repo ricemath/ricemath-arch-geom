@@ -216,9 +216,7 @@ func volumeInputErrors[T Float](t *testing.T) {
 	replayAssert(t, errors.As(e, &invalid) && invalid.Reason == "must be in [0, 2 radius]", "cap reason")
 }
 
-// pendingGo lists the full names of Rust functions that Go does not have yet. The Go row for
-// uncertain numbers empties it. Today it is empty: the `_u` and `_propagate` forms sit in an
-// indented module of their Rust file, so this scan of column-0 `pub fn` lines does not see them.
+// pendingGo lists pending plain ports. Measured omissions are documented separately on the Go page.
 var pendingGo = []string{}
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
@@ -242,6 +240,27 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"spherical_cap_volume": SphericalCapVolume[float64], "grid_volume": GridVolume[float64],
 		"truncated_prism_volume": TruncatedPrismVolume[float64],
 	}
+	omitted := make(map[string]bool)
+	page := string(repoFile(t, "docs/go.md"))
+	_, table, _ := strings.Cut(page, "## Forms with uncertainty that are not in this language yet\n")
+	for _, line := range strings.Split(table, "\n") {
+		if strings.HasPrefix(line, "## ") {
+			break
+		}
+		cells := strings.Split(line, "|")
+		if len(cells) != 4 {
+			continue
+		}
+		name := strings.Trim(strings.TrimSpace(cells[1]), "`")
+		if name == "Name" || strings.HasPrefix(name, "---") || name == "" {
+			continue
+		}
+		base := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		replayAssert(t, base != name && ports[base] != nil, "omission needs an existing plain Go function: "+name)
+		replayAssert(t, ports[name] == nil && !omitted[name], "omission has a Go function or is duplicate: "+name)
+		replayAssert(t, strings.TrimSpace(cells[2]) == "not in this language yet", "omission needs its reason: "+name)
+		omitted[name] = true
+	}
 	names := make(map[string]bool)
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"arc", "pitch", "polygon", "ramp", "roof", "shade", "stair", "volume"} {
@@ -251,8 +270,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			name := match[1]
 			replayAssert(t, !names[name], "duplicate Rust function: "+name)
 			names[name] = true
-			replayAssert(t, ports[name] != nil || slices.Contains(pendingGo, name), "missing Go port: "+name)
+			replayAssert(t, ports[name] != nil || slices.Contains(pendingGo, name) || omitted[name], "missing Go port: "+name)
 		}
+	}
+	for name := range omitted {
+		replayAssert(t, names[name], "omission name is not in Rust: "+name)
 	}
 	for _, name := range pendingGo {
 		replayAssert(t, ports[name] == nil, "pendingGo name has a Go function: "+name)
@@ -261,5 +283,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		replayAssert(t, names[name], "unknown Rust function: "+name)
 	}
-	replayAssert(t, len(names) == 32 && len(ports) == 32, "public function count")
+	replayAssert(t, len(names) == 32+len(omitted) && len(ports) == 32, "public function count")
 }

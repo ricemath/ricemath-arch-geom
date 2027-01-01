@@ -393,6 +393,7 @@ pub fn grid_volume<T: Float>(
 /// `columns` fixes the grid topology. `work` needs at least `heights.len()` elements;
 /// its prefix receives the nominal heights. Spacings, heights and datum use one length
 /// unit; the value and standard deviation have cubic units. No allocation is needed.
+/// Range: finite heights and datum, positive finite spacings, at least two rows and columns.
 /// The value is the plain [`grid_volume`] result, including for `f32`.
 ///
 /// Precision: analytic derivatives and the independent sum of squares use `f64`;
