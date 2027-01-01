@@ -110,6 +110,7 @@ def _wrap(
 ) -> Callable[..., Any]:
     """Keep one public name and signature while selecting a supported form by type."""
     signature = inspect.signature(plain)
+    ratio_backend = ratio != "-" and hasattr(_native.LIB, f"rm_archgeom_{name}_ratio")
 
     @functools.wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
@@ -125,12 +126,7 @@ def _wrap(
         if leaves and all(_is_float32(x) for x in leaves):
             return single(*args, **kwargs)
         values = [bound.arguments[p] for p in real if p in bound.arguments]
-        if (
-            ratio != "-"
-            and hasattr(_native.LIB, f"rm_archgeom_{name}_ratio")
-            and values
-            and all(isinstance(v, (int, Fraction)) for v in values)
-        ):
+        if ratio_backend and values and all(isinstance(v, (int, Fraction)) for v in values):
             return _ratio_call(name, values, exact=ratio == "exact")
         if any(isinstance(x, (int, Fraction)) for x in leaves):
             bound.arguments.update({k: _convert(v) for k, v in numeric.items()})
@@ -148,14 +144,15 @@ def _wrap(
 def _install(namespace: dict[str, Any], forms: dict[str, Any]) -> None:
     """Wrap only existing public bindings; never create suffix exports."""
     for name, (real, ratio, single) in forms.items():
-        if name in namespace:
-            if single:
-                suffix = name + "_f32"
-                namespace[suffix] = _wrap(suffix, namespace[suffix], namespace[suffix], real, "-")
-            namespace[name] = _wrap(
-                name,
-                namespace[name],
-                namespace[name + "_f32"] if single else namespace[name],
-                real,
-                ratio,
-            )
+        if name not in namespace:
+            continue
+        if single:
+            suffix = name + "_f32"
+            namespace[suffix] = _wrap(suffix, namespace[suffix], namespace[suffix], real, "-")
+        namespace[name] = _wrap(
+            name,
+            namespace[name],
+            namespace[name + "_f32"] if single else namespace[name],
+            real,
+            ratio,
+        )
