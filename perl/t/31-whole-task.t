@@ -41,6 +41,11 @@ for my $single ( 0, 1 ) {
             ok( abs( $actual - $oracle ) <= $k * 2**( $single ? -23 : -52 ) * $scale,
                 "$name $case field $index" );
             if ( $name eq 'stair_design' ) {
+                my @one = @args;
+                $one[0] = $one[1];
+                my $one = $call->(@one);
+                is( $one->{has_opening_start}, 0, 'single riser has no opening' );
+                is( $one->{opening_start},     0, 'absent opening has zero storage' );
                 is( $result->{has_opening_start},
                     $result->{treads} > 0 ? 1 : 0,
                     'opening presence'

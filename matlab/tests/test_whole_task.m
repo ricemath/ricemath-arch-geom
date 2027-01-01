@@ -27,6 +27,10 @@ function test_whole_task()
             else
                 fields = {'risers', 'riser', 'treads', 'total_run', 'angle', 'nosing_line', ...
                           'step_sum', 'all_ok', 'opening_start'};
+                one_args = args;
+                one_args{1} = one_args{2};
+                one = call(one_args{:});
+                assert(~one.has_opening_start && one.opening_start == 0);
                 assert(result.has_opening_start == (result.treads > 0));
                 assert(result.all_ok == (result.riser_ok && result.tread_ok && result.step_sum_ok));
             end
