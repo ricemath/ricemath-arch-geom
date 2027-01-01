@@ -37,10 +37,6 @@ CLASS = re.compile(DOC + r"public (?:final )?(?:class|enum|record) (?P<name>\w+)
 C_NAME = re.compile(r"(?m)^(?:int32_t|const char \*)\s*(rm_arch_?geom_\w+)\(")
 REASONS = {
     "error_kind": "The package turns a status code into an ErrorKind inside the exception.",
-    "stair_design": "It gives a record of several results; the single calls that it joins "
-                    "are in this package.",
-    "roof_areas": "It gives a record of several results; the single calls that it joins "
-                  "are in this package.",
     "truncated_prism_volume_": "The Java package has no uncertain call of this function.",
     "note_text": "The package turns a note code into a warning text inside the result.",
 }
@@ -381,7 +377,8 @@ def outputs() -> dict[Path, str]:
     """Write all generated files in memory."""
     methods = java_methods()
     return {KOTLIN / "Types.kt": render_types(), KOTLIN / "Functions.kt":
-            render_functions(methods), PAGE: render_page()}
+            render_functions(methods), PAGE: render_page(),
+            ROOT / "kotlin/not-in-this-package.tsv": missing_lines(methods)}
 
 
 def main(args: list[str]) -> int:

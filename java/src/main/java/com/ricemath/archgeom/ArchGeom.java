@@ -2598,4 +2598,122 @@ public final class ArchGeom {
     public static PropagationOutputs stairLandingsPropagate(double[] values, double[] stdDevs, double[][] correlation) {
         return Uncertain.propagate("stair_landings", values, stdDevs, correlation);
     }
+
+    /** Areas and lengths of a rectangular gable (kind 0) or hip (kind 1) roof.
+     * @param planArea plan area
+     * @param roofArea sloped area
+     * @param eaveLength total eaves
+     * @param ridgeLength ridge length
+     * @param rakeLength total rakes
+     * @param hipLength total hips
+     * @param gableWallArea gable walls without overhang
+     * @param rise ridge height
+     * @param rafterLength eave to ridge length
+     */
+    public record RoofAreas(double planArea, double roofArea, double eaveLength,
+            double ridgeLength, double rakeLength, double hipLength, double gableWallArea,
+            double rise, double rafterLength) {
+        /** Gives the result fields.
+         * @return fields in the C result order
+         */
+        public double[] toArray() {
+            return new double[] {planArea, roofArea, eaveLength, ridgeLength, rakeLength,
+                hipLength, gableWallArea, rise, rafterLength};
+        }
+    }
+
+    /** Stair layout, caller limit checks and optional opening position.
+     * @param layout layout in caller units
+     * @param check caller limit checks
+     * @param allOk whether every check passes
+     * @param openingStart opening position; empty for a single riser
+     */
+    public record StairDesign(StairLayoutResult layout, StairCheckResult check,
+            boolean allOk, java.util.OptionalDouble openingStart) {
+        /** Gives the values used by fixture replay.
+         * @return layout, allOk and opening position (zero when absent), in replay order
+         */
+        public double[] toArray() {
+            double[] v = java.util.Arrays.copyOf(layout.toArray(), 9);
+            v[7] = allOk ? 1 : 0;
+            v[8] = openingStart.orElse(0);
+            return v;
+        }
+    }
+
+    /** Rectangular roof geometry, lengths in caller units and pitch as rise/run.
+     * @param kind 0 for gable, 1 for hip (requires length at least width)
+     * @param length positive length
+     * @param width positive width
+     * @param pitch positive pitch
+     * @param overhang nonnegative overhang
+     * @return areas and lengths
+     */
+    public static RoofAreas roofAreas(int kind, double length, double width, double pitch, double overhang) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_roof_areas", false, "ddddddddd",
+                    kind, length, width, pitch, overhang);
+            return new RoofAreas(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+        }
+    }
+
+    /** Stair design with caller limits, in one length unit.
+     * @param totalRise positive total rise
+     * @param maxRiser positive largest riser
+     * @param tread positive tread
+     * @param limits caller limits
+     * @param openingHeight positive opening height
+     * @param minClear positive clearance no greater than opening height
+     * @return layout, checks and optional opening position
+     */
+    public static StairDesign stairDesign(double totalRise, double maxRiser, double tread,
+            StairLimits limits, double openingHeight, double minClear) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_stair_design", false, "ududdddiiiidi",
+                    totalRise, maxRiser, tread, Native.limits(arena, limits, false), openingHeight, minClear);
+            return new StairDesign(new StairLayoutResult((long) v[0], v[1], (long) v[2],
+                    v[3], v[4], v[5], v[6]),
+                    new StairCheckResult(v[7] != 0, v[8] != 0, v[9] != 0, v[10] != 0),
+                    v[10] != 0, v[12] != 0 ? java.util.OptionalDouble.of(v[11])
+                            : java.util.OptionalDouble.empty());
+        }
+    }
+
+    /** Rectangular roof geometry, lengths in caller units and pitch as rise/run.
+     * @param kind 0 for gable, 1 for hip (requires length at least width)
+     * @param length positive length
+     * @param width positive width
+     * @param pitch positive pitch
+     * @param overhang nonnegative overhang
+     * @return areas and lengths
+     */
+    public static RoofAreas roofAreas(int kind, float length, float width, float pitch, float overhang) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_roof_areas_f32", true, "ddddddddd",
+                    kind, length, width, pitch, overhang);
+            return new RoofAreas(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+        }
+    }
+
+    /** Stair design with caller limits, in one length unit.
+     * @param totalRise positive total rise
+     * @param maxRiser positive largest riser
+     * @param tread positive tread
+     * @param limits caller limits
+     * @param openingHeight positive opening height
+     * @param minClear positive clearance no greater than opening height
+     * @return layout, checks and optional opening position
+     */
+    public static StairDesign stairDesign(float totalRise, float maxRiser, float tread,
+            StairLimits limits, float openingHeight, float minClear) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = Native.call(arena, "rm_archgeom_stair_design_f32", true, "ududdddiiiidi",
+                    totalRise, maxRiser, tread, Native.limits(arena, limits, true), openingHeight, minClear);
+            return new StairDesign(new StairLayoutResult((long) v[0], v[1], (long) v[2],
+                    v[3], v[4], v[5], v[6]),
+                    new StairCheckResult(v[7] != 0, v[8] != 0, v[9] != 0, v[10] != 0),
+                    v[10] != 0, v[12] != 0 ? java.util.OptionalDouble.of(v[11])
+                            : java.util.OptionalDouble.empty());
+        }
+    }
 }

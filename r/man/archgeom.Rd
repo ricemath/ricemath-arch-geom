@@ -1,3 +1,5 @@
+\alias{roof_areas}
+\alias{stair_design}
 \alias{hip_roof_framing}
 \alias{overhang_fins_shade}
 \alias{window_grid_shade}

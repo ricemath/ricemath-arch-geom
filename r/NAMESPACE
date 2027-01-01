@@ -10,3 +10,5 @@ export(archgeom_version, polygon_clip_half_plane, polygon_clip_convex, polygon_o
        spiral_stair_layout, grid_volume, truncated_prism_volume)
 
 export(winder_tread, flight_clear_height, winder_clear_height, headroom_opening_start, stair_landings, rafter_cuts, hip_roof_framing, overhang_fins_shade, window_grid_shade)
+
+export(roof_areas, stair_design)
