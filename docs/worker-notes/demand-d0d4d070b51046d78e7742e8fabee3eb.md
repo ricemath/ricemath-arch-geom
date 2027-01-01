@@ -2,3 +2,4 @@
 - doc_examples test passes on head (19/19). Next: plain-language/hover check on functions.md.
 - fixed functions.md bare 'ratio' first use (line 54 -> `_ratio`). check_pages rerun next.
 - number_forms, readme_for_users, doc_examples, check_pages, gen_number_forms --check --complete all pass. Committing, then packaged-crate check of number_forms.
+- Last: packaged-crate number_forms passes (2/2). Work committed. Stopping; whole gate left to factory.
