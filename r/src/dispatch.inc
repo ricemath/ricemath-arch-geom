@@ -330,8 +330,7 @@ static int DISPATCH(int id, const double *in, size_t n, double *out, size_t *nou
     case 45: {
         SR(roof_areas_result) r;
         NEED(5);
-        if (!R_FINITE(a[0]) || (a[0] != 0 && a[0] != 1)) { error("kind must be 0 or 1"); }
-        st = F(roof_areas)((int32_t)a[0], a[1], a[2], a[3], a[4], &r, d);
+        st = F(roof_areas)((a[0] == 0 ? 0 : a[0] == 1 ? 1 : -1), a[1], a[2], a[3], a[4], &r, d);
         if (st == 0) {
             out[0] = r.plan_area; out[1] = r.roof_area; out[2] = r.eave_length;
             out[3] = r.ridge_length; out[4] = r.rake_length; out[5] = r.hip_length;

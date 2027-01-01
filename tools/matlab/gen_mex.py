@@ -68,6 +68,7 @@ POLYGON_TOOLS = {
 UNCERTAIN_NAMES: set[str] = set()
 STRUCT_INPUTS = {
     "overhang_fins_shade": (0, "rm_archgeom_finite_overhang"),
+    "stair_design": (3, "rm_archgeom_stair_limits"),
     "stair_check": (2, "rm_archgeom_stair_limits"),
     "finite_overhang_shade": (0, "rm_archgeom_finite_overhang"),
 }
@@ -212,6 +213,8 @@ def thunk(
     name = func.name
     values = [f"((const {ctype} *)in[{i}])[0]" for i in range(len(inputs))]
     setup = ""
+    if name == "roof_areas":
+        values[0] = f"({values[0]} == 0 ? 0 : {values[0]} == 1 ? 1 : -1)"
     if name in STRUCT_INPUTS:
         start, itype = STRUCT_INPUTS[name]
         count = len(structs[itype])
@@ -415,7 +418,7 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
     structs, funcs = parse(HEADER.read_text(encoding="utf-8"))
     bound, skipped = [], []
     for func in funcs:
-        split = split_params(func.params)
+        split = split_params(func.params.replace("int32_t kind", "double kind"))
         if func.name in POLYGON_TOOLS:
             split = (POLYGON_TOOLS[func.name], "double")
         elif func.name in BUFFERS:
@@ -425,7 +428,7 @@ def collect() -> tuple[dict[Path, str], list[str], list[str]]:
         elif func.name in STRUCT_INPUTS:
             _, itype = STRUCT_INPUTS[func.name]
             params = func.params.replace(f"const {itype} *", "")
-            pname = "limits" if func.name == "stair_check" else "overhang"
+            pname = "limits" if func.name in ("stair_check", "stair_design") else "overhang"
             params = params.replace(pname, ", ".join(f"double {f}" for _, f in structs[itype]))
             split = split_params(params)
         if split is None or not func.f32:

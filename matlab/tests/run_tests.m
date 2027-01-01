@@ -1,6 +1,7 @@
 function run_tests()
 %RUN_TESTS  Run Octave binding tests and the complete native fixture replay.
     started = tic;
+    test_whole_task();
     test_errors();
     test_shapes();
     test_docs();
