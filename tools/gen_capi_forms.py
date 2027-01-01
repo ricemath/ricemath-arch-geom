@@ -112,6 +112,9 @@ def out_type(row: Row) -> str:
     return "RmRatio" if row.ratio == "exact" else "f64"
 
 
+DETAIL = "rm_archgeom_error_detail *detail"
+
+
 def header_lines(source: str) -> tuple[list[str], list[str]]:
     """Give the typedef and the declarations of the forms for the header."""
     rows, _ = read_rows(source)
@@ -124,8 +127,7 @@ def header_lines(source: str) -> tuple[list[str], list[str]]:
             lines.extend(
                 (
                     f"/* The {suffix} form of {row.name}: {row.doc} */",
-                    f"int32_t {row.name}_{suffix}({params}, {out} *out, "
-                    "rm_archgeom_error_detail *detail);",
+                    f"int32_t {row.name}_{suffix}({params}, {out} *out, {DETAIL});",
                 )
             )
     return types, lines
