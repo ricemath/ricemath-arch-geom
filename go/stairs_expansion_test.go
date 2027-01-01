@@ -12,6 +12,8 @@ import (
 
 func expansionValues[T Float](name string, a []T) ([]T, error) {
 	switch name {
+	case "stair_design", "roof_areas":
+		return wholeTaskValues(name, a)
 	case "winder_tread":
 		v, e := NewWinderTread(a[0], a[1], a[2], a[3])
 		return []T{v.NarrowWidth, v.WalklineWidth, v.WideWidth, v.Area}, e
@@ -53,7 +55,11 @@ func expansionValues[T Float](name string, a []T) ([]T, error) {
 
 func expansionReplay[T Float](t *testing.T) {
 	t.Helper()
-	for _, name := range []string{"stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window"} {
+	for _, name := range []string{"whole_task", "stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window"} {
+		// Whole-task reference data is supplied only in double precision.
+		if name == "whole_task" && is32[T]() {
+			continue
+		}
 		suffix := ".tsv"
 		if is32[T]() {
 			suffix = "_f32.tsv"
@@ -120,4 +126,47 @@ func TestExpansionBuffersAndEdges(t *testing.T) {
 			t.Fatalf("no fins: %g %g %v %v", v, old, e, err)
 		}
 	}
+}
+
+func wholeTaskFlag[T Float](value bool) T {
+	if value {
+		return 1
+	}
+	return 0
+}
+
+func wholeTaskValues[T Float](name string, a []T) ([]T, error) {
+	switch name {
+	case "stair_design":
+		v, e := NewStairDesign(a[0], a[1], a[2], &StairLimits[T]{a[3], a[4], a[5], a[6], a[7], a[8]}, a[9], a[10])
+		return []T{T(v.Layout.Risers), v.Layout.Riser, T(v.Layout.Treads), v.Layout.TotalRun, v.Layout.Angle, v.Layout.NosingLine, v.Layout.StepSum, wholeTaskFlag[T](v.AllOk), v.OpeningStart}, e
+	case "roof_areas":
+		v, e := NewRoofAreas(RoofKind(a[0]), a[1], a[2], a[3], a[4])
+		return []T{v.PlanArea, v.RoofArea, v.EaveLength, v.RidgeLength, v.RakeLength, v.HipLength, v.GableWallArea, v.Rise, v.RafterLength}, e
+	default:
+		return nil, fmt.Errorf("unknown whole-task function %s", name)
+	}
+}
+
+// Given a single riser or invalid kind, verify optional output and input errors.
+func wholeTaskEdges[T Float](t *testing.T) {
+	t.Helper()
+	limits := &StairLimits[T]{0, 3, 0, 3, 0, 9}
+	v, e := NewStairDesign(T(1), T(2), T(1), limits, T(3), T(2))
+	replayAssert(t, e == nil && v.AllOk && !v.HasOpeningStart && v.OpeningStart == 0, "single riser has no opening")
+	_, e = NewStairDesign(T(1), T(2), T(1), limits, T(2), T(3))
+	replayAssert(t, replayErrorMatches("InvalidInput:min_clear", e), "single riser still checks clearance")
+	_, e = NewStairDesign(T(1), T(0), T(1), nil, T(0), T(0))
+	replayAssert(t, replayErrorMatches("InvalidInput:max_riser", e), "layout error precedes limits and opening")
+	for _, kind := range []RoofKind{RoofGable, RoofHip} {
+		roof, err := NewRoofAreas(kind, T(10), T(8), T(.5), T(.5))
+		replayAssert(t, err == nil && roof.PlanArea == T(11)*T(9) && roof.RoofArea > roof.PlanArea && roof.RafterLength > 0, "roof includes overhang")
+	}
+	_, e = NewRoofAreas(RoofKind(2), T(1), T(1), T(1), T(0))
+	replayAssert(t, replayErrorMatches("InvalidInput:kind", e), "unknown roof kind")
+}
+
+func TestWholeTaskEdges(t *testing.T) {
+	wholeTaskEdges[float32](t)
+	wholeTaskEdges[float64](t)
 }
