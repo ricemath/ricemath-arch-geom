@@ -112,9 +112,9 @@ my @functions
     [   'window_grid_shade', 'overhang fin_projection grid vertical_angle horizontal_angle',
         'GridBuffer'
     ],
-    [ 'roof_areas', 'kind length width pitch overhang', 'RoofAreas' ],
+    [ 'roof_areas',   'kind length width pitch eave_overhang',                      'RoofAreas' ],
     [ 'stair_design', 'total_rise max_riser tread limits opening_height min_clear', 'StairDesign' ],
-    [ 'pitch_angle',                'rise run',                      '' ],
+    [ 'pitch_angle',  'rise run',                                                   '' ],
     [ 'pitch_from_angle',           'angle',                         '' ],
     [ 'slope_factor',               'pitch',                         '' ],
     [ 'rafter_length',              'run pitch',                     '' ],

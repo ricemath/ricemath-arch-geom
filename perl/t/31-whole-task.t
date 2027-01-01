@@ -1,16 +1,18 @@
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use Math::RiceMath::ArchGeom ();
 
 # Given generated whole-task rows, native wrappers must preserve values and errors.
-open my $input, '<', 'tests/data/whole_task.tsv' or die $!;
+open my $input, '<', 'tests/data/whole_task.tsv' or croak $!;
+my @lines = <$input>;
+close $input or croak $!;
 my $rows = 0;
-while ( my $line = <$input> ) {
+for my $line (@lines) {
     next if $line =~ /\A[#]/xms || $line =~ /\Afunction\t/xms;
     chomp $line;
-    my ( $name, $method, $case, $text, $index, $error, $oracle, $scale, $k )
-        = split /\t/xms, $line;
+    my ( $name, $method, $case, $text, $index, $error, $oracle, $scale, $k ) = split /\t/xms, $line;
     my @args = split /,/xms, $text;
     if ( $name eq 'stair_design' ) {
         my %limits;
@@ -18,8 +20,8 @@ while ( my $line = <$input> ) {
             = splice @args, 3, 6;
         splice @args, 3, 0, \%limits;
     }
-    my $call = Math::RiceMath::ArchGeom->can($name);
-    my $result = eval { $call->(@args) };
+    my $call    = Math::RiceMath::ArchGeom->can($name);
+    my $result  = eval { $call->(@args) };
     my $failure = $@;
     if ( $error ne '-' ) {
         my ( $kind, $field ) = split /:/xms, $error;
@@ -28,7 +30,8 @@ while ( my $line = <$input> ) {
     }
     else {
         ok( !$failure, "$name $case succeeds" );
-        my @fields = $name eq 'roof_areas'
+        my @fields
+            = $name eq 'roof_areas'
             ? qw(plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length)
             : qw(risers riser treads total_run angle nosing_line step_sum all_ok opening_start);
         my $actual = $result->{ $fields[$index] };
@@ -42,6 +45,5 @@ while ( my $line = <$input> ) {
     }
     $rows++;
 }
-close $input or die $!;
 ok( $rows > 0, 'generated whole-task rows replayed' );
 done_testing;

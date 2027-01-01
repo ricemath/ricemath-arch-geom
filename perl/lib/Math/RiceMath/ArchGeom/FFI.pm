@@ -292,8 +292,10 @@ use FFI::Platypus::Record ();
 
 sub initialize_layouts {
     my %layouts = (
-        RoofAreas => 'plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length',
-        StairDesign => 'risers riser treads total_run angle nosing_line step_sum riser_ok tread_ok step_sum_ok all_ok opening_start has_opening_start',
+        RoofAreas =>
+            'plan_area roof_area eave_length ridge_length rake_length hip_length gable_wall_area rise rafter_length',
+        StairDesign =>
+            'risers riser treads total_run angle nosing_line step_sum riser_ok tread_ok step_sum_ok all_ok opening_start has_opening_start',
         ShadowAngles      => 'horizontal vertical facing',
         StairLayout       => 'risers riser treads total_run angle nosing_line step_sum',
         StairCheck        => 'riser_ok tread_ok step_sum_ok all_ok',
@@ -320,10 +322,12 @@ sub initialize_layouts {
         $FIELDS{$name} = [ split /[ ]/xms, $layouts{$name} ];
         for my $single ( 0, 1 ) {
             my @layout = map {
-                (     $name eq 'RampCheck' || $name eq 'StairCheck' || $_ eq 'facing' || $_ =~ /(?:_ok|has_opening_start)\z/xms ? 'sint32'
-                    : exists $integers{$_}                                            ? 'uint32'
-                    : $single                                                         ? 'float'
-                    :                                                                   'double'
+                (   $name eq 'RampCheck'
+                        || $name eq 'StairCheck'
+                        || $_ eq 'facing' || $_ =~ /(?:_ok|has_opening_start)\z/xms ? 'sint32'
+                    : exists $integers{$_} ? 'uint32'
+                    : $single              ? 'float'
+                    :                        'double'
                 ) => $_
             } @{ $FIELDS{$name} };
             register_layout( __PACKAGE__ . '::' . $name . ( $single ? '32' : '64' ), @layout );
