@@ -2199,8 +2199,8 @@ fn every_form_of_the_list_is_there() {
             "no i64 form of {function}"
         );
         assert!(
-            !skipped || (!has("ratio") && !has("i64")),
-            "{function} is skipped and has forms"
+            !skipped || !(has("ratio") || has("i64")),
+            "{function}: skipped, has forms"
         );
     }
 }

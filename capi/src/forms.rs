@@ -46,7 +46,7 @@ pub unsafe extern "C" fn rm_archgeom_pitch_angle_ratio(
             &[false, false, out.is_null()],
             &[&["rise"], &["run"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -78,7 +78,7 @@ pub unsafe extern "C" fn rm_archgeom_pitch_angle_i64(
             &[false, false, out.is_null()],
             &[&["rise"], &["run"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe { store(out, ricemath_arch_geom::pitch::pitch_angle_ratio(rise, run)) }
             },
         ),
@@ -101,7 +101,7 @@ pub unsafe extern "C" fn rm_archgeom_pitch_from_angle_ratio(
 ) -> i32 {
     done(
         guarded(&[false, out.is_null()], &[&["angle"], &["out"]], || {
-            // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+            // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
             unsafe {
                 store(
                     out,
@@ -128,7 +128,7 @@ pub unsafe extern "C" fn rm_archgeom_pitch_from_angle_i64(
 ) -> i32 {
     done(
         guarded(&[false, out.is_null()], &[&["angle"], &["out"]], || {
-            // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+            // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
             unsafe {
                 store(
                     out,
@@ -155,7 +155,7 @@ pub unsafe extern "C" fn rm_archgeom_slope_factor_ratio(
 ) -> i32 {
     done(
         guarded(&[false, out.is_null()], &[&["pitch"], &["out"]], || {
-            // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+            // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
             unsafe {
                 store(
                     out,
@@ -182,7 +182,7 @@ pub unsafe extern "C" fn rm_archgeom_slope_factor_i64(
 ) -> i32 {
     done(
         guarded(&[false, out.is_null()], &[&["pitch"], &["out"]], || {
-            // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+            // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
             unsafe { store(out, ricemath_arch_geom::pitch::slope_factor_ratio(pitch)) }
         }),
         detail,
@@ -208,7 +208,7 @@ pub unsafe extern "C" fn rm_archgeom_rafter_length_ratio(
             &[false, false, out.is_null()],
             &[&["run"], &["pitch"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -240,7 +240,7 @@ pub unsafe extern "C" fn rm_archgeom_rafter_length_i64(
             &[false, false, out.is_null()],
             &[&["run"], &["pitch"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -272,7 +272,7 @@ pub unsafe extern "C" fn rm_archgeom_resultant_slope_ratio(
             &[false, false, out.is_null()],
             &[&["running"], &["cross"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -307,7 +307,7 @@ pub unsafe extern "C" fn rm_archgeom_resultant_slope_i64(
             &[false, false, out.is_null()],
             &[&["running"], &["cross"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -339,7 +339,7 @@ pub unsafe extern "C" fn rm_archgeom_roof_surface_area_ratio(
             &[false, false, out.is_null()],
             &[&["plan_area"], &["pitch"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -374,7 +374,7 @@ pub unsafe extern "C" fn rm_archgeom_roof_surface_area_i64(
             &[false, false, out.is_null()],
             &[&["plan_area"], &["pitch"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -406,7 +406,7 @@ pub unsafe extern "C" fn rm_archgeom_gable_end_area_ratio(
             &[false, false, out.is_null()],
             &[&["span"], &["pitch"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -441,7 +441,7 @@ pub unsafe extern "C" fn rm_archgeom_gable_end_area_i64(
             &[false, false, out.is_null()],
             &[&["span"], &["pitch"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -481,7 +481,7 @@ pub unsafe extern "C" fn rm_archgeom_overhang_shade_ratio(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -526,7 +526,7 @@ pub unsafe extern "C" fn rm_archgeom_overhang_shade_i64(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -571,7 +571,7 @@ pub unsafe extern "C" fn rm_archgeom_overhang_projection_ratio(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -616,7 +616,7 @@ pub unsafe extern "C" fn rm_archgeom_overhang_projection_i64(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -661,7 +661,7 @@ pub unsafe extern "C" fn rm_archgeom_fin_shade_ratio(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -706,7 +706,7 @@ pub unsafe extern "C" fn rm_archgeom_fin_shade_i64(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -751,7 +751,7 @@ pub unsafe extern "C" fn rm_archgeom_winder_clear_height_ratio(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -798,7 +798,7 @@ pub unsafe extern "C" fn rm_archgeom_winder_clear_height_i64(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -845,7 +845,7 @@ pub unsafe extern "C" fn rm_archgeom_headroom_opening_start_ratio(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -892,7 +892,7 @@ pub unsafe extern "C" fn rm_archgeom_headroom_opening_start_i64(
                 &["out"],
             ],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -933,7 +933,7 @@ pub unsafe extern "C" fn rm_archgeom_prismoidal_volume_ratio(
             &[false, false, false, false, out.is_null()],
             &[&["a1"], &["am"], &["a2"], &["length"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -972,7 +972,7 @@ pub unsafe extern "C" fn rm_archgeom_prismoidal_volume_i64(
             &[false, false, false, false, out.is_null()],
             &[&["a1"], &["am"], &["a2"], &["length"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1007,7 +1007,7 @@ pub unsafe extern "C" fn rm_archgeom_average_end_area_volume_ratio(
             &[false, false, false, out.is_null()],
             &[&["a1"], &["a2"], &["length"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1044,7 +1044,7 @@ pub unsafe extern "C" fn rm_archgeom_average_end_area_volume_i64(
             &[false, false, false, out.is_null()],
             &[&["a1"], &["a2"], &["length"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1079,7 +1079,7 @@ pub unsafe extern "C" fn rm_archgeom_frustum_volume_ratio(
             &[false, false, false, out.is_null()],
             &[&["a1"], &["a2"], &["height"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1116,7 +1116,7 @@ pub unsafe extern "C" fn rm_archgeom_frustum_volume_i64(
             &[false, false, false, out.is_null()],
             &[&["a1"], &["a2"], &["height"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1149,7 +1149,7 @@ pub unsafe extern "C" fn rm_archgeom_cone_frustum_volume_ratio(
             &[false, false, false, out.is_null()],
             &[&["r1"], &["r2"], &["height"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1186,7 +1186,7 @@ pub unsafe extern "C" fn rm_archgeom_cone_frustum_volume_i64(
             &[false, false, false, out.is_null()],
             &[&["r1"], &["r2"], &["height"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1218,7 +1218,7 @@ pub unsafe extern "C" fn rm_archgeom_spherical_cap_volume_ratio(
             &[false, false, out.is_null()],
             &[&["radius"], &["height"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,
@@ -1253,7 +1253,7 @@ pub unsafe extern "C" fn rm_archgeom_spherical_cap_volume_i64(
             &[false, false, out.is_null()],
             &[&["radius"], &["height"], &["out"]],
             || {
-                // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+                // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
                 unsafe {
                     store(
                         out,

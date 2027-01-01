@@ -13,7 +13,6 @@ from __future__ import annotations
 import ast
 import operator
 import re
-import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -26,7 +25,8 @@ LIB = ROOT / "capi/src/lib.rs"
 FORMS = ROOT / "capi/src/forms.rs"
 TESTS = ROOT / "capi/tests/number_forms.rs"
 EXPORT = re.compile(
-    r'^export!\("([^"]*)", (rm_archgeom_\w+), (rm_archgeom_\w+_f32), \(((?:\w+: val, )+)out: out\),',
+    r'^export!\("([^"]*)", (rm_archgeom_\w+), (rm_archgeom_\w+_f32), '
+    r"\(((?:\w+: val, )+)out: out\),",
     re.MULTILINE,
 )
 BIG = 9_007_199_254_740_993
@@ -85,7 +85,7 @@ def read_rows(source: str) -> tuple[list[Row], list[str]]:
         params = [p.split(":")[0].strip() for p in match[4].split(",") if p.strip()]
         values = [number(v) for v in example.split(",")]
         if len(values) != len(params):
-            sys.exit(f"{function}: the example has {len(values)} values for {len(params)} parameters")
+            sys.exit(f"{function}: the example has {len(values)} values, not {len(params)}")
         texts = [v.strip().replace("_f64", "") for v in example.split(",")]
         rows.append(Row(name, module, match[1], params, ratio, integer, values, texts))
     return rows, skipped
@@ -107,7 +107,8 @@ def header_lines(source: str) -> tuple[list[str], list[str]]:
             params = ", ".join(f"{kind} {p}" for p in row.params)
             lines.append(f"/* The {suffix} form of {row.name}: {row.doc} */")
             lines.append(
-                f"int32_t {row.name}_{suffix}({params}, {out} *out, rm_archgeom_error_detail *detail);"
+                f"int32_t {row.name}_{suffix}({params}, {out} *out, "
+                "rm_archgeom_error_detail *detail);"
             )
     return types, lines
 
@@ -165,9 +166,10 @@ def rust_function(row: Row, suffix: str) -> str:
 /// `detail` is null, or aligned and valid for a write of one struct, and it does not overlap
 /// another argument.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn {row.name}_{suffix}({params}, out: *mut {out_type(row)}, detail: *mut RmArchgeomErrorDetail) -> i32 {{
+pub unsafe extern "C" fn {row.name}_{suffix}({params}, out: *mut {out_type(row)},
+    detail: *mut RmArchgeomErrorDetail) -> i32 {{
     done(guarded(&[{nulls}], &[{names}], || {{
-        // SAFETY: guarded rejects a null output; the caller guarantees alignment and writable storage.
+        // SAFETY: guarded rejects a null output; the caller guarantees a writable output.
         unsafe {{ store(out, {call}) }}
     }}), detail)
 }}
@@ -335,7 +337,7 @@ fn every_form_of_the_list_is_there() {{
         let skipped = SKIPPED.contains(function);
         assert!(*ratio == "-" || skipped || has("ratio"), "no ratio form of {{function}}");
         assert!(*integer == "-" || skipped || has("i64"), "no i64 form of {{function}}");
-        assert!(!skipped || (!has("ratio") && !has("i64")), "{{function}} is skipped and has forms");
+        assert!(!skipped || !(has("ratio") || has("i64")), "{{function}}: skipped, has forms");
     }}
 }}
 """
@@ -344,8 +346,14 @@ fn every_form_of_the_list_is_there() {{
 
 def formatted(text: str) -> str:
     """Give the text as rustfmt writes it, with the settings of the repository."""
-    done = subprocess.run([shutil.which("rustfmt") or "rustfmt", "--edition", "2024"], input=text, capture_output=True,
-                          text=True, check=False, cwd=ROOT)
+    done = subprocess.run(
+        ["/usr/bin/env", "rustfmt", "--edition", "2024"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=ROOT,
+    )
     if done.returncode != 0:
         sys.exit("rustfmt failed: " + done.stderr)
     return done.stdout
