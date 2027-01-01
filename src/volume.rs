@@ -438,7 +438,7 @@ pub fn grid_volume_u<T: Float>(
     }
     let value = grid_volume(values, columns, dx.value(), dy.value(), datum.value())?;
     let last_row = heights.len() / columns - 1;
-    let area = (dx.value().to_f64() * dy.value().to_f64()) * 0.25;
+    let area = (dx.value().to_f64() * dy.value().to_f64()) / 4.0;
     let mut spread = 0.0_f64;
     let mut total = 0.0_f64;
     let mut weights = 0.0_f64;
@@ -454,8 +454,8 @@ pub fn grid_volume_u<T: Float>(
         }
     }
     for (input, derivative) in [
-        (dx, total * (dy.value().to_f64() * 0.25)),
-        (dy, total * (dx.value().to_f64() * 0.25)),
+        (dx, total * (dy.value().to_f64() / 4.0)),
+        (dy, total * (dx.value().to_f64() / 4.0)),
         (datum, -area * weights),
     ] {
         if input.std_dev() > T::ZERO {

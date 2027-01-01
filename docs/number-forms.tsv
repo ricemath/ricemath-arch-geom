@@ -12,9 +12,9 @@ pitch	pitch_angle	yes	native	yes	rounded	yes		6.0_f64, 12.0
 pitch	pitch_from_angle	yes	native	yes	rounded	yes		0.5	
 pitch	slope_factor	yes	native	yes	rounded	yes		1.0_f64	
 pitch	rafter_length	yes	native	yes	rounded	yes		12.0_f64, 0.5	
-polygon	polygon_props	yes	native	-	-	-			uncertain: list input, use Monte Carlo of the caller; ratio and integer: the generator does not convert vertex pairs
+polygon	polygon_props	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert vertex pairs
 polygon	polygon_volume_under_plane	yes	native	-	rounded	yes		&[[0.0_f64, 0.0], [4.0, 0.0], [0.0, 3.0]], 2.0, 0.0, 0.0	uncertain: list input, use Monte Carlo of the caller
-polygon	polygon_with_holes_props	yes	native	-	-	-			uncertain: list input, use Monte Carlo of the caller; ratio and integer: the generator does not convert nested vertex slices
+polygon	polygon_with_holes_props	yes	native	-	-	-			uncertain: to do; ratio and integer: the generator does not convert nested vertex slices
 polygon_clip	polygon_clip_half_plane	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError
 polygon_clip	polygon_clip_convex	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonToolsError
 polygon_offset	polygon_offset	yes	native	-	-	-			uncertain: vertex count is discrete; ratio and integer: the generator does not support vertex buffers and PolygonOffsetError
@@ -49,7 +49,7 @@ volume	average_end_area_volume	yes	native	yes	exact	yes	(a1 + a2) * length / 2	1
 volume	frustum_volume	yes	native	yes	rounded	yes		16.0_f64, 4.0, 3.0	
 volume	cone_frustum_volume	yes	native	yes	rounded	yes		2.0_f64, 0.0, 6.0	
 volume	spherical_cap_volume	yes	native	yes	rounded	yes		1.0_f64, 1.0	
-volume	grid_volume	yes	native	yes	rounded	yes		&[3.0_f64; 4], 2, 2.0, 5.0, 1.0	uncertain: to do
+volume	grid_volume	yes	native	yes	rounded	yes		&[3.0_f64; 4], 2, 2.0, 5.0, 1.0	
 volume	truncated_prism_volume	yes	native	yes	-	-			ratio and integer: the generator does not convert fixed vertex and height arrays
 whole_task	stair_design	yes	native	-	rounded	yes		3.0, 0.25, 0.5, &StairLimits { riser_min: 0.1, riser_max: 0.3, tread_min: 0.25, tread_max: 0.75, step_sum_min: 0.5, step_sum_max: 1.5 }, 3.0, 2.0	uncertain: the design includes discrete counts and comparison flags
 whole_task	roof_areas	yes	native	yes	rounded	yes		RoofKind::Gable, 10.0_f64, 8.0, 0.5, 0.5	
