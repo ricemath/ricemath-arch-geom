@@ -1,0 +1,1 @@
+- The emulated platform job of the release workflow runs the C library tests under cross, except the three files that start a host C compiler or readelf; the check names each file of capi/tests/ that a job does not run.

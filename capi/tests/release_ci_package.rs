@@ -94,7 +94,14 @@ fn capi_exceptions(workflow: &str) -> Vec<String> {
         .collect()
 }
 
-/// Every stem runs in the native and musl jobs, or is excepted by name.
+/// Whether the job text names the test file `stem` after `--test`, as one word.
+fn names_test(text: &str, stem: &str) -> bool {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    words.windows(2).any(|w| w[0] == "--test" && w[1] == stem)
+}
+
+/// Every stem runs in the native and musl jobs, or is named after `--test` in the emulated job,
+/// or is excepted by name.
 fn check_capi_tests(workflow: &str, stems: &[String]) -> Result<(), String> {
     let exceptions = capi_exceptions(workflow);
     for name in ["native", "musl"] {
@@ -111,6 +118,12 @@ fn check_capi_tests(workflow: &str, stems: &[String]) -> Result<(), String> {
             }
         }
     }
+    let emulated = job(workflow, "emulated").ok_or("no job emulated")?;
+    for stem in stems {
+        if !exceptions.contains(stem) && !names_test(emulated, stem) {
+            return Err(format!("{stem} is in no run of job emulated"));
+        }
+    }
     Ok(())
 }
 
@@ -118,6 +131,28 @@ fn check_capi_tests(workflow: &str, stems: &[String]) -> Result<(), String> {
 fn every_capi_test_file_runs_or_is_excepted() {
     // Given capi/tests/*.rs and release-ci.yml, when the jobs are read, then no file is left out.
     assert_eq!(check_capi_tests(WORKFLOW, &capi_test_stems()), Ok(()));
+}
+
+#[test]
+fn the_emulated_step_names_every_file_it_runs() {
+    // Given the emulated job with its cross step, when a named test file is dropped, then the check names it and the job.
+    let bad = WORKFLOW.replace(" --test replay ", " ");
+    assert_eq!(
+        check_capi_tests(&bad, &capi_test_stems()),
+        Err("replay is in no run of job emulated".to_owned())
+    );
+}
+
+#[test]
+fn a_new_file_named_in_the_emulated_step_passes() {
+    // Given a new capi test file named by the emulated step, then the check accepts it.
+    let named = WORKFLOW.replace(
+        "--test whole_task_exports ",
+        "--test whole_task_exports --test new_unlisted_file ",
+    );
+    let mut stems = capi_test_stems();
+    stems.push("new_unlisted_file".to_owned());
+    assert_eq!(check_capi_tests(&named, &stems), Ok(()));
 }
 
 #[test]
@@ -131,11 +166,14 @@ fn the_old_named_loop_fails_the_check() {
 }
 
 #[test]
-fn a_new_test_file_is_run_by_the_package_run() {
-    // Given a new capi test file and the package run in the jobs, then the check accepts it.
+fn a_new_test_file_is_not_run_by_the_emulated_job() {
+    // Given a new capi test file and the emulated step that names files, then the check fails for the emulated job.
     let mut stems = capi_test_stems();
     stems.push("new_unlisted_file".to_owned());
-    assert_eq!(check_capi_tests(WORKFLOW, &stems), Ok(()));
+    assert_eq!(
+        check_capi_tests(WORKFLOW, &stems),
+        Err("new_unlisted_file is in no run of job emulated".to_owned())
+    );
 }
 
 #[test]
