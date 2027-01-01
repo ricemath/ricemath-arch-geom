@@ -62,6 +62,18 @@ public final class ReplayTest {
 
     private static double[] run(String name, double[] a, boolean f32) {
         switch (name) {
+            case "roof_areas":
+                return f32 ? ArchGeom.roofAreas((int) a[0], f(a, 1), f(a, 2), f(a, 3), f(a, 4)).toArray()
+                        : ArchGeom.roofAreas((int) a[0], a[1], a[2], a[3], a[4]).toArray();
+            case "stair_design":
+                ArchGeom.StairLimits lim = new ArchGeom.StairLimits(a[3], a[4], a[5], a[6], a[7], a[8]);
+                ArchGeom.StairDesign result = f32
+                        ? ArchGeom.stairDesign(f(a, 0), f(a, 1), f(a, 2), lim, f(a, 9), f(a, 10))
+                        : ArchGeom.stairDesign(a[0], a[1], a[2], lim, a[9], a[10]);
+                Check.that(result.allOk() == result.check().allOk(), "combined stair check");
+                Check.that(result.openingStart().isPresent() == (result.layout().treads() > 0),
+                        "opening presence");
+                return result.toArray();
             case "pitch_angle":
                 return f32 ? d(ArchGeom.pitchAngle(f(a, 0), f(a, 1))) : d(ArchGeom.pitchAngle(a[0], a[1]));
             case "pitch_from_angle":
@@ -219,6 +231,11 @@ public final class ReplayTest {
      */
     public static void main(String[] args) throws IOException {
         Path folder = Path.of(args.length > 0 ? args[0] : "tests/fixtures");
+        replay(Path.of("tests/data/whole_task.tsv"), false);
+        replay(Path.of("tests/data/whole_task.tsv"), true);
+        ArchGeom.StairLimits limits = new ArchGeom.StairLimits(0, 1, 0, 1, 0, 3);
+        Check.that(ArchGeom.stairDesign(1.0, 1.0, 1.0, limits, 2.0, 1.0)
+                .openingStart().isEmpty(), "one riser has no opening");
         replay(folder.resolve("cases.tsv"), false);
         replay(folder.resolve("cases_f32.tsv"), true);
         for (String file : List.of("stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window")) {

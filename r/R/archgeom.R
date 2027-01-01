@@ -335,3 +335,28 @@ polygon_triangulate <- function(vertices, single = FALSE) {
   colnames(t) <- c("a", "b", "c")
   t
 }
+
+#' Rectangular gable (kind 0) or hip (kind 1) roof areas and lengths.
+#' @export
+roof_areas <- function(kind, length, width, pitch, overhang, single = FALSE) {
+  .named(45L, "roof_areas", single, c(kind, length, width, pitch, overhang),
+         c("plan_area", "roof_area", "eave_length", "ridge_length", "rake_length",
+           "hip_length", "gable_wall_area", "rise", "rafter_length"))
+}
+
+#' Stair layout, caller limit checks and opening position in one call.
+#' @export
+stair_design <- function(total_rise, max_riser, tread, riser_min, riser_max,
+                         tread_min, tread_max, step_sum_min, step_sum_max,
+                         opening_height, min_clear, single = FALSE) {
+  r <- .named(46L, "stair_design", single,
+              c(total_rise, max_riser, tread, riser_min, riser_max, tread_min, tread_max,
+                step_sum_min, step_sum_max, opening_height, min_clear),
+              c("risers", "riser", "treads", "total_run", "angle", "nosing_line",
+                "step_sum", "riser_ok", "tread_ok", "step_sum_ok", "all_ok",
+                "opening_start", "has_opening_start"))
+  for (name in c("riser_ok", "tread_ok", "step_sum_ok", "all_ok", "has_opening_start")) {
+    r[[name]] <- r[[name]] != 0
+  }
+  r
+}
