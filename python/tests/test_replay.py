@@ -329,8 +329,10 @@ def test_coverage_rejects_unknown_export_or_unbound_form(name: str) -> None:
     """Given an unbound export, when coverage runs, then its name remains an error."""
     read_text = Path.read_text
 
-    def with_export(path: Path, *args: object, **kwargs: object) -> str:
-        text = read_text(path, *args, **kwargs)
+    def with_export(
+        path: Path, encoding: str | None = None, errors: str | None = None
+    ) -> str:
+        text = read_text(path, encoding=encoding, errors=errors)
         if path.name == "ricemath_archgeom.h":
             text += f"\nint32_t rm_archgeom_{name}(void);\n"
         return text
