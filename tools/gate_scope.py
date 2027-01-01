@@ -332,8 +332,9 @@ def self_test() -> int:
     # Given the real gate, when scoped, then required steps and repository checks remain,
     # unrelated bindings disappear, and the resulting shell script is valid.
     parts = sections(text)
-    for lang in [*LANGUAGES, "rust", "capi", ""]:
+    for lang in (*LANGUAGES, "rust", "capi", ""):
         langs = kept([f"{lang}/example"]) if lang in LANGUAGES else {lang} - {""}
+        assert langs is not None, f"{lang}: a known language requires the whole gate"
         short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
