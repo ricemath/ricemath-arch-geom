@@ -3,14 +3,18 @@ with AUnit.Assertions; use AUnit.Assertions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with Fixture_Replay;
 with Ricemath_Arch_Geom.Expansion;
+with Ricemath_Arch_Geom.Whole_Task;
 procedure Expansion_Tests is
    --  Float arithmetic and test containers need SPARK_Mode Off.
    use Ricemath_Arch_Geom;
    package A is new Ricemath_Arch_Geom.Expansion (Real);
    package R is new Fixture_Replay (Real);
+   package Whole is new Ricemath_Arch_Geom.Whole_Task (Real);
    function Eval (C : R.Fixture_Case) return R.Evaluation is
       function Arg (I : Natural) return Real is (R.Arg (C, I));
       Name : constant String := To_String (C.Function_Name);
+      Design : Whole.Design_Results.Result;
+      Roof : Whole.Roof_Results.Result;
       W : A.Winder_Results.Result;
       H : A.Clearance_Results.Result;
       L : A.Landing_Results.Result;
@@ -21,7 +25,23 @@ procedure Expansion_Tests is
       B : A.Buffer_Result;
       V : R.Evaluation;
    begin
-      if Name = "winder_tread" then
+      if Name = "stair_design" then
+         Design := Whole.Stair_Design (Arg (0), Arg (1), Arg (2),
+           Whole.S.Limits'(Arg (3), Arg (4), Arg (5), Arg (6), Arg (7), Arg (8)), Arg (9), Arg (10));
+         if not Design.Ok then return (Failure => Design.Failure, others => <>); end if;
+         return (Output => [Real (Design.Value.Layout.Risers), Design.Value.Layout.Riser,
+           Real (Design.Value.Layout.Treads), Design.Value.Layout.Total_Run,
+           Design.Value.Layout.Angle, Design.Value.Layout.Nosing, Design.Value.Layout.Step_Sum,
+           Real (Boolean'Pos (Design.Value.All_Ok)), Design.Value.Opening_Start], others => <>);
+      elsif Name = "roof_areas" then
+         Roof := Whole.Roof_Areas (Whole.Roof_Kind'Val (Integer (Arg (0))),
+           Arg (1), Arg (2), Arg (3), Arg (4));
+         if not Roof.Ok then return (Failure => Roof.Failure, others => <>); end if;
+         return (Output => [Roof.Value.Plan_Area, Roof.Value.Roof_Area,
+           Roof.Value.Eave_Length, Roof.Value.Ridge_Length, Roof.Value.Rake_Length,
+           Roof.Value.Hip_Length, Roof.Value.Gable_Wall_Area, Roof.Value.Rise,
+           Roof.Value.Rafter_Length], others => <>);
+      elsif Name = "winder_tread" then
          W := A.Winder_Tread (Arg (0), Arg (1), Arg (2), Arg (3));
          if not W.Ok then return (Failure => W.Failure, others => <>); end if;
          return (Output => [W.Value.Narrow_Width, W.Value.Walkline_Width,
@@ -309,9 +329,32 @@ procedure Expansion_Tests is
    end Measured_Stair;
 
 begin
+   declare
+      Lim : constant Whole.S.Limits := (0.0, 3.0, 0.0, 3.0, 0.0, 9.0);
+      One : constant Whole.Design_Results.Result :=
+        Whole.Stair_Design (1.0, 2.0, 1.0, Lim, 3.0, 2.0);
+      Roof : constant Whole.Roof_Results.Result :=
+        Whole.Roof_Areas (Whole.Gable, 10.0, 8.0, 0.5, 0.5);
+      Bad : constant Whole.Design_Results.Result :=
+        Whole.Stair_Design (1.0, 2.0, 1.0, Lim, 2.0, 3.0);
+   begin
+      Assert (Roof.Ok and then Roof.Value.Plan_Area = 11.0 * 9.0
+        and then Roof.Value.Roof_Area > Roof.Value.Plan_Area,
+        "roof includes overhang");
+      Assert (One.Ok and then One.Value.All_Ok
+        and then not One.Value.Has_Opening_Start
+        and then One.Value.Opening_Start = 0.0, "single riser has no opening");
+      Assert (not Bad.Ok and then Bad.Failure.Kind = Invalid_Input,
+        "single riser still checks clearance");
+   end;
    Examples;
    Measured_Cuts;
    Measured_Stair;
+   --  Whole-task reference data is supplied only in double precision.
+   if Real'Machine_Mantissa /= 24 then
+      Rows ("whole_task", "stair_design");
+      Rows ("whole_task", "roof_areas");
+   end if;
    Rows ("stair_winder", "winder_tread");
    Rows ("stair_headroom", "flight_clear_height");
    Rows ("stair_headroom", "winder_clear_height");

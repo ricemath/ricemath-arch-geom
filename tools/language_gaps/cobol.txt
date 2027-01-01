@@ -101,7 +101,6 @@ resultant_slope_f32
 resultant_slope_f32_u
 resultant_slope_propagate_f32
 resultant_slope_u
-roof_areas
 roof_areas_f32
 roof_surface_area_f32
 roof_surface_area_f32_u
@@ -124,7 +123,6 @@ spiral_stair_layout_f32_u
 spiral_stair_layout_propagate_f32
 spiral_stair_layout_u
 stair_check_f32
-stair_design
 stair_design_f32
 stair_landings_f32
 stair_landings_f32_u
@@ -138,7 +136,6 @@ truncated_prism_volume_f32
 truncated_prism_volume_f32_u
 truncated_prism_volume_propagate_f32
 truncated_prism_volume_u
-version
 winder_clear_height_f32
 winder_clear_height_f32_u
 winder_clear_height_propagate_f32

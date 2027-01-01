@@ -1550,7 +1550,7 @@ and [Excel page](../excel.md).
 
 ## Whole tasks (in Rust now)
 
-These two functions give one record for a whole task. They are in Rust only now, in the module `ricemath_arch_geom::whole_task`; they are not at the crate root, and the other languages do not have them yet.
+These two functions give one record for a whole task. The Rust module is `ricemath_arch_geom::whole_task`. Go provides `NewStairDesign` and `NewRoofAreas`; Ada provides `Whole_Task.Stair_Design` and `Whole_Task.Roof_Areas`. COBOL calls `rm_archgeom_stair_design` and `rm_archgeom_roof_areas` with the result copybooks. C# and Excel XLL use the constituent calls, as recorded in [language coverage](../language-coverage.md).
 
 ### stair_design
 
