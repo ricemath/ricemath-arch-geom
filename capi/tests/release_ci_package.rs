@@ -204,6 +204,6 @@ fn an_excepted_file_with_a_reason_passes_the_check() {
         .collect();
     assert_eq!(
         check_capi_tests(&excepted, &stems),
-        Err("c_release_measured is in no run of job native".to_owned())
+        Err("c_release_workflow is in no run of job native".to_owned())
     );
 }
