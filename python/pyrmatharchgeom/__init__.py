@@ -56,6 +56,7 @@ from ._functions import (
     result_class,
 )
 from ._native import LIB, LibraryNotFoundError
+from ._number_forms import _apply
 from ._uncertain import IN_SCOPE, NearLimitWarning, wrap
 
 if TYPE_CHECKING:
@@ -175,6 +176,8 @@ for _name in sorted(IN_SCOPE):
     _cls = result_class(_name)
     globals()[_name] = wrap(_name, globals()[_name], single=False, cls=_cls)
     globals()[_name + "_f32"] = wrap(_name, globals()[_name + "_f32"], single=True, cls=_cls)
+
+_apply(globals())
 
 __all__ = [
     "ArcSegment",

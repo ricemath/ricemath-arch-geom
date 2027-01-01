@@ -1726,11 +1726,49 @@ invalid_input run must be finite and greater than 0 0 None
 
 ## Number types
 
-- Give numbers as `int` or `float`. `columns` is an `int`.
-- Functions without a suffix calculate in f64.
-- The `_f32` functions round the inputs to f32 and calculate in f32.
-- All floating results are Python `float` values.
-- Counts are `int` values. Flags are `bool` values.
+Use the same function name for each input number type.
+All `float` arguments use the existing double precision calculation with the same result bits.
+All real arguments that are `numpy.float32` use the existing single precision form.
+The package does not import numpy; import it yourself if you want that form.
+The existing `_f32` names also remain available and return Python floats.
+
+Integers and `fractions.Fraction` values select the ratio form where the table provides it.
+Exact forms return a `Fraction`; rounded forms return the ordinary result type.
+A float mixed with an integer or Fraction selects the plain form, after checking each integer.
+An integer that cannot be represented exactly as a float raises an error in a rounded or mixed call.
+Ratio inputs and exact results passed through C must fit its signed 64-bit numerator and denominator.
+A zero denominator is rejected by `Fraction` before the call.
+A boolean is refused as a real argument. Counts remain integers and result flags remain booleans.
+
+```python
+from fractions import Fraction
+import pyrmatharchgeom as ag
+
+print(ag.gable_end_area(8.0, 0.5))
+print(ag.gable_end_area(8, 1))
+print(ag.gable_end_area(8, Fraction(1, 2)))
+```
+
+```text
+8.0
+16
+8
+```
+
+With numpy already imported, `ag.gable_end_area(numpy.float32(8), numpy.float32(0.5))`
+returns `8.0`, the same as `ag.gable_end_area_f32(8.0, 0.5)`.
+
+For the declared rounded forms, Python converts each integer or Fraction input once before
+calling the existing backend, including list and structure fields.
+Integers are checked before conversion. Counts and roof kinds retain their discrete types.
+Python prepares the existing binding buffers; the C library allocates no conversion storage.
+No exact list or structure arithmetic is provided.
+The table itself has no ratio or integer form for `polygon_props`, `polygon_with_holes_props`,
+`truncated_prism_volume` or `window_grid_shade`.
+The batch functions `prismoidal_volume_batch`, `average_end_area_volume_batch`, `frustum_volume_batch`,
+`cone_frustum_volume_batch` and `spherical_cap_volume_batch`, and polygon buffer functions
+`polygon_clip_half_plane`, `polygon_clip_convex`, `polygon_offset` and `polygon_triangulate`
+have no Python forms because this binding exposes no caller-owned output buffer for them.
 
 ## Accuracy
 

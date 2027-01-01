@@ -14,12 +14,13 @@ import re
 import sys
 import typing
 from collections.abc import Callable
+from fractions import Fraction
 from pathlib import Path
 from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA, QUESTIONS = "docs/assistant/functions.json", "docs/assistant/questions.tsv"
-FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact")
+FORMS = ("_u", "_propagate", "_f32", "_batch", "_exact", "_ratio", "_i64")
 FIELDS = {  # each field of an entry and its type
     "function": str,
     "summary": str,
@@ -74,6 +75,8 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
+    if isinstance(value, Fraction):
+        return value.numerator if value.denominator == 1 else float(value)
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     as_dict = getattr(value, "_asdict", None)

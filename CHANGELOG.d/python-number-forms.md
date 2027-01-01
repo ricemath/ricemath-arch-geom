@@ -1,0 +1,1 @@
+- Python plain names dispatch integer and Fraction inputs with checked conversion and exact Fraction results, and numpy.float32 inputs to the existing single precision backend. Generated table coverage documents unsupported buffer forms.
