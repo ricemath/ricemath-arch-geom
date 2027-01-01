@@ -1,0 +1,1 @@
+- Generate JavaScript F32 and bigint/ratio forms from the shared number-form table, with TypeScript declarations, exact core results, packed-input exceptions and coverage tests.
