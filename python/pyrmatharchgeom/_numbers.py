@@ -122,7 +122,7 @@ def _wrap(
             raise TypeError(message)
         if leaves and all(_is_float32(x) for x in leaves):
             return single(*args, **kwargs)
-        values = [bound.arguments[p] for p in real]
+        values = [bound.arguments[p] for p in real if p in bound.arguments]
         if (
             ratio != "-"
             and hasattr(_native.LIB, f"rm_archgeom_{name}_ratio")

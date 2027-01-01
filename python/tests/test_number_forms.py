@@ -25,4 +25,4 @@ def test_unrepresentable_integer() -> None:
 def test_bool_refused() -> None:
     """Given a bool real input, when dispatched, then it is refused."""
     with pytest.raises(TypeError):
-        ag.pitch_angle(True, 2.0)
+        ag.pitch_angle(rise=True, run=2.0)

@@ -6,7 +6,7 @@ import json
 from ._numbers import _install
 
 FORMS = json.loads(
-    '''
+    """
 {
   "arc_from_chord_rise": [
     [
@@ -415,7 +415,7 @@ FORMS = json.loads(
     true
   ]
 }
-'''
+"""
 )
 
 
