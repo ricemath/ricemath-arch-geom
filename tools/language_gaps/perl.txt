@@ -91,7 +91,6 @@ resultant_slope_f32_u
 resultant_slope_propagate
 resultant_slope_propagate_f32
 resultant_slope_u
-roof_areas_f32
 roof_surface_area_f32_u
 roof_surface_area_propagate
 roof_surface_area_propagate_f32
@@ -112,7 +111,6 @@ spiral_stair_layout_f32_u
 spiral_stair_layout_propagate
 spiral_stair_layout_propagate_f32
 spiral_stair_layout_u
-stair_design_f32
 stair_landings_f32_u
 stair_landings_propagate
 stair_landings_propagate_f32
