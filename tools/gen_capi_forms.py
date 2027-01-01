@@ -13,6 +13,7 @@ from __future__ import annotations
 import ast
 import operator
 import re
+import shutil
 import subprocess
 import sys
 from fractions import Fraction
@@ -91,12 +92,12 @@ def read_rows(source: str) -> tuple[list[Row], list[str]]:
 
 
 def out_type(row: Row) -> str:
-    """The C type of the output of the ratio and integer forms."""
+    """Give the C type of the output of the ratio and integer forms."""
     return "RmRatio" if row.ratio == "exact" else "f64"
 
 
 def header_lines(source: str) -> tuple[list[str], list[str]]:
-    """The typedef and the declarations of the forms for the header."""
+    """Give the typedef and the declarations of the forms for the header."""
     rows, _ = read_rows(source)
     types = ["typedef struct { int64_t num; int64_t den; } rm_ratio;"]
     lines = []
@@ -153,7 +154,7 @@ def rust_function(row: Row, suffix: str) -> str:
         call = f"narrow({call})"
     nulls = "false, " * len(row.params) + "out.is_null()"
     names = ", ".join(f'&["{p}"]' for p in row.params) + ', &["out"]'
-    return f'''
+    return f"""
 /// The {suffix} form of `{row.name}`: {row.doc}
 /// Each real input is {"a `RmRatio`" if suffix == "ratio" else "an `int64_t`"}; the output is {
     "a `RmRatio`; a result that does not fit is an error" if row.ratio == "exact"
@@ -170,16 +171,16 @@ pub unsafe extern "C" fn {row.name}_{suffix}({params}, out: *mut {out_type(row)}
         unsafe {{ store(out, {call}) }}
     }}), detail)
 }}
-'''
+"""
 
 
 def rust_text(rows: list[Row]) -> str:
-    """The complete text of capi/src/forms.rs."""
+    """Give the complete text of capi/src/forms.rs."""
     return RUST_HEAD + "".join(rust_function(r, s) for r in rows for s in ("ratio", "i64"))
 
 
 def pair(x: float) -> str:
-    """The ratio of a value of an example that rounds back to the same `f64`."""
+    """Give the ratio of a value of an example that rounds back to the same `f64`."""
     f = Fraction(x).limit_denominator(1000)
     if float(f) != x:
         sys.exit(f"the example value {x} is not a ratio with a denominator up to 1000")
@@ -187,7 +188,7 @@ def pair(x: float) -> str:
 
 
 def lit(x: float) -> str:
-    """A float literal for Rust."""
+    """Write a float literal for Rust."""
     return repr(float(x))
 
 
@@ -197,11 +198,11 @@ def test_function(row: Row) -> str:
     xs = row.example
     plain = ", ".join(row.text)
     ratios = ", ".join(pair(x) for x in xs)
-    ints = ", ".join(str(int(round(abs(x))) + 1) for x in xs)
-    big_ints = ", ".join(["9_007_199_254_740_993"] + [str(int(round(abs(x))) + 1) for x in xs[1:]])
+    ints = ", ".join(str(round(abs(x)) + 1) for x in xs)
+    big_ints = ", ".join(["9_007_199_254_740_993"] + [str(round(abs(x)) + 1) for x in xs[1:]])
     zero = ", ".join(["RmRatio { num: 1, den: 0 }"] + [pair(x) for x in xs[1:]])
-    wide = ", ".join(f"{int(round(abs(x))) + 1}.0" for x in xs)
-    inf = ", ".join(["f32::INFINITY"] + list(row.text[1:]))
+    wide = ", ".join(f"{round(abs(x)) + 1}.0" for x in xs)
+    inf = ", ".join(["f32::INFINITY", *row.text[1:]])
     rounded = row.ratio == "rounded"
     out_init = "0.0_f64" if rounded else "RmRatio { num: 0, den: 1 }"
     show = "r" if rounded else "ratio_value(r)"
@@ -209,7 +210,7 @@ def test_function(row: Row) -> str:
     what = "an error" if rounded else "an error, or exact"
     plain_call = call("rm_archgeom_" + short, plain, "want")
     wide_call = call("rm_archgeom_" + short, wide, "want")
-    return f'''
+    return f"""
 fn {short}_plain() -> (i32, f64) {{
     let mut want = 0.0_f64;
     let code = {plain_call};
@@ -270,11 +271,11 @@ fn {short}_form_edges() {{
     let code = {call("rm_archgeom_" + short + "_f32", inf, "narrow")};
     assert_eq!(kind(code), 1);
 }}
-'''
+"""
 
 
 def call(name: str, args: str, out: str) -> str:
-    """A call with a null detail, in one unsafe block."""
+    """Write a call with a null detail, in one unsafe block."""
     return (f"{{\n        // SAFETY: the output is a live local and the detail is null.\n"
             f"        unsafe {{ {name}({args}, &raw mut {out}, core::ptr::null_mut()) }}\n    }}")
 
@@ -342,8 +343,8 @@ fn every_form_of_the_list_is_there() {{
 
 
 def formatted(text: str) -> str:
-    """The text as rustfmt writes it, with the settings of the repository."""
-    done = subprocess.run(["rustfmt", "--edition", "2024"], input=text, capture_output=True,
+    """Give the text as rustfmt writes it, with the settings of the repository."""
+    done = subprocess.run([shutil.which("rustfmt") or "rustfmt", "--edition", "2024"], input=text, capture_output=True,
                           text=True, check=False, cwd=ROOT)
     if done.returncode != 0:
         sys.exit("rustfmt failed: " + done.stderr)
