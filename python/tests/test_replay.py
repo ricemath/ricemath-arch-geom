@@ -263,9 +263,7 @@ def test_every_function_covered() -> None:
     }
     python_names = {*NAMES, *WHOLE_TASK}
     # The pending polygon APIs include their existing single-precision forms.
-    precision_forms = {
-        name + "_f32" for name in c_names & (python_names | WAITING_FOR_C_BINDINGS)
-    }
+    precision_forms = {name + "_f32" for name in c_names & (python_names | WAITING_FOR_C_BINDINGS)}
     # The number forms of this language come with their own task.
     deferred_forms = {
         name + suffix for name in c_names & python_names for suffix in ("_ratio", "_i64")
