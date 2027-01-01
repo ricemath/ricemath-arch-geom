@@ -62,6 +62,12 @@ public final class ReplayTest {
 
     private static double[] run(String name, double[] a, boolean f32) {
         switch (name) {
+            case "roof_areas":
+                return ArchGeom.roofAreas((int) a[0], a[1], a[2], a[3], a[4]).toArray();
+            case "stair_design":
+                return ArchGeom.stairDesign(a[0], a[1], a[2],
+                        new ArchGeom.StairLimits(a[3], a[4], a[5], a[6], a[7], a[8]),
+                        a[9], a[10]).toArray();
             case "pitch_angle":
                 return f32 ? d(ArchGeom.pitchAngle(f(a, 0), f(a, 1))) : d(ArchGeom.pitchAngle(a[0], a[1]));
             case "pitch_from_angle":
@@ -219,6 +225,7 @@ public final class ReplayTest {
      */
     public static void main(String[] args) throws IOException {
         Path folder = Path.of(args.length > 0 ? args[0] : "tests/fixtures");
+        replay(Path.of("tests/data/whole_task.tsv"), false);
         replay(folder.resolve("cases.tsv"), false);
         replay(folder.resolve("cases_f32.tsv"), true);
         for (String file : List.of("stair_winder", "stair_headroom", "rust/rafter_cuts", "rust/framing", "rust/shade_window")) {
