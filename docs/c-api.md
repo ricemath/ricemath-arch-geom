@@ -1892,6 +1892,39 @@ The `set` bits are `RM_ARCHGEOM_DETAIL_EXPECTED` (1), `_FOUND` (2), `_INDEX` (4)
 - Use the header types directly so that the compiler gives the C alignment and padding.
 - Lengths use one caller-chosen unit `L`, areas `L²`, volumes `L³`, angles radians (`rad`). Pitches and slopes are rise divided by run, with no unit.
 
+### The f32, ratio and int64_t forms
+
+Some functions have more forms than the plain one. The name shows the form:
+
+- `rm_archgeom_NAME_f32` takes and gives `float`.
+- `rm_archgeom_NAME_ratio` takes a `rm_ratio` (`struct { int64_t num; int64_t den; }`) for each real input. A denominator of 0 is an invalid input.
+- `rm_archgeom_NAME_i64` takes an `int64_t` for each real input. It is needed because C changes an `int64_t` to `double` with no message, also above 2^53, where `double` rounds. Here a value above 2^53 is an error, and it is never rounded. An `int32_t` goes into this form with no loss.
+
+A result that is a rounded number is a `double`. A result that is exact (a sum, a product or a quotient of the inputs) is a `rm_ratio`; when it does not fit in two `int64_t`, the call gives an error. The functions do not allocate.
+
+Example (`capi/examples/number_forms.c`), with its output:
+
+```c
+code = rm_archgeom_pitch_angle_f32(6.0f, 12.0f, &narrow, NULL);
+code = rm_archgeom_pitch_angle_ratio((rm_ratio){6, 1}, (rm_ratio){12, 1}, &angle, NULL);
+code = rm_archgeom_average_end_area_volume_ratio(ten, sixteen, twenty, &volume, NULL);
+code = rm_archgeom_average_end_area_volume_i64(10, 16, 20, &volume, NULL);
+code = rm_archgeom_slope_factor_i64(9007199254740993, &rounded, NULL);
+code = rm_archgeom_slope_factor_ratio((rm_ratio){1, 0}, &rounded, NULL);
+```
+
+```text
+f32: code 0, angle 0.463648
+ratio: code 0, angle 0.463648
+ratio, exact: code 0, volume 260/1
+i64, exact: code 0, volume 260/1
+i64, 2^53 + 1: kind 1
+ratio, denominator 0: kind 1
+ratio, 1/2: code 0, factor 1.118034
+```
+
+The functions that have no `_ratio` or `_i64` form are the ones with a list, a structure or an array as input or output (vertex lists, ring lists, result structures, groups, grids and buffers): a form for them would need an allocation by the library or a structure of ratios, so these forms are not in this release. The list `docs/number-forms.tsv` names the forms of each function; the test `capi/tests/number_forms.rs` fails when a form of the list is missing.
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-arch-geom/blob/main/docs/validation-report.json) compares results of the Rust core with an mpmath reference at 60 digits.
