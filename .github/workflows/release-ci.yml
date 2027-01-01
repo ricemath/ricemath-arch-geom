@@ -160,3 +160,13 @@ jobs:
           tar -xzf "${crates[0]}" -C "$RUNNER_TEMP/unpacked"
           cd "$RUNNER_TEMP"/unpacked/${LIB_CRATE}-*
           CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --target ${{ matrix.target }}
+      # capi test exceptions: one comment line per excepted file, written as a hash, the word
+      # capi-test-exception, a colon, the file stem, a colon and the reason. The emulated job
+      # runs the other files by name in the next step, because these three start a C compiler
+      # or readelf of the build computer, which the cross container does not have.
+      # capi-test-exception: c_release_measured: starts cc of the build computer, which the cross container lacks
+      # capi-test-exception: soname_linux: starts readelf and cc of the build computer, which the cross container lacks
+      # capi-test-exception: uncertain_measured: starts cc of the build computer, which the cross container lacks
+      - name: Test the C package
+        run: |
+          CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --lib --test c_release_workflow --test polygon_offset --test polygon_tools --test release_ci_package --test replay --test stair_framing_exports --test whole_task_exports --target ${{ matrix.target }}

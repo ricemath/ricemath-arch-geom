@@ -1,0 +1,1 @@
+- Language gates now fail with a named missing-tool error, with a focused regression check for Kotlin, PHP, Swift and Visual Basic.
