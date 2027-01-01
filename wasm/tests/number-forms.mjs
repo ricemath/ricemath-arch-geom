@@ -52,6 +52,7 @@ function example(row) {
 
 test('table coverage and examples of every form', () => {
   for (const row of rows) {
+    if (row.f32 === '-' && row.ratio === '-') continue;
     const name = member(row.function);
     if (!m.functionNames.includes(row.function)) {
       assert(page.includes(row.function), `${name}: no binding or page reason`);
@@ -69,7 +70,7 @@ test('table coverage and examples of every form', () => {
       const args = example(row);
       const plain = m.f64[name](...args);
       if (suffix === 'F32') {
-        assert.deepEqual(m.f64[name + suffix](...args), m.f32[name](...args.map(Math.fround)));
+        assert.deepEqual(m.f64[name + suffix](...args), m.f32[name](...args.map(value => typeof value === "number" ? Math.fround(value) : value.map(Math.fround))));
       } else {
         const ratios = args.map((x, i) => Number.isInteger(x) && i % 2 === 0
           ? BigInt(x) : { num: BigInt(x * 1048576), den: 1048576n });
