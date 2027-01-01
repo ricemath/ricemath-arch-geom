@@ -602,7 +602,7 @@ The usual order of calls in each group:
 
 **Method:** Adds each cell area times the mean of its four corner heights above the datum.
 
-**Uncertain form:** none. `grid_volume` takes plain numbers only.
+**Uncertain form:** `grid_volume_u` takes independent measured heights, spacings and datum, plus a caller-owned work slice with at least one element per height. It returns the same volume bit for bit, its first-order standard deviation (L³), and a warning when a spacing is near its positive-domain limit.
 
 ### truncated_prism_volume
 

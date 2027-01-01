@@ -387,6 +387,106 @@ pub fn grid_volume<T: Float>(
     finite(total * ((dx * dy) * T::from_f64(0.25)))
 }
 
+/// Volume of independent measured grid heights above a measured datum.
+///
+/// # Usage
+/// `columns` fixes the grid topology. `work` needs at least `heights.len()` elements;
+/// its prefix receives the nominal heights. Spacings, heights and datum use one length
+/// unit; the value and standard deviation have cubic units. No allocation is needed.
+/// Range: finite heights and datum, positive finite spacings, at least two rows and columns.
+/// The value is the plain [`grid_volume`] result, including for `f32`.
+///
+/// Precision: analytic derivatives and the independent sum of squares use `f64`;
+/// `f32` callers receive one final rounding of the standard deviation.
+///
+/// # Errors
+/// Returns the plain input error, a `work` input error if the slice is too short,
+/// or unavailable if the propagated standard deviation overflows. A spacing within
+/// two standard deviations of zero gives a near-limit warning. Correlations between
+/// grid heights, spacings or datum are not represented by this independent form.
+///
+/// # Examples
+/// ```
+/// use ricemath_arch_geom::{volume::grid_volume_u, uncertain::Measured};
+/// let heights = [Measured::new(3.0_f64, 0.2).unwrap(); 4];
+/// let result = grid_volume_u(&heights, 2, Measured::exact(2.0),
+///     Measured::exact(5.0), Measured::exact(1.0), &mut [0.0; 4]).unwrap();
+/// assert_eq!(result.value, 20.0);
+/// assert!((result.std_dev - 1.0).abs() < 1e-12);
+/// ```
+///
+/// # How it fits
+/// Uses the same fixed grid as [`grid_volume`], with one measured input per height.
+/// # See also
+/// [`truncated_prism_volume_u`]. Citation: none cited; the method is derived here.
+/// # References
+///
+/// Method: `docs/methods/volume.md#grid_volume_u`.
+///
+/// - No source text was read; the method is derived here.
+pub fn grid_volume_u<T: Float>(
+    heights: &[crate::uncertain::Measured<T>],
+    columns: usize,
+    dx: crate::uncertain::Measured<T>,
+    dy: crate::uncertain::Measured<T>,
+    datum: crate::uncertain::Measured<T>,
+    work: &mut [T],
+) -> Result<crate::uncertain::Uncertain<T>, crate::uncertain::UncertainError> {
+    use crate::uncertain::{Unavailable, Uncertain, UncertainError, Warning, WarningKind};
+
+    let values = work
+        .get_mut(..heights.len())
+        .ok_or_else(|| invalid("work", "needs at least heights.len() elements"))?;
+    for (slot, height) in values.iter_mut().zip(heights) {
+        *slot = height.value();
+    }
+    let value = grid_volume(values, columns, dx.value(), dy.value(), datum.value())?;
+    let last_row = heights.len() / columns - 1;
+    let area = (dx.value().to_f64() * dy.value().to_f64()) / 4.0;
+    let mut spread = 0.0_f64;
+    let mut total = 0.0_f64;
+    let mut weights = 0.0_f64;
+    for (i, row) in heights.chunks_exact(columns).enumerate() {
+        let row_weight = if i == 0 || i == last_row { 1.0 } else { 2.0 };
+        for (j, height) in row.iter().enumerate() {
+            let weight = row_weight * if j == 0 || j + 1 == columns { 1.0 } else { 2.0 };
+            total += weight * (height.value().to_f64() - datum.value().to_f64());
+            weights += weight;
+            if height.std_dev() > T::ZERO {
+                spread = libm::hypot(spread, area * weight * height.std_dev().to_f64());
+            }
+        }
+    }
+    for (input, derivative) in [
+        (dx, total * (dy.value().to_f64() / 4.0)),
+        (dy, total * (dx.value().to_f64() / 4.0)),
+        (datum, -area * weights),
+    ] {
+        if input.std_dev() > T::ZERO {
+            spread = libm::hypot(spread, derivative * input.std_dev().to_f64());
+        }
+    }
+    let std_dev = T::from_f64(spread);
+    if !std_dev.is_finite() {
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "propagated uncertainty overflows",
+        }));
+    }
+    let warning = [("dx", dx), ("dy", dy)].into_iter().find_map(|(name, m)| {
+        (m.std_dev() > T::ZERO && m.value().to_f64() <= 2.0 * m.std_dev().to_f64()).then_some(
+            Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            },
+        )
+    });
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning,
+    })
+}
+
 /// The volume under a triangle with three vertex heights: `|plan area| * (h1 + h2 + h3) / 3`.
 ///
 /// `vertices` are the plan corners and `heights` the heights above the plan plane at them.

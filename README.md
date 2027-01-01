@@ -164,6 +164,7 @@ These functions are in modules, not at the crate root:
 | [`resultant_slope`](#resultant_slope) | `ramp` | Combines steepness along a path with steepness across it. |
 | [`polygon_with_holes_props`](#polygon_with_holes_props) | `polygon` | Finds the usable area and balance point of a flat shape with openings. |
 | [`grid_volume`](#grid_volume) | `volume` | Finds the volume above or below a chosen height from a grid of measured heights. |
+| [`grid_volume_u`](#grid_volume) | `volume` | Volume and standard deviation (L³) from independent measured heights, spacings and datum. |
 | [`truncated_prism_volume`](#truncated_prism_volume) | `volume` | Finds the volume over a triangular base with a height at each corner. |
 | [`hip_valley_at_corner`](#hip_valley_at_corner) | `roof` | Finds a roof join above a corner that need not be a right angle. |
 | [`finite_overhang_shade`](#finite_overhang_shade) | `shade` | Finds the part of a window's area shaded by an overhang with a limited width. |
@@ -2811,6 +2812,8 @@ See the [worked examples](docs/pages/examples.md) for complete Rust and Python c
 **In plain words:** Names the active batch calculation method: scalar, AVX2, or NEON.
 
 ## Numbers with an uncertainty
+
+`volume::grid_volume_u` propagates independent measured grid heights, spacings and datum to a volume and standard deviation (L³), using caller-owned work space. See its [method](#grid_volume).
 
 If you know how exact each input is, give a standard deviation with it. Each plain call has a form with the suffix `_u`. The measured-value types (`Measured`, `Uncertain`, `Warning`, `Unavailable`) are shared by the ricemath libraries (crate `ricemath-core`, alias `num_core`), so a `Measured` value of one library goes into a `_u` function of another with no conversion.
 

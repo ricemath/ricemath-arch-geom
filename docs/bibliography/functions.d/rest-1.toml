@@ -1,0 +1,5 @@
+["grid_volume_u"]
+kind = "derived"
+method = "docs/methods/volume.md#grid_volume_u"
+refs = []
+note = "Derived from the weighted sum in this repository; no source text was read."
