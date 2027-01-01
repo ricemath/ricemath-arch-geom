@@ -96,7 +96,9 @@ def _ratio_call(name: str, values: list[Any], *, exact: bool) -> object:
     detail = _native.Detail()
     code = function(*pairs, ctypes.byref(result), ctypes.byref(detail))
     check(code, detail)
-    return Fraction(result.num, result.den) if exact else result.value
+    if isinstance(result, _Ratio):
+        return Fraction(result.num, result.den)
+    return result.value
 
 
 def _wrap(
@@ -135,7 +137,7 @@ def _wrap(
             return plain(*bound.args, **bound.kwargs)
         return plain(*args, **kwargs)
 
-    call.__signature__ = signature  # type: ignore[attr-defined]
+    setattr(call, "__signature__", signature)
     if hasattr(plain, "__wrapped__"):
         call.__wrapped__ = plain.__wrapped__  # type: ignore[attr-defined]
     else:

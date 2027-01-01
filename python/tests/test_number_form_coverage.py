@@ -38,7 +38,7 @@ OPERATORS = {
 }
 
 
-def _example(text: str) -> object:
+def _example(text: str) -> list[object]:
     """Read the table's numeric Rust example notation using a restricted AST interpreter."""
     text = text.split(", &mut ", maxsplit=1)[0]
     text = re.sub(r"&|_f64", "", text)
@@ -59,10 +59,16 @@ def _example(text: str) -> object:
             return ag.RoofKind.GABLE
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             cls = getattr(ag, node.func.id)
-            return cls(**{kw.arg: read(kw.value) for kw in node.keywords})
+            keywords = {}
+            for kw in node.keywords:
+                assert kw.arg is not None
+                keywords[kw.arg] = read(kw.value)
+            return cls(**keywords)
         raise AssertionError(ast.dump(node))
 
-    return read(ast.parse("(" + text + ",)", mode="eval").body)
+    result = read(ast.parse("(" + text + ",)", mode="eval").body)
+    assert isinstance(result, list)
+    return result
 
 
 def _map(value: object, convert: Callable) -> object:
@@ -127,9 +133,12 @@ def _formula(text: str, variables: dict[str, object]) -> Fraction:
 
     def read(node: ast.AST) -> Fraction:
         if isinstance(node, ast.Constant):
+            assert isinstance(node.value, (int, float))
             return Fraction(node.value)
         if isinstance(node, ast.Name):
-            return Fraction(variables[node.id])
+            value = variables[node.id]
+            assert isinstance(value, (int, float, Fraction))
+            return Fraction(value)
         if isinstance(node, ast.BinOp):
             return OPERATORS[type(node.op)](read(node.left), read(node.right))
         raise AssertionError(ast.dump(node))
