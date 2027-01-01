@@ -123,7 +123,12 @@ def _wrap(
         if leaves and all(_is_float32(x) for x in leaves):
             return single(*args, **kwargs)
         values = [bound.arguments[p] for p in real]
-        if ratio != "-" and hasattr(_native.LIB, f"rm_archgeom_{name}_ratio") and values and all(isinstance(v, (int, Fraction)) for v in values):
+        if (
+            ratio != "-"
+            and hasattr(_native.LIB, f"rm_archgeom_{name}_ratio")
+            and values
+            and all(isinstance(v, (int, Fraction)) for v in values)
+        ):
             return _ratio_call(name, values, exact=ratio == "exact")
         if any(isinstance(x, (int, Fraction)) for x in leaves):
             bound.arguments.update({k: _convert(v) for k, v in numeric.items()})
